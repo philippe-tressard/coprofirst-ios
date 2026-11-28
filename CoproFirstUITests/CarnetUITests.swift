@@ -91,6 +91,14 @@ final class CarnetUITests: XCTestCase {
         verifierLElementDemande(lancer("-ouvrir", "sondage_ouvert:3", "-charniere-tardive"))
     }
 
+    /// La charnière posée PENDANT le retour du fil (`-charniere-au-fil`) : le Fil de la barre
+    /// latérale, qui l'avait demandé, est retiré avant de reprendre — il ne doit pas consommer
+    /// la demande, que le carnet sert. Le rouge de main du 26 au 28/11/2026, rendu certain (#350).
+    @MainActor
+    func testUnFilRetireAvantDeReprendreLaisseLaDemandeAuCarnet() throws {
+        verifierLElementDemande(lancer("-ouvrir", "sondage_ouvert:3", "-charniere-au-fil"))
+    }
+
     @MainActor
     private func verifierLElementDemande(_ app: XCUIApplication) {
         // Rouge en CI sur iPad (Xcode 26.6), vert au poste (Xcode 27.2) même en iOS 26.5 : l'arbre

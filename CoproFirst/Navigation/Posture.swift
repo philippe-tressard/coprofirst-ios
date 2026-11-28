@@ -60,6 +60,7 @@ private struct LecteurDePosture: UIViewRepresentable {
         vue.isUserInteractionEnabled = false
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
+        if LancementSimule.charniereAuFil(arguments) { return vue }  // posée par le fil simulé
         if let fixee = LancementSimule.posture(arguments) {
             let tardive = LancementSimule.charniereTardive(arguments)
             Task { @MainActor in

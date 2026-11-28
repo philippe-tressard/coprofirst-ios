@@ -26,7 +26,9 @@ import Foundation
 /// avec `-ecran retour`, Face ID passe et la reprise échoue : la dernière lecture s'ouvre
 /// en consultation (`gardee`), a passé sa durée (`perimee`), ou manque (`sans-lecture`) ;
 /// `-posture deplie|entrouvert|plie` : la charnière d'un iPhone pliable (#119) ; avec
-/// `-charniere-tardive`, lue après le Fil chargé, comme sur l'appareil (#350) ;
+/// `-charniere-tardive`, lue après le Fil chargé, comme sur l'appareil (#350) ; avec
+/// `-charniere-au-fil`, posée pendant le retour du fil : le Fil qui l'a demandé est retiré
+/// avant de reprendre, la course d'un runner lent rendue certaine (#350) ;
 /// `-contrat <version>` : le contrat que sert la résidence (une porte au-dessus du plancher,
 /// le jour où il y en a une ; #286, #313).
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
@@ -61,6 +63,15 @@ enum LancementSimule {
             service: simule, connues: InstallationsConnues(reglages: reglages, coffre: CoffreEnMemoire()),
             marques: marques)
         simule.residenceServie = residenceSimulee(arguments)
+        if charniereAuFil(arguments), let fixee = posture(arguments) {
+            simule.apresFil = { [weak parcours] in
+                parcours?.posture = fixee
+                // Une attente que l'annulation n'abrège pas : la vue se retire pendant qu'elle dure.
+                await withCheckedContinuation { suite in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { suite.resume() }
+                }
+            }
+        }
         let residence = simule.residenceServie
         let ecran = argument("-ecran", arguments)
         switch ecran {
@@ -241,6 +252,11 @@ enum LancementSimule {
     /// comme la vraie charnière (#119) — la course qu'un runner lent faisait voir au carnet (#350).
     static func charniereTardive(_ arguments: [String]) -> Bool {
         arguments.contains("-api-simulee") && arguments.contains("-charniere-tardive")
+    }
+
+    /// `-charniere-au-fil` : la posture fixée arrive au retour du premier fil (`ServiceSimule.apresFil`).
+    static func charniereAuFil(_ arguments: [String]) -> Bool {
+        arguments.contains("-api-simulee") && arguments.contains("-charniere-au-fil")
     }
 
     /// La valeur qui suit `nom` dans les arguments de lancement.

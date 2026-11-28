@@ -26,6 +26,9 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     /// Le délai du détail d'une affaire ; `-delai-detail <ms>` l'allonge, pour jouer le
     /// runner lent de la CI (#98).
     var delaiDetail: Duration = .milliseconds(500)
+    /// Joué UNE fois, le fil servi et avant qu'il ne revienne : `-charniere-au-fil` y pose la
+    /// charnière, et le Fil qui a demandé est remplacé avant de reprendre (#350).
+    var apresFil: (@MainActor () async -> Void)?
     /// Les hôtes dont on s'est déconnecté : leur fil n'est plus lisible.
     private var deconnectes: Set<String> = []
     /// Le signal d'une session refusée ; les tests le donnent eux-mêmes.
@@ -153,6 +156,12 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
 
     func fil(_ installation: Installation, periode: ClosedRange<Date>?) async throws -> [ElementDuFil] {
         try await Task.sleep(for: delai)
+        if let crochet = verrou.withLock({ () -> (@MainActor () async -> Void)? in
+            defer { apresFil = nil }
+            return apresFil
+        }) {
+            await crochet()
+        }
         try exigerSession(installation)
         guard let periode else { return Apercu.fil }
         return Apercu.filDeLaPeriode(periode)
