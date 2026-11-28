@@ -53,12 +53,12 @@ private let toutes = PagesParDefaut.toutes
 
 @Test func chaqueOngletADesDescriptifsDuSite() {
     #expect(TablesEspaceCS.descriptifs["validations"]?.isEmpty == false)
-    // Le Reporting et les Badges : le site promet l'export, l'app le laisse au site (#358, #355).
-    for ecarte in ["reporting", "badges"] {
-        #expect(TablesEspaceCS.descriptifs[ecarte] != nil, "« \(ecarte) » : l'écart ne sert plus")
-        #expect(EspaceCSView.descriptifs[ecarte] == nil)
-    }
-    #expect(EspaceCSView.descriptifs.count == TablesEspaceCS.descriptifs.count - 2)
+    // Ceux qui promettent un geste laissé au site se taisent, d'UNE table (#358, #355, #402) ;
+    // qu'un tu serve encore, `scripts/verifier-descriptifs.py` le juge.
+    let tus = DescriptifsRelus.tus.keys.filter { $0.hasPrefix("espace-cs.") }.map { String($0.dropFirst(10)) }
+    #expect(Set(tus) == ["reporting", "badges", "annonces-hall"])
+    for tu in tus { #expect(EspaceCSView.descriptifs[tu] == nil, "« \(tu) » : affiché malgré DescriptifsRelus") }
+    #expect(EspaceCSView.descriptifs.count == TablesEspaceCS.descriptifs.count - tus.count)
     #expect(TablesEspaceCS.civilites.first == AnnuaireCS.civiliteParDefaut)
 }
 
