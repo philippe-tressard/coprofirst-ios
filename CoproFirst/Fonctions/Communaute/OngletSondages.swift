@@ -20,6 +20,7 @@ struct OngletSondages: View {
         let liste = etat.sondages
         let enCours = liste.elements.filter { !$0.archivee }
         List {
+            DescriptifDeRubrique(onglet: .sondages)
             if liste.phase == .pret {
                 Section {
                     ForEach(enCours) { ligne($0) }

@@ -25,6 +25,7 @@ struct OngletAvis: View {
         let retenus = liste.elements.filter { note == nil || $0.note == note }
         let enCours = retenus.filter { !$0.archivee }
         List {
+            DescriptifDeRubrique(onglet: .avis)
             Section {
                 Text("""
                     Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez une affaire, \

@@ -128,3 +128,26 @@ struct BandeauCommunaute: View {
         }
     }
 }
+
+/// Le descriptif du site d'une rubrique, en tête de sa liste : il défile avec elle, comme sous
+/// la barre des autres pages à onglets (`CadreAOnglets`, #441). Rien s'il est tu.
+struct DescriptifDeRubrique: View {
+    let onglet: OngletCommunaute
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        if let descriptif = OngletCommunaute.descriptifs[onglet.rawValue] {
+            Section {
+            } header: {
+                Text(TexteDuSite.apercu(descriptif))
+                    .font(.subheadline)
+                    .foregroundStyle(palette.textMuted)
+                    .textCase(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("communaute.descriptif")
+            }
+            // Une section sans ligne : l'écart d'une section pleine éloignait le texte de sa liste.
+            .listSectionSpacing(.compact)
+        }
+    }
+}

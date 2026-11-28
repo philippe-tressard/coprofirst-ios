@@ -178,6 +178,19 @@ def ecrire_table(ctx: Contexte, relatif: pathlib.Path, source: str, nom: str, do
     ctx.ecrire(relatif, texte)
 
 
+def descriptifs(ctx: Contexte, identifiant: str) -> str:
+    """Le descriptif de chaque onglet d'une page (`pages`), écrit une fois pour chaque table qui
+    les porte (#402, #441). Les onglets eux-mêmes — libellé, ordre, réserve — sont générés une
+    fois pour toute l'app : `Charte/OngletsDuSite.swift` (#30). Ce qu'un écran en affiche passe
+    par `DescriptifsRelus.affiches` (`scripts/verifier-descriptifs.py`)."""
+    page = next(p for p in ctx.table("pages") if p["id"] == identifiant)
+    lignes = "".join(f"        {chaine(o['id'])}: {chaine(o.get('descriptif', ''))},\n" for o in page["onglets"])
+    return (
+        f"    /// Le descriptif de chaque onglet de la page `{identifiant}` (texte du site, parfois HTML).\n"
+        "    static let descriptifs: [String: String] = [\n" + lignes + "    ]\n"
+    )
+
+
 def chaine(valeur) -> str:
     """Un littéral de chaîne Swift."""
     texte = str(valeur).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
