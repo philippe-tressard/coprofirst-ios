@@ -75,12 +75,14 @@ final class ConnexionUITests: XCTestCase {
             let barre = app.navigationBars.firstMatch
             XCTAssertFalse(
                 barre.staticTexts["Choisir votre mot de passe"].exists, "\(taille) : aucun titre tronqué dans la barre")
-            if taille == .ax5 {
+            // Sur un écran étroit (l'iPhone), en AX5 il ne tient pas sur une ligne : il y passe à
+            // la ligne au lieu d'être tronqué. L'iPad le tient sur une ligne (100 pt, PR #437).
+            if taille == .ax5, fenetre.width < 500 {
                 let ligne = UIFont.preferredFont(
                     forTextStyle: .largeTitle,
                     compatibleWith: UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
                 ).lineHeight
-                XCTAssertGreaterThan(titre.frame.height, ligne * 1.5, "en AX5, le titre passe à la ligne")
+                XCTAssertGreaterThan(titre.frame.height, ligne * 1.5, "en AX5 sur iPhone, le titre passe à la ligne")
             }
             LancementCaptures.capturer("mot-de-passe-temporaire-\(taille)")
             app.terminate()
