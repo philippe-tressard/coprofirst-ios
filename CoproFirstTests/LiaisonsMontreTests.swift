@@ -46,7 +46,7 @@ private struct AppAvecMontre {
     await app.liaison.residenceOuverte(app.residence)
     let id = try #require(app.liaison.gardees.id(pour: app.residence))
     #expect(app.service.montresReliees(app.residence) == [id])
-    guard case .liaison(let adresse, let nom, let jeton, _) = try #require(app.canal.transmis.last) else {
+    guard case .liaison(let adresse, let nom, let jeton, _, _) = try #require(app.canal.transmis.last) else {
         Issue.record("la montre n'a pas reçu de liaison : \(app.canal.transmis)")
         return
     }
@@ -126,4 +126,59 @@ private struct AppAvecMontre {
     for texte in ["\(jeton)", String(reflecting: jeton), vidage] {
         #expect(!texte.contains("brut-secret"), "le jeton paraît dans « \(texte.prefix(60))… »")
     }
+}
+
+// MARK: - La mesure de la montre (#456)
+
+/// L'iPhone dit à la montre si elle peut compter ses pages vues : la résidence admet le jeton sur
+/// la collecte (contrat 2.19.0, coprofirst#3195), et aucun refus n'est CONNU — un refus pas encore
+/// lu, le serveur l'applique à partir de cette version, comme pour la TV. Sinon — version
+/// ancienne ou illisible, refus posé —, `false` : défaut FERMÉ.
+@Test(arguments: [
+    ("2.19.0" as String?, false as Bool?, true),
+    ("2.20.1", false, true),
+    ("2.19.0", nil, true),
+    ("2.18.0", false, false),
+    ("2.18.0", nil, false),
+    (nil, false, false),
+    ("illisible", false, false),
+    ("2.19.0", true, false),
+])
+func laMontreNeMesureQueSurLaPorteEtSansRefus(contrat: String?, refus: Bool?, attendu: Bool) {
+    var installation = ServiceSimule.residence
+    installation.versionContrat = contrat
+    installation.profil = ProfilResidence(statut: "locataire", roles: [], refusMesure: refus)
+    #expect(PorteDeLaMesure.pourLaMontre(installation) == attendu)
+}
+
+/// Le drapeau part avec la liaison, et un message sans lui (une app plus ancienne) se lit fermé.
+@Test func leDrapeauDeMesureFaitLAllerRetourEtSonAbsenceFerme() throws {
+    let adresse = ServiceSimule.residence.adresse
+    let ouverte = MessageLiaison.liaison(
+        adresse: adresse, residence: "R", jeton: "j", expireLe: .now.addingTimeInterval(60), mesure: true)
+    #expect(MessageLiaison(ouverte.donnees) == ouverte)
+    var ancienne = ouverte.donnees
+    ancienne["mesure"] = nil
+    guard case .liaison(_, _, _, _, let mesure) = try #require(MessageLiaison(ancienne)) else {
+        Issue.record("une liaison attendue")
+        return
+    }
+    #expect(!mesure, "un message d'avant #456 ne permet pas la mesure")
+}
+
+/// À l'ouverture, la liaison part AVANT que `GET /auth/me` dise le refus : sur une résidence à
+/// 2.19.0, elle permet la mesure ; sous la porte, ou un refus connu, elle ne la permet pas.
+@MainActor
+@Test(arguments: [("2.19.0", nil as Bool?, true), ("2.18.0", nil, false), ("2.19.0", true, false)])
+func laLiaisonTransmisePorteLaPermissionDeMesure(contrat: String, refus: Bool?, attendu: Bool) async throws {
+    let app = await AppAvecMontre()
+    var residence = app.residence
+    residence.versionContrat = contrat
+    residence.profil = refus.map { ProfilResidence(statut: "locataire", roles: [], refusMesure: $0) }
+    await app.liaison.residenceOuverte(residence)
+    guard case .liaison(_, _, _, _, let mesure) = try #require(app.canal.transmis.last) else {
+        Issue.record("la montre n'a pas reçu de liaison : \(app.canal.transmis)")
+        return
+    }
+    #expect(mesure == attendu)
 }

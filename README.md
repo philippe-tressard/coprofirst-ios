@@ -324,7 +324,13 @@ arrière-plan — comme le site, que le tableau de bord mêle alors à l'app. Ri
 compte l'a refusée au Profil, ni vers une résidence qui ne dit pas servir au moins le
 plancher de l'app (une installation antérieure au contrat 1.31.0 compterait l'app comme le
 site ; une version illisible ne dit rien, #254), ni hors ligne ; aucun identifiant d'appareil,
-seulement sa classe — iPhone, iPad, Mac, Vision Pro (coprofirst#2774, #229). L'onglet
+seulement sa classe — iPhone, iPad, Mac, Vision Pro (coprofirst#2774, #229). La **TV d'un
+compte** (le Fil, `/tableau-de-bord`) et l'**Apple Watch** (la cloche, `/notifications`)
+comptent aussi leurs pages vues, à l'ouverture et au retour au premier plan, classes « Apple
+TV » et « Apple Watch », avec le jeton de l'appareil — à partir du contrat 2.19.0 seulement
+(coprofirst#3195 : en dessous, le serveur rangerait le lot en anonyme, sans le refus du
+compte) ; la montre, de plus, si l'iPhone le lui permet à la liaison (aucun refus connu au
+Profil ; le serveur applique le refus). Jamais l'écran de hall (#456). L'onglet
 Télémétrie montre la répartition servie : « Accès : site ou application », et l'accès de
 chaque page quand la période en a plusieurs.
 

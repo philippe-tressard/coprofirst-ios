@@ -20,12 +20,18 @@ final class HallTV {
     let service: any ServiceEcranTV
     private let memoire: MemoireEcran
     private(set) var appaire: MemoireEcran.Appairage?
+    /// Les pages vues de la TV d'un compte (#456) : à son appairage, s'il les accepte
+    /// (`MemoireEcran.Appairage.mesurable`) ; l'API simulée n'envoie rien.
+    @ObservationIgnored let audience: MesureAudience<MemoireEcran.Appairage>
 
     init(entree: EntreeTV = EntreeTV(), service: any ServiceEcranTV = ServiceEcranAPI(), memoire: MemoireEcran) {
         self.entree = entree
         self.service = service
         self.memoire = memoire
         appaire = memoire.lire()
+        audience = MesureAudience(
+            service: service as? any ServiceAudience<MemoireEcran.Appairage>, appareil: .deCetAppareil)
+        audience.courante = { [weak self] in self?.appaire }
     }
 
     var etape: Etape {
@@ -67,6 +73,7 @@ final class HallTV {
     /// l'écran oublie son accès et affiche un nouveau code, pour la même résidence.
     func retirer() {
         guard let appaire else { return }
+        audience.oublier()
         memoire.oublier()
         entree.reprendre(appaire.residence)
         self.appaire = nil

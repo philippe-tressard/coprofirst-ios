@@ -42,7 +42,7 @@ final class LiaisonsMontre: AbonneSession {
             await canal.transmettre(
                 .liaison(
                     adresse: installation.adresse, residence: installation.nom, jeton: jeton.jeton,
-                    expireLe: jeton.expireLe))
+                    expireLe: jeton.expireLe, mesure: PorteDeLaMesure.pourLaMontre(installation)))
         } catch {
             // La montre garde ce qu'elle avait, ou attend : l'ouverture suivante réessaiera.
         }

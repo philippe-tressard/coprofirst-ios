@@ -25,6 +25,8 @@ struct RacineMontre: View {
                 )
                 // Une autre résidence, ou un jeton renouvelé : une cloche neuve, sans l'ancienne liste.
                 .id(source)
+                // La cloche vue, sous son chemin du site (#456) — à l'ouverture et au retour.
+                .pageVueDeLAppareil(CheminDuSite.notifications, mesure: liaison.audience)
             }
         }
         // Une liaison échue pendant que la montre dormait ne lit plus rien.

@@ -6,10 +6,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 Le manifeste de confidentialité de l'Apple TV (#218, lot 5 ; #443) : la cible embarque le
 sien, à la racine de son paquet, comme l'app iPhone.
-La TV ne collecte rien : elle demande un code d'appairage, attend qu'il soit confirmé
-depuis le profil d'un compte, puis LIT avec son jeton ce que ce compte voit (alertes, Fil,
-Communauté) — ou, sous 2.18.0, les affiches d'un écran de hall. Aucune saisie de personne,
-aucun identifiant de l'appareil, rien d'envoyé que le jeton ; l'adresse de la résidence et
+La TV demande un code d'appairage, attend qu'il soit confirmé depuis le profil d'un compte,
+puis LIT avec son jeton ce que ce compte voit (alertes, Fil, Communauté) — ou, sous 2.18.0,
+les affiches d'un écran de hall. Elle ne collecte qu'une chose : la TV d'un compte compte ses
+pages vues (le Fil, sous son chemin du site, la classe « Apple TV » — ProductInteraction,
+#456, coprofirst#3195), liées au compte de son jeton, à partir du contrat 2.19.0, le refus du
+profil appliqué par le serveur : finalité Analytics, pas de traçage. L'écran de hall n'envoie
+rien. Aucune saisie de personne, aucun identifiant de l'appareil ; l'adresse de la résidence et
 le jeton restent au Trousseau de l'Apple TV, ce qu'elle lit en mémoire seulement. Aucune
 API « à raison requise » n'est appelée.
 
@@ -24,7 +27,20 @@ déclare un type que la fiche de l'app ne porte pas (une seule fiche App Store).
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array/>
 </dict>

@@ -33,6 +33,8 @@ struct EcranDeHallView: View {
                     if let fil {
                         DiffusionDuFilView(appairage: appairage, service: fil, reglages: reglages) { hall.retirer() }
                             .id(appairage.jeton)
+                            // Le Fil vu, sous son chemin du site (#456) ; l'écran de hall ne note rien.
+                            .pageVueDeLAppareil(CheminDuSite.fil, mesure: hall.audience)
                     }
                 case .affiches:
                     DiffusionTVView(appairage: appairage, service: hall.service) { hall.retirer() }
