@@ -12,7 +12,10 @@ import OpenAPIRuntime
 final class ServeurDeLaMesure: ClientTransport, @unchecked Sendable {
     struct Recue: Sendable {
         let operation: String
+        /// La route, sous l'adresse de base (`/telemetry/collect`).
         let chemin: String
+        /// L'adresse de base du client : `https://<hôte>/api/`.
+        let base: String
         let autorisation: String?
         let corps: Data?
 
@@ -36,7 +39,7 @@ final class ServeurDeLaMesure: ClientTransport, @unchecked Sendable {
         var corps: Data?
         if let body { corps = try await Data(collecting: body, upTo: 16_384) }
         let recue = Recue(
-            operation: operationID, chemin: baseURL.path() + (request.path ?? ""),
+            operation: operationID, chemin: request.path ?? "", base: baseURL.absoluteString,
             autorisation: request.headerFields[.authorization], corps: corps)
         verrou.withLock { lues.append(recue) }
         return (HTTPResponse(status: statut), nil)
