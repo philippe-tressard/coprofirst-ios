@@ -164,10 +164,12 @@ private final class ServeurDuCompte: ClientTransport, @unchecked Sendable {
     private var lues: [Lue] = []
     private let routes: [String: String]
     private let refus: Set<String>
+    private let interdites: Set<String>
 
-    init(_ routes: [String: String], refus: Set<String> = []) {
+    init(_ routes: [String: String], refus: Set<String> = [], interdites: Set<String> = []) {
         self.routes = routes
         self.refus = refus
+        self.interdites = interdites
     }
 
     var requetes: [Lue] { verrou.withLock { lues } }
@@ -183,6 +185,11 @@ private final class ServeurDuCompte: ClientTransport, @unchecked Sendable {
                     base: baseURL.absoluteString))
         }
         if refus.contains(chemin) { return (HTTPResponse(status: .unauthorized), nil) }
+        if interdites.contains(chemin) {
+            var reponse = HTTPResponse(status: .forbidden)
+            reponse.headerFields[.contentType] = "application/json"
+            return (reponse, HTTPBody(#"{"detail": "Accès à la communauté refusé."}"#))
+        }
         guard let corps = routes[chemin] else { return (HTTPResponse(status: .notFound), nil) }
         var reponse = HTTPResponse(status: .ok)
         reponse.headerFields[.contentType] = chemin.hasPrefix("/uploads/") ? "image/jpeg" : "application/json"
@@ -215,4 +222,52 @@ private final class ServeurDuCompte: ClientTransport, @unchecked Sendable {
         "/idees": FixturesCommunaute.idees,
         "/annonces": FixturesCommunaute.annonces,
     ]
+}
+
+// MARK: - La portée décide, et un retrait relit la résidence
+
+/// Ce que la diffusion montre ne dépend que de la portée servie : un jeton « écran » ne lit
+/// jamais le Fil du compte, un jeton « tv » jamais les affiches (401, désappairage).
+@Test func laPorteeDecideDeCeQueLaTVMontre() {
+    #expect(HallTV.diffusion(.tv, litLeFil: true) == .fil)
+    #expect(HallTV.diffusion(.tv, litLeFil: false) == .indisponible)
+    #expect(HallTV.diffusion(.ecran, litLeFil: true) == .affiches, "un jeton « écran » ne lit pas /flux")
+    #expect(HallTV.diffusion(.ecran, litLeFil: false) == .affiches)
+}
+
+/// Un écran de hall appairé sous 2.17.0, coupé par un serveur passé à 2.18.0 (coprofirst#3185) :
+/// revenu à l'appairage, il relit la résidence et dit de saisir le code depuis l'iPhone.
+@MainActor
+@Test func unRetraitRelitLaResidenceAvantDeRedemanderUnCode() async {
+    let ancienne = LancementTVSimule.residence(contrat: "2.17.0")
+    let coffre = CoffreEnMemoire()
+    MemoireEcran(coffre: coffre).ranger(.init(residence: ancienne, jeton: "jeton-ecran", portee: .ecran))
+    let entree = EntreeTV(service: DecouverteFixe(LancementTVSimule.residence))
+    let hall = HallTV(entree: entree, service: ServeurEcranSimule(), memoire: MemoireEcran(coffre: coffre))
+    hall.retirer()
+    await entree.actualisation?.value
+    guard case .appairage(let residence) = hall.etape else {
+        Issue.record("l'appairage reprend : \(hall.etape)")
+        return
+    }
+    #expect(residence.versionContrat == "2.18.0")
+    #expect(EcranDeHall.appairage(residence) == EcranDeHall.appairageDuCompte)
+}
+
+/// Un compte que la Communauté refuse (403 avec son motif) : la zone est vide, ses alertes et
+/// son Fil restent — la TV ne reste pas sur « Lecture du Fil… ».
+@Test func uneCommunauteRefuseeLaisseLesAlertesEtLeFil() async throws {
+    var routes = ServeurDuCompte.compte
+    for refusee in ["/sondages", "/idees", "/annonces"] { routes[refusee] = nil }
+    let serveur = ServeurDuCompte(routes, interdites: ["/sondages", "/idees", "/annonces"])
+    let fil = try await ServiceEcranAPI(transport: serveur).fil(adresse, jeton: "secret-tv")
+    #expect(fil.communaute == .vide)
+    #expect(!fil.alertes.isEmpty && !fil.elements.isEmpty)
+}
+
+/// Une découverte qui sert toujours la même résidence : aucun réseau.
+struct DecouverteFixe: DecouvreInstallation {
+    let residence: Installation
+    init(_ residence: Installation) { self.residence = residence }
+    func decouvrir(_ adresse: URL) async throws -> Installation { residence }
 }

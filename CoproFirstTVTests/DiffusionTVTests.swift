@@ -102,13 +102,17 @@ private func diffusion(
 @MainActor
 @Test func lAppairageSeGardeEtUnRetraitLOublie() {
     let coffre = CoffreEnMemoire()
-    let hall = HallTV(entree: EntreeTV(), service: ServeurEcranSimule(), memoire: MemoireEcran(coffre: coffre))
+    let hall = HallTV(
+        entree: EntreeTV(service: DecouverteFixe(residenceDuHall())), service: ServeurEcranSimule(),
+        memoire: MemoireEcran(coffre: coffre))
     #expect(hall.etape == .entree)
     hall.appairer(residenceDuHall(), jeton: "jeton-1", portee: .tv)
     let garde = MemoireEcran.Appairage(residence: residenceDuHall(), jeton: "jeton-1", portee: .tv)
     #expect(hall.etape == .diffusion(garde))
 
-    let rallume = HallTV(entree: EntreeTV(), service: ServeurEcranSimule(), memoire: MemoireEcran(coffre: coffre))
+    let rallume = HallTV(
+        entree: EntreeTV(service: DecouverteFixe(residenceDuHall())), service: ServeurEcranSimule(),
+        memoire: MemoireEcran(coffre: coffre))
     #expect(rallume.etape == .diffusion(garde), "rallumée, l'Apple TV reprend sans personne")
 
     rallume.retirer()

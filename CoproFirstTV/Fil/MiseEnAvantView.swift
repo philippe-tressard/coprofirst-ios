@@ -21,9 +21,11 @@ struct MiseEnAvantView: View {
             case .sondage(let sondage):
                 communaute(
                     "sondage_ouvert", titre: sondage.question, compteur: EcranDeHall.votants(sondage.votants),
-                    lien: sondage.lien)
+                    detail: sondage.detail, lien: sondage.lien)
             case .idee(let idee):
-                communaute("idee", titre: idee.titre, compteur: EcranDeHall.soutiens(idee.soutiens), lien: idee.lien)
+                communaute(
+                    "idee", titre: idee.titre, compteur: EcranDeHall.soutiens(idee.soutiens), detail: idee.detail,
+                    lien: idee.lien)
             case .annonce(let annonce): pourAnnonce(annonce)
             }
         }
@@ -92,7 +94,9 @@ struct MiseEnAvantView: View {
         .foregroundStyle(palette.text)
     }
 
-    private func communaute(_ type: String, titre: String, compteur: String, lien: String) -> some View {
+    private func communaute(
+        _ type: String, titre: String, compteur: String, detail: String?, lien: String
+    ) -> some View {
         let nature = NaturesDuFil.parType[type] ?? .inconnue
         return HStack(alignment: .top, spacing: MiseTV.joint * 2) {
             VStack(alignment: .leading, spacing: 18) {
@@ -100,6 +104,9 @@ struct MiseEnAvantView: View {
                     .foregroundStyle(palette[keyPath: nature.couleur])
                 Text(titre).font(.titre(.title2)).lineLimit(4).minimumScaleFactor(0.7)
                 Text(compteur).font(.title3.weight(.semibold).monospacedDigit())
+                if let detail {
+                    TexteRiche(html: detail).font(.body).tint(palette.primary).minimumScaleFactor(0.6)
+                }
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -120,6 +127,9 @@ struct MiseEnAvantView: View {
                 }
                 if let auteur = annonce.auteur {
                     Text(EcranDeHall.parAuteur(auteur)).font(.headline).foregroundStyle(palette.textMuted)
+                }
+                if let detail = annonce.detail {
+                    TexteRiche(html: detail).font(.body).tint(palette.primary).minimumScaleFactor(0.6)
                 }
                 Spacer(minLength: 0)
                 MosaiqueDuHall(source: .annonce(annonce.id), nombre: annonce.photos.count, diffusion: diffusion)

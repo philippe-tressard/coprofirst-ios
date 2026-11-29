@@ -35,7 +35,7 @@ distribution par l'App Store. Son texte (`LICENSES/Apache-2.0.txt`) et les avis 
 (NOTICE, recopiés à l'identique dans `CoproFirst/Ressources/AvisTiers/`) sont copiés dans
 chaque app qui embarque un paquet — les mêmes fichiers, nommés dans les `sources` de sa cible
 (`project.yml`) —, et affichés un composant par ligne : sur l'iPhone, Plus › À propos ›
-Composants tiers (#168) ; sur l'Apple TV, « À propos » de l'écran de hall (#320), offert à
+Composants tiers (#168) ; sur l'Apple TV, son « À propos » (#320), offert à
 l'entrée, à l'appairage et, d'un clic de la télécommande, pendant la diffusion.
 `swift-collections` n'a pas de fichier NOTICE. **Monter un paquet embarqué, c'est recopier
 son NOTICE** : `verifier-dependances.py` le compare aux sources quand elles sont extraites au

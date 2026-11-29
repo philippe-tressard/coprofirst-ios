@@ -34,6 +34,25 @@ final class HallTV {
         return .entree
     }
 
+    /// Ce que la diffusion montre, décidé par la PORTÉE servie du jeton (#443), jamais par la
+    /// version : un serveur à 2.18.0 émet encore des jetons « écran » jusqu'à coprofirst#3185.
+    enum Diffusion: Equatable {
+        /// Le Fil du compte, en tuiles.
+        case fil
+        /// Les affiches d'un écran de hall.
+        case affiches
+        /// Un jeton « tv » sans service qui lise le Fil : rien, surtout pas les affiches, que
+        /// la portée refuse (401 — la TV se désappairerait).
+        case indisponible
+    }
+
+    nonisolated static func diffusion(_ portee: PorteeAppareil, litLeFil: Bool) -> Diffusion {
+        switch portee {
+        case .tv: litLeFil ? .fil : .indisponible
+        case .ecran: .affiches
+        }
+    }
+
     /// La palette de ce que l'écran montre : celle de la résidence dès qu'il y en a une.
     var residence: Installation? { appaire?.residence ?? entree.residence }
 

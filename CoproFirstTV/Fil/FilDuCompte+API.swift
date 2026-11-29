@@ -21,9 +21,9 @@ extension ServiceEcranAPI: ServiceFilDuHall {
         let client = client(adresse, jeton: jeton)
         async let alertes = Self.alertes(client)
         async let fil = Self.fil(client)
-        async let sondages = Self.sondages(client)
-        async let idees = Self.idees(client)
-        async let annonces = Self.annonces(client)
+        async let sondages = Self.communaute { try await Self.sondages(client) }
+        async let idees = Self.communaute { try await Self.idees(client) }
+        async let annonces = Self.communaute { try await Self.annonces(client) }
         let (elements, registres) = try await fil
         let lu = try await LectureDuCompte(
             alertes: alertes, fil: elements, registres: registres, sondages: sondages, idees: idees,
@@ -38,6 +38,13 @@ extension ServiceEcranAPI: ServiceFilDuHall {
         }
         guard statut == 200 else { throw ErreurService.depuisLecture(statut) }
         return donnees
+    }
+
+    /// Une lecture de la Communauté : un compte que la Communauté refuse (`exiger_acces` du
+    /// serveur, 403 avec son motif) voit la zone vide, ses alertes et son Fil restent. Seul un
+    /// jeton refusé (401) fait échouer la lecture entière.
+    private static func communaute<T>(_ lire: () async throws -> [T]) async throws -> [T] {
+        do { return try await lire() } catch ErreurService.introuvable { return [] }
     }
 
     private static func alertes(_ client: Client) async throws -> [NotificationRecue] {

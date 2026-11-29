@@ -78,14 +78,17 @@ enum CompositionDuCompte {
     private static func sondage(_ sondages: [SondageResume]) -> SondageALaUne? {
         sondages.filter { !$0.cloture && !$0.archivee }.max { $0.creeLe < $1.creeLe }.map {
             SondageALaUne(
-                id: $0.id, question: $0.question, votants: $0.nbVotants, lien: "\(route("communaute"))/\($0.id)")
+                id: $0.id, question: $0.question, votants: $0.nbVotants, lien: "\(route("communaute"))/\($0.id)",
+                detail: $0.description)
         }
     }
 
     private static func idee(_ idees: [Idee]) -> IdeeALaUne? {
         let vivantes = idees.filter { $0.archivee != true && ideeVivante.contains($0.statut) }
         return vivantes.max { ($0.nbVotes, $0.creeLe) < ($1.nbVotes, $1.creeLe) }.map {
-            IdeeALaUne(id: $0.id, titre: $0.titre, soutiens: $0.nbVotes, lien: "\(route("communaute"))#idees")
+            IdeeALaUne(
+                id: $0.id, titre: $0.titre, soutiens: $0.nbVotes, lien: "\(route("communaute"))#idees",
+                detail: $0.description)
         }
     }
 
@@ -94,7 +97,7 @@ enum CompositionDuCompte {
             AnnonceALaUne(
                 id: $0.id, titre: $0.titre, prixCentimes: $0.prixCentimes, negociable: $0.negotiable ?? false,
                 photos: ($0.photos ?? []).filter(Fichiers.estImage), lien: "\(route("communaute"))#annonces",
-                auteur: $0.auteur)
+                auteur: $0.auteur, detail: $0.description)
         }
     }
 }

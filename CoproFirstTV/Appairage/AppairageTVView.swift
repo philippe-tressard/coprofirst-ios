@@ -10,6 +10,9 @@ import SwiftUI
 struct AppairageTVView: View {
     @State private var appairage: AppairageTV
     @State private var essai = 0
+    /// La résidence telle qu'elle est servie MAINTENANT (relue après un retrait) : sa version
+    /// dit où saisir le code — l'appairage en cours garde la sienne.
+    let residence: Installation
     let appaire: (JetonMasque, PorteeAppareil) -> Void
     let changer: () -> Void
     @Environment(\.palette) private var palette
@@ -19,13 +22,14 @@ struct AppairageTVView: View {
         changer: @escaping () -> Void
     ) {
         _appairage = State(initialValue: AppairageTV(residence: residence, service: service))
+        self.residence = residence
         self.appaire = appaire
         self.changer = changer
     }
 
     var body: some View {
         VStack(spacing: Mise.marge) {
-            EnTeteHall(titre: appairage.residence.nom, phrase: EcranDeHall.appairage(appairage.residence))
+            EnTeteHall(titre: residence.nom, phrase: EcranDeHall.appairage(residence))
             etat
                 .frame(minHeight: MiseTV.placeCode)
             HStack(spacing: Mise.marge) {

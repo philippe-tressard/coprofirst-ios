@@ -65,6 +65,8 @@ struct SondageALaUne: Hashable, Sendable {
     let question: String
     let votants: Int
     let lien: String
+    /// Sa description servie (HTML assaini), lue dans la mise en avant.
+    var detail: String?
 }
 
 /// L'idée à la une (la plus soutenue, choisie par le serveur).
@@ -73,6 +75,7 @@ struct IdeeALaUne: Hashable, Sendable {
     let titre: String
     let soutiens: Int
     let lien: String
+    var detail: String?
 }
 
 /// La petite annonce à la une, avec son auteur tel que le serveur l'affiche.
@@ -85,6 +88,7 @@ struct AnnonceALaUne: Hashable, Sendable {
     let photos: [String]
     let lien: String
     var auteur: String?
+    var detail: String?
 }
 
 /// La communauté à la une : chaque tuile est absente quand le serveur n'a rien à y mettre.

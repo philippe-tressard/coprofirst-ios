@@ -106,8 +106,9 @@ final class DiffusionDuFil {
         cadence.ouverte()
     }
 
-    /// Les photos d'un élément, lues une fois avec le jeton. Une photo illisible est sautée, et
-    /// l'élément se relira à son prochain passage.
+    /// Les photos d'un élément, lues une fois avec le jeton. Une photo illisible — refusée
+    /// comprise : `/uploads` passe par Caddy, et les lectures de l'API disent seules un jeton
+    /// retiré — est sautée, et l'élément se relira à son prochain passage.
     func photosDe(_ source: SourcePhoto) async -> [Data] {
         if let connues = photos[source] { return connues }
         var lues: [Data] = []
@@ -115,9 +116,6 @@ final class DiffusionDuFil {
         for chemin in chemins(source) {
             do {
                 lues.append(try await service.photo(chemin, residence.adresse, jeton: jeton))
-            } catch ErreurService.sessionExpiree {
-                retire = true
-                return []
             } catch {
                 complete = false
             }
