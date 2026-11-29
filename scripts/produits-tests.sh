@@ -41,6 +41,14 @@ construire_produits() {
     echo "Build des tests : en échec." >> "$RESUME"
     return 1
   }
+  # Jugé sur le journal du build, pas supposé : un Xcode qui filtrerait quand même le catalogue
+  # pour l'appareil du build ferait jouer l'iPad sans ses images (#461). Les filtres d'actool
+  # seuls : `--filter-for-swift-os`, de swiftStdLibTool, n'en est pas un.
+  if grep -Eq -- '--filter-for-(thinning-device-configuration|device-model|device-os-version) ' "$RESULTATS/build.log"; then
+    echo "❌ produits bâtis pour un seul appareil (actool --filter-for-…) : l'iPad ne les jouerait pas en entier (#461)" >&2
+    echo "Build des tests : en échec — catalogue d'images aminci pour l'appareil du build (#461)." >> "$RESUME"
+    return 1
+  fi
   mkdir -p "$PRODUITS" && echo "$version" > "$PRODUITS/version-xcode.txt" || return 2
   echo "Build des tests : produits pour $DESTINATION, $version — aucun test joué ici (#408)." >> "$RESUME"
 }

@@ -86,8 +86,8 @@ jobs:
   # Les tests au simulateur en jobs parallèles, chacun sous son plafond (décision du
   # 12/11/2026, #139) : un job unique dépassait 85 min — 14 de build, plus de 70 de tests
   # d'interface sur un runner deux fois plus lent que le poste. On scinde, on ne relève
-  # pas le plafond : le signal des unitaires arrive vite, et chaque job reste sous la
-  # limite quand la suite grossit.
+  # pas le plafond : chaque job reste sous la limite quand la suite grossit. Depuis #461, les
+  # unitaires attendent le build commun (`construire`) : leur signal suit le sien.
   unitaires:
     name: Unitaires (SwiftLint, client d'API, tests)
     needs: [detection, construire]

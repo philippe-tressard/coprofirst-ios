@@ -143,10 +143,15 @@ def refus_agregat(texte: str) -> tuple[int, list[str]]:
     return 0, [f"✅ {len(macos)} job(s) macOS ({', '.join(macos)}) : plafonnés, exigés par « {AGREGAT} », une file chacun sur main"]
 
 
+def etapes(texte: str) -> list[str]:
+    """Les étapes d'un workflow ou d'un job, chacune en un texte."""
+    return re.split(r"\n\s+- (?=name:|uses:|run:|env:)", texte)
+
+
 def nommees_sur_ipad(texte: str) -> set[str]:
     """Les `-only-testing:<cible>/<Classe>` entiers des étapes `APPAREIL: ipad`."""
     nommees: set[str] = set()
-    for etape in re.split(r"\n\s+- (?=name:|uses:|run:)", texte):
+    for etape in etapes(texte):
         if re.search(r"^\s+APPAREIL:\s*ipad\s*$", etape, re.MULTILINE):
             nommees |= set(re.findall(r"-only-testing:([A-Za-z0-9_]+/[A-Za-z0-9_]+)\s*$", etape, re.MULTILINE))
     return nommees
@@ -208,11 +213,6 @@ def refus_montre(texte: str, archive: str | None) -> tuple[int, list[str]]:
     return (1, messages) if messages else (0, ["✅ la montre livrée se juge sur l'archive, une fois"])
 
 
-def etapes(bloc: list[str]) -> list[str]:
-    """Les étapes d'un job, chacune en un texte."""
-    return re.split(r"\n\s+- (?=name:|uses:|run:|env:)", "\n".join(bloc))
-
-
 def refus_build(texte: str) -> tuple[int, list[str]]:
     """Règle 6 — un seul build de l'app iPhone : les autres passages jouent ses produits."""
     # Les passages de l'app iPhone : (job, ses needs, l'étape) — l'Apple TV et la montre ont leur schéma.
@@ -220,16 +220,17 @@ def refus_build(texte: str) -> tuple[int, list[str]]:
     for job in jobs(texte):
         bloc = bloc_du_job(texte, job) or []
         besoins = next((l.split("needs:", 1)[1] for l in bloc if re.match(r"^    needs:", l)), "")
-        passages += [(job, set(re.findall(r"[A-Za-z0-9_-]+", besoins)), e) for e in etapes(bloc)
+        passages += [(job, set(re.findall(r"[A-Za-z0-9_-]+", besoins)), e) for e in etapes("\n".join(bloc))
                      if "tests-simulateur.sh" in e and not re.search(r"^\s+APPAREIL:\s*(tv|montre)\s*$", e, re.M)]
-    builds = [job for job, _, e in passages if re.search(r"^\s+CONSTRUIRE_SEUL:\s*oui\s*$", e, re.M)]
+    seul = re.compile(r"^\s+CONSTRUIRE_SEUL:\s*oui\s*$", re.M)
+    builds = [job for job, _, e in passages if seul.search(e)]
     messages, sans = [], 0
     for job, besoins, etape in passages:
-        if job in builds:
+        if seul.search(etape):
             continue
         if not re.search(r"^\s+SANS_BUILD:\s*oui\s*$", etape, re.M):
             messages.append(f"❌ job « {job} » : un passage de tests-simulateur.sh rebâtit l'app de l'iPhone — "
-                            "SANS_BUILD: oui, sur les produits du job du build (#461)")
+                            "SANS_BUILD: oui dans l'env de l'étape, sur les produits du job du build (#461)")
         elif not besoins & set(builds):
             messages.append(f"❌ job « {job} » : SANS_BUILD sans le job du build dans ses needs — "
                             "ses produits n'existeraient pas encore (#408)")
@@ -322,6 +323,8 @@ def autotest() -> int:
         (un.replace("    needs: [detection, unitaires]\n", "    needs: detection\n"), 1, "SANS_BUILD sans le build en needs"),
         (un.replace("SANS_BUILD: oui", "CONSTRUIRE_SEUL: oui"), 1, "deux builds"),
         (un.replace("CONSTRUIRE_SEUL: oui", "SANS_BUILD: oui"), 1, "aucun build"),
+        (un.replace("  echantillons:", "      - run: bash scripts/tests-simulateur.sh -only-testing:X\n  echantillons:"), 1,
+         "un passage qui rebâtit dans le job du build"),
     ]
     ko += [nom for texte, code, nom in cas_build if refus_build(texte)[0] != code]
     for nom in ko:

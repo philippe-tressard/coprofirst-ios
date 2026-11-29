@@ -45,7 +45,7 @@ case "$1" in
   test-without-building) exit "$(cat "$FAUX_DOSSIER/sortie-relance")" ;;
   # Un build pour six lots (#408) : la version de Xcode, et le build seul.
   -version) printf 'Xcode 26.6\nBuild version 17F00\n' ;;
-  build-for-testing) exit 0 ;;
+  build-for-testing) cat "$FAUX_DOSSIER/journal-build" 2>/dev/null; exit 0 ;;
   simctl)
     case "$2" in
       list)
@@ -318,6 +318,10 @@ FAUX
   grep -q '^build-for-testing -project .* ENABLE_ONLY_ACTIVE_RESOURCES=NO$' "$d/appels" && ! grep -q '^test-without-building' "$d/appels" \
     && [ "$(cat "$d/produits/version-xcode.txt" 2>/dev/null)" = "Xcode 26.6 Build version 17F00" ] \
     || { echo "❌ le build seul ne construit pas pour tous les appareils, joue des tests ou n'écrit pas sa version de Xcode"; rate=$((rate + 1)); }
+  # Un catalogue aminci malgré l'option : le build échoue, plutôt qu'un iPad joué sans ses images.
+  echo 'actool --filter-for-thinning-device-configuration iPhone18,1' > "$d/journal-build"
+  produits "build aminci pour un appareil : échec" 1 CONSTRUIRE_SEUL
+  rm -f "$d/journal-build"
   produits "produits sans .xctestrun : INCONNU" 2 SANS_BUILD
   ! grep -q '^test-without-building' "$d/appels" \
     || { echo "❌ des tests joués sans produits"; rate=$((rate + 1)); }
