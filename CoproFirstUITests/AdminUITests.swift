@@ -198,7 +198,9 @@ final class AdminUITests: XCTestCase {
         plus.tap()
         let admin = app.libelleAcces("Admin")
         for _ in 0..<6 where !admin.sonde() || !admin.isHittable { app.swipeUp() }
-        admin.tap()
+        // Jusqu'à la barre du Paramétrage : un toucher perdu sous charge se reprend, et se
+        // déclare (#183) — deux rouges de suite en CI sur #455, onglet absent après le toucher.
+        app.toucher(admin, jusqua: app.elementAcces("onglet.maintenance"))
         return app
     }
 }
