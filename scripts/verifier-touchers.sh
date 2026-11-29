@@ -19,11 +19,13 @@
 # Il tient aussi les touchers qui ont leur point commun (`POINTS_COMMUNS`) : ✏️ d'une affaire par
 # `app.ouvrirModificationAffaire()` (#400), le × d'un prestataire par `app.retirerPrestataire(id)`
 # (#390) — une variable qui reçoit leur identifiant est jugée comme lui.
+# Et le détail d'une affaire s'ouvre par `app.ouvrirAffaire(carte, numero:)` (#458) : un toucher nu
+# suivi de `attendreDetailAffaire(…)` est refusé.
 # Appelé par scripts/verifier-depot.sh. Sortie : 0 conforme, 1 refus.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-PLAFOND_TAP=45
+PLAFOND_TAP=43
 POINT_ATTENTE=CoproFirstUITests/Attente.swift
 CLASSES_TOUCHER="CoproFirstUITests/AccesUITests.swift CoproFirstUITests/SuppressionCompteUITests.swift
 CoproFirstUITests/HistoriqueUITests.swift

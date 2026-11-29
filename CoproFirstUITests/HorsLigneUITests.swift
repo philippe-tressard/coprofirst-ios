@@ -47,8 +47,7 @@ final class HorsLigneUITests: XCTestCase {
         XCTAssertTrue(element(app, "horsligne.bandeau").exists, "le bandeau suit d'écran en écran")
         XCTAssertTrue(controle(app, "affaires.nouvelle", actif: false).exists, "« Nouvelle affaire » en place, grisée")
 
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"), "le détail gardé s'ouvre")
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"), "le détail gardé s'ouvre")
         XCTAssertTrue(element(app, "horsligne.bandeau").exists)
         XCTAssertTrue(controle(app, "affaire.suite", actif: false).exists, "« Ajouter une suite » en place, grisée")
         XCTAssertTrue(controle(app, "affaire.modifier", actif: false).exists, "« Modifier » aussi")

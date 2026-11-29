@@ -32,6 +32,12 @@ restées, main 67be1cd), puis une entrée de la barre latérale, une catégorie 
 app.elementAcces("modifier.prestataire.2.retirer")`) est jugée comme lui : c'est par elle que
 le rouge de #390 passait.
 
+Il refuse enfin (#458) le détail d'une affaire ouvert par un toucher NU — `toucher(carte)` ou
+`carte.tap()`, puis `attendreDetailAffaire(…)` : un toucher perdu sous charge laissait le fil, et
+le test rougissait 30 s plus loin, puis sur chaque geste suivant (main be4a5ad). Le point commun
+est `app.ouvrirAffaire(carte, numero:)`, qui touche jusqu'au numéro du détail. Hors de sa vue, et
+dit : une attente du détail qui ne suit pas DIRECTEMENT le toucher.
+
 Exceptions DÉCLARÉES (`EXCEPTIONS`) : un toucher qui n'est pas idempotent — ouvrir un menu,
 qu'une reprise refermerait — reste nu, avec sa raison ; une exception qui ne sert plus
 est refusée.
@@ -69,6 +75,12 @@ POINTS_COMMUNS = {
         'app.toucher(vignette, jusqua: app.elementRetenu("nouvelle.categorie.…")) (#390)'),
     r"avis\.(?:\d+|\\\(\w+\))\.retirer": "app.toucher(retirer, jusqua: confirmation) (#390)",
 }
+#: Le point commun d'une ouverture de détail (#458), conseillé à un toucher nu suivi de l'attente.
+OUVRIR_AFFAIRE = "app.ouvrirAffaire(carte, numero:) (AttenteDetailAffaire.swift, #458)"
+#: L'attente du détail chargé d'une affaire.
+ATTENTE_DETAIL = re.compile(r"(?<![\w])attendreDetailAffaire\s*\(")
+#: Un `tap()` direct qui finit le texte lu.
+TAP_FINAL = re.compile(r"\.tap\(\)\s*$")
 #: `let x = …` ou `var x = …`, jusqu'à la fin de la ligne.
 LIAISON = re.compile(r"\b(?:let|var)\s+(\w+)\s*=\s*([^\n]*)")
 
@@ -106,6 +118,12 @@ def sans_commentaires(texte: str) -> str:
 def arguments(texte: str, debut: int) -> list[str] | None:
     """Les arguments de l'appel dont la parenthèse ouvrante est à `debut`, coupés aux
     virgules de premier niveau ; None si l'appel ne se ferme pas."""
+    lu = appel_lu(texte, debut)
+    return lu[0] if lu else None
+
+
+def appel_lu(texte: str, debut: int) -> tuple[list[str], int] | None:
+    """`arguments`, et la position qui suit la parenthèse fermante ; None si l'appel ne se ferme pas."""
     profondeur, dans_chaine, i, courant, parts = 0, False, debut, [], []
     while i < len(texte):
         c = texte[i]
@@ -127,7 +145,7 @@ def arguments(texte: str, debut: int) -> list[str] | None:
             profondeur -= 1
             if profondeur == 0:
                 parts.append("".join(courant))
-                return [" ".join(p.split()) for p in parts]
+                return [" ".join(p.split()) for p in parts], i + 1
             courant.append(c)
         elif c == "," and profondeur == 1:
             parts.append("".join(courant))
@@ -190,7 +208,28 @@ def nus(chemin: str, texte: str) -> list[tuple[int, str, str | None]]:
         receveur = m.group(1)
         if designe_un_onglet(receveur, liees):
             trouves.append((propre.count("\n", 0, m.start(1)) + 1, f"{receveur}.tap()", point_commun(receveur, liees)))
+    trouves += ouvertures_nues(propre)
     return sorted(trouves)
+
+
+def ouvertures_nues(propre: str) -> list[tuple[int, str, str | None]]:
+    """Les attentes du détail d'une affaire dont l'instruction qui PRÉCÈDE est un toucher nu
+    (sans `jusqua:`), un toucher au dessin ou un `tap()` direct (#458)."""
+    trouves = []
+    for m in ATTENTE_DETAIL.finditer(propre):
+        if propre[max(0, m.start() - 5) : m.start()] == "func ":
+            continue
+        avant = propre[: propre.rfind("\n", 0, m.start()) + 1].rstrip()
+        nu = bool(TAP_FINAL.search(avant))
+        appels = sorted([*APPEL.finditer(avant), *APPEL_DESSIN.finditer(avant)], key=lambda a: a.start())
+        if not nu and appels:
+            dernier = appels[-1]
+            lu = appel_lu(avant, dernier.end() - 1)
+            nu = bool(lu) and lu[1] == len(avant) and not any(a.startswith("jusqua:") for a in lu[0][1:])
+        if nu:
+            ligne = propre.count("\n", 0, m.start()) + 1
+            trouves.append((ligne, "détail ouvert par un toucher nu", OUVRIR_AFFAIRE))
+    return trouves
 
 
 def juger(racine: pathlib.Path, fichiers: list[str]) -> int:
@@ -200,7 +239,7 @@ def juger(racine: pathlib.Path, fichiers: list[str]) -> int:
             if (f, appel) in EXCEPTIONS:
                 servies.add((f, appel))
                 continue
-            conseil = (POINTS_COMMUNS[motif] if motif else
+            conseil = (POINTS_COMMUNS.get(motif, motif) if motif else
                        "app.toucherLOnglet(onglet) ou app.toucher(onglet, jusqua: effet) (#183, #334, #340)")
             print(f"❌ {f}:{ligne} : {appel} — {conseil}")
             fautes += 1
@@ -238,6 +277,10 @@ def autotest() -> int:
         "catégorie nue": 'let panne = el(app, "nouvelle.categorie.panne")\napp.toucher(panne)',
         "catégorie interpolée nue": 'app.toucher(el(app, "nouvelle.categorie.\\(code)"))',
         "retrait d'un avis nu": 'app.toucher(app.elementAcces("avis.9.retirer"), essais: Self.loin)',
+        "détail ouvert nu": 'app.toucher(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
+        "détail ouvert par un tap": 'carte.tap()\n\n    XCTAssertTrue(app.attendreDetailAffaire("A-0031"), "x")',
+        "détail ouvert au dessin": 'app.toucherAuDessin(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
+        "détail ouvert, toucher sur deux lignes": 'app.toucher(\n    carte, essais: 3)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
     }
     admis = {
         "effet": 'app.toucher(app.elementAcces("onglet.x"), jusqua: carte)',
@@ -261,6 +304,11 @@ def autotest() -> int:
         "× lu sans toucher": 'let r = app.elementAcces("modifier.prestataire.2.retirer")\nXCTAssertTrue(r.exists)',
         "variable d'autre chose": 'let r = app.elementAcces("modifier.prestataire.2")\napp.toucher(r)',
         "même nom, autre fichier": "app.toucher(retirer)",
+        "détail par son point commun": 'XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))',
+        "détail jusqu'à son effet": 'toucher(carte, jusqua: numeroDuDetail(numero))\nreturn attendreDetailAffaire(numero)',
+        "détail ouvert par un lien": 'let app = lancer()\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
+        "détail après un autre geste": 'app.toucher(carte)\nXCTAssertTrue(x.exists)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
+        "déclaration du détail": "func attendreDetailAffaire(_ numero: String) -> Bool {",
     }
     ok = True
     for nom, code in refuses.items():

@@ -12,8 +12,7 @@ final class MessagesAffaireUITests: XCTestCase {
         let app = LancementCaptures.lancer()
         let carte = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
 
         // Le message d'un autre n'a pas de geste ; le sien, si.
         XCTAssertFalse(app.elementAcces("message.gestes.502").exists, "le message du conseil")
