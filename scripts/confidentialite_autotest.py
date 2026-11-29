@@ -22,7 +22,8 @@ def _jeu(v) -> object:
         "", "<!-- table:modules -->", "| Module |", "|---|", "| `Foundation` |",
         "", "<!-- table:paquets -->", "| Paquet | Révision | Rôle | Sources |", "|---|---|---|---|",
         "| `p-runtime` | `abc123` | embarqué | `Sources/R` |", "| `p-outil` | `def456` | outil | — |", "",
-        "<!-- description -->", "Aucune publicité, aucune mesure d'audience.", "<!-- /description -->", ""])
+        "<!-- description -->", "Aucune publicité, aucune mesure d'audience.", "<!-- /description -->", "",
+        "<!-- description:tvos -->", "Aucune publicité, aucun traceur.", "<!-- /description:tvos -->", ""])
     projet = "\n".join([
         "targets:", "  CoproFirst:", "    sources:", "      - path: CoproFirst", "    info:",
         "      properties:", "        CFBundleDisplayName: X", "        NSCameraUsageDescription: \"La caméra\"",
@@ -101,6 +102,12 @@ def autotest(v) -> bool:
         ("« aucune mesure d'audience » nie NSPrivacyCollectedDataTypeProductInteraction", lambda e: e.manifeste[
             "NSPrivacyCollectedDataTypes"].append({**e.manifeste["NSPrivacyCollectedDataTypes"][0], v.TYPE: v.TYPE + "ProductInteraction"})),
         ("aucun bloc <!-- description -->", lambda e: fiche(e, "<!-- description -->", "")),
+        # Chaque plateforme a sa description (#320) : celle de l'Apple TV se versionne aussi…
+        ("la description Apple TV du magasin n'est pas versionnée", lambda e: fiche(e, "<!-- description:tvos -->", "")),
+        # … et ne nie pas davantage un type déclaré.
+        ("description Apple TV : « aucune mesure d'audience »", lambda e: (fiche(
+            e, "aucun traceur.", "aucune mesure d'audience."), e.manifeste["NSPrivacyCollectedDataTypes"].append(
+            {**e.manifeste["NSPrivacyCollectedDataTypes"][0], v.TYPE: v.TYPE + "ProductInteraction"}))),
         # Le manifeste propre d'une cible (`confidentialite_cibles.py`) : l'Apple TV (#218, lot 5)…
         ("UserDefaults est appelée par le code de CoproFirstTV", lambda e: e.code.update(
             {"CoproFirstTV/T.swift": e.code["CoproFirstTV/T.swift"] + "let r = UserDefaults.standard\n"})),

@@ -121,6 +121,24 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
 • Meilleure lecture en très grand texte, et de nombreuses corrections.
 ```
 
+- **Apple TV, première version tvOS** (#320) : la TV du compte (#443), seule (décision du
+  29/11/2026 : elle n'attend pas l'Android). Le 29/11, Philippe a ajouté la plateforme tvOS
+  sous la même fiche (« Ajouter une plateforme », achat universel) : version **1.2**
+  « À finaliser avant soumission », publication **automatique** (son choix). Il a déposé
+  les 4 captures 1920 × 1080 (simulateur, API simulée : Fil, tuile agrandie, code en clair
+  et en sombre), le texte promotionnel et la description de `confidentialite.md` §9. Le
+  même jour, il a validé le rendu sur sa télévision : « Oui, rendu validé ». Ce n'est pas
+  un accord de soumission. ⚠️ Le build tvOS **1.2 (3)** envoyé le 28/11 est l'**écran de
+  hall** écarté : il ne se rattache jamais à cette version. Le build de la TV du compte
+  monte `CURRENT_PROJECT_VERSION` ; la version, déjà publiée en 1.2 pour l'iPhone, se
+  monte avec lui, et le champ « Version » de la page tvOS se règle sur elle.
+  Le champ « Nouveautés » a disparu de la page après l'enregistrement : rien à coller.
+  S'il revient, ce texte, sans écran de hall ni conseil :
+
+```text
+Première version pour Apple TV : vos alertes, le Fil et la Communauté de votre résidence sur grand écran, appairée depuis votre iPhone.
+```
+
 `main` avance ensuite sous le dernier numéro : la version suivante monte
 `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` (`project.yml`).
 

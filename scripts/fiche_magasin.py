@@ -27,6 +27,12 @@ import sys
 NOTES = ".claude/skills/publication-app-store/notes-revue.md"
 RELAIS = "CoproFirst/Fonctions/Notifications/Push/RelaisPush.swift"
 DESCRIPTION = re.compile(r"<!-- description -->(.*?)<!-- /description -->", re.S)
+#: Chaque plateforme a sa description dans App Store Connect (#320) : toutes se versionnent
+#: dans la fiche, et `verifier-confidentialite.py` les lit ici, sans recopier le motif.
+DESCRIPTIONS = {
+    "iPhone": DESCRIPTION,
+    "Apple TV": re.compile(r"<!-- description:tvos -->(.*?)<!-- /description:tvos -->", re.S),
+}
 
 #: « Les photos et les documents s'ajoutent depuis le site. » → {photos, documents}
 AJOUT_AU_SITE = re.compile(r"\b(?:Les?|La|L')\s*(\w+)(?: et (?:les?|la|l')\s*(\w+))? s'ajoutent?\b[^\"\n]*\bsite\b")
@@ -68,12 +74,22 @@ def juger(fiche: str, code: dict[str, str], lire) -> list[str]:
         fautes.append(
             f"fiche du magasin : INCONNU — l'app ne dit plus « {' et '.join(sorted(ATTENDUS))} s'ajoutent depuis le"
             f" site » (lu : {sorted(noms) or 'rien'}) ; revoir ce contrôle avec le geste qui les joint (#343)")
-    fautes += [f"description : « {p} » promet de joindre ce que l'app laisse au site (#343)"
-               for p in promesses(bloc.group(1), noms)]
+    # Les autres plateformes (l'Apple TV) : jugées si présentes ; leur absence est la faute
+    # de `verifier-confidentialite.py`, qui exige chaque bloc.
+    autres = {f"description {nom}": b.group(1) for nom, motif in DESCRIPTIONS.items()
+              if motif is not DESCRIPTION and (b := motif.search(fiche))}
+    for quoi, texte in {"description": bloc.group(1), **autres}.items():
+        fautes += [f"{quoi} : « {p} » promet de joindre ce que l'app laisse au site (#343)"
+                   for p in promesses(texte, noms)]
     etat = ALLUME.search(relais)
     if etat is None:
         return fautes + [f"fiche du magasin : INCONNU — `RelaisPush.courant` illisible dans {RELAIS} (#343)"]
     allume = etat.group(1) == "true"
+    if not allume:
+        # L'Apple TV ne reçoit aucune notification poussée : elle n'a rien à en dire, mais
+        # elle n'en décrit aucune tant que le relais est éteint.
+        fautes += [f"{quoi} : « {m.group(0)} » décrit une notification poussée, le relais est éteint (#343)"
+                   for quoi, texte in autres.items() if (m := OFFRE["description"].search(texte))]
     textes = {"description": bloc.group(1), "notes de revue": notes}
     for quoi, texte in textes.items():
         if not allume and (m := OFFRE[quoi].search(texte)):
@@ -89,7 +105,8 @@ def autotest() -> bool:
     code = {"CoproFirst/A.swift": 'let p = "Les photos et les documents s\'ajoutent depuis le site."\n'}
     eteint = "    static let courant = RelaisPush(allume: false, depuis: .plancher)\n"
     juste = ("<!-- description -->\n• Affaires : signalez une panne et suivez-la ; consultez ses photos et ses documents.\n"
-             "Les notifications se lisent sous la cloche : cette version n'en envoie aucune.\n<!-- /description -->")
+             "Les notifications se lisent sous la cloche : cette version n'en envoie aucune.\n<!-- /description -->\n"
+             "<!-- description:tvos -->\n• Fil : consultez les affaires et leurs photos.\n<!-- /description:tvos -->")
     notes = "- Notifications: this version sends no push notification.\n"
 
     def fautes(fiche=juste, code=code, notes=notes, relais=eteint):
@@ -98,6 +115,9 @@ def autotest() -> bool:
 
     ruptures = {
         "promet de joindre": dict(fiche=juste.replace("; consultez ses photos et ses documents", ", avec photos et documents")),
+        "description Apple TV : « avec photos": dict(fiche=juste.replace("consultez les affaires et leurs photos", "les affaires, avec photos")),
+        "description Apple TV : « nouvelle notification.": dict(
+            fiche=juste.replace("leurs photos.\n<!-- /description:tvos", "leurs photos. Vous avez une nouvelle notification.\n<!-- /description:tvos")),
         "ne dit plus": dict(code={"CoproFirst/A.swift": "let p = 1\n"}),
         "décrit une notification poussée": dict(fiche=juste.replace("n'en envoie aucune.", "n'en envoie aucune. Le message est toujours « Vous avez une nouvelle notification. »")),
         "notes de revue : « requested after the user": dict(notes=notes + "- Notifications: requested after the user taps the bell.\n"),

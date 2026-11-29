@@ -428,6 +428,35 @@ Confidentialité. CoproFirst se connecte au site de votre résidence, dont vous 
 ```
 <!-- /description -->
 
+**Apple TV (*App tvOS* › la version)** — sa page a ses propres textes, saisis par Philippe
+le 29/11/2026 pour la première version tvOS (#320) : la TV du compte (#443), sans l'écran
+de hall ni le conseil. Même règle que l'iPhone : une phrase se change ici d'abord, et
+`verifier-confidentialite.py` juge ce bloc aussi (`fiche_magasin.DESCRIPTIONS`). Texte
+promotionnel (il remplace celui de l'iPhone, « dans votre poche ») :
+
+```text
+Le Fil de votre résidence sur grand écran : vos alertes, les actualités et la communauté, d'un coup d'œil depuis votre salon.
+```
+
+Description :
+
+<!-- description:tvos -->
+```text
+CoproFirst sur Apple TV affiche sur votre téléviseur ce qui se passe dans votre résidence, tel que vous le voyez dans l'app.
+
+• Alertes : vos notifications non lues, les urgentes en rouge.
+• Fil : les urgences et les annonces épinglées en tête, puis les affaires et les actualités en carrousel ; consultez aussi les documents.
+• Communauté : le sondage en cours, l'idée la plus soutenue, la dernière petite annonce.
+• Un QR code sur chaque élément l'ouvre sur votre téléphone.
+
+L'Apple TV ne fait que lire : vous répondez, votez et signalez depuis l'app iPhone ou le site.
+
+Pour l'appairer : saisissez l'adresse de votre résidence sur l'Apple TV, puis entrez le code affiché depuis l'app CoproFirst sur votre iPhone (Profil, puis « Mes TV ») ou depuis votre profil sur le site. Vous la retirez au même endroit.
+
+Un compte dans une résidence équipée de CoproFirst est nécessaire. CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos données restent chez votre résidence. Aucune publicité, aucun traceur.
+```
+<!-- /description:tvos -->
+
 **Note pour la revue (*App Review Information*)** : le texte entier, en anglais, est
 [`notes-revue.md`](notes-revue.md) — un seul texte, relu contre le code de la version
 soumise. Il y avait ici une seconde note, en français, qui décrivait encore la
