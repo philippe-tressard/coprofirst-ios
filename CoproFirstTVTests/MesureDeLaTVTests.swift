@@ -91,4 +91,25 @@ struct MesureDeLaTVTests {
         await hall.audience.vider()
         #expect(serveur.recues.isEmpty)
     }
+
+    /// Une TV appairée sous 2.19.0, sur un serveur mis à jour depuis : la version se relit à
+    /// l'entrée en diffusion, se garde, et la mesure part — l'appairage reste le même.
+    @Test func laVersionSeRelitEtOuvreLaMesure() async throws {
+        let serveur = ServeurDeLaMesure()
+        let coffre = CoffreEnMemoire()
+        MemoireEcran(coffre: coffre).ranger(
+            .init(residence: LancementTVSimule.residence(contrat: "2.18.0"), jeton: "secret-tv", portee: .tv))
+        let entree = EntreeTV(service: DecouverteFixe(LancementTVSimule.residence(contrat: "2.19.0")))
+        let hall = HallTV(
+            entree: entree, service: ServiceEcranAPI(transport: serveur), memoire: MemoireEcran(coffre: coffre))
+        hall.audience.noter("/tableau-de-bord")
+        #expect(hall.audience.file.isEmpty, "sous la porte, rien ne se note")
+        await hall.relireLaVersion()
+        #expect(hall.appaire?.residence.versionContrat == "2.19.0")
+        #expect(MemoireEcran(coffre: coffre).lire()?.residence.versionContrat == "2.19.0", "gardée au Trousseau")
+        #expect(hall.appaire?.jeton == "secret-tv")
+        hall.audience.noter("/tableau-de-bord")
+        await hall.audience.vider()
+        #expect(serveur.recues.count == 1)
+    }
 }

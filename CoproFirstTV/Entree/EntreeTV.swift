@@ -46,6 +46,12 @@ final class EntreeTV {
         decouverte.signaler(nil)
     }
 
+    /// `GET /config` relu pour une résidence déjà appairée (`HallTV.relireLaVersion`, #456) ;
+    /// `nil` sans réseau ou sur un refus : on garde ce qu'on avait.
+    func relire(_ residence: Installation) async -> Installation? {
+        try? await service.decouvrir(residence.adresse)
+    }
+
     /// La relecture de `GET /config` qui suit une reprise (`reprendre`) — attendue par les tests.
     private(set) var actualisation: Task<Void, Never>?
 
