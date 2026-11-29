@@ -50,7 +50,15 @@ final class Parcours {
     var changerDeResidence = false
     /// Un élément du fil à ouvrir dès l'arrivée (argument `-ouvrir` des captures, ou la
     /// porte d'une notification, `Destination.Ecran.element`).
-    var aOuvrir: String?
+    var aOuvrir: String? {
+        didSet {
+            #if DEBUG
+            if aOuvrir != oldValue {
+                JournalDuFil.commun.noter("demande \(aOuvrir.map { "posée : \($0)" } ?? "effacée")")
+            }
+            #endif
+        }
+    }
     /// L'onglet affiché dans l'espace de la résidence (identifiant de page).
     var onglet = OrdrePages.idFil {
         didSet { noterLeMarquePage() }
@@ -154,6 +162,9 @@ final class Parcours {
             ouverteDansPlus = place.dansPlus
         }
         presentation = nouvelle
+        #if DEBUG
+        JournalDuFil.commun.noter("présentation : \(nouvelle)")
+        #endif
     }
 
     /// Changer de résidence : retour à la connexion, adresse pré-remplie ou vide.
