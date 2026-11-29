@@ -8,6 +8,8 @@ import SwiftUI
 struct ReglagesDuHall: Equatable {
     /// Une tuile tenue agrandie (`-mise-en-avant <id>`), sans cadence.
     var tenue: String?
+    /// La grille immobile (`-sans-cadence`) : ni cran du carrousel ni mise en avant, pour la mesurer.
+    var sansCadence = false
     /// Le mouvement réduit, en plus du réglage du système (`-mouvement-reduit`).
     var mouvementReduit = false
     /// Une taille de texte imposée (`-grand-texte`) : la plus grande que tient la grille.
@@ -35,7 +37,8 @@ struct DiffusionDuFilView: View {
     ) {
         _diffusion = State(
             initialValue: DiffusionDuFil(
-                residence: appairage.residence, jeton: appairage.jeton, service: service, tenue: reglages.tenue))
+                residence: appairage.residence, jeton: appairage.jeton, service: service, tenue: reglages.tenue,
+                sansCadence: reglages.sansCadence))
         self.retire = retire
     }
 

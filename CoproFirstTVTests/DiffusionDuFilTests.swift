@@ -91,6 +91,29 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
     #expect(await serveur.lectures >= 3, "le Fil se relit toutes les \(RythmeTV.relectureDuFil)")
 }
 
+/// La grille immobile (`-sans-cadence`, pour la mesurer au simulateur) : ni cran ni mise en
+/// avant, et le Fil se relit quand même.
+@MainActor
+@Test func sansCadenceLaGrilleNeBougePasEtLeFilSeRelit() async throws {
+    let serveur = ServeurFilSimule(lecture: .success(try FilSimule.fil()))
+    let horloge = HorlogeSimulee()
+    let ouvertes = TuilesVues()
+    let temoin = Temoin()
+    let modele = DiffusionDuFil(
+        residence: residenceDuHall(), jeton: "j", service: serveur, sansCadence: true,
+        attendre: { duree in
+            horloge.attendre(duree)
+            await MainActor.run { ouvertes.noter(temoin.modele?.enAvant) }
+            if horloge.attentes.count == 5 { await serveur.regler(lecture: .failure(.sessionExpiree)) }
+        })
+    temoin.modele = modele
+    await modele.diffuser()
+    #expect(modele.retire)
+    #expect(ouvertes.distinctes.isEmpty, "aucune mise en avant")
+    #expect(modele.premiere == 0, "aucun cran du carrousel")
+    #expect(await serveur.lectures >= 3, "le Fil se relit")
+}
+
 /// Une tuile qui n'est plus servie se referme à la relecture.
 @MainActor
 @Test func uneTuileQuiNEstPlusServieSeReferme() async {

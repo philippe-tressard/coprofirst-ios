@@ -14,7 +14,7 @@ import SwiftUI
 /// l'appairage dit alors l'Espace CS du site). Le Fil se règle : `-fil-sans urgence,annonce…`
 /// (`FilSimule.Manque`), `-fil-plein` (une alerte, trois urgences, six épinglés),
 /// `-mise-en-avant <tuile>` (une tuile tenue agrandie : `urgence.ticket_ouvert:41`, `epingles`…),
-/// `-mouvement-reduit`, `-grand-texte`. `-a-propos` ouvre « À propos » à l'entrée et à
+/// `-sans-cadence` (la grille immobile, pour la mesurer), `-mouvement-reduit`, `-grand-texte`. `-a-propos` ouvre « À propos » à l'entrée et à
 /// l'appairage (`BoutonAProposTV`), `-composant <nom>` y ouvre les textes d'un paquet ;
 /// `-theme clair|sombre` impose le thème. Debug seul (#84) ; hors de ces arguments, l'app
 /// parle aux vraies installations, et rien n'est gardé au Trousseau.
@@ -57,7 +57,8 @@ enum LancementTVSimule {
 
     static func reglages(_ arguments: [String]) -> ReglagesDuHall {
         ReglagesDuHall(
-            tenue: valeur("-mise-en-avant", arguments), mouvementReduit: arguments.contains("-mouvement-reduit"),
+            tenue: valeur("-mise-en-avant", arguments), sansCadence: arguments.contains("-sans-cadence"),
+            mouvementReduit: arguments.contains("-mouvement-reduit"),
             grandTexte: arguments.contains("-grand-texte"))
     }
 

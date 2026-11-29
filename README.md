@@ -151,6 +151,7 @@ l'iPhone, compilées par la cible (`ElementDuFil(item:)`, `NotificationRecue`, `
 `Annonce`, `SondageResume`), composées par `CompositionDuCompte`. En Debug, `-hall fil|fil-vide`
 le montre sans serveur, réglé par `-fil-sans alertes,urgence,epingles,sondage,idee,annonce`,
 `-contrat 2.17.0` (l'écran du code d'une installation plus ancienne), `-mise-en-avant <tuile>`,
+`-sans-cadence` (la grille immobile, pour la mesurer),
 `-mouvement-reduit` et `-grand-texte` (`LancementTVSimule`, `FilSimule` : les jeux de démo de
 l'iPhone). Elle embarque son propre manifeste de confidentialité
 (`CoproFirstTV/PrivacyInfo.xcprivacy` : rien de collecté, aucune API à raison requise),

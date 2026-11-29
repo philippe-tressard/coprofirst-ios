@@ -27,6 +27,8 @@ final class DiffusionDuFil {
     private let attendre: @Sendable (Duration) async throws -> Void
     /// Une tuile tenue agrandie, sans cadence (Debug : `-mise-en-avant`, pour les captures).
     private let tenue: String?
+    /// La grille immobile (Debug : `-sans-cadence`, pour la mesurer) : ni cran ni mise en avant.
+    private let sansCadence: Bool
     private var cadence = CadenceDuHall()
     /// Le rang de la prochaine tuile à mettre en avant, dans `grille.tour`.
     private var tour = 0
@@ -34,12 +36,14 @@ final class DiffusionDuFil {
 
     init(
         residence: Installation, jeton: JetonMasque, service: any ServiceFilDuHall, tenue: String? = nil,
+        sansCadence: Bool = false,
         attendre: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.residence = residence
         self.jeton = jeton
         self.service = service
         self.tenue = tenue
+        self.sansCadence = sansCadence
         self.attendre = attendre
     }
 
@@ -61,8 +65,9 @@ final class DiffusionDuFil {
         if let tenue { enAvant = tenue }
         while !retire {
             var (geste, attente) = cadence.prochain()
-            // Une tuile tenue ne s'ouvre ni ne se ferme : seule la lecture continue.
-            while tenue != nil, geste != .relire { (geste, attente) = cadence.prochain() }
+            // Une tuile tenue ne s'ouvre ni ne se ferme, une grille immobile ne bouge pas : seule
+            // la lecture continue.
+            while tenue != nil || sansCadence, geste != .relire { (geste, attente) = cadence.prochain() }
             do { try await attendre(attente) } catch { return }
             switch geste {
             case .relire: await relire()
