@@ -314,9 +314,10 @@ FAUX
   }
   rm -rf "$d/produits"
   produits "build seul" 0 CONSTRUIRE_SEUL
-  grep -q '^build-for-testing -project' "$d/appels" && ! grep -q '^test-without-building' "$d/appels" \
+  # Toutes les images, pas celles du seul appareil du build : l'iPad joue ces produits (#461).
+  grep -q '^build-for-testing -project .* ENABLE_ONLY_ACTIVE_RESOURCES=NO$' "$d/appels" && ! grep -q '^test-without-building' "$d/appels" \
     && [ "$(cat "$d/produits/version-xcode.txt" 2>/dev/null)" = "Xcode 26.6 Build version 17F00" ] \
-    || { echo "❌ le build seul ne construit pas, joue des tests ou n'écrit pas sa version de Xcode"; rate=$((rate + 1)); }
+    || { echo "❌ le build seul ne construit pas pour tous les appareils, joue des tests ou n'écrit pas sa version de Xcode"; rate=$((rate + 1)); }
   produits "produits sans .xctestrun : INCONNU" 2 SANS_BUILD
   ! grep -q '^test-without-building' "$d/appels" \
     || { echo "❌ des tests joués sans produits"; rate=$((rate + 1)); }

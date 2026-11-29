@@ -13,8 +13,12 @@
 version: 2
 updates:
   # Les actions de la CI, épinglées par SHA : Dependabot propose le SHA suivant.
+  # Deux dossiers : les workflows, et l'action composite qui reçoit les produits du build
+  # (download-artifact, #461) — `/` seul ne lit que .github/workflows.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/preparer-macos
     schedule:
       interval: weekly
       day: monday

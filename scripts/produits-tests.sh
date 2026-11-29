@@ -33,7 +33,10 @@ construire_produits() {
   local version
   version=$(version_xcode)
   [ -n "$version" ] || { echo "❓ INCONNU : version de Xcode illisible (xcodebuild -version)" >&2; return 2; }
-  lancer "$RESULTATS/build.log" build-for-testing "$@" || {
+  # Les produits se jouent aussi sur l'iPad (#461) : bâti pour UN appareil, le catalogue d'images
+  # ne garde que les siennes (mesuré le 29/11/2026 : `--filter-for-thinning-device-configuration
+  # iPhone18,1`, les seules images @3x et l'icône du téléphone) — ici, toutes.
+  lancer "$RESULTATS/build.log" build-for-testing "$@" ENABLE_ONLY_ACTIVE_RESOURCES=NO || {
     echo "❌ build-for-testing en échec : $RESULTATS/build.log" >&2
     echo "Build des tests : en échec." >> "$RESUME"
     return 1

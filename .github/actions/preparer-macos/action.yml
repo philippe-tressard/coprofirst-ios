@@ -4,6 +4,8 @@
 # La préparation commune des jobs macOS de la CI, écrite une fois (#420) : le Xcode du
 # runner, l'outillage épinglé, puis le projet XcodeGen — sauf `projet: 'false'`, pour le job
 # qui le génère plus tard (Unitaires) ou qui n'en a pas besoin (l'archive de la montre).
+# `produits: 'true'` : le job joue les produits du job `construire` (#408, #461) — l'artefact
+# reçu et déplié à sa place, écrit une fois pour les unitaires, l'iPad et les six lots.
 # Elle suit `actions/checkout`, qui seul rend ce fichier lisible.
 name: Préparer un job macOS
 description: Xcode du runner, outillage épinglé (outillage.env) et projet Xcode (XcodeGen)
@@ -11,6 +13,9 @@ inputs:
   projet:
     description: Générer le projet Xcode (XcodeGen)
     default: "true"
+  produits:
+    description: Recevoir les produits du job « construire » (le job l'a dans ses needs)
+    default: "false"
 runs:
   using: composite
   steps:
@@ -24,3 +29,13 @@ runs:
       if: inputs.projet == 'true'
       shell: bash
       run: bash scripts/generer-projet.sh
+    # L'artefact est une archive tar : un artefact déplié perd les bits d'exécution (#408).
+    - name: Produits du build (artefact du job « construire »)
+      if: inputs.produits == 'true'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: produits-tests.tar.gz
+    - name: Produits du build reçus (#408)
+      if: inputs.produits == 'true'
+      shell: bash
+      run: mkdir -p .build/DerivedData/Build && tar -xzf produits-tests.tar.gz -C .build/DerivedData/Build
