@@ -34,6 +34,11 @@ DESCRIPTIONS = {
     "Apple TV": re.compile(r"<!-- description:tvos -->(.*?)<!-- /description:tvos -->", re.S),
 }
 
+#: Le champ « Remarques » d'App Store Connect plafonne à 4000 caractères (refus constaté
+#: le 29/11/2026, #320) : chaque texte à coller des notes de revue se mesure.
+PLAFOND_NOTES = 4000
+TEXTE_A_COLLER = re.compile(r"^## Texte à coller[^\n]*\n.*?^```text\n(.*?)^```", re.S | re.M)
+
 #: « Les photos et les documents s'ajoutent depuis le site. » → {photos, documents}
 AJOUT_AU_SITE = re.compile(r"\b(?:Les?|La|L')\s*(\w+)(?: et (?:les?|la|l')\s*(\w+))? s'ajoutent?\b[^\"\n]*\bsite\b")
 LECTURE = re.compile(r"\b(consultez|voyez|retrouvez|lisez|regardez|ouvrez)\b", re.I)
@@ -69,6 +74,11 @@ def juger(fiche: str, code: dict[str, str], lire) -> list[str]:
     if bloc is None or notes is None or relais is None:
         return [f"fiche du magasin : INCONNU — description, {NOTES} ou {RELAIS} illisible (#343)"]
     fautes = []
+    a_coller = [t.rstrip("\n") for t in TEXTE_A_COLLER.findall(notes)]
+    if not a_coller:
+        fautes.append(f"notes de revue : INCONNU — aucun bloc « ## Texte à coller » lisible dans {NOTES} (#320)")
+    fautes += [f"notes de revue : un texte à coller fait {len(t)} caractères, au-delà des {PLAFOND_NOTES}"
+               f" du champ « Remarques » (« {t[:40]}… », #320)" for t in a_coller if len(t) > PLAFOND_NOTES]
     noms = ajouts_au_site(code)
     if not ATTENDUS <= noms:
         fautes.append(
@@ -107,7 +117,7 @@ def autotest() -> bool:
     juste = ("<!-- description -->\n• Affaires : signalez une panne et suivez-la ; consultez ses photos et ses documents.\n"
              "Les notifications se lisent sous la cloche : cette version n'en envoie aucune.\n<!-- /description -->\n"
              "<!-- description:tvos -->\n• Fil : consultez les affaires et leurs photos.\n<!-- /description:tvos -->")
-    notes = "- Notifications: this version sends no push notification.\n"
+    notes = "## Texte à coller : iPhone\n\n```text\n- Notifications: this version sends no push notification.\n```\n"
 
     def fautes(fiche=juste, code=code, notes=notes, relais=eteint):
         fichiers = {NOTES: notes, RELAIS: relais}
@@ -122,6 +132,8 @@ def autotest() -> bool:
         "décrit une notification poussée": dict(fiche=juste.replace("n'en envoie aucune.", "n'en envoie aucune. Le message est toujours « Vous avez une nouvelle notification. »")),
         "notes de revue : « requested after the user": dict(notes=notes + "- Notifications: requested after the user taps the bell.\n"),
         "notes de revue : ne dit pas": dict(notes="- Camera: QR code only.\n"),
+        "au-delà des 4000": dict(notes=notes.replace("```\n", "x" * PLAFOND_NOTES + "\n```\n", 1)),
+        "aucun bloc « ## Texte à coller »": dict(notes=notes.replace("## Texte à coller", "## Texte")),
         "alors que le relais est allumé": dict(relais=eteint.replace("false", "true")),
         "`RelaisPush.courant` illisible": dict(relais="struct RelaisPush {}\n"),
         "illisible": dict(notes=None),
