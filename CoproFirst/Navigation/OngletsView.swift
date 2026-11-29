@@ -28,6 +28,9 @@ struct OngletsView: View {
             }
         }
         .tint(palette.primary)
+        #if DEBUG
+        .overlay(alignment: .topLeading) { JournalDuFilCache() }
+        #endif
         // L'affaire d'un lien ou d'une notification, quand son onglet n'est pas dans la barre.
         .sheet(item: $parcours.porte.affaireEnFeuille) { affaire in
             NavigationStack {
