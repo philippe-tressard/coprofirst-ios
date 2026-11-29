@@ -17,7 +17,8 @@
 #     simulateur (#108) ; le verrou commun du poste pris d'abord, ni repris s'il est
 #     tenu, ni en CI, et son absence dite (#255) ;
 #   - un build pour six lots (#408) : le build seul, les produits reçus, absents, mêlés ou
-#     d'un autre Xcode.
+#     d'un autre Xcode ;
+#   - la limite par test posée, et un xcodebuild muet coupé, INCONNU, son test nommé (#457).
 #
 # Un contrôle qui ne refuse rien ne prouve rien : chaque cas a été vu rouge en
 # retirant la ligne qu'il éprouve.
@@ -119,6 +120,9 @@ FAUX
   scenario "vert d'emblée" 0 "$vert" 0 0 non
   grep -q '^Tests joués : 1 passé' "$d/resume.md" \
     || { echo "❌ le compte des tests joués ne se dit pas au résumé"; rate=$((rate + 1)); }
+  # Chaque test sous sa limite (#457) : l'option retirée, un test figé tiendrait le lot entier.
+  grep -q '^test .*-test-timeouts-enabled YES -default-test-execution-time-allowance 2400 -maximum-test-execution-time-allowance 2400' \
+    "$d/appels" || { echo "❌ le passage ne pose pas la limite par test (#457)"; rate=$((rate + 1)); }
   # Le système joué et celui de la CI se disent au résumé (#287) ; illisible : INCONNU, dit.
   grep -q '^Système : INCONNU — la version jouée ne se lit pas' "$d/resume.md" \
     || { echo "❌ un système illisible ne se dit pas INCONNU au résumé"; rate=$((rate + 1)); }
@@ -242,6 +246,17 @@ FAUX
       || ! grep -q 'Relance déclarée' "$d/resume.md" || ! grep -q '::warning' "$d/sortie.txt"; then
     echo "❌ la relance ne vise pas le seul test tombé, ou ne se déclare pas"; rate=$((rate + 1))
   fi
+  # Un xcodebuild qui gèle sans un mot (#457) : coupé au silence, INCONNU, le test nommé, et
+  # sans la relance que ce résumé ouvrirait. Le gel lâché au bout de 20 s : sans la coupure, ce
+  # cas rougit au lieu de figer l'autotest.
+  local sans_gel=$journal_essai
+  journal_essai+=$'\n'"Test Case '-[CoproFirstUITests.AccesUITests testSignalerPerduPuisDeclarer]' started."
+  touch "$d/retenir"; (sleep 20; rm -f "$d/retenir") &
+  SILENCE_MAX=1 scenario "xcodebuild muet : INCONNU, sans relance" 65 \
+    '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 2 non "$vert"
+  rm -f "$d/retenir"; journal_essai=$sans_gel
+  grep -q '^\*\*xcodebuild muet (#457)\*\* : aucune sortie en 1 s, coupé — dernier test commencé : `AccesUITests/testSignalerPerduPuisDeclarer`' \
+    "$d/resume.md" || { echo "❌ un xcodebuild muet ne se coupe pas, ou ne nomme pas son test (#457)"; rate=$((rate + 1)); }
   scenario "perte de connexion, relance rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 65 65 oui
   scenario "relance qui ne joue rien : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 1 oui "$vide"
   scenario "résumé de la relance illisible : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 1 oui
