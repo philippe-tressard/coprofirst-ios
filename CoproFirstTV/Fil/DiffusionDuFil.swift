@@ -5,7 +5,7 @@ import ClientAPI
 import Foundation
 import Observation
 
-/// La diffusion du Fil en tuiles (#429) : la dernière lecture, la carte du carrousel en tête,
+/// La diffusion du Fil du compte en tuiles (#429, #443) : la dernière lecture, la carte du carrousel en tête,
 /// la tuile mise en avant — et le rythme (`CadenceDuHall`) qui les fait avancer.
 ///
 /// Le réseau manque : la dernière lecture reste à l'écran. Le jeton est retiré ou échu (401) :
@@ -27,6 +27,8 @@ final class DiffusionDuFil {
     private let attendre: @Sendable (Duration) async throws -> Void
     /// Une tuile tenue agrandie, sans cadence (Debug : `-mise-en-avant`, pour les captures).
     private let tenue: String?
+    /// La grille immobile (Debug : `-sans-cadence`, pour la mesurer) : ni cran ni mise en avant.
+    private let sansCadence: Bool
     private var cadence = CadenceDuHall()
     /// Le rang de la prochaine tuile à mettre en avant, dans `grille.tour`.
     private var tour = 0
@@ -34,12 +36,14 @@ final class DiffusionDuFil {
 
     init(
         residence: Installation, jeton: JetonMasque, service: any ServiceFilDuHall, tenue: String? = nil,
+        sansCadence: Bool = false,
         attendre: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.residence = residence
         self.jeton = jeton
         self.service = service
         self.tenue = tenue
+        self.sansCadence = sansCadence
         self.attendre = attendre
     }
 
@@ -61,8 +65,9 @@ final class DiffusionDuFil {
         if let tenue { enAvant = tenue }
         while !retire {
             var (geste, attente) = cadence.prochain()
-            // Une tuile tenue ne s'ouvre ni ne se ferme : seule la lecture continue.
-            while tenue != nil, geste != .relire { (geste, attente) = cadence.prochain() }
+            // Une tuile tenue ne s'ouvre ni ne se ferme, une grille immobile ne bouge pas : seule
+            // la lecture continue.
+            while tenue != nil || sansCadence, geste != .relire { (geste, attente) = cadence.prochain() }
             do { try await attendre(attente) } catch { return }
             switch geste {
             case .relire: await relire()
@@ -106,18 +111,16 @@ final class DiffusionDuFil {
         cadence.ouverte()
     }
 
-    /// Les photos d'un élément, lues une fois avec le jeton. Une photo illisible est sautée, et
-    /// l'élément se relira à son prochain passage.
-    func photosDe(_ source: SourcePhoto, nombre: Int) async -> [Data] {
+    /// Les photos d'un élément, lues une fois avec le jeton. Une photo illisible — refusée
+    /// comprise : `/uploads` passe par Caddy, et les lectures de l'API disent seules un jeton
+    /// retiré — est sautée, et l'élément se relira à son prochain passage.
+    func photosDe(_ source: SourcePhoto) async -> [Data] {
         if let connues = photos[source] { return connues }
         var lues: [Data] = []
         var complete = true
-        for rang in 0..<nombre {
+        for chemin in chemins(source) {
             do {
-                lues.append(try await service.photo(source, rang: rang, residence.adresse, jeton: jeton))
-            } catch ErreurService.sessionExpiree {
-                retire = true
-                return []
+                lues.append(try await service.photo(chemin, residence.adresse, jeton: jeton))
             } catch {
                 complete = false
             }
@@ -134,6 +137,14 @@ final class DiffusionDuFil {
         switch source {
         case .element(let id): fil.elements.contains { $0.id == id }
         case .annonce(let id): fil.communaute.annonce?.id == id
+        }
+    }
+
+    /// Les chemins servis des photos d'une source, dans la dernière lecture.
+    private func chemins(_ source: SourcePhoto) -> [String] {
+        switch source {
+        case .element(let id): fil.elements.first { $0.id == id }?.photos ?? []
+        case .annonce(let id): fil.communaute.annonce.flatMap { $0.id == id ? $0.photos : nil } ?? []
         }
     }
 }

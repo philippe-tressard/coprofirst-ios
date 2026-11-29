@@ -22,7 +22,7 @@ struct EspaceCSView: View {
             contexte: contexte,
             page: PageAOnglets(
                 id: "espace-cs", ecrans: OngletsEspaceCS.ecrans, descriptifs: Self.descriptifs,
-                reserve: TextesEspaceCS.reserve))
+                reserve: TextesEspaceCS.reserve, retires: OngletsEspaceCS.retires))
     }
 
     /// Les descriptifs du site, moins ceux qui promettent un geste que l'app laisse au site

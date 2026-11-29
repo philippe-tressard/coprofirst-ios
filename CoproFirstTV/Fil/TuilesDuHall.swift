@@ -14,6 +14,7 @@ struct TuileView: View {
     var body: some View {
         Group {
             switch tuile {
+            case .alertes(let alertes): TuileAlertes(alertes: alertes).surfaceDeTuile(palette.infoFond)
             case .urgence(let element): urgence(element)
             case .epingles(let elements): epingles(elements)
             case .sondage(let sondage):
@@ -33,7 +34,6 @@ struct TuileView: View {
         .accessibilityIdentifier("hall.tuile.\(tuile.id)")
     }
 
-    /// Rouge plein, comme l'urgence du Fil du site.
     /// Rouge plein, comme l'urgence du Fil du site. Le QR code à droite, les vignettes en bas : à
     /// trois urgences, la colonne du texte garde sa largeur.
     private func urgence(_ element: ElementDuHall) -> some View {
@@ -53,7 +53,7 @@ struct TuileView: View {
             HStack(alignment: .bottom, spacing: 12) {
                 LigneDuLieu(element: element)
                 Spacer(minLength: 0)
-                VignettesDuHall(source: .element(element.id), nombre: element.photos, diffusion: diffusion)
+                VignettesDuHall(source: .element(element.id), nombre: element.photos.count, diffusion: diffusion)
             }
         }
         .foregroundStyle(palette.surPlein)
@@ -131,7 +131,7 @@ struct TuileView: View {
     }
 }
 
-/// La petite annonce : sa photo en vignette, son prix, son QR code.
+/// La petite annonce : sa photo en vignette, son prix, son auteur, son QR code.
 private struct AnnonceView: View {
     let annonce: AnnonceALaUne
     let diffusion: DiffusionDuFil
@@ -145,8 +145,11 @@ private struct AnnonceView: View {
                     .foregroundStyle(palette[keyPath: nature.couleur])
                 Text(annonce.titre).font(.headline).lineLimit(2)
                 if let prix = AnnoncePrix.texte(annonce) { Text(prix).font(.callout.monospacedDigit()) }
+                if let auteur = annonce.auteur {
+                    Text(EcranDeHall.parAuteur(auteur)).font(.caption).foregroundStyle(palette.textMuted).lineLimit(1)
+                }
                 Spacer(minLength: 0)
-                VignettesDuHall(source: .annonce(annonce.id), nombre: annonce.photos, diffusion: diffusion)
+                VignettesDuHall(source: .annonce(annonce.id), nombre: annonce.photos.count, diffusion: diffusion)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .center, spacing: 6) {
@@ -219,7 +222,7 @@ struct VignettesDuHall: View {
             }
             .accessibilityHidden(true)
             .task(id: source) {
-                photos = await diffusion.photosDe(source, nombre: nombre).compactMap(UIImage.init(data:))
+                photos = await diffusion.photosDe(source).compactMap(UIImage.init(data:))
             }
         }
     }

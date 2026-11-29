@@ -32,7 +32,7 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 | Sur iPad, Profil et À propos sont dans la barre latérale, pas sous « Plus » | `BarreLateraleUITests` (#221) |
 | Code source ouvert, lien dans l'app | Plus › À propos › « Code source de l'app » (AGPL §13) |
 | Apple Watch (depuis la 1.2) : la cloche de la dernière résidence ouverte, en lecture seule ; un jeton de montre (cloche seule, 30 jours, révocable) remis par l'iPhone, retiré à la déconnexion | `CoproFirst/Fonctions/Notifications/Montre/` (`LiaisonMontre.active`, allumée le 26/11/2026) ; `CoproFirstWatch/` ; route `/montres` (coprofirst#2771) |
-| Apple TV (depuis la 1.2) : l'écran du hall, sans compte, appairé par un code de huit lettres (dix minutes) saisi dans Espace CS › « Écrans du hall » › « Appairer un écran » ; lecture seule des annonces de hall | `CoproFirstTV/` ; `CoproFirst/Fonctions/EspaceCS/Ecrans/TextesEcransCS.swift` ; décision du 20/11/2026 dans #320 (compte de démo du conseil) — **l'accès de `user-cs` à l'onglet et des annonces de hall en cours sur la démo : à constater avant de soumettre** |
+| Apple TV (première publication tvOS, #320, #443) : la TV d'un compte, appairée par un code de huit lettres (dix minutes) saisi depuis le Profil de l'iPhone (« Mes TV » › « Appairer une TV »), par tout profil ; lecture seule des alertes, du Fil et de la Communauté du compte | `CoproFirstTV/` ; `CoproFirst/Fonctions/Profil/Televisions/TextesTelevisions.swift` — **la démo doit servir au moins le contrat 2.18.0 avant de soumettre** : à 2.17.0, l'iPhone n'offre aucun appairage et la revue ne pourrait pas appairer la TV |
 
 ## Texte à coller
 
@@ -102,18 +102,20 @@ open the residence: the iPhone gives the watch a token that can only read the no
 from the watch. Signing out on the iPhone revokes the watch's access.
 
 APPLE TV
-The Apple TV app is the hall screen of a residence: it shows the residence's current
-hall announcements, read-only, with no account on the TV. To try it:
+The Apple TV app is the TV of an account: once paired from the iPhone, it shows,
+read-only, what that account sees in the residence — its unread notifications, the
+residence feed and the community (poll, idea, classified ad). Nothing can be changed
+from the TV. To try it:
 1. Open the app on the Apple TV and choose "Essayer la démo" (or type a residence's
    address, then "Continuer"): it shows an eight-letter pairing code, valid ten minutes.
-2. On the iPhone, sign in to the demo with the "Conseil syndical" persona (user-cs),
-   then More > Espace CS > "Écrans du hall" > "Appairer un écran"; type the code, a
-   name and the announcements to show.
-3. The TV then shows the hall announcements, or "Aucune annonce en ce moment" when there
-   are none. "Retirer" on the iPhone unpairs it; on the TV, a click of the remote offers
-   "Désappairer".
-The TV's "À propos" (on the pairing screen, or a click of the remote while announcements
-play) shows the app's source code address, its licence and the third-party components.
+2. On the iPhone, sign in to the demo with any persona, then More > Profil >
+   "Mes TV" > "Appairer une TV"; type the code and a name (e.g. "Salon").
+3. The TV then shows the account's notices, feed and community as tiles; one tile
+   grows every 30 seconds. "Retirer" in "Mes TV" on the iPhone unpairs it; on the TV,
+   a click of the remote offers "Désappairer". Signing out on the iPhone does not
+   unpair the TV.
+The TV's "À propos" (on the pairing screen, or a click of the remote while the feed
+plays) shows the app's source code address, its licence and the third-party components.
 
 SOURCE CODE
 The app is free software (AGPL-3.0 with an additional permission for App Store

@@ -61,7 +61,7 @@ Les seuls fichiers qui ouvrent une connexion (`URLSession`, `URLRequest`) :
 | `CoproFirst/Session/PreuveAASA.swift` | l'installation choisie | lecture de `/.well-known/apple-app-site-association`, sans cookie |
 | `CoproFirstWatch/Cloche/ClocheParJeton.swift` | la résidence reliée à l'Apple Watch (#226) | `GET /notifications` seul, par le client généré, le jeton de montre en porteur ; session éphémère, sans cookie |
 | `CoproFirstTV/Entree/DecouverteAPI.swift` | l'installation saisie sur l'Apple TV | GET /config par le client généré, session éphémère, sans cookie ni compte |
-| `CoproFirstTV/Appairage/ServiceEcranTV+API.swift` | l'installation de l'écran de hall (Apple TV) | l'appairage (codes tirés par le serveur), puis la lecture des affiches et de leurs images avec le jeton de l'écran — session éphémère, sans cookie ni compte de personne |
+| `CoproFirstTV/Appairage/ServiceEcranTV+API.swift`, `CoproFirstTV/Fil/FilDuCompte+API.swift` | l'installation de l'Apple TV | l'appairage (codes tirés par le serveur), puis, avec le jeton « tv » du compte (#443), la LECTURE de ses alertes, de son Fil et de sa Communauté (GET seul) et de leurs photos de `/uploads/` (par l'intercepteur du jeton, vers l'hôte de l'installation seul) ; ou, sous 2.18.0, les affiches d'un écran de hall — session éphémère, sans cookie ; rien n'est envoyé que le jeton |
 | `CoproFirst/Entree/Contenu/Vitrine.swift` | `coprofirst.fr` (l'éditeur) | lecture de `contenu.json` à l'ouverture de l'accueil, sans cookie ni identifiant |
 
 Preuves : `CoproFirst/Session/ServiceAPI.swift` › `let configuration = URLSessionConfiguration.ephemeral` ;
@@ -84,7 +84,7 @@ relais de l'éditeur, puis par Apple (§4).
 | le courriel de la dernière connexion, par résidence | Trousseau, sans biométrie | `CoproFirst/Session/InstallationsConnues.swift` › `coffre.ranger(Data(email.utf8), Self.prefixeIdentifiant + installation.hote)` |
 | le profil dans la résidence (statut, rôles, logement) | Trousseau, sans biométrie | `CoproFirst/Session/InstallationsConnues.swift` › `coffre.ranger(donnees, Self.prefixeProfil + installation.hote)` ; `CoproFirst/Session/CoffreDuCompte.swift` › `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` |
 | l'identifiant du compte dans la résidence (`id` de `GET /auth/me`, #94), le temps d'une session : il dit quel compte d'« Utilisateurs » est celui du lecteur | avec le profil, au Trousseau ; effacé à la déconnexion | `CoproFirst/Donnees/ProfilResidence.swift` › `idCompte: moi.id` ; `CoproFirst/Session/Parcours.swift` › `connues.oublierLeCompte(installation)` |
-| Apple TV : l'appairage de l'écran de hall (sa résidence et le jeton de l'écran, qui ne lit que les affiches de son périmètre) ; oublié quand le serveur ne reconnaît plus le jeton, ou désappairé au hall | Trousseau, sans biométrie, jamais synchronisé | `CoproFirstTV/Appairage/MemoireEcran.swift` › `private static let cle = "ecran-de-hall"` ; `CoproFirstTV/EcranDeHall/HallTV.swift` › `memoire.oublier()` |
+| Apple TV : l'appairage (sa résidence, le jeton et sa portée — « tv », qui lit ce que le compte voit, sans rien écrire, #443 ; ou « écran », les affiches d'un hall) ; oublié quand le serveur ne reconnaît plus le jeton (TV retirée du profil, échue), ou désappairé à la télécommande. Ce que la TV lit n'est gardé qu'en mémoire, jamais sur le disque | Trousseau, sans biométrie, jamais synchronisé | `CoproFirstTV/Appairage/MemoireEcran.swift` › `private static let cle = "ecran-de-hall"` ; `CoproFirstTV/EcranDeHall/HallTV.swift` › `memoire.oublier()` |
 | l'identifiant de l'Apple Watch reliée, par résidence (#226) — jamais son jeton | réglages | `CoproFirst/Fonctions/Notifications/Montre/LiaisonsMontre.swift` › `"montre:\(installation.hote)"` |
 | **sur l'Apple Watch** : la résidence reliée (adresse, nom) et son jeton de montre (#226) | Trousseau de la montre, sans invite, jamais synchronisé ; effacé quand l'iPhone ferme la résidence ou que le serveur refuse le jeton | `CoproFirstWatch/Liaison/CoffreLiaison.swift` › `CoffreTrousseau(service: "fr.coprofirst.app.montre.liaison")` ; `CoproFirstWatch/Liaison/LiaisonDeLaMontre.swift` › `if luAuCoffre { coffre.effacer() }` |
 | **sur l'Apple Watch** : la dernière cloche lue en ligne (titres, corps, dates des alertes), pour la relire sans réseau (#226, lot 3) | `Application Support` de la montre, chiffré jusqu'au premier déverrouillage, **exclu des sauvegardes** ; effacée au-delà de 7 jours, et dès que la montre n'est plus reliée ou que le jeton est refusé | `CoproFirstWatch/HorsLigne/ClocheGardee.swift` › `valeurs.isExcludedFromBackup = true` ; `CoproFirstWatch/HorsLigne/ClocheGardee.swift` › `maintenant.timeIntervalSince(gardee.aJourAu) <= LectureGardee.dureeMax` ; `CoproFirstWatch/Liaison/LiaisonDeLaMontre.swift` › `garde.effacer()` |
@@ -259,8 +259,8 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `patchAnnoncesHallAnnonceId` | — |
 | `deleteAnnoncesHallAnnonceId` | — |
 | `postAnnoncesHallAnnonceIdRenvoyerEmail` | — |
-| `postEcrans` | `OtherUserContent` |
-| `deleteEcransEcranId` | — |
+| `postTelevisions` | `OtherUserContent` |
+| `deleteTelevisionsTelevisionId` | — |
 | `postEcransAppairage` | — |
 | `postEcransAppairageJeton` | — |
 | `postIdees` | `OtherUserContent` |

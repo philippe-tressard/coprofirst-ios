@@ -76,19 +76,42 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
         attendre: { duree in
             horloge.attendre(duree)
             await MainActor.run { ouvertes.noter(temoin.modele?.enAvant) }
-            if horloge.attentes.count == 40 { await serveur.regler(lecture: .failure(.sessionExpiree)) }
+            if horloge.attentes.count == 50 { await serveur.regler(lecture: .failure(.sessionExpiree)) }
         })
     temoin.modele = modele
     await modele.diffuser()
     #expect(modele.retire)
     let vues = ouvertes.distinctes
     #expect(
-        Array(vues.prefix(5))
-            == ["urgence.ticket_ouvert:41", "epingles", "sondage.12", "idee.3", "annonce.21"],
-        "le haut, puis la communauté")
-    #expect(vues.count > 5 && vues[5].hasPrefix("carte."), "puis la carte en tête du carrousel")
+        Array(vues.prefix(6))
+            == ["alertes", "urgence.ticket_ouvert:41", "epingles", "sondage.12", "idee.3", "annonce.21"],
+        "le haut (les alertes d'abord), puis la communauté")
+    #expect(vues.count > 6 && vues[6].hasPrefix("carte."), "puis la carte en tête du carrousel")
     #expect(ouvertes.fermetures > 0, "chaque mise en avant se referme")
     #expect(await serveur.lectures >= 3, "le Fil se relit toutes les \(RythmeTV.relectureDuFil)")
+}
+
+/// La grille immobile (`-sans-cadence`, pour la mesurer au simulateur) : ni cran ni mise en
+/// avant, et le Fil se relit quand même.
+@MainActor
+@Test func sansCadenceLaGrilleNeBougePasEtLeFilSeRelit() async throws {
+    let serveur = ServeurFilSimule(lecture: .success(try FilSimule.fil()))
+    let horloge = HorlogeSimulee()
+    let ouvertes = TuilesVues()
+    let temoin = Temoin()
+    let modele = DiffusionDuFil(
+        residence: residenceDuHall(), jeton: "j", service: serveur, sansCadence: true,
+        attendre: { duree in
+            horloge.attendre(duree)
+            await MainActor.run { ouvertes.noter(temoin.modele?.enAvant) }
+            if horloge.attentes.count == 5 { await serveur.regler(lecture: .failure(.sessionExpiree)) }
+        })
+    temoin.modele = modele
+    await modele.diffuser()
+    #expect(modele.retire)
+    #expect(ouvertes.distinctes.isEmpty, "aucune mise en avant")
+    #expect(modele.premiere == 0, "aucun cran du carrousel")
+    #expect(await serveur.lectures >= 3, "le Fil se relit")
 }
 
 /// Une tuile qui n'est plus servie se referme à la relecture.
@@ -112,13 +135,15 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
     let modele = diffusion(serveur)
     await modele.relire()
     let source = SourcePhoto.element("ticket_ouvert:1")
-    #expect(await modele.photosDe(source, nombre: 2).count == 2)
-    _ = await modele.photosDe(source, nombre: 2)
-    #expect(await serveur.photosLues == [source, source], "deux photos, lues une seule fois")
+    #expect(await modele.photosDe(source).count == 2)
+    _ = await modele.photosDe(source)
+    #expect(
+        await serveur.photosLues == ["/uploads/tickets/1-0.jpg", "/uploads/tickets/1-1.jpg"],
+        "deux photos, par leur chemin servi, lues une seule fois")
     await serveur.regler(lecture: .success(reste([5])))
     await modele.relire()
-    _ = await modele.photosDe(source, nombre: 2)
-    #expect(await serveur.photosLues.count == 4, "l'élément parti, sa copie aussi")
+    #expect(await modele.photosDe(source).isEmpty, "l'élément parti, plus rien à lire")
+    #expect(await serveur.photosLues.count == 2, "l'élément parti, sa copie aussi")
 }
 
 /// Le QR code porte l'adresse servie, sur le site de la résidence — relu par Core Image.
@@ -135,20 +160,23 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
     #expect(lus == [adresse.absoluteString])
 }
 
-/// Le Fil simulé : les jeux de démo de l'iPhone, passés par les décisions du serveur — le
-/// registre servi, ce qui n'est lu que par une partie des résidents laissé de côté, la
-/// communauté à la une avec ses compteurs.
+/// Le Fil simulé : les jeux de démo de l'iPhone, composés par la fonction du service réel —
+/// tout ce que le compte voit (#443), le registre servi, les alertes non lues, la communauté
+/// avec ses compteurs et l'auteur de l'annonce.
 @Test func leFilSimuleSertLesJeuxDeDemoDeLIPhone() throws {
     let fil = try FilSimule.fil()
     #expect(fil.du(.urgent).map(\.id) == ["ticket_ouvert:41"])
     #expect(fil.du(.epingle).map(\.id) == ["publication:12", "point_conseil:2"])
-    #expect(!fil.elements.contains { $0.id == "ticket_mis_a_jour:44" }, "lu par les copropriétaires seuls")
-    #expect(fil.elements.first { $0.id == "ticket_ouvert:41" }?.photos == 4)
+    #expect(fil.elements.contains { $0.id == "ticket_mis_a_jour:44" }, "tout ce que le compte voit, plus le hall")
+    #expect(fil.elements.first { $0.id == "ticket_ouvert:41" }?.photos.count == 4)
+    #expect(fil.alertes.map(\.id) == [5, 4], "les deux alertes non lues de la cloche de démo")
     #expect(fil.communaute.sondage?.votants == 29)
     #expect(fil.communaute.idee?.soutiens == 18)
     #expect(fil.communaute.annonce?.prixCentimes == 18_000)
-    let sans = try FilSimule.fil(sans: [.urgence, .idee])
+    #expect(fil.communaute.annonce?.auteur != nil, "l'auteur tel que le compte le lit")
+    let sans = try FilSimule.fil(sans: [.urgence, .idee, .alertes])
     #expect(sans.du(.urgent).isEmpty && sans.communaute.idee == nil && sans.communaute.sondage != nil)
+    #expect(sans.alertes.isEmpty)
 }
 
 /// La diffusion, lue depuis son attente.

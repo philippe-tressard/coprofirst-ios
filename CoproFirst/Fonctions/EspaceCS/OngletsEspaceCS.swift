@@ -26,7 +26,11 @@ enum OngletsEspaceCS {
         "annuaire": OngletAnnuaireCS.self,
 
         "courriels": OngletCourriels.self,
-
-        "ecrans": OngletEcransCS.self,
     ]
+
+    /// Les onglets du site que l'app RETIRE exprès — ni « Bientôt », ni dans la barre :
+    /// « Écrans du hall » (`ecrans`, #295), retiré le 29/11/2026 (#443) — l'Apple TV s'appaire
+    /// désormais depuis Profil › Mes TV, et le site retire la page avec la coupure des écrans
+    /// de hall (coprofirst#3185). La ligne part quand le plancher ne sert plus l'onglet.
+    static let retires: Set<String> = ["ecrans"]
 }

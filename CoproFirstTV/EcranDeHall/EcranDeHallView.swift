@@ -17,21 +17,29 @@ struct EcranDeHallView: View {
                 EntreeTVView(entree: hall.entree)
                     .padding(Mise.marge)
             case .appairage(let residence):
-                AppairageTVView(residence: residence, service: hall.service) { jeton in
-                    hall.appairer(residence, jeton: jeton)
+                AppairageTVView(residence: residence, service: hall.service) { jeton, portee in
+                    hall.appairer(residence, jeton: jeton, portee: portee)
                 } changer: {
                     withAnimation(.snappy) { hall.entree.changer() }
                 }
                 .padding(Mise.marge)
                 .id(residence.adresse)
             case .diffusion(let appairage):
-                // Le Fil quand le service le sert (#429) ; les affiches sinon.
-                if let fil = hall.service.filDuHall {
-                    DiffusionDuFilView(appairage: appairage, service: fil, reglages: reglages) { hall.retirer() }
-                        .id(appairage.jeton)
-                } else {
+                // Le Fil du compte pour un jeton « tv » (#443, maquette 5.2 de #429) ; les affiches
+                // d'un écran de hall sinon — une installation sous 2.18.0, un appairage d'avant.
+                let fil = hall.service.filDuHall
+                switch HallTV.diffusion(appairage.portee, litLeFil: fil != nil) {
+                case .fil:
+                    if let fil {
+                        DiffusionDuFilView(appairage: appairage, service: fil, reglages: reglages) { hall.retirer() }
+                            .id(appairage.jeton)
+                    }
+                case .affiches:
                     DiffusionTVView(appairage: appairage, service: hall.service) { hall.retirer() }
                         .id(appairage.jeton)
+                case .indisponible:
+                    ContentUnavailableView(
+                        EcranDeHall.filVide, systemImage: "tv", description: Text(EcranDeHall.filVideMessage))
                 }
             }
         }

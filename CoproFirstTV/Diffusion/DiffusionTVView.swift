@@ -30,7 +30,7 @@ struct DiffusionTVView: View {
             if diffusion.affiches.count > 1 { reperes }
         }
         .padding(Mise.marge * 3)
-        .gestesDuHall(retiree: diffusion.retire, retire: retire)
+        .gestesDuHall(.ecran, retiree: diffusion.retire, retire: retire)
         .task { await diffusion.diffuser() }
     }
 

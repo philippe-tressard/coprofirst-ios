@@ -86,7 +86,7 @@ struct CarteDuHallView: View {
             HStack(alignment: .bottom, spacing: 12) {
                 LigneDuLieu(element: element, avecEcheance: false).foregroundStyle(palette.textMuted)
                 Spacer(minLength: 0)
-                VignettesDuHall(source: .element(element.id), nombre: element.photos, diffusion: diffusion)
+                VignettesDuHall(source: .element(element.id), nombre: element.photos.count, diffusion: diffusion)
             }
         }
         .surfaceDeTuile(palette.surface)

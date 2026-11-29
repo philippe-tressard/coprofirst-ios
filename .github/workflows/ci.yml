@@ -285,7 +285,7 @@ jobs:
       LOT_1: >-
         SuppressionCompteUITests DelegationsCSUITests NatureUITests ConnexionUITests LiensUITests
       LOT_2: >-
-        SaisieAffaireUITests EcransHallUITests GrandTexteUITests ConfirmationHoteUITests
+        SaisieAffaireUITests GrandTexteUITests ConfirmationHoteUITests
         LogoResidenceUITests PiecesJointesUITests
       LOT_3: >-
         CartesDuFilUITests PrestatairesAffaireUITests AffairesUITests ParcoursUITests PushUITests
@@ -335,6 +335,17 @@ jobs:
             echo "::error::lot $LOT : $minutes min > $BUDGET_LOT — rééquilibrer les LOT_ sur les durées mesurées (#243)"
             exit 1
           fi
+      # Un lot rouge garde son résultat (captures, arbre d'accessibilité à l'échec) : sans lui,
+      # un rouge que le poste ne reproduit pas (Xcode de la CI absent du poste) ne se lit pas
+      # (#455). Les données sont celles de l'API simulée, personnes inventées (#352).
+      - name: Résultat du lot rouge, pour le lire hors du runner
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resultat-interface-${{ matrix.lot }}-essai-${{ github.run_attempt }}
+          path: .build/Resultats/tests.xcresult
+          retention-days: 7
+          if-no-files-found: warn
       - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
         if: failure() || cancelled()
         env:

@@ -5,29 +5,22 @@ import ClientAPI
 import Foundation
 
 #if DEBUG
-/// Le Fil public que le serveur simulé sert à l'écran de hall (#429), en attendant
-/// coprofirst#3159 et #3160 : les jeux de démo de l'iPhone — le Fil (`Apercu.fil`), les idées
-/// et annonces (`FixturesCommunaute`), les sondages (`FixturesSondage`) —, passés par ce que
-/// le SERVEUR décidera : quels éléments un hall peut montrer, leur registre, ce qui est à la une.
-/// Ces décisions sont écrites ici comme ses réponses, jamais recalculées par l'écran.
+/// Ce que le serveur simulé sert à la TV du compte (#443) : les jeux de démo de l'iPhone — la
+/// cloche (`BoiteSimulee`), le Fil (`Apercu.fil`), les idées et annonces (`FixturesCommunaute`),
+/// les sondages (`FixturesSondage`) —, composés par LA fonction du service réel
+/// (`CompositionDuCompte`). Seul le registre de chaque élément est écrit ici, comme le serveur le
+/// servirait (`FluxItem.registre`) : jamais recalculé par la TV.
 enum FilSimule {
-    /// Ce que le serveur servirait au hall de la démo, dans l'ordre du Fil, et le registre de
-    /// chacun. « Ramonage » (`ticket_mis_a_jour:44`), lu par les seuls copropriétaires, n'est pas
-    /// servi : le hall est lu par tous.
-    static let servis: [String: RegistreDuFil] = [
+    /// Le registre servi de chaque élément du Fil de démo ; un élément absent est au fil.
+    static let registres: [String: RegistreDuFil] = [
         "ticket_ouvert:41": .urgent,
         "publication:12": .epingle,
         "point_conseil:2": .epingle,
-        "sondage_ouvert:3": .fil,
-        "document:7": .fil,
-        "ticket_mis_a_jour:38": .fil,
-        "ticket_mis_a_jour:45": .fil,
-        "ticket_resolu:31": .fil,
     ]
 
     /// Le pire que le serveur peut servir (`-fil-plein`) : trois urgences et cinq épinglés, les
-    /// bornes de la règle du site (`PLAFOND_EPINGLES`) ; plus rien pour le carrousel.
-    static let servisPlein: [String: RegistreDuFil] = [
+    /// bornes du bandeau et de la règle du site (`PLAFOND_EPINGLES`) ; plus rien pour le carrousel.
+    static let registresPlein: [String: RegistreDuFil] = [
         "ticket_ouvert:41": .urgent,
         "publication:12": .urgent,
         "ticket_mis_a_jour:38": .urgent,
@@ -36,92 +29,51 @@ enum FilSimule {
         "document:7": .epingle,
         "ticket_mis_a_jour:45": .epingle,
         "ticket_resolu:31": .epingle,
+        "ticket_mis_a_jour:44": .epingle,
     ]
 
-    /// Ce que le serveur met à la une de la communauté : un sondage ouvert, l'idée la plus
-    /// soutenue, une annonce en cours.
-    static let sondageALaUne = 12
-    static let ideeALaUne = 3
-    static let annonceALaUne = 21
-
-    /// Ce qui manque à une démo réglée (`-fil-sans urgence,annonce…`) : une rangée sans urgence,
-    /// une tuile de la communauté absente.
-    enum Manque: String, CaseIterable { case urgence, epingles, sondage, idee, annonce }
+    /// Ce qui manque à une démo réglée (`-fil-sans urgence,annonce…`) : une rangée sans alerte ni
+    /// urgence, une tuile de la communauté absente.
+    enum Manque: String, CaseIterable { case alertes, urgence, epingles, sondage, idee, annonce }
 
     static func fil(sans manques: Set<Manque> = [], plein: Bool = false) throws -> FilDuHall {
-        let registres = plein ? servisPlein : servis
-        var elements = Apercu.fil.compactMap { servi($0, registres) }
-        if manques.contains(.urgence) { elements.removeAll { $0.registre == .urgent } }
-        if manques.contains(.epingles) { elements.removeAll { $0.registre == .epingle } }
-        let communaute = try CommunauteDuHall(
-            sondage: manques.contains(.sondage) ? nil : sondage(),
-            idee: manques.contains(.idee) ? nil : idee(),
-            annonce: manques.contains(.annonce) ? nil : annonce())
-        return FilDuHall(elements: elements, communaute: communaute)
+        try CompositionDuCompte.fil(lecture(sans: manques, plein: plein))
     }
 
-    /// Un élément du Fil tel que la route publique le servirait : sans « me concerne », sans
-    /// lecture, son registre et son lien.
-    private static func servi(_ element: ElementDuFil, _ registres: [String: RegistreDuFil]) -> ElementDuHall? {
-        guard let registre = registres[element.id] else { return nil }
-        return ElementDuHall(
-            id: element.id, type: element.type, registre: registre, titre: element.titre, detail: element.detail,
-            date: element.date, echeance: element.echeance?.libelle, lieu: element.lieu,
-            photos: element.pieces.photos.count, lien: lien(element.cible))
+    /// La lecture du compte de démo, telle que les routes du compte la serviraient.
+    static func lecture(sans manques: Set<Manque> = [], plein: Bool = false) throws -> LectureDuCompte {
+        let table = plein ? registresPlein : registres
+        var fil = Apercu.fil
+        if manques.contains(.urgence) { fil.removeAll { table[$0.id] == .urgent } }
+        if manques.contains(.epingles) { fil.removeAll { table[$0.id] == .epingle } }
+        return LectureDuCompte(
+            alertes: manques.contains(.alertes) ? [] : BoiteSimulee.initiale(nombre: 4),
+            fil: fil, registres: fil.map { table[$0.id] ?? .fil },
+            sondages: manques.contains(.sondage) ? [] : try sondages(),
+            idees: manques.contains(.idee) ? [] : try FixturesCommunaute.ideesLues(),
+            annonces: manques.contains(.annonce) ? [] : try FixturesCommunaute.annoncesLues())
     }
 
-    /// Le chemin du site de l'élément, tel que le serveur le servirait — depuis les routes
-    /// GÉNÉRÉES des pages (`PagesParDefaut`).
-    private static func lien(_ cible: CibleDuFil) -> String {
-        switch cible {
-        case .affaire(let id): "\(route("mes-demandes"))/\(id)"
-        case .sondage(let id): "\(route("communaute"))/\(id)"
-        case .document: route("residence")
-        case .resume(let lien): lien ?? route("tableau-de-bord")
-        }
-    }
-
-    private static func route(_ page: String) -> String {
-        PagesParDefaut.toutes.first { $0.id == page }?.route ?? "/"
-    }
-
-    /// Le serveur simulé compte un votant par vote d'option.
-    private static func sondage() throws -> SondageALaUne? {
-        let fiches = try Relecture.generee([Components.Schemas.SondageDetail].self, json: FixturesSondage.fiches)
-        return fiches.first { $0.id == sondageALaUne }.map { fiche in
-            SondageALaUne(
-                id: fiche.id, question: fiche.question,
-                votants: (fiche.options ?? []).reduce(0) { $0 + ($1.nbVotes ?? 0) },
-                lien: "\(route("communaute"))/\(fiche.id)")
-        }
-    }
-
-    private static func idee() throws -> IdeeALaUne? {
-        let idees = try Relecture.generee([Components.Schemas.IdeeRead].self, json: FixturesCommunaute.idees)
-        return idees.first { $0.id == ideeALaUne }.map {
-            IdeeALaUne(id: $0.id, titre: $0.titre, soutiens: $0.nbVotes ?? 0, lien: "\(route("communaute"))#idees")
-        }
-    }
-
-    /// Ni auteur, ni courriel, ni contact : la route publique ne les sert pas.
-    private static func annonce() throws -> AnnonceALaUne? {
-        let annonces = try Relecture.generee([Components.Schemas.AnnonceRead].self, json: FixturesCommunaute.annonces)
-        return annonces.first { $0.id == annonceALaUne }.map {
-            AnnonceALaUne(
-                id: $0.id, titre: $0.titre, prixCentimes: $0.prixCentimes, negociable: $0.negotiable ?? false,
-                photos: $0.photos?.count ?? 0, lien: "\(route("communaute"))#annonces")
+    /// Les sondages de la démo, tels que `GET /sondages` les lirait : les fiches de l'iPhone, le
+    /// serveur simulé comptant un votant par vote d'option.
+    private static func sondages() throws -> [SondageResume] {
+        try Relecture.generee([Components.Schemas.SondageDetail].self, json: FixturesSondage.fiches).map { fiche in
+            SondageResume(
+                id: fiche.id, question: fiche.question, description: fiche.description, clotureLe: fiche.clotureLe,
+                cloture: fiche.cloture ?? false, nbVotants: (fiche.options ?? []).reduce(0) { $0 + ($1.nbVotes ?? 0) },
+                archivee: false, creeLe: fiche.creeLe)
         }
     }
 }
 
-/// Le serveur de l'écran simulé, qui sert AUSSI le Fil : les affiches, l'appairage et le
-/// jeton restent ceux de `ServeurEcranSimule`. Aucun réseau ; les photos sont dessinées.
+/// Le serveur simulé de la TV du compte : le Fil composé, l'appairage et le jeton de
+/// `ServeurEcranSimule`. Aucun réseau ; les photos sont dessinées.
 actor ServeurFilSimule: ServiceFilDuHall {
     let ecran: ServeurEcranSimule
     private var lecture: Result<FilDuHall, ErreurService>
     private(set) var lectures = 0
     private(set) var jetonsPresentes: [JetonMasque] = []
-    private(set) var photosLues: [SourcePhoto] = []
+    private(set) var photosLues: [String] = []
 
     init(ecran: ServeurEcranSimule = ServeurEcranSimule(), lecture: Result<FilDuHall, ErreurService>) {
         self.ecran = ecran
@@ -136,9 +88,9 @@ actor ServeurFilSimule: ServiceFilDuHall {
         return try lecture.get()
     }
 
-    func photo(_ source: SourcePhoto, rang: Int, _ adresse: URL, jeton: JetonMasque) async throws -> Data {
-        photosLues.append(source)
-        return PhotoDessinee.jpeg("\(source)-\(rang)")
+    func photo(_ chemin: String, _ adresse: URL, jeton: JetonMasque) async throws -> Data {
+        photosLues.append(chemin)
+        return PhotoDessinee.jpeg(chemin)
     }
 
     func demander(_ adresse: URL) async throws -> DemandeAppairageTV { try await ecran.demander(adresse) }
