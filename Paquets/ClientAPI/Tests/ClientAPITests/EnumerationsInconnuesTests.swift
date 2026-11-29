@@ -46,3 +46,8 @@ private let fil = #"""
     #expect(Components.Schemas.StatutAnnonce(connue: "vendu")?.value1 == .vendu)
     #expect(Components.Schemas.StatutAnnonce(connue: "troque") == nil)
 }
+
+@Test func uneValeurConnueSEnvoieEnChaineNue() throws {
+    let corps = Components.Schemas.AnnonceStatutUpdate(statut: .connue(.vendu))
+    #expect(String(decoding: try JSONEncoder().encode(corps), as: UTF8.self) == #"{"statut":"vendu"}"#)
+}

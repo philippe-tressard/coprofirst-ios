@@ -157,7 +157,9 @@ class Juge:
             ecarts += [f"{chemin}.{c} : non servi par le serveur" for c in hors if c not in tolerés]
         ecarts += [f"{chemin}.{c} : requis, absent" for c in sorted(schema.get("required", [])) if c not in valeur]
         for cle in sorted(valeur):
-            if cle in proprietes:
+            if valeur[cle] is None and cle in schema.get("required", []) and enumeration_ouverte(proprietes.get(cle)):
+                ecarts.append(f"{chemin}.{cle} : requis, null")  # le décodeur le refuserait (#444)
+            elif cle in proprietes:
                 ecarts += self._noeud(valeur[cle], proprietes[cle], f"{chemin}.{cle}")
         return ecarts
 
@@ -256,7 +258,7 @@ def autotest() -> None:
     contrat = {"components": {"schemas": {
         "Statut": {"type": "string", "enum": ["actif", "perdu"]},
         "Porteur": {"type": "object", "required": ["id", "code"], "properties": {
-            "id": {"type": "integer"}, "code": {"type": "string"},
+            "id": {"type": "integer"}, "code": {"anyOf": [{"type": "string", "enum": ["X"]}, {"type": "string"}]},
             "statut": {"$ref": "#/components/schemas/Statut"},
             "lot": {"type": ["string", "null"]},
             "geste": {"type": ["string", "null"], "enum": ["ajouter", "retirer"]},
@@ -271,6 +273,7 @@ def autotest() -> None:
         ({"id": 1, "code": "X", "geste": "garder"}, ["x.geste : « garder » hors de l’énumération"]),
         ({"id": 1, "code": "X", "ouvert": "garder"}, ["x.ouvert : « garder » hors de l’énumération"]),
         ({"id": 1, "code": "X", "ouvert": None}, []),
+        ({"id": 1, "code": None}, ["x.code : requis, null"]),
         ({"id": 1, "code": "X", "type": "vigik"}, ["x.type : non servi par le serveur"]),
         ({"id": 1}, ["x.code : requis, absent"]),
         ({"id": 1, "code": "X", "statut": "volé"}, ["x.statut : « volé » hors de Statut"]),
