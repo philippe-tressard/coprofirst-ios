@@ -21,7 +21,7 @@ Ce que l'app sait faire : « Écrans livrés » ci-dessous et
 **L'app est publiée sur l'App Store** — iPhone et iPad, gratuite :
 <https://apps.apple.com/fr/app/coprofirst/id6834326392>. La 1.0 y est entrée le
 14/11/2026, la 1.1 (build 2, étiquette `v1.1.0`) le 18/11/2026 (#263) ; `main` prépare
-la 1.2 (build 3), iPhone et iPad, avec l'Apple Watch et l'Apple TV. Comment elle sort : « Sortir une version ».
+la 1.2 (build 3), iPhone et iPad, avec l'Apple Watch — soumise le 28/11/2026, sans l'Apple TV (#427). Comment elle sort : « Sortir une version ».
 
 ## Sortir une version
 
@@ -42,10 +42,14 @@ Philippe :
 4. l'étiquette posée, la version se déclare dans coprofirst (`EN_CIRCULATION` et son contrat
    figé, coprofirst#3023) : la CI du serveur refuse une étiquette de l'app non déclarée. Le
    contrôle avant soumission dit la ligne à ouvrir (#354).
+5. une étiquette dit « soumise », jamais « publiée » : la version n'est publiée que lorsque
+   l'App Store la sert, constaté par `python3 scripts/verifier_publication.py` (#426), qui
+   refuse de dire « publiée » avant — et que le passage planifié « Publication constatée »
+   rejoue chaque jour sur la dernière étiquette.
 
 Le contrôle de cohérence qui précède chaque soumission, et l'étiquette qu'il pose :
 `python3 scripts/avant_soumission.py` (#205) — il refuse sur le moindre rouge comme sur un
-INCONNU, et ne soumet rien. Le pas à pas (archive, captures, fiche, ce qui a surpris pour la 1.0) et ce qui est
+INCONNU, et ne soumet rien. Le pas à pas de bout en bout (« De bout en bout », #426 : archive, envoi, App Store Connect, soumission, publication constatée) et ce qui est
 un geste de Philippe : skill
 [`publication-app-store`](.claude/skills/publication-app-store/SKILL.md).
 
@@ -127,13 +131,27 @@ avec leurs avis et le texte d'Apache-2.0 — la liste et les fichiers de l'iPhon
 (`scripts/verifier-dependances.py`). Son icône en couches et l'image de l'étagère sont
 rendues depuis le logo (`scripts/importer-logo.sh`, table `scripts/images_logo.py`). En
 Debug, `-api-simulee -hall appairage|diffusion|vide`, `-a-propos`, `-composant <paquet>` et
-`-theme clair|sombre` la montrent sans serveur, pour les captures. Elle embarque son propre manifeste de confidentialité
+`-theme clair|sombre` la montrent sans serveur, pour les captures.
+
+**Le Fil en tuiles** (#429, maquette 5.2 ; lot 1, sans le serveur) : sur fond clair, le nom
+et l'heure de l'Apple TV, puis l'urgence et les épinglés, la communauté à la une (sondage,
+idée, petite annonce) et le reste du Fil en carrousel, qui avance d'une carte toutes les 13 s
+(en fondu avec le mouvement réduit). Toutes les 30 s, une tuile grandit depuis sa place
+pendant 10 s : texte entier, photos en mosaïque, QR code agrandi. Chaque élément porte son QR
+code (Core Image, sur l'appareil), qui ouvre sa page dans l'app ou sur le site. Le registre de
+chaque élément (urgent, épinglé, fil) est servi, jamais recomposé. Aucune installation ne sert
+encore le Fil de l'écran (coprofirst#3159, #3160) : une installation réelle garde la diffusion
+des affiches, et le Fil se voit en Debug, `-hall fil|fil-vide`, réglé par
+`-fil-sans urgence,epingles,sondage,idee,annonce`, `-mise-en-avant <tuile>`,
+`-mouvement-reduit` et `-grand-texte` (`LancementTVSimule`, `FilSimule` : les jeux de démo de
+l'iPhone). Elle embarque son propre manifeste de confidentialité
 (`CoproFirstTV/PrivacyInfo.xcprivacy` : rien de collecté, aucune API à raison requise),
 jugé sur le code qu'elle compile, comme celui de l'Apple Watch
 (`scripts/confidentialite_cibles.py`). Elle compile les
 fichiers de l'app que `project.yml` nomme — la charte, le texte du site, l'entrée
 (adresse, GET /config, plancher), le coffre du Trousseau — et rejoue leurs tests sur
-tvOS, avec les siens (`CoproFirstTVTests/`) :
+tvOS, avec les siens (`CoproFirstTVTests/`), et ses tests d'interface
+(`CoproFirstTVUITests/`, #429) :
 
 ```bash
 APPAREIL=tv bash scripts/tests-simulateur.sh
@@ -232,6 +250,15 @@ réponse, un commentaire ou une suite d'un autre résident nommé, cache tout ce
 publie, pour soi seul, après confirmation ; Profil › Personnes masquées le défait.
 Ces routes sont au plancher depuis v3.121.2 (#313) : toute résidence qui s'ouvre les
 sert, aucune porte ne les garde plus.
+**Partager une affaire et l'ajouter à son agenda** (coprofirst v3.128.0, contrat 2.15.0,
+#435) : l'icône « Partager » du bandeau remplace 🔗, comme sur le site — « Copier le lien »,
+« Partager… » (la feuille de partage d'iOS) et, pour une affaire datée à venir, « Ajouter à
+Calendrier », qui ouvre la feuille « Nouvel évènement » d'iOS préremplie du rendez-vous que
+la résidence compose (titre, dates, lieu, description, lien) : la personne choisit son
+calendrier et ajoute, sans autorisation à donner — l'app ne lit aucun calendrier. « Autre
+agenda… » ouvre Google Agenda, Outlook.com, Outlook — Microsoft 365 ou Yahoo Agenda. Une
+résidence plus ancienne ne propose pas l'agenda : le champ et la route sont au-dessus du
+plancher, derrière leur porte. Le Manuel utilisateur, servi par la résidence, le décrit.
 L'accueil et la démo ne s'offrent qu'à un appareil qui n'a encore ouvert aucune
 résidence ; ensuite l'app rouvre la dernière : Face ID demandé d'emblée si la
 session est gardée, sinon la connexion avec l'adresse et le courriel retenus. La
