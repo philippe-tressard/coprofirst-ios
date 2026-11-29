@@ -66,7 +66,7 @@ extension ProfilResidence {
         // Le libellé du logement, composé par le serveur (contrat ≥ 1.2.0, coprofirst#2500) :
         // affiché tel quel. Un serveur plus ancien ne le sert pas — `nil`, rien ne s'affiche.
         self.init(
-            statut: moi.statut.rawValue, roles: (moi.roles ?? []) + [moi.role.rawValue],
+            statut: moi.statut.brute, roles: (moi.roles ?? []) + [moi.role.brute],
             libelleLogement: moi.libelleLogement, accesMenu: moi.accesMenu ?? [],
             saisieAffaire: moi.saisieAffaireEffective, estModerateur: moi.estModerateur, idCompte: moi.id,
             refusMesure: moi.optOutTelemetrie ?? false, motDePasseAChanger: moi.motDePasseAChanger ?? false)

@@ -159,7 +159,7 @@ extension Bail {
     /// Un bail servi — le MÊME branchement pour le service réel et l'API simulée.
     init(_ bail: Components.Schemas.BailOut) {
         self.init(
-            id: bail.id, lotId: bail.lotId, statut: bail.statut.rawValue, locataireId: bail.locataireId,
+            id: bail.id, lotId: bail.lotId, statut: bail.statut.brute, locataireId: bail.locataireId,
             locatairePrenom: bail.locatairePrenom, locataireNom: bail.locataireNom,
             locataireEmail: bail.locataireEmail, locataireTelephone: bail.locataireTelephone,
             dateEntree: bail.dateEntree, dateSortiePrevue: bail.dateSortiePrevue,
@@ -171,8 +171,8 @@ extension Bail {
 extension ObjetRemis {
     init(_ objet: Components.Schemas.ObjetOut) {
         self.init(
-            id: objet.id, type: objet._type.rawValue, libelle: objet.libelle, quantite: objet.quantite,
-            reference: objet.reference, statut: objet.statut.rawValue, remisLe: objet.remisLe,
+            id: objet.id, type: objet._type.brute, libelle: objet.libelle, quantite: objet.quantite,
+            reference: objet.reference, statut: objet.statut.brute, remisLe: objet.remisLe,
             renduLe: objet.renduLe)
     }
 }
@@ -194,14 +194,14 @@ extension AccesDetenu {
     /// celui de la route qui l'a servi.
     init(_ acces: Components.Schemas.AccesPorteur, type: TypeAcces) {
         self.init(
-            id: acces.id, code: acces.code, statut: acces.statut.rawValue, type: type.rawValue,
+            id: acces.id, code: acces.code, statut: acces.statut.brute, type: type.rawValue,
             chezLocataire: acces.chezLocataire, bailId: acces.bailId)
     }
 
     /// Un accès CONFIÉ par un bailleur (`AccesOut`, qui porte son type).
     init(_ acces: Components.Schemas.AccesOut) {
         self.init(
-            id: acces.id, code: acces.code, statut: acces.statut.rawValue, type: acces._type,
+            id: acces.id, code: acces.code, statut: acces.statut.brute, type: acces._type,
             chezLocataire: acces.chezLocataire, bailId: acces.bailId)
     }
 }
@@ -211,7 +211,7 @@ extension BailDuLocataire {
     /// — le MÊME branchement pour le service réel et l'API simulée.
     init(_ bail: Components.Schemas.BailLocataireOut) {
         self.init(
-            id: bail.id, statut: bail.statut.rawValue, lotBatimentNom: bail.lotBatimentNom,
+            id: bail.id, statut: bail.statut.brute, lotBatimentNom: bail.lotBatimentNom,
             lotNumero: bail.lotNumero, lotType: bail.lotType, lotTypeAppartement: bail.lotTypeAppartement,
             lotEtage: bail.lotEtage, lotSuperficie: bail.lotSuperficie, dateEntree: bail.dateEntree,
             dateSortiePrevue: bail.dateSortiePrevue, bailleurPrenom: bail.bailleurPrenom,

@@ -107,7 +107,7 @@ extension ServiceAPI: ServicePrestataires {
 extension Prestataire {
     init(_ lu: Components.Schemas.PrestataireRead) {
         self.init(
-            id: lu.id, nom: lu.nom, specialite: lu.specialite, type: lu.typePrestataire?.rawValue,
+            id: lu.id, nom: lu.nom, specialite: lu.specialite, type: lu.typePrestataire?.brute,
             telephone: lu.telephone, email: lu.email, adresse: lu.adresse, description: lu.description,
             contacts: (lu.contacts ?? []).map {
                 ContactPrestataire(

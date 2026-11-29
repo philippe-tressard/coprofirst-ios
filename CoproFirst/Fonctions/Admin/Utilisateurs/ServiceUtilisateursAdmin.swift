@@ -90,8 +90,8 @@ extension GesteDeRole {
     /// (`GestesRolesCompte.svelte`) ; un rôle sans geste n'offre rien.
     static func servis(_ lus: Components.Schemas.GestesRoles) -> [GesteDeRole] {
         let servis: [(String, String?)] = [
-            ("conseil_syndical", lus.conseilSyndical?.rawValue), ("admin", lus.admin?.rawValue),
-            ("operateur", lus.operateur?.rawValue),
+            ("conseil_syndical", lus.conseilSyndical?.brute), ("admin", lus.admin?.brute),
+            ("operateur", lus.operateur?.brute),
         ]
         return servis.compactMap { role, geste in
             geste.flatMap(GesteRole.init).map { GesteDeRole(role: role, geste: $0) }
@@ -105,8 +105,8 @@ extension UtilisateurAdmin {
     init(_ lu: Components.Schemas.UtilisateurAdminRead) {
         let roles = lu.roles ?? []
         self.init(
-            id: lu.id, prenom: lu.prenom, nom: lu.nom, email: lu.email, statut: lu.statut.rawValue,
-            roles: roles.isEmpty ? [lu.role.rawValue] : roles, actif: lu.actif, emailVerifie: lu.emailVerifie ?? false,
+            id: lu.id, prenom: lu.prenom, nom: lu.nom, email: lu.email, statut: lu.statut.brute,
+            roles: roles.isEmpty ? [lu.role.brute] : roles, actif: lu.actif, emailVerifie: lu.emailVerifie ?? false,
             batimentNom: lu.batimentNom, nomProprietaire: lu.nomProprietaire, aDesLots: lu.hasLots,
             etiquettes: [
                 "loti": lu.etiquettes.loti, "tc": lu.etiquettes.tc, "vigik": lu.etiquettes.vigik,

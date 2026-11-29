@@ -234,12 +234,12 @@ extension MembreConseil {
 
 extension SyndicCS {
     init(_ lu: Components.Schemas.InfoSyndicAdmin) {
-        self.init(lu.nomSyndic, lu.nomSyndicSource.rawValue, lu.adresse, lu.siteWeb, lu.membres)
+        self.init(lu.nomSyndic, lu.nomSyndicSource.brute, lu.adresse, lu.siteWeb, lu.membres)
     }
 
     /// La fiche ENREGISTRÉE que rend le `PUT` : la même forme que la lecture.
     init(_ lu: Components.Schemas.SyndicEnregistre) {
-        self.init(lu.nomSyndic, lu.nomSyndicSource.rawValue, lu.adresse, lu.siteWeb, lu.membres)
+        self.init(lu.nomSyndic, lu.nomSyndicSource.brute, lu.adresse, lu.siteWeb, lu.membres)
     }
 
     private init(

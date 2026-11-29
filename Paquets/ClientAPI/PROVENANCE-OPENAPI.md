@@ -13,5 +13,5 @@ GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN.
 | Commit | `803696b615c922d3c0b93f69e2c81c6fa44c3e4c` (`v3.126.10`) |
 | Version du contrat | `2.14.0` (`info.version` du contrat publié, servie par chaque installation en `version_contrat` de `GET /config`) |
 | Préfixe servi | `/api` : les chemins du schéma s'entendent sous `https://<hôte>/api` |
-| Normalisation | `anyOf: [X, null]` réécrit en `type: [X, "null"]` (`$ref` : nullabilité retirée) — le générateur supprimait ces champs ; paramètres `in: cookie` retirés — iOS envoie les cookies de session seul |
+| Normalisation | `anyOf: [X, null]` réécrit en `type: [X, "null"]` (`$ref` : nullabilité retirée) — le générateur supprimait ces champs ; paramètres `in: cookie` retirés — iOS envoie les cookies de session seul ; toute énumération d'un schéma servi OUVERTE en `anyOf: [enum, string]` — une valeur neuve d'une installation plus récente se lit au lieu de faire tomber la réponse (#444) |
 | Au-dessus du plancher | `/tickets/{ticket_id}/agenda` et `AgendaServi`, `LiensAgenda`, de v3.128.0 (contrat 2.15.0) — porte `VersionContrat.agenda` |

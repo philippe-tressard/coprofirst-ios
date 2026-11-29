@@ -99,6 +99,131 @@ def sans_cookies(schema: dict) -> dict:
     return schema
 
 
+def schemas_servis(schema: dict) -> set[str]:
+    """Les schémas qu'une RÉPONSE nomme, directement ou par ceux qu'ils nomment."""
+    schemas = schema.get("components", {}).get("schemas", {})
+    servis: set[str] = set()
+    for chemin in schema.get("paths", {}).values():
+        for operation in chemin.values():
+            if isinstance(operation, dict):
+                schemas_nommes(operation.get("responses", {}), schemas, servis)
+    return servis
+
+
+def enumeration_ouverte(noeud) -> dict | None:
+    """L'énumération que `noeud` OUVRE (`anyOf: [enum, string]`, `ouvrir`), ou `None`.
+
+    Le seul lieu qui reconnaît le motif : la génération, la concordance (une valeur
+    retirée) et le juge de l'API simulée (une valeur hors de l'énumération) le lisent ici."""
+    branches = noeud.get("anyOf") if isinstance(noeud, dict) else None
+    if isinstance(branches, list) and len(branches) == 2 and branches[1] == {"type": "string"} \
+            and isinstance(branches[0], dict) and isinstance(branches[0].get("enum"), list):
+        return branches[0]
+    return None
+
+
+def ouvrir(noeud, lieu: str):
+    """Chaque énumération de `noeud` réécrite `anyOf: [l'énumération, string]` (#444).
+
+    Le motif d'énumération OUVERTE que documente swift-openapi-generator (« Open enums »,
+    Useful-OpenAPI-patterns) : la valeur connue se lit typée (`value1`), une valeur que le
+    client ne connaît pas encore garde sa chaîne (`value2`) au lieu de lever — une
+    `DecodingError` faisait tomber la réponse ENTIÈRE (le Fil pour un rattachement neuf).
+    Un `$ref` ne se suit pas : le schéma nommé s'ouvre lui-même s'il est servi. Une
+    énumération rendue nullable (`type: [string, "null"]`) perd sa nullabilité : un champ
+    facultatif absent ou `null` se décode en `nil` ; requis, la génération s'arrête.
+    """
+    if isinstance(noeud, list):
+        return [ouvrir(n, lieu) for n in noeud]
+    if not isinstance(noeud, dict):
+        return noeud
+    if isinstance(noeud.get("enum"), list):
+        valeurs = [v for v in noeud["enum"] if v is not None]
+        if not all(isinstance(v, str) for v in valeurs):
+            raise SystemExit(f"❌ {lieu} : énumération non textuelle, que l'app ne sait pas ouvrir (#444)")
+        reste = {cle: valeur for cle, valeur in noeud.items() if cle not in ("enum", "type", "default")}
+        return {**reste, "anyOf": [{"type": "string", "enum": valeurs}, {"type": "string"}]}
+    ouverts = {cle: ouvrir(valeur, f"{lieu}.{cle}") for cle, valeur in noeud.items()}
+    for propriete in noeud.get("required", []) if isinstance(noeud.get("properties"), dict) else []:
+        champ = noeud["properties"].get(propriete, {})
+        if "enum" in champ and "null" in (champ.get("type") or []):
+            raise SystemExit(f"❌ {lieu}.{propriete} : énumération requise ET nullable — "
+                             "ouverte, elle ne lirait plus `null` (#444)")
+    return ouverts
+
+
+def enumerations_ouvertes(schema: dict) -> dict:
+    """Ouvre (`ouvrir`) toute énumération d'un schéma SERVI ; celles qui ne servent qu'à
+    l'envoi restent fermées : l'app n'y écrit que ce que le compilateur connaît."""
+    schemas = schema.get("components", {}).get("schemas", {})
+    for nom in sorted(schemas_servis(schema)):
+        if nom in schemas:
+            schemas[nom] = ouvrir(schemas[nom], nom)
+    return schema
+
+
+def enumerations_fermees_servies(schema: dict) -> list[str]:
+    """Les énumérations encore FERMÉES d'un schéma servi : le juge de `ouvrir` (#444)."""
+    schemas = schema.get("components", {}).get("schemas", {})
+    fermees = []
+
+    def chercher(noeud, lieu):
+        if isinstance(noeud, dict):
+            if isinstance(noeud.get("enum"), list):
+                fermees.append(lieu)
+            for cle, valeur in noeud.items():
+                if cle == "anyOf" and enumeration_ouverte(noeud):
+                    continue  # ouverte : l'énumération, puis sa chaîne
+                chercher(valeur, f"{lieu}.{cle}")
+        elif isinstance(noeud, list):
+            for i, valeur in enumerate(noeud):
+                chercher(valeur, f"{lieu}.{i}")
+
+    for nom in sorted(schemas_servis(schema)):
+        chercher(schemas.get(nom), nom)
+    return fermees
+
+
+#: Les mots réservés de Swift qu'un nom de propriété peut prendre : le générateur les
+#: préfixe d'un `_` (`type` → `_type`, son énumération `_TypePayload`).
+RESERVES_SWIFT = {"type", "protocol", "self", "class", "struct", "enum", "default", "case"}
+
+
+def contient_ouverte(noeud) -> bool:
+    if enumeration_ouverte(noeud):
+        return True
+    enfants = noeud.values() if isinstance(noeud, dict) else noeud if isinstance(noeud, list) else []
+    return any(contient_ouverte(enfant) for enfant in enfants)
+
+
+def types_ouverts(schema: dict) -> list[str]:
+    """Le type Swift de chaque énumération ouverte, tel que le nomme le générateur
+    (`namingStrategy: idiomatic`) : `Components.Schemas.StatutAcces`, ou
+    `Components.Schemas.Annonce.TonPayload` pour celle d'une propriété. Une énumération
+    ouverte plus profonde arrête la génération : son nom se déclarerait ici d'abord."""
+    schemas = schema.get("components", {}).get("schemas", {})
+    noms = []
+    for nom in sorted(schemas_servis(schema)):
+        sch = schemas.get(nom, {})
+        if enumeration_ouverte(sch):
+            noms.append(f"Components.Schemas.{nom}")
+            continue
+        for propriete, champ in sorted((sch.get("properties") or {}).items()):
+            if enumeration_ouverte(champ):
+                mot = "".join(part[:1].upper() + part[1:] for part in propriete.split("_"))
+                noms.append(f"Components.Schemas.{nom}.{'_' if propriete in RESERVES_SWIFT else ''}{mot}Payload")
+            elif contient_ouverte(champ):
+                raise SystemExit(f"❌ {nom}.{propriete} : énumération ouverte imbriquée — nommer son type (#444)")
+    return noms
+
+
+def conformites_swift(ctx, noms: list[str]) -> str:
+    corps = ctx.entete("openapi.json de la release (énumérations des schémas servis)")
+    corps += "\n/// Chaque énumération ouverte du contrat (#444) : `brute` et `connue(_:)` (`EnumerationOuverte`).\n"
+    corps += "".join(f"extension {nom}: EnumerationOuverte {{}}\n" for nom in noms)
+    return corps
+
+
 def schemas_nommes(noeud, schemas: dict, vus: set[str] | None = None) -> set[str]:
     """Les schémas que `noeud` nomme (`#/components/schemas/X`), et ceux qu'ils nomment."""
     vus = set() if vus is None else vus
@@ -160,6 +285,32 @@ def autotest() -> None:
         except SystemExit:
             continue
         raise SystemExit(f"❌ autotest contrat : {chemins} aurait dû être refusé")
+    autotest_enumerations()
+
+
+def autotest_enumerations() -> None:
+    """Une énumération servie s'ouvre, celle de l'envoi reste fermée, le juge voit une fermée (#444)."""
+    enum = {"type": "string", "enum": ["a", "b"]}
+    essai = {"paths": {"/x": {"post": {"requestBody": {"$ref": "#/components/schemas/Envoi"},
+                                       "responses": {"200": {"$ref": "#/components/schemas/Lu"}}}}},
+             "components": {"schemas": {"Envoi": {"properties": {"e": dict(enum)}},
+                                        "Lu": {"properties": {"e": {**enum, "type": ["string", "null"]},
+                                                              "s": {"$ref": "#/components/schemas/S"}}},
+                                        "S": dict(enum)}}}
+    ouvert = enumerations_ouvertes(json.loads(json.dumps(essai)))
+    attendu = {"anyOf": [{"type": "string", "enum": ["a", "b"]}, {"type": "string"}]}
+    lu = ouvert["components"]["schemas"]
+    if lu["Lu"]["properties"]["e"] != attendu or lu["S"] != attendu or lu["Envoi"] != essai["components"]["schemas"]["Envoi"]:
+        raise SystemExit("❌ autotest contrat : une énumération servie ne s'ouvre pas, ou celle de l'envoi s'ouvre")
+    if enumerations_fermees_servies(ouvert) or enumerations_fermees_servies(essai) != ["Lu.properties.e", "S"]:
+        raise SystemExit("❌ autotest contrat : le juge des énumérations fermées se trompe")
+    requise = json.loads(json.dumps(essai))
+    requise["components"]["schemas"]["Lu"]["required"] = ["e"]
+    try:
+        enumerations_ouvertes(requise)
+    except SystemExit:
+        return
+    raise SystemExit("❌ autotest contrat : une énumération requise et nullable aurait dû arrêter la génération")
 
 
 # Le fichier que le script ÉCRIT : une chaîne, pas la déclaration de ce module.
@@ -180,7 +331,7 @@ GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN.
 | Commit | `{ctx.commit}` (`{ctx.version.etiquette}`) |
 | Version du contrat | `{contrat}` (`info.version` du contrat publié, servie par chaque installation en `version_contrat` de `GET /config`) |
 | Préfixe servi | `/api` : les chemins du schéma s'entendent sous `https://<hôte>/api` |
-| Normalisation | `anyOf: [X, null]` réécrit en `type: [X, "null"]` (`$ref` : nullabilité retirée) — le générateur supprimait ces champs ; paramètres `in: cookie` retirés — iOS envoie les cookies de session seul |
+| Normalisation | `anyOf: [X, null]` réécrit en `type: [X, "null"]` (`$ref` : nullabilité retirée) — le générateur supprimait ces champs ; paramètres `in: cookie` retirés — iOS envoie les cookies de session seul ; toute énumération d'un schéma servi OUVERTE en `anyOf: [enum, string]` — une valeur neuve d'une installation plus récente se lit au lieu de faire tomber la réponse (#444) |
 | Au-dessus du plancher | {"<br>".join(ajouts) or "aucune route"} |
 """
 # REUSE-IgnoreEnd
@@ -233,8 +384,12 @@ def generer(ctx) -> str:
         nommes = ajouter_routes(schema, publie, chemins, etiquette)
         ajouts.append(f"`{'`, `'.join(chemins)}` et {', '.join(f'`{n}`' for n in nommes) or 'aucun schéma'}, "
                       f"de {etiquette} (contrat {contrat}) — porte `VersionContrat.{porte}`")
-    schema = sans_cookies(nullable(schema))
+    schema = enumerations_ouvertes(sans_cookies(nullable(schema)))
+    if fermees := enumerations_fermees_servies(schema):
+        raise SystemExit(f"❌ énumération servie restée fermée : {', '.join(fermees)} (#444)")
     ctx.ecrire(CONTRAT, json.dumps(schema, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    ctx.ecrire(CLIENT / "Sources" / "ClientAPI" / "Genere" / "EnumerationsOuvertes.swift",
+               conformites_swift(ctx, types_ouverts(schema)))
     ctx.ecrire(CLIENT / "PROVENANCE-OPENAPI.md", provenance(ctx, version, ajouts))
     ctx.ecrire(PLANCHER_SWIFT, plancher_swift(ctx, version, portes))
     return f"contrat {version}, {len(schema.get('paths', {}))} chemins, {len(ajouts)} porte(s) au-dessus"

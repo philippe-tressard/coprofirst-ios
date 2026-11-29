@@ -1139,14 +1139,21 @@
             "type": "string"
           },
           "ton": {
-            "enum": [
-              "success",
-              "warning",
-              "error",
-              "info"
+            "anyOf": [
+              {
+                "enum": [
+                  "success",
+                  "warning",
+                  "error",
+                  "info"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Ton",
-            "type": "string"
+            "title": "Ton"
           }
         },
         "required": [
@@ -3803,19 +3810,26 @@
         "type": "object"
       },
       "CategorieAnnonce": {
-        "enum": [
-          "appartement",
-          "parking_cave",
-          "mobilier",
-          "electromenager",
-          "high_tech",
-          "vehicule",
-          "vetements",
-          "services",
-          "divers"
+        "anyOf": [
+          {
+            "enum": [
+              "appartement",
+              "parking_cave",
+              "mobilier",
+              "electromenager",
+              "high_tech",
+              "vehicule",
+              "vetements",
+              "services",
+              "divers"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "CategorieAnnonce",
-        "type": "string"
+        "title": "CategorieAnnonce"
       },
       "CategorieBilan": {
         "description": "Les moyennes d'une catégorie d'affaire du carnet sur l'exercice.",
@@ -7547,16 +7561,20 @@
             "type": "string"
           },
           "urgence_echeance": {
-            "enum": [
-              "depasse",
-              "annee",
-              "futur"
+            "anyOf": [
+              {
+                "enum": [
+                  "depasse",
+                  "annee",
+                  "futur"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Urgence Echeance",
-            "type": [
-              "string",
-              "null"
-            ]
+            "title": "Urgence Echeance"
           }
         },
         "required": [
@@ -8110,13 +8128,20 @@
             ]
           },
           "origine": {
-            "enum": [
-              "contrat",
-              "intervention",
-              "affaire"
+            "anyOf": [
+              {
+                "enum": [
+                  "contrat",
+                  "intervention",
+                  "affaire"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Origine",
-            "type": "string"
+            "title": "Origine"
           },
           "perimetre": {
             "default": [],
@@ -9370,15 +9395,19 @@
             "type": "object"
           },
           "rattachement": {
-            "enum": [
-              "echeance",
-              "publication"
+            "anyOf": [
+              {
+                "enum": [
+                  "echeance",
+                  "publication"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Rattachement",
-            "type": [
-              "string",
-              "null"
-            ]
+            "title": "Rattachement"
           },
           "titre": {
             "title": "Titre",
@@ -9600,37 +9629,49 @@
         "description": "Le geste qu'Admin › Utilisateurs offre sur chaque rôle d'un compte.",
         "properties": {
           "admin": {
-            "enum": [
-              "ajouter",
-              "retirer"
+            "anyOf": [
+              {
+                "enum": [
+                  "ajouter",
+                  "retirer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Admin",
-            "type": [
-              "string",
-              "null"
-            ]
+            "title": "Admin"
           },
           "conseil_syndical": {
-            "enum": [
-              "ajouter",
-              "retirer"
+            "anyOf": [
+              {
+                "enum": [
+                  "ajouter",
+                  "retirer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Conseil Syndical",
-            "type": [
-              "string",
-              "null"
-            ]
+            "title": "Conseil Syndical"
           },
           "operateur": {
-            "enum": [
-              "ajouter",
-              "retirer"
+            "anyOf": [
+              {
+                "enum": [
+                  "ajouter",
+                  "retirer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Operateur",
-            "type": [
-              "string",
-              "null"
-            ]
+            "title": "Operateur"
           }
         },
         "title": "GestesRoles",
@@ -10189,13 +10230,20 @@
             "type": "string"
           },
           "nom_syndic_source": {
-            "enum": [
-              "contrat",
-              "saisie",
-              "aucune"
+            "anyOf": [
+              {
+                "enum": [
+                  "contrat",
+                  "saisie",
+                  "aucune"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Nom Syndic Source",
-            "type": "string"
+            "title": "Nom Syndic Source"
           },
           "site_web": {
             "title": "Site Web",
@@ -13502,12 +13550,19 @@
             "type": "string"
           },
           "type": {
-            "enum": [
-              "image",
-              "document"
+            "anyOf": [
+              {
+                "enum": [
+                  "image",
+                  "document"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Type",
-            "type": "string"
+            "title": "Type"
           },
           "url": {
             "title": "Url",
@@ -14731,17 +14786,24 @@
             "type": "string"
           },
           "verdict_ton": {
-            "description": "Ce que la capsule du verdict signale (#2505) — `format.TONS_VERDICT`.",
-            "enum": [
-              "succes",
-              "danger",
-              "alerte",
-              "neutre",
-              "incertain"
+            "anyOf": [
+              {
+                "enum": [
+                  "succes",
+                  "danger",
+                  "alerte",
+                  "neutre",
+                  "incertain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
+            "description": "Ce que la capsule du verdict signale (#2505) — `format.TONS_VERDICT`.",
             "readOnly": true,
-            "title": "Verdict Ton",
-            "type": "string"
+            "title": "Verdict Ton"
           }
         },
         "required": [
@@ -15775,14 +15837,21 @@
             "type": "string"
           },
           "statut": {
-            "description": "retirer l'appareil sur `jeton_perime`, journaliser le reste",
-            "enum": [
-              "envoye",
-              "jeton_perime",
-              "refuse"
+            "anyOf": [
+              {
+                "enum": [
+                  "envoye",
+                  "jeton_perime",
+                  "refuse"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Statut",
-            "type": "string"
+            "description": "retirer l'appareil sur `jeton_perime`, journaliser le reste",
+            "title": "Statut"
           }
         },
         "required": [
@@ -16260,15 +16329,22 @@
         "type": "object"
       },
       "RoleUtilisateur": {
-        "enum": [
-          "propriétaire",
-          "résident",
-          "externe",
-          "conseil_syndical",
-          "admin"
+        "anyOf": [
+          {
+            "enum": [
+              "propriétaire",
+              "résident",
+              "externe",
+              "conseil_syndical",
+              "admin"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "RoleUtilisateur",
-        "type": "string"
+        "title": "RoleUtilisateur"
       },
       "SanteMaintenance": {
         "properties": {
@@ -16977,71 +17053,120 @@
         "type": "object"
       },
       "StatutAcces": {
-        "enum": [
-          "actif",
-          "suspendu",
-          "perdu"
+        "anyOf": [
+          {
+            "enum": [
+              "actif",
+              "suspendu",
+              "perdu"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "StatutAcces",
-        "type": "string"
+        "title": "StatutAcces"
       },
       "StatutAnnonce": {
-        "description": "Le WORKFLOW d'une annonce — arbitré le 18/08/2026.\n\n🔴 Contredit la déclaration de la veille (`front/src/lib/entites/annonce.ts`),\nqui posait `sansObjet` sur la section 3 : *« une annonce n'a pas d'étapes de\nvie suivies à plusieurs »*. C'était mon arbitrage, pas celui du produit —\nl'utilisateur a tranché l'inverse, et la déclaration a été corrigée avec.\n\n⚠️ `archive` n'en fait PAS partie, et c'est délibéré : l'archivage n'est pas\nune étape que quelqu'un choisit, c'est une conséquence du temps. Il se\nCALCULE (`_est_archivee`), comme pour les actualités. En faire un sixième\nétat aurait donné deux notions pour la même chose — celle qu'on pose et\ncelle qui arrive — libres de se contredire.",
-        "enum": [
-          "en_cours",
-          "reserve",
-          "vendu",
-          "donne",
-          "annule"
+        "anyOf": [
+          {
+            "enum": [
+              "en_cours",
+              "reserve",
+              "vendu",
+              "donne",
+              "annule"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "StatutAnnonce",
-        "type": "string"
+        "description": "Le WORKFLOW d'une annonce — arbitré le 18/08/2026.\n\n🔴 Contredit la déclaration de la veille (`front/src/lib/entites/annonce.ts`),\nqui posait `sansObjet` sur la section 3 : *« une annonce n'a pas d'étapes de\nvie suivies à plusieurs »*. C'était mon arbitrage, pas celui du produit —\nl'utilisateur a tranché l'inverse, et la déclaration a été corrigée avec.\n\n⚠️ `archive` n'en fait PAS partie, et c'est délibéré : l'archivage n'est pas\nune étape que quelqu'un choisit, c'est une conséquence du temps. Il se\nCALCULE (`_est_archivee`), comme pour les actualités. En faire un sixième\nétat aurait donné deux notions pour la même chose — celle qu'on pose et\ncelle qui arrive — libres de se contredire.",
+        "title": "StatutAnnonce"
       },
       "StatutBail": {
-        "enum": [
-          "actif",
-          "termine",
-          "en_cours_sortie"
+        "anyOf": [
+          {
+            "enum": [
+              "actif",
+              "termine",
+              "en_cours_sortie"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "StatutBail",
-        "type": "string"
+        "title": "StatutBail"
       },
       "StatutCommande": {
-        "enum": [
-          "en_attente",
-          "acceptee",
-          "refusee"
+        "anyOf": [
+          {
+            "enum": [
+              "en_attente",
+              "acceptee",
+              "refusee"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "StatutCommande",
-        "type": "string"
+        "title": "StatutCommande"
       },
       "StatutDemandeProfil": {
-        "enum": [
-          "en_attente",
-          "approuvee",
-          "rejetee"
+        "anyOf": [
+          {
+            "enum": [
+              "en_attente",
+              "approuvee",
+              "rejetee"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "StatutDemandeProfil",
-        "type": "string"
+        "title": "StatutDemandeProfil"
       },
       "StatutDemandeSuppression": {
-        "enum": [
-          "ouverte",
-          "traitee",
-          "retiree"
+        "anyOf": [
+          {
+            "enum": [
+              "ouverte",
+              "traitee",
+              "retiree"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "StatutDemandeSuppression",
-        "type": "string"
+        "title": "StatutDemandeSuppression"
       },
       "StatutObjet": {
-        "enum": [
-          "en_possession",
-          "rendu",
-          "perdu",
-          "non_remis"
+        "anyOf": [
+          {
+            "enum": [
+              "en_possession",
+              "rendu",
+              "perdu",
+              "non_remis"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "StatutObjet",
-        "type": "string"
+        "title": "StatutObjet"
       },
       "StatutServi": {
         "properties": {
@@ -17106,17 +17231,24 @@
         "type": "object"
       },
       "StatutUtilisateur": {
-        "enum": [
-          "copropriétaire_résident",
-          "copropriétaire_bailleur",
-          "locataire",
-          "syndic",
-          "mandataire",
-          "aidant",
-          "admin_technique"
+        "anyOf": [
+          {
+            "enum": [
+              "copropriétaire_résident",
+              "copropriétaire_bailleur",
+              "locataire",
+              "syndic",
+              "mandataire",
+              "aidant",
+              "admin_technique"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "StatutUtilisateur",
-        "type": "string"
+        "title": "StatutUtilisateur"
       },
       "SuiviAffairesRead": {
         "properties": {
@@ -17223,13 +17355,20 @@
             "type": "string"
           },
           "nom_syndic_source": {
-            "enum": [
-              "contrat",
-              "saisie",
-              "aucune"
+            "anyOf": [
+              {
+                "enum": [
+                  "contrat",
+                  "saisie",
+                  "aucune"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Nom Syndic Source",
-            "type": "string"
+            "title": "Nom Syndic Source"
           },
           "ok": {
             "default": true,
@@ -17302,13 +17441,20 @@
             "type": "string"
           },
           "nom_syndic_source": {
-            "enum": [
-              "contrat",
-              "saisie",
-              "aucune"
+            "anyOf": [
+              {
+                "enum": [
+                  "contrat",
+                  "saisie",
+                  "aucune"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
             ],
-            "title": "Nom Syndic Source",
-            "type": "string"
+            "title": "Nom Syndic Source"
           },
           "site_web": {
             "title": "Site Web",
@@ -19367,35 +19513,56 @@
         "type": "object"
       },
       "TypeAnnonce": {
-        "enum": [
-          "vente",
-          "don",
-          "recherche"
+        "anyOf": [
+          {
+            "enum": [
+              "vente",
+              "don",
+              "recherche"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "TypeAnnonce",
-        "type": "string"
+        "title": "TypeAnnonce"
       },
       "TypeObjet": {
-        "enum": [
-          "cle",
-          "telecommande",
-          "vigik",
-          "autre"
+        "anyOf": [
+          {
+            "enum": [
+              "cle",
+              "telecommande",
+              "vigik",
+              "autre"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "TypeObjet",
-        "type": "string"
+        "title": "TypeObjet"
       },
       "TypePrestataire": {
-        "description": "Ce que FAIT l'entreprise — son métier, jamais le cadre d'une intervention.\n\n🔴 « Contrat récurrent » et « Dépannage » en étaient deux valeurs jusqu'au\n28/09/2026 (#1444) : elles disaient le CADRE, qui appartient à chaque\nintervention et non à l'entreprise. Otis entretient l'ascenseur sous contrat\net le dépanne hors contrat — aucune des deux ne lui allait. Elles sont\nfondues en `maintenance_depannage` (migration 0233) ; « sous contrat » se\nDÉDUIT des contrats actifs de la fiche, il ne se saisit plus.",
-        "enum": [
-          "maintenance_depannage",
-          "travaux",
-          "reglementaire",
-          "etudes_expertise",
-          "gestion"
+        "anyOf": [
+          {
+            "enum": [
+              "maintenance_depannage",
+              "travaux",
+              "reglementaire",
+              "etudes_expertise",
+              "gestion"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
         ],
-        "title": "TypePrestataire",
-        "type": "string"
+        "description": "Ce que FAIT l'entreprise — son métier, jamais le cadre d'une intervention.\n\n🔴 « Contrat récurrent » et « Dépannage » en étaient deux valeurs jusqu'au\n28/09/2026 (#1444) : elles disaient le CADRE, qui appartient à chaque\nintervention et non à l'entreprise. Otis entretient l'ascenseur sous contrat\net le dépanne hors contrat — aucune des deux ne lui allait. Elles sont\nfondues en `maintenance_depannage` (migration 0233) ; « sous contrat » se\nDÉDUIT des contrats actifs de la fiche, il ne se saisit plus.",
+        "title": "TypePrestataire"
       },
       "UsagesRead": {
         "properties": {

@@ -46,7 +46,7 @@ import generer  # noqa: E402
 from generateurs import _plancher, _source  # noqa: E402
 from generateurs._commun import PROVENANCE, SIGNATURE  # noqa: E402
 from generateurs._source import SourceIllisible, Version, contrat_servi, derniere_version, versions_publiees  # noqa: E402
-from generateurs.contrat import CONTRAT  # noqa: E402
+from generateurs.contrat import CONTRAT, enumeration_ouverte  # noqa: E402
 
 LIGNES_DE_DIFF = 40
 # Où vivent les fichiers générés ; un dossier caché ou de build n'est pas le dépôt.
@@ -125,6 +125,8 @@ def exigences(ancien: dict, nouveau: dict) -> list[str]:
         retires = sorted(set(a.get("properties", {})) - set(b.get("properties", {})))
         if retires:
             lignes.append(f"`{nom}` : propriété(s) retirée(s) — {', '.join(f'`{c}`' for c in retires)}")
+        # Une énumération ouverte (#444) se compare par ses valeurs connues.
+        a, b = enumeration_ouverte(a) or a, enumeration_ouverte(b) or b
         valeurs = sorted(set(a.get("enum", [])) - set(b.get("enum", [])), key=str)
         if valeurs:
             lignes.append(f"`{nom}` : valeur(s) retirée(s) de l'énumération — {', '.join(map(str, valeurs))}")
@@ -287,6 +289,11 @@ def autotest() -> None:
         "T": {"required": ["id", "neuf"], "properties": {"id": {}, "neuf": {}}}, "E": {"enum": ["x"]}}}}
     attendu = ["route retirée : `/b`", "schéma retiré : `R`", "`E` : valeur(s) retirée(s) de l'énumération — y",
                "`T` : champ(s) devenu(s) requis — `neuf`", "`T` : propriété(s) retirée(s) — `vieux`"]
+    ouvrir = lambda e: {"anyOf": [e, {"type": "string"}]}  # noqa: E731 — la forme de #444
+    ouverts = json.loads(json.dumps(nouveau))
+    ouverts["components"]["schemas"]["E"] = ouvrir(nouveau["components"]["schemas"]["E"])
+    if exigences(ancien, ouverts) != attendu:
+        raise SystemExit(f"❌ autotest : une valeur retirée d'une énumération ouverte doit se voir ({exigences(ancien, ouverts)})")
     if exigences(ancien, nouveau) != attendu or exigences(ancien, ancien):
         raise SystemExit(f"❌ autotest : exigences d'une montée ({exigences(ancien, nouveau)})")
     _autotest_mesure()

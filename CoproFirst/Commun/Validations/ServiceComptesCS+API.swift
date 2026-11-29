@@ -72,7 +72,7 @@ extension CompteEnAttente {
     /// service réel et l'API simulée.
     init(_ user: Components.Schemas.UserRead) {
         self.init(
-            id: user.id, prenom: user.prenom, nom: user.nom, statut: user.statut.rawValue,
+            id: user.id, prenom: user.prenom, nom: user.nom, statut: user.statut.brute,
             batimentNom: user.batimentNom, prenomAide: user.prenomAide, nomAide: user.nomAide,
             creeLe: user.creeLe, nomServi: user.nomAffiche, nomAideServi: user.nomAideAffiche)
     }

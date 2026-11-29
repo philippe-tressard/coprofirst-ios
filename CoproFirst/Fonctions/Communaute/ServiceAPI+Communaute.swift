@@ -15,7 +15,7 @@ extension ServiceAPI: ServiceCommunaute {
         case .ok(let ok):
             let moi = try ok.body.json
             return MoiCommunaute(
-                id: moi.id, statut: moi.statut.rawValue, roles: (moi.roles ?? []) + [moi.role.rawValue],
+                id: moi.id, statut: moi.statut.brute, roles: (moi.roles ?? []) + [moi.role.brute],
                 motifRefus: moi.communauteMotifRefus.flatMap { $0.isEmpty ? nil : $0 },
                 estModerateur: moi.estModerateur)
         case .unprocessableContent: throw ErreurService.inattendue(422)
@@ -89,9 +89,9 @@ extension ServiceAPI: ServiceCommunaute {
     func deposerAnnonce(_ saisie: SaisieAnnonce, dans installation: Installation) async throws {
         let vente = saisie.type == "vente"
         let corps = Components.Schemas.AnnonceCreate(
-            categorie: .init(rawValue: saisie.categorie), contactVisible: saisie.coordonneesVisibles,
+            categorie: .init(connue: saisie.categorie), contactVisible: saisie.coordonneesVisibles,
             description: saisie.description, negotiable: vente ? saisie.negociable : false,
-            prix: vente ? saisie.prix : nil, titre: saisie.titre, typeAnnonce: .init(rawValue: saisie.type))
+            prix: vente ? saisie.prix : nil, titre: saisie.titre, typeAnnonce: .init(connue: saisie.type))
         let sortie = try await appeler {
             try await client(installation.adresse).postAnnonces(body: .json(corps))
         }
@@ -103,7 +103,7 @@ extension ServiceAPI: ServiceCommunaute {
     }
 
     func changerStatutAnnonce(_ id: Int, statut: String, dans installation: Installation) async throws {
-        guard let code = Components.Schemas.StatutAnnonce(rawValue: statut) else { throw ErreurService.inattendue(422) }
+        guard let code = Components.Schemas.StatutAnnonce(connue: statut) else { throw ErreurService.inattendue(422) }
         let sortie = try await appeler {
             try await client(installation.adresse).patchAnnoncesAnnonceIdStatut(
                 path: .init(annonceId: id), body: .json(.init(statut: code)))
@@ -314,10 +314,10 @@ extension Idee {
 extension Annonce {
     init(_ lue: Components.Schemas.AnnonceRead) {
         self.init(
-            id: lue.id, titre: lue.titre, description: lue.description, typeAnnonce: lue.typeAnnonce.rawValue,
-            categorie: lue.categorie.rawValue, prixCentimes: lue.prixCentimes, negotiable: lue.negotiable,
+            id: lue.id, titre: lue.titre, description: lue.description, typeAnnonce: lue.typeAnnonce.brute,
+            categorie: lue.categorie.brute, prixCentimes: lue.prixCentimes, negotiable: lue.negotiable,
             photos: lue.photos,
-            statut: lue.statut.rawValue, auteurAffiche: lue.auteurAffiche,
+            statut: lue.statut.brute, auteurAffiche: lue.auteurAffiche,
             auteurEmail: lue.auteurEmail, estAuteur: lue.estAuteur, peutSupprimer: lue.peutSupprimer ?? false,
             archivee: lue.archivee, creeLe: lue.creeLe,
             reponses: lue.reponses?.map(ReponseCommunaute.init))

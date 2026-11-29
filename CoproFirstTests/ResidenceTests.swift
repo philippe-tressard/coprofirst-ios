@@ -235,3 +235,16 @@ private func ids(_ onglets: [OngletDuSite]) -> [String] { onglets.map(\.id) }
     #expect(question.extraitsAG.first?.rubrique == "Résolution 4")
     #expect(question.fondements.first?.origine == "AG du 3 mai 2025 —\u{00A0}Résolution 4 —\u{00A0}p. 2")
 }
+
+// MARK: - Une origine du carnet que l'app ne connaît pas encore (#444)
+
+@Test func uneOrigineInconnueDuCarnetSeLitTelleQueServie() throws {
+    let servie = #"""
+    {"date":"2026-11-28","libelle":"Visite","origine":"visite",
+     "categorie_libelle":"Toiture","perimetre_libelle":"Bâtiment A"}
+    """#
+    let lue = try JSONDecoder().decode(Components.Schemas.EntreeCarnetLue.self, from: Data(servie.utf8))
+    let entree = EntreeCarnet(lue)
+    #expect(entree.origine == "visite")
+    #expect(entree.libelle == "Visite")
+}

@@ -62,6 +62,7 @@ import tempfile
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 import portee  # noqa: E402  (la liste des dossiers, #341)
+from generateurs.contrat import enumeration_ouverte  # noqa: E402  (le motif de #444)
 CONTRAT = RACINE / "Paquets" / "ClientAPI" / "Sources" / "ClientAPI" / "openapi.json"
 JSON_BRUT = re.compile(r'static let (\w+) = #"""\n(.*?)\n\s*"""#', re.S)
 DECLAREE = re.compile(r'Reponse\(nom: "(\w+)", schema: "(\w+)", json: (\w+)\)')
@@ -121,6 +122,10 @@ class Juge:
     def _noeud(self, valeur, schema: dict, chemin: str, nom: str = "") -> list[str]:
         if "$ref" in schema:
             return self.ecarts(valeur, schema["$ref"].rsplit("/", 1)[-1], chemin)
+        if (connue := enumeration_ouverte(schema)) is not None:
+            # Ouverte pour une installation plus récente (#444) ; l'API simulée, elle, ne
+            # sert que des valeurs connues — et `null`, lu `nil` par un champ facultatif.
+            return [] if valeur is None else self._noeud(valeur, connue, chemin, nom)
         for cle in ("anyOf", "oneOf"):
             if cle in schema:
                 branches = [self._noeud(valeur, b, chemin) for b in schema[cle]]
@@ -152,7 +157,9 @@ class Juge:
             ecarts += [f"{chemin}.{c} : non servi par le serveur" for c in hors if c not in tolerés]
         ecarts += [f"{chemin}.{c} : requis, absent" for c in sorted(schema.get("required", [])) if c not in valeur]
         for cle in sorted(valeur):
-            if cle in proprietes:
+            if valeur[cle] is None and cle in schema.get("required", []) and enumeration_ouverte(proprietes.get(cle)):
+                ecarts.append(f"{chemin}.{cle} : requis, null")  # le décodeur le refuserait (#444)
+            elif cle in proprietes:
                 ecarts += self._noeud(valeur[cle], proprietes[cle], f"{chemin}.{cle}")
         return ecarts
 
@@ -251,10 +258,11 @@ def autotest() -> None:
     contrat = {"components": {"schemas": {
         "Statut": {"type": "string", "enum": ["actif", "perdu"]},
         "Porteur": {"type": "object", "required": ["id", "code"], "properties": {
-            "id": {"type": "integer"}, "code": {"type": "string"},
+            "id": {"type": "integer"}, "code": {"anyOf": [{"type": "string", "enum": ["X"]}, {"type": "string"}]},
             "statut": {"$ref": "#/components/schemas/Statut"},
             "lot": {"type": ["string", "null"]},
             "geste": {"type": ["string", "null"], "enum": ["ajouter", "retirer"]},
+            "ouvert": {"anyOf": [{"type": "string", "enum": ["ajouter"]}, {"type": "string"}]},
             "objets": {"type": "array", "items": {"$ref": "#/components/schemas/Objet"}}}},
         "Objet": {"type": "object", "properties": {"libelle": {"type": "string"}}},
     }}}
@@ -263,6 +271,9 @@ def autotest() -> None:
         ({"id": 1, "code": "X", "statut": "actif", "lot": None, "objets": [{"libelle": "a"}]}, []),
         ({"id": 1, "code": "X", "geste": None}, []),
         ({"id": 1, "code": "X", "geste": "garder"}, ["x.geste : « garder » hors de l’énumération"]),
+        ({"id": 1, "code": "X", "ouvert": "garder"}, ["x.ouvert : « garder » hors de l’énumération"]),
+        ({"id": 1, "code": "X", "ouvert": None}, []),
+        ({"id": 1, "code": None}, ["x.code : requis, null"]),
         ({"id": 1, "code": "X", "type": "vigik"}, ["x.type : non servi par le serveur"]),
         ({"id": 1}, ["x.code : requis, absent"]),
         ({"id": 1, "code": "X", "statut": "volé"}, ["x.statut : « volé » hors de Statut"]),
