@@ -157,7 +157,7 @@ extension EntreeCarnet {
     /// Une entrée du carnet telle que le contrat la type (`EntreeCarnetLue`).
     init(_ lue: Components.Schemas.EntreeCarnetLue) {
         self.init(
-            date: lue.date, libelle: lue.libelle, origine: lue.origine.rawValue, detail: lue.detail,
+            date: lue.date, libelle: lue.libelle, origine: lue.origine.brute, detail: lue.detail,
             numero: lue.numero, equipement: lue.equipement, lien: lue.lien, alerte: lue.alerte, extrait: lue.extrait,
             aVenir: lue.aVenir ?? false)
     }

@@ -76,7 +76,7 @@ extension CommandeEnAttente {
 extension PhraseAvis {
     /// L'`annonce` d'un geste servie par le serveur (`{ton, texte}`), affichée telle quelle.
     init(_ annonce: Components.Schemas.Annonce) {
-        self.init(texte: annonce.texte, ton: TonAvis(rawValue: annonce.ton.rawValue) ?? .info)
+        self.init(texte: annonce.texte, ton: TonAvis(rawValue: annonce.ton.brute) ?? .info)
     }
 }
 

@@ -96,7 +96,7 @@ extension ServiceAPI: ServiceProfil {
         case .ok(let ok):
             return try ok.body.json.map {
                 DemandeModification(
-                    id: $0.id, etat: $0.statutDemande.rawValue, statutSouhaite: $0.statutSouhaite,
+                    id: $0.id, etat: $0.statutDemande.brute, statutSouhaite: $0.statutSouhaite,
                     batimentSouhaite: $0.batimentNomSouhaite, motifRefus: $0.motifRefus, creeLe: $0.creeLe)
             }
         case .unprocessableContent: throw ErreurService.inattendue(422)
@@ -142,8 +142,8 @@ extension Compte {
     init(lu moi: Components.Schemas.UserRead) {
         self.init(
             prenom: moi.prenom, nom: moi.nom, email: moi.email, telephone: moi.telephone, societe: moi.societe,
-            fonction: moi.fonction, photo: moi.photoUrl, statut: moi.statut.rawValue,
-            roles: (moi.roles ?? [moi.role.rawValue]), batimentNom: moi.batimentNom, actif: moi.actif,
+            fonction: moi.fonction, photo: moi.photoUrl, statut: moi.statut.brute,
+            roles: (moi.roles ?? [moi.role.brute]), batimentNom: moi.batimentNom, actif: moi.actif,
             creeLe: moi.creeLe, derniereConnexion: moi.derniereConnexion, preferences: moi.preferencesNotifications,
             restreindreAMesBatiments: moi.restreindreAMesBatiments ?? false,
             refusTelemetrie: moi.optOutTelemetrie ?? false, nomServi: moi.nomAffiche)

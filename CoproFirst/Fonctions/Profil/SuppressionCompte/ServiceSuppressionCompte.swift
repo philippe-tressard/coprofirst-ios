@@ -50,11 +50,11 @@ extension Parcours {
 extension DemandeSuppressionCompte {
     init(_ lu: Components.Schemas.DemandeSuppressionRead) {
         self.init(
-            id: lu.id, statut: lu.statut.rawValue, creeLe: lu.creeLe, traiteeLe: lu.traiteeLe,
+            id: lu.id, statut: lu.statut.brute, creeLe: lu.creeLe, traiteeLe: lu.traiteeLe,
             delaiJours: lu.delaiAnnonceJours)
     }
 
-    var ouverte: Bool { statut == Components.Schemas.StatutDemandeSuppression.ouverte.rawValue }
+    var ouverte: Bool { statut == Components.Schemas.StatutDemandeSuppression.Connue.ouverte.rawValue }
 }
 
 extension EtatSuppressionCompte {

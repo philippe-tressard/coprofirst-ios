@@ -79,7 +79,7 @@ extension AccesDuParc {
         self.init(
             type: type, numero: acces.id, code: acces.code, porteurNom: acces.porteurNom,
             porteurRang: acces.porteurRang, porteurId: acces.porteurId, lotLibelle: acces.lotLibelle,
-            statut: acces.statut.rawValue,
+            statut: acces.statut.brute,
             chezLocataire: acces.chezLocataire, perimetreLibelle: acces.perimetreLibelle)
     }
 }

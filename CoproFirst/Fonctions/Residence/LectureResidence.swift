@@ -53,7 +53,7 @@ extension QuestionReglement {
     init(lue q: Components.Schemas.QuestionReglementRead) {
         self.init(
             id: q.id, question: q.question, reponse: q.reponse, reponseSansRenvois: q.reponseSansRenvois,
-            verdictLibelle: q.verdictLibelle, verdictTon: q.verdictTon.rawValue, poseeLe: q.creeLe,
+            verdictLibelle: q.verdictLibelle, verdictTon: q.verdictTon.brute, poseeLe: q.creeLe,
             texteEnVigueur: q.texteEnVigueur, selonReglement: q.selonReglement, selonAG: q.selonAg,
             synthese: q.synthese, reserves: q.reserves, provenance: q.provenance, modele: q.modele,
             auteur: q.auteurNom, dansLaFAQ: q.faqItemId != nil,

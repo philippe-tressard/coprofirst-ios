@@ -74,7 +74,7 @@ extension DiagnosticAEcheance {
     init(_ lu: Components.Schemas.DiagnosticAEcheance) {
         self.init(
             id: lu.id, nom: lu.nom, code: lu.code, frequence: lu.frequence, dernierRapportLe: lu.dernierRapportLe,
-            prochaineEcheance: lu.prochaineEcheance, permanent: lu.permanent, urgence: lu.urgenceEcheance?.rawValue)
+            prochaineEcheance: lu.prochaineEcheance, permanent: lu.permanent, urgence: lu.urgenceEcheance?.brute)
     }
 }
 
