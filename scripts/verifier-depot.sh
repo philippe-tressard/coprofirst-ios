@@ -24,7 +24,8 @@
 #   9. aucun chemin de .claude/worktrees/ suivi : les worktrees des sessions
 #      parallèles sont des dépôts, pas des fichiers du projet ;
 #  10. la table de parité avec le site (Parite/PARITE.md) classe chaque onglet,
-#      et le registre des menus dit vrai (scripts/verifier-parite.py, #10) ;
+#      et le registre des menus dit vrai (scripts/verifier-parite.py, #10) ; un
+#      descriptif du site ne promet pas un geste laissé au site (verifier-descriptifs.py, #402) ;
 #  11. un générateur ne lit coprofirst qu'à une version PUBLIÉE, et coprofirst-site
 #      qu'à un commit épinglé (#51), par scripts/generateurs/_source.py seul : ni
 #      clone, ni arbre de travail, ni branche (#34, #20) ; une table du site se lit
@@ -217,6 +218,9 @@ fi
 # La parité : son autotest d'abord (un contrôle qui ne refuse rien ne prouve rien),
 # puis la table elle-même. INCONNU (sortie 2) est un échec, jamais un succès.
 PARITE=$(python3 -I scripts/verifier-parite.py) || { echo "$PARITE"; echec "parité avec le site (Parite/PARITE.md)"; }
+# Un descriptif du site ne promet pas un geste que l'app lui laisse : chacun d'un onglet partiel
+# est relu, tu ou gardé, dans DescriptifsRelus (scripts/verifier-descriptifs.py, #402).
+DESCRIPTIFS=$(python3 -I scripts/verifier-descriptifs.py) || { echo "$DESCRIPTIFS"; echec "descriptifs du site relus (DescriptifsRelus, #402)"; }
 
 autotest_attente || echec "verifier-depot.sh : autotest des attentes par prédicat en échec"
 grep -qx "$POINT_ATTENTE" <<< "$FICHIERS" || echec "$POINT_ATTENTE absent : les attentes n'ont plus de point commun"

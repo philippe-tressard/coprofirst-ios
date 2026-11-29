@@ -6,6 +6,7 @@ import SwiftUI
 /// « Prestataires » (page `prestataires` du site, #13) : trois onglets — Prestataires,
 /// Contrats, Consommations. Le conseil syndical y note, corrige et retire les avis (#207).
 struct PrestatairesView: View {
+    static let descriptifs = DescriptifsRelus.affiches(TablesPrestataires.descriptifs, page: "prestataires")
     let contexte: ContexteDeMenu
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
@@ -35,7 +36,7 @@ struct PrestatairesView: View {
             VStack(alignment: .leading, spacing: 16) {
                 BarreOnglets(
                     onglets: OngletsDuSite.ouverts(page: "prestataires", droits: droits.onglet), actif: $onglet)
-                if let descriptif = TablesPrestataires.descriptifs[onglet] {
+                if let descriptif = Self.descriptifs[onglet] {
                     Text(TexteDuSite.apercu(descriptif)).font(.subheadline).foregroundStyle(palette.textMuted)
                 }
                 Chargement(

@@ -7,6 +7,7 @@ import SwiftUI
 /// Mes badges d’accès (Vigik), Télécommandes de parking, Gestion locative (à qui la
 /// gère). Les deux gestes d'accès sont en haut, sur les deux onglets d'accès.
 struct AccesView: View {
+    static let descriptifs = DescriptifsRelus.affiches(TablesAcces.descriptifs, page: "mon-lot")
     let contexte: ContexteDeMenu
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
@@ -33,11 +34,8 @@ struct AccesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 BarreOnglets(onglets: etat.onglets, actif: $onglet)
-                // Les descriptifs des deux onglets d'accès décrivent la page web (« bouton …
-                // en haut à droite », un lien de la FAQ) : ils égareraient dans l'app.
-                if !["badges", "telecommandes"].contains(onglet),
-                    let descriptif = TablesAcces.descriptifs[onglet]
-                {
+                // Ceux qui promettent un geste laissé au site ne s'affichent pas (`DescriptifsRelus`, #402).
+                if let descriptif = Self.descriptifs[onglet] {
                     Text(TexteDuSite.apercu(descriptif)).font(.subheadline).foregroundStyle(palette.textMuted)
                 }
                 contenu(service)

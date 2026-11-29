@@ -21,7 +21,8 @@ struct AdminView: View {
         CadreAOnglets(
             contexte: contexte,
             page: PageAOnglets(
-                id: "admin", ecrans: OngletsAdmin.ecrans, descriptifs: TablesAdmin.descriptifs,
+                id: "admin", ecrans: OngletsAdmin.ecrans,
+                descriptifs: DescriptifsRelus.affiches(TablesAdmin.descriptifs, page: "admin"),
                 reserve: TextesAdmin.reserve, routes: TablesAdmin.routes, titre: \.titre))
     }
 }
