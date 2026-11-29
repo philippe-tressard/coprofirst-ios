@@ -151,9 +151,10 @@ targets:
         # prouve (scripts/empreinte_tests.py, #328).
         INFOPLIST_KEY_NSPrincipalClass: EmpreinteDesTests
         TEST_TARGET_NAME: CoproFirst
-  # L'écran de hall sur Apple TV (#218) : il fait défiler, en lecture seule, les affiches
-  # d'un périmètre — ce n'est pas l'app du résident. Il compile les MÊMES fichiers que
-  # l'iPhone pour la charte et les formats du site, nommément : un dossier de l'app n'y
+  # L'Apple TV (#218) : la TV du compte (#443), appairée depuis le profil, qui montre en
+  # lecture seule les alertes, le Fil et la Communauté du compte (maquette 5.2, #429) — ou, sur
+  # une installation sous 2.18.0, les affiches d'un écran de hall. Elle compile les MÊMES
+  # fichiers que l'iPhone pour la charte, les formats et les lectures du site, nommément : un dossier de l'app n'y
   # entre que s'il compile pour tvOS sans `#if os(…)`. Ce qui est propre à iOS s'isole dans
   # son fichier et s'exclut ici, avec sa raison.
   CoproFirstTV:
@@ -207,13 +208,25 @@ targets:
       - path: CoproFirst/Commun/Session/Fichiers.swift
       - path: CoproFirst/Commun/PiecesJointes/PiecesJointes.swift
       - path: CoproFirst/Commun/PiecesJointes/DispositionMosaique.swift
-      # Ses données simulées (Debug) : les jeux de démo du Fil et de la Communauté, et la
-      # photo dessinée de l'API simulée — ceux de l'iPhone, jamais une copie.
+      # La TV du compte (#443) lit ce que l'iPhone lit, par SES lectures des types générés : le
+      # Fil (`ElementDuFil(item:)`), la cloche (`NotificationRecue`, son type et son pictogramme),
+      # la Communauté (sondage, idée, annonce et leurs réponses) — les fichiers de l'iPhone,
+      # nommément. Les services eux-mêmes (`ServiceAPI`, cookies, Face ID) restent à l'iPhone.
+      - path: CoproFirst/Donnees/ElementDuFil+Servi.swift
+      - path: CoproFirst/Donnees/ReponseCommunaute.swift
+      - path: CoproFirst/Fonctions/Communaute/ModelesCommunaute+Lus.swift
+      - path: CoproFirst/Fonctions/Notifications/NotificationRecue.swift
+      - path: CoproFirst/Fonctions/Notifications/TypeNotification.swift
+      - path: CoproFirst/Fonctions/Notifications/Genere/TypesNotification.swift
+      # Ses données simulées (Debug) : les jeux de démo du Fil, de la cloche et de la
+      # Communauté, et la photo dessinée de l'API simulée — ceux de l'iPhone, jamais une copie.
       - path: CoproFirst/Donnees/Apercu.swift
       - path: CoproFirst/Donnees/Apercu+Lecture.swift
       - path: CoproFirst/Donnees/ReponseSimulee.swift
       - path: CoproFirst/Donnees/PhotoDessinee.swift
+      - path: CoproFirst/Fonctions/Notifications/BoiteSimulee.swift
       - path: CoproFirst/Fonctions/Communaute/FixturesCommunaute.swift
+      - path: CoproFirst/Fonctions/Communaute/FixturesCommunaute+Lues.swift
       - path: CoproFirst/Commun/Detail/Sondage/FixturesSondage.swift
     dependencies:
       - package: ClientAPI

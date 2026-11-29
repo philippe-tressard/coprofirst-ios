@@ -4,14 +4,15 @@
 import ClientAPI
 import Foundation
 
-/// Ce que l'écran de hall demande au serveur (#218, lot 3 ; serveur coprofirst#2770) : la
-/// part de l'ÉCRAN, que le conseil ne voit pas — l'appairage sans saisie (RFC 8628), puis la
-/// lecture des affiches de son périmètre avec SON jeton. Les gestes du conseil (confirmer,
-/// retirer) sont l'onglet « Écrans du hall » de l'iPhone (#295).
+/// Ce que l'Apple TV demande au serveur (#218, lot 3 ; serveur coprofirst#2770, #3182) :
+/// l'appairage sans saisie (RFC 8628), confirmé depuis le profil d'un compte (portée « tv »,
+/// Profil › Mes TV, #443) — ou, sur une installation sous 2.18.0, par le conseil dans l'Espace
+/// CS du site (portée « écran ») —, puis la lecture avec SON jeton : le Fil du compte
+/// (`ServiceFilDuHall`), ou les affiches d'un écran de hall.
 protocol ServiceEcranTV: Sendable {
     /// POST /ecrans/appairage (public) : un code d'appareil secret et un code court à afficher.
     func demander(_ adresse: URL) async throws -> DemandeAppairageTV
-    /// POST /ecrans/appairage/jeton : le jeton, une fois le code confirmé par le conseil.
+    /// POST /ecrans/appairage/jeton : le jeton et sa portée, une fois le code confirmé.
     func interroger(_ codeAppareil: String, _ adresse: URL) async throws -> ReponseAppairage
     /// GET /ecrans/moi/affiches : les affiches de son périmètre. Jeton retiré ou échu :
     /// `ErreurService.sessionExpiree`.
@@ -34,8 +35,8 @@ struct DemandeAppairageTV: Equatable, Sendable {
 
 /// La réponse d'une interrogation (RFC 8628 §3.5) : le jeton, ou ce qu'il faut faire.
 enum ReponseAppairage: Equatable, Sendable {
-    case jeton(JetonMasque, expireLe: Date)
-    /// Le conseil n'a pas encore confirmé : réinterroger après l'intervalle.
+    case jeton(JetonMasque, expireLe: Date, portee: PorteeAppareil)
+    /// Personne n'a encore confirmé : réinterroger après l'intervalle.
     case enAttente
     /// Trop tôt : l'intervalle a grandi de `ReponseAppairage.ralentissement` secondes.
     case ralentir

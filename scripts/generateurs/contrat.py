@@ -50,6 +50,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # agendas d'un appareil Apple (`autresAgendas`, coprofirst#3164).
     "agenda": ("v3.128.0", "« Ajouter à mon agenda » (coprofirst#3164, #435)",
                ("/tickets/{ticket_id}/agenda",)),
+    # « televisions » (v3.131.0) : la TV du compte, appairée depuis le profil par tout compte
+    # (portée « tv » du jeton d'appareil). Ses champs au-dessus du plancher sur des routes du
+    # plancher — `portee` du jeton, `registre` du Fil — se relisent par `CorpsServi.garder`.
+    "televisions": ("v3.131.0", "la TV du compte, appairée depuis le profil (coprofirst#3182, #443)",
+                    ("/televisions", "/televisions/{television_id}")),
 }
 
 

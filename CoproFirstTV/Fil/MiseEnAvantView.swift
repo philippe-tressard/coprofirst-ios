@@ -4,7 +4,7 @@
 import SwiftUI
 import UIKit
 
-/// La tuile mise en avant (#429) : au hall, personne n'a la télécommande, l'écran agrandit
+/// La tuile mise en avant (#429) : personne ne tient la télécommande, l'écran agrandit
 /// lui-même une tuile et montre tout — le texte entier, les photos en mosaïque (la règle de
 /// `DispositionMosaique`), un QR code plus gros. Ni Coup d'œil ni geste : il ne fait que montrer.
 struct MiseEnAvantView: View {
@@ -15,6 +15,7 @@ struct MiseEnAvantView: View {
     var body: some View {
         Group {
             switch tuile {
+            case .alertes(let alertes): TuileAlertes(alertes: alertes, agrandie: true)
             case .urgence(let element), .carte(let element): pourElement(element)
             case .epingles(let elements): epingles(elements)
             case .sondage(let sondage):
@@ -36,6 +37,7 @@ struct MiseEnAvantView: View {
 
     private var fond: Color {
         switch tuile {
+        case .alertes: palette.infoFond
         case .urgence: palette.dangerPlein
         case .epingles: palette.jauneFond
         case .carte: palette.surface
@@ -60,7 +62,7 @@ struct MiseEnAvantView: View {
                         .minimumScaleFactor(0.6)
                 }
                 Spacer(minLength: 0)
-                MosaiqueDuHall(source: .element(element.id), nombre: element.photos, diffusion: diffusion)
+                MosaiqueDuHall(source: .element(element.id), nombre: element.photos.count, diffusion: diffusion)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             codeAgrandi(element.lien, titre: element.titre)
@@ -116,8 +118,11 @@ struct MiseEnAvantView: View {
                 if let prix = AnnoncePrix.texte(annonce) {
                     Text(prix).font(.title3.weight(.semibold).monospacedDigit())
                 }
+                if let auteur = annonce.auteur {
+                    Text(EcranDeHall.parAuteur(auteur)).font(.headline).foregroundStyle(palette.textMuted)
+                }
                 Spacer(minLength: 0)
-                MosaiqueDuHall(source: .annonce(annonce.id), nombre: annonce.photos, diffusion: diffusion)
+                MosaiqueDuHall(source: .annonce(annonce.id), nombre: annonce.photos.count, diffusion: diffusion)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             codeAgrandi(annonce.lien, titre: annonce.titre)
@@ -138,7 +143,7 @@ struct MiseEnAvantView: View {
 }
 
 /// Les photos d'un élément en mosaïque : une grande et deux petites, « +N » (`DispositionMosaique`),
-/// lues avec le jeton de l'écran.
+/// lues avec le jeton de la TV.
 private struct MosaiqueDuHall: View {
     let source: SourcePhoto
     let nombre: Int
@@ -168,7 +173,7 @@ private struct MosaiqueDuHall: View {
             }
             .accessibilityHidden(true)
             .task(id: source) {
-                photos = await diffusion.photosDe(source, nombre: nombre).compactMap(UIImage.init(data:))
+                photos = await diffusion.photosDe(source).compactMap(UIImage.init(data:))
             }
         }
     }

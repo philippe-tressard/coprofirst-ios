@@ -17,8 +17,10 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
 - **Application iOS native en SwiftUI**, iOS 17 minimum, iPhone et iPad, **français seul**.
   Décision du 01/11/2026 (coprofirst#2460) : native, pas une WebView ; iOS seul.
   **Élargie le 15/11/2026 (#218)** : une cible **Apple TV** (`CoproFirstTV`, tvOS 17),
-  pour le seul **écran de hall** — lecture seule des affiches d'un périmètre, appairage
-  par code (serveur : coprofirst#2770). Elle compile les fichiers de l'app nommément
+  **la TV du compte** depuis le 29/11/2026 (#443) — appairée par code depuis Profil › Mes
+  TV, à tout profil, elle LIT les alertes, le Fil et la Communauté du compte (jeton de
+  portée « tv », coprofirst#3182 ; maquette 5.2, #429) ; sous 2.18.0, l'écran de hall
+  d'avant (affiches d'un périmètre, coprofirst#2770). Elle compile les fichiers de l'app nommément
   dans `project.yml` ; ce qui est propre à iOS s'isole dans son fichier et s'exclut.
   **Et le 16/11/2026 (#226)** : une cible **Apple Watch** (`CoproFirstWatch`, watchOS
   10), la cloche de la dernière résidence ouverte en **lecture seule** (jeton de montre,

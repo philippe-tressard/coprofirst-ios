@@ -18,10 +18,10 @@ extension EnvironmentValues {
     @Entry var reglagesDuHall = ReglagesDuHall()
 }
 
-/// Le Fil de la résidence en tuiles (#429, maquette 5.2), sur fond clair quel que soit le thème :
-/// le nom et l'heure de l'Apple TV en tête ; en haut, l'urgence et les épinglés ; au milieu, la
-/// communauté ; en bas, le reste du Fil qui avance par crans. Environ toutes les 30 s, une tuile
-/// grandit depuis sa place, 10 s.
+/// Le Fil du compte en tuiles (#429, maquette 5.2 ; #443), sur fond clair quel que soit le thème :
+/// le nom et l'heure de l'Apple TV en tête ; en haut, les alertes non lues, l'urgence et les
+/// épinglés ; au milieu, la communauté ; en bas, le reste du Fil qui avance par crans. Environ
+/// toutes les 30 s, une tuile grandit depuis sa place, 10 s.
 struct DiffusionDuFilView: View {
     @State private var diffusion: DiffusionDuFil
     let retire: () -> Void
@@ -45,7 +45,7 @@ struct DiffusionDuFilView: View {
         GrilleDuHallView(diffusion: diffusion, reduit: reduit, espace: espace)
             .environment(\.colorScheme, .light)
             .modifier(GrandTexteImpose(actif: reglages.grandTexte))
-            .gestesDuHall(retiree: diffusion.retire, retire: retire)
+            .gestesDuHall(.tv, retiree: diffusion.retire, retire: retire)
             .task { await diffusion.diffuser() }
     }
 }

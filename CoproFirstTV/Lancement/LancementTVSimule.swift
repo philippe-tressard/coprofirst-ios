@@ -6,31 +6,40 @@ import Foundation
 import SwiftUI
 
 #if DEBUG
-/// L'écran de hall sans serveur, pour les captures et les essais au simulateur (#320) :
+/// L'Apple TV sans serveur, pour les captures et les essais au simulateur (#320) :
 /// `-api-simulee -hall appairage|diffusion|vide|fil|fil-vide` — le code d'appairage qui attend
-/// le conseil, trois affiches qui défilent, ou aucune ; le Fil en tuiles (#429, `FilSimule`), ou
-/// un Fil vide. Le Fil se règle : `-fil-sans urgence,annonce…` (`FilSimule.Manque`), `-fil-plein`
-/// (trois urgences, cinq épinglés),
+/// d'être confirmé, trois affiches d'un écran de hall qui défilent, ou aucune ; le Fil du compte
+/// en tuiles (#429, #443, `FilSimule`, jeton de portée « tv »), ou un Fil vide. La résidence sert
+/// le contrat de la TV du compte (2.18.0) ; `-contrat 2.17.0` la vieillit (le texte de
+/// l'appairage dit alors l'Espace CS du site). Le Fil se règle : `-fil-sans urgence,annonce…`
+/// (`FilSimule.Manque`), `-fil-plein` (une alerte, trois urgences, six épinglés),
 /// `-mise-en-avant <tuile>` (une tuile tenue agrandie : `urgence.ticket_ouvert:41`, `epingles`…),
 /// `-mouvement-reduit`, `-grand-texte`. `-a-propos` ouvre « À propos » à l'entrée et à
 /// l'appairage (`BoutonAProposTV`), `-composant <nom>` y ouvre les textes d'un paquet ;
 /// `-theme clair|sombre` impose le thème. Debug seul (#84) ; hors de ces arguments, l'app
 /// parle aux vraies installations, et rien n'est gardé au Trousseau.
 enum LancementTVSimule {
-    /// Une résidence inventée, à la palette « prune » ; celle des tests aussi.
-    static let residence = Installation(
-        adresse: URL(string: "https://tilleuls.example.com")!, nom: "Les Tilleuls", aUnLogo: false,
-        codePalette: "prune", versionContrat: VersionContrat.plancher.description)
+    /// Une résidence inventée, à la palette « prune » ; celle des tests aussi. Elle sert la TV du
+    /// compte (contrat 2.18.0, `VersionContrat.televisions`).
+    static let residence = residence(contrat: VersionContrat.televisions.description)
+
+    static func residence(contrat: String) -> Installation {
+        Installation(
+            adresse: URL(string: "https://tilleuls.example.com")!, nom: "Les Tilleuls", aUnLogo: false,
+            codePalette: "prune", versionContrat: contrat)
+    }
 
     @MainActor
     static func hall(_ arguments: [String]) -> HallTV? {
         guard arguments.contains("-api-simulee") else { return nil }
+        let residence = valeur("-contrat", arguments).map(Self.residence(contrat:)) ?? residence
         let serveur = ServeurEcranSimule(lecture: .success(etape(arguments) == "vide" ? [] : affiches))
         let memoire = MemoireEcran(coffre: CoffreEnMemoire())
         let entree = EntreeTV()
         switch etape(arguments) {
         case "appairage": entree.reprendre(residence)
-        case "diffusion", "vide", "fil", "fil-vide": memoire.ranger(.init(residence: residence, jeton: "jeton-simule"))
+        case "diffusion", "vide": memoire.ranger(.init(residence: residence, jeton: "jeton-simule", portee: .ecran))
+        case "fil", "fil-vide": memoire.ranger(.init(residence: residence, jeton: "jeton-simule", portee: .tv))
         default: break
         }
         let service: any ServiceEcranTV

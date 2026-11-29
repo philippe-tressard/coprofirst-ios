@@ -37,9 +37,9 @@ final class HallTV {
     /// La palette de ce que l'écran montre : celle de la résidence dès qu'il y en a une.
     var residence: Installation? { appaire?.residence ?? entree.residence }
 
-    /// Le conseil a confirmé : l'écran garde son accès et diffuse.
-    func appairer(_ residence: Installation, jeton: JetonMasque) {
-        let appairage = MemoireEcran.Appairage(residence: residence, jeton: jeton)
+    /// Le code est confirmé : la TV garde son accès, et ce qu'il ouvre, puis diffuse.
+    func appairer(_ residence: Installation, jeton: JetonMasque, portee: PorteeAppareil) {
+        let appairage = MemoireEcran.Appairage(residence: residence, jeton: jeton, portee: portee)
         memoire.ranger(appairage)
         appaire = appairage
     }

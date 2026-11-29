@@ -13,6 +13,8 @@ import UIKit
 ///   (#320) : rien à l'écran ne l'annonce, l'écran est fait pour être lu, pas manié ;
 /// - le serveur ne reconnaît plus le jeton (`retiree`) : l'écran revient à l'appairage.
 struct GestesDuHall: ViewModifier {
+    /// Ce que le jeton ouvre : la phrase dit où couper l'accès (le profil, ou l'Espace CS).
+    let portee: PorteeAppareil
     let retiree: Bool
     let retire: () -> Void
     @State private var gestes = false
@@ -23,13 +25,13 @@ struct GestesDuHall: ViewModifier {
             .focusable()
             .focusEffectDisabled()
             .onTapGesture { gestes = true }
-            .confirmationDialog(EcranDeHall.gestesTitre, isPresented: $gestes, titleVisibility: .visible) {
+            .confirmationDialog(EcranDeHall.gestesTitre(portee), isPresented: $gestes, titleVisibility: .visible) {
                 Button(EcranDeHall.desappairer, role: .destructive, action: retire)
                     .accessibilityIdentifier("hall.desappairer")
                 Button(EcranDeHall.aPropos) { aPropos = true }
                     .accessibilityIdentifier("hall.a-propos")
             } message: {
-                Text(EcranDeHall.desappairerMessage)
+                Text(EcranDeHall.desappairerMessage(portee))
             }
             .modifier(AProposTVPresente(ouvert: $aPropos))
             .onChange(of: retiree) { _, retiree in if retiree { retire() } }
@@ -39,7 +41,7 @@ struct GestesDuHall: ViewModifier {
 }
 
 extension View {
-    func gestesDuHall(retiree: Bool, retire: @escaping () -> Void) -> some View {
-        modifier(GestesDuHall(retiree: retiree, retire: retire))
+    func gestesDuHall(_ portee: PorteeAppareil, retiree: Bool, retire: @escaping () -> Void) -> some View {
+        modifier(GestesDuHall(portee: portee, retiree: retiree, retire: retire))
     }
 }

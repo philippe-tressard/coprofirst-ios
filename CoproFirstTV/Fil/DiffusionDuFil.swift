@@ -5,7 +5,7 @@ import ClientAPI
 import Foundation
 import Observation
 
-/// La diffusion du Fil en tuiles (#429) : la dernière lecture, la carte du carrousel en tête,
+/// La diffusion du Fil du compte en tuiles (#429, #443) : la dernière lecture, la carte du carrousel en tête,
 /// la tuile mise en avant — et le rythme (`CadenceDuHall`) qui les fait avancer.
 ///
 /// Le réseau manque : la dernière lecture reste à l'écran. Le jeton est retiré ou échu (401) :
@@ -108,13 +108,13 @@ final class DiffusionDuFil {
 
     /// Les photos d'un élément, lues une fois avec le jeton. Une photo illisible est sautée, et
     /// l'élément se relira à son prochain passage.
-    func photosDe(_ source: SourcePhoto, nombre: Int) async -> [Data] {
+    func photosDe(_ source: SourcePhoto) async -> [Data] {
         if let connues = photos[source] { return connues }
         var lues: [Data] = []
         var complete = true
-        for rang in 0..<nombre {
+        for chemin in chemins(source) {
             do {
-                lues.append(try await service.photo(source, rang: rang, residence.adresse, jeton: jeton))
+                lues.append(try await service.photo(chemin, residence.adresse, jeton: jeton))
             } catch ErreurService.sessionExpiree {
                 retire = true
                 return []
@@ -134,6 +134,14 @@ final class DiffusionDuFil {
         switch source {
         case .element(let id): fil.elements.contains { $0.id == id }
         case .annonce(let id): fil.communaute.annonce?.id == id
+        }
+    }
+
+    /// Les chemins servis des photos d'une source, dans la dernière lecture.
+    private func chemins(_ source: SourcePhoto) -> [String] {
+        switch source {
+        case .element(let id): fil.elements.first { $0.id == id }?.photos ?? []
+        case .annonce(let id): fil.communaute.annonce.flatMap { $0.id == id ? $0.photos : nil } ?? []
         }
     }
 }

@@ -6,16 +6,16 @@ import SwiftUI
 
 /// L'appairage à l'écran (#218, lot 3) : le nom de la résidence, le code en très grand, lettre
 /// à lettre, et où le saisir ; l'heure jusqu'à laquelle il vaut. Échu : « Afficher un nouveau
-/// code ». Le conseil le confirme dans l'app ou sur le site (#295) ; l'écran diffuse aussitôt.
+/// code ». Le compte le confirme depuis son profil (#443) ; la TV diffuse aussitôt.
 struct AppairageTVView: View {
     @State private var appairage: AppairageTV
     @State private var essai = 0
-    let appaire: (JetonMasque) -> Void
+    let appaire: (JetonMasque, PorteeAppareil) -> Void
     let changer: () -> Void
     @Environment(\.palette) private var palette
 
     init(
-        residence: Installation, service: any ServiceEcranTV, appaire: @escaping (JetonMasque) -> Void,
+        residence: Installation, service: any ServiceEcranTV, appaire: @escaping (JetonMasque, PorteeAppareil) -> Void,
         changer: @escaping () -> Void
     ) {
         _appairage = State(initialValue: AppairageTV(residence: residence, service: service))
@@ -25,7 +25,7 @@ struct AppairageTVView: View {
 
     var body: some View {
         VStack(spacing: Mise.marge) {
-            EnTeteHall(titre: appairage.residence.nom, phrase: EcranDeHall.appairage)
+            EnTeteHall(titre: appairage.residence.nom, phrase: EcranDeHall.appairage(appairage.residence))
             etat
                 .frame(minHeight: MiseTV.placeCode)
             HStack(spacing: Mise.marge) {
@@ -41,7 +41,7 @@ struct AppairageTVView: View {
         }
         .animation(.snappy, value: appairage.etat)
         .task(id: essai) {
-            if let jeton = await appairage.suivre() { appaire(jeton) }
+            if let recu = await appairage.suivre() { appaire(recu.jeton, recu.portee) }
         }
     }
 

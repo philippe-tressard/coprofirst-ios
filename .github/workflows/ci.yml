@@ -285,7 +285,7 @@ jobs:
       LOT_1: >-
         SuppressionCompteUITests DelegationsCSUITests NatureUITests ConnexionUITests LiensUITests
       LOT_2: >-
-        SaisieAffaireUITests EcransHallUITests GrandTexteUITests ConfirmationHoteUITests
+        SaisieAffaireUITests GrandTexteUITests ConfirmationHoteUITests
         LogoResidenceUITests PiecesJointesUITests
       LOT_3: >-
         CartesDuFilUITests PrestatairesAffaireUITests AffairesUITests ParcoursUITests PushUITests

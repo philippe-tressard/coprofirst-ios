@@ -5,6 +5,8 @@ import Foundation
 
 /// Une tuile de l'écran : un élément, ou un groupe que la maquette 5.2 réunit (#429).
 enum TuileDuHall: Identifiable, Hashable, Sendable {
+    /// Les alertes de la cloche qui attendent d'être lues, ensemble (#443).
+    case alertes([NotificationRecue])
     case urgence(ElementDuHall)
     /// Les épinglés, ensemble : une tuile dorée qui les liste.
     case epingles([ElementDuHall])
@@ -16,6 +18,7 @@ enum TuileDuHall: Identifiable, Hashable, Sendable {
 
     var id: String {
         switch self {
+        case .alertes: "alertes"
         case .urgence(let element): "urgence.\(element.id)"
         case .epingles: "epingles"
         case .sondage(let sondage): "sondage.\(sondage.id)"
@@ -34,11 +37,11 @@ enum TuileDuHall: Identifiable, Hashable, Sendable {
 
 /// La disposition de l'écran, calculée d'une lecture — sans vue, donc testée seule.
 ///
-/// Aucune case vide : sans urgence, les épinglés prennent toute la rangée du haut (et
+/// Aucune case vide : sans alerte ni urgence, les épinglés prennent toute la rangée du haut (et
 /// inversement) ; une tuile de la communauté absente laisse sa place à ses voisines ; une
 /// rangée sans tuile n'est pas posée.
 struct GrilleDuHall: Equatable, Sendable {
-    /// Les urgences, puis les épinglés réunis.
+    /// Les alertes non lues réunies, les urgences, puis les épinglés réunis.
     let haut: [TuileDuHall]
     /// Le sondage, l'idée, la petite annonce : ce que le serveur met à la une.
     let milieu: [TuileDuHall]
@@ -47,7 +50,8 @@ struct GrilleDuHall: Equatable, Sendable {
 
     init(_ fil: FilDuHall) {
         let epingles = fil.du(.epingle)
-        haut = fil.du(.urgent).map(TuileDuHall.urgence) + (epingles.isEmpty ? [] : [.epingles(epingles)])
+        haut = (fil.alertes.isEmpty ? [] : [.alertes(fil.alertes)]) + fil.du(.urgent).map(TuileDuHall.urgence)
+            + (epingles.isEmpty ? [] : [.epingles(epingles)])
         let communaute = fil.communaute
         milieu = [
             communaute.sondage.map(TuileDuHall.sondage),

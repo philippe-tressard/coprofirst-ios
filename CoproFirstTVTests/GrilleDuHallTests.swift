@@ -14,14 +14,15 @@ func elementDuHall(
 ) -> ElementDuHall {
     ElementDuHall(
         id: "\(type):\(numero)", type: type, registre: registre, titre: "Élément \(numero)", detail: nil,
-        date: .now, echeance: nil, lieu: nil, photos: photos, lien: "/fil/\(numero)")
+        date: .now, echeance: nil, lieu: nil, photos: (0..<photos).map { "/uploads/tickets/\(numero)-\($0).jpg" },
+        lien: "/fil/\(numero)")
 }
 
 let communauteComplete = CommunauteDuHall(
     sondage: SondageALaUne(id: 12, question: "Quel jour ?", votants: 29, lien: "/sondages/12"),
     idee: IdeeALaUne(id: 3, titre: "Un composteur", soutiens: 18, lien: "/sondages#idees"),
     annonce: AnnonceALaUne(
-        id: 21, titre: "Lave-linge", prixCentimes: 18_000, negociable: true, photos: 0, lien: "/sondages#annonces"))
+        id: 21, titre: "Lave-linge", prixCentimes: 18_000, negociable: true, photos: [], lien: "/sondages#annonces"))
 
 /// Le registre servi décide seul : un `ticket_ouvert` servi en `fil` reste au carrousel, et
 /// l'ordre servi est gardé dans chaque registre.

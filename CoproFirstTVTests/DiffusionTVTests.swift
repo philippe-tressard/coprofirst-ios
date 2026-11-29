@@ -104,8 +104,8 @@ private func diffusion(
     let coffre = CoffreEnMemoire()
     let hall = HallTV(entree: EntreeTV(), service: ServeurEcranSimule(), memoire: MemoireEcran(coffre: coffre))
     #expect(hall.etape == .entree)
-    hall.appairer(residenceDuHall(), jeton: "jeton-1")
-    let garde = MemoireEcran.Appairage(residence: residenceDuHall(), jeton: "jeton-1")
+    hall.appairer(residenceDuHall(), jeton: "jeton-1", portee: .tv)
+    let garde = MemoireEcran.Appairage(residence: residenceDuHall(), jeton: "jeton-1", portee: .tv)
     #expect(hall.etape == .diffusion(garde))
 
     let rallume = HallTV(entree: EntreeTV(), service: ServeurEcranSimule(), memoire: MemoireEcran(coffre: coffre))
@@ -120,7 +120,7 @@ private func diffusion(
 /// diffusion qui le présente, ni l'étape du hall.
 @MainActor
 @Test func leJetonDeLEcranNeParaitDansAucuneTrace() {
-    let garde = MemoireEcran.Appairage(residence: residenceDuHall(), jeton: "jeton-secret-ecran")
+    let garde = MemoireEcran.Appairage(residence: residenceDuHall(), jeton: "jeton-secret-ecran", portee: .tv)
     let diffusion = DiffusionTV(residence: residenceDuHall(), jeton: garde.jeton, service: ServeurEcranSimule())
     let porteurs: [Any] = [garde, diffusion, HallTV.Etape.diffusion(garde)]
     for porteur in porteurs {
