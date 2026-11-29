@@ -10,12 +10,22 @@ import Foundation
 /// `nomAffiche`…, `standards/09` §8) : l'écran montre la donnée brute, lisible, et
 /// coprofirst#2507 demande à l'API de servir les libellés calculés.
 enum LibellesAcces {
-    static func statutAcces(_ code: String) -> LibelleTeinte { TablesAcces.statutsAcces[code] ?? .brut(code) }
-    static func statutBail(_ code: String) -> LibelleTeinte { TablesAcces.statutsBail[code] ?? .brut(code) }
-    static func statutObjet(_ code: String) -> LibelleTeinte { TablesAcces.statutsObjet[code] ?? .brut(code) }
+    static func statutAcces(_ code: String) -> LibelleTeinte {
+        TablesAcces.statutsAcces[code] ?? .brut(ReplisServis.etat)
+    }
+    static func statutBail(_ code: String) -> LibelleTeinte {
+        TablesAcces.statutsBail[code] ?? .brut(ReplisServis.etat)
+    }
+    static func statutObjet(_ code: String) -> LibelleTeinte {
+        TablesAcces.statutsObjet[code] ?? .brut(ReplisServis.etat)
+    }
+
+    static func typeObjet(_ code: String) -> String {
+        ReplisServis.libelle(code, dans: TablesAcces.typesObjet, repli: ReplisServis.type)
+    }
 
     static func typeAcces(_ code: String) -> String {
-        TablesAcces.typesAcces.first { $0.code == code }?.libelle ?? code
+        TablesAcces.typesAcces.first { $0.code == code }?.libelle ?? ReplisServis.type
     }
 }
 

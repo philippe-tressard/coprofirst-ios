@@ -164,7 +164,7 @@ struct DemandeModificationView: View {
                                 Text(FormatsDuSite.dateCourte(demande.creeLe))
                                     .font(.caption).monospacedDigit()
                                 Spacer()
-                                Text(Self.etats[demande.etat] ?? demande.etat).font(.caption.weight(.semibold))
+                                Text(Self.etat(demande.etat)).font(.caption.weight(.semibold))
                             }
                             .foregroundStyle(palette.textMuted)
                             Text(resume(demande))
@@ -210,6 +210,9 @@ struct DemandeModificationView: View {
     }
 
     private static let etats = ["en_attente": "En attente", "approuvee": "Approuvée", "rejetee": "Rejetée"]
+
+    /// L'état d'une demande en clair ; un état inconnu, « État à voir sur le site » (#449).
+    static func etat(_ code: String) -> String { ReplisServis.libelle(code, dans: etats, repli: ReplisServis.etat) }
 
     private func resume(_ demande: DemandeModification) -> String {
         [
