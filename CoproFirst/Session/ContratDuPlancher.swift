@@ -3,14 +3,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.126.10 (commit 803696b615c922d3c0b93f69e2c81c6fa44c3e4c), openapi.json de la release (info.version).
+// Source : philippe-tressard/coprofirst v3.130.1 (commit 163b0ec70dce07309bdac6a5e87e67386322d343), openapi.json de la release (info.version).
 
 /// Le contrat du PLANCHER : celui sur lequel l'app se génère (`scripts/generateurs/_plancher.py`).
 extension VersionContrat {
     /// Une installation qui sert un contrat plus ancien ne se décode plus : la découverte
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
-    static let plancher = VersionContrat(2, 14, 0)
-
-    /// Au-dessus du plancher : « Ajouter à mon agenda » (coprofirst#3164, #435) — servi depuis v3.128.0 (contrat 2.15.0).
-    static let agenda = VersionContrat(2, 15, 0)
+    static let plancher = VersionContrat(2, 17, 0)
 }

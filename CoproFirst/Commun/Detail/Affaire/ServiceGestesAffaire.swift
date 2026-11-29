@@ -32,8 +32,8 @@ protocol ServiceGestesAffaire: Sendable {
         async throws
     /// DELETE /tickets/{id}/messages/{msg_id} : SON message retiré, et son miroir avec lui.
     func supprimerMessage(_ message: Int, de affaire: Int, dans installation: Installation) async throws
-    /// GET /tickets/{id}/agenda : le rendez-vous que le serveur compose (contrat 2.15.0,
-    /// porte `VersionContrat.agenda`, #435) — sous la règle de lecture de l'affaire.
+    /// GET /tickets/{id}/agenda : le rendez-vous que le serveur compose (contrat 2.15.0, au
+    /// plancher depuis v3.130.1, #435, #451) — sous la règle de lecture de l'affaire.
     func rendezVous(de affaire: Int, dans installation: Installation) async throws -> RendezVousAffaire
 }
 

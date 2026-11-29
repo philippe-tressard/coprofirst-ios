@@ -42,14 +42,14 @@ final class EcheanceUITests: XCTestCase {
         XCTAssertTrue(app.attendreDetailAffaire("A-0031"))
     }
 
-    /// « Ajouter à mon agenda » (#435, coprofirst#3164) : la résidence sert le contrat 2.15.0,
-    /// et l'affaire datée à venir (A-0044) sert `agenda_propose`. Le menu « Partager » offre
+    /// « Ajouter à mon agenda » (#435, coprofirst#3164) : l'affaire datée à venir (A-0044)
+    /// sert `agenda_propose` (au plancher depuis v3.130.1, #451). Le menu « Partager » offre
     /// alors Calendrier et les agendas en ligne du rendez-vous servi. La feuille du système ne
     /// s'ouvre pas ici : elle s'affiche hors de l'app ; son contenu se prouve en unitaire
     /// (`RendezVousServiTests`).
     @MainActor
     func testUneAffaireDateeSAjouteASonAgenda() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "2.15.0"])
+        let app = LancementCaptures.lancer()
         let datee = app.elementAcces("fil.ticket_mis_a_jour:44")
         XCTAssertTrue(datee.apparait(), "le fil est chargé")
         defiler(app, jusqua: datee)

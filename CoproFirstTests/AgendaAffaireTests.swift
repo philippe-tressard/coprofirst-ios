@@ -10,16 +10,17 @@ import Testing
 @testable import CoproFirst
 
 // « Ajouter à mon agenda » (#435, coprofirst#3164, contrat 2.15.0) : l'entrée ne s'offre que
-// si l'affaire la SERT (`agenda_propose`, au-dessus du plancher) et que la résidence a la
-// route (porte `VersionContrat.agenda`) ; le rendez-vous est celui que le serveur compose.
+// si l'affaire la SERT (`agenda_propose`, au plancher depuis v3.130.1, #451) ; le rendez-vous
+// est celui que le serveur compose.
 
 private func service(_ corps: [String: String]) -> ServiceAPI {
     ServiceAPI(transport: { _ in TransportParRoute(corps: corps) })
 }
 
-private func residence(contrat: String?) -> Installation {
+private func residence() -> Installation {
     Installation(
-        adresse: URL(string: "https://agenda.test")!, nom: "Résidence", aUnLogo: false, versionContrat: contrat)
+        adresse: URL(string: "https://agenda.test")!, nom: "Résidence", aUnLogo: false,
+        versionContrat: VersionContrat.plancher.description)
 }
 
 /// Le rendez-vous tel que `GET /tickets/9/agenda` le sert (coprofirst v3.128.0).
@@ -33,40 +34,32 @@ private func agendaServi(description: String = "Le ramoneur passe.") -> String {
     """#
 }
 
-/// Le détail de l'affaire 9, servi avec `extra` (le champ au-dessus du plancher, ou rien).
+/// Le détail de l'affaire 9, servi avec `extra` (`agenda_propose`, ou rien).
 private func detail(_ extra: String) async throws -> DetailAffaire {
     try await service([
         "/tickets/9": ticketServi(9, extra), "/tickets/9/evolutions": "[]", "/tickets/9/messages": "[]",
-    ]).affaire(9, dans: residence(contrat: "2.15.0"))
+    ]).affaire(9, dans: residence())
 }
 
 @Suite struct AgendaProposeTests {
-    @Test func uneInstallationAnterieureNeLeSertPas() async throws {
-        #expect(try await detail("").agendaPropose == false, "champ absent : aucune entrée, comme avant")
+    @Test func nonServiLEntreeNeSOffrePas() async throws {
+        #expect(try await detail("").agendaPropose == false, "champ absent : défaut fermé")
     }
 
     @Test func leServeurLeRefuse() async throws {
         #expect(try await detail(#", "agenda_propose": false"#).agendaPropose == false)
-        #expect(try await detail(#", "agenda_propose": "oui""#).agendaPropose == false, "illisible : fermé")
     }
 
     @Test func leServeurLeProposeEtLeServiceReelLeLit() async throws {
         #expect(try await detail(#", "agenda_propose": true"#).agendaPropose)
     }
 
-    @Test func laRelectureNeVautQuePourSonAffaire() {
-        #expect(ChampsAgenda.propose(.init(id: 8, agendaPropose: true), pour: 9) == false)
-        #expect(ChampsAgenda.propose(nil, pour: 9) == false)
-    }
-
-    @Test func laPorteDuContratFermeLEntree() throws {
+    @Test func lEntreeSuitCeQueLAffaireSert() throws {
         var affaire = try #require(try FixturesDetailAffaire.lue(44))
         #expect(affaire.agendaPropose, "l'affaire datée à venir de l'API simulée")
-        #expect(MenuPartage<EmptyView>.agendaOffert(affaire, residence(contrat: "2.15.0")))
-        #expect(MenuPartage<EmptyView>.agendaOffert(affaire, residence(contrat: "2.14.0")) == false, "sous la porte")
-        #expect(MenuPartage<EmptyView>.agendaOffert(affaire, residence(contrat: nil)) == false, "contrat non servi")
+        #expect(MenuPartage<EmptyView>.agendaOffert(affaire))
         affaire.agendaPropose = false
-        #expect(MenuPartage<EmptyView>.agendaOffert(affaire, residence(contrat: "2.15.0")) == false)
+        #expect(MenuPartage<EmptyView>.agendaOffert(affaire) == false)
     }
 
     @Test func lesAffairesSimuleesDisentCeQueLeServeurSert() throws {
@@ -78,7 +71,7 @@ private func detail(_ extra: String) async throws -> DetailAffaire {
 @Suite struct RendezVousServiTests {
     @Test func leRendezVousSeLitTelQueServi() async throws {
         let lu = try await service(["/tickets/9/agenda": agendaServi()])
-            .rendezVous(de: 9, dans: residence(contrat: "2.15.0"))
+            .rendezVous(de: 9, dans: residence())
         #expect(lu.titre == "Ramonage" && lu.lieu == "1 rue de l'Exemple — Bât. B")
         #expect(lu.debut == Date(timeIntervalSince1970: 1_796_281_200), "UTC : 07:00Z, 08:00 à Paris")
         #expect(lu.fin.timeIntervalSince(lu.debut) == 4 * 3600)
@@ -89,7 +82,7 @@ private func detail(_ extra: String) async throws -> DetailAffaire {
 
     @Test func sansRendezVousLeServeurRepond404() async throws {
         await #expect(throws: (any Error).self) {
-            try await service([:]).rendezVous(de: 9, dans: residence(contrat: "2.15.0"))
+            try await service([:]).rendezVous(de: 9, dans: residence())
         }
     }
 
@@ -115,15 +108,12 @@ private func detail(_ extra: String) async throws -> DetailAffaire {
         #expect(evenement.url != nil)
     }
 
-    @Test func lApiSimuleeSuitLaPorte() async throws {
+    @Test func lApiSimuleeSertLeRendezVousDeLAffaireDatee() async throws {
         let simule = ServiceSimule()
-        await #expect(throws: (any Error).self) {
-            try await simule.rendezVous(de: 44, dans: residence(contrat: "2.14.0"))
-        }
-        let lu = try await simule.rendezVous(de: 44, dans: residence(contrat: "2.15.0"))
+        let lu = try await simule.rendezVous(de: 44, dans: residence())
         #expect(lu.titre == "Ramonage des conduits de cheminée")
         await #expect(throws: (any Error).self) {
-            try await simule.rendezVous(de: 41, dans: residence(contrat: "2.15.0"))
+            try await simule.rendezVous(de: 41, dans: residence())
         }
     }
 }

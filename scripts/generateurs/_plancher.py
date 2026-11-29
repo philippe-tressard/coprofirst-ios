@@ -25,12 +25,13 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.126.10"
+VERSION = "v3.130.1"
 RAISON = (
-    "contrat 2.14.0 : la version que servent demo.coprofirst.fr et 5hostachy.fr, mesurée par la "
-    "concordance quotidienne (#373, #83) — toutes deux au moins 2.14.0, donc le plancher monte à la "
-    "release la plus récente de ce contrat, v3.126.10. Depuis v3.126.5, aucun champ exigé, aucune "
-    "réponse simulée refusée, aucun fichier généré changé hors de sa source (`concordance.py --montee`, "
-    "28/11/2026). Montée décidée par le coordinateur des sessions le 28/11/2026, avec l'app Android à la "
-    "même valeur (coprofirst-android#395), après la pose de v1.2.0"
+    "contrat 2.17.0 : la version que servent demo.coprofirst.fr et 5hostachy.fr, mesurée par la "
+    "concordance quotidienne (#83, #451) — toutes deux au moins 2.17.0, donc le plancher monte à la "
+    "release la plus récente de ce contrat, v3.130.1. Aucun champ exigé ; une réponse simulée "
+    "déclarée au-dessus du plancher (`agenda_propose`, #435) se lit désormais par le type généré, et "
+    "la route de l'agenda entre au plancher avec sa porte (`concordance.py --montee`, 29/11/2026). "
+    "Montée décidée par le coordinateur des sessions le 29/11/2026, avec l'app Android à la même "
+    "valeur (coprofirst-android#409)"
 )

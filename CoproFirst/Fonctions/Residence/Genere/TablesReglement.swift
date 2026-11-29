@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.126.10 (commit 803696b615c922d3c0b93f69e2c81c6fa44c3e4c), front/src/lib/reglement.ts#BADGES_DU_VERDICT (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.130.1 (commit 163b0ec70dce07309bdac6a5e87e67386322d343), front/src/lib/reglement.ts#BADGES_DU_VERDICT (tables-clients.json).
 
 /// Ce que le site écrit de l'avis sur le règlement et que le contrat ne sert pas.
 enum TablesReglement {
