@@ -112,20 +112,23 @@ installé (`xcodebuild -downloadPlatform iOS -buildVersion 26.5`) et un « iPhon
 OS_SIMULATEUR=ci bash scripts/tests-simulateur.sh
 ```
 
-### L'écran de hall (Apple TV)
+### L'Apple TV : la TV du compte
 
-La cible `CoproFirstTV` (tvOS 17, #218) fait d'une Apple TV l'écran de hall d'une
-résidence : elle fait défiler les annonces de hall d'un périmètre, en lecture seule
-(serveur : coprofirst#2770). On y entre dans la résidence par son adresse, ou par la
-démo (lot 2) — ni QR, ni lien universel, ni Face ID, que tvOS n'a pas. L'écran affiche
-alors un code de huit lettres, valable dix minutes ; un membre du conseil syndical le
-saisit dans l'app (Espace CS › Écrans du hall, #295) ou sur le site, avec le nom et le
-périmètre de l'écran, et l'écran diffuse aussitôt (lot 3, RFC 8628) : une annonce toutes
-les quinze secondes, son titre, son message et ses photos, relues toutes les deux
-minutes ; l'écran reste allumé. L'appairage se garde au Trousseau : rallumée, l'Apple TV
-reprend seule ; retirée par le conseil, elle affiche un nouveau code. Au hall, un clic de
-la télécommande propose « Désappairer », confirmé : l'écran oublie son accès, que le
-conseil coupe dans l'app (lot 5). « À propos » (#320), offert à l'entrée, à l'appairage et
+La cible `CoproFirstTV` (tvOS 17, #218) fait d'une Apple TV **la TV d'un compte** (#443,
+serveur coprofirst#3182, contrat 2.18.0) : elle montre, en lecture seule, ce que ce compte
+voit — ses alertes, le Fil et la Communauté. On y entre dans la résidence par son adresse,
+ou par la démo (lot 2) — ni QR, ni lien universel, ni Face ID, que tvOS n'a pas. La TV
+affiche alors un code de huit lettres, valable dix minutes ; la personne le saisit depuis
+son profil (Profil › Mes TV dans l'app, ou sur le site), avec un nom, et la TV diffuse
+aussitôt (RFC 8628, jeton de portée « tv » : les routes de lecture du compte, en GET seul).
+L'appairage et sa portée se gardent au Trousseau : rallumée, l'Apple TV reprend seule ;
+retirée du profil, ou sans lecture depuis 30 jours, elle affiche un nouveau code. Un clic de
+la télécommande propose « Désappairer », confirmé : la TV oublie son accès, que la personne
+coupe dans son profil. Sur une installation **sous 2.18.0** (la démo, tant qu'elle sert
+2.17.0), l'écran du code dit de le faire saisir par le conseil dans l'Espace CS du site, et
+la TV diffuse les annonces de hall d'un périmètre, comme l'écran de hall d'avant (lot 3 :
+une annonce toutes les quinze secondes, relues toutes les deux minutes) — l'app iPhone n'y
+offre aucun appairage. « À propos » (#320), offert à l'entrée, à l'appairage et
 par ce même clic, dit l'adresse du code de l'app et sa licence, puis les paquets embarqués
 avec leurs avis et le texte d'Apache-2.0 — la liste et les fichiers de l'iPhone
 (`scripts/verifier-dependances.py`). Son icône en couches et l'image de l'étagère sont
@@ -133,16 +136,22 @@ rendues depuis le logo (`scripts/importer-logo.sh`, table `scripts/images_logo.p
 Debug, `-api-simulee -hall appairage|diffusion|vide`, `-a-propos`, `-composant <paquet>` et
 `-theme clair|sombre` la montrent sans serveur, pour les captures.
 
-**Le Fil en tuiles** (#429, maquette 5.2 ; lot 1, sans le serveur) : sur fond clair, le nom
-et l'heure de l'Apple TV, puis l'urgence et les épinglés, la communauté à la une (sondage,
-idée, petite annonce) et le reste du Fil en carrousel, qui avance d'une carte toutes les 13 s
+**Le Fil en tuiles** (#429, maquette 5.2, gardée entière ; #443 pour ce qu'il lit) : sur fond
+clair, le nom et l'heure de l'Apple TV ; en haut, les **alertes** non lues de la cloche (une
+tuile, que la TV ne marque jamais lues), l'urgence et les épinglés selon le registre servi ;
+au milieu, la **Communauté** (le sondage ouvert le plus récent, l'idée la plus soutenue, la
+petite annonce en cours la plus récente, avec son auteur) ; en bas, le reste du **Fil**
+(documents compris) en carrousel, qui avance d'une carte toutes les 13 s
 (en fondu avec le mouvement réduit). Toutes les 30 s, une tuile grandit depuis sa place
 pendant 10 s : texte entier, photos en mosaïque, QR code agrandi. Chaque élément porte son QR
 code (Core Image, sur l'appareil), qui ouvre sa page dans l'app ou sur le site. Le registre de
-chaque élément (urgent, épinglé, fil) est servi, jamais recomposé. Aucune installation ne sert
-encore le Fil de l'écran (coprofirst#3159, #3160) : une installation réelle garde la diffusion
-des affiches, et le Fil se voit en Debug, `-hall fil|fil-vide`, réglé par
-`-fil-sans urgence,epingles,sondage,idee,annonce`, `-mise-en-avant <tuile>`,
+chaque élément (urgent, épinglé, fil) est servi (`FluxItem.registre`), jamais recomposé ; au-
+delà de trois urgences, les suivantes passent au carrousel. Les lectures sont celles de
+l'iPhone, compilées par la cible (`ElementDuFil(item:)`, `NotificationRecue`, `Idee`,
+`Annonce`, `SondageResume`), composées par `CompositionDuCompte`. En Debug, `-hall fil|fil-vide`
+le montre sans serveur, réglé par `-fil-sans alertes,urgence,epingles,sondage,idee,annonce`,
+`-contrat 2.17.0` (l'écran du code d'une installation plus ancienne), `-mise-en-avant <tuile>`,
+`-sans-cadence` (la grille immobile, pour la mesurer),
 `-mouvement-reduit` et `-grand-texte` (`LancementTVSimule`, `FilSimule` : les jeux de démo de
 l'iPhone). Elle embarque son propre manifeste de confidentialité
 (`CoproFirstTV/PrivacyInfo.xcprivacy` : rien de collecté, aucune API à raison requise),
@@ -277,9 +286,10 @@ comme sur l'iPhone. Au clavier matériel (#223) : ⌘N « Nouvelle affaire », �
 une liste à tirer, ⌘F ouvre la recherche de l'écran qui en a une (Mes affaires,
 Prestataires, badges de l'Espace CS, utilisateurs de l'administration, choix de l'affaire
 d'un avis) ; ⌘ tenu les liste.
-Dans l'Espace CS, **Écrans du hall** (#295) liste les écrans de la résidence (lieu,
-« Échu », dernière lecture des annonces), en appaire un avec le code qu'il affiche —
-un nom, un seul périmètre — et en retire un, après confirmation.
+Dans le Profil, **Mes appareils › Mes TV** (#443, contrat 2.18.0) : tout compte, quel que
+soit son profil, appaire son Apple TV avec le code qu'elle affiche et un nom, voit ses TV
+(dernière lecture, date d'appairage) et en retire une, après confirmation. Se déconnecter
+de l'iPhone ne la retire pas. L'onglet « Écrans du hall » de l'Espace CS (#295) est retiré.
 **Sur l'iPhone pliable** ouvert (#119, livré par #275), l'app se lit comme un carnet : les
 pages en intercalaires sur la tranche droite, le fil une journée par double page (la
 fiche ouverte en face) ; **pincer** ouvre la semaine du lundi au dimanche (#277), chaque

@@ -47,6 +47,14 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # « moderation » (v3.118.0, /masquages) : au plancher depuis v3.121.2 (#313), retirée.
     # « agenda » (v3.128.0, /tickets/{ticket_id}/agenda, #435) : au plancher depuis v3.130.1
     # (#451), retirée.
+    # Le fichier `.ics` (`/agenda.ics`) ne se déclare pas : l'app ajoute le rendez-vous par
+    # la feuille du système, et le site retire lui-même « Fichier .ics » des autres
+    # agendas d'un appareil Apple (`autresAgendas`, coprofirst#3164).
+    # « televisions » (v3.131.0) : la TV du compte, appairée depuis le profil par tout compte
+    # (portée « tv » du jeton d'appareil). Ses champs au-dessus du plancher sur des routes du
+    # plancher — `portee` du jeton, `registre` du Fil — se relisent par `CorpsServi.garder`.
+    "televisions": ("v3.131.0", "la TV du compte, appairée depuis le profil (coprofirst#3182, #443)",
+                    ("/televisions", "/televisions/{television_id}")),
 }
 
 

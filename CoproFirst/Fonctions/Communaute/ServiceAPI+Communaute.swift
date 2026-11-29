@@ -35,14 +35,7 @@ extension ServiceAPI: ServiceCommunaute {
         let sortie = try await appeler { try await client(installation.adresse).getSondages() }
         switch sortie {
         case .ok(let ok):
-            return try ok.body.json.map {
-                var resume = SondageResume(
-                    id: $0.id, question: $0.question, description: $0.description, clotureLe: $0.clotureLe,
-                    cloture: $0.cloture ?? false, nbVotants: $0.nbVotants ?? 0, archivee: $0.archivee ?? false,
-                    creeLe: $0.creeLe)
-                (resume.lecture, resume.lieu) = ($0.lecture.map(Lecture.init), LieuServi.lieu($0.perimetreLibelle))
-                return resume
-            }
+            return try ok.body.json.map(SondageResume.init)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -293,34 +286,5 @@ extension AvisResident {
             consentement: avis.consentementPublication, archivee: avis.archivee ?? false,
             restaurable: avis.restaurable ?? false, luDeTous: avis.luDeTous ?? true,
             retenu: avis.publicationValidee ?? false, creeLe: avis.creeLe)
-    }
-}
-
-// Le contrat 1.5.0 type les idées et les annonces (`IdeeRead`, `AnnonceRead`) : elles se
-// lisent par leurs types générés — le client a déjà décodé leurs dates. Les relire par
-// `Relecture` réencodait ces dates en nombre (bogue du 06/11/2026). L'API simulée passe
-// par ces mêmes branchements (`FixturesCommunaute`). Qui les lit et leur lieu (#129,
-// #130) sont au contrat depuis 1.22.0 et 1.24.0 : lus par le type généré.
-extension Idee {
-    init(_ lue: Components.Schemas.IdeeRead) {
-        self.init(
-            id: lue.id, titre: lue.titre, description: lue.description, auteurId: lue.auteurId, statut: lue.statut,
-            creeLe: lue.creeLe, nbVotes: lue.nbVotes ?? 0, monVote: lue.monVote ?? false, archivee: lue.archivee,
-            reponses: lue.reponses?.map(ReponseCommunaute.init))
-        (lecture, lieu) = (lue.lecture.map(Lecture.init), LieuServi.lieu(lue.perimetreLibelle))
-    }
-}
-
-extension Annonce {
-    init(_ lue: Components.Schemas.AnnonceRead) {
-        self.init(
-            id: lue.id, titre: lue.titre, description: lue.description, typeAnnonce: lue.typeAnnonce.brute,
-            categorie: lue.categorie.brute, prixCentimes: lue.prixCentimes, negotiable: lue.negotiable,
-            photos: lue.photos,
-            statut: lue.statut.brute, auteurAffiche: lue.auteurAffiche,
-            auteurEmail: lue.auteurEmail, estAuteur: lue.estAuteur, peutSupprimer: lue.peutSupprimer ?? false,
-            archivee: lue.archivee, creeLe: lue.creeLe,
-            reponses: lue.reponses?.map(ReponseCommunaute.init))
-        (lecture, lieu, auteurId) = (lue.lecture.map(Lecture.init), LieuServi.lieu(lue.perimetreLibelle), lue.auteurId)
     }
 }

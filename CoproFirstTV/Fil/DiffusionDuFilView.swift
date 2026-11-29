@@ -8,6 +8,8 @@ import SwiftUI
 struct ReglagesDuHall: Equatable {
     /// Une tuile tenue agrandie (`-mise-en-avant <id>`), sans cadence.
     var tenue: String?
+    /// La grille immobile (`-sans-cadence`) : ni cran du carrousel ni mise en avant, pour la mesurer.
+    var sansCadence = false
     /// Le mouvement réduit, en plus du réglage du système (`-mouvement-reduit`).
     var mouvementReduit = false
     /// Une taille de texte imposée (`-grand-texte`) : la plus grande que tient la grille.
@@ -18,10 +20,10 @@ extension EnvironmentValues {
     @Entry var reglagesDuHall = ReglagesDuHall()
 }
 
-/// Le Fil de la résidence en tuiles (#429, maquette 5.2), sur fond clair quel que soit le thème :
-/// le nom et l'heure de l'Apple TV en tête ; en haut, l'urgence et les épinglés ; au milieu, la
-/// communauté ; en bas, le reste du Fil qui avance par crans. Environ toutes les 30 s, une tuile
-/// grandit depuis sa place, 10 s.
+/// Le Fil du compte en tuiles (#429, maquette 5.2 ; #443), sur fond clair quel que soit le thème :
+/// le nom et l'heure de l'Apple TV en tête ; en haut, les alertes non lues, l'urgence et les
+/// épinglés ; au milieu, la communauté ; en bas, le reste du Fil qui avance par crans. Environ
+/// toutes les 30 s, une tuile grandit depuis sa place, 10 s.
 struct DiffusionDuFilView: View {
     @State private var diffusion: DiffusionDuFil
     let retire: () -> Void
@@ -35,7 +37,8 @@ struct DiffusionDuFilView: View {
     ) {
         _diffusion = State(
             initialValue: DiffusionDuFil(
-                residence: appairage.residence, jeton: appairage.jeton, service: service, tenue: reglages.tenue))
+                residence: appairage.residence, jeton: appairage.jeton, service: service, tenue: reglages.tenue,
+                sansCadence: reglages.sansCadence))
         self.retire = retire
     }
 
@@ -45,7 +48,7 @@ struct DiffusionDuFilView: View {
         GrilleDuHallView(diffusion: diffusion, reduit: reduit, espace: espace)
             .environment(\.colorScheme, .light)
             .modifier(GrandTexteImpose(actif: reglages.grandTexte))
-            .gestesDuHall(retiree: diffusion.retire, retire: retire)
+            .gestesDuHall(.tv, retiree: diffusion.retire, retire: retire)
             .task { await diffusion.diffuser() }
     }
 }

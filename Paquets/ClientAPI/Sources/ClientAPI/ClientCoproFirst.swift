@@ -45,6 +45,12 @@ extension ClientCoproFirst {
             middlewares: middlewares)
     }
 
+    /// Le transport d'une session donnée — pour une requête qui ne passe pas par le client
+    /// généré mais par le même transport (`FichierParJeton`).
+    public static func transport(session: URLSession) -> any ClientTransport {
+        URLSessionTransport(configuration: .init(session: session))
+    }
+
     /// La cause d'une erreur du client généré (réseau, décodage), sans son emballage.
     public static func cause(_ erreur: any Error) -> any Error {
         (erreur as? ClientError)?.underlyingError ?? erreur

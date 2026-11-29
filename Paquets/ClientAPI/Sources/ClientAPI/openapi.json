@@ -18146,6 +18146,83 @@
         "title": "TarifEnregistre",
         "type": "object"
       },
+      "TelevisionConfirmee": {
+        "description": "Ce que deviendra la TV : elle naît quand elle relève son jeton.",
+        "properties": {
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom"
+        ],
+        "title": "TelevisionConfirmee",
+        "type": "object"
+      },
+      "TelevisionDemandee": {
+        "additionalProperties": false,
+        "description": "Ce que le profil envoie : le code affiché par la TV, et le nom qu'on lui donne.",
+        "properties": {
+          "code_court": {
+            "maxLength": 32,
+            "title": "Code Court",
+            "type": "string"
+          },
+          "nom": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code_court",
+          "nom"
+        ],
+        "title": "TelevisionDemandee",
+        "type": "object"
+      },
+      "TelevisionLue": {
+        "description": "Une TV de la personne, sans son jeton.",
+        "properties": {
+          "cree_le": {
+            "format": "date-time",
+            "title": "Cree Le",
+            "type": "string"
+          },
+          "expire_le": {
+            "format": "date-time",
+            "title": "Expire Le",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "vu_le": {
+            "format": "date-time",
+            "title": "Vu Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "cree_le",
+          "vu_le",
+          "expire_le"
+        ],
+        "title": "TelevisionLue",
+        "type": "object"
+      },
       "TicketCreate": {
         "properties": {
           "affaires_liees": {
@@ -38521,6 +38598,118 @@
         "summary": "Users Active",
         "tags": [
           "telemetry"
+        ]
+      }
+    },
+    "/televisions": {
+      "get": {
+        "description": "Les TV du compte, pour les voir et les retirer — jamais leur jeton.",
+        "operationId": "get_televisions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TelevisionLue"
+                  },
+                  "title": "Response Get Televisions",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister Televisions",
+        "tags": [
+          "televisions"
+        ]
+      },
+      "post": {
+        "description": "La personne saisit le code court affiché par sa TV, et la nomme. La TV lira ensuite\nce que ce compte voit — la cloche, le Fil, la Communauté —, sans rien écrire.",
+        "operationId": "post_televisions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelevisionDemandee"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelevisionConfirmee"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Appairer Television",
+        "tags": [
+          "televisions"
+        ]
+      }
+    },
+    "/televisions/{television_id}": {
+      "delete": {
+        "description": "Retire une TV de la personne : son jeton cesse aussitôt de servir.",
+        "operationId": "delete_televisions_television_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "television_id",
+            "required": true,
+            "schema": {
+              "title": "Television Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirer Television",
+        "tags": [
+          "televisions"
         ]
       }
     },

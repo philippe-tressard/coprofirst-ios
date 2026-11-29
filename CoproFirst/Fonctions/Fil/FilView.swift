@@ -17,6 +17,10 @@ struct FilView: View {
     @State private var rangDuJour = 0
     /// La semaine ouverte d'un pincement (#277) ; `nil` : le jour.
     @State private var semaine: SemaineDuFil?
+    #if DEBUG
+    /// Le numéro de ce Fil au journal (#350).
+    @State private var numero = JournalDuFil.commun.nouveauFil()
+    #endif
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
     @Environment(\.selectionsDeLaPage) private var selections
     @Namespace private var zoom
@@ -90,9 +94,18 @@ struct FilView: View {
         }
         .task {
             await charger()
+            // Un Fil RETIRÉ pendant son chargement (la barre latérale, quand la charnière fait
+            // le carnet) voit sa tâche annulée, mais son chargement peut aboutir quand même :
+            // il consommait alors la demande à la place du Fil affiché, qui ne trouvait plus
+            // rien — journal du rouge reproduit au poste (#350).
+            guard !Task.isCancelled else { return }
             ouvrirDemande()
             await parcours.rafraichirProfil()
         }
+        #if DEBUG
+        .onAppear { JournalDuFil.commun.noter("Fil \(numero) apparu (\(parcours.presentation))") }
+        .onDisappear { JournalDuFil.commun.noter("Fil \(numero) retiré (\(parcours.presentation))") }
+        #endif
     }
 
     /// Le fil et sa fiche ; dans le carnet, la page du jour (`PageDuJour`).
@@ -245,7 +258,12 @@ struct FilView: View {
     private func ouvrirDemande() {
         guard phase == .pret, let id = parcours.aOuvrir else { return }
         parcours.aOuvrir = nil
-        guard let element = jours.flatMap(\.elements).first(where: { $0.id == id }) else { return }
+        let element = jours.flatMap(\.elements).first(where: { $0.id == id })
+        #if DEBUG
+        JournalDuFil.commun.noter(
+            "Fil \(numero) consomme \(id) (\(parcours.presentation)) : \(element == nil ? "introuvable" : "ouvert")")
+        #endif
+        guard let element else { return }
         ouvrir(element)
     }
 

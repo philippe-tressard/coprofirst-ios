@@ -37,6 +37,9 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     /// Le jour où le serveur la range dans une période (`FluxItem.jour`, « 2026-11-19 », à
     /// Paris : son échéance, sa publication sinon — coprofirst#2834) ; `nil` hors période.
     var jourServi: String?
+    /// Le chemin de sa page sur le site, servi (`FluxItem.lien`) ; `nil` sans page. L'Apple TV
+    /// en fait le QR code d'une tuile (#443).
+    var lienServi: String?
 
     var nature: NatureDuFil { NaturesDuFil.parType[type] ?? .inconnue }
 

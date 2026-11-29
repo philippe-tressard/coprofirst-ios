@@ -50,6 +50,21 @@ struct ProfilView: View {
                             .accessibilityIdentifier("profil.masquees")
                         }
                     }
+                    // Mes appareils › Mes TV (#443) : à tout profil, si l'installation sert la TV du
+                    // compte (contrat 2.18.0) — sous elle, aucun appairage ne s'offre.
+                    if ouverte.sert(.televisions) {
+                        Section {
+                            NavigationLink {
+                                MesTelevisionsView(installation: ouverte)
+                            } label: {
+                                Label(TextesTelevisions.titre, systemImage: TextesTelevisions.symbole)
+                            }
+                            .listRowBackground(palette.surface)
+                            .accessibilityIdentifier("profil.televisions")
+                        } header: {
+                            Text(TextesTelevisions.section).styleLibelle()
+                        }
+                    }
                     SectionDroits(compte: compte, installation: ouverte) { self.compte = $0 }
                     SectionSuppressionCompte(installation: ouverte)
                 }
@@ -146,7 +161,7 @@ struct ProfilView: View {
             }
             .listRowBackground(palette.surface)
         } header: {
-            Text("Informations personnelles").styleLibelle()
+            Text(FormulaireIdentite.titre).styleLibelle()
         } footer: {
             Text("La photo de profil et l'étage de votre logement se règlent sur le site.")
         }

@@ -102,7 +102,7 @@ Session parallèle. Dossiers : `Fonctions/Communaute`, `Fonctions/FAQ`, `Fonctio
 | `communaute` | `annonces` | fait | #14, #286 | Filtres, tri, détail, contact, statut (auteur), réponses, déposer sans photo ; masquer ce que publie l'auteur d'une annonce ou d'une réponse (#286, contrat 2.9.0) ; corriger, photos : site |
 | `communaute` | `avis` | fait | #14 | Liste, filtre, donner, corriger, archiver, restaurer ; répondre, retenir, exporter : site |
 | `faq` | — | fait | #14 | Lecture ; rédaction et réorganisation : site. Les catégories qu'un statut ne lit pas ne sont pas servies (`GET /faq`, coprofirst#2506, livré le 04/11/2026) : l'app n'affiche que ce qu'elle reçoit, rien à masquer |
-| `profil` | — | fait | #14, #166, #286 | Sous « Plus », saisie d'une affaire comprise (#69), demande de suppression du compte (#166), personnes masquées et « Ne plus masquer » (#286, contrat 2.9.0) ; photo, étages, démarche nouvel arrivant, décor des fêtes : site |
+| `profil` | — | fait | #14, #166, #286, #443 | Sous « Plus », saisie d'une affaire comprise (#69), demande de suppression du compte (#166), personnes masquées et « Ne plus masquer » (#286, contrat 2.9.0), Mes appareils › Mes TV : appairer une Apple TV par son code et un nom, la liste, le retrait (#443, contrat 2.18.0, à tout profil) ; photo, étages, démarche nouvel arrivant, décor des fêtes : site |
 | `notifications` | — | fait | #14, #17 | La cloche de chaque écran ; une notification push la rouvre au toucher, sur sa résidence (#17) |
 
 ### #15 — Espace conseil syndical et Délégations
@@ -117,7 +117,7 @@ Après les écrans des résidents. Dossiers : `Fonctions/EspaceCS`, `Fonctions/D
 | `espace-cs` | `annonces-hall` | fait | #15 | Créer (titre, message, périmètre, format, Diffusion CS / syndic / copie), archives : renvoyer, archiver, restaurer, supprimer — les gestes que le serveur ouvre (#56) ; photos, assistant, aperçu, reprise du fil, WhatsApp et PDF restent au site |
 | `espace-cs` | `annuaire` | fait | #15 | Conseil (AG, WhatsApp, président) et syndic (cabinet, interlocuteur principal, ordre), fiches à ajouter, corriger, retirer ; le rapprochement par le nom, servi à la frappe (#55) ; les consignes de la fiche arrivant restent au site |
 | `espace-cs` | `courriels` | fait | #15 | Le journal de la relève : verdict, motif, affaire rejointe |
-| `espace-cs` | `ecrans` | fait | #295 | Les écrans du hall (contrat 2.6.0) : la liste (nom, lieu, « Échu », dernière lecture), « Appairer un écran » en feuille (code affiché par l'écran, nom, UN périmètre) et le retrait confirmé — mots du site ; l'écran lui-même est l'app Apple TV (#218) |
+| `espace-cs` | `ecrans` | site seulement | #295, #443 | Retiré de l'app le 29/11/2026 (#443) : l'Apple TV s'appaire depuis Profil › Mes TV, par tout profil (ligne `profil`). Le site retire la page avec la coupure des écrans de hall (coprofirst#3185) ; l'onglet est déclaré retiré (`OngletsEspaceCS.retires`), ni « Bientôt » ni dans la barre |
 | `delegations` | — | fait | #15 | Liste, Accepter (l'aidant), Révoquer, Nouvelle délégation (conseil) ; lecture seule (coprofirst#1534) ; gestes servis (`peut_accepter`, `peut_revoquer`) et réponses typées (#56) |
 
 ### #16 — Administration, en partie

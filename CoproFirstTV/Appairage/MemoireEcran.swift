@@ -8,10 +8,26 @@ import Foundation
 /// l'écran, au Trousseau de l'appareil (`CoffreTrousseau`, jamais synchronisé), jamais dans
 /// les réglages. Rallumée, l'Apple TV reprend la diffusion sans personne devant elle.
 struct MemoireEcran {
-    /// Ce que l'écran garde : où il lit, et avec quoi.
+    /// Ce que l'écran garde : où il lit, avec quoi, et ce que son jeton ouvre.
     struct Appairage: Codable, Equatable, Sendable {
         let residence: Installation
         let jeton: JetonMasque
+        /// `tv` : le Fil du compte (#443) ; `ecran` : les affiches d'un écran de hall. Un appairage
+        /// gardé avant #443 n'en dit rien : `ecran` — il ne se perd pas à la mise à jour.
+        let portee: PorteeAppareil
+
+        init(residence: Installation, jeton: JetonMasque, portee: PorteeAppareil) {
+            self.residence = residence
+            self.jeton = jeton
+            self.portee = portee
+        }
+
+        init(from decoder: any Decoder) throws {
+            let lu = try decoder.container(keyedBy: CodingKeys.self)
+            residence = try lu.decode(Installation.self, forKey: .residence)
+            jeton = try lu.decode(JetonMasque.self, forKey: .jeton)
+            portee = try lu.decodeIfPresent(PorteeAppareil.self, forKey: .portee) ?? .ecran
+        }
     }
 
     private static let cle = "ecran-de-hall"

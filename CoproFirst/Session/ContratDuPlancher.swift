@@ -10,4 +10,7 @@ extension VersionContrat {
     /// Une installation qui sert un contrat plus ancien ne se décode plus : la découverte
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(2, 17, 0)
+
+    /// Au-dessus du plancher : la TV du compte, appairée depuis le profil (coprofirst#3182, #443) — servi depuis v3.131.0 (contrat 2.18.0).
+    static let televisions = VersionContrat(2, 18, 0)
 }

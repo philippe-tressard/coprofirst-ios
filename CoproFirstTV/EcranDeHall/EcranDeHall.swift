@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
-/// Les textes de l'écran de hall, écrits une fois : les vues et les tests les lisent ici.
+/// Les textes de l'Apple TV, écrits une fois : les vues et les tests les lisent ici. La TV du
+/// compte (#443) d'abord ; l'écran de hall d'une installation sous 2.18.0 ensuite.
 enum EcranDeHall {
     static let titre = "CoproFirst"
-    static let sousTitre = "Écran de hall"
-    /// Avant l'entrée (#218, lot 2) : ce que l'écran fera, et ce qu'il attend.
+    static let sousTitre = "Apple TV"
+    /// Avant l'entrée (#218, lot 2 ; #443) : ce que la TV montrera, et ce qu'elle attend.
     static let invitation = """
-        Cet écran fera défiler les affiches de votre résidence. \
+        Cette TV affichera vos alertes, le Fil et la Communauté de votre résidence. \
         Saisissez l'adresse de son site, ou essayez la démo.
         """
     /// Le libellé du champ, celui de l'iPhone (`ChampResidence`).
@@ -16,10 +17,21 @@ enum EcranDeHall {
     static let continuer = "Continuer"
     static let changer = "Changer de résidence"
 
-    // L'appairage (lot 3) : le code, et où le saisir — les mots de l'onglet du conseil (#295).
-    static let appairage = """
+    // L'appairage (lot 3 ; #443) : le code, et où le saisir. Une installation qui sert la TV du
+    // compte (contrat 2.18.0) : depuis le profil, dans l'app de l'iPhone ou sur le site. Plus
+    // ancienne : l'écran de hall, que seul le conseil confirme, sur le site — l'iPhone n'offre
+    // plus l'onglet « Écrans du hall » (#443).
+    static func appairage(_ residence: Installation) -> String {
+        residence.sert(.televisions) ? appairageDuCompte : appairageDuConseil
+    }
+
+    static let appairageDuCompte = """
+        Pour afficher vos alertes, le Fil et la Communauté, saisissez ce code depuis l'app \
+        CoproFirst sur votre iPhone : Profil, puis « Mes TV ». Ou sur le site, dans votre profil.
+        """
+    static let appairageDuConseil = """
         Pour afficher les annonces de hall, un membre du conseil syndical saisit ce code \
-        dans l'Espace CS, onglet « Écrans du hall » — sur le site ou dans l'app CoproFirst.
+        sur le site de la résidence : Espace CS, onglet « Écrans du hall ».
         """
     static let demande = "Demande d'un code…"
     static func valable(jusqua heure: String) -> String { "Code valable jusqu'à \(heure)." }
@@ -32,13 +44,13 @@ enum EcranDeHall {
     static let lecture = "Lecture des annonces…"
     static func position(_ rang: Int, sur total: Int) -> String { "Annonce \(rang + 1) sur \(total)" }
 
-    // Le Fil en tuiles (#429, maquette 5.2). Les textes de l'entrée, de l'appairage et de
-    // l'écran vide disent encore les affiches : leur passage au Fil est le lot 4.
+    // Le Fil en tuiles (#429, maquette 5.2), lu avec le jeton du compte (#443).
+    static let alertes = "Alertes"
     static let urgent = "Urgent"
     static let epingle = "Épinglé"
     static let etAussi = "Et aussi"
     static let filVide = "Rien à afficher pour l'instant"
-    static let filVideMessage = "Le Fil de la résidence s'affichera ici."
+    static let filVideMessage = "Vos alertes, le Fil et la Communauté s'afficheront ici."
     static let lectureDuFil = "Lecture du Fil…"
     static let voterDansLApp = "Votez dans l'app"
     static let soutenirDansLApp = "Soutenez dans l'app"
@@ -48,6 +60,12 @@ enum EcranDeHall {
     static func autresEpingles(_ nombre: Int) -> String {
         nombre > 1 ? "+\(nombre) autres épinglés" : "+1 autre épinglé"
     }
+    static func autresAlertes(_ nombre: Int) -> String {
+        nombre > 1 ? "+\(nombre) autres alertes" : "+1 autre alerte"
+    }
+    static func nonLues(_ nombre: Int) -> String { nombre > 1 ? "\(nombre) non lues" : "1 non lue" }
+    static let lireDansLApp = "Lisez-les dans l'app"
+    static func parAuteur(_ auteur: String) -> String { "Par \(auteur)" }
     static func votants(_ nombre: Int) -> String {
         "\(FormatsDuSite.nombre(nombre)) \(nombre > 1 ? "votes" : "vote")"
     }
@@ -56,15 +74,29 @@ enum EcranDeHall {
     }
     static func codeQR(_ titre: String) -> String { "Code QR : ouvrir « \(titre) » dans l'app" }
 
-    // « Désappairer » (lot 5) : un geste local ; couper l'accès se fait dans l'Espace CS.
+    // « Désappairer » (lot 5) : un geste local ; couper l'accès se fait là où il a été donné —
+    // le profil du compte pour une TV (#443), l'Espace CS du site pour un écran de hall.
     // Le même dialogue offre « À propos » (#320) : aucun bouton à l'écran pendant la diffusion.
     static let desappairer = "Désappairer"
-    static let gestesTitre = "Cet écran de hall"
-    static let desappairerMessage = """
-        « Désappairer » : l'écran oublie son accès et affiche un nouveau code. Pour couper \
-        l'accès lui-même, un membre du conseil retire l'écran dans l'Espace CS, onglet \
-        « Écrans du hall ».
-        """
+    static func gestesTitre(_ portee: PorteeAppareil) -> String {
+        portee == .tv ? "Cette TV" : "Cet écran de hall"
+    }
+    static func desappairerMessage(_ portee: PorteeAppareil) -> String {
+        switch portee {
+        case .tv:
+            """
+            « Désappairer » : la TV oublie son accès et affiche un nouveau code. Pour couper \
+            l'accès lui-même, retirez la TV dans votre profil, rubrique « Mes TV », dans l'app \
+            CoproFirst ou sur le site.
+            """
+        case .ecran:
+            """
+            « Désappairer » : l'écran oublie son accès et affiche un nouveau code. Pour couper \
+            l'accès lui-même, un membre du conseil retire l'écran sur le site, dans l'Espace CS, \
+            onglet « Écrans du hall ».
+            """
+        }
+    }
 
     // « À propos » (#320) : le code de l'app et sa licence, puis les composants tiers.
     static let aPropos = "À propos"

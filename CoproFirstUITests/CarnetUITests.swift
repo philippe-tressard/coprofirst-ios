@@ -80,7 +80,7 @@ final class CarnetUITests: XCTestCase {
     /// arrive après le premier écran (#119).
     @MainActor
     func testUnElementDemandeAuLancementSOuvreSurLaPageDeSonJour() throws {
-        verifierLElementDemande(lancer("-ouvrir", "sondage_ouvert:3"))
+        verifierLElementDemande(lancer("-ouvrir", "sondage_ouvert:3", "-journal-fil"))
     }
 
     /// La même demande, la charnière lue APRÈS le Fil chargé (`-charniere-tardive`) : la
@@ -88,7 +88,7 @@ final class CarnetUITests: XCTestCase {
     /// le suivre. Un runner lent faisait cette course au hasard (#350).
     @MainActor
     func testUnElementDemandeAvantLaCharniereSuitLeCarnet() throws {
-        verifierLElementDemande(lancer("-ouvrir", "sondage_ouvert:3", "-charniere-tardive"))
+        verifierLElementDemande(lancer("-ouvrir", "sondage_ouvert:3", "-charniere-tardive", "-journal-fil"))
     }
 
     @MainActor
@@ -97,11 +97,17 @@ final class CarnetUITests: XCTestCase {
         // dit ce que l'écran montrait (#350).
         XCTAssertTrue(
             app.elementAcces("sondage.option.1").apparait(),
-            "la fiche demandée, à droite — arbre à l'échec :\n\(app.debugDescription)")
+            "la fiche demandée, à droite — journal du Fil (#350) : \(app.elementAcces("journal.fil").label)"
+                + " — arbre à l'échec :\n\(app.debugDescription)")
         XCTAssertTrue(app.buttons["fil.sondage_ouvert:3"].apparait(), "la page de son jour, à gauche")
         let lendemain = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND isEnabled == true", "carnet.lendemain")).firstMatch
         XCTAssertTrue(lendemain.apparait(), "la veille d'aujourd'hui : le lendemain se tourne")
+        // Le garde-fou de l'instrumentation : un journal muet laisserait le prochain rouge sans
+        // réponse (#350).
+        let journal = app.elementAcces("journal.fil").label
+        XCTAssertTrue(
+            journal.contains("consomme sondage_ouvert:3"), "le journal du Fil note la demande servie : \(journal)")
     }
 
     /// La semaine (#277) : PINCER la page du jour l'ouvre sur toute la double page, chaque

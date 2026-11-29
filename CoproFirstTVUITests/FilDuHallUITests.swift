@@ -3,13 +3,15 @@
 
 import XCTest
 
-/// Le Fil en tuiles de l'écran de hall (#429), au simulateur Apple TV, sur le serveur simulé :
-/// la grille, la mise en avant tenue, le mouvement réduit, le clic de la télécommande, le fond
+/// Le Fil du compte en tuiles (#429, #443), au simulateur Apple TV, sur le serveur simulé :
+/// les trois zones (Alertes, Fil, Communauté), la grille, la mise en avant tenue, le mouvement réduit, le clic de la télécommande, le fond
 /// clair sous le thème sombre, le grand texte. Aucun test n'attend la cadence (20 s, puis 10 s) :
 /// un état passager ne s'attend pas contre la montre (skill `swiftui-patterns`, tests §4).
 final class FilDuHallUITests: XCTestCase {
     /// Les tuiles de la démo ; puis celles qui ne paraissent qu'au pire cas (`-fil-plein`).
-    private static let tuiles = ["urgence.ticket_ouvert:41", "epingles", "sondage.12", "idee.3", "annonce.21"]
+    private static let tuiles = [
+        "alertes", "urgence.ticket_ouvert:41", "epingles", "sondage.12", "idee.3", "annonce.21",
+    ]
     private static let tuilesDuPireCas = ["urgence.publication:12", "urgence.ticket_mis_a_jour:38"]
 
     override func setUp() {
@@ -29,11 +31,11 @@ final class FilDuHallUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: identifiant).firstMatch
     }
 
-    /// Les rangées de la maquette 5.2 : en haut l'urgence et les épinglés, au milieu la
-    /// communauté, en bas le carrousel — et l'heure de l'Apple TV.
+    /// Les rangées de la maquette 5.2 : en haut les alertes non lues, l'urgence et les épinglés,
+    /// au milieu la communauté, en bas le carrousel — et l'heure de l'Apple TV.
     @MainActor
     func testLaGrillePoseChaqueRangee() {
-        let app = lancer()
+        let app = lancer(["-sans-cadence"])
         for tuile in Self.tuiles {
             XCTAssertTrue(element(app, "hall.tuile.\(tuile)").apparait(), "la tuile \(tuile)")
         }
@@ -42,15 +44,16 @@ final class FilDuHallUITests: XCTestCase {
         tuilesDansLEcranSansChevauchement(app)
     }
 
-    /// Sans urgence, les épinglés prennent toute la rangée ; sans idée, la tuile est absente.
+    /// Sans alerte ni urgence, les épinglés prennent toute la rangée ; sans idée, la tuile est absente.
     @MainActor
     func testSansUrgenceNiIdeeAucuneCaseVide() {
-        let app = lancer(["-fil-sans", "urgence,idee"])
+        let app = lancer(["-fil-sans", "alertes,urgence,idee", "-sans-cadence"])
         let epingles = element(app, "hall.tuile.epingles")
         XCTAssertTrue(epingles.apparait())
         XCTAssertGreaterThan(epingles.frame.width, app.windows.firstMatch.frame.width * 0.85)
         XCTAssertFalse(element(app, "hall.tuile.idee.3").exists)
         XCTAssertFalse(element(app, "hall.tuile.urgence.ticket_ouvert:41").exists)
+        XCTAssertFalse(element(app, "hall.tuile.alertes").exists)
         tuilesDansLEcranSansChevauchement(app)
     }
 
@@ -103,16 +106,33 @@ final class FilDuHallUITests: XCTestCase {
         XCTAssertGreaterThan(luminance, 0.85, "le haut de l'écran, au-dessus de la grille")
     }
 
-    /// Au grand texte et au pire que sert le serveur (trois urgences, cinq épinglés), chaque tuile
-    /// reste dans l'écran et chez elle.
+    /// Au grand texte et au pire que sert le serveur (des alertes, trois urgences, six épinglés),
+    /// chaque tuile reste dans l'écran et chez elle.
     @MainActor
     func testLeGrandTexteNeDebordePas() {
-        let app = lancer(["-grand-texte", "-fil-plein"])
+        let app = lancer(["-grand-texte", "-fil-plein", "-sans-cadence"])
         XCTAssertTrue(element(app, "hall.tuile.epingles").apparait())
         tuilesDansLEcranSansChevauchement(app)
     }
 
+    /// L'écran du code dit où le saisir : depuis l'iPhone, sur une installation qui sert la TV du
+    /// compte ; l'Espace CS du site, sur une plus ancienne (la démo à 2.17.0).
     @MainActor
+    func testLEcranDuCodeDitOuLeSaisir() {
+        for (contrat, attendu) in [("2.18.0", "votre iPhone"), ("2.17.0", "Espace CS")] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-api-simulee", "-hall", "appairage", "-contrat", contrat]
+            app.launch()
+            XCTAssertTrue(element(app, "hall.code").apparait(), contrat)
+            XCTAssertTrue(element(app, "hall.phrase").label.contains(attendu), "« \(attendu) » sous \(contrat)")
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    /// Sur une grille IMMOBILE (`-sans-cadence`) : mesurée pendant un cran du carrousel (toutes les
+    /// 13 s) ou une mise en avant, une carte en mouvement sort de l'écran — rouge sur un runner
+    /// lent, où la mesure tombait après le premier cran (#455, job 141405606742).
     private func tuilesDansLEcranSansChevauchement(
         _ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
