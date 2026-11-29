@@ -22,8 +22,7 @@ final class PrestatairesAffaireUITests: XCTestCase {
         let carte = app.elementAcces("fil.ticket_mis_a_jour:45")
         XCTAssertTrue(carte.apparait())
         app.amener(carte)
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0045"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0045"))
         XCTAssertTrue(
             app.elementDisant(
                 "affaire.intervenant", "Intervenants : Ascenseurs du Parc (fictif), Contrôles Sécurité Exemple"
@@ -61,8 +60,7 @@ final class PrestatairesAffaireUITests: XCTestCase {
         let app = lancer(["-ecran", "fil", "-compte", "resident"])
         let carte = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
         app.ouvrirModificationAffaire()
         XCTAssertTrue(app.buttons["modifier.enregistrer"].apparait())
         XCTAssertFalse(app.amener(app.elementAcces("modifier.prestataires.ajouter"), essais: 4))

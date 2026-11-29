@@ -12,8 +12,7 @@ final class HistoriqueUITests: XCTestCase {
         let app = LancementCaptures.lancer(arguments: arguments)
         let carte = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
         return app
     }
 

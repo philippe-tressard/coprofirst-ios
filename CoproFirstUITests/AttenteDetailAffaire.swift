@@ -17,13 +17,33 @@ extension XCUIApplication {
     /// colonne de fiche n'a pas de barre à elle. `ficheACote` dit laquelle.
     @MainActor
     func attendreDetailAffaire(_ numero: String) -> Bool {
-        let numeroLu =
-            ficheACote
+        guard numeroDuDetail(numero).apparait() else { return false }
+        return elementAcces("affaire.partager").apparait()
+    }
+
+    /// Ouvrir le détail de l'affaire `numero` en touchant `carte` (une carte du fil, une ligne
+    /// d'une liste) JUSQU'À son numéro, puis l'attendre chargé — le seul chemin d'un test vers
+    /// un détail, que `scripts/touchers_onglets.py` tient. Nu, un toucher perdu sous charge
+    /// laissait le fil, et le test rougissait 30 s plus loin sur l'attente du détail, puis sur
+    /// chaque geste qui suivait (main be4a5ad, MessagesAffaireUITests, #458). Ouvrir une fiche
+    /// est idempotent : la reprise, déclarée au résumé, ne part que si le numéro n'est toujours
+    /// pas là et la carte encore là (`toucher(_:jusqua:)`).
+    @MainActor
+    func ouvrirAffaire(
+        _ carte: XCUIElement, numero: String, file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        toucher(carte, jusqua: numeroDuDetail(numero), file: file, line: line)
+        return attendreDetailAffaire(numero)
+    }
+
+    /// Le numéro du détail chargé : au titre de la barre (fiche poussée), ou dans l'en-tête
+    /// (fiche à côté de sa liste, `ficheACote`).
+    @MainActor
+    private func numeroDuDetail(_ numero: String) -> XCUIElement {
+        ficheACote
             ? descendants(matching: .any)
                 .matching(NSPredicate(format: "identifier == 'affaire.numero' AND label == %@", numero)).firstMatch
             : navigationBars[numero]
-        guard numeroLu.apparait() else { return false }
-        return elementAcces("affaire.partager").apparait()
     }
 
     /// ✏️ du bandeau, JUSQU'À la feuille « Modifier » lue (son « Enregistrer ») — le seul
