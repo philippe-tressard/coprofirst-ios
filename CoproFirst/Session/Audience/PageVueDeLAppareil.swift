@@ -4,11 +4,11 @@
 import SwiftUI
 
 extension View {
-    /// La page vue d'un appareil à un seul écran — la TV d'un compte, la montre (#456) : notée
-    /// à l'ouverture de l'écran et à chaque retour au premier plan, puis envoyée AUSSITÔT. Une
-    /// page par ouverture ne remplit jamais la file, et la montre ne reste pas trente secondes
-    /// au premier plan : la minuterie de l'iPhone n'y sonnerait presque jamais. La rotation d'un
-    /// carrousel n'est pas une page vue.
+    /// La page vue d'un appareil sans menu — la TV d'un compte, la montre (#456) : notée à chaque
+    /// apparition au premier plan (un retour du détail compris, comme le site) et à chaque retour
+    /// depuis l'arrière-plan, puis envoyée AUSSITÔT. Une page par visite ne remplit jamais la
+    /// file, et la montre ne reste pas trente secondes au premier plan : la minuterie de l'iPhone
+    /// n'y sonnerait presque jamais. La rotation d'un carrousel n'est pas une page vue.
     func pageVueDeLAppareil<D>(_ chemin: String?, mesure: MesureAudience<D>) -> some View {
         modifier(PageVueDeLAppareil(chemin: chemin, mesure: mesure))
     }
@@ -18,28 +18,26 @@ private struct PageVueDeLAppareil<D: DestinataireAudience>: ViewModifier {
     let chemin: String?
     let mesure: MesureAudience<D>
     @Environment(\.scenePhase) private var phase
-    /// Déjà notée pour ce passage au premier plan ; remis à zéro en arrière-plan.
-    @State private var notee = false
+    /// Apparue hors du premier plan (au lancement, au réveil d'arrière-plan de la montre) : la
+    /// vue se compte quand quelqu'un la regarde, au passage à `.active`.
+    @State private var enAttente = false
 
     func body(content: Content) -> some View {
         content
-            // Au premier plan seulement : la montre se réveille en arrière-plan pour relire la
-            // cloche (`DelegueMontre`), et personne ne la regarde alors.
-            .onAppear { if phase == .active { noter() } }
-            // Une fois par passage au premier plan : la montre repasse par `.inactive` à chaque
-            // poignet baissé, sans quitter le premier plan.
-            .onChange(of: phase) { _, apres in
-                switch apres {
-                case .active: noter()
-                case .background: notee = false
-                default: break
-                }
+            .onAppear {
+                if phase == .active { noter() } else { enAttente = true }
+            }
+            // Le poignet baissé passe par `.inactive` sans quitter le premier plan : il ne recompte
+            // pas. Le retour depuis l'arrière-plan, si.
+            .onChange(of: phase) { avant, apres in
+                guard apres == .active, enAttente || avant == .background else { return }
+                enAttente = false
+                noter()
             }
     }
 
     private func noter() {
-        guard !notee, let chemin else { return }
-        notee = true
+        guard let chemin else { return }
         mesure.noter(chemin)
         Task { await mesure.vider() }
     }

@@ -21,12 +21,10 @@ struct RacineMontre: View {
             case .reliee(let residence, let source):
                 ClocheView(
                     residence: residence, adresse: source.adresse,
-                    lecteur: liaison.lecteur(source)
+                    lecteur: liaison.lecteur(source), audience: liaison.audience
                 )
                 // Une autre résidence, ou un jeton renouvelé : une cloche neuve, sans l'ancienne liste.
                 .id(source)
-                // La cloche vue, sous son chemin du site (#456) — à l'ouverture et au retour.
-                .pageVueDeLAppareil(CheminDuSite.notifications, mesure: liaison.audience)
             }
         }
         // Une liaison échue pendant que la montre dormait ne lit plus rien.
