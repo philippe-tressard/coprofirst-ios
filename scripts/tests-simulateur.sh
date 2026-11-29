@@ -273,7 +273,10 @@ binaire_joue() {
 # simulateur à chaque lancement (#328) : sans elle, un correctif ou un mutant de l'app se
 # jugeait sur l'app d'avant. iPhone et iPad seuls : l'Apple TV et la montre ont la leur.
 app_jouee() {
-  case "${APPAREIL:-iphone}" in iphone | ipad) ;; *) return 0 ;; esac
+  case "${APPAREIL:-iphone}" in
+    iphone | ipad) ;;
+    *) echo "App jouée : non prouvée — seule l'app de l'iPhone et de l'iPad dit son empreinte (#431)" >> "$RESUME"; return 0 ;;
+  esac
   local motif code
   "$XCRUN" simctl spawn "${DESTINATION##*id=}" log show --start "$DEBUT_JOURNAL" --style compact \
     --predicate 'process == "CoproFirst" AND eventMessage BEGINSWITH "Empreinte de l'"'"'app jouée"' \

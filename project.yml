@@ -272,12 +272,15 @@ targets:
     sources:
       - path: CoproFirstTVUITests
       - path: CoproFirstUITests/Attente.swift
+      - path: CoproFirstUITests/EmpreinteDesTests.swift
     dependencies:
       - target: CoproFirstTV
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.coprofirst.app.tv.uitests
         GENERATE_INFOPLIST_FILE: "YES"
+        # Comme l'iPhone : le binaire joué dit son empreinte (scripts/empreinte_tests.py, #328, #431).
+        INFOPLIST_KEY_NSPrincipalClass: EmpreinteDesTests
         TEST_TARGET_NAME: CoproFirstTV
   # L'Apple Watch (#226) : la cloche de la dernière résidence ouverte, en LECTURE seule
   # (jeton de montre, coprofirst#2771). Comme l'écran de hall, elle compile les MÊMES
@@ -430,12 +433,15 @@ targets:
     sources:
       - path: CoproFirstWatchUITests
       - path: CoproFirstUITests/Attente.swift
+      - path: CoproFirstUITests/EmpreinteDesTests.swift
     dependencies:
       - target: CoproFirstWatch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.coprofirst.app.watchkitapp.uitests
         GENERATE_INFOPLIST_FILE: "YES"
+        # Comme l'iPhone : le binaire joué dit son empreinte (scripts/empreinte_tests.py, #328, #431).
+        INFOPLIST_KEY_NSPrincipalClass: EmpreinteDesTests
         TEST_TARGET_NAME: CoproFirstWatch
 schemes:
   CoproFirst:
