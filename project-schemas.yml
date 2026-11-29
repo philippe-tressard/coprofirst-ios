@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+#
+# Inclus par project.yml, toujours (#456) : les schémas des trois apps — iPhone, Apple TV,
+# Apple Watch — et les paquets de tests que chacun joue, en français. Les cibles elles-mêmes
+# restent dans project.yml, où les juges lisent leurs sources.
+schemes:
+  CoproFirst:
+    build:
+      targets:
+        CoproFirst: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      language: fr
+      region: FR
+      targets:
+        - CoproFirstTests
+        - CoproFirstUITests
+  CoproFirstTV:
+    build:
+      targets:
+        CoproFirstTV: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      language: fr
+      region: FR
+      targets:
+        - CoproFirstTVTests
+        - CoproFirstTVUITests
+  CoproFirstWatch:
+    build:
+      targets:
+        CoproFirstWatch: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      language: fr
+      region: FR
+      targets:
+        - CoproFirstWatchTests
+        - CoproFirstWatchUITests
