@@ -14,6 +14,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : « Ajouter à mon agenda » (coprofirst#3164, #435) — servi depuis v3.128.0 (contrat 2.15.0).
     static let agenda = VersionContrat(2, 15, 0)
 
+    /// Au-dessus du plancher : la mesure d'audience par jeton d'appareil (coprofirst#3195, #456) — servi depuis v3.132.0 (contrat 2.19.0).
+    static let mesureParJeton = VersionContrat(2, 19, 0)
+
     /// Au-dessus du plancher : la TV du compte, appairée depuis le profil (coprofirst#3182, #443) — servi depuis v3.131.0 (contrat 2.18.0).
     static let televisions = VersionContrat(2, 18, 0)
 }

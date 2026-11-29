@@ -3,15 +3,8 @@
 
 import Foundation
 
-extension VersionContrat {
-    /// Au-dessus du plancher : POST /telemetry/collect admet le jeton d'appareil (TV d'un compte,
-    /// montre) et rattache leur lot au compte, refus du profil compris (coprofirst#3195, inventaire
-    /// `jeton_appareil` de coprofirst#3196) — contrat 2.19.0. Aucune route ne s'ajoute : la porte
-    /// dit un comportement servi, d'où sa déclaration ici, hors de `AU_DESSUS_DU_PLANCHER`.
-    static let mesureParJeton = VersionContrat(2, 19, 0)
-}
-
-/// La porte de la mesure d'un appareil appairé (#456). En dessous de 2.19.0, le serveur ignore
+/// La porte de la mesure d'un appareil appairé (#456) : `VersionContrat.mesureParJeton`, GÉNÉRÉE
+/// depuis la release qui la sert (v3.132.0, contrat 2.19.0 : `AU_DESSUS_DU_PLANCHER`). En dessous, le serveur ignore
 /// le porteur sur la collecte : il rangerait le lot en ANONYME, sans le refus du compte. Défaut
 /// FERMÉ : une version absente, illisible ou ancienne n'envoie rien.
 enum PorteDeLaMesure {
