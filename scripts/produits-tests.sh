@@ -2,13 +2,15 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 #
-# produits-tests.sh — un build pour les six lots d'interface (#408). À SOURCER
+# produits-tests.sh — un build de l'app iPhone par exécution : les six lots d'interface (#408),
+# les unitaires et l'échantillon iPad (#461) jouent les mêmes produits. À SOURCER
 # (scripts/tests-simulateur.sh), qui les appelle de `jouer_passage`, après l'écriture des
-# empreintes (#328) et le contrôle « hors projet » : le build de tête et les lots jugent
-# donc les mêmes sources, par le même chemin.
+# empreintes (#328) et le contrôle « hors projet » : le build de tête et ceux qui le jouent
+# jugent donc les mêmes sources, par le même chemin.
 #
 #   - `CONSTRUIRE_SEUL=oui` : `build-for-testing` pour la destination que les lots résolvent
-#     (même appareil, même système), puis la version de Xcode écrite à côté des produits.
+#     (un iPhone, le système de la CI), avec TOUTES les images du catalogue — l'iPad joue ces
+#     produits —, puis la version de Xcode écrite à côté des produits.
 #     Ni simulateur démarré ni test joué. Le job « Build des tests d'interface » de la CI en
 #     fait une archive tar (l'artefact perd sinon les bits d'exécution).
 #   - `SANS_BUILD=oui` : les produits reçus se jouent par leur `.xctestrun`, en
