@@ -76,7 +76,8 @@ MESURER=${MESURER:-1}
 RESULTATS=${RESULTATS:-.build/Resultats}
 CAFEINE=${CAFEINE:-caffeinate}
 # #457 : le plus long test vert mesuré a pris 1 740 s (SuppressionCompteUITests, 29/11/2026), le
-# plus long silence d'un passage sain 140 s (le lancement du runner) ; le job coupe à 70 min.
+# plus long silence d'un passage sain 252 s (la montre ; 189 l'Apple TV, 148 les unitaires, 140 un
+# lot d'interface, run 46210169917) ; le job coupe à 70 min.
 LIMITE_TEST=${LIMITE_TEST:-2400}
 SILENCE_MAX=${SILENCE_MAX:-600}
 # La veille du poste (#322) : en CI, un runner ne s'endort pas et son journal
