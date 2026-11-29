@@ -49,5 +49,5 @@ private let fil = #"""
 
 @Test func uneValeurConnueSEnvoieEnChaineNue() throws {
     let corps = Components.Schemas.AnnonceStatutUpdate(statut: .connue(.vendu))
-    #expect(String(decoding: try JSONEncoder().encode(corps), as: UTF8.self) == #"{"statut":"vendu"}"#)
+    #expect(String(bytes: try JSONEncoder().encode(corps), encoding: .utf8) == #"{"statut":"vendu"}"#)
 }

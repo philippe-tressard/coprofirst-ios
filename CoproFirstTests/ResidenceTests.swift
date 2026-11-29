@@ -240,7 +240,8 @@ private func ids(_ onglets: [OngletDuSite]) -> [String] { onglets.map(\.id) }
 
 @Test func uneOrigineInconnueDuCarnetSeLitTelleQueServie() throws {
     let servie = #"""
-    {"date":"2026-11-28","libelle":"Visite","origine":"visite","categorie_libelle":"Toiture","perimetre_libelle":"Bâtiment A"}
+    {"date":"2026-11-28","libelle":"Visite","origine":"visite",
+     "categorie_libelle":"Toiture","perimetre_libelle":"Bâtiment A"}
     """#
     let lue = try JSONDecoder().decode(Components.Schemas.EntreeCarnetLue.self, from: Data(servie.utf8))
     let entree = EntreeCarnet(lue)
