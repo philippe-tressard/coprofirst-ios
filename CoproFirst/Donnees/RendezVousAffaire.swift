@@ -60,17 +60,3 @@ enum AgendaEnLigne: String, CaseIterable, Identifiable, Sendable {
         }
     }
 }
-
-/// `agenda_propose` (contrat 2.15.0), servi avec l'affaire au-dessus du plancher (#89) et
-/// relu dans le corps de GET /tickets/{id} — le type généré du plancher le jette. Le jour où
-/// le plancher sert 2.15.0, il se lit par `TicketRead.agendaPropose` et ce type se retire.
-struct ChampsAgenda: Decodable, Identifiable, Sendable {
-    let id: Int
-    let agendaPropose: Bool?
-
-    /// Absent (installation antérieure), illisible ou faux : « Ajouter à mon agenda » ne
-    /// s'offre pas — défaut fermé.
-    static func propose(_ lu: ChampsAgenda?, pour affaire: Int) -> Bool {
-        lu?.id == affaire && lu?.agendaPropose == true
-    }
-}

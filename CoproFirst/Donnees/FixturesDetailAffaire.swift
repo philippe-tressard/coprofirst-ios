@@ -135,11 +135,6 @@ enum FixturesDetailAffaire {
         Reponse(nom: "agenda", schema: "AgendaServi", json: agenda),
     ]
 
-    /// `agenda_propose` (#435) : servi par une installation au contrat 2.15.0, au-dessus du
-    /// plancher — vrai pour l'affaire datée à venir (44), faux pour la close (31), absent
-    /// des autres, comme d'une installation antérieure.
-    static let auDessus = AuDessusDuPlancher(schema: "TicketRead", champs: ["agenda_propose"], contrat: "2.15.0")
-
     /// GET /tickets/44/agenda → `AgendaServi` : le rendez-vous que le serveur compose
     /// (`utils/rendez_vous`), dates en UTC, et les pages des agendas en ligne (hôte réservé).
     static let agenda = #"""
@@ -159,8 +154,7 @@ enum FixturesDetailAffaire {
         let tickets = try Relecture.generee([Components.Schemas.TicketRead].self, json: affaires)
         guard let ticket = tickets.first(where: { $0.id == id }) else { return nil }
         let suites = try Relecture.generee([Components.Schemas.TicketEvolutionRead].self, json: evolutions)
-        let agenda = Relecture.auDessusDuPlancher(parLigne: ChampsAgenda.self, corps: Data(affaires.utf8))[id]
-        return DetailAffaire.lue(ticket, evolutions: suites.filter { $0.ticketId == id }, agenda: agenda)
+        return DetailAffaire.lue(ticket, evolutions: suites.filter { $0.ticketId == id })
     }
 
     /// Le rendez-vous de l'affaire `id`, tel que le service réel le lirait ; `nil` sans

@@ -6,11 +6,9 @@ import Foundation
 
 extension DetailAffaire {
     /// L'affaire servie et ses suites, par les types générés — le MÊME branchement pour le
-    /// service réel et l'API simulée. `agenda` : ce que le corps servi porte au-dessus du
-    /// plancher (`ChampsAgenda`, #435), `nil` d'une installation antérieure.
+    /// service réel et l'API simulée.
     static func lue(
-        _ ticket: Components.Schemas.TicketRead, evolutions: [Components.Schemas.TicketEvolutionRead],
-        agenda: ChampsAgenda? = nil
+        _ ticket: Components.Schemas.TicketRead, evolutions: [Components.Schemas.TicketEvolutionRead]
     ) -> DetailAffaire {
         let suites = evolutions.map { evolution in
             var suite = SuiteAffaire(evolution: evolution)
@@ -32,7 +30,9 @@ extension DetailAffaire {
         detail.rythme = ticket.contrat?.frequenceLibelle ?? ticket.frequenceLibelle
         // « Qui la lit », servie (`lecture`, contrat 1.22.0, #129).
         detail.lecture = ticket.lecture.map(Lecture.init)
-        detail.agendaPropose = ChampsAgenda.propose(agenda, pour: ticket.id)
+        // « Ajouter à mon agenda », servi (`agenda_propose`, contrat 2.15.0, au plancher depuis
+        // v3.130.1, #451) ; non servi, non — défaut fermé (#435).
+        detail.agendaPropose = ticket.agendaPropose ?? false
         return detail
     }
 

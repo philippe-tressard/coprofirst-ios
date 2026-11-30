@@ -10,8 +10,8 @@ import UIKit
 ///
 /// - **Ce qui part** dans l'agenda : le rendez-vous que le SERVEUR compose
 ///   (`GET /tickets/{id}/agenda`), lu à l'ouverture de l'affaire, jamais le texte de l'écran.
-/// - **Si l'agenda est proposé** : `agenda_propose`, servi avec l'affaire, ET la porte du
-///   contrat 2.15.0 (`installation.sert(.agenda)`) — d'une résidence antérieure, rien.
+/// - **Si l'agenda est proposé** : `agenda_propose`, servi avec l'affaire (au plancher depuis
+///   v3.130.1, #451) — non servi, rien.
 /// - **Quel agenda par défaut** : celui de l'appareil, Calendrier, par la feuille du système
 ///   (`FeuilleAgenda`) ; « Autre agenda… » ouvre la page de saisie servie de chacun.
 ///
@@ -31,7 +31,7 @@ struct MenuPartage<Icone: View>: View {
         // Un séparateur, pas des `Section` : dans la barre du bas, une `Section` du menu fait
         // perdre leur identifiant à ses entrées (constaté au simulateur le 28/11/2026, #435).
         // Sans adresse ni agenda, aucune entrée : pas de menu vide (comme 🔗 avant lui).
-        if adresse != nil || Self.agendaOffert(affaire, installation) { menu }
+        if adresse != nil || Self.agendaOffert(affaire) { menu }
     }
 
     private var menu: some View {
@@ -46,7 +46,7 @@ struct MenuPartage<Icone: View>: View {
                 .accessibilityIdentifier("affaire.partager.copier")
                 ShareLink(item: adresse) { Label("Partager…", systemImage: "square.and.arrow.up") }
             }
-            if Self.agendaOffert(affaire, installation) { agendas }
+            if Self.agendaOffert(affaire) { agendas }
         } label: {
             icone()
         }
@@ -58,9 +58,10 @@ struct MenuPartage<Icone: View>: View {
         }
     }
 
-    /// La règle, écrite une fois : servi par l'affaire ET derrière la porte de sa route.
-    static func agendaOffert(_ affaire: DetailAffaire, _ installation: Installation) -> Bool {
-        affaire.agendaPropose && installation.sert(.agenda)
+    /// La règle, écrite une fois : servi par l'affaire. La route est au plancher (#451) : plus
+    /// de porte de version.
+    static func agendaOffert(_ affaire: DetailAffaire) -> Bool {
+        affaire.agendaPropose
     }
 
     @ViewBuilder
@@ -104,7 +105,7 @@ struct MenuPartage<Icone: View>: View {
 
     /// Le rendez-vous, lu avec l'affaire : « Autre agenda… » a ses pages dès l'ouverture du menu.
     private func lire() async {
-        guard Self.agendaOffert(affaire, installation) else { return }
+        guard Self.agendaOffert(affaire) else { return }
         guard let service = parcours.service.gestesAffaire else {
             enLigne = .echec(EtatRendezVous.indisponibles)
             return

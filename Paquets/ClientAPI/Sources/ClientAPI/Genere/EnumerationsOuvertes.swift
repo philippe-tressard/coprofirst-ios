@@ -3,14 +3,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.126.10 (commit 803696b615c922d3c0b93f69e2c81c6fa44c3e4c), openapi.json de la release (énumérations des schémas servis).
+// Source : philippe-tressard/coprofirst v3.130.1 (commit 163b0ec70dce07309bdac6a5e87e67386322d343), openapi.json de la release (énumérations des schémas servis).
 
 /// Chaque énumération ouverte du contrat (#444) : `brute` et `connue(_:)` (`EnumerationOuverte`).
 extension Components.Schemas.Annonce.TonPayload: EnumerationOuverte {}
 extension Components.Schemas.CategorieAnnonce: EnumerationOuverte {}
 extension Components.Schemas.DiagnosticAEcheance.UrgenceEcheancePayload: EnumerationOuverte {}
+extension Components.Schemas.ElementFilEcran.RegistrePayload: EnumerationOuverte {}
+extension Components.Schemas.ElementFilEcran.RubriquePayload: EnumerationOuverte {}
 extension Components.Schemas.EntreeCarnetLue.OriginePayload: EnumerationOuverte {}
 extension Components.Schemas.FluxItem.RattachementPayload: EnumerationOuverte {}
+extension Components.Schemas.FluxItem.RegistrePayload: EnumerationOuverte {}
 extension Components.Schemas.GestesRoles.AdminPayload: EnumerationOuverte {}
 extension Components.Schemas.GestesRoles.ConseilSyndicalPayload: EnumerationOuverte {}
 extension Components.Schemas.GestesRoles.OperateurPayload: EnumerationOuverte {}
