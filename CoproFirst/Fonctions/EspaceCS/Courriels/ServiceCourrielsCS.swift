@@ -35,5 +35,5 @@ struct CourrielReleve: Hashable, Sendable, Identifiable {
     /// Le numéro de l'affaire (`TK-E00066`), quand le message en a rejoint une.
     var affaire: String?
 
-    var verdict: LibelleTeinte { TablesCourriels.verdicts[decision] ?? .brut(decision) }
+    var verdict: LibelleTeinte { TablesCourriels.verdicts[decision] ?? .brut(ReplisServis.etat) }
 }

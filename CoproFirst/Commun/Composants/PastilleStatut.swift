@@ -32,9 +32,9 @@ extension StatutsAffaire {
     /// l'objet (`statut_libelle`, `nouveau_statut_libelle`, `suivi_actualite_libelle`…) ; à
     /// défaut — un état que le serveur ne met pas en clair
     /// avec l'objet (l'ancien état d'une Suite), un geste fait ici —, le libellé que ses
-    /// référentiels SERVENT (`statuts[].libelle`, `GET /tickets/referentiels`) ; puis le
-    /// code brut. Plus aucune table du site : seule la teinte se génère.
+    /// référentiels SERVENT (`statuts[].libelle`, `GET /tickets/referentiels`) ; puis la
+    /// phrase de repli, jamais le code (#449). Plus aucune table du site : seule la teinte se génère.
     static func libelle(_ code: String, servi: String?, dans referentiels: ReferentielsAffaires) -> String {
-        servi?.nulSiVide ?? referentiels.statuts.first { $0.code == code }?.libelle ?? code
+        servi?.nulSiVide ?? referentiels.statuts.first { $0.code == code }?.libelle ?? ReplisServis.etat
     }
 }

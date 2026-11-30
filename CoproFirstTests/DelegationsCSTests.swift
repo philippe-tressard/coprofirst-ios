@@ -58,7 +58,7 @@ import Testing
     var inconnue = Delegation(
         id: 1, mandantId: 1, mandantNom: "", aidantId: 2, aidantNom: "", statut: "suspendue", motif: "",
         dateDebut: nil, dateFin: nil)
-    #expect(inconnue.libelleStatut == .brut("suspendue"), "une valeur inconnue s'affiche brute")
+    #expect(inconnue.libelleStatut == .brut(ReplisServis.etat), "une valeur inconnue : la phrase de repli (#449)")
     inconnue.statut = "en_attente"
     #expect(inconnue.libelleStatut.libelle == "En attente")
 }
@@ -211,6 +211,6 @@ func leJourEtLaDateHeureCourteSontCeuxDuSite(iso: String, courte: String, jour: 
     #expect(refuse.verdict.libelle == "Refusé")
     var inconnu = refuse
     inconnu.decision = "en_file"
-    #expect(inconnu.verdict == .brut("en_file"))
+    #expect(inconnu.verdict == .brut(ReplisServis.etat))
     #expect(TextesCourriels.aide(journal.limite).hasPrefix("Les 50 derniers messages"))
 }

@@ -23,7 +23,9 @@ enum TextesMaintenance {
         + "la consommation de l'assistant IA, l'export et sa vérification, et la conservation des affaires se "
         + "font sur le site."
 
-    static func tache(_ code: String) -> String { TablesAdmin.libellesTache[code] ?? code }
+    static func tache(_ code: String) -> String {
+        ReplisServis.libelle(code, dans: TablesAdmin.libellesTache, repli: ReplisServis.valeur)
+    }
 
     static func dernierRapport(_ date: String) -> String { "Dernier rapport : \(date)" }
 

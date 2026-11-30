@@ -27,7 +27,7 @@ struct DetailAnnonce: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(RegleCommunaute.libelle(annonce.typeAnnonce, dans: RegleCommunaute.typesAnnonce))
+                        Text(RegleCommunaute.typeAnnonce(annonce.typeAnnonce))
                             .font(.caption.weight(.bold))
                             .foregroundStyle(palette.textMuted)
                         Text(annonce.titre).font(.titre(.title2)).foregroundStyle(palette.text)

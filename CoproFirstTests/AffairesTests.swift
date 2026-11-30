@@ -198,8 +198,9 @@ import Testing
     #expect(StatutsAffaire.libelle("en_cours", servi: "En cours (servi)", dans: servis) == "En cours (servi)")
     #expect(StatutsAffaire.libelle("en_cours", servi: nil, dans: servis) == "Chez le syndic")
     #expect(StatutsAffaire.libelle("en_cours", servi: "", dans: servis) == "Chez le syndic", "vide : pas servi")
-    #expect(StatutsAffaire.libelle("inconnu", servi: nil, dans: servis) == "inconnu", "jamais vide")
-    #expect(StatutsAffaire.libelle("en_cours", servi: nil, dans: .vides) == "en_cours", "rien de servi : le code")
+    // Jamais vide, jamais le code : la phrase de repli (#449).
+    #expect(StatutsAffaire.libelle("inconnu", servi: nil, dans: servis) == ReplisServis.etat)
+    #expect(StatutsAffaire.libelle("en_cours", servi: nil, dans: .vides) == ReplisServis.etat, "rien de servi")
 }
 
 /// Glisser une carte au Kanban pose l'état ET son libellé servi : la pastille de la liste

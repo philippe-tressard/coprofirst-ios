@@ -45,7 +45,7 @@ struct ConstatsDuLot: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(ordonnes, id: \.self) { constat in
                 let teinte =
-                    TablesAcces.gravites.first { $0.code == constat.gravite }?.teinte ?? .brut(constat.gravite)
+                    TablesAcces.gravites.first { $0.code == constat.gravite }?.teinte ?? .brut(ReplisServis.valeur)
                 VStack(alignment: .leading, spacing: 4) {
                     PastilleTeinte(libelle: teinte.libelle, badge: teinte.badge, compacte: true)
                     Text(constat.message).font(.subheadline).foregroundStyle(palette.text)

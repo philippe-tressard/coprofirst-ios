@@ -114,7 +114,8 @@ private struct LigneTache: View {
                     Text(TextesMaintenance.tache(tache.tache)).font(.headline).foregroundStyle(palette.text)
                     Spacer(minLength: 8)
                     PastilleTeinte(
-                        libelle: TablesAdmin.libellesStatut[tache.statut] ?? tache.statut,
+                        libelle: ReplisServis.libelle(
+                            tache.statut, dans: TablesAdmin.libellesStatut, repli: ReplisServis.etat),
                         badge: TablesAdmin.teintesStatut[tache.statut] ?? "badge-gray", compacte: true)
                 }
                 Text(

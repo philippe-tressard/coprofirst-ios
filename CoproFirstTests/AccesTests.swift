@@ -91,9 +91,9 @@ import Testing
     #expect(LibellesAcces.statutBail("en_cours_sortie").libelle == "En cours de sortie")
     #expect(LibellesAcces.typeAcces("telecommande") == "📡 Télécommande parking")
     #expect(LibellesPrestataires.type("reglementaire") == "📋 Réglementaire")
-    // Une valeur inconnue s'affiche brute : un libellé manquant doit se voir.
-    #expect(LibellesAcces.statutAcces("inconnu") == LibelleTeinte("inconnu", "badge-gray"))
-    #expect(LibellesAcces.typeAcces("badge_rfid") == "badge_rfid")
+    // Une valeur inconnue se dit par la phrase de repli, en gris — jamais le code (#449).
+    #expect(LibellesAcces.statutAcces("inconnu") == LibelleTeinte(ReplisServis.etat, "badge-gray"))
+    #expect(LibellesAcces.typeAcces("badge_rfid") == ReplisServis.type)
 }
 
 /// `lotTypeLabel`, `etageLabel`, `nomAffiche` ne sont pas recopiés : le libellé que

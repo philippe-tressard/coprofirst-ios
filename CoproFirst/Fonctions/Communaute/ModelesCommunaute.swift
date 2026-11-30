@@ -137,7 +137,14 @@ enum RegleCommunaute {
     }
 
     /// Un code inconnu se lit tel quel, en gris : un libellé manquant doit se voir.
-    static func libelle(_ code: String, dans table: [(code: String, libelle: String)]) -> String {
-        table.first { $0.code == code }?.libelle ?? code
+    /// Le libellé de `code`, sinon la phrase de repli (#449) : jamais le code servi.
+    static func libelle(_ code: String, dans table: [(code: String, libelle: String)], repli: String) -> String {
+        table.first { $0.code == code }?.libelle ?? repli
+    }
+
+    static func typeAnnonce(_ code: String) -> String { libelle(code, dans: typesAnnonce, repli: ReplisServis.type) }
+
+    static func categorieAnnonce(_ code: String) -> String {
+        libelle(code, dans: categoriesAnnonce, repli: ReplisServis.categorie)
     }
 }

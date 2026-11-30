@@ -31,7 +31,9 @@ extension AvisPrestataire {
 /// (`TablesNotations`, `notations.ts`) : l'app ne recopie ni libellé, ni teinte, ni seuil.
 enum EtatAvis {
     /// Un état inconnu se montre brut, en gris (`LibelleTeinte.brut`).
-    static func libelle(_ etat: String) -> String { TablesNotations.libelles[etat] ?? etat }
+    static func libelle(_ etat: String) -> String {
+        ReplisServis.libelle(etat, dans: TablesNotations.libelles, repli: ReplisServis.etat)
+    }
     static func teinte(_ etat: String) -> String { TablesNotations.teintes[etat] ?? "badge-gray" }
 
     /// `etatDeMoyenne` du site : sous la première borne franchie, son état ; au-delà, le dernier.

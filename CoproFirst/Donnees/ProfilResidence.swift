@@ -74,13 +74,13 @@ extension ProfilResidence {
 }
 
 extension RolesUtilisateur {
-    /// Une clé inconnue est rendue telle quelle : un libellé manquant doit se voir
-    /// (`libelleRole` du site).
+    /// Une clé inconnue — servie par une installation plus récente — se dit par sa phrase
+    /// de repli, jamais par son code (#449, comme l'Android).
     static func libelleRole(_ role: String) -> String {
-        libellesRole[role] ?? libellesHerites[role] ?? libellesStatut[role] ?? role
+        libellesRole[role] ?? libellesHerites[role] ?? libellesStatut[role] ?? ReplisServis.role
     }
 
     static func libelleStatut(_ statut: String) -> String {
-        libellesStatut[statut] ?? libellesHerites[statut] ?? libellesRole[statut] ?? statut
+        libellesStatut[statut] ?? libellesHerites[statut] ?? libellesRole[statut] ?? ReplisServis.statut
     }
 }
