@@ -40,8 +40,13 @@ final class ConfirmationHoteUITests: XCTestCase {
         XCTAssertTrue(Self.etat(app, "confirmationHote.confirmer", actif: false), "un seul accord ne suffit pas")
         LancementCaptures.capturer("confirmation-hote-2-avertissement")
 
+        // Un interrupteur ne se touche pas sans attendre sa valeur : `toucher` le refuse sans
+        // toucher (#468) — le refus est attendu, l'accord reste à donner.
+        let secondAccord = app.elementAcces("confirmationHote.secondAccord")
+        XCTExpectFailure("toucher refuse un interrupteur (#468)") { app.toucher(secondAccord) }
+        XCTAssertEqual(secondAccord.value as? String, "0", "refusé, le toucher n'a rien basculé")
         // Le libellé donne l'accord, comme l'interrupteur — au grand texte, l'écran défile jusqu'à lui.
-        app.toucher(app.elementAcces("confirmationHote.secondAccord"))
+        app.basculer(secondAccord, auLibelle: true)
         XCTAssertTrue(Self.etat(app, "confirmationHote.confirmer", actif: true), "le second accord ouvre la connexion")
         LancementCaptures.capturer("confirmation-hote-3-second-accord")
         app.toucher(app.elementAcces("confirmationHote.confirmer"))

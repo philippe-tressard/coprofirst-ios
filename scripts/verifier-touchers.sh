@@ -27,6 +27,10 @@ cd "$(dirname "$0")/.."
 
 PLAFOND_TAP=43
 POINT_ATTENTE=CoproFirstUITests/Attente.swift
+# Les points communs eux-mêmes, seuls à toucher par `tap()` : Attente.swift, et les gestes à
+# valeur qu'il a laissé partir sous les 500 lignes (AttenteEtat.swift, #468).
+POINTS_COMMUNS_TAP="$POINT_ATTENTE
+CoproFirstUITests/AttenteEtat.swift"
 CLASSES_TOUCHER="CoproFirstUITests/AccesUITests.swift CoproFirstUITests/SuppressionCompteUITests.swift
 CoproFirstUITests/HistoriqueUITests.swift
 CoproFirstUITests/PrestatairesAffaireUITests.swift
@@ -56,7 +60,7 @@ autotest() {
 }
 
 autotest || { echo "❌ autotest du compte des tap() directs en échec"; exit 1; }
-FICHIERS=$(git ls-files 'CoproFirstUITests/*.swift' | grep -vx "$POINT_ATTENTE")
+FICHIERS=$(git ls-files 'CoproFirstUITests/*.swift' | grep -vxF "$POINTS_COMMUNS_TAP")
 [ -n "$FICHIERS" ] || { echo "❌ INCONNU : aucun test d'interface à lire"; exit 1; }
 # shellcheck disable=SC2086
 TAPS=$(compter_tap $FICHIERS)

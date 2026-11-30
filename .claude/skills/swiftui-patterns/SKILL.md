@@ -316,7 +316,12 @@ seule la CI le dit.
    interrupteur ni un envoi. Un DÉPLIAGE (année, exercice, fiche, avis) se déplie par
    `app.deplier(en-tête)` : il lit l'état que pose `.depliage(…)` dans la vue (« déplié »), et
    ne rejoue un toucher perdu qu'à état inchangé (#384 ; le juge des écritures refuse une
-   indication « Déplie… » écrite sur place). Un ONGLET s'y touche toujours ; trouvé par son libellé, il se
+   indication « Déplie… » écrite sur place). Un INTERRUPTEUR se bascule par
+   `app.basculer(interrupteur)` : à droite de la ligne, ou par le toucher commun avec
+   `auLibelle: true` quand le libellé bascule lui aussi. Il attend la valeur inverse
+   (« 0 » ↔ « 1 ») et ne rejoue qu'à valeur inchangée, comme un dépliage (#468) ;
+   `app.toucher` refuse un interrupteur sans le toucher. Ces gestes à valeur sont dans
+   `AttenteEtat.swift`, seul fichier avec `Attente.swift` à garder des `tap()` hors du plafond. Un ONGLET s'y touche toujours ; trouvé par son libellé, il se
    range dans une variable nommée `onglet…` — le juge (`scripts/touchers_onglets.py`, #334)
    ne reconnaît un onglet qu'à son identifiant et à ce nom. Un toucher voulu aux COORDONNÉES (sans le défilement
    d'XCUITest, #47) : `app.toucherAuDessin(élément)`, une fois son cadre immobile.
