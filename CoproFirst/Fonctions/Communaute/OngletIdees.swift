@@ -23,6 +23,7 @@ struct OngletIdees: View {
         let triees = liste.elements.sorted { $0.nbVotes > $1.nbVotes }.filter { filtre == nil || $0.statut == filtre }
         let enCours = triees.filter { $0.archivee != true }
         List {
+            DescriptifDeRubrique(onglet: .idees)
             if liste.phase == .pret {
                 Section {
                     ForEach(enCours) { ligne($0) }

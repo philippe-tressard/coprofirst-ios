@@ -39,6 +39,7 @@ struct OngletAnnonces: View {
     private func annonces(retenues: [Annonce], enCours: [Annonce]) -> some View {
         let liste = etat.annonces
         return List {
+            DescriptifDeRubrique(onglet: .annonces)
             if liste.phase == .pret {
                 Section {
                     ForEach(enCours) { ligne($0) }

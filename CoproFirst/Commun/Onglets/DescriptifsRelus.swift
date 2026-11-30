@@ -37,6 +37,11 @@ enum DescriptifsRelus {
 
         "prestataires.prestataires": "a040ec49",
         "prestataires.contrats": "08cae7de",
+
+        "communaute.sondages": "94c1c1d9",
+        "communaute.idees": "91ffc129",
+        "communaute.annonces": "64d053fb",
+        "communaute.avis": "7e5df8e5",
     ]
 
     /// Les descriptifs de `page` que l'app affiche : ceux du site, moins les tus.

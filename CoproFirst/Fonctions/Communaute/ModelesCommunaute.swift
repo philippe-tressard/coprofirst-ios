@@ -28,6 +28,10 @@ enum OngletCommunaute: String, CaseIterable, Identifiable {
     static let page = "communaute"
     var id: String { rawValue }
 
+    /// Les descriptifs du site, relus (`DescriptifsRelus`, #441) : comme sous la barre des autres
+    /// pages à onglets (`CadreAOnglets`), en tête de chaque rubrique (`DescriptifDeRubrique`).
+    static let descriptifs = DescriptifsRelus.affiches(TablesCommunaute.descriptifs, page: "communaute")
+
     /// Le libellé du site ; l'identifiant à défaut, pour qu'un manque se voie.
     var libelle: String {
         OngletsDuSite.parPage[Self.page]?.first { $0.id == rawValue }?.libelle ?? rawValue

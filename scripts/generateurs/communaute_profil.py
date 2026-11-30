@@ -25,7 +25,7 @@ dans `tables-clients.json` (#128), les constantes du serveur dans `constantes-cl
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, descriptifs, ecrire_table
 
 #: Rien ne se lit dans les sources : tables et constantes viennent de la release (#237).
 SOURCES: list[str] = []
@@ -95,6 +95,7 @@ def communaute(ctx) -> str:
         "    /// La note d'un avis et ses seuils — la règle du SERVEUR (`utils/avis.py`) :\n"
         "    /// sous `noteRemarque`, ce qui a manqué ; à partir de `notePubliable`, l'accord de diffusion.\n"
         + "".join(f"    static let {nom} = {entier(ctx, nom)}\n" for nom in NOTES)
+        + descriptifs(ctx, "communaute")
     )
 
 
@@ -139,7 +140,7 @@ def profil(ctx) -> str:
 
 def generer(ctx) -> str:
     ecrire_table(ctx, FONCTIONS / "Communaute" / "Genere" / "TablesCommunaute.swift",
-                 ctx.provenance_tables("statutsIdee", "typesAnnonce", "categoriesAnnonce", "trisAnnonce", "statutsAnnonce",
+                 ctx.provenance_tables("pages", "statutsIdee", "typesAnnonce", "categoriesAnnonce", "trisAnnonce", "statutsAnnonce",
                         "teinteStatutAnnonce") + " ; " + ctx.provenance_constantes(*NOTES), "TablesCommunaute",
                  "Ce que le site écrit de la Communauté et que le contrat ne sert pas.", communaute(ctx))
     ecrire_table(ctx, FONCTIONS / "Profil" / "Genere" / "TablesProfil.swift",
