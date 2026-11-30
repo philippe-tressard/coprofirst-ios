@@ -37,7 +37,12 @@ DESCRIPTIONS = {
 #: Le champ « Remarques » d'App Store Connect plafonne à 4000 caractères (refus constaté
 #: le 29/11/2026, #320) : chaque texte à coller des notes de revue se mesure.
 PLAFOND_NOTES = 4000
-TEXTE_A_COLLER = re.compile(r"^## Texte à coller[^\n]*\n.*?^```text\n(.*?)^```", re.S | re.M)
+TEXTE_A_COLLER = re.compile(r"^## Texte à coller\s*:?\s*([^\n]*)\n.*?^```text\n(.*?)^```", re.S | re.M)
+
+
+def textes_a_coller(notes: str) -> dict[str, str]:
+    """Chaque texte à coller des notes de revue, par le titre de sa section (« Apple TV »…)."""
+    return {titre.strip(): texte.rstrip("\n") for titre, texte in TEXTE_A_COLLER.findall(notes)}
 
 #: « Les photos et les documents s'ajoutent depuis le site. » → {photos, documents}
 AJOUT_AU_SITE = re.compile(r"\b(?:Les?|La|L')\s*(\w+)(?: et (?:les?|la|l')\s*(\w+))? s'ajoutent?\b[^\"\n]*\bsite\b")
@@ -74,7 +79,7 @@ def juger(fiche: str, code: dict[str, str], lire) -> list[str]:
     if bloc is None or notes is None or relais is None:
         return [f"fiche du magasin : INCONNU — description, {NOTES} ou {RELAIS} illisible (#343)"]
     fautes = []
-    a_coller = [t.rstrip("\n") for t in TEXTE_A_COLLER.findall(notes)]
+    a_coller = list(textes_a_coller(notes).values())
     if not a_coller:
         fautes.append(f"notes de revue : INCONNU — aucun bloc « ## Texte à coller » lisible dans {NOTES} (#320)")
     fautes += [f"notes de revue : un texte à coller fait {len(t)} caractères, au-delà des {PLAFOND_NOTES}"

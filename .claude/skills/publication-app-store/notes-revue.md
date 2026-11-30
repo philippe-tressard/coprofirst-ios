@@ -32,7 +32,7 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 | Sur iPad, Profil et À propos sont dans la barre latérale, pas sous « Plus » | `BarreLateraleUITests` (#221) |
 | Code source ouvert, lien dans l'app | Plus › À propos › « Code source de l'app » (AGPL §13) |
 | Apple Watch (depuis la 1.2) : la cloche de la dernière résidence ouverte, en lecture seule ; un jeton de montre (cloche seule, 30 jours, révocable) remis par l'iPhone, retiré à la déconnexion | `CoproFirst/Fonctions/Notifications/Montre/` (`LiaisonMontre.active`, allumée le 26/11/2026) ; `CoproFirstWatch/` ; route `/montres` (coprofirst#2771) |
-| Apple TV (première publication tvOS, #320, #443) : la TV d'un compte, appairée par un code de huit lettres (dix minutes) saisi depuis le Profil de l'iPhone (« Mes TV » › « Appairer une TV »), par tout profil ; lecture seule des alertes, du Fil et de la Communauté du compte | `CoproFirstTV/` ; `CoproFirst/Fonctions/Profil/Televisions/TextesTelevisions.swift` — **la démo doit servir au moins le contrat 2.18.0 avant de soumettre** : à 2.17.0, l'iPhone n'offre aucun appairage et la revue ne pourrait pas appairer la TV |
+| Apple TV (première publication tvOS, #320, #443) : la TV d'un compte, appairée par un code de huit lettres (dix minutes) saisi depuis le Profil de l'iPhone (« Mes TV » › « Appairer une TV »), par tout profil ; lecture seule des alertes, du Fil et de la Communauté du compte ; ses pages vues comptées par la résidence, à partir du contrat 2.19.0, le refus du compte appliqué par le serveur (#456) | `CoproFirstTV/` ; `CoproFirstTV/Audience/MesureDeLaTV.swift` ; `CoproFirst/Fonctions/Profil/Televisions/TextesTelevisions.swift` — **la démo doit servir au moins le contrat 2.18.0 avant de soumettre** : à 2.17.0, l'iPhone n'offre aucun appairage et la revue ne pourrait pas appairer la TV |
 
 ## Texte à coller : iPhone, iPad et Apple Watch
 
@@ -146,9 +146,14 @@ can be hidden ("Masquer ce que publie…"). Each tile carries a QR code that ope
 item there.
 
 PRIVACY
-No tracking, no advertising, no analytics, no in-app purchase, no push notification.
-The TV keeps only the residence's address and its pairing token, in the Keychain; it
-reads from the residence the user chose and sends nothing to the developer.
+No tracking, no advertising, no third-party analytics, no in-app purchase, no push
+notification. The TV keeps only the residence's address and its pairing token, in the
+Keychain; it talks only to the residence the user chose and sends nothing to the
+developer. Like the iPhone app, it lets the residence count the screens viewed for its
+own visit statistics (declared as Usage Data > Product Interaction, Analytics), linked to
+the paired account; the residence's server applies the account's opt-out, set on the
+iPhone in Profile > "Vos droits (RGPD)" > "Refuser la collecte de statistiques de
+navigation".
 
 SOURCE CODE
 The app is free software (AGPL-3.0 with an additional permission for App Store

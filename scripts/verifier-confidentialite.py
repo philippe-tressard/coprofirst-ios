@@ -71,6 +71,9 @@ NEGATIONS = {
         r"\b(aucune?|sans|pas de|ni)\s+(mesure d'audience|statistiques?|analyse d'usage|suivi de l'usage)"
         r"|\bno (analytics|usage data)", re.I),
 }
+#: Le texte à coller d'une plateforme qui a sa cible se juge sur LE manifeste de celle-ci
+#: (« no analytics » de l'Apple TV, faux dès ses pages vues, #456) ; les autres, sur celui de l'app.
+NOTES_PAR_CIBLE = {"Apple TV": "CoproFirstTV"}
 
 # Les API « à raison requise » et les raisons admises, relues le 11/11/2026 dans la
 # documentation d'Apple (NSPrivacyAccessedAPIType) — à relire avant chaque soumission.
@@ -295,6 +298,12 @@ def juger(etat: Etat) -> list[str]:
             continue
         fautes += [f"description {plateforme} : « {m.group(0)} » nie {TYPE}{t}, que le manifeste déclare (#238)"
                    for t, motif in NEGATIONS.items() if t in types and (m := motif.search(bloc.group(1)))]
+    for titre, texte in FICHE_MAGASIN.textes_a_coller(etat.lire(FICHE_MAGASIN.NOTES) or "").items():
+        cible = next((c for p, c in NOTES_PAR_CIBLE.items() if titre.startswith(p)), None)
+        propre = etat.cibles.get(cible) if cible else None
+        de_qui, types_du_texte = (f"le manifeste de {cible}", types_de(propre)) if propre is not None else ("le manifeste", types)
+        fautes += [f"notes de revue « {titre} » : « {m.group(0)} » nie {TYPE}{t}, que {de_qui} déclare (#320, #456)"
+                   for t, motif in NEGATIONS.items() if t in types_du_texte and (m := motif.search(texte))]
     if etat.genere is not None:
         fautes += juger_api(etat.manifeste, etat.genere, "le client généré")
     if not re.search(r"^\s*- path: CoproFirst\s*$", etat.projet, re.M) or etat.lire(MANIFESTE) is None:
