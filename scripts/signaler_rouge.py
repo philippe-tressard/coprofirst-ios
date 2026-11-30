@@ -33,7 +33,7 @@ concordance, la santé de main) tait l'alerte quand ce pas a réussi — `steps.
 le code d'une PR au jeton en lecture seule — son rouge est signalé par le job qui le suit.
 
 Une annulation que le dépôt n'a pas demandée ouvre donc un ticket, elle aussi : le lot 1 de main
-annulé par le service le 30/11/2026, sans cause lisible (#476). Ce jour-là l'alerte a échoué
+annulé le 30/11/2026, cause non identifiée (#476). Ce jour-là l'alerte a échoué à son tour,
 sans dire pourquoi ; depuis, l'erreur standard d'un `gh` en échec est reprise au message (`motif`).
 
 Sortie : 0 signalé ou rien à signaler, 1 envoi impossible ou écart. `--autotest`.
