@@ -32,6 +32,10 @@ concordance, la santé de main) tait l'alerte quand ce pas a réussi — `steps.
 (#395, doublon de #380 le 25/11/2026). Une seule dispense, déclarée (`DISPENSES`) : un job qui exécute
 le code d'une PR au jeton en lecture seule — son rouge est signalé par le job qui le suit.
 
+Une annulation que le dépôt n'a pas demandée ouvre donc un ticket, elle aussi : le lot 1 de main
+annulé par le service le 30/11/2026, sans cause lisible (#476). Ce jour-là l'alerte a échoué
+sans dire pourquoi ; depuis, l'erreur standard d'un `gh` en échec est reprise au message (`motif`).
+
 Sortie : 0 signalé ou rien à signaler, 1 envoi impossible ou écart. `--autotest`.
 """
 
@@ -56,6 +60,8 @@ ANNULE_EN_COURS = re.compile(r"^  cancel-in-progress: true\s*$", re.M)
 TAIRE = re.compile(r"steps\.([A-Za-z0-9_-]+)\.outcome != 'success'")
 ETIQUETTE = "priorité haute"
 DELAI_HEURES = 12
+#: Ce que `gh` a écrit sur son erreur standard, repris au message : au plus tant de caractères.
+STDERR_MAX = 300
 #: (workflow, job) → raison. Une dispense sans objet échoue.
 DISPENSES = {
     ("ci.yml", "ios"): "l'agrégat requis ne tourne que sur les PR (`if: … pull_request`) : un rouge de PR se voit "
@@ -91,6 +97,21 @@ def corps(env: dict) -> str:
             "`scripts/signaler_rouge.py` (#362) ; fermer au passage vert qui le prouve.")
 
 
+def motif(erreur: Exception) -> str:
+    """L'erreur en UNE ligne ; pour un `gh` en échec, ce qu'il a écrit sur son erreur standard.
+
+    Sans lui, « returned non-zero exit status 1 » seul : délai réseau, 5xx ou jeton refusé, on ne
+    le savait pas (main 738b359, le 30/11/2026, #476). Une ligne, tronquée : l'annotation
+    `::error::` s'arrête au premier saut, et la suite se lirait comme une commande de workflow.
+    """
+    texte = str(erreur)
+    if isinstance(erreur, subprocess.CalledProcessError):
+        dit = " ".join(str(erreur.stderr or "").split())
+        dit = dit[:STDERR_MAX] + "…" if len(dit) > STDERR_MAX else dit
+        texte += f" — gh : {dit}" if dit else " — gh n'a rien écrit sur son erreur standard"
+    return " ".join(texte.split())
+
+
 def signaler(env: dict, gh) -> int:
     depot, workflow = env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_WORKFLOW", "")
     if not depot or not workflow:
@@ -110,11 +131,12 @@ def signaler(env: dict, gh) -> int:
             base = ["issue", "create", "-R", depot, "--title", valeur, "--body", corps(env)]
             try:
                 print(gh([*base, "--label", ETIQUETTE]).strip())
-            except subprocess.CalledProcessError:
+            except subprocess.CalledProcessError as refus:
+                print(f"signaler_rouge : sans l'étiquette « {ETIQUETTE} » ({motif(refus)})")
                 print(gh(base).strip())  # une étiquette renommée ne tait pas l'alerte
         return 0
     except (OSError, ValueError, subprocess.CalledProcessError) as erreur:
-        print(f"::error::signaler_rouge : le ticket n'a pas pu s'ouvrir ({erreur})")
+        print(f"::error::signaler_rouge : le ticket n'a pas pu s'ouvrir ({motif(erreur)})")
         return 1
 
 
@@ -193,6 +215,24 @@ def autotest() -> bool:
     env = {"GITHUB_REPOSITORY": "d/r", "GITHUB_WORKFLOW": "CI", "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main"}
     with contextlib.redirect_stdout(io.StringIO()):
         ok &= signaler(env, gh) == 0 and sortie[-1][:2] == ["issue", "create"]
+
+    def joue(faux) -> tuple[int, list[str]]:
+        dit = io.StringIO()
+        with contextlib.redirect_stdout(dit):
+            code = signaler(env, faux)
+        return code, dit.getvalue().splitlines()
+
+    def refuse(args: list[str], dit: str) -> str:
+        raise subprocess.CalledProcessError(1, ["gh", *args], stderr=dit)
+    # Un `gh` en échec : ce qu'il a dit est au message, en UNE ligne et tronqué (#476).
+    code, lignes = joue(lambda a: refuse(a, "HTTP 502: Bad Gateway\n::warning::x\n" + "y" * 900))
+    ok &= code == 1 and len(lignes) == 1 and lignes[0].startswith("::error::")
+    ok &= "HTTP 502: Bad Gateway ::warning::x" in "".join(lignes) and len("".join(lignes)) < 700
+    code, lignes = joue(lambda a: refuse(a, ""))
+    ok &= code == 1 and len(lignes) == 1 and "rien écrit" in lignes[0]                        # un `gh` muet se dit
+    # L'étiquette refusée ne tait pas l'alerte, et son refus se lit.
+    code, lignes = joue(lambda a: refuse(a, "label not found") if "--label" in a else gh(a))
+    ok &= code == 0 and "label not found" in lignes[0] and lignes[-1] == "https://x/1"
     return bool(ok)
 
 
