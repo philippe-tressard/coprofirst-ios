@@ -46,6 +46,10 @@ def _jeu(v) -> object:
             "NSPrivacyAccessedAPIType": v.CATEGORIE + "UserDefaults", "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]}]}
     fichiers = dict(code)
     fichiers[v.MANIFESTE] = "<plist/>"
+    # L'Apple TV du jeu ne mesure rien : son « no analytics » est juste — jusqu'à ce qu'elle mesure.
+    fichiers[v.FICHE_MAGASIN.NOTES] = "\n".join([
+        "## Texte à coller : iPhone", "", "```text", "No tracking, no third-party analytics.", "```", "",
+        "## Texte à coller : Apple TV", "", "```text", "No tracking, no analytics.", "```", ""])
     vide = {"NSPrivacyTracking": False, "NSPrivacyTrackingDomains": [], "NSPrivacyCollectedDataTypes": [],
             "NSPrivacyAccessedAPITypes": []}
     # La montre compile A.swift : elle déclare ce qu'il appelle et ce qu'il envoie.
@@ -108,6 +112,10 @@ def autotest(v) -> bool:
         ("description Apple TV : « aucune mesure d'audience »", lambda e: (fiche(
             e, "aucun traceur.", "aucune mesure d'audience."), e.manifeste["NSPrivacyCollectedDataTypes"].append(
             {**e.manifeste["NSPrivacyCollectedDataTypes"][0], v.TYPE: v.TYPE + "ProductInteraction"}))),
+        # Les notes de revue de l'Apple TV se jugent sur SON manifeste (#456) : elle mesure, « no analytics » ment.
+        ("notes de revue « Apple TV » : « no analytics » nie NSPrivacyCollectedDataTypeProductInteraction, que le manifeste"
+         " de CoproFirstTV", lambda e: e.cibles["CoproFirstTV"]["NSPrivacyCollectedDataTypes"].append(
+            {**e.manifeste["NSPrivacyCollectedDataTypes"][0], v.TYPE: v.TYPE + "ProductInteraction"})),
         # Le manifeste propre d'une cible (`confidentialite_cibles.py`) : l'Apple TV (#218, lot 5)…
         ("UserDefaults est appelée par le code de CoproFirstTV", lambda e: e.code.update(
             {"CoproFirstTV/T.swift": e.code["CoproFirstTV/T.swift"] + "let r = UserDefaults.standard\n"})),
