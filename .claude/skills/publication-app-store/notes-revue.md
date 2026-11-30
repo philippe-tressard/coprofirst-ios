@@ -34,7 +34,11 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 | Apple Watch (depuis la 1.2) : la cloche de la dernière résidence ouverte, en lecture seule ; un jeton de montre (cloche seule, 30 jours, révocable) remis par l'iPhone, retiré à la déconnexion | `CoproFirst/Fonctions/Notifications/Montre/` (`LiaisonMontre.active`, allumée le 26/11/2026) ; `CoproFirstWatch/` ; route `/montres` (coprofirst#2771) |
 | Apple TV (première publication tvOS, #320, #443) : la TV d'un compte, appairée par un code de huit lettres (dix minutes) saisi depuis le Profil de l'iPhone (« Mes TV » › « Appairer une TV »), par tout profil ; lecture seule des alertes, du Fil et de la Communauté du compte | `CoproFirstTV/` ; `CoproFirst/Fonctions/Profil/Televisions/TextesTelevisions.swift` — **la démo doit servir au moins le contrat 2.18.0 avant de soumettre** : à 2.17.0, l'iPhone n'offre aucun appairage et la revue ne pourrait pas appairer la TV |
 
-## Texte à coller
+## Texte à coller : iPhone, iPad et Apple Watch
+
+Chaque plateforme a sa page dans App Store Connect, et son champ « Remarques » plafonne
+à **4000 caractères** (refus constaté le 29/11/2026 : le texte commun en comptait 5038).
+D'où deux textes, chacun sous le plafond : `scripts/fiche_magasin.py` le mesure.
 
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a
@@ -83,9 +87,8 @@ PERMISSIONS
 - Camera: only to scan the QR code of the residence's welcome sheet.
 - Face ID: only to reopen the session without typing the password again.
 - Notifications: this version sends no push notification and never asks for the
-  notification permission; notices are read in the app, under the bell. The push and
-  time-sensitive entitlements are present but unused until the residence's relay is
-  switched on in a later version.
+  permission; notices are read in the app, under the bell. The push and time-sensitive
+  entitlements are present but unused for now.
 
 PRIVACY
 No tracking, no advertising, no third-party analytics, no in-app purchase. Data is
@@ -101,23 +104,55 @@ open the residence: the iPhone gives the watch a token that can only read the no
 (30 days, revocable), and the watch lists them, unread first. Nothing can be changed
 from the watch. Signing out on the iPhone revokes the watch's access.
 
-APPLE TV
-The Apple TV app is the TV of an account: once paired from the iPhone, it shows,
-read-only, what that account sees in the residence — its unread notifications, the
-residence feed and the community (poll, idea, classified ad). Nothing can be changed
-from the TV. To try it:
-1. Open the app on the Apple TV and choose "Essayer la démo" (or type a residence's
-   address, then "Continuer"): it shows an eight-letter pairing code, valid ten minutes.
-2. On the iPhone, sign in to the demo with any persona, then More > Profil >
-   "Mes TV" > "Appairer une TV"; type the code and a name (e.g. "Salon").
-3. The TV then shows the account's notices, feed and community as tiles; one tile
-   grows every 30 seconds. "Retirer" in "Mes TV" on the iPhone unpairs it; on the TV,
-   a click of the remote offers "Désappairer". Signing out on the iPhone does not
-   unpair the TV.
-The TV's "À propos" (on the pairing screen, or a click of the remote while the feed
-plays) shows the app's source code address, its licence and the third-party components.
-
 SOURCE CODE
 The app is free software (AGPL-3.0 with an additional permission for App Store
 distribution). Its source is linked from More > About (on iPad: About in the sidebar).
+```
+
+## Texte à coller : Apple TV
+
+La page tvOS (#320, #443). Le réviseur appaire la TV avec n'importe quel personnage de
+la démo : celle-ci doit servir au moins le contrat 2.18.0.
+
+```text
+CoproFirst is the companion app of CoproFirst, an open-source platform that a
+residential co-ownership (French "copropriété") installs on its own server. There is
+no central directory of residences: the Apple TV app opens a residence by its address,
+or the built-in demo.
+
+WHAT THE APPLE TV APP DOES
+It is the TV of a resident's account: once paired from the iPhone app, it shows,
+read-only, what that account sees in the residence — its unread notifications, the
+residence feed and the community (poll, idea, classified ad). Nothing can be posted or
+changed from the TV, and no account can be created on it.
+
+HOW TO REVIEW
+1. On the Apple TV, choose "Essayer la démo" (or type a residence's address, then
+   "Continuer"): the TV shows an eight-letter pairing code, valid ten minutes.
+2. On an iPhone, open CoproFirst and sign in to the demo with any persona (the
+   password is in the Sign-In Information section, and published at
+   https://coprofirst.fr/demo.html), then More > Profil > "Mes TV" > "Appairer une TV";
+   type the code and a name (e.g. "Salon").
+3. The TV then shows the account's notices, feed and community as tiles; one tile
+   grows every 30 seconds. "Retirer" in "Mes TV" unpairs it; on the TV, a click of the
+   remote offers "Désappairer". Signing out on the iPhone does not unpair the TV.
+The demo residence contains fictitious data only.
+
+USER-GENERATED CONTENT
+The TV shows what residents of the same residence post (a closed community of verified
+residents). From the iPhone app or the website, any of it can be reported to the
+residence's elected council ("conseil syndical"), which moderates it, and any author
+can be hidden ("Masquer ce que publie…"). Each tile carries a QR code that opens the
+item there.
+
+PRIVACY
+No tracking, no advertising, no analytics, no in-app purchase, no push notification.
+The TV keeps only the residence's address and its pairing token, in the Keychain; it
+reads from the residence the user chose and sends nothing to the developer.
+
+SOURCE CODE
+The app is free software (AGPL-3.0 with an additional permission for App Store
+distribution). The TV's "À propos" (on the pairing screen, or a click of the remote
+while the feed plays) shows the source code address, its licence and the third-party
+components.
 ```
