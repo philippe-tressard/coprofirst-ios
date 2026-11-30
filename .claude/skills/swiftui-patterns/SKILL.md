@@ -321,7 +321,9 @@ seule la CI le dit.
    `auLibelle: true` quand le libellé bascule lui aussi. Il attend la valeur inverse
    (« 0 » ↔ « 1 ») et ne rejoue qu'à valeur inchangée, comme un dépliage (#468) ;
    `app.toucher` refuse un interrupteur sans le toucher. Ces gestes à valeur sont dans
-   `AttenteEtat.swift`, seul fichier avec `Attente.swift` à garder des `tap()` hors du plafond. Un ONGLET s'y touche toujours ; trouvé par son libellé, il se
+   `AttenteEtat.swift`, seul fichier avec `Attente.swift` à garder des `tap()` hors du plafond ;
+   la montre compile `Attente.swift`, donc aussi ce qu'il appelle (`CoproFirstWatchUITests`
+   de `project.yml`). Un ONGLET s'y touche toujours ; trouvé par son libellé, il se
    range dans une variable nommée `onglet…` — le juge (`scripts/touchers_onglets.py`, #334)
    ne reconnaît un onglet qu'à son identifiant et à ce nom. Un toucher voulu aux COORDONNÉES (sans le défilement
    d'XCUITest, #47) : `app.toucherAuDessin(élément)`, une fois son cadre immobile.
