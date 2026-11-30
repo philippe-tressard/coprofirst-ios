@@ -16,9 +16,6 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     let titre: String
     let detail: String?
     let badges: [String]
-    /// `meta.urgente` d'une publication, et son `meta.statut`.
-    let publicationUrgente: Bool
-    let statut: String?
     let meConcerne: Bool
     /// Ce qu'ouvre un toucher sur la carte.
     let cible: CibleDuFil
@@ -40,15 +37,29 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     /// Le chemin de sa page sur le site, servi (`FluxItem.lien`) ; `nil` sans page. L'Apple TV
     /// en fait le QR code d'une tuile (#443).
     var lienServi: String?
+    /// Son registre, SERVI (`FluxItem.registre`, contrat 2.17.0, #442) : `RegistreDuFil`.
+    var registre: RegistreDuFil = .fil
 
     var nature: NatureDuFil { NaturesDuFil.parType[type] ?? .inconnue }
 
-    /// La règle du site (`estUrgent`, #lib/flux.ts) : une affaire ouverte de priorité
-    /// haute, ou une actualité urgente non résolue.
-    var urgent: Bool {
-        (type == "ticket_ouvert" && badges.contains("urgent"))
-            || (type == "publication" && publicationUrgente && statut != "resolu")
-    }
+    /// Au registre urgent : la carte dit « Urgent » au lieu de sa rubrique.
+    var urgent: Bool { registre == .urgent }
+
+    /// Le liseré rouge : la carte d'une AFFAIRE au registre urgent, comme le site (`FluxCard`,
+    /// coprofirst#3169) ; une actualité urgente dit « Urgent » et garde sa carte ordinaire.
+    var lisereRouge: Bool { urgent && type == "ticket_ouvert" }
+}
+
+/// Le registre d'un élément du Fil (urgent, épinglé, fil), SERVI par le serveur à sa règle
+/// unique (`api/app/utils/registre_fil.registre_de`, coprofirst#3169) : un élément urgent et
+/// épinglé n'est qu'urgent. L'app le lit, elle ne le recompose jamais — ni des badges, ni de
+/// l'état (#442). L'iPhone et la TV du compte (#443) le lisent ici.
+enum RegistreDuFil: String, Hashable, Sendable {
+    case urgent, epingle, fil
+
+    /// La valeur servie ; absente ou inconnue, l'élément reste au fil : l'app n'invente pas
+    /// une urgence. Le plancher (contrat 2.17.0) sert le registre à chaque élément.
+    init(servi brute: String?) { self = brute.flatMap(Self.init(rawValue:)) ?? .fil }
 }
 
 extension ElementDuFil {

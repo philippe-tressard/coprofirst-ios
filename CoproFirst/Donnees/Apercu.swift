@@ -35,11 +35,11 @@ enum Apercu {
             element(
                 "41", "ticket_ouvert", le(0, 9), "Fuite d'eau au plafond du parking",
                 "<p>Niveau -1, place 12. Le plombier passe dans la <em>matinée</em>.</p>", badges: ["urgent"],
-                meConcerne: true,
+                meConcerne: true, registre: .urgent,
                 cible: .affaire(id: 41), meta: piecesDe41),
             element(
                 "12", "publication", le(0, 8), "Coupure d'eau jeudi de 9 h à 12 h",
-                "Remplacement d'une vanne dans la cave du bâtiment A.", cible: .affaire(id: 12),
+                "Remplacement d'une vanne dans la cave du bâtiment A.", registre: .epingle, cible: .affaire(id: 12),
                 meta: metaAffaire(
                     horloge, dans: 2, etat: "a_venir", libelle: "J-2", natures: ["actualite", "calendrier"])),
             element(
@@ -55,7 +55,8 @@ enum Apercu {
                 "Ajouté dans Documents › Assemblées.", cible: .document(id: 7, nom: "proces-verbal-ag.pdf")),
             element(
                 "2", "point_conseil", le(2, 17), "Point avec le syndic",
-                "Ordre du jour : ascenseur, ravalement, contrat d'entretien.", cible: .resume(lien: nil),
+                "Ordre du jour : ascenseur, ravalement, contrat d'entretien.", registre: .epingle,
+                cible: .resume(lien: nil),
                 meta: #"{"fichiers_urls": ["/uploads/evenements/ordre-du-jour.pdf"]}"#),
             element(
                 "38", "ticket_mis_a_jour", le(2, 10), "Ravalement de la façade côté rue",
@@ -76,12 +77,13 @@ enum Apercu {
     // swiftlint:disable:next function_parameter_count
     private static func element(
         _ id: String, _ type: String, _ date: Date, _ titre: String, _ detail: String?,
-        badges: [String] = [], meConcerne: Bool = false, cible: CibleDuFil, meta: String? = nil
+        badges: [String] = [], meConcerne: Bool = false, registre: RegistreDuFil = .fil, cible: CibleDuFil,
+        meta: String? = nil
     ) -> ElementDuFil {
         var element = ElementDuFil(
             id: "\(type):\(id)", type: type, date: date, titre: titre, detail: detail, badges: badges,
-            publicationUrgente: false, statut: nil, meConcerne: meConcerne, cible: cible,
-            echeance: meta.flatMap(EcheanceDuFil.init(metaJSON:)))
+            meConcerne: meConcerne, cible: cible, echeance: meta.flatMap(EcheanceDuFil.init(metaJSON:)))
+        element.registre = registre
         element.poser(meta.flatMap(MetaDuFil.init(json:)))
         return element
     }

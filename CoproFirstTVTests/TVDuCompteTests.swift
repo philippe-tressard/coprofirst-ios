@@ -97,25 +97,22 @@ func laPorteeServieSuitLeJeton(json: String, attendue: PorteeAppareil) async thr
 
 // MARK: - La composition
 
-private func element(_ id: Int, _ type: String = "ticket_ouvert", urgent: Bool = false) -> ElementDuFil {
-    ElementDuFil(
-        id: "\(type):\(id)", type: type, date: .now, titre: "Élément \(id)", detail: nil,
-        badges: urgent ? ["urgent"] : [], publicationUrgente: false, statut: nil, meConcerne: false,
-        cible: .affaire(id: id))
+private func element(_ id: Int, _ registre: RegistreDuFil = .fil) -> ElementDuFil {
+    var element = ElementDuFil(
+        id: "ticket_ouvert:\(id)", type: "ticket_ouvert", date: .now, titre: "Élément \(id)", detail: nil,
+        badges: [], meConcerne: false, cible: .affaire(id: id))
+    element.registre = registre
+    return element
 }
 
-/// Au-delà de trois urgences (la taille du bandeau), les suivantes passent au carrousel ; sans
-/// registre servi (une installation sous 2.17.0), la règle de l'iPhone, sans épinglé.
-@Test func leBandeauTientTroisUrgencesEtLeRegistreAbsentSeReplie() {
-    let urgents = (1...5).map { element($0) }
-    let plein = CompositionDuCompte.fil(
-        LectureDuCompte(fil: urgents, registres: Array(repeating: .urgent, count: 5)))
+/// Au-delà de trois urgences (la taille du bandeau), les suivantes passent au carrousel : aucune
+/// n'est perdue. Le registre est celui de l'élément, servi — la TV ne le recompose pas (#442).
+@Test func leBandeauTientTroisUrgences() {
+    let urgents = (1...5).map { element($0, .urgent) }
+    let plein = CompositionDuCompte.fil(LectureDuCompte(fil: urgents + [element(6, .epingle)]))
     #expect(plein.du(.urgent).count == CompositionDuCompte.urgencesMax)
     #expect(plein.du(.fil).map(\.id) == ["ticket_ouvert:4", "ticket_ouvert:5"], "aucune n'est perdue")
-    let ancien = CompositionDuCompte.fil(LectureDuCompte(fil: [element(1, urgent: true), element(2)]))
-    #expect(ancien.du(.urgent).map(\.id) == ["ticket_ouvert:1"])
-    #expect(ancien.du(.fil).map(\.id) == ["ticket_ouvert:2"])
-    #expect(ancien.du(.epingle).isEmpty)
+    #expect(plein.du(.epingle).map(\.id) == ["ticket_ouvert:6"])
 }
 
 /// Une tuile de chaque, dans ce que le compte voit : ni sondage clos ou archivé, ni idée archivée,

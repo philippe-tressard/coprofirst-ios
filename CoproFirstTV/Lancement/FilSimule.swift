@@ -8,16 +8,9 @@ import Foundation
 /// Ce que le serveur simulé sert à la TV du compte (#443) : les jeux de démo de l'iPhone — la
 /// cloche (`BoiteSimulee`), le Fil (`Apercu.fil`), les idées et annonces (`FixturesCommunaute`),
 /// les sondages (`FixturesSondage`) —, composés par LA fonction du service réel
-/// (`CompositionDuCompte`). Seul le registre de chaque élément est écrit ici, comme le serveur le
-/// servirait (`FluxItem.registre`) : jamais recalculé par la TV.
+/// (`CompositionDuCompte`). Le registre de chaque élément est celui que le Fil de démo sert à
+/// l'iPhone (`Apercu.fil`, #442) : jamais recalculé par la TV.
 enum FilSimule {
-    /// Le registre servi de chaque élément du Fil de démo ; un élément absent est au fil.
-    static let registres: [String: RegistreDuFil] = [
-        "ticket_ouvert:41": .urgent,
-        "publication:12": .epingle,
-        "point_conseil:2": .epingle,
-    ]
-
     /// Le pire que le serveur peut servir (`-fil-plein`) : trois urgences et cinq épinglés, les
     /// bornes du bandeau et de la règle du site (`PLAFOND_EPINGLES`) ; plus rien pour le carrousel.
     static let registresPlein: [String: RegistreDuFil] = [
@@ -42,13 +35,19 @@ enum FilSimule {
 
     /// La lecture du compte de démo, telle que les routes du compte la serviraient.
     static func lecture(sans manques: Set<Manque> = [], plein: Bool = false) throws -> LectureDuCompte {
-        let table = plein ? registresPlein : registres
         var fil = Apercu.fil
-        if manques.contains(.urgence) { fil.removeAll { table[$0.id] == .urgent } }
-        if manques.contains(.epingles) { fil.removeAll { table[$0.id] == .epingle } }
+        if plein {
+            fil = fil.map { element in
+                var servi = element
+                servi.registre = registresPlein[element.id] ?? .fil
+                return servi
+            }
+        }
+        if manques.contains(.urgence) { fil.removeAll { $0.registre == .urgent } }
+        if manques.contains(.epingles) { fil.removeAll { $0.registre == .epingle } }
         return LectureDuCompte(
             alertes: manques.contains(.alertes) ? [] : BoiteSimulee.initiale(nombre: 4),
-            fil: fil, registres: fil.map { table[$0.id] ?? .fil },
+            fil: fil,
             sondages: manques.contains(.sondage) ? [] : try sondages(),
             idees: manques.contains(.idee) ? [] : try FixturesCommunaute.ideesLues(),
             annonces: manques.contains(.annonce) ? [] : try FixturesCommunaute.annoncesLues())
