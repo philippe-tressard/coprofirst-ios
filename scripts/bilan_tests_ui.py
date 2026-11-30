@@ -51,6 +51,8 @@ CAUSES_RELANCE = {
     "Lost connection to the application": "perte de connexion à l'app (trois requêtes d'accessibilité expirées)",
     # #246, run 43858383798 : le simulateur du runner n'a pas pu lancer l'app (app.launch()).
     "Failed to get background assertion for target app": "lancement de l'app refusé par le simulateur (background assertion)",
+    # #457, run 46210169917 (lot 3, job 141245968910) : « Failed to launch … via Xcode », l'app jamais lancée.
+    "Timed out while launching application via Xcode": "lancement de l'app expiré (simulateur du runner)",
     # #282, run 44135010683 (essai 1, échantillon iPad) : la photographie de l'arbre
     # d'accessibilité n'aboutit pas, l'app vivante — la marche d'avant « Lost connection »
     # (#50). « main thread busy » n'y est PAS : c'est le fil de l'APP qui ne répond plus,
@@ -368,6 +370,8 @@ def autotest() -> int:
         ("un lancement refusé par le simulateur (#246) : relance",
          _resume((CIBLE_INTERFACE, "ConnexionUITests/testUnSeulToucherSurSeConnecterOuvreLaResidence()", LANCEMENT)),
          0, ["-only-testing:CoproFirstUITests/ConnexionUITests/testUnSeulToucherSurSeConnecterOuvreLaResidence"]),
+        ("un lancement expiré (#457) : relance", _resume((CIBLE_INTERFACE, "AffairesUITests/testX()",
+         "Failed to launch <app> via Xcode: Timed out while launching application via Xcode.")), 0, None),
         ("une perte et un lancement refusé, au plafond : relance",
          _resume(acces, (CIBLE_INTERFACE, "ConnexionUITests/testX()", LANCEMENT)), 0, None),
         ("trois : refus", _resume(acces, affaires, (CIBLE_INTERFACE, "ResidenceUITests/testX()", PERTE)), 1, []),
