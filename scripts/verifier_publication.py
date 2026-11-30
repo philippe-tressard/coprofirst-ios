@@ -16,6 +16,8 @@ Ce qu'il juge, sur la fiche publique (`itunes.apple.com/lookup`, sans compte, ma
    28/11/2026 : Infuse et Netflix y rendent leur version tvOS ; CoproFirst, zéro résultat).
 Une fiche iPhone illisible, absente ou d'une autre app : INCONNU, jamais vert ; une fiche tvOS
 vide quand la fiche iPhone se lit : l'Apple TV n'est pas publiée (rouge).
+Une version sortie sur l'Apple TV SEULE (`TV_SEULE`, la 1.3 du 30/11/2026, #320) n'exige de
+l'iPhone qu'une fiche lisible : il garde sa version d'avant, et la montre n'est pas jugée.
 
 La version voulue : celle de `project.yml` (lue par `avant_soumission.version`), ou
 `--version X.Y.Z`, ou `--etiquette` (la plus haute étiquette `v*`, le mode du passage
@@ -45,10 +47,14 @@ from version_au_moins import comparer  # noqa: E402  (nombre par nombre : 1.10 >
 #: DEUX à la fiche lue (standards/04 §44 : une clé partielle confond les homonymes).
 APP_ID, PAQUET, PAYS = 6834326392, "fr.coprofirst.app", "fr"
 #: Depuis quelle version chaque plateforme sort avec l'app ; None : aucune version publiée ne
-#: l'embarque encore, elle n'est pas exigée. La montre sort avec la 1.2 ; l'Apple TV en a été
-#: écartée par Philippe le 28/11/2026 (décision « B », #427) : sa version s'écrit ici le jour
-#: où une version tvOS est soumise (#429).
-PLATEFORMES: dict[str, str | None] = {"montre": "1.2.0", "tv": None}
+#: l'embarque encore, elle n'est pas exigée. La montre sort avec la 1.2 ; l'Apple TV, écartée
+#: de la 1.2 (décision « B », #427), sort avec la 1.3, la TV du compte (#443), soumise le
+#: 30/11/2026 (#320).
+PLATEFORMES: dict[str, str | None] = {"montre": "1.2.0", "tv": "1.3.0"}
+#: Les versions soumises sur l'Apple TV seule : l'iPhone n'en a pas de page, il garde sa
+#: version d'avant (la 1.2). Sans cette liste, l'étiquette v1.3.0 resterait rouge chaque jour
+#: au passage « Publication constatée », et ouvrirait un ticket au bout de DELAI_REVUE_JOURS.
+TV_SEULE: frozenset[str] = frozenset({"1.3.0"})
 #: Au-delà, une étiquette non servie n'attend plus la revue d'Apple : quelque chose manque.
 DELAI_REVUE_JOURS = 7
 
@@ -98,12 +104,16 @@ def exigee(plateforme: str, voulue: str, plateformes: dict[str, str | None]) -> 
 
 
 def juger(voulue: str, fiche: dict | None, fiche_tv: dict | None,
-          plateformes: dict[str, str | None] = PLATEFORMES) -> list[tuple[str, str, str]]:
+          plateformes: dict[str, str | None] = PLATEFORMES,
+          tv_seule: frozenset[str] = TV_SEULE) -> list[tuple[str, str, str]]:
     """Fonction pure (standards/04 §11) : (sujet, état, détail) pour chaque plateforme attendue."""
     servie, raison = _servie(fiche)
     if servie is None:
         return [("App Store", INCONNU, raison)]
     lue = str(servie.get("version", ""))
+    if normaliser(voulue) in tv_seule:
+        return [("iPhone et iPad", OK, f"{lue} servie ; la {normaliser(voulue)} sort sur l'Apple TV seule"),
+                ("Apple TV", *juger_tv(voulue, fiche_tv))]
     publiee = au_moins(voulue, lue)
     if publiee is None:
         return [("App Store", INCONNU, f"version illisible : servie « {lue} », voulue « {voulue} »")]
@@ -173,14 +183,26 @@ def autotest() -> int:
         ("1.2.0", fiche("deux"), tv, 2),
     ]
     avec_tv = {"montre": "1.2.0", "tv": "1.2.0"}
-    rate = [f"{v} / {f} / tv={ft} : {a} attendu" for v, f, ft, a in cas if verdict(juger(v, f, ft, avec_tv)) != a]
+    rate = [f"{v} / {f} / tv={ft} : {a} attendu" for v, f, ft, a in cas
+            if verdict(juger(v, f, ft, avec_tv, frozenset())) != a]
     # Sans version tvOS (la 1.2, décision « B ») : la fiche tvOS vide ne rougit rien, la montre reste exigée.
     sans_tv = {"montre": "1.2.0", "tv": None}
     for v, f, ft, a in [("1.2.0", fiche("1.2"), vide, 0), ("1.2.0", fiche("1.2"), None, 0),
                         ("1.2.0", fiche("1.1"), vide, 1), ("1.2.0", fiche("1.2", ("iPhone17-iPhone17",)), vide, 1)]:
-        lignes = juger(v, f, ft, sans_tv)
+        lignes = juger(v, f, ft, sans_tv, frozenset())
         if verdict(lignes) != a or any(s == "Apple TV" for s, _, _ in lignes):
             rate.append(f"sans TV : {v} / {f} / tv={ft} : {a} attendu, sans ligne Apple TV")
+    # Sur l'Apple TV seule (la 1.3) : l'iPhone reste en 1.2 sans rougir, seule la TV décide ;
+    # une fiche iPhone illisible reste INCONNU.
+    seule = frozenset({"1.3.0"})
+    tv13 = fiche("1.3", ("AppleTV4-AppleTV4",))
+    for v, f, ft, a in [("1.3.0", fiche("1.2"), tv13, 0), ("1.3.0", fiche("1.2"), vide, 1),
+                        ("1.3.0", fiche("1.2"), tv, 1), ("1.3.0", None, tv13, 2), ("1.3.0", fiche("1.2"), None, 2),
+                        ("1.3.0", fiche("1.2", ("iPhone17-iPhone17",)), tv13, 0)]:
+        if verdict(juger(v, f, ft, avec_tv, seule)) != a:
+            rate.append(f"TV seule : {v} / {f} / tv={ft} : {a} attendu")
+    if verdict(juger("1.3.0", fiche("1.2"), tv13, avec_tv, frozenset())) != 1:
+        rate.append("hors TV_SEULE, une 1.3 non servie sur iPhone doit rougir")
     if normaliser("v1.2") != "1.2.0" or normaliser("1.2.3") != "1.2.3":
         rate.append("normaliser")
     for r in rate:
