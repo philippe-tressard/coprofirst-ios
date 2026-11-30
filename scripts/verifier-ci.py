@@ -345,7 +345,7 @@ def main() -> int:
     alertes = signaler_rouge.ecarts({f.name: f.read_text(encoding="utf-8")
                                      for f in sorted(WORKFLOW.parent.glob("*.yml"))})
     messages += alertes or ["✅ chaque job de chaque workflow finit par l'alerte d'un rouge (#362)"]
-    hors = hors_build.ecarts(hors_build.HORS_BUILD, *hors_build.lire(RACINE))
+    hors = hors_build.juger(RACINE)
     messages += hors or ["✅ aucune entrée « hors build » n'est atteinte par un job que la détection saute (#486)"]
     alertes += hors
     code = 1 if code == 1 or any(m.startswith("❌") for m in alertes) else max(code, 2 if alertes else 0)

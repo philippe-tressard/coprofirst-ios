@@ -70,6 +70,7 @@ def autotest() -> bool:
         ("scripts/signaler_rouge.py",): False,
         ("scripts/ci_documentation_seule.py",): False,
         ("scripts/hors_build.py",): False,
+        ("scripts/portee.py",): False,  # importé par la liste : il décide du saut, lui aussi
         ("scripts/script_neuf.py",): False,
         ("scripts/generateurs.py",): False,
         (".github/workflows/concordance.yml",): False,

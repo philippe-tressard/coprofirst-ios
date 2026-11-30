@@ -71,7 +71,7 @@ jobs:
         run: |
           python3 -I scripts/ci_documentation_seule.py --autotest
           if [ "$EVENEMENT" = pull_request ]; then
-            git diff --name-only "$BASE...$TETE" > "$RUNNER_TEMP/changes.txt"
+            git diff --name-only --no-renames "$BASE...$TETE" > "$RUNNER_TEMP/changes.txt"
           else
             : > "$RUNNER_TEMP/changes.txt"
           fi

@@ -11,11 +11,13 @@ juge : il rejoue l'autotest de chaque script.
 
 Défaut fermé, à trois endroits :
 - un fichier absent de la liste lance tout — un script neuf s'y DÉCLARE, il n'y entre pas seul ;
-- le détecteur et cette liste n'y entrent jamais : ce qui décide du saut ne se dispense pas ;
+- le détecteur et ce qu'il importe (cette liste, ses racines) n'y entrent jamais, même par un
+  dossier : ce qui décide du saut ne se dispense pas ;
 - `--verifier` (lancé par `scripts/verifier-ci.py`) refuse une entrée qu'un job sauté atteint.
 
-« Atteint » se lit au texte, en partant de ce que la détection saute : les jobs de `ci.yml`
-conditionnés par elle, les actions composites, les projets XcodeGen, la configuration de
+« Atteint » se lit au texte, en partant de ce que la détection saute : TOUS les jobs de `ci.yml`
+hors ceux déclarés joués quoi qu'il arrive (`JOUES_TOUJOURS` — un job neuf est donc une racine
+sans rien déclarer), les actions composites, les projets XcodeGen, la configuration de
 SwiftLint, `outillage.env` et le code Swift de l'app et de ses tests. De là, de proche en proche :
 un fichier atteint qui cite un script par son nom, l'importe, ou cite son dossier, l'atteint.
 Seuls les commentaires en ligne entière et les docstrings sont ôtés : un commentaire en fin de
@@ -38,11 +40,15 @@ sys.path.insert(0, str(RACINE / "scripts"))
 import portee  # noqa: E402  (les dossiers du code Swift, #341)
 import signaler_rouge  # noqa: E402  (les jobs d'un workflow, au texte)
 
+#: Jamais dans la liste, pas plus que ce qu'il importe : ce qui décide du saut ne se dispense pas.
 DETECTEUR = "scripts/ci_documentation_seule.py"
-#: Jamais dans la liste : ce qui décide du saut ne se dispense pas lui-même.
-INTERDITS = (DETECTEUR, "scripts/hors_build.py")
-#: Un job que la détection saute : sa condition la lit.
-SAUTE = re.compile(r"needs\.detection\.outputs\.macos")
+#: Les jobs de `ci.yml` qui jouent même quand macOS est sauté ; tout autre job est une racine.
+JOUES_TOUJOURS = ("depot", "detection", "ios")
+#: La condition d'un job que la détection saute.
+SAUTE = re.compile(r"(?m)^    if: .*needs\.detection\.outputs\.macos")
+#: La liste des fichiers changés : sans `--no-renames`, un `.swift` déplacé sous `docs/` ne montre
+#: que sa destination et passe pour de la documentation (vu au poste le 30/11/2026).
+DIFF = re.compile(r"git diff --name-only (?!--no-renames )")
 #: `scripts/` adressé en bloc : un nom fabriqué à l'exécution, que la lecture au texte ne suit pas.
 EN_BLOC = re.compile(r"scripts/[\"']?[$*?{\[]|[\"']scripts/?[\"']")
 #: Ce qui se lit avec le build, hors `scripts/` et hors Swift.
@@ -54,7 +60,7 @@ HORS_BUILD = (
     ".github/dependabot.yml",
     # Les garde-fous du dépôt : joués par le job « Dépôt » (Linux) et le hook de commit.
     "scripts/verifier-depot.sh", "scripts/regles-depot.sh", "scripts/controles-distants.sh", "scripts/plancher.sh",
-    "scripts/portee.py", "scripts/verifier-ci.py", "scripts/verifier-confidentialite.py",
+    "scripts/verifier-ci.py", "scripts/verifier-confidentialite.py",
     "scripts/confidentialite_autotest.py", "scripts/confidentialite_cibles.py", "scripts/verifier-dependances.py",
     "scripts/verifier-descriptifs.py", "scripts/verifier-ecritures-vues.py", "scripts/verifier-fixtures.py",
     "scripts/verifier-hotes.py", "scripts/verifier-identifiants.py", "scripts/verifier-identites.py",
@@ -139,6 +145,30 @@ def atteints(lus: dict[str, str], racines: list[str], scripts: list[str], liste:
     return vus
 
 
+def racines_ci(ci: str) -> tuple[dict[str, str], list[str]]:
+    """PURE : les jobs de `ci.yml` que la détection saute (nom lisible → texte), et les écarts du workflow."""
+    lus = signaler_rouge.jobs(ci)
+    fautes = [f"❌ ci.yml : le job « {j} », déclaré joué quoi qu'il arrive (JOUES_TOUJOURS), "
+              + ("est absent — le retirer" if j not in lus else "est conditionné par la détection — c'est une racine")
+              for j in JOUES_TOUJOURS if j not in lus or SAUTE.search(lus[j])]
+    if DIFF.search(lus.get("detection", "")) or "--no-renames" not in lus.get("detection", ""):
+        fautes.append("❌ ci.yml, job « detection » : `git diff --name-only --no-renames` — sans lui, un fichier "
+                      "déplacé ne montre que sa destination, et un `.swift` rangé sous `docs/` saute macOS (#486)")
+    return {f"ci.yml, job « {j} »": corps for j, corps in lus.items() if j not in JOUES_TOUJOURS}, fautes
+
+
+def decideurs(lus: dict[str, str], scripts: list[str]) -> set[str]:
+    """PURE : le détecteur et les scripts qu'il importe, de proche en proche — les imports seuls."""
+    modules = {pathlib.PurePosixPath(s).stem: s for s in scripts if s.endswith(".py")}
+    vus, file = {DETECTEUR}, [DETECTEUR]
+    while file:
+        for ligne in re.findall(r"(?m)^import .*$", lus.get(file.pop(), "")):
+            for script in {modules[m] for m in re.findall(r"\w+", ligne) if m in modules} - vus:
+                vus.add(script)
+                file.append(script)
+    return vus
+
+
 def ecarts(liste: tuple[str, ...], racines: dict[str, str], scripts: dict[str, str], existants: set[str]) -> list[str]:
     """PURE : les messages du juge, `❌` un écart, `❓` rien de jugé."""
     if not racines or not scripts:
@@ -147,8 +177,8 @@ def ecarts(liste: tuple[str, ...], racines: dict[str, str], scripts: dict[str, s
     vus = atteints(lus, list(racines), list(scripts), liste)
     if not vus:
         return ["❓ INCONNU : aucun script atteint depuis les jobs sautés — lecture à vide, rien n'est jugé"]
-    fautes = [f"❌ {i} : ce qui décide du saut n'entre pas dans la liste « hors build », ni par un dossier"
-              for i in INTERDITS if hors_build(i, liste)]
+    fautes = [f"❌ {i} : ce qui décide du saut (le détecteur, ce qu'il importe) n'entre pas dans la liste "
+              "« hors build », ni par un dossier" for i in sorted(decideurs(lus, list(scripts))) if hors_build(i, liste)]
     fautes += [f"❌ {e} : entrée « hors build » sans objet (fichier absent) — la retirer" for e in liste
                if not (e.endswith("/") and any(x.startswith(e) for x in existants)) and e not in existants]
     fautes += [f"❌ {script} : déclaré « hors build », mais atteint par {depuis} — le retirer de la liste (#486)"
@@ -163,11 +193,8 @@ def lire(racine: pathlib.Path) -> tuple[dict[str, str], dict[str, str], set[str]
     """Ce que le juge lit du dépôt : les racines, les scripts, et les chemins qui existent."""
     def texte(f: pathlib.Path) -> str:
         return f.read_text(encoding="utf-8", errors="replace")
-    racines: dict[str, str] = {}
     ci = racine / ".github" / "workflows" / "ci.yml"
-    if ci.is_file():
-        racines |= {f"ci.yml, job « {job} »": corps for job, corps in signaler_rouge.jobs(texte(ci)).items()
-                    if SAUTE.search(corps)}
+    racines = racines_ci(texte(ci))[0] if ci.is_file() else {}
     if racines:  # sans job sauté, rien d'autre ne fait une racine : INCONNU
         actions = racine / ".github" / "actions"
         avec = [*actions.rglob("action.yml"), *(racine / n for n in AVEC_LE_BUILD + portee.MANIFESTES),
@@ -178,6 +205,13 @@ def lire(racine: pathlib.Path) -> tuple[dict[str, str], dict[str, str], set[str]
                if f.is_file() and "__pycache__" not in f.parts}
     existants = set(scripts) | {e for e in HORS_BUILD if (racine / e).exists()}
     return racines, scripts, existants
+
+
+def juger(racine: pathlib.Path = RACINE) -> list[str]:
+    """Les écarts du dépôt : ceux du workflow, puis ceux de la liste."""
+    ci = racine / ".github" / "workflows" / "ci.yml"
+    fautes = racines_ci(ci.read_text(encoding="utf-8"))[1] if ci.is_file() else []
+    return fautes + ecarts(HORS_BUILD, *lire(racine))
 
 
 def autotest() -> bool:
@@ -201,13 +235,21 @@ def autotest() -> bool:
     ok &= len(ecarts(("scripts/juge.py",), racines, fin, existants)) == 1                       # commentaire de FIN de ligne
     paquet = {**scripts, "scripts/borne.py": "import charge\n"}
     ok &= len(ecarts(("scripts/paquet/",), racines, paquet, existants)) == 1                    # le dossier cité, tout atteint
-    ok &= len(ecarts((DETECTEUR,), racines, {**scripts, DETECTEUR: ""}, existants | {DETECTEUR})) == 1  # ne se dispense pas
-    ok &= any("décide du saut" in m for m in ecarts(("scripts/",), racines, scripts, existants))       # ni par un dossier
+    avec = {**scripts, DETECTEUR: "import liste\n", "scripts/liste.py": "import outil2\n", "scripts/outil2.py": "x = 'juge.py'\n"}
+    for entree in (DETECTEUR, "scripts/liste.py", "scripts/outil2.py", "scripts/"):                # ni lui, ni ses imports
+        ok &= any("décide du saut" in m for m in ecarts((entree,), racines, avec, existants | set(avec)))
+    ok &= ecarts(("scripts/juge.py",), racines, avec, existants | set(avec)) == []                 # une chaîne n'est pas un import
     ok &= len(ecarts(("scripts/fantome.py",), racines, scripts, existants)) == 1                # entrée sans objet
     bloc = {**scripts, "scripts/tests.sh": "python3 scripts/borne.py\nfor f in scripts/*.py; do python3 \"$f\"; done\n"}
     ok &= len(ecarts(("scripts/juge.py",), racines, bloc, existants)) == 1                      # joker sur scripts/
     ok &= ecarts(("scripts/juge.py",), {}, scripts, existants)[0].startswith("❓")              # aucun job sauté
     ok &= ecarts(("scripts/juge.py",), {"ci.yml, job « a »": "    steps: []\n"}, scripts, existants)[0].startswith("❓")
+    pas = "    steps:\n      - run: git diff --name-only --no-renames \"$BASE...$TETE\"\n"
+    ci = f"name: CI\njobs:\n  depot:\n    steps: []\n  detection:\n{pas}  ios:\n    if: always()\n  neuf:\n    needs: [x]\n  a:\n{job}"
+    ok &= racines_ci(ci)[1] == [] and set(racines_ci(ci)[0]) == {"ci.yml, job « neuf »", "ci.yml, job « a »"}  # sans `if` : racine
+    ok &= len(racines_ci(ci.replace("  ios:\n    if: always()\n", ""))[1]) == 1                    # déclaré, absent
+    ok &= len(racines_ci(ci.replace("    if: always()", "    if: needs.detection.outputs.macos == 'true'"))[1]) == 1
+    ok &= len(racines_ci(ci.replace(" --no-renames", ""))[1]) == 1                                   # un déplacement caché
     ok &= hors_build("scripts/paquet/un.py", ("scripts/paquet/",)) and not hors_build("scripts/paquet.py", ("scripts/paquet/",))
     return bool(ok)
 
@@ -218,11 +260,9 @@ def main() -> int:
         print("✅ autotest de la liste « hors build »" if ok else "❌ autotest de la liste « hors build » en échec")
         return 0 if ok else 1
     if sys.argv[1:] == ["--verifier"]:
-        racines, scripts, existants = lire(RACINE)
-        fautes = ecarts(HORS_BUILD, racines, scripts, existants)
+        fautes = juger()
         print("\n".join(fautes) if fautes else
-              f"✅ {len(HORS_BUILD)} entrées « hors build » : aucune n'est atteinte par un job que la détection saute "
-              f"({len(scripts)} scripts lus, #486)")
+              f"✅ {len(HORS_BUILD)} entrées « hors build » : aucune n'est atteinte par un job que la détection saute (#486)")
         return 0 if not fautes else 2 if all(f.startswith("❓") for f in fautes) else 1
     print(__doc__)
     return 2
