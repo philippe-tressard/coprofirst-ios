@@ -24,6 +24,21 @@ updates:
     commit-message:
       prefix: "chore(ci)"
 
+  # L'action composite qui reçoit les produits du build épingle download-artifact (#461), et
+  # `/` ne lit que .github/workflows et un action.yml à la racine. Une entrée À PART : si
+  # Dependabot ne lisait pas ce dossier, celle des workflows ne serait pas touchée. Son premier
+  # passage reste à observer (onglet Dependabot du dépôt) ; d'ici là, ce SHA monte à la main.
+  - package-ecosystem: github-actions
+    directory: /.github/actions/preparer-macos
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions-composite-mineures:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore(ci)"
+
   # Les paquets Swift du client d'API (Paquets/ClientAPI/Package.swift, versions
   # exactes) : l'app n'en a pas d'autre (project.yml ne déclare que ce paquet local).
   - package-ecosystem: swift

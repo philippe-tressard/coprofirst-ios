@@ -2,13 +2,15 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 #
-# produits-tests.sh — un build pour les six lots d'interface (#408). À SOURCER
+# produits-tests.sh — un build de l'app iPhone par exécution : les six lots d'interface (#408),
+# les unitaires et l'échantillon iPad (#461) jouent les mêmes produits. À SOURCER
 # (scripts/tests-simulateur.sh), qui les appelle de `jouer_passage`, après l'écriture des
-# empreintes (#328) et le contrôle « hors projet » : le build de tête et les lots jugent
-# donc les mêmes sources, par le même chemin.
+# empreintes (#328) et le contrôle « hors projet » : le build de tête et ceux qui le jouent
+# jugent donc les mêmes sources, par le même chemin.
 #
 #   - `CONSTRUIRE_SEUL=oui` : `build-for-testing` pour la destination que les lots résolvent
-#     (même appareil, même système), puis la version de Xcode écrite à côté des produits.
+#     (un iPhone, le système de la CI), avec TOUTES les images du catalogue — l'iPad joue ces
+#     produits —, puis la version de Xcode écrite à côté des produits.
 #     Ni simulateur démarré ni test joué. Le job « Build des tests d'interface » de la CI en
 #     fait une archive tar (l'artefact perd sinon les bits d'exécution).
 #   - `SANS_BUILD=oui` : les produits reçus se jouent par leur `.xctestrun`, en
@@ -33,11 +35,22 @@ construire_produits() {
   local version
   version=$(version_xcode)
   [ -n "$version" ] || { echo "❓ INCONNU : version de Xcode illisible (xcodebuild -version)" >&2; return 2; }
-  lancer "$RESULTATS/build.log" build-for-testing "$@" || {
+  # Les produits se jouent aussi sur l'iPad (#461) : bâti pour UN appareil, le catalogue d'images
+  # ne garde que les siennes (mesuré le 29/11/2026 : `--filter-for-thinning-device-configuration
+  # iPhone18,1`, les seules images @3x et l'icône du téléphone) — ici, toutes.
+  lancer "$RESULTATS/build.log" build-for-testing "$@" ENABLE_ONLY_ACTIVE_RESOURCES=NO || {
     echo "❌ build-for-testing en échec : $RESULTATS/build.log" >&2
     echo "Build des tests : en échec." >> "$RESUME"
     return 1
   }
+  # Jugé sur le journal du build, pas supposé : un Xcode qui filtrerait quand même le catalogue
+  # pour l'appareil du build ferait jouer l'iPad sans ses images (#461). Les filtres d'actool
+  # seuls : `--filter-for-swift-os`, de swiftStdLibTool, n'en est pas un.
+  if grep -Eq -- '--filter-for-(thinning-device-configuration|device-model|device-os-version) ' "$RESULTATS/build.log"; then
+    echo "❌ produits bâtis pour un seul appareil (actool --filter-for-…) : l'iPad ne les jouerait pas en entier (#461)" >&2
+    echo "Build des tests : en échec — catalogue d'images aminci pour l'appareil du build (#461)." >> "$RESUME"
+    return 1
+  fi
   mkdir -p "$PRODUITS" && echo "$version" > "$PRODUITS/version-xcode.txt" || return 2
   echo "Build des tests : produits pour $DESTINATION, $version — aucun test joué ici (#408)." >> "$RESUME"
 }

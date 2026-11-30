@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 #
-# CI : garde-fous du dépôt et REUSE (Linux) ; build, SwiftLint et tests unitaires ; l'Apple
-# Watch ; échantillon iPad ; Apple TV ; tests d'interface en six lots — en parallèle sur macOS, réunis sous
-# le check requis. Une PR qui ne touche que la documentation n'occupe aucun exécutant macOS
-# (#204).
+# CI : garde-fous du dépôt et REUSE (Linux) ; UN build de l'app iPhone (#408, #461), que jouent
+# les tests unitaires (avec SwiftLint), l'échantillon iPad et les tests d'interface en six lots ;
+# l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui
+# ne touche que la documentation n'occupe aucun exécutant macOS (#204).
 # Actions épinglées par SHA de commit : une étiquette se déplace, un SHA non.
 name: CI
 
@@ -86,11 +86,11 @@ jobs:
   # Les tests au simulateur en jobs parallèles, chacun sous son plafond (décision du
   # 12/11/2026, #139) : un job unique dépassait 85 min — 14 de build, plus de 70 de tests
   # d'interface sur un runner deux fois plus lent que le poste. On scinde, on ne relève
-  # pas le plafond : le signal des unitaires arrive vite, et chaque job reste sous la
-  # limite quand la suite grossit.
+  # pas le plafond : chaque job reste sous la limite quand la suite grossit. Depuis #461, les
+  # unitaires attendent le build commun (`construire`) : leur signal suit le sien.
   unitaires:
-    name: Unitaires (build, SwiftLint, client d'API)
-    needs: detection
+    name: Unitaires (SwiftLint, client d'API, tests)
+    needs: [detection, construire]
     if: needs.detection.outputs.macos == 'true'
     runs-on: macos-latest
     # Sur main, sa file à lui, comme l'interface (#235) : la poussée en cours va au bout, seule
@@ -102,13 +102,17 @@ jobs:
     # Mesuré sur main le 18/11/2026 (#288) : 58 à 67 min avec l'échantillon iPad et l'Apple
     # TV, si près du plafond qu'une PR un peu lente le coupait sans défaut. Ces deux-là ont
     # leur propre build : ils sont passés à leurs jobs (#288, #420). Reste ici le très grand
-    # texte, qui réutilise le build iPhone (4 min, contre ~17 ailleurs) : ~43 min attendues.
+    # texte, sur le même build iPhone : ~43 min attendues. Depuis #461, ce build n'est plus fait
+    # ici : les produits du job `construire`, comme les lots (4 à 10 min de build en moins ; 18
+    # et 44 min de job mesurées le 29/11/2026, runs 46208238266 et 46258761868). La limite ne
+    # bouge pas tant que la forme neuve n'est pas mesurée sur plusieurs runs.
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/preparer-macos
         with:
           projet: "false"
+          produits: "true"
       - name: SwiftLint
         run: swiftlint lint --strict --quiet
       - name: Tests du client d'API (généré depuis openapi.json)
@@ -116,9 +120,12 @@ jobs:
         run: swift test --disable-automatic-resolution
       - name: Projet Xcode (XcodeGen)
         run: bash scripts/generer-projet.sh
-      - name: Build et tests unitaires au simulateur
+      - name: Tests unitaires au simulateur, sans build (#461)
         # La CI ne signe pas : aucun certificat ni secret Apple dans GitHub
         # (skill publication-app-store). project.yml signe, le poste seul.
+        # Les produits reçus par leur .xctestrun, jamais un build de repli (#408).
+        env:
+          SANS_BUILD: oui
         run: bash scripts/tests-simulateur.sh -only-testing:CoproFirstTests
       - name: Parcours de la revue d'Apple en très grand texte (AX5)
         # Le reste de la CI joue la taille par défaut : SuppressionCompteUITests (règle
@@ -127,8 +134,10 @@ jobs:
         # aux lots d'interface (budget, #243). Une classe de la liste qui n'existe plus :
         # INCONNU ; un filtre qui ne joue rien : INCONNU (tests-simulateur.sh, #96, #170).
         # LancementCaptures.lancer() lit TEST_RUNNER_GRAND_TEXTE : une classe ajoutée ici
-        # doit lancer l'app par lui.
+        # doit lancer l'app par lui. Sans build non plus : xcodebuild passe TEST_RUNNER_* au
+        # runner à l'exécution, pas au build (#461).
         env:
+          SANS_BUILD: oui
           TEST_RUNNER_GRAND_TEXTE: 1
           REVUE_APPLE: SuppressionCompteUITests
         run: |
@@ -217,7 +226,8 @@ jobs:
     # exécution. Les produits passent aux lots en archive tar (l'artefact perd les bits
     # d'exécution) ; la relance d'un lot reprend l'artefact de son exécution, et un build rejoué
     # le remplace (`overwrite`). L'empreinte compilée suit l'artefact : chaque lot la juge
-    # contre ses sources (#328), et des produits d'un autre Xcode sont INCONNU.
+    # contre ses sources (#328), et des produits d'un autre Xcode sont INCONNU. Depuis #461, les
+    # unitaires et l'échantillon iPad les jouent aussi : un seul build de l'app iPhone par exécution.
     name: Build des tests d'interface (#408)
     needs: detection
     if: needs.detection.outputs.macos == 'true'
@@ -306,11 +316,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/preparer-macos
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: produits-tests.tar.gz
-      - name: Produits du build reçus (#408)
-        run: mkdir -p .build/DerivedData/Build && tar -xzf produits-tests.tar.gz -C .build/DerivedData/Build
+          produits: "true"
       - name: Tests d'interface au simulateur, sans build (lot ${{ matrix.lot }})
         # Requêtes d'accessibilité expirées, mesure à l'échec et relance bornée,
         # déclarée au résumé du run : scripts/tests-simulateur.sh (#50) ; les produits reçus
@@ -353,7 +360,7 @@ jobs:
         run: python3 -I scripts/signaler_rouge.py --signaler
 
   echantillons:
-    # Hors du job Unitaires depuis #288 : l'iPad construit pour sa destination, sans rien
+    # Hors du job Unitaires depuis #288 : l'iPad construisait pour sa destination, sans rien
     # réutiliser du build iPhone — les y laisser poussait Unitaires à
     # 67 min sur 70. Un exécutant macOS de plus par run (#204), décidé le 18/11/2026 : un
     # dépassement coûte une relance de 70 min. Seul, sans build iPhone à réutiliser : 27 min
@@ -363,8 +370,12 @@ jobs:
     # 45256597018 : échantillon iPad 62 min, Apple TV interrompue) ; six runs verts de main : 26 à
     # 59. Avec CarnetUITests (#350, ~3,5 min ; 127 s au poste) : 77 mesurées (run 45903270698) ; 85.
     # L'Apple TV a son job depuis #420 (`ecran-de-hall`).
+    # Depuis #461, l'iPad ne bâtit plus : il joue les produits du job `construire`, bâtis pour
+    # l'iPhone avec TOUTES les images (`ENABLE_ONLY_ACTIVE_RESOURCES=NO`, scripts/produits-tests.sh) —
+    # 12,5 min de build en moins sur 57 et 66 min de job (runs 46208238266 et 46258761868). La
+    # limite ne bouge pas tant que la forme neuve n'est pas mesurée sur plusieurs runs.
     name: Échantillon (iPad)
-    needs: detection
+    needs: [detection, construire]
     if: needs.detection.outputs.macos == 'true'
     runs-on: macos-latest
     # Sur main, sa file à lui (voir `unitaires`, #397).
@@ -375,7 +386,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/preparer-macos
-      - name: Échantillon iPad (iPad Pro 13 pouces)
+        with:
+          produits: "true"
+      - name: Échantillon iPad (iPad Pro 13 pouces), sans build (#461)
         # L'app est universelle (#219) : un ÉCHANTILLON sur iPad — la conformité du plist,
         # l'entrée et la connexion. La suite complète sur iPad se joue au poste avant la
         # fusion d'un lot iPad (#220).
@@ -389,6 +402,7 @@ jobs:
         # est nommée ici en entier, scripts/verifier-ci.py le tient.
         env:
           APPAREIL: ipad
+          SANS_BUILD: oui
         run: >-
           bash scripts/tests-simulateur.sh
           -only-testing:CoproFirstTests/ConformiteAppStoreTests
