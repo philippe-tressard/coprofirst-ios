@@ -469,13 +469,15 @@ targets:
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/CoproFirst.app/CoproFirst
         BUNDLE_LOADER: $(TEST_HOST)
       groups: [clientMontre]
-  # L'interface de la montre (#226), sur ses aides d'attente communes avec l'iPhone.
+  # L'interface de la montre (#226), sur ses aides d'attente communes avec l'iPhone — et les
+  # gestes à valeur que `Attente.swift` appelle (AttenteEtat.swift, #468).
   CoproFirstWatchUITests:
     type: bundle.ui-testing
     platform: watchOS
     sources:
       - path: CoproFirstWatchUITests
       - path: CoproFirstUITests/Attente.swift
+      - path: CoproFirstUITests/AttenteEtat.swift
       - path: CoproFirstUITests/EmpreinteDesTests.swift
     dependencies:
       - target: CoproFirstWatch

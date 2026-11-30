@@ -180,7 +180,9 @@ extension XCUIApplication {
     @MainActor
     func toucher(_ element: XCUIElement, essais: Int = 10, file: StaticString = #filePath, line: UInt = #line) {
         // Le type se lit AVANT le toucher : un bouton qui ferme sa feuille n'existe plus après.
-        let saisie = element.apparait() && Self.saisies.contains(element.elementType)
+        let present = element.apparait()
+        guard !refuserUnInterrupteur(element, present, file: file, line: line) else { return }
+        let saisie = present && Self.saisies.contains(element.elementType)
         toucherUneFois(element, essais: essais, file: file, line: line)
         guard saisie else { return }
         let focus = "hasKeyboardFocus == true"
@@ -199,7 +201,7 @@ extension XCUIApplication {
 
     /// Le toucher lui-même, sans la vérification du focus (`toucher`).
     @MainActor
-    private func toucherUneFois(_ element: XCUIElement, essais: Int, file: StaticString, line: UInt) {
+    func toucherUneFois(_ element: XCUIElement, essais: Int, file: StaticString, line: UInt) {
         XCTAssertTrue(element.apparait(), "à toucher : \(element) absent", file: file, line: line)
         if element.elementType != .key, let couvert = couvertParLeClavier(), !couvert.contains(element.frame),
            element.frame.intersects(couvert), navigationBars.firstMatch.exists {
@@ -251,16 +253,6 @@ extension XCUIApplication {
         jusqua(effet, ("toucher", element), file: file, line: line) {
             toucher(element, essais: essais, file: file, line: line)
         }
-    }
-
-    /// Un INTERRUPTEUR d'une ligne de formulaire (#340) : toucher son libellé ne le bascule pas,
-    /// il se touche à droite de la ligne, une fois celle-ci à l'écran et immobile. Pas de
-    /// reprise : basculer deux fois défait le geste.
-    @MainActor
-    func basculer(_ ligne: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(ligne.apparait(), "à basculer : \(ligne) absent", file: file, line: line)
-        immobile(ligne)
-        ligne.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     }
 
     /// Le toucher d'un ONGLET (#340) : la barre, remontée jusqu'à lui s'il est caché au-dessus
@@ -322,32 +314,11 @@ extension XCUIApplication {
     /// La trace d'une reprise, au journal et dans le rapport (« ↻ reprise du toucher n/N : … »),
     /// que `scripts/bilan_tests_ui.py` déclare au résumé : une reprise muette masquerait un défaut.
     @MainActor
-    private func tracerReprise(_ nom: String, _ reprise: Int, _ element: XCUIElement, _ effet: String) {
+    func tracerReprise(_ nom: String, _ reprise: Int, _ element: XCUIElement, _ effet: String) {
         let trace = "↻ reprise du \(nom) \(reprise)/\(Attente.reprises) : \(element) sans effet "
             + "(\(effet)) en \(Int(Attente.effet)) s (#282)"
         print(trace)
         XCTContext.runActivity(named: trace) { _ in }
-    }
-
-    /// DÉPLIER un en-tête posé par `.depliage(…)` (#384) : le toucher, puis attendre son ÉTAT —
-    /// sa valeur d'accessibilité, « déplié » (ou « dépliée »). Un toucher perdu sous charge ne
-    /// change pas l'état (PrestatairesUITests sur #383 : l'exercice touché, jamais ouvert) : il
-    /// est rejoué au plus `Attente.reprises` fois, chaque reprise au journal, et seulement à état
-    /// inchangé — un dépliage touché deux fois se refermerait. Déjà déplié : rien n'est touché.
-    @MainActor
-    func deplier(_ entete: XCUIElement, essais: Int = 10, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(entete.apparait(), "à déplier : \(entete) absent", file: file, line: line)
-        let deplie = "value BEGINSWITH 'dépli'"
-        if (entete.value as? String)?.hasPrefix("dépli") == true { return }
-        toucher(entete, essais: essais, file: file, line: line)
-        for reprise in 1...Attente.reprises {
-            if entete.attendre(deplie, pendant: Attente.effet) { return }
-            tracerReprise("toucher", reprise, entete, "la valeur « déplié »")
-            toucher(entete, essais: essais, file: file, line: line)
-        }
-        XCTAssertTrue(
-            entete.attendre(deplie), "dépliage de \(entete) sans effet (valeur « \(entete.value ?? "?") »)",
-            file: file, line: line)
     }
 
     /// Un toucher LÀ OÙ l'élément est dessiné, comme un doigt — sans le défilement
@@ -446,7 +417,7 @@ extension XCUIApplication {
 
     /// Attend que l'élément ne bouge plus : deux cadres égaux à un quart de seconde d'écart
     /// (la fin d'une animation de feuille ou d'un défilement), au plus `essais` fois.
-    private func immobile(_ element: XCUIElement, essais: Int = 8) {
+    func immobile(_ element: XCUIElement, essais: Int = 8) {
         var avant = element.frame
         for _ in 0..<essais {
             _ = XCTWaiter().wait(for: [XCTestExpectation(description: "immobile")], timeout: 0.25)
