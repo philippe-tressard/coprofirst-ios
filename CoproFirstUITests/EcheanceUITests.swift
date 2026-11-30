@@ -38,8 +38,7 @@ final class EcheanceUITests: XCTestCase {
         LancementCaptures.capturer("fil-echeance-3-close")
 
         // La carte s'ouvre comme avant : la vignette n'en change pas le geste.
-        close.tap()
-        XCTAssertTrue(app.attendreDetailAffaire("A-0031"))
+        XCTAssertTrue(app.ouvrirAffaire(close, numero: "A-0031"))
     }
 
     /// « Ajouter à mon agenda » (#435, coprofirst#3164) : l'affaire datée à venir (A-0044)
@@ -53,8 +52,7 @@ final class EcheanceUITests: XCTestCase {
         let datee = app.elementAcces("fil.ticket_mis_a_jour:44")
         XCTAssertTrue(datee.apparait(), "le fil est chargé")
         defiler(app, jusqua: datee)
-        app.toucher(datee)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0044"))
+        XCTAssertTrue(app.ouvrirAffaire(datee, numero: "A-0044"))
 
         app.toucher(app.elementAcces("affaire.partager"))
         XCTAssertTrue(app.elementAcces("affaire.partager.copier").apparait(), "« Copier le lien », d'abord")

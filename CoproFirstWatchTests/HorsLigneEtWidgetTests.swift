@@ -82,7 +82,8 @@ struct HorsLigneEtWidgetTests {
             coffre: LiaisonEnMemoire(), garde: garde,
             surfaces: Surfaces(ecrire: { publies.append($0); return true }, recharger: {}), active: true)
         montre.recevoir(
-            .liaison(adresse: adresse, residence: "R", jeton: "j", expireLe: .now.addingTimeInterval(86_400)))
+            .liaison(
+                adresse: adresse, residence: "R", jeton: "j", expireLe: .now.addingTimeInterval(86_400), mesure: false))
         montre.jetonRefuse()
         #expect(garde.lire() == nil)
         #expect(publies == [.nonReliee])

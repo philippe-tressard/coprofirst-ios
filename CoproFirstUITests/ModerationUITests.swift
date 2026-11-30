@@ -21,8 +21,7 @@ final class ModerationUITests: XCTestCase {
         let app = LancementCaptures.lancer(arguments: porte)
         let carte = app.elementAcces("fil.ticket_ouvert:41")
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
 
         // Au-dessus du bandeau du bas (Partager y est offert à tous) : passé sous lui, le « ⋯ »
         // recevait le toucher sur le bandeau (rouge en CI, iOS 26.5) — l'aide de #307.

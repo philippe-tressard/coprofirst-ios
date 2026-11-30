@@ -18,8 +18,7 @@ final class CartesDuFilUITests: XCTestCase {
         let app = lancer(["-compte", "resident"])
         let carte = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
         // La carte de l'Historique se lit d'un bloc (VoiceOver) : on cherche dans son libellé.
         let changement = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Ouvert →\u{00A0}Chez le syndic")).firstMatch
@@ -63,8 +62,7 @@ final class CartesDuFilUITests: XCTestCase {
         let app = lancer(["-compte", "resident"])
         let carte = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
         app.ouvrirModificationAffaire()
         XCTAssertTrue(app.elementAcces("modifier.contenuFige").apparait())
         let titreFige = NSPredicate(format: "identifier == %@ AND isEnabled == false", "modifier.titre")
@@ -82,8 +80,7 @@ final class CartesDuFilUITests: XCTestCase {
         let app = lancer()
         let carte = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
         let suite = app.elementAcces("affaire.suite")
         XCTAssertTrue(suite.exists)
         XCTAssertTrue(app.elementAcces("affaire.options").exists)
@@ -114,8 +111,7 @@ final class CartesDuFilUITests: XCTestCase {
         let app = lancer()
         let carte = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
         XCTAssertTrue(app.elementAcces("affaire.modifier").exists)
         app.ouvrirModificationAffaire()
 
@@ -149,8 +145,7 @@ final class CartesDuFilUITests: XCTestCase {
             let app = lancer(arguments)
             let carte = app.buttons["fil.ticket_ouvert:41"]
             XCTAssertTrue(carte.apparait())
-            app.toucher(carte)
-            XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+            XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
             app.ouvrirModificationAffaire()
 
             let mode = app.elementAcces("modifier.modeSaisie")
@@ -188,8 +183,7 @@ final class CartesDuFilUITests: XCTestCase {
         let app = lancer(["-delai-detail", "8000"])
         let carte = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
         XCTAssertTrue(app.elementAcces("affaire.suite").exists)
         XCTAssertTrue(app.elementAcces("affaire.message.503").exists)
     }

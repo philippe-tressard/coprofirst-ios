@@ -91,8 +91,7 @@ final class AffairesUITests: XCTestCase {
         let app = lancer()
         let carte = element("affaires.carte.A-0041", dans: app)
         XCTAssertTrue(carte.apparait())
-        app.toucher(carte)
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
         // Qui la lit, telle que servie (#129) : dans l'en-tête, chargée avec le détail.
         XCTAssertTrue(element("lecture.detail", dans: app).exists, "la phrase de la pastille servie")
     }

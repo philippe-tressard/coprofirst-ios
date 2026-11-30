@@ -9,25 +9,17 @@ import OpenAPIRuntime
 struct JetonRefuse: Error {}
 
 /// La cloche lue par la montre : `GET /notifications`, par le client GÉNÉRÉ, avec le jeton de
-/// montre en porteur — la seule route que ce jeton ouvre (coprofirst#2771 : `lecteur_de_la_cloche`
+/// montre en porteur — la seule LECTURE que ce jeton ouvre, la mesure à part (coprofirst#2771 : `lecteur_de_la_cloche`
 /// lit `Authorization: Bearer` ; le contrat 2.6.0 et suivants la protègent par le schéma
 /// `JetonAppareil`, que le client généré ne pose pas lui-même : l'intercepteur du paquet, le
 /// même que l'écran de hall, #342). Une session éphémère, sans
 /// cookie : un cookie présent l'emporterait côté serveur. Le jeton ne part que vers l'adresse
-/// de la liaison.
+/// de la liaison (`ClientDeLaMontre`).
 enum ClocheParJeton {
     static func alertes(
         _ liaison: LiaisonGardee, transport: (any ClientTransport)? = nil
     ) async throws -> [NotificationRecue] {
-        let porteur = [JetonAppareil(liaison.jeton)]
-        let client =
-            if let transport {
-                ClientCoproFirst.client(installation: liaison.adresse, transport: transport, middlewares: porteur)
-            } else {
-                ClientCoproFirst.client(
-                    installation: liaison.adresse, session: URLSession(configuration: .ephemeral),
-                    middlewares: porteur)
-            }
+        let client = ClientDeLaMontre.client(liaison, transport: transport)
         switch try await client.getNotifications() {
         case .ok(let ok): return try ok.body.json.map(NotificationRecue.init(lue:))
         case .undocumented(401, _): throw JetonRefuse()

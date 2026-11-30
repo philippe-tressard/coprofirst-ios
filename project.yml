@@ -8,6 +8,8 @@ name: CoproFirst
 include:
   - path: project-archive.yml
     enable: ${ARCHIVE_AVEC_MONTRE}
+  # Les schémas des trois apps et de leurs tests, à part : ce fichier reste sous 500 lignes (#456).
+  - path: project-schemas.yml
 options:
   bundleIdPrefix: fr.coprofirst
   deploymentTarget:
@@ -34,8 +36,8 @@ settings:
     DEVELOPMENT_TEAM: GUX8KASNTG
     CODE_SIGN_STYLE: Automatic
     # La version publiée suivante ; chaque version soumise porte son étiquette vX.Y.Z.
-    MARKETING_VERSION: "1.2"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.3"
+    CURRENT_PROJECT_VERSION: "4"
     LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
     SWIFT_EMIT_LOC_STRINGS: "YES"
 settingGroups:
@@ -228,6 +230,20 @@ targets:
       - path: CoproFirst/Fonctions/Communaute/FixturesCommunaute.swift
       - path: CoproFirst/Fonctions/Communaute/FixturesCommunaute+Lues.swift
       - path: CoproFirst/Commun/Detail/Sondage/FixturesSondage.swift
+      # La mesure d'audience de la TV d'un compte (#456, coprofirst#3195) : la file, le lot et
+      # la porte de l'iPhone, nommément ; ni la session de l'iPhone (`MesureAudience+Residence`),
+      # ni son arrière-plan UIKit (`MesureAudience+ArrierePlan`), ni ses écrans (`PageVue`).
+      - path: CoproFirst/Session/Audience/MesureAudience.swift
+      - path: CoproFirst/Session/Audience/ServiceAudience.swift
+      - path: CoproFirst/Session/Audience/EnvoiAudience.swift
+      - path: CoproFirst/Session/Audience/AppareilAudience.swift
+      - path: CoproFirst/Session/Audience/LimitesAudience.swift
+      - path: CoproFirst/Session/Audience/FaitsAppareil.swift
+      - path: CoproFirst/Session/Audience/FaitsAppareil+Actuels.swift
+      - path: CoproFirst/Session/Audience/PorteDeLaMesure.swift
+      - path: CoproFirst/Session/Audience/CheminDuSite.swift
+      - path: CoproFirst/Session/Audience/CheminDuSite+Pages.swift
+      - path: CoproFirst/Session/Audience/PageVueDeLAppareil.swift
     dependencies:
       - package: ClientAPI
     info:
@@ -265,6 +281,8 @@ targets:
       - path: CoproFirstTests/AdresseInstallationTests.swift
       # Les avis et la licence des paquets, DANS l'app construite (#320).
       - path: CoproFirstTests/ComposantsTiersTests.swift
+      # Le serveur qui reçoit la mesure d'audience (#456) : celui des tests de l'iPhone.
+      - path: CoproFirstTests/ServeurDeLaMesure.swift
       # Ce qui n'existe que sur l'Apple TV.
       - path: CoproFirstTVTests
     dependencies:
@@ -325,6 +343,16 @@ targets:
       - path: CoproFirst/Session/CoffreDuCompte.swift
       # Le hors ligne (#226, lot 3) : la durée de garde et le libellé de l'iPhone (#101).
       - path: CoproFirst/Session/LectureGardee/HorsLigne.swift
+      # La mesure d'audience de la montre (#456, coprofirst#3195) : la file et le lot de
+      # l'iPhone, nommément. Ni UIKit (`FaitsAppareil+Actuels`, l'arrière-plan), ni `Installation` :
+      # la montre est `apple_watch` par sa cible, et sa porte vient de l'iPhone à la liaison.
+      - path: CoproFirst/Session/Audience/MesureAudience.swift
+      - path: CoproFirst/Session/Audience/ServiceAudience.swift
+      - path: CoproFirst/Session/Audience/EnvoiAudience.swift
+      - path: CoproFirst/Session/Audience/AppareilAudience.swift
+      - path: CoproFirst/Session/Audience/LimitesAudience.swift
+      - path: CoproFirst/Session/Audience/CheminDuSite.swift
+      - path: CoproFirst/Session/Audience/PageVueDeLAppareil.swift
     dependencies:
       # Le client sous son nom de montre (#324, Paquets/ClientAPI/Package.swift).
       - package: ClientAPI
@@ -427,6 +455,8 @@ targets:
     sources:
       - path: CoproFirstWatchTests
       - path: CoproFirstTests/TexteDuSiteTests.swift
+      # Le serveur qui reçoit la mesure d'audience (#456) : celui des tests de l'iPhone.
+      - path: CoproFirstTests/ServeurDeLaMesure.swift
       - path: CoproFirstTests/MesuresTests.swift
       - path: CoproFirstTests/FormatsRelatifTests.swift
     dependencies:
@@ -456,43 +486,3 @@ targets:
         # Comme l'iPhone : le binaire joué dit son empreinte (scripts/empreinte_tests.py, #328, #431).
         INFOPLIST_KEY_NSPrincipalClass: EmpreinteDesTests
         TEST_TARGET_NAME: CoproFirstWatch
-schemes:
-  CoproFirst:
-    build:
-      targets:
-        CoproFirst: all
-    run:
-      config: Debug
-    test:
-      config: Debug
-      language: fr
-      region: FR
-      targets:
-        - CoproFirstTests
-        - CoproFirstUITests
-  CoproFirstTV:
-    build:
-      targets:
-        CoproFirstTV: all
-    run:
-      config: Debug
-    test:
-      config: Debug
-      language: fr
-      region: FR
-      targets:
-        - CoproFirstTVTests
-        - CoproFirstTVUITests
-  CoproFirstWatch:
-    build:
-      targets:
-        CoproFirstWatch: all
-    run:
-      config: Debug
-    test:
-      config: Debug
-      language: fr
-      region: FR
-      targets:
-        - CoproFirstWatchTests
-        - CoproFirstWatchUITests

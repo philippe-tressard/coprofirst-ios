@@ -50,9 +50,9 @@ private func residence(
 
 @MainActor
 private func mesure(
-    _ service: any ServiceAudience, ouverte: Installation?, intervalle: Duration = .seconds(30)
-) -> MesureAudience {
-    let mesure = MesureAudience(service: service, intervalle: intervalle, appareil: .ipad)
+    _ service: any ServiceAudience<Installation>, ouverte: Installation?, intervalle: Duration = .seconds(30)
+) -> MesureAudience<Installation> {
+    let mesure = MesureAudience<Installation>(service: service, intervalle: intervalle, appareil: .ipad)
     mesure.courante = { ouverte }
     return mesure
 }
@@ -133,7 +133,7 @@ struct MesureAudienceTests {
     @Test func leRefusPoseAvantLEnvoiJetteLaFile() async {
         let enregistreur = Enregistreur()
         var ouverte = residence()
-        let mesure = MesureAudience(service: enregistreur)
+        let mesure = MesureAudience<Installation>(service: enregistreur, appareil: .iphone)
         mesure.courante = { ouverte }
         mesure.noter("/tickets")
         ouverte.profil?.refusMesure = true
@@ -144,7 +144,7 @@ struct MesureAudienceTests {
     @Test func changerDeResidenceEnvoieLaFileChezLaResidenceQuittee() async {
         let enregistreur = Enregistreur()
         var ouverte = residence("a.test")
-        let mesure = MesureAudience(service: enregistreur)
+        let mesure = MesureAudience<Installation>(service: enregistreur, appareil: .iphone)
         mesure.courante = { ouverte }
         mesure.noter("/tickets/1")
         ouverte = residence("b.test")
@@ -178,18 +178,6 @@ struct MesureAudienceTests {
 
 // MARK: - Les chemins du site, le corps envoyé
 
-/// Un transport qui garde le corps envoyé, et répond 204.
-private final class TransportEnregistreur: ClientTransport, @unchecked Sendable {
-    var corps: Data?
-    var operation: String?
-    func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
-        -> (HTTPResponse, HTTPBody?) {
-        operation = operationID
-        if let body { corps = try await Data(collecting: body, upTo: 16_384) }
-        return (HTTPResponse(status: .noContent), nil)
-    }
-}
-
 @MainActor
 struct CheminsEtCorpsAudienceTests {
     @Test func lesCheminsSontCeuxDuSite() {
@@ -201,24 +189,25 @@ struct CheminsEtCorpsAudienceTests {
     }
 
     @Test func leLotPorteLeCanalDeLAppEtRienDAutre() async throws {
-        let transport = TransportEnregistreur()
-        let service = ServiceAPI(transport: { _ in transport })
+        let serveur = ServeurDeLaMesure()
+        let service = ServiceAPI(transport: { _ in serveur })
         try await service.envoyer(["/tickets/12", "/admin#telemetry"], appareil: .ipad, a: ServiceSimule.residence)
-        #expect(transport.operation == "post_telemetry_collect")
-        let corps = try #require(transport.corps)
-        let envoye = try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])
+        let recue = try #require(serveur.recues.first)
+        #expect(recue.operation == "post_telemetry_collect")
+        #expect(recue.autorisation == nil, "l'iPhone part avec sa session, jamais un porteur")
+        let envoye = try #require(recue.lot)
         #expect(Set(envoye.keys) == ["canal", "appareil", "events"], "la classe de l'appareil, jamais son modèle")
         #expect(envoye["canal"] as? String == "ios")
         #expect(envoye["appareil"] as? String == "ipad")
         let evenements = try #require(envoye["events"] as? [[String: String]])
         #expect(evenements.map { $0["page"] } == ["/tickets/12", "/admin#telemetry"])
-        #expect(evenements.allSatisfy { $0["action"] == MesureAudience.action })
+        #expect(evenements.allSatisfy { $0["action"] == EnvoiAudience.action })
         #expect(evenements.allSatisfy { Set($0.keys) == ["page", "action"] })
     }
 
     @Test func lesDeuxServicesRealisentLaMesure() async {
-        let _: any ServiceAudience = ServiceAPI()
-        let simule: any ServiceAudience = ServiceSimule(delai: .zero)
+        let _: any ServiceAudience<Installation> = ServiceAPI()
+        let simule: any ServiceAudience<Installation> = ServiceSimule(delai: .zero)
         // Le faux serveur refuse comme le vrai un lot hors de ses bornes.
         let tropDePages = Array(repeating: "/a", count: LimitesAudience.evenementsParLot + 1)
         await #expect(throws: ErreurService.self) {

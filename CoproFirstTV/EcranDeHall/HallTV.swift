@@ -20,12 +20,18 @@ final class HallTV {
     let service: any ServiceEcranTV
     private let memoire: MemoireEcran
     private(set) var appaire: MemoireEcran.Appairage?
+    /// Les pages vues de la TV d'un compte (#456) : à son appairage, s'il les accepte
+    /// (`MemoireEcran.Appairage.mesurable`) ; l'API simulée n'envoie rien.
+    @ObservationIgnored let audience: MesureAudience<MemoireEcran.Appairage>
 
     init(entree: EntreeTV = EntreeTV(), service: any ServiceEcranTV = ServiceEcranAPI(), memoire: MemoireEcran) {
         self.entree = entree
         self.service = service
         self.memoire = memoire
         appaire = memoire.lire()
+        audience = MesureAudience(
+            service: service as? any ServiceAudience<MemoireEcran.Appairage>, appareil: .deCetAppareil)
+        audience.courante = { [weak self] in self?.appaire }
     }
 
     var etape: Etape {
@@ -63,10 +69,26 @@ final class HallTV {
         appaire = appairage
     }
 
+    /// La version servie relue à l'entrée en diffusion (#456) : l'appairage garde la résidence du
+    /// jour où il s'est fait, et une TV appairée sous 2.19.0 resterait muette après la mise à jour
+    /// du serveur (`PorteDeLaMesure`). Seule la version change — ni la palette ni le reste de ce
+    /// que la diffusion montre ; sans réseau, ce qu'on gardait reste.
+    func relireLaVersion() async {
+        guard let avant = appaire, let lue = await entree.relire(avant.residence),
+            lue.versionContrat != avant.residence.versionContrat, appaire == avant
+        else { return }
+        var residence = avant.residence
+        residence.versionContrat = lue.versionContrat
+        let neuf = MemoireEcran.Appairage(residence: residence, jeton: avant.jeton, portee: avant.portee)
+        memoire.ranger(neuf)
+        appaire = neuf
+    }
+
     /// Le serveur ne reconnaît plus le jeton, ou on a désappairé l'écran au hall (lot 5) :
     /// l'écran oublie son accès et affiche un nouveau code, pour la même résidence.
     func retirer() {
         guard let appaire else { return }
+        audience.oublier()
         memoire.oublier()
         entree.reprendre(appaire.residence)
         self.appaire = nil

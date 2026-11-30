@@ -17,7 +17,9 @@ struct LiaisonMontreTests {
     private let echeance = Date(timeIntervalSince1970: 2_000_000_000)
 
     private func liaison(_ adresse: URL? = nil, jeton: JetonMasque = "jeton-secret-123") -> MessageLiaison {
-        .liaison(adresse: adresse ?? self.adresse, residence: "Les Tilleuls", jeton: jeton, expireLe: echeance)
+        .liaison(
+            adresse: adresse ?? self.adresse, residence: "Les Tilleuls", jeton: jeton, expireLe: echeance,
+            mesure: false)
     }
 
     // MARK: - Le message
@@ -84,7 +86,8 @@ struct LiaisonMontreTests {
         let montre = LiaisonDeLaMontre(coffre: coffre, active: true)
         #expect(montre.etat == .nonReliee)
         let futur = MessageLiaison.liaison(
-            adresse: adresse, residence: "Les Tilleuls", jeton: "j", expireLe: .now.addingTimeInterval(86_400))
+            adresse: adresse, residence: "Les Tilleuls", jeton: "j", expireLe: .now.addingTimeInterval(86_400),
+            mesure: false)
         montre.recevoir(futur)
         guard case .reliee(let residence, .jeton(let gardee)) = montre.etat else {
             Issue.record("la montre n'est pas reliée : \(montre.etat)")

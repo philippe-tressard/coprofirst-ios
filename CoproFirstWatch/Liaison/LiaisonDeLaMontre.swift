@@ -20,6 +20,9 @@ final class LiaisonDeLaMontre: NSObject, WCSessionDelegate {
     @ObservationIgnored private let active: Bool
     @ObservationIgnored let garde: any GardeDeLaCloche
     @ObservationIgnored private let surfaces: Surfaces
+    /// Les pages vues de la cloche (#456), à la liaison, si l'iPhone l'a permis
+    /// (`LiaisonGardee.mesure`) ; l'API simulée n'envoie rien.
+    @ObservationIgnored let audience: MesureAudience<LiaisonGardee>
     #if DEBUG
     /// En Debug, sous l'API simulée : l'état ne vient pas du coffre.
     @ObservationIgnored private var simulee = false
@@ -36,13 +39,20 @@ final class LiaisonDeLaMontre: NSObject, WCSessionDelegate {
 
     init(
         coffre: any CoffreLiaison, garde: any GardeDeLaCloche = GardeEnMemoire(),
-        surfaces: Surfaces = Surfaces(ecrire: { _ in true }, recharger: {}), active: Bool = LiaisonMontre.active
+        surfaces: Surfaces = Surfaces(ecrire: { _ in true }, recharger: {}), active: Bool = LiaisonMontre.active,
+        audience: (any ServiceAudience<LiaisonGardee>)? = nil
     ) {
         self.coffre = coffre
         self.garde = garde
         self.surfaces = surfaces
         self.active = active
+        self.audience = .deLaMontre(service: audience)
         etat = EtatMontre.depuis(coffre, active: active)
+        super.init()
+        self.audience.courante = { [weak self] in
+            guard case .reliee(_, .jeton(let liaison)) = self?.etat else { return nil }
+            return liaison
+        }
     }
 
     /// L'app : le Trousseau de la montre, et l'écoute de l'iPhone ; en Debug, `-api-simulee`
@@ -57,7 +67,8 @@ final class LiaisonDeLaMontre: NSObject, WCSessionDelegate {
         }
         #endif
         let garde: any GardeDeLaCloche = GardeSurDisque.parDefaut ?? GardeEnMemoire()
-        let liaison = LiaisonDeLaMontre(coffre: LiaisonAuTrousseau(), garde: garde, surfaces: Surfaces())
+        let liaison = LiaisonDeLaMontre(
+            coffre: LiaisonAuTrousseau(), garde: garde, surfaces: Surfaces(), audience: ServiceAudienceDeLaMontre())
         // Une liaison échue ou retirée app fermée : rien de gardé, et le widget ne redit pas un
         // ancien compte.
         if liaison.etat == .nonReliee { liaison.oublierLaCloche() }
@@ -107,7 +118,10 @@ final class LiaisonDeLaMontre: NSObject, WCSessionDelegate {
     private func poser(_ neuf: EtatMontre) {
         guard neuf != etat else { return }
         etat = neuf
-        if neuf == .nonReliee { oublierLaCloche() }
+        if neuf == .nonReliee {
+            audience.oublier()
+            oublierLaCloche()
+        }
     }
 
     /// Plus reliée : rien de la cloche ne reste au poignet, et le widget le dit.

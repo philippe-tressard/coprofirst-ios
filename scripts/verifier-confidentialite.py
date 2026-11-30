@@ -63,9 +63,9 @@ NON_MESURE = (
     "site affiche ; ce qui est saisi dans App Store Connect ; un champ neuf dans un envoi "
     "déjà classé ; ce que les cadres d'Apple transmettent")
 
-#: La description du magasin, versionnée dans la fiche (#238), et ce qui NIERAIT un type
-#: déclaré : la 1.0 disait « aucune mesure d'audience », faux dès les écrans vus (#199).
-DESCRIPTION = re.compile(r"<!-- description -->(.*?)<!-- /description -->", re.S)
+#: Ce qui NIERAIT un type déclaré dans la description du magasin, versionnée dans la fiche
+#: (#238 ; un bloc par plateforme, `FICHE_MAGASIN.DESCRIPTIONS`, #320) : la 1.0 disait
+#: « aucune mesure d'audience », faux dès les écrans vus (#199).
 NEGATIONS = {
     "ProductInteraction": re.compile(
         r"\b(aucune?|sans|pas de|ni)\s+(mesure d'audience|statistiques?|analyse d'usage|suivi de l'usage)"
@@ -287,11 +287,13 @@ def juger(etat: Etat) -> list[str]:
     premiers = {n: {(jetons(l[0]) or [l[0]])[0] for l in lues[n]} for n in TABLES}
     types = types_de(etat.manifeste)
     fautes = juger_manifeste(etat.manifeste) + juger_api(etat.manifeste, etat.code, sans_objet=True)
-    bloc = DESCRIPTION.search(etat.fiche)
-    if bloc is None:
-        fautes.append("fiche : aucun bloc <!-- description --> — la description du magasin n'est pas versionnée (#238)")
-    else:
-        fautes += [f"description : « {m.group(0)} » nie {TYPE}{t}, que le manifeste déclare (#238)"
+    for plateforme, motif_bloc in FICHE_MAGASIN.DESCRIPTIONS.items():
+        bloc = motif_bloc.search(etat.fiche)
+        if bloc is None:
+            balise = motif_bloc.pattern.split("(")[0]
+            fautes.append(f"fiche : aucun bloc {balise} — la description {plateforme} du magasin n'est pas versionnée (#238, #320)")
+            continue
+        fautes += [f"description {plateforme} : « {m.group(0)} » nie {TYPE}{t}, que le manifeste déclare (#238)"
                    for t, motif in NEGATIONS.items() if t in types and (m := motif.search(bloc.group(1)))]
     if etat.genere is not None:
         fautes += juger_api(etat.manifeste, etat.genere, "le client généré")

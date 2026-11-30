@@ -3,20 +3,8 @@
 
 import SwiftUI
 
-/// Le chemin, sur le site, de l'écran que l'app montre (coprofirst#2726) : ce que le site
-/// enregistre (`window.location.pathname`, et `<chemin>#<onglet>` pour un onglet,
-/// `trackTabView`). Les pages des deux clients coïncident ainsi au tableau de bord.
-///
-/// Une page du menu se lit dans la table GÉNÉRÉE (`PagesParDefaut`), jamais écrite ici.
-enum CheminDuSite {
-    /// La route d'une page du menu (`pages.ts`) : `communaute` → `/sondages`.
-    static func page(_ id: String) -> String? {
-        PagesParDefaut.toutes.first { $0.id == id }?.route
-    }
-
-    /// Un onglet d'une page : `/admin#telemetry`, comme `trackTabView` du site.
-    static func onglet(_ onglet: String, de route: String) -> String { "\(route)#\(onglet)" }
-
+/// Les écrans de l'iPhone sur le site (`CheminDuSite`) : ses affaires, ses sondages.
+extension CheminDuSite {
     /// La vue Affaires : `/tickets`, la route générée de sa page (`DroitsAffaires.page`) —
     /// jamais écrite à la main (#348).
     static var affaires: String? { page(DroitsAffaires.page) }
@@ -38,10 +26,6 @@ enum CheminDuSite {
 
     /// Un sondage : `/sondages/12` (`routes/(app)/sondages/[id]`), sous la route de la Communauté.
     static func sondage(_ id: Int) -> String? { page(OngletCommunaute.page).map { "\($0)/\(id)" } }
-
-    /// Le profil n'a pas d'entrée de menu (`href: null` dans `pages.ts`), donc pas de
-    /// route générée : celle du site, `routes/(app)/profil`.
-    static let profil = "/profil"
 }
 
 extension View {

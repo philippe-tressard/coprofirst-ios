@@ -33,8 +33,7 @@ final class PiecesJointesUITests: XCTestCase {
         // La carte FERMÉE dit ses pièces (la vignette, décorative, est dans son libellé).
         XCTAssertTrue(carte.label.contains("4 photos, 1 pièce jointe"), carte.label)
         capturer("1-fil")
-        carte.tap()
-        XCTAssertTrue(app.attendreDetailAffaire("A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
 
         // La mosaïque : trois tuiles, la dernière dit les photos qui restent.
         XCTAssertTrue(app.elementAcces("pieces.photo.0").exists)

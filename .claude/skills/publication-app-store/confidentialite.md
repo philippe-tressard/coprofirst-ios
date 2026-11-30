@@ -11,7 +11,7 @@ disent la même chose (`standards/14` §3 bis, déclaré = réel) :
 | Texte | Où | Qui l'écrit |
 |---|---|---|
 | le manifeste embarqué | `CoproFirst/PrivacyInfo.xcprivacy` | ce dépôt |
-| les manifestes propres : Apple TV (#218), Apple Watch (#226) | `CoproFirstTV/PrivacyInfo.xcprivacy` (rien de collecté), `CoproFirstWatch/PrivacyInfo.xcprivacy` (*User ID* seul) — chacun jugé sur le code que SA cible compile, sans type que l'app ne déclare (une seule fiche) : `scripts/confidentialite_cibles.py` | ce dépôt |
+| les manifestes propres : Apple TV (#218), Apple Watch (#226) | `CoproFirstTV/PrivacyInfo.xcprivacy` (*Product Interaction* seul, #456), `CoproFirstWatch/PrivacyInfo.xcprivacy` (*User ID* et *Product Interaction*, #456) — chacun jugé sur le code que SA cible compile, sans type que l'app ne déclare (une seule fiche) : `scripts/confidentialite_cibles.py` | ce dépôt |
 | la fiche et les étiquettes | App Store Connect | **Philippe**, à partir de ce fichier (§9) |
 | la politique de confidentialité | <https://coprofirst.fr/confidentialite.html#t-application> | le dépôt `coprofirst-site` |
 
@@ -59,15 +59,15 @@ Les seuls fichiers qui ouvrent une connexion (`URLSession`, `URLRequest`) :
 | `CoproFirst/Session/ServiceAPI.swift` | l'installation choisie | une session HTTP par hôte, éphémère, cookies en mémoire |
 | `CoproFirst/Session/ServiceAPI+Detail.swift` | l'installation choisie | les photos et pièces jointes de `/uploads/`, hors du contrat, par la même session (le logo et les documents passent par le client généré, #345) |
 | `CoproFirst/Session/PreuveAASA.swift` | l'installation choisie | lecture de `/.well-known/apple-app-site-association`, sans cookie |
-| `CoproFirstWatch/Cloche/ClocheParJeton.swift` | la résidence reliée à l'Apple Watch (#226) | `GET /notifications` seul, par le client généré, le jeton de montre en porteur ; session éphémère, sans cookie |
+| `CoproFirstWatch/Liaison/ClientDeLaMontre.swift` | la résidence reliée à l'Apple Watch (#226) | `GET /notifications`, et ses pages vues (`POST /telemetry/collect`, #456) si l'iPhone le permet, par le client généré, le jeton de montre en porteur ; session éphémère, sans cookie |
 | `CoproFirstTV/Entree/DecouverteAPI.swift` | l'installation saisie sur l'Apple TV | GET /config par le client généré, session éphémère, sans cookie ni compte |
-| `CoproFirstTV/Appairage/ServiceEcranTV+API.swift`, `CoproFirstTV/Fil/FilDuCompte+API.swift` | l'installation de l'Apple TV | l'appairage (codes tirés par le serveur), puis, avec le jeton « tv » du compte (#443), la LECTURE de ses alertes, de son Fil et de sa Communauté (GET seul) et de leurs photos de `/uploads/` (par l'intercepteur du jeton, vers l'hôte de l'installation seul) ; ou, sous 2.18.0, les affiches d'un écran de hall — session éphémère, sans cookie ; rien n'est envoyé que le jeton |
+| `CoproFirstTV/Appairage/ServiceEcranTV+API.swift`, `CoproFirstTV/Fil/FilDuCompte+API.swift` | l'installation de l'Apple TV | l'appairage (codes tirés par le serveur), puis, avec le jeton « tv » du compte (#443), la LECTURE de ses alertes, de son Fil et de sa Communauté (GET seul) et de leurs photos de `/uploads/` (par l'intercepteur du jeton, vers l'hôte de l'installation seul) ; ou, sous 2.18.0, les affiches d'un écran de hall — session éphémère, sans cookie ; rien n'est envoyé que le jeton, et, pour la TV d'un compte seule (portée « tv », contrat 2.19.0), ses pages vues (`POST /telemetry/collect`, #456 : `CoproFirstTV/Audience/MesureDeLaTV.swift`) |
 | `CoproFirst/Entree/Contenu/Vitrine.swift` | `coprofirst.fr` (l'éditeur) | lecture de `contenu.json` à l'ouverture de l'accueil, sans cookie ni identifiant |
 
 Preuves : `CoproFirst/Session/ServiceAPI.swift` › `let configuration = URLSessionConfiguration.ephemeral` ;
 `CoproFirst/Session/PreuveAASA.swift` › `configuration.httpCookieAcceptPolicy = .never` ;
 `CoproFirstTV/Entree/DecouverteAPI.swift` › `URLSession(configuration: .ephemeral)` ;
-`CoproFirstWatch/Cloche/ClocheParJeton.swift` › `session: URLSession(configuration: .ephemeral)` ;
+`CoproFirstWatch/Liaison/ClientDeLaMontre.swift` › `session: URLSession(configuration: .ephemeral)` ;
 `CoproFirstTV/Appairage/ServiceEcranTV+API.swift` › `session: URLSession(configuration: .ephemeral)` ;
 `CoproFirst/Entree/Contenu/Vitrine.swift` › `static let adresse = URL(string: "https://coprofirst.fr/contenu.json")`.
 
@@ -150,7 +150,7 @@ version du plancher) :
   `project.yml` › `com.apple.developer.usernotifications.time-sensitive: true`.
 
 **L'Apple Watch** (#226) — elle a son propre manifeste, `CoproFirstWatch/PrivacyInfo.xcprivacy`
-(*User ID* seul, aucune API à raison requise), tenu au code par
+(*User ID* et *Product Interaction*, aucune API à raison requise), tenu au code par
 `scripts/confidentialite_cibles.py` ; la fiche reste celle de l'app :
 
 - à l'ouverture d'une résidence, si une montre jumelée porte l'app, l'iPhone demande à la
@@ -163,6 +163,12 @@ version du plancher) :
   `CoproFirst/Fonctions/Notifications/Montre/ServiceMontres.swift` › `let jeton: JetonMasque` ;
 - la montre n'envoie rien d'autre que ce jeton, à la seule adresse de sa résidence, pour lire
   la cloche ; elle ne marque rien comme lu ;
+- la montre compte ses pages vues (la cloche, `/notifications`, classe « Apple Watch », #456)
+  SEULEMENT si l'iPhone le lui permet à la liaison : la résidence sert le contrat 2.19.0, où
+  le serveur rattache le lot au compte et y applique le refus (coprofirst#3195), et l'iPhone
+  ne connaît aucun refus du compte — défaut fermé, une liaison d'avant ne le permet pas :
+  `CoproFirst/Session/Audience/MesureAudience+Residence.swift` › `ouverte(installation) && installation.profil?.refusMesure != true`,
+  `CoproFirstWatch/Audience/MesureDeLaMontre.swift` › `var mesurable: Bool { mesure }` ;
 - à la déconnexion, la montre se retire du serveur et s'efface ; une liaison pas encore remise
   est annulée :
   `CoproFirst/Fonctions/Notifications/Montre/LiaisonsMontre.swift` › `try? await service.retirerMontre(id, dans: installation)`,
@@ -186,7 +192,7 @@ utilisé pour le suivi (*tracking*) : **Non** ; finalité **App Functionality** 
 | `NSPrivacyCollectedDataTypeUserID` | Identifiers › User ID | le compte et sa session (cookies posés par la résidence), et le jeton de l'Apple Watch | `CoproFirst/Session/ServiceAPI.swift` › `poserCookie("refresh_token", valeur: jeton.enClair, installation)` |
 | `NSPrivacyCollectedDataTypeDeviceID` | Identifiers › Device ID | le jeton d'appareil d'APNs et l'abonnement ; l'Apple Watch reliée au compte (sa plateforme, ses dates) | `CoproFirst/Fonctions/Notifications/Push/ServiceAppareils.swift` › `abonnement: appareil.abonnement` |
 | `NSPrivacyCollectedDataTypeOtherDataTypes` | Other Data › Other Data Types | mot de passe à la connexion, société, fonction, statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `societe: saisie.societe.nulSiVide` |
-| `NSPrivacyCollectedDataTypeProductInteraction` | Usage Data › Product Interaction | les écrans vus, sous le chemin de la page équivalente du site (`/tickets/12`, `/admin#telemetry`), et le canal « App iPhone » : la mesure d'audience de la résidence (coprofirst#2726), liée au compte comme celle du site, **jamais** si le compte l'a refusée au Profil ; la classe de l'appareil (iPhone, iPad, Mac, Vision Pro — coprofirst#2774, #229), une catégorie qui ne fait pas un type de plus ; ni identifiant d'appareil ni modèle | `CoproFirst/Session/Audience/ServiceAudience+API.swift` › `postTelemetryCollect(body: .json(lot))` ; `CoproFirst/Session/Audience/MesureAudience.swift` › `return installation.profil?.refusMesure == false` |
+| `NSPrivacyCollectedDataTypeProductInteraction` | Usage Data › Product Interaction | les écrans vus, sous le chemin de la page équivalente du site (`/tickets/12`, `/admin#telemetry`), et le canal « App iPhone » : la mesure d'audience de la résidence (coprofirst#2726), liée au compte comme celle du site, **jamais** si le compte l'a refusée au Profil ; la classe de l'appareil (iPhone, iPad, Mac, Vision Pro — coprofirst#2774, #229), une catégorie qui ne fait pas un type de plus ; ni identifiant d'appareil ni modèle ; la TV d'un compte et l'Apple Watch (#456) comptent aussi leurs pages vues (le Fil, la cloche ; classes « Apple TV », « Apple Watch »), liées au compte de leur jeton, à partir du contrat 2.19.0 seulement (coprofirst#3195 : en dessous, le lot serait anonyme, sans le refus du compte) ; jamais l'écran de hall | `CoproFirst/Session/Audience/EnvoiAudience.swift` › `postTelemetryCollect(body: .json(lot))` ; `CoproFirst/Session/Audience/MesureAudience+Residence.swift` › `return profil?.refusMesure == false` ; `CoproFirst/Session/ContratDuPlancher.swift` › `static let mesureParJeton = VersionContrat(2, 19, 0)` ; `CoproFirstTV/Audience/MesureDeLaTV.swift` › `portee == .tv && PorteDeLaMesure.ouverte(residence)` |
 
 **Ce qui n'est PAS coché, et pourquoi :**
 
@@ -427,6 +433,35 @@ CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos d
 Confidentialité. CoproFirst se connecte au site de votre résidence, dont vous saisissez l'adresse ou scannez le QR code. Ce que vous y lisez et y écrivez est gardé par votre résidence, pas par l'éditeur de l'application. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; vous pouvez le refuser dans votre profil. Les notifications se lisent dans l'application, sous la cloche : cette version n'en envoie aucune sur l'écran de l'appareil et n'en demande pas l'autorisation.
 ```
 <!-- /description -->
+
+**Apple TV (*App tvOS* › la version)** — sa page a ses propres textes, saisis par Philippe
+le 29/11/2026 pour la première version tvOS (#320) : la TV du compte (#443), sans l'écran
+de hall ni le conseil. Même règle que l'iPhone : une phrase se change ici d'abord, et
+`verifier-confidentialite.py` juge ce bloc aussi (`fiche_magasin.DESCRIPTIONS`). Texte
+promotionnel (il remplace celui de l'iPhone, « dans votre poche ») :
+
+```text
+Le Fil de votre résidence sur grand écran : vos alertes, les actualités et la communauté, d'un coup d'œil depuis votre salon.
+```
+
+Description :
+
+<!-- description:tvos -->
+```text
+CoproFirst sur Apple TV affiche sur votre téléviseur ce qui se passe dans votre résidence, tel que vous le voyez dans l'app.
+
+• Alertes : vos notifications non lues, les urgentes en rouge.
+• Fil : les urgences et les annonces épinglées en tête, puis les affaires et les actualités en carrousel ; consultez aussi les documents.
+• Communauté : le sondage en cours, l'idée la plus soutenue, la dernière petite annonce.
+• Un QR code sur chaque élément l'ouvre sur votre téléphone.
+
+L'Apple TV ne fait que lire : vous répondez, votez et signalez depuis l'app iPhone ou le site.
+
+Pour l'appairer : saisissez l'adresse de votre résidence sur l'Apple TV, puis entrez le code affiché depuis l'app CoproFirst sur votre iPhone (Profil, puis « Mes TV ») ou depuis votre profil sur le site. Vous la retirez au même endroit.
+
+Un compte dans une résidence équipée de CoproFirst est nécessaire. CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos données restent chez votre résidence. Aucune publicité, aucun traceur.
+```
+<!-- /description:tvos -->
 
 **Note pour la revue (*App Review Information*)** : le texte entier, en anglais, est
 [`notes-revue.md`](notes-revue.md) — un seul texte, relu contre le code de la version

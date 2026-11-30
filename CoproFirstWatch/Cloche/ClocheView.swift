@@ -12,6 +12,8 @@ struct ClocheView: View {
     /// L'adresse de la résidence : « Continuer sur l'iPhone » (Handoff) ouvre sa cloche.
     let adresse: URL?
     @State var lecteur: LecteurCloche
+    /// Les pages vues de la cloche (#456) : chaque retour à la liste en est une, comme sur le site.
+    let audience: MesureAudience<LiaisonGardee>
     @State private var luesOuvertes = false
     @Environment(\.scenePhase) private var phase
 
@@ -22,6 +24,9 @@ struct ClocheView: View {
             }
             .navigationTitle(residence)
             .accessibilityIdentifier("montre.cloche")
+            // La racine de la pile : un retour du détail d'une alerte recompte la cloche, comme le
+            // site et Wear OS ; le détail, lui, n'a pas de page du site.
+            .pageVueDeLAppareil(CheminDuSite.notifications, mesure: audience)
             .navigationDestination(for: NotificationRecue.self) { AlerteView(alerte: $0) }
         }
         .task { await lecteur.lire() }

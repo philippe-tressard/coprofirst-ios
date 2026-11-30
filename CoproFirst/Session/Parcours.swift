@@ -84,7 +84,7 @@ final class Parcours {
     @ObservationIgnored var abonnes = AbonnesSession()
     /// La mesure d'audience (coprofirst#2726) : les écrans vus partent à la résidence
     /// ouverte, avec le canal de l'app (`Session/Audience/`).
-    @ObservationIgnored let audience: MesureAudience
+    @ObservationIgnored let audience: MesureAudience<Installation>
     let service: any ServiceCoproFirst
     let connues: InstallationsConnues
     /// Le seul chemin du mot de passe : la confirmation d'un hôte jamais vu (#82).
@@ -99,7 +99,7 @@ final class Parcours {
         self.connues = connues
         self.marques = marques
         garde = GardeHote(service: service, connues: { connues.liste })
-        audience = MesureAudience(service: service.serviceAudience)
+        audience = MesureAudience(service: service.serviceAudience, appareil: .deCetAppareil)
         // Au retour, la palette de la dernière résidence s'applique dès le 1er écran.
         reconnue = connues.derniere
         // En consultation hors ligne, rien ne se note : rien ne partirait.
