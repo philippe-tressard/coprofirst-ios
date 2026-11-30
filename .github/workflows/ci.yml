@@ -3,8 +3,8 @@
 #
 # CI : garde-fous du dépôt et REUSE (Linux) ; UN build de l'app iPhone (#408, #461), que jouent
 # les tests unitaires (avec SwiftLint), l'échantillon iPad et les tests d'interface en six lots ;
-# l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui
-# ne touche que la documentation n'occupe aucun exécutant macOS (#204).
+# l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui ne
+# touche que la documentation ou l'outillage hors build n'occupe aucun exécutant macOS (#204, #486).
 # Actions épinglées par SHA de commit : une étiquette se déplace, un SHA non.
 name: CI
 
@@ -50,8 +50,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 -I scripts/signaler_rouge.py --signaler
 
-  # Documentation seule ? Lue sur la liste des fichiers de la PR ; un push sur main, une
-  # liste vide ou illisible lancent tout (défaut fermé, scripts/ci_documentation_seule.py).
+  # Documentation ou outillage hors build seuls (scripts/hors_build.py, #486) ? Lu sur les fichiers de la
+  # PR ; un push sur main, une liste vide ou illisible lancent tout (scripts/ci_documentation_seule.py).
   detection:
     name: Documentation seule ?
     runs-on: ubuntu-latest
@@ -482,7 +482,7 @@ jobs:
         run: |
           jq -r 'to_entries[] | "\(.key) : \(.value.result)"' <<<"$BESOINS"
           if [ "$DETECTION" = success ] && [ "$MACOS" = false ]; then
-            echo "Documentation seule : build et tests sautés, saut justifié par la liste lue."
+            echo "Documentation ou outillage hors build seuls : build et tests sautés, saut justifié par la liste lue."
             exit 0
           fi
           # Illisible ou sans autre job que la détection : rouge, jamais vert par défaut.

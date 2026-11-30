@@ -32,7 +32,8 @@ Philippe :
    qui monte à chaque envoi) ; chaque version soumise porte son étiquette `vX.Y.Z` (`v1.0.0`,
    `v1.1.0`), posée par le contrôle avant soumission ;
 2. chaque PR est construite et testée par la CI (`ci.yml`), **sans signer** — sauf une PR
-   de documentation seule, dont la CI saute le build et les tests macOS
+   qui ne touche que la documentation ou l'outillage déclaré hors build (la liste de
+   `scripts/hors_build.py`, #486), dont la CI saute le build et les tests macOS
    (`scripts/ci_documentation_seule.py`, #204) ; qui fusionne sur `main` se lit au champ
    `fusion` du registre (`CLAUDE.md`, « Dépôt ») ;
 3. au poste : l'archive Release, signée automatiquement (équipe `GUX8KASNTG`) ; Philippe
