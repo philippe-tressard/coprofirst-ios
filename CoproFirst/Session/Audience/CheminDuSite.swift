@@ -1,0 +1,25 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import Foundation
+
+/// Le chemin, sur le site, de l'écran que l'app montre (coprofirst#2726) : ce que le site
+/// enregistre (`window.location.pathname`, et `<chemin>#<onglet>` pour un onglet,
+/// `trackTabView`). Les pages des deux clients coïncident ainsi au tableau de bord.
+///
+/// Ici, ce qui ne lit rien d'autre — les trois cibles le compilent. Une page du menu se lit
+/// dans la table GÉNÉRÉE (`CheminDuSite+Pages`, iPhone et Apple TV), jamais écrite ici ; les
+/// écrans propres à l'iPhone sont dans `PageVue.swift`.
+enum CheminDuSite {
+    /// Un onglet d'une page : `/admin#telemetry`, comme `trackTabView` du site.
+    static func onglet(_ onglet: String, de route: String) -> String { "\(route)#\(onglet)" }
+
+    /// Le profil n'a pas d'entrée de menu (`href: null` dans `pages.ts`), donc pas de
+    /// route générée : celle du site, `routes/(app)/profil`.
+    static let profil = "/profil"
+
+    /// La cloche non plus (`notifications`, `href: null`) : la route du site,
+    /// `routes/(app)/notifications` — celle que note la montre (#456), comme celle de Wear OS
+    /// (coprofirst-android#434).
+    static let notifications = "/notifications"
+}

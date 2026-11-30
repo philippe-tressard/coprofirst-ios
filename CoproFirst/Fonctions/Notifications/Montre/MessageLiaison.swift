@@ -19,10 +19,15 @@ enum LiaisonMontre {
 
 /// Ce que l'iPhone transmet à la montre par WatchConnectivity (#226) : la résidence (adresse,
 /// nom) et son jeton de montre (coprofirst#2771 : `GET /notifications` seul, révocable,
-/// 30 jours) ; ou l'effacement, quand la résidence se ferme. Écrit UNE fois pour les deux
+/// 30 jours), et si la montre peut compter ses pages vues (`mesure`, #456) ; ou l'effacement,
+/// quand la résidence se ferme. Écrit UNE fois pour les deux
 /// côtés : l'iPhone l'écrit, la montre le lit — à la forme de `MessageLiaison` de Wear OS.
 enum MessageLiaison: Equatable, Sendable {
-    case liaison(adresse: URL, residence: String, jeton: JetonMasque, expireLe: Date)
+    /// `mesure` : la résidence admet la mesure par jeton d'appareil (`PorteDeLaMesure`), et le
+    /// compte ne l'a pas refusée à la connaissance de l'iPhone — ce que la montre ne peut savoir
+    /// seule (`PorteDeLaMesure.pourLaMontre`). Absent d'un message
+    /// d'une app plus ancienne : `false`, défaut FERMÉ.
+    case liaison(adresse: URL, residence: String, jeton: JetonMasque, expireLe: Date, mesure: Bool)
     /// La résidence se ferme sur l'iPhone : la montre oublie la liaison de cette adresse.
     case effacement(adresse: URL)
 
@@ -34,6 +39,7 @@ enum MessageLiaison: Equatable, Sendable {
         static let residence = "residence"
         static let jeton = "jeton"
         static let expireLe = "expire_le"
+        static let mesure = "mesure"
     }
 
     private enum Geste {
@@ -43,10 +49,10 @@ enum MessageLiaison: Equatable, Sendable {
 
     var donnees: [String: Any] {
         switch self {
-        case .liaison(let adresse, let residence, let jeton, let expireLe):
+        case .liaison(let adresse, let residence, let jeton, let expireLe, let mesure):
             [
                 Cle.geste: Geste.liaison, Cle.adresse: adresse.absoluteString, Cle.residence: residence,
-                Cle.jeton: jeton.enClair, Cle.expireLe: expireLe,
+                Cle.jeton: jeton.enClair, Cle.expireLe: expireLe, Cle.mesure: mesure,
             ]
         case .effacement(let adresse):
             [Cle.geste: Geste.effacement, Cle.adresse: adresse.absoluteString]
@@ -64,7 +70,9 @@ enum MessageLiaison: Equatable, Sendable {
                 let jeton = donnees[Cle.jeton] as? String, !jeton.isEmpty,
                 let expireLe = donnees[Cle.expireLe] as? Date
             else { return nil }
-            self = .liaison(adresse: adresse, residence: residence, jeton: JetonMasque(jeton), expireLe: expireLe)
+            self = .liaison(
+                adresse: adresse, residence: residence, jeton: JetonMasque(jeton), expireLe: expireLe,
+                mesure: donnees[Cle.mesure] as? Bool ?? false)
         case Geste.effacement:
             self = .effacement(adresse: adresse)
         default:

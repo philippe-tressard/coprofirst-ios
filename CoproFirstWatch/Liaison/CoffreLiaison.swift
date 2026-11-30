@@ -11,6 +11,26 @@ struct LiaisonGardee: Codable, Hashable, Sendable {
     let residence: String
     let jeton: JetonMasque
     let expireLe: Date
+    /// La montre peut compter ses pages vues (#456), dit par l'iPhone (`MessageLiaison`).
+    /// Une liaison gardée avant n'en dit rien : `false`, défaut FERMÉ.
+    let mesure: Bool
+
+    init(adresse: URL, residence: String, jeton: JetonMasque, expireLe: Date, mesure: Bool = false) {
+        self.adresse = adresse
+        self.residence = residence
+        self.jeton = jeton
+        self.expireLe = expireLe
+        self.mesure = mesure
+    }
+
+    init(from decoder: any Decoder) throws {
+        let lu = try decoder.container(keyedBy: CodingKeys.self)
+        adresse = try lu.decode(URL.self, forKey: .adresse)
+        residence = try lu.decode(String.self, forKey: .residence)
+        jeton = try lu.decode(JetonMasque.self, forKey: .jeton)
+        expireLe = try lu.decode(Date.self, forKey: .expireLe)
+        mesure = try lu.decodeIfPresent(Bool.self, forKey: .mesure) ?? false
+    }
 }
 
 /// Où la montre garde sa liaison : une seule, celle de la dernière résidence ouverte sur
@@ -27,8 +47,9 @@ protocol CoffreLiaison: Sendable {
 enum Liaisons {
     static func recevoir(_ message: MessageLiaison, _ coffre: any CoffreLiaison) {
         switch message {
-        case .liaison(let adresse, let residence, let jeton, let expireLe):
-            coffre.garder(LiaisonGardee(adresse: adresse, residence: residence, jeton: jeton, expireLe: expireLe))
+        case .liaison(let adresse, let residence, let jeton, let expireLe, let mesure):
+            coffre.garder(
+                LiaisonGardee(adresse: adresse, residence: residence, jeton: jeton, expireLe: expireLe, mesure: mesure))
         case .effacement(let adresse):
             if coffre.lire()?.adresse == adresse { coffre.effacer() }
         }

@@ -159,6 +159,11 @@ while IFS= read -r f; do
 done < <(grep -l -e '--autotest' scripts/*.py scripts/*.sh)
 # Chaque paquet de tests d'interface dit son empreinte au chargement : sans le principal, son
 # binaire ne se prouverait pas et chaque passage serait INCONNU (#328, #431).
+# Chaque fichier qu'inclut project.yml est SUIVI : la liste blanche du .gitignore exclut tout
+# fichier neuf à la racine — XcodeGen le lirait au poste, et la CI ne le trouverait pas (#456).
+while IFS= read -r f; do
+  grep -qxF "$f" <<< "$FICHIERS" || echec "project.yml inclut $f, que le dépôt ne suit pas (liste blanche du .gitignore)"
+done < <(sed -n 's/^  - path: *//p' project.yml)
 python3 -I scripts/empreinte_tests.py verifier-projet || echec "project.yml : un paquet de tests d'interface sans le principal de l'empreinte (#431)"
 python3 -I scripts/generer.py --sources >/dev/null || echec "generer.py : un générateur déclare un fichier dont la release publie les constantes (#237), ou l'autotest du refus échoue"
 grep -qx "$SOURCE_UNIQUE" <<< "$FICHIERS" || echec "$SOURCE_UNIQUE absent : la règle de provenance n'a plus de source"

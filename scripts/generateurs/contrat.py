@@ -55,6 +55,10 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # plancher — `portee` du jeton, `registre` du Fil — se relisent par `CorpsServi.garder`.
     "televisions": ("v3.131.0", "la TV du compte, appairée depuis le profil (coprofirst#3182, #443)",
                     ("/televisions", "/televisions/{television_id}")),
+    # « mesureParJeton » (v3.132.0) : POST /telemetry/collect, route du plancher, admet le jeton
+    # d'appareil (TV d'un compte, montre) et rattache leur lot au compte, refus du profil compris
+    # (coprofirst#3195, #3196). Aucun chemin ne s'ajoute : la porte dit un comportement servi.
+    "mesureParJeton": ("v3.132.0", "la mesure d'audience par jeton d'appareil (coprofirst#3195, #456)", ()),
 }
 
 
@@ -387,8 +391,10 @@ def generer(ctx) -> str:
         if all(c in schema.get("paths", {}) for c in chemins) and ctx.version.etiquette != _plancher.VERSION:
             continue  # une version plus récente que le plancher les sert déjà (concordance --montee)
         nommes = ajouter_routes(schema, publie, chemins, etiquette)
-        ajouts.append(f"`{'`, `'.join(chemins)}` et {', '.join(f'`{n}`' for n in nommes) or 'aucun schéma'}, "
-                      f"de {etiquette} (contrat {contrat}) — porte `VersionContrat.{porte}`")
+        # Une porte sans chemin dit un comportement servi sur une route du plancher (`mesureParJeton`).
+        quoi = (f"`{'`, `'.join(chemins)}` et {', '.join(f'`{n}`' for n in nommes) or 'aucun schéma'}"
+                if chemins else f"{ouvre}, sur une route du plancher")
+        ajouts.append(f"{quoi}, de {etiquette} (contrat {contrat}) — porte `VersionContrat.{porte}`")
     schema = enumerations_ouvertes(sans_cookies(nullable(schema)))
     if fermees := enumerations_fermees_servies(schema):
         raise SystemExit(f"❌ énumération servie restée fermée : {', '.join(fermees)} (#444)")

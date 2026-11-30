@@ -5,7 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 Le manifeste de confidentialité de l'app Apple Watch (#226). La montre ne lit que la cloche
 (GET /notifications) avec le jeton de montre que l'iPhone lui donne : ce jeton désigne le
-compte, d'où « User ID », lié à la personne, pour le fonctionnement de l'app. Aucune API à
+compte, d'où « User ID », lié à la personne, pour le fonctionnement de l'app. Elle compte ses
+pages vues (la cloche, sous son chemin du site, la classe « Apple Watch » — ProductInteraction,
+#456, coprofirst#3195), liées au même compte, seulement si l'iPhone le permet à la liaison
+(contrat 2.19.0, et aucun refus connu au Profil — le serveur applique le refus) : finalité Analytics, pas de traçage. Aucune API à
 raison requise. Tenu au code par scripts/verifier-confidentialite.py (confidentialite_cibles.py).
 -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -27,6 +30,18 @@ raison requise. Tenu au code par scripts/verifier-confidentialite.py (confidenti
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
 	</array>
