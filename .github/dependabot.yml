@@ -26,8 +26,8 @@ updates:
 
   # L'action composite qui reçoit les produits du build épingle download-artifact (#461), et
   # `/` ne lit que .github/workflows et un action.yml à la racine. Une entrée À PART : si
-  # Dependabot ne lisait pas ce dossier, celle des workflows ne serait pas touchée. Son premier
-  # passage reste à observer (onglet Dependabot du dépôt) ; d'ici là, ce SHA monte à la main.
+  # Dependabot ne lisait pas ce dossier, celle des workflows ne serait pas touchée. Il le lit :
+  # premier passage le 30/11/2026 (run 46459285314), download-artifact 8.0.2 trouvé et suivi (#484).
   - package-ecosystem: github-actions
     directory: /.github/actions/preparer-macos
     schedule:
