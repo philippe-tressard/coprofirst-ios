@@ -124,7 +124,8 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
 - **Apple TV, première version tvOS** (#320) : la TV du compte (#443), seule (décision du
   29/11/2026 : elle n'attend pas l'Android). Le 29/11, Philippe a ajouté la plateforme tvOS
   sous la même fiche (« Ajouter une plateforme », achat universel) : version **1.2**
-  « À finaliser avant soumission », publication **automatique** (son choix). Il a déposé
+  « À finaliser avant soumission », publication **automatique** (son choix), passée en
+  **1.3** le même jour (`v1.2.0` est l'iPhone, #466). Il a déposé
   les 4 captures 1920 × 1080 (simulateur, API simulée : Fil, tuile agrandie, code en clair
   et en sombre), le texte promotionnel et la description de `confidentialite.md` §9. Le
   même jour, il a validé le rendu sur sa télévision : « Oui, rendu validé ». Ce n'est pas
@@ -132,6 +133,10 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
   hall** écarté : il ne se rattache jamais à cette version. Le build de la TV du compte
   monte `CURRENT_PROJECT_VERSION` ; la version, déjà publiée en 1.2 pour l'iPhone, se
   monte avec lui, et le champ « Version » de la page tvOS se règle sur elle.
+  Le 30/11, l'archive **1.3 (4)** (`main` 0418e48, avec la mesure de la TV, #467) est
+  faite au poste, envoyée et rattachée à la page tvOS ; ses notes de revue disent la
+  mesure (#470). Reste, avant de soumettre : la CI de `main` verte à ce commit, et le
+  « oui » écrit de Philippe.
   Le champ « Nouveautés » a disparu de la page après l'enregistrement : rien à coller.
   S'il revient, ce texte, sans écran de hall ni conseil :
 
@@ -152,7 +157,7 @@ Fait pour la 1.0, à ne pas refaire — et à reprendre pour chaque version :
 | **Contrôler l'app construite, pas `project.yml`** | Le 12/11/2026, l'archive Release sortait **iPhone et iPad** (XcodeGen posait `1,2` sur la cible) et une version écrite en dur. `ConformiteAppStoreTests` lit le plist de l'app construite ; relire aussi `codesign -d --entitlements` et la présence des symboles de simulation (aucun). |
 | **Jouer le geste exigé par la revue** | La feuille « Supprimer mon compte » **ne s'ouvrait pas** (attachée à la `Section` d'une `List`) et aucun test ne le voyait. `SuppressionCompteUITests` joue le parcours. Toute règle d'Apple qui demande un geste dans l'app se joue **à l'écran** avant l'envoi. |
 | **Captures** | iPhone « Dynamic Island, écran moyen » : **1206 × 2622**, PNG sans transparence, 10 au plus. Produites au simulateur par défaut, thème clair, avec `TEST_RUNNER_CAPTURES` ; dans App Store Connect, l'onglet **« Aperçus d'app et captures d'écran »** — pas « En-tête et résultats de recherche », dont la zone n'accepte que 5244 × 2950. **iPad** (app universelle depuis #219) : captures **iPad 13 pouces** (2064 × 2752 ou 2048 × 2732, portrait ou paysage), au simulateur « iPad Pro 13-inch » (`APPAREIL=ipad`). iPhone Duo : 2 captures neuves à la 1.2 (#427). **Depuis la 1.2** : captures **Apple Watch** sur la version iOS (une seule taille pour toutes les langues ; à la 1.2, Ultra 4, 3 captures), et, quand une version tvOS sort, captures **Apple TV** (1920 × 1080 ou 3840 × 2160, paysage) — tailles à relire sur la page « Screenshot specifications » d'Apple avant de produire. |
-| **Fiche** | Textes, notes de revue (`notes-revue.md`), compte de démonstration `user-copro@demo.coprofirst.fr`, confidentialité (à la 1.0 : 8 types, tous « Fonctionnement de l'app », liés à l'identité, sans suivi ; depuis la 1.1, ce que dit `confidentialite.md` §5), classification **4+** (contenu généré par les utilisateurs : Oui ; réseaux sociaux et messagerie : Non), gratuite, 175 pays, **Mac et Vision décochés**. |
+| **Fiche** | Textes, notes de revue (`notes-revue.md`), compte de démonstration `user-copro@demo.coprofirst.fr`, confidentialité (à la 1.0 : 8 types, tous « Fonctionnement de l'app », liés à l'identité, sans suivi ; depuis la 1.1, ce que dit `confidentialite.md` §5), classification **4+** (contenu généré par les utilisateurs : Oui ; réseaux sociaux et messagerie : Non), gratuite, **174 pays** (la Chine continentale retirée le 30/11/2026 : « Conformité de l'app » y exige une évaluation de sécurité, une déclaration du contenu généré par IA et un numéro ICP, sans objet pour une app française), **Mac et Vision décochés**. |
 | **Publication** | Le choix « manuelle » du 13/11 n'a **pas** tenu : l'app est sortie dès l'approbation. **Vérifier le bouton radio avant « Ajouter pour vérification »** si l'on veut garder la main. |
 | **UE (DSA)** | Statut **non-commerçant** déclaré le 13/11/2026 (Business › Conformité) : app gratuite, libre, à titre personnel. À revoir si l'offre hébergée payante démarre — ticket #194. |
 
