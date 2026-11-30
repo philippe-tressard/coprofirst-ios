@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+# TÉMOIN de #486, jamais fusionné : une PR qui ne change que ce script saute les jobs macOS.
 """La version est-elle PUBLIÉE ? Lu chez l'App Store, jamais déduit (#426 ; socle standards/04 §14).
 
 Le 28/11/2026, la 1.2 était dans `project.yml` et ses builds envoyés depuis la veille, quand
