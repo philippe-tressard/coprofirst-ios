@@ -6,7 +6,8 @@
 1. Le job « Dépôt » n'a qu'une étape `run`, et c'est `verifier-depot.sh` (#241) — outre l'alerte
    d'un rouge, le dernier pas de chaque job.
 
-Le poste, le hook pre-commit et la CI jouent alors exactement la même chose : le
+Le poste, le hook pre-commit et la CI jouent alors exactement la même chose (le hook y
+ajoute SwiftLint, que le job « Unitaires » joue en CI : `style-avant-commit.sh`, #491) : le
 16/11/2026, #240 est passée au poste puis a rougi en CI sur `verifier-logo.sh`, une
 étape que seul le job jouait. Un contrôle de plus s'ajoute DANS `verifier-depot.sh`
 (ou `scripts/controles-distants.sh`), jamais en étape du job.

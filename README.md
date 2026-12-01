@@ -66,8 +66,11 @@ l'outillage.
 ### Outillage
 
 Les versions épinglées sont dans [`outillage.env`](outillage.env), la seule liste. La CI
-installe exactement celles-ci ; Homebrew pose la **dernière** version, et seul XcodeGen
-est comparé à son épingle (`scripts/generer-projet.sh`). `.swift-format` règle le
+installe exactement celles-ci ; Homebrew pose la **dernière** version, et XcodeGen
+(`scripts/generer-projet.sh`) comme SwiftLint (au commit, `scripts/style-avant-commit.sh`)
+sont comparés à leur épingle : un SwiftLint d'une autre version rend le commit INCONNU, et
+se remplace par le `portable_swiftlint.zip` de la release épinglée, placé avant Homebrew
+dans le `PATH`. `.swift-format` règle le
 formateur intégré à Xcode (Editor › Structure › Format File) ; aucun contrôle ne le
 lance, SwiftLint `--strict` juge le style (#357) :
 
@@ -81,7 +84,7 @@ brew install xcodegen swiftlint
 ( . ./outillage.env && pipx install "reuse[charset-normalizer]==$REUSE_VERSION" )
 ```
 
-Armer le hook pre-commit, qui rejoue `scripts/verifier-depot.sh` :
+Armer le hook pre-commit, qui joue SwiftLint `--strict` (#491) puis rejoue `scripts/verifier-depot.sh` :
 
 ```bash
 git config core.hooksPath .githooks

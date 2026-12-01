@@ -95,7 +95,7 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   syntaxe, LICENSE, confidentialité déclarée = code, dépendances = `Package.resolved`,
   et par `scripts/controles-distants.sh` écart au plancher, logo et `reuse lint`,
   chacun sous `scripts/borne.py` : groupe de processus coupé, INCONNU à l'expiration, #293),
-  le même au hook pre-commit (armé par `git config core.hooksPath .githooks`) et
+  le même au hook pre-commit (armé par `git config core.hooksPath .githooks`), qui joue d'abord SwiftLint à la version de la CI, INCONNU sinon (`scripts/style-avant-commit.sh`, #491), et
   seule étape du job « Dépôt » de la CI (#241), seul juge d'une PR qui ne touche que la documentation ou
   l'outillage déclaré hors build — les jobs macOS y sont sautés (`scripts/hors_build.py`, #486) ; SwiftLint `--strict` et les juges lisent UNE liste des dossiers, `scripts/portee.py` — une cible neuve s'y déclare (#341) ;
   tests `swift test` (ClientAPI) et `bash scripts/tests-simulateur.sh` au
