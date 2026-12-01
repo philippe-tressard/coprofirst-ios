@@ -3,15 +3,10 @@
 
 import SwiftUI
 
-/// Les écrans de l'iPhone sur le site (`CheminDuSite`) : ses affaires, ses sondages.
+/// Les écrans de l'iPhone sur le site (`CheminDuSite`) : lire une affaire dans un chemin, son adresse.
+/// Les chemins d'une affaire et d'un sondage, que l'Apple TV compose aussi, sont dans
+/// `CheminDuSite+Pages` (#454).
 extension CheminDuSite {
-    /// La vue Affaires : `/tickets`, la route générée de sa page (`DroitsAffaires.page`) —
-    /// jamais écrite à la main (#348).
-    static var affaires: String? { page(DroitsAffaires.page) }
-
-    /// Une affaire : `/tickets/123` (`routes/(app)/tickets/[id]` du site).
-    static func affaire(_ id: Int) -> String? { affaires.map { "\($0)/\(id)" } }
-
     /// L'affaire que désigne un chemin du site (`/tickets/123`, `/tickets/123#msg-4`), `nil` sinon.
     static func affaire(chemin: String) -> Int? {
         guard let affaires, chemin.hasPrefix(affaires + "/") else { return nil }
@@ -23,9 +18,6 @@ extension CheminDuSite {
     static func adresse(affaire id: Int, sur installation: URL) -> URL? {
         affaire(id).map { installation.appending(path: String($0.dropFirst())) }
     }
-
-    /// Un sondage : `/sondages/12` (`routes/(app)/sondages/[id]`), sous la route de la Communauté.
-    static func sondage(_ id: Int) -> String? { page(OngletCommunaute.page).map { "\($0)/\(id)" } }
 }
 
 extension View {

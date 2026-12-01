@@ -74,6 +74,17 @@ func laPorteeServieSuitLeJeton(json: String, attendue: PorteeAppareil) async thr
     #expect(fil.communaute.idee != nil && fil.communaute.annonce != nil)
 }
 
+/// Sans lien servi, la TV compose le chemin d'une affaire et d'un sondage comme l'iPhone, par
+/// `CheminDuSite` (#454) : jamais une route recomposée de son côté.
+@Test func sansLienServiLaTVComposeLeCheminDeLIPhone() async throws {
+    var routes = ServeurDuCompte.compte
+    routes["/flux"] = try #require(routes["/flux"]).replacingOccurrences(of: #""lien": "/tickets/44", "#, with: "")
+    let fil = try await ServiceEcranAPI(transport: ServeurDuCompte(routes)).fil(adresse, jeton: "secret-tv")
+    let ramonage = try #require(fil.elements.first { $0.titre == "Ramonage" })
+    #expect(ramonage.lien == CheminDuSite.affaire(44) && ramonage.lien == "/tickets/44")
+    #expect(fil.communaute.sondage?.lien == CheminDuSite.sondage(12) && CheminDuSite.sondage(12) == "/sondages/12")
+}
+
 /// Une route qui refuse le jeton (TV retirée, échue) : `sessionExpiree`, et la TV revient à
 /// l'appairage.
 @Test func unJetonRefuseDitLaSessionExpiree() async {
