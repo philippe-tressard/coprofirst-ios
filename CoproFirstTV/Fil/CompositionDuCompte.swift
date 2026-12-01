@@ -5,14 +5,11 @@ import Foundation
 
 /// Ce que lit la TV du compte, tel que l'iPhone le lit (#443) : les modèles de l'iPhone, lus par
 /// SES lectures des types générés (`ElementDuFil(item:)`, `NotificationRecue(lue:)`,
-/// `SondageResume(_:)`, `Idee(_:)`, `Annonce(_:)`) — jamais recopiés —, et le registre que
-/// le serveur sert à chaque élément du Fil.
+/// `SondageResume(_:)`, `Idee(_:)`, `Annonce(_:)`) — jamais recopiés —, le registre servi de
+/// chaque élément du Fil compris (`ElementDuFil.registre`, #442).
 struct LectureDuCompte: Sendable {
     var alertes: [NotificationRecue] = []
     var fil: [ElementDuFil] = []
-    /// Le registre servi de chaque élément, par son rang dans `fil` (`FluxItem.registre`,
-    /// contrat 2.17.0, au-dessus du plancher) ; `nil` s'il n'est pas servi.
-    var registres: [RegistreDuFil?] = []
     var sondages: [SondageResume] = []
     var idees: [Idee] = []
     var annonces: [Annonce] = []
@@ -22,9 +19,8 @@ struct LectureDuCompte: Sendable {
 /// le service réel (`ServiceEcranAPI`) et l'API simulée (`FilSimule`), testée seule.
 ///
 /// - **Alertes** : celles de la cloche qui attendent d'être lues, en tête de la rangée du haut.
-/// - **Fil** : le registre SERVI range chaque élément (urgent, épinglé, fil) ; l'écran ne le
-///   recompose pas. Absent (une installation sous 2.17.0) : la règle de l'iPhone
-///   (`ElementDuFil.urgent`), sans épinglé — le repli de #442.
+/// - **Fil** : le registre SERVI range chaque élément (urgent, épinglé, fil), lu comme l'iPhone
+///   le lit (`ElementDuFil.registre`, #442) ; l'écran ne le recompose pas.
 /// - **Communauté** : une tuile de chaque, choisie ici dans ce que le compte voit (choix à
 ///   arbitrer, #443) — le sondage ouvert le plus récent, l'idée la plus soutenue encore ouverte ou retenue, la petite
 ///   annonce en cours la plus récente ; archivés, clos et annonces conclues n'y vont jamais.
@@ -40,9 +36,8 @@ enum CompositionDuCompte {
 
     static func fil(_ lu: LectureDuCompte) -> FilDuHall {
         var urgences = 0
-        let elements = lu.fil.enumerated().map { rang, element -> ElementDuHall in
-            let servi = lu.registres.indices.contains(rang) ? lu.registres[rang] : nil
-            var registre = servi ?? (element.urgent ? .urgent : .fil)
+        let elements = lu.fil.map { element -> ElementDuHall in
+            var registre = element.registre
             if registre == .urgent {
                 urgences += 1
                 if urgences > urgencesMax { registre = .fil }

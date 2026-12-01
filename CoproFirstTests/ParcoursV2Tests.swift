@@ -59,20 +59,6 @@ private func page(_ id: String) -> PageDeNavigation {
     #expect(jours.flatMap(\.elements).count == Apercu.fil.count)
 }
 
-@Test func lUrgenceSuitLaRegleDuSite() {
-    func element(_ type: String, badges: [String] = [], urgente: Bool = false, statut: String? = nil) -> ElementDuFil {
-        ElementDuFil(
-            id: "x", type: type, date: .now, titre: "T", detail: nil, badges: badges,
-            publicationUrgente: urgente, statut: statut, meConcerne: false, cible: .resume(lien: nil))
-    }
-    #expect(element("ticket_ouvert", badges: ["urgent"]).urgent)
-    #expect(!element("ticket_ouvert").urgent)
-    #expect(!element("ticket_resolu", badges: ["urgent"]).urgent)
-    #expect(element("publication", urgente: true).urgent)
-    #expect(!element("publication", urgente: true, statut: "resolu").urgent)
-    #expect(element("type_inconnu").nature.libelle == NatureDuFil.inconnue.libelle)
-}
-
 @Test func chaquePaletteServieExisteEtUnCodeInconnuGardeLaCharte() {
     for code in ["seine", "bordeaux", "bouteille", "cuivre", "roi", "prune"] {
         #expect(Palette.parCode[code]?.code == code)

@@ -28,13 +28,6 @@ enum PorteeAppareil: String, Codable, Hashable, Sendable {
     case ecran, tv
 }
 
-/// Le registre d'un élément, SERVI par le serveur à la règle du site (`front/src/lib/flux.ts`,
-/// « les trois registres du fil ») : un élément urgent et épinglé n'est qu'urgent. L'écran le
-/// lit, il ne le recompose jamais — ni des badges, ni de l'état.
-enum RegistreDuFil: String, Hashable, Sendable {
-    case urgent, epingle, fil
-}
-
 /// Un élément du Fil du compte.
 struct ElementDuHall: Identifiable, Hashable, Sendable {
     /// `type:id`, comme le Fil de l'iPhone (`ElementDuFil.id`).

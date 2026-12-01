@@ -49,10 +49,10 @@ struct CarteDuFil: View {
             }
         }
         .padding(Self.marge)
-        .padding(.leading, element.urgent ? Self.lisere : 0)
+        .padding(.leading, element.lisereRouge ? Self.lisere : 0)
         .background(palette.surface)
         .overlay(alignment: .leading) {
-            if element.urgent { palette.danger.frame(width: Self.lisere) }
+            if element.lisereRouge { palette.danger.frame(width: Self.lisere) }
         }
         .clipShape(.rect(cornerRadius: Mise.rayon, style: .continuous))
         .overlay {

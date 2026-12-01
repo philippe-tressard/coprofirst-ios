@@ -51,8 +51,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # la feuille du système, et le site retire lui-même « Fichier .ics » des autres
     # agendas d'un appareil Apple (`autresAgendas`, coprofirst#3164).
     # « televisions » (v3.131.0) : la TV du compte, appairée depuis le profil par tout compte
-    # (portée « tv » du jeton d'appareil). Ses champs au-dessus du plancher sur des routes du
-    # plancher — `portee` du jeton, `registre` du Fil — se relisent par `CorpsServi.garder`.
+    # (portée « tv » du jeton d'appareil). `portee` du jeton, champ au-dessus du plancher sur une
+    # route du plancher, se relit par `CorpsServi.garder` ; `registre` du Fil est au plancher
+    # depuis le contrat 2.17.0 et se lit par le type généré (#442).
     "televisions": ("v3.131.0", "la TV du compte, appairée depuis le profil (coprofirst#3182, #443)",
                     ("/televisions", "/televisions/{television_id}")),
     # « mesureParJeton » (v3.132.0) : POST /telemetry/collect, route du plancher, admet le jeton
