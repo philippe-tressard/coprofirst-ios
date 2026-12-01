@@ -15,8 +15,8 @@ final class ResidenceUITests: XCTestCase {
         app.launchArguments = ["-api-simulee", "-ecran", "fil"]
         app.launch()
 
-        app.toucher(app.tabBars.buttons["Résidence"])
-        XCTAssertTrue(app.staticTexts["AA0-000-000"].apparait(), "la Fiche s'ouvre d'abord")
+        // La Fiche s'ouvre d'abord : jusqu'à elle, un toucher perdu de la barre du bas se reprend (#478).
+        app.toucher(app.tabBars.buttons["Résidence"], jusqua: app.staticTexts["AA0-000-000"])
 
         // Trouvés par leur libellé : nommés `onglet…`, lus comme des onglets (#334).
         let ongletCarnet = app.buttons["Carnet d’entretien"]

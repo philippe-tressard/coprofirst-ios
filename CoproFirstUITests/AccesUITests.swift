@@ -30,8 +30,9 @@ final class AccesUITests: XCTestCase {
         app.launch()
         let barre = app.tabBars.firstMatch
         XCTAssertTrue(barre.apparait())
-        app.toucher(barre.buttons["Accès"])
-        XCTAssertTrue(app.navigationBars["Mes lots & accès"].apparait())
+        // Jusqu'au titre de la page : nu, ce toucher s'est perdu sur un simulateur froid, premier
+        // test du lot, et la page d'avant est restée 30 s (main 2934e91, run 46680666897).
+        app.toucher(barre.buttons["Accès"], jusqua: app.navigationBars["Mes lots & accès"])
         return app
     }
 

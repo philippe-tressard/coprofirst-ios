@@ -29,8 +29,7 @@ final class InstallationSuspendueUITests: XCTestCase {
         XCTAssertTrue(bandeau.label.contains("Tout reste consultable"), "le texte publié, entier")
         LancementCaptures.capturer("installation-suspendue-fil")
 
-        app.toucher(app.tabBars.buttons["Résidence"])
-        XCTAssertTrue(app.staticTexts["AA0-000-000"].apparait())
+        app.toucher(app.tabBars.buttons["Résidence"], jusqua: app.staticTexts["AA0-000-000"])
         XCTAssertTrue(app.elementAcces(Self.bandeau).apparait(), "et sur l'autre page")
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: Self.bandeau).count, 1, "une fois")
     }
