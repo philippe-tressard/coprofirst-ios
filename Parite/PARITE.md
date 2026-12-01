@@ -163,3 +163,18 @@ le reste se lit à l'iPhone. Son pendant Wear OS est la ligne 32 de coprofirst-a
 
 **Liaison allumée** (`LiaisonMontre.active`) depuis la 1.2, sur le geste de Philippe du
 26/11/2026 ; celle de Wear OS s'allume de son côté (coprofirst-android#207).
+
+### Hors des onglets — une valeur servie que l'app ne connaît pas (#449)
+
+Une installation plus récente peut servir une valeur qu'aucune table de l'app ne connaît
+encore (#444). L'app la dit par une phrase de repli, jamais par son code (`ReplisServis`,
+`scripts/verifier-replis.py`).
+
+| Valeur inconnue | iOS | Android | Écart |
+|---|---|---|---|
+| État d'une demande du Profil | « État à voir sur le site » | « État à voir sur le site » (coprofirst-android#424) | aucun |
+| État ou statut d'un accès, d'un objet, d'un bail, d'une annonce, d'une affaire, d'une délégation, d'un avis, d'un message, d'une visite, d'une tâche | « État à voir sur le site » | à aligner (coprofirst-android#430) | déclaré |
+| Statut ou rôle d'un compte | « Statut à voir sur le site », « Rôle à voir sur le site » | à aligner | déclaré |
+| Type d'un accès, d'un objet, d'un prestataire, d'une annonce ; catégorie d'une annonce | « Type à voir sur le site », « Catégorie à voir sur le site » | à aligner | déclaré |
+| Gravité d'un constat, nom d'une tâche | « À voir sur le site » | à aligner | déclaré |
+| Équipement de la résidence | son code, qui nomme son groupe au carnet | — | exception du juge |

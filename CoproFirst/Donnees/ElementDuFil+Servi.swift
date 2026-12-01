@@ -22,8 +22,6 @@ extension ElementDuFil {
             titre: item.titre,
             detail: item.detail,
             badges: item.badges ?? [],
-            publicationUrgente: (meta["urgente"] as? Bool) ?? false,
-            statut: meta["statut"] as? String,
             meConcerne: item.meConcerne ?? false,
             cible: .pour(
                 type: item._type,
@@ -35,6 +33,7 @@ extension ElementDuFil {
         )
         jourServi = item.jour
         lienServi = item.lien
+        registre = RegistreDuFil(servi: item.registre?.brute)
         poser(lu)
     }
 }

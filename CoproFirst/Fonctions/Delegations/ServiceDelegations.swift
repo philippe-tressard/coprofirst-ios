@@ -56,7 +56,7 @@ extension Delegation {
             dateFin: lue.dateFin, peutAccepter: lue.peutAccepter ?? false, peutRevoquer: lue.peutRevoquer ?? false)
     }
 
-    var libelleStatut: LibelleTeinte { TablesDelegations.statuts[statut] ?? .brut(statut) }
+    var libelleStatut: LibelleTeinte { TablesDelegations.statuts[statut] ?? .brut(ReplisServis.etat) }
 }
 
 /// Un compte qu'une délégation peut lier (`UtilisateurAdminRead`, champs lus).

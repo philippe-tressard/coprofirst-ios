@@ -1,0 +1,90 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import XCTest
+
+/// Les gestes qui ne sont pas IDEMPOTENTS (#384, #468) : un interrupteur, un dépliage. Touchés
+/// deux fois, ils se défont — leur reprise se décide sur leur VALEUR, jamais sur un élément qui
+/// apparaît (`toucher(_:jusqua:)`, Attente.swift).
+extension XCUIApplication {
+    /// BASCULER un interrupteur (#340, #468), puis attendre sa VALEUR : « 0 » devient « 1 », ou
+    /// l'inverse. Sous charge, un toucher perdu ne la change pas. Le 29/11/2026, sur #465
+    /// (run 46306923302), le second accord de ConfirmationHoteUITests a été touché et la
+    /// connexion est restée fermée. Le toucher est donc rejoué au plus `Attente.reprises` fois,
+    /// chaque reprise au journal, et seulement si la valeur n'a pas changé : basculer deux fois
+    /// défait le geste. Le geste porte à droite de la ligne, puisque le libellé d'une ligne de
+    /// formulaire ne bascule pas. Avec `auLibelle`, c'est le toucher commun, qui amène l'élément
+    /// à l'écran : il sert au libellé qui bascule lui aussi (le second accord). `toucher`
+    /// refuse un interrupteur : il se touche ici et nulle part ailleurs.
+    @MainActor
+    func basculer(
+        _ interrupteur: XCUIElement, auLibelle: Bool = false, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        XCTAssertTrue(interrupteur.apparait(), "à basculer : \(interrupteur) absent", file: file, line: line)
+        guard let avant = interrupteur.value as? String, ["0", "1"].contains(avant) else {
+            XCTFail(
+                "à basculer : \(interrupteur) sans valeur d'interrupteur (« \(interrupteur.value ?? "?") »)",
+                file: file, line: line)
+            return
+        }
+        let voulue = avant == "1" ? "0" : "1"
+        let valeur = (condition: "value == '\(voulue)'", dite: "la valeur « \(voulue) »")
+        jusquaLaValeur(interrupteur, valeur, file: file, line: line) {
+            if auLibelle {
+                toucherUneFois(interrupteur, essais: 10, file: file, line: line)
+            } else {
+                immobile(interrupteur)
+                interrupteur.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+            }
+        }
+    }
+
+    /// Un interrupteur passé à un toucher sans attente de valeur est REFUSÉ (#468) : rejoué, il
+    /// basculerait deux fois. Le point commun est `basculer`, et le refus le nomme.
+    @MainActor
+    func refuserUnInterrupteur(
+        _ element: XCUIElement, _ present: Bool, file: StaticString, line: UInt
+    ) -> Bool {
+        guard present, element.elementType == .switch else { return false }
+        XCTFail("\(element) est un interrupteur : app.basculer(_:) attend sa valeur (#468)", file: file, line: line)
+        return true
+    }
+
+    /// `geste`, puis l'attente de la VALEUR de `element` (#384, #468) — `valeur.condition`, un
+    /// prédicat ; `valeur.dite`, ce que le journal en dit —, rejoué au plus
+    /// `Attente.reprises` fois et seulement tant qu'elle n'est pas venue — chaque reprise au journal.
+    /// Pour un geste qui n'est pas idempotent (un dépliage, un interrupteur) : c'est l'état qui
+    /// décide d'une reprise, jamais un élément qui apparaît.
+    @MainActor
+    private func jusquaLaValeur(
+        _ element: XCUIElement, _ valeur: (condition: String, dite: String), file: StaticString, line: UInt,
+        geste: () -> Void
+    ) {
+        let (condition, dite) = valeur
+        geste()
+        for reprise in 1...Attente.reprises {
+            if element.attendre(condition, pendant: Attente.effet) { return }
+            tracerReprise("toucher", reprise, element, dite)
+            geste()
+        }
+        XCTAssertTrue(
+            element.attendre(condition),
+            "toucher de \(element) sans effet : \(dite) attendue, « \(element.value ?? "?") » lue",
+            file: file, line: line)
+    }
+
+    /// DÉPLIER un en-tête posé par `.depliage(…)` (#384) : le toucher, puis attendre son ÉTAT —
+    /// sa valeur d'accessibilité, « déplié » (ou « dépliée »). Un toucher perdu sous charge ne
+    /// change pas l'état (PrestatairesUITests sur #383 : l'exercice touché, jamais ouvert) : il
+    /// est rejoué au plus `Attente.reprises` fois, chaque reprise au journal, et seulement à état
+    /// inchangé — un dépliage touché deux fois se refermerait. Déjà déplié : rien n'est touché.
+    @MainActor
+    func deplier(_ entete: XCUIElement, essais: Int = 10, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(entete.apparait(), "à déplier : \(entete) absent", file: file, line: line)
+        if (entete.value as? String)?.hasPrefix("dépli") == true { return }
+        let deplie = (condition: "value BEGINSWITH 'dépli'", dite: "la valeur « déplié »")
+        jusquaLaValeur(entete, deplie, file: file, line: line) {
+            toucher(entete, essais: essais, file: file, line: line)
+        }
+    }
+}

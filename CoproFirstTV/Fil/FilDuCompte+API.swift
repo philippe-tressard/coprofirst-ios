@@ -24,10 +24,8 @@ extension ServiceEcranAPI: ServiceFilDuHall {
         async let sondages = Self.communaute { try await Self.sondages(client) }
         async let idees = Self.communaute { try await Self.idees(client) }
         async let annonces = Self.communaute { try await Self.annonces(client) }
-        let (elements, registres) = try await fil
         let lu = try await LectureDuCompte(
-            alertes: alertes, fil: elements, registres: registres, sondages: sondages, idees: idees,
-            annonces: annonces)
+            alertes: alertes, fil: fil, sondages: sondages, idees: idees, annonces: annonces)
         return CompositionDuCompte.fil(lu)
     }
 
@@ -55,20 +53,12 @@ extension ServiceEcranAPI: ServiceFilDuHall {
         }
     }
 
-    /// Le Fil du compte, et le registre que sert une installation à partir du contrat 2.17.0
-    /// (`FluxItem.registre`, au-dessus du plancher : `CorpsServi.garder`).
-    private static func fil(_ client: Client) async throws -> ([ElementDuFil], [RegistreDuFil?]) {
-        let (sortie, corps) = try await appeler {
-            try await CorpsServi.garder { try await client.getFlux(query: .init()) }
-        }
-        switch sortie {
+    /// Le Fil du compte, lu comme l'iPhone le lit (`ElementDuFil(item:)`), son registre servi
+    /// compris (`FluxItem.registre`, au plancher depuis le contrat 2.17.0, #442).
+    private static func fil(_ client: Client) async throws -> [ElementDuFil] {
+        switch try await appeler({ try await client.getFlux(query: .init()) }) {
         case .ok(let ok):
-            let items = try ok.body.json.items ?? []
-            let servis = Relecture.auDessusDuPlancher(RegistresServis.self, corps: corps)?.items ?? []
-            let registres = items.indices.map { rang in
-                servis.indices.contains(rang) ? servis[rang].registre.flatMap(RegistreDuFil.init(rawValue:)) : nil
-            }
-            return (items.map(ElementDuFil.init(item:)), registres)
+            return try (ok.body.json.items ?? []).map(ElementDuFil.init(item:))
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -97,11 +87,4 @@ extension ServiceEcranAPI: ServiceFilDuHall {
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
     }
-}
-
-/// Ce que `GET /flux` sert au-dessus du plancher (contrat 2.17.0) : le registre de chaque
-/// élément, dans l'ordre des `items`. Rien que des champs facultatifs.
-private struct RegistresServis: Decodable {
-    struct Ligne: Decodable { let registre: String? }
-    let items: [Ligne]?
 }

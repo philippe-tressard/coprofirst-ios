@@ -148,7 +148,7 @@ autotest_lecture || echec "verifier-depot.sh : autotest de la lecture de coprofi
 # déclarées : ce script, et deux morceaux sourcés que joue l'autotest de tests-simulateur.sh.
 # Ce que prouvent les autotests nommés à l'en-tête y est dit ; s'y ajoutent l'app montre
 # livrée dépendante de l'iPhone (verifier-montre-dependante.sh, #226 ; l'archive Release se juge
-# en CI, job archive-montre, #406), la PR de documentation seule, qu'un .swift relance (#204), et le
+# en CI, job archive-montre, #406), la PR de documentation ou d'outillage hors build seuls, qu'un .swift relance (#204, #486), et le
 # contrôle avant soumission, qui refuse un rouge comme un INCONNU (avant_soumission.py, #205).
 SOURCES_AUTOTEST="scripts/verifier-depot.sh scripts/autotest-tests-simulateur.sh scripts/verrou-simulateur.sh"
 for f in $SOURCES_AUTOTEST; do grep -q -e '--autotest' "$f" || echec "$f : exception sans --autotest, à retirer"; done
@@ -275,6 +275,8 @@ SIMULE=$(python3 -I scripts/verifier-simule.py) || { echo "$SIMULE"; echec "simu
 IDENTIFIANTS=$(python3 -I scripts/verifier-identifiants.py) || { echo "$IDENTIFIANTS"; echec "Label identifié lu en plusieurs éléments"; }
 # Les séparateurs du site se lisent dans la table générée (#188) : aucun ne finit une ligne.
 SEPARATEURS=$(python3 -I scripts/verifier-separateurs.py) || { echo "$SEPARATEURS"; echec "séparateur sécable ou recopié"; }
+# Un code servi inconnu se dit par une phrase de repli, jamais tel quel (#449, #444).
+REPLIS=$(python3 -I scripts/verifier-replis.py --autotest && python3 -I scripts/verifier-replis.py) || { echo "$REPLIS"; echec "code servi rendu tel quel"; }
 # Formats, mesures, lectures et recopies par leur point commun, exceptions comptées (#345 à #348).
 ECRITURES=$(python3 -I scripts/verifier-ecritures-vues.py) || { echo "$ECRITURES"; echec "format, mesure, lecture ou recopie écrits à la main"; }
 
@@ -316,4 +318,4 @@ if [ "$ECHECS" -gt 0 ]; then
   exit 1
 fi
 [ "$DISTANTS_CODE" -eq 0 ] || { echo "❓ INCONNU : le reste est conforme, les contrôles distants n'ont pas joué"; exit 2; }
-echo "✅ dépôt conforme : longueur, encodage, modes, syntaxe, LICENSE, aucune soumission automatisée, ${PORTEE#✅ }, aucune couleur à la main, coprofirst lu à une version publiée, aucun moteur web, ce qu'une session laisse effacé à une porte, aperçus d'une saisie à une porte, aucun worktree suivi, relance des tests bornée, passage vide refusé, un passage à la fois, simulateur choisi sans hasard, attentes par le point commun, tickets de la concordance, simulation sous #if DEBUG, règles servies lues, séparateurs générés, Label identifiés lus en un élément, mise en page sur la classe de taille, actualiser par .actualisable (⌘R), rechercher par le point commun (⌘F), hôtes fictifs réservés, ${IDENTITES#✅ }, jetons masqués, renvois de la documentation existants, détection « documentation seule », job « Dépôt » à une étape, jobs macOS plafonnés et exigés par l’agrégat, classes de l’iPad seul jouées sur iPad, ${DISTANTS#✅ }, ${TOUCHERS#✅ } ; ${PARITE#✅ } ; ${FIXTURES#✅ } ; $(grep '^✅' <<< "$CONFIDENTIALITE" | sed 's/^✅ //') ; ${DEPENDANCES#✅ } ($(wc -l <<< "$FICHIERS" | tr -d ' ') fichiers)"
+echo "✅ dépôt conforme : longueur, encodage, modes, syntaxe, LICENSE, aucune soumission automatisée, ${PORTEE#✅ }, aucune couleur à la main, coprofirst lu à une version publiée, aucun moteur web, ce qu'une session laisse effacé à une porte, aperçus d'une saisie à une porte, aucun worktree suivi, relance des tests bornée, passage vide refusé, un passage à la fois, simulateur choisi sans hasard, attentes par le point commun, tickets de la concordance, simulation sous #if DEBUG, règles servies lues, séparateurs générés, aucun code servi rendu tel quel, Label identifiés lus en un élément, mise en page sur la classe de taille, actualiser par .actualisable (⌘R), rechercher par le point commun (⌘F), hôtes fictifs réservés, ${IDENTITES#✅ }, jetons masqués, renvois de la documentation existants, détection « documentation seule », job « Dépôt » à une étape, jobs macOS plafonnés et exigés par l’agrégat, classes de l’iPad seul jouées sur iPad, ${DISTANTS#✅ }, ${TOUCHERS#✅ } ; ${PARITE#✅ } ; ${FIXTURES#✅ } ; $(grep '^✅' <<< "$CONFIDENTIALITE" | sed 's/^✅ //') ; ${DEPENDANCES#✅ } ($(wc -l <<< "$FICHIERS" | tr -d ' ') fichiers)"

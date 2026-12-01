@@ -21,25 +21,9 @@ publie dans `tables-clients.json` de chaque release (#128) :
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, descriptifs, ecrire_table
 
 SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas dans les sources
-
-
-def page(ctx, identifiant: str) -> dict:
-    return next(p for p in ctx.table("pages") if p["id"] == identifiant)
-
-
-def descriptifs(ctx, identifiant: str) -> str:
-    """Le descriptif de chaque onglet de la page (`pages`). Les onglets eux-mêmes —
-    libellé, ordre, réserve — sont générés une fois pour toute l'app :
-    `Charte/OngletsDuSite.swift` (#30)."""
-    lignes = "".join(
-        f"        {chaine(o['id'])}: {chaine(o.get('descriptif', ''))},\n" for o in page(ctx, identifiant)["onglets"])
-    return (
-        f"    /// Le descriptif de chaque onglet de la page `{identifiant}` (texte du site, parfois HTML).\n"
-        "    static let descriptifs: [String: String] = [\n" + lignes + "    ]\n"
-    )
 
 
 def teintes(nom: str, entrees: list[tuple[str, str, str]], doc: str) -> str:

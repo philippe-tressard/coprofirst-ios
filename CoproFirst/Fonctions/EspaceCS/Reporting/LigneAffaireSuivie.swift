@@ -32,7 +32,7 @@ struct LigneAffaireSuivie: View {
                 HStack(spacing: 8) {
                     PastilleStatut(statut: affaire.statut, libelle: affaire.libelleStatut)
                     if entretien, let etat = affaire.etatVisite {
-                        let visite = TablesReporting.etatsVisite[etat] ?? .brut(etat)
+                        let visite = TablesReporting.etatsVisite[etat] ?? .brut(ReplisServis.etat)
                         PastilleTeinte(libelle: visite.libelle, badge: visite.badge)
                     } else {
                         Text(affaire.libelleCategorie).font(.footnote).foregroundStyle(palette.textMuted)

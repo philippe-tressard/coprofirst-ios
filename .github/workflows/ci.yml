@@ -3,8 +3,8 @@
 #
 # CI : garde-fous du dépôt et REUSE (Linux) ; UN build de l'app iPhone (#408, #461), que jouent
 # les tests unitaires (avec SwiftLint), l'échantillon iPad et les tests d'interface en six lots ;
-# l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui
-# ne touche que la documentation n'occupe aucun exécutant macOS (#204).
+# l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui ne
+# touche que la documentation ou l'outillage hors build n'occupe aucun exécutant macOS (#204, #486).
 # Actions épinglées par SHA de commit : une étiquette se déplace, un SHA non.
 name: CI
 
@@ -50,8 +50,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 -I scripts/signaler_rouge.py --signaler
 
-  # Documentation seule ? Lue sur la liste des fichiers de la PR ; un push sur main, une
-  # liste vide ou illisible lancent tout (défaut fermé, scripts/ci_documentation_seule.py).
+  # Documentation ou outillage hors build seuls (scripts/hors_build.py, #486) ? Lu sur les fichiers de la
+  # PR ; un push sur main, une liste vide ou illisible lancent tout (scripts/ci_documentation_seule.py).
   detection:
     name: Documentation seule ?
     runs-on: ubuntu-latest
@@ -71,7 +71,7 @@ jobs:
         run: |
           python3 -I scripts/ci_documentation_seule.py --autotest
           if [ "$EVENEMENT" = pull_request ]; then
-            git diff --name-only "$BASE...$TETE" > "$RUNNER_TEMP/changes.txt"
+            git diff --name-only --no-renames "$BASE...$TETE" > "$RUNNER_TEMP/changes.txt"
           else
             : > "$RUNNER_TEMP/changes.txt"
           fi
@@ -274,7 +274,7 @@ jobs:
         ${{ github.event_name == 'push' && format('ci-interface-main-{0}', matrix.lot)
         || format('ci-interface-{0}-{1}', github.run_id, matrix.lot) }}
       cancel-in-progress: false
-    # Les tests d'interface font ~186 min en médiane (27/11/2026) : six lots, chacun sous BUDGET_LOT.
+    # Les tests d'interface font ~198 min en médiane (30/11/2026) : six lots, chacun sous BUDGET_LOT.
     timeout-minutes: 70
     strategy:
       fail-fast: false
@@ -285,26 +285,26 @@ jobs:
       # classe neuve y tombe d'office, aucune n'est oubliée. Les classes de l'iPad seul
       # (BarreLaterale, ListeEtFiche, Carnet) restent au dernier lot, où l'iPhone les saute :
       # elles se jouent dans l'échantillon iPad (job echantillons), que verifier-ci.py tient (#350).
-      # Répartis sur la MÉDIANE de chaque classe (somme des médianes par lot, le pire entre
-      # parenthèses), lue dans les journaux de huit runs du 26 au 27/11/2026, build hors de
-      # l'étape (#413) : 33 (40), 31 (40), 34 (40), 31 (38), 27 (34) et 31 (40) min. Le lot 1
-      # pesait 44 (53) et prenait 42 à 57 min d'étape, au bord du budget sur un runner lent
-      # (#412) : AccesUITests est passé au lot 3, ModerationUITests au lot 4. Historique des
-      # répartitions précédentes (#243, #301, #286) : git log -L de ce bloc.
+      # Répartis sur la MÉDIANE de chaque classe (somme des médianes par lot, le pire passage
+      # entre parenthèses), lue dans les journaux de dix runs verts au premier essai, du 29 au
+      # 30/11/2026 : 34 (47), 32 (41), 32 (42), 34 (41), 33 (41) et 34 (42) min. Le dernier lot
+      # pesait 42 (50) — TelevisionsUITests y était tombée d'office (#443) — et a été coupé à
+      # 70 min le 01/12 (#492) : elle passe au lot 2, ConnexionUITests au lot 5, EcheanceUITests
+      # au lot 1. Répartitions précédentes (#243, #301, #286, #412) : git log -L de ce bloc.
       # Un lot ajouté = une entrée de la matrice et un LOT_ de plus (#243).
       LOT_1: >-
-        SuppressionCompteUITests DelegationsCSUITests NatureUITests ConnexionUITests LiensUITests
+        SuppressionCompteUITests DelegationsCSUITests NatureUITests LiensUITests EcheanceUITests
       LOT_2: >-
         SaisieAffaireUITests GrandTexteUITests ConfirmationHoteUITests
-        LogoResidenceUITests PiecesJointesUITests
+        LogoResidenceUITests PiecesJointesUITests TelevisionsUITests
       LOT_3: >-
         CartesDuFilUITests PrestatairesAffaireUITests AffairesUITests ParcoursUITests PushUITests
         VitrineUITests AccesUITests
       LOT_4: >-
-        AdminUITests HistoriqueUITests AvisReglementUITests EspaceCSUITests EcheanceUITests
+        AdminUITests HistoriqueUITests AvisReglementUITests EspaceCSUITests
         RetourUITests ProtectionUITests ModerationUITests
       LOT_5: >-
-        PrestatairesUITests HorsLigneUITests ResidenceUITests
+        PrestatairesUITests HorsLigneUITests ResidenceUITests ConnexionUITests
       # Minutes de l'étape de tests : sous le plafond du job (70), pour qu'un lot qui grossit
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les tests, plus 5 à 7 min de mise en route (simulateur, app et
@@ -482,7 +482,7 @@ jobs:
         run: |
           jq -r 'to_entries[] | "\(.key) : \(.value.result)"' <<<"$BESOINS"
           if [ "$DETECTION" = success ] && [ "$MACOS" = false ]; then
-            echo "Documentation seule : build et tests sautés, saut justifié par la liste lue."
+            echo "Documentation ou outillage hors build seuls : build et tests sautés, saut justifié par la liste lue."
             exit 0
           fi
           # Illisible ou sans autre job que la détection : rouge, jamais vert par défaut.

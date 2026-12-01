@@ -54,7 +54,7 @@ struct SemaineDuFilTests {
         func carte(_ id: String, _ jourServi: String?) -> ElementDuFil {
             var element = ElementDuFil(
                 id: "publication:\(id)", type: "publication", date: jour("2026-11-16"), titre: id, detail: nil,
-                badges: [], publicationUrgente: false, statut: nil, meConcerne: false, cible: .affaire(id: 1))
+                badges: [], meConcerne: false, cible: .affaire(id: 1))
             element.jourServi = jourServi
             return element
         }

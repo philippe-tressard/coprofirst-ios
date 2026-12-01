@@ -22,7 +22,8 @@ import Testing
 @Test func lesTroisEtatsSeDisentEtSeTeintentCommeAuSite() {
     #expect(TablesNotations.etats.map(EtatAvis.libelle) == ["Mauvais", "Neutre", "Excellent"])
     #expect(TablesNotations.etats.map(EtatAvis.teinte) == ["badge-red", "badge-gray", "badge-green"])
-    #expect(EtatAvis.libelle("inconnu") == "inconnu" && EtatAvis.teinte("inconnu") == "badge-gray", "brut, en gris")
+    #expect(EtatAvis.libelle("inconnu") == ReplisServis.etat && EtatAvis.teinte("inconnu") == "badge-gray",
+            "la phrase de repli, en gris (#449)")
 }
 
 @Test func leBadgeDeMoyenneDitLEtatPuisLaNote() {

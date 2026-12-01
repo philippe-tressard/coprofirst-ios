@@ -28,6 +28,10 @@ enum OngletCommunaute: String, CaseIterable, Identifiable {
     static let page = "communaute"
     var id: String { rawValue }
 
+    /// Les descriptifs du site, relus (`DescriptifsRelus`, #441) : comme sous la barre des autres
+    /// pages à onglets (`CadreAOnglets`), en tête de chaque rubrique (`DescriptifDeRubrique`).
+    static let descriptifs = DescriptifsRelus.affiches(TablesCommunaute.descriptifs, page: "communaute")
+
     /// Le libellé du site ; l'identifiant à défaut, pour qu'un manque se voie.
     var libelle: String {
         OngletsDuSite.parPage[Self.page]?.first { $0.id == rawValue }?.libelle ?? rawValue
@@ -137,7 +141,14 @@ enum RegleCommunaute {
     }
 
     /// Un code inconnu se lit tel quel, en gris : un libellé manquant doit se voir.
-    static func libelle(_ code: String, dans table: [(code: String, libelle: String)]) -> String {
-        table.first { $0.code == code }?.libelle ?? code
+    /// Le libellé de `code`, sinon la phrase de repli (#449) : jamais le code servi.
+    static func libelle(_ code: String, dans table: [(code: String, libelle: String)], repli: String) -> String {
+        table.first { $0.code == code }?.libelle ?? repli
+    }
+
+    static func typeAnnonce(_ code: String) -> String { libelle(code, dans: typesAnnonce, repli: ReplisServis.type) }
+
+    static func categorieAnnonce(_ code: String) -> String {
+        libelle(code, dans: categoriesAnnonce, repli: ReplisServis.categorie)
     }
 }

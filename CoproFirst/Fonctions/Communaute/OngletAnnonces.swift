@@ -39,6 +39,7 @@ struct OngletAnnonces: View {
     private func annonces(retenues: [Annonce], enCours: [Annonce]) -> some View {
         let liste = etat.annonces
         return List {
+            DescriptifDeRubrique(onglet: .annonces)
             if liste.phase == .pret {
                 Section {
                     ForEach(enCours) { ligne($0) }
@@ -114,7 +115,7 @@ struct OngletAnnonces: View {
             }
         } label: {
             Label(
-                categorie.map { RegleCommunaute.libelle($0, dans: RegleCommunaute.categoriesAnnonce) }
+                categorie.map { RegleCommunaute.categorieAnnonce($0) }
                     ?? "Toutes catégories", systemImage: "line.3.horizontal.decrease.circle")
         }
     }
@@ -126,7 +127,7 @@ struct OngletAnnonces: View {
             }
         } label: {
             Label(
-                RegleCommunaute.libelle(tri, dans: RegleCommunaute.trisAnnonce),
+                RegleCommunaute.libelle(tri, dans: RegleCommunaute.trisAnnonce, repli: tri),
                 systemImage: "arrow.up.arrow.down")
         }
     }
@@ -139,7 +140,7 @@ private struct LigneAnnonce: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(RegleCommunaute.libelle(annonce.typeAnnonce, dans: RegleCommunaute.typesAnnonce))
+            Text(RegleCommunaute.typeAnnonce(annonce.typeAnnonce))
                 .font(.caption.weight(.bold))
                 .foregroundStyle(palette.textMuted)
             Text(annonce.titre).font(.headline).foregroundStyle(palette.text)
@@ -162,9 +163,9 @@ struct EtiquettesAnnonce: View {
     var body: some View {
         FlowEtiquettes(espace: 6) {
             let statut = RegleCommunaute.statutsAnnonce.first { $0.code == annonce.statut }
-            PastilleTeinte(libelle: statut?.libelle ?? annonce.statut, badge: statut?.pastille ?? "badge-gray")
+            PastilleTeinte(libelle: statut?.libelle ?? ReplisServis.etat, badge: statut?.pastille ?? "badge-gray")
             PastilleTeinte(
-                libelle: RegleCommunaute.libelle(annonce.categorie, dans: RegleCommunaute.categoriesAnnonce),
+                libelle: RegleCommunaute.categorieAnnonce(annonce.categorie),
                 badge: "badge-gray")
             if let centimes = annonce.prixCentimes {
                 Text(FormatsDuSite.montant(centimes: centimes))

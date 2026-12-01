@@ -21,7 +21,7 @@ struct TypePrestataire: Hashable, Sendable {
 enum LibellesPrestataires {
     static func type(_ code: String?) -> String {
         guard let code else { return FormatsDuSite.tiret }
-        return TablesPrestataires.types.first { $0.code == code }?.libelle ?? code
+        return TablesPrestataires.types.first { $0.code == code }?.libelle ?? ReplisServis.type
     }
 
     /// La recherche de la liste : tous les mots, dans n'importe quel ordre, sans

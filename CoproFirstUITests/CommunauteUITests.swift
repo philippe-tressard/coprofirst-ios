@@ -54,9 +54,12 @@ final class CommunauteUITests: XCTestCase {
         let app = lancer()
         app.ouvrirDansPlus("Communauté", jusqua: el(app, "sondage.12"))
         XCTAssertTrue(el(app, "sondage.12").apparait())
+        // Le descriptif du site en tête de la rubrique, comme sur les autres pages à onglets (#441).
+        XCTAssertTrue(lu(app, "communaute.descriptif", contient: "Participez aux votes"), "le descriptif des Sondages")
         capture("1-communaute-sondages")
 
         app.toucherLOnglet(el(app, "communaute.onglet.idees"))
+        XCTAssertTrue(lu(app, "communaute.descriptif", contient: "Proposez et soutenez"), "celui de la Boîte à idées")
         let coeur = el(app, "idee.5.voter")
         app.amener(coeur)
         XCTAssertTrue(coeur.exists)
