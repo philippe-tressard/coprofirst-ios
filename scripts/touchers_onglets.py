@@ -38,6 +38,12 @@ le test rougissait 30 s plus loin, puis sur chaque geste suivant (main be4a5ad).
 est `app.ouvrirAffaire(carte, numero:)`, qui touche jusqu'au numéro du détail. Hors de sa vue, et
 dit : une attente du détail qui ne suit pas DIRECTEMENT le toucher.
 
+Il tient aussi la BARRE DU BAS (#478) : un toucher dont l'élément est cherché dans `tabBars`,
+en ligne (`app.tabBars.buttons["Résidence"]`) ou par une variable qui l'a reçue (`let barre =
+app.tabBars.firstMatch`, puis `barre.buttons["Accès"]`). Nu, celui de « Accès » s'est perdu sur
+un simulateur froid, premier test du lot, et la page d'avant est restée (main 2934e91, run
+46680666897).
+
 Exceptions DÉCLARÉES (`EXCEPTIONS`) : un toucher qui n'est pas idempotent — ouvrir un menu,
 qu'une reprise refermerait — reste nu, avec sa raison ; une exception qui ne sert plus
 est refusée.
@@ -90,6 +96,10 @@ APPEL_DESSIN = re.compile(r"(?<![\w])toucherAuDessin\s*\(")
 #: Un `tap()` direct : son receveur est ce qui précède, sur la même ligne, depuis le début
 #: de l'expression (#340).
 TAP = re.compile(r"(?:^|[\s=(,])([\w.]+(?:\([^\n]*?\))?(?:\.[\w]+)*)\.tap\(\)", re.MULTILINE)
+#: La barre du bas : ses entrées sont les pages de l'app (#478).
+BARRE_DU_BAS = re.compile(r"\btabBars\b")
+#: Le nom qui ouvre une expression (`barre` dans `barre.buttons["Accès"]`).
+RACINE = re.compile(r"\s*(\w+)")
 SEGMENT_ONGLET = re.compile(r"(?:^|\.)onglets?(?:\.|$)")
 VARIABLE_ONGLET = re.compile(r"^onglet\w*$")
 LITTERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
@@ -171,10 +181,18 @@ def liaisons(texte: str) -> dict[str, str]:
     return {m.group(1): motif for m in LIAISON.finditer(texte) if (motif := point_commun(m.group(2)))}
 
 
-def designe_un_onglet(argument: str, liees: dict[str, str] | None = None) -> bool:
-    """Un onglet, ou un toucher qui a son point commun (`POINTS_COMMUNS`) : l'un et l'autre se
-    touchent jusqu'à leur effet."""
+def barres_du_bas(texte: str) -> set[str]:
+    """Les variables du fichier qui reçoivent la barre du bas, ou une de ses entrées."""
+    return {m.group(1) for m in LIAISON.finditer(texte) if BARRE_DU_BAS.search(m.group(2))}
+
+
+def designe_un_onglet(argument: str, liees: dict[str, str] | None = None, barres: set[str] | None = None) -> bool:
+    """Un onglet, une entrée de la barre du bas, ou un toucher qui a son point commun
+    (`POINTS_COMMUNS`) : tous se touchent jusqu'à leur effet."""
     if VARIABLE_ONGLET.match(argument) or point_commun(argument, liees):
+        return True
+    racine = RACINE.match(argument)
+    if BARRE_DU_BAS.search(argument) or (racine and racine.group(1) in (barres or set())):
         return True
     return any(SEGMENT_ONGLET.search(m.group(1)) for m in LITTERAL.finditer(argument))
 
@@ -182,7 +200,7 @@ def designe_un_onglet(argument: str, liees: dict[str, str] | None = None) -> boo
 def nus(chemin: str, texte: str) -> list[tuple[int, str, str | None]]:
     """Les touchers d'onglet sans `jusqua:` : (ligne, appel normalisé, motif du point commun ou None)."""
     propre = sans_commentaires(texte)
-    liees = liaisons(propre)
+    liees, barres = liaisons(propre), barres_du_bas(propre)
     trouves = []
     for m in APPEL.finditer(propre):
         if propre[max(0, m.start() - 5) : m.start()] == "func ":
@@ -194,7 +212,7 @@ def nus(chemin: str, texte: str) -> list[tuple[int, str, str | None]]:
             continue
         if any(a.startswith("jusqua:") for a in args[1:]):
             continue
-        if designe_un_onglet(args[0], liees):
+        if designe_un_onglet(args[0], liees, barres):
             appel = " ".join(propre[m.start() : propre.index("(", m.start())].split())
             prefixe = propre[: m.start()]
             objet = re.search(r"([\w.]*\.)$", prefixe)
@@ -202,11 +220,11 @@ def nus(chemin: str, texte: str) -> list[tuple[int, str, str | None]]:
             trouves.append((propre.count("\n", 0, m.start()) + 1, f"{nom}({', '.join(args)})", point_commun(args[0], liees)))
     for m in APPEL_DESSIN.finditer(propre):
         args = arguments(propre, m.end() - 1)
-        if args and designe_un_onglet(args[0], liees):
+        if args and designe_un_onglet(args[0], liees, barres):
             trouves.append((propre.count("\n", 0, m.start()) + 1, f"toucherAuDessin({args[0]})", point_commun(args[0], liees)))
     for m in TAP.finditer(propre):
         receveur = m.group(1)
-        if designe_un_onglet(receveur, liees):
+        if designe_un_onglet(receveur, liees, barres):
             trouves.append((propre.count("\n", 0, m.start(1)) + 1, f"{receveur}.tap()", point_commun(receveur, liees)))
     trouves += ouvertures_nues(propre)
     return sorted(trouves)
@@ -240,7 +258,7 @@ def juger(racine: pathlib.Path, fichiers: list[str]) -> int:
                 servies.add((f, appel))
                 continue
             conseil = (POINTS_COMMUNS.get(motif, motif) if motif else
-                       "app.toucherLOnglet(onglet) ou app.toucher(onglet, jusqua: effet) (#183, #334, #340)")
+                       "app.toucherLOnglet(onglet) ou app.toucher(onglet, jusqua: effet) (#183, #334, #340, #478)")
             print(f"❌ {f}:{ligne} : {appel} — {conseil}")
             fautes += 1
     for f, appel in sorted(set(EXCEPTIONS) - servies):
@@ -280,6 +298,10 @@ def autotest() -> int:
         "détail ouvert nu": 'app.toucher(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
         "détail ouvert par un tap": 'carte.tap()\n\n    XCTAssertTrue(app.attendreDetailAffaire("A-0031"), "x")',
         "détail ouvert au dessin": 'app.toucherAuDessin(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
+        "barre du bas en ligne": 'app.toucher(app.tabBars.buttons["Résidence"])',
+        "barre du bas par une variable": 'let barre = app.tabBars.firstMatch\napp.toucher(barre.buttons["Accès"])',
+        "barre du bas, entrée en variable": 'let admin = app.tabBars.buttons["Admin"]\napp.toucher(admin)',
+        "barre du bas, tap direct": 'let barre = app.tabBars.firstMatch\nbarre.buttons.element(boundBy: 2).tap()',
         "détail ouvert, toucher sur deux lignes": 'app.toucher(\n    carte, essais: 3)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
     }
     admis = {
@@ -308,6 +330,9 @@ def autotest() -> int:
         "détail jusqu'à son effet": 'toucher(carte, jusqua: numeroDuDetail(numero))\nreturn attendreDetailAffaire(numero)',
         "détail ouvert par un lien": 'let app = lancer()\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
         "détail après un autre geste": 'app.toucher(carte)\nXCTAssertTrue(x.exists)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
+        "barre du bas jusqu'à son effet": 'let barre = app.tabBars.firstMatch\napp.toucher(barre.buttons["A"], jusqua: t)',
+        "barre du bas lue": 'let barre = app.tabBars.firstMatch\nXCTAssertTrue(barre.buttons["Accès"].exists)',
+        "barre voisine, sans tabBars": 'let barre = app.navigationBars.firstMatch\napp.toucher(barre.buttons["OK"])',
         "déclaration du détail": "func attendreDetailAffaire(_ numero: String) -> Bool {",
     }
     ok = True

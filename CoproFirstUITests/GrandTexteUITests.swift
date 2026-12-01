@@ -46,7 +46,11 @@ final class GrandTexteUITests: XCTestCase {
         let onglets = barre.buttons.count
         XCTAssertGreaterThan(onglets, 1)
         for rang in 0..<onglets {
-            barre.buttons.element(boundBy: rang).tap()
+            // Jusqu'à l'onglet retenu : un toucher perdu de la barre du bas se reprend (#478).
+            let bouton = barre.buttons.element(boundBy: rang)
+            let retenu = barre.buttons
+                .matching(NSPredicate(format: "label == %@ AND isSelected == true", bouton.label)).firstMatch
+            app.toucher(bouton, jusqua: retenu)
             ecran(rang == onglets - 1 ? "plus" : "onglet-\(rang + 1)")
         }
         let identifiants = entreesDePlus(app)
@@ -57,8 +61,8 @@ final class GrandTexteUITests: XCTestCase {
             entree(ligne)
             ligne.tap()
             ecran(identifiant)
-            barre.buttons.element(boundBy: onglets - 1).tap()  // revient à la racine de « Plus »
-            XCTAssertTrue(app.buttons[identifiant].apparait())
+            // Revient à la racine de « Plus », jusqu'à l'entrée quittée.
+            app.toucher(barre.buttons.element(boundBy: onglets - 1), jusqua: app.buttons[identifiant])
         }
     }
 

@@ -46,12 +46,12 @@ final class AvisReglementUITests: XCTestCase {
     private func ouvrirLAvis(_ app: XCUIApplication, question: String) {
         let barre = app.tabBars.firstMatch
         XCTAssertTrue(barre.apparait())
-        app.toucher(barre.descendants(matching: .any)["Résidence"].firstMatch)
         // Les onglets d'abord, au plafond commun : sur un runner lent, l'écran n'était pas
         // encore là quand la sonde cherchait « Règlement », et le test prenait la voie des
-        // grandes tailles (CI de #251, 16/11/2026, #258).
+        // grandes tailles (CI de #251, 16/11/2026, #258). Jusqu'à eux : un toucher perdu de la
+        // barre du bas se reprend (#478).
         let onglets = element(app, "residence.onglets")
-        XCTAssertTrue(onglets.apparait(), "les onglets de la Résidence")
+        app.toucher(barre.descendants(matching: .any)["Résidence"].firstMatch, jusqua: onglets)
         let onglet = app.descendants(matching: .any)["Règlement"].firstMatch
         if !onglet.sonde() {
             // Aux tailles d'accessibilité, les onglets sont un menu (`ResidenceView.choixOnglet`).

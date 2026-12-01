@@ -29,7 +29,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-PLAFOND_TAP=43
+PLAFOND_TAP=41
 POINT_ATTENTE=CoproFirstUITests/Attente.swift
 # Les points communs eux-mêmes, seuls à toucher par `tap()` : Attente.swift, et les gestes à
 # valeur qu'il a laissé partir sous les 500 lignes (AttenteEtat.swift, #468).
