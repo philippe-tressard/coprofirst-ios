@@ -13,10 +13,11 @@ dit si TOUS sont de la documentation ou de l'outillage hors build :
 - un fichier de la liste déclarée `scripts/hors_build.py` : ce qu'aucun job macOS ne lit — le
   job « Dépôt », sur Linux, reste son juge (#486).
 
-Sortie : `macos=false` (build et tests sautés) ou `macos=true`, seule ligne de la sortie
-standard ; le motif va sur l'erreur standard. Défaut fermé : une liste vide ou illisible, un
-fichier que rien ne classe, donnent `macos=true` — un saut ne se justifie que par une liste lue.
-`--autotest` prouve qu'un fichier `.swift` relance bien les jobs macOS, et ce script lui-même aussi.
+Depuis #459, la décision passe par `scripts/portee_cibles.py`, qui importe `hors_macos` : un
+fichier qu'il classe ici n'entre dans aucune famille de cibles, et une PR qui ne touche qu'eux ne
+joue aucun job macOS. Défaut fermé : une liste vide ou illisible, un fichier que rien ne classe,
+jouent tout — un saut ne se justifie que par une liste lue. `--autotest` prouve qu'un fichier
+`.swift` relance bien les jobs macOS, et ce script lui-même aussi.
 """
 
 from __future__ import annotations
@@ -71,6 +72,7 @@ def autotest() -> bool:
         ("scripts/ci_documentation_seule.py",): False,
         ("scripts/hors_build.py",): False,
         ("scripts/portee.py",): False,  # importé par la liste : il décide du saut, lui aussi
+        ("scripts/portee_cibles.py",): False,  # le détecteur lui-même (#459)
         ("scripts/script_neuf.py",): False,
         ("scripts/generateurs.py",): False,
         (".github/workflows/concordance.yml",): False,
@@ -84,14 +86,8 @@ def main() -> int:
         ok = autotest()
         print("✅ autotest de la détection « documentation seule »" if ok else "❌ autotest de la détection en échec")
         return 0 if ok else 1
-    chemins = [c.strip() for c in sys.stdin.read().splitlines() if c.strip()]
-    seule = documentation_seule(chemins)
-    retenus = [c for c in chemins if not hors_macos(c)]
-    print(f"{len(chemins)} fichier(s), tous hors du build et des tests : macOS sauté (#204, #486)." if seule else
-          f"macOS joué : {len(retenus)} fichier(s) sur {len(chemins)} entrent dans le build ou les tests, ou ne sont "
-          f"classés par rien — {', '.join(retenus[:5]) or 'liste vide'}", file=sys.stderr)
-    print(f"macos={'false' if seule else 'true'}")
-    return 0
+    print("La décision passe par scripts/portee_cibles.py (#459) ; ce script : --autotest.", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@
 Le 30/11/2026, la PR #481 — deux `.md` et `scripts/verifier_publication.py` — a joué toute la
 CI macOS, environ 360 minutes, pour un script qu'aucun de ces jobs n'appelle. `HORS_BUILD` nomme
 ces fichiers : une PR qui ne touche qu'eux (et de la documentation) saute le build et les tests,
-`scripts/ci_documentation_seule.py` le décide. Le job « Dépôt », requis et sur Linux, reste leur
+`scripts/portee_cibles.py` le décide (par `ci_documentation_seule.py`, qu'il importe ; #459). Le job « Dépôt », requis et sur Linux, reste leur
 juge : il rejoue l'autotest de chaque script.
 
 Défaut fermé, à trois endroits :
@@ -41,11 +41,11 @@ import portee  # noqa: E402  (les dossiers du code Swift, #341)
 import signaler_rouge  # noqa: E402  (les jobs d'un workflow, au texte)
 
 #: Jamais dans la liste, pas plus que ce qu'il importe : ce qui décide du saut ne se dispense pas.
-DETECTEUR = "scripts/ci_documentation_seule.py"
+DETECTEUR = "scripts/portee_cibles.py"
 #: Les jobs de `ci.yml` qui jouent même quand macOS est sauté ; tout autre job est une racine.
 JOUES_TOUJOURS = ("depot", "detection", "ios")
 #: La condition d'un job que la détection saute.
-SAUTE = re.compile(r"(?m)^    if: .*needs\.detection\.outputs\.macos")
+SAUTE = re.compile(r"(?m)^    if: .*needs\.detection\.outputs\.jouer")
 #: La liste des fichiers changés : sans `--no-renames`, un `.swift` déplacé sous `docs/` ne montre
 #: que sa destination et passe pour de la documentation (vu au poste le 30/11/2026).
 DIFF = re.compile(r"git diff --name-only (?!--no-renames )")
@@ -215,7 +215,7 @@ def juger(racine: pathlib.Path = RACINE) -> list[str]:
 
 
 def autotest() -> bool:
-    job = "    if: needs.detection.outputs.macos == 'true'\n    steps:\n      - run: bash scripts/tests.sh\n"
+    job = "    if: contains(fromJSON(needs.detection.outputs.jouer), 'a')\n    steps:\n      - run: bash scripts/tests.sh\n"
     racines = {"ci.yml, job « a »": job}
     scripts = {
         "scripts/tests.sh": "#!/bin/bash\n# voir scripts/juge.py\npython3 scripts/borne.py \"$@\"\n",
@@ -248,7 +248,7 @@ def autotest() -> bool:
     ci = f"name: CI\njobs:\n  depot:\n    steps: []\n  detection:\n{pas}  ios:\n    if: always()\n  neuf:\n    needs: [x]\n  a:\n{job}"
     ok &= racines_ci(ci)[1] == [] and set(racines_ci(ci)[0]) == {"ci.yml, job « neuf »", "ci.yml, job « a »"}  # sans `if` : racine
     ok &= len(racines_ci(ci.replace("  ios:\n    if: always()\n", ""))[1]) == 1                    # déclaré, absent
-    ok &= len(racines_ci(ci.replace("    if: always()", "    if: needs.detection.outputs.macos == 'true'"))[1]) == 1
+    ok &= len(racines_ci(ci.replace("    if: always()", "    if: contains(fromJSON(needs.detection.outputs.jouer), 'ios')"))[1]) == 1
     ok &= len(racines_ci(ci.replace(" --no-renames", ""))[1]) == 1                                   # un déplacement caché
     ok &= hors_build("scripts/paquet/un.py", ("scripts/paquet/",)) and not hors_build("scripts/paquet.py", ("scripts/paquet/",))
     return bool(ok)
