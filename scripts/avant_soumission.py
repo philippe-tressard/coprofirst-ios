@@ -6,7 +6,9 @@ les lots, la vitesse ; à la soumission, la cohérence maximale. Une commande, q
 de continuer sur le moindre rouge — et un INCONNU est un refus, jamais un vert.
 
 Ce qu'elle juge, sur le commit EXACT qui sera soumis (le `HEAD`, égal à `origin/main`) :
-1. le clone : propre, `HEAD` = `origin/main` ;
+1. le clone : propre, `HEAD` = `origin/main` — ou, pour une archive déjà faite pendant que `main`
+   avançait (#482), `HEAD` = le commit DONNÉ par `--commit-archive`, ancêtre de `origin/main`, et
+   l'archive (`--archive`, le `.xcarchive`) porte la version et le build de son `project.yml` ;
 2. la version : `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` de `project.yml` ;
    l'étiquette `vX.Y.Z` n'est sur aucun AUTRE commit, et le build monte depuis la
    dernière version étiquetée (App Store Connect refuse un build déjà envoyé) ;
@@ -33,6 +35,7 @@ dans coprofirst (`declaration`, #354) : la CI du serveur refuse toute étiquette
 qui n'est pas dans `EN_CIRCULATION` (`check_versions_en_circulation.py`, coprofirst#3023).
 
 Usage : python3 scripts/avant_soumission.py [--confirme a,b,…] [--etiqueter] [--rapport F.md]
+                 [--commit-archive SHA --archive CHEMIN.xcarchive]
         python3 scripts/avant_soumission.py --autotest
 Sortie : 0 tout vert, 1 un rouge, 2 un INCONNU.
 """
@@ -41,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import plistlib
 import pathlib
 import re
 import subprocess
@@ -125,6 +129,43 @@ def juger_version(lue: tuple[str, str], etiquette: str, ailleurs: str | None, pr
     return OK, f"{lue[0]} (build {lue[1]}, après {precedente} build {avant[1]})"
 
 
+def juger_clone(sha: str, distant: str, sale: str, fetch_ok: bool, archive: str | None,
+                ancetre: bool) -> tuple[str, str]:
+    """Le commit jugé : `origin/main`, ou le commit de l'archive DONNÉ, ancêtre de `origin/main` (#482)."""
+    if not fetch_ok:
+        return INCONNU, "origin injoignable"
+    if sale:
+        return ROUGE, "copie modifiée : on soumet un commit, pas un arbre de travail"
+    if archive is None:
+        return ((OK, f"HEAD = origin/main = {sha[:7]}, propre") if sha == distant
+                else (ROUGE, "HEAD ≠ origin/main : on soumet le commit publié (ou --commit-archive, #482)"))
+    if sha != archive:
+        return ROUGE, f"HEAD {sha[:7]} ≠ commit de l'archive {archive[:7]} (--commit-archive)"
+    if not ancetre:
+        return ROUGE, f"le commit de l'archive {sha[:7]} n'est pas dans origin/main : il n'est pas publié"
+    return OK, f"HEAD = commit de l'archive {sha[:7]}, ancêtre de origin/main ({distant[:7]}), propre (#482)"
+
+
+def juger_archive(proprietes: dict | None, lue: tuple[str, str] | None) -> tuple[str, str]:
+    """L'archive porte la version et le build du `project.yml` de son commit (#482)."""
+    if proprietes is None or lue is None:
+        return INCONNU, "Info.plist de l'archive, ou project.yml, illisible"
+    porte = (proprietes.get("CFBundleShortVersionString", "?"), str(proprietes.get("CFBundleVersion", "?")))
+    marketing = porte[0] + ".0" * (2 - porte[0].count(".")) if re.fullmatch(r"\d+(\.\d+){0,2}", porte[0]) else porte[0]
+    if (marketing, porte[1]) != lue:
+        return ROUGE, f"l'archive porte {porte[0]} (build {porte[1]}), le commit {lue[0]} (build {lue[1]}) : pas la même"
+    return OK, f"l'archive porte {porte[0]} (build {porte[1]}), comme project.yml à ce commit"
+
+
+def lire_archive(chemin: pathlib.Path) -> dict | None:
+    """`ApplicationProperties` de l'Info.plist d'un `.xcarchive` ; None s'il ne se lit pas."""
+    try:
+        with (chemin / "Info.plist").open("rb") as f:
+            return plistlib.load(f).get("ApplicationProperties")
+    except (OSError, plistlib.InvalidFileException, AttributeError):
+        return None
+
+
 def declaration(etiquette: str, plancher: str) -> str:
     """Ce que la version étiquetée doit trouver dans coprofirst (#354, coprofirst#3023)."""
     version = ".".join(etiquette.lstrip("v").split(".")[:2])
@@ -140,21 +181,21 @@ def verdict(etapes: list[tuple[str, str, str]]) -> int:
     return 1 if ROUGE in etats else 2 if INCONNU in etats or not etapes else 0
 
 
-def etapes(confirmees: set[str]) -> tuple[list[tuple[str, str, str]], str | None, str]:
-    """Les huit jugements, le numéro de version (s'il se lit) et le commit."""
+def etapes(confirmees: set[str], commit_archive: str | None = None,
+           archive: pathlib.Path | None = None) -> tuple[list[tuple[str, str, str]], str | None, str]:
+    """Les huit jugements (neuf avec l'archive), le numéro de version (s'il se lit) et le commit."""
     faites: list[tuple[str, str, str]] = []
     _, sha = lancer("git", "rev-parse", "HEAD")
     code_f, _ = lancer("git", "fetch", "--quiet", "--tags", "origin", "main")
     _, distant = lancer("git", "rev-parse", "origin/main")
     _, sale = lancer("git", "status", "--porcelain")
-    if code_f != 0:
-        faites.append(("clone", INCONNU, "origin injoignable"))
-    elif sale or sha != distant:
-        faites.append(("clone", ROUGE, "copie modifiée, ou HEAD ≠ origin/main : on soumet le commit publié"))
-    else:
-        faites.append(("clone", OK, f"HEAD = origin/main = {sha[:7]}, propre"))
+    complet = lancer("git", "rev-parse", "--verify", f"{commit_archive}^{{commit}}")[1] if commit_archive else None
+    ancetre = bool(complet) and lancer("git", "merge-base", "--is-ancestor", sha, "origin/main")[0] == 0
+    faites.append(("clone", *juger_clone(sha, distant, sale, code_f == 0, complet, ancetre)))
 
     lue = version((RACINE / "project.yml").read_text(encoding="utf-8"))
+    if commit_archive:
+        faites.append(("archive", *juger_archive(lire_archive(archive) if archive else None, lue)))
     etiquette = f"v{lue[0]}" if lue else None
     if not lue:
         faites.append(("version", INCONNU, "MARKETING_VERSION ou CURRENT_PROJECT_VERSION illisible"))
@@ -233,6 +274,22 @@ def autotest() -> int:
     for runs, jobs, attendu in cas:
         if juger_ci(runs, jobs)[0] != attendu:
             rate.append(f"CI {runs} {jobs} : {attendu} attendu")
+    a, b = "a" * 40, "b" * 40
+    for args, attendu in [((a, a, "", True, None, False), OK), ((a, b, "", True, None, False), ROUGE),
+                          ((a, a, " M x", True, None, False), ROUGE), ((a, a, "", False, None, False), INCONNU),
+                          ((a, b, "", True, a, True), OK),            # l'archive, en retard sur main (#482)
+                          ((a, b, "", True, b, True), ROUGE),         # HEAD n'est pas le commit donné
+                          ((a, b, "", True, a, False), ROUGE),        # le commit donné n'est pas publié
+                          ((a, b, " M x", True, a, True), ROUGE)]:
+        if juger_clone(*args)[0] != attendu:
+            rate.append(f"clone {args[1][:1]} {args[4] and args[4][:1]} {args[5]} : {attendu} attendu")
+    for proprietes, attendu in [({"CFBundleShortVersionString": "1.3", "CFBundleVersion": "4"}, OK),
+                                ({"CFBundleShortVersionString": "1.3.0", "CFBundleVersion": "4"}, OK),
+                                ({"CFBundleShortVersionString": "1.3", "CFBundleVersion": "5"}, ROUGE),
+                                ({"CFBundleShortVersionString": "1.2", "CFBundleVersion": "4"}, ROUGE),
+                                (None, INCONNU)]:
+        if juger_archive(proprietes, ("1.3.0", "4"))[0] != attendu:
+            rate.append(f"archive {proprietes} : {attendu} attendu")
     for args, attendu in [((("1.2.0", "3"), "v1.2.0", None, "v1.1.0", ("1.1.0", "2")), OK),
                           ((("1.2.0", "2"), "v1.2.0", None, "v1.1.0", ("1.1.0", "2")), ROUGE),
                           ((("1.1.0", "3"), "v1.1.0", "4a3ffa7", "v1.1.0", ("1.1.0", "2")), ROUGE),
@@ -257,14 +314,19 @@ def main() -> int:
     parser.add_argument("--confirme", default="", help=f"ce que Philippe a vu : {','.join(CONFIRMATIONS)}")
     parser.add_argument("--etiqueter", action="store_true", help="tout vert : pose et pousse vX.Y.Z")
     parser.add_argument("--rapport", type=pathlib.Path, help="écrit le compte rendu (Markdown) dans ce fichier")
+    parser.add_argument("--commit-archive", help="le commit de l'archive, en retard sur origin/main (#482)")
+    parser.add_argument("--archive", type=pathlib.Path, help="le .xcarchive de ce commit (avec --commit-archive)")
     args = parser.parse_args()
     if args.autotest:
         return autotest()
+    if bool(args.commit_archive) != bool(args.archive):
+        print("❓ --commit-archive et --archive vont ensemble : le commit, et l'archive qui le prouve (#482)")
+        return 2
     inconnues = {c for c in args.confirme.split(",") if c} - set(CONFIRMATIONS)
     if inconnues:
         print(f"❓ --confirme : {', '.join(sorted(inconnues))} inconnu(s) ; permis : {', '.join(CONFIRMATIONS)}")
         return 2
-    faites, etiquette, sha = etapes({c for c in args.confirme.split(",") if c})
+    faites, etiquette, sha = etapes({c for c in args.confirme.split(",") if c}, args.commit_archive, args.archive)
     sortie = verdict(faites)
     lignes = [f"## Contrôle avant soumission — {etiquette or '?'} sur {sha[:7]}", "", "| Étape | État | Détail |",
               "|---|---|---|", *(f"| {n} | {e} | {d.replace('|', '/')} |" for n, e, d in faites), ""]

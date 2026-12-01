@@ -79,7 +79,7 @@ le disait : la procédure s'arrêtait à « Philippe la soumet ».
 | 3 | Envoyer chaque archive (Organizer › Distribute App › App Store Connect) | Philippe | `Distributions › uploadEvent › state = success` dans le plist de l'archive |
 | 4 | Attendre le traitement d'Apple (un courriel ITMS dit un refus) ; installer par TestFlight **interne** pour juger le rendu | Philippe | App Store Connect › TestFlight : le build X « Prêt à tester » |
 | 5 | Dans App Store Connect › Distribution, créer la version X.Y **iOS** et, si la version embarque l'Apple TV, la version X.Y **tvOS** ; y rattacher le build ; Nouveautés, description, notes de revue ; captures iPhone, iPad 13 pouces, **Apple Watch** (iOS, depuis la 1.2) et, le cas échéant, **Apple TV** (tvOS) ; App Privacy ; **choisir la publication** (manuelle ou automatique : le bouton radio, voir « Publication ») | Philippe | ce qu'il voit, confirmé au pas 6 par `--confirme` |
-| 6 | `python3 scripts/avant_soumission.py --confirme …` vert sur `HEAD` = `origin/main` = le commit des archives, puis `--etiqueter` (pose `vX.Y.Z`) — **après** le « oui » écrit de Philippe pour CETTE version | moi | sortie 0, étiquette poussée |
+| 6 | `python3 scripts/avant_soumission.py --confirme …` vert sur le commit des archives, puis `--etiqueter` (pose `vX.Y.Z`) — **après** le « oui » écrit de Philippe pour CETTE version. Au plus tôt, `HEAD` = `origin/main` ; si `main` a avancé depuis l'archive, dans un worktree détaché au commit de l'archive, avec `--commit-archive <sha> --archive <chemin.xcarchive>` : le commit doit être un ancêtre de `origin/main`, et l'archive porter sa version et son build (#482) | moi | sortie 0, étiquette poussée |
 | 7 | Déclarer la version dans coprofirst (contrat figé, `EN_CIRCULATION`) — la ligne que dit le compte rendu du pas 6 | moi | le ticket ou la PR de coprofirst |
 | 8 | « Ajouter pour vérification », puis soumettre (iOS, et tvOS s'il y a lieu) | Philippe | état « En attente de vérification », puis « Prêt à la distribution » |
 | 9 | Constater la publication : `python3 scripts/verifier_publication.py` — la fiche publique du magasin, iPhone et iPad, la montre parmi ses appareils, et la fiche tvOS pour l'Apple TV quand `PLATEFORMES["tv"]` dit la version qui l'embarque | moi | sortie 0, collée dans le ticket de la version, qui se ferme alors |
@@ -143,7 +143,8 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
   l'Apple TV n'ouvre pas d'adresse), versionnée dans `confidentialite.md` §9. Avant
   l'approbation, la politique du site doit décrire la TV (coprofirst-site#189) : elle disait
   « pas publiée ». ⚠️ Les pas 6 et 7 n'ont été joués qu'après l'envoi : `main` avait avancé
-  depuis l'archive, et `avant_soumission.py` exige `HEAD` = `origin/main`. Une version sur
+  depuis l'archive, et `avant_soumission.py` exigeait `HEAD` = `origin/main` — depuis #482,
+  `--commit-archive` et `--archive` jugent le commit de l'archive (pas 6). Une version sur
   l'Apple TV seule s'inscrit dans `TV_SEULE` de `verifier_publication.py`.
   Le champ « Nouveautés » a disparu de la page après l'enregistrement : rien à coller.
   S'il revient, ce texte, sans écran de hall ni conseil :
@@ -176,7 +177,7 @@ la suppression est une **demande** traitée par l'administration (arbitrage du 1
 ## Avant CHAQUE soumission : la commande de contrôle (#205)
 
 `python3 scripts/avant_soumission.py` juge le commit exact à soumettre (`HEAD` =
-`origin/main`) et refuse sur le moindre rouge comme sur un INCONNU : CI complète verte
+`origin/main`, ou le commit de l'archive donné par `--commit-archive`, avec `--archive` : #482) et refuse sur le moindre rouge comme sur un INCONNU : CI complète verte
 (interface comprise), concordance avec le contrat servi en production, contrôle du dépôt,
 aucun ticket `bloque-soumission` ouvert, écrans principaux en sombre et en très grand
 texte au simulateur (captures dans `.build/Soumission/`). Ce que seul Philippe voit —
