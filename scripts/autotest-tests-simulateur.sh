@@ -17,11 +17,15 @@
 #     simulateur (#108) ; le verrou commun du poste pris d'abord, ni repris s'il est
 #     tenu, ni en CI, et son absence dite (#255) ;
 #   - un build pour six lots (#408) : le build seul, les produits reçus, absents, mêlés ou
-#     d'un autre Xcode ;
+#     d'un autre Xcode, et un build muet INCONNU (#469) — dans scripts/autotest-produits-tests.sh,
+#     sourcé ici ;
 #   - la limite par test posée, et un xcodebuild muet coupé, INCONNU, son test nommé (#457).
 #
 # Un contrôle qui ne refuse rien ne prouve rien : chaque cas a été vu rouge en
 # retirant la ligne qu'il éprouve.
+
+# Le build pour six lots et ses produits (#408, #469) : un morceau à part, sourcé.
+source scripts/autotest-produits-tests.sh
 
 autotest() {
   local d rate=0
@@ -45,7 +49,11 @@ case "$1" in
   test-without-building) exit "$(cat "$FAUX_DOSSIER/sortie-relance")" ;;
   # Un build pour six lots (#408) : la version de Xcode, et le build seul.
   -version) printf 'Xcode 26.6\nBuild version 17F00\n' ;;
-  build-for-testing) cat "$FAUX_DOSSIER/journal-build" 2>/dev/null; exit 0 ;;
+  build-for-testing)
+    cat "$FAUX_DOSSIER/journal-build" 2>/dev/null
+    # Un build qui gèle sans un mot (#469), retenu tant que le fichier existe.
+    while [ -f "$FAUX_DOSSIER/geler-build" ]; do sleep 0.1; done
+    exit 0 ;;
   simctl)
     case "$2" in
       list)
@@ -296,50 +304,7 @@ FAUX
   fi
   rm -f "$d/demarrage-rate"
 
-  # Un build pour six lots (#408) : le build seul ne joue rien et écrit la version de Xcode ;
-  # un lot SANS_BUILD ne lance jamais `test`, et des produits absents, mêlés ou d'un autre
-  # Xcode rendent INCONNU, sans un test joué. $1 nom, $2 sortie attendue, $3 la variable.
-  produits() {
-    rm -f "$d/appels"
-    echo 0 > "$d/sortie-relance"
-    echo "$vert" > "$d/resume.json"
-    local sortie
-    ( export "$3=oui"
-      FAUX_DOSSIER=$d XCODEBUILD=$d/faux XCRUN=$d/faux MESURER=0 DESTINATION='platform=iOS Simulator,id=X' \
-        RESULTATS=$d/r GITHUB_STEP_SUMMARY=$d/resume.md PROJET=$d/projet SOURCES_TESTS=$d/sources \
-        VEILLE_DU_POSTE=non CAFEINE=$cafeine PMSET_JOURNAL=$d/pmset PRODUITS=$d/produits passer ) > "$d/sortie.txt" 2>&1
-    sortie=$?
-    [ "$sortie" = "$2" ] || { echo "❌ $1 : sortie $sortie (attendu $2)"; rate=$((rate + 1)); }
-    if grep -q '^test ' "$d/appels" 2>/dev/null; then echo "❌ $1 : un build par \`test\`"; rate=$((rate + 1)); fi
-  }
-  rm -rf "$d/produits"
-  produits "build seul" 0 CONSTRUIRE_SEUL
-  # Toutes les images, pas celles du seul appareil du build : l'iPad joue ces produits (#461).
-  grep -q '^build-for-testing -project .* ENABLE_ONLY_ACTIVE_RESOURCES=NO$' "$d/appels" && ! grep -q '^test-without-building' "$d/appels" \
-    && [ "$(cat "$d/produits/version-xcode.txt" 2>/dev/null)" = "Xcode 26.6 Build version 17F00" ] \
-    || { echo "❌ le build seul ne construit pas pour tous les appareils, joue des tests ou n'écrit pas sa version de Xcode"; rate=$((rate + 1)); }
-  # Un catalogue aminci malgré l'option : le build échoue, plutôt qu'un iPad joué sans ses images.
-  echo 'actool --filter-for-thinning-device-configuration iPhone18,1' > "$d/journal-build"
-  produits "build aminci pour un appareil : échec" 1 CONSTRUIRE_SEUL
-  rm -f "$d/journal-build"
-  produits "produits sans .xctestrun : INCONNU" 2 SANS_BUILD
-  ! grep -q '^test-without-building' "$d/appels" \
-    || { echo "❌ des tests joués sans produits"; rate=$((rate + 1)); }
-  touch "$d/produits/CoproFirst_iphonesimulator.xctestrun"
-  produits "produits reçus : vert" 0 SANS_BUILD
-  # Les lots de la CI jouent `test-without-building` : la limite par test y est aussi (#457).
-  grep -q '^test-without-building .*-test-timeouts-enabled YES .*-maximum-test-execution-time-allowance 2400' "$d/appels" \
-    || { echo "❌ les produits reçus jouent sans la limite par test (#457)"; rate=$((rate + 1)); }
-  grep -q '^test-without-building -xctestrun '"$d"'/produits/CoproFirst_iphonesimulator.xctestrun' "$d/appels" \
-    && grep -q '^Produits reçus : CoproFirst_iphonesimulator.xctestrun, Xcode 26.6' "$d/resume.md" \
-    || { echo "❌ les produits reçus ne se jouent pas par leur .xctestrun, ou ne se disent pas"; rate=$((rate + 1)); }
-  touch "$d/produits/Autre.xctestrun"
-  produits "produits mêlés : INCONNU" 2 SANS_BUILD
-  rm "$d/produits/Autre.xctestrun"
-  echo "Xcode 27.2 Build version 18A00" > "$d/produits/version-xcode.txt"
-  produits "produits d'un autre Xcode : INCONNU" 2 SANS_BUILD
-  ! grep -q '^test-without-building' "$d/appels" \
-    || { echo "❌ des produits d'un autre Xcode joués"; rate=$((rate + 1)); }
+  autotest_produits
 
   # ── Le verrou, l'arrêt et l'extinction : de vrais passages, chacun dans son processus ──
   # $1 nom (sa sortie va dans $d/$1.txt), puis des variables d'environnement en plus.
