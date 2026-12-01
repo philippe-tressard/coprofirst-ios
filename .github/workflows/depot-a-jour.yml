@@ -103,4 +103,7 @@ jobs:
         if: failure() || needs.juger.result != 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          # Un juge annulé : remplacé par la poussée suivante (la concurrence ci-dessus), rien ne se
+          # signale ; sans run plus récent, une annulation étrangère, l'alerte part (#497, #476).
+          JUGE_ANNULE: ${{ needs.juger.result == 'cancelled' }}
         run: python3 -I scripts/signaler_rouge.py --signaler
