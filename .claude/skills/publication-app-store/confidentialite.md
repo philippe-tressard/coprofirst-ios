@@ -395,6 +395,7 @@ changé.
 | même page › *Publish* | publier les réponses ; relire l'étiquette affichée : « Data Linked to You », aucune ligne « Data Used to Track You » |
 | la version › *App Information* / fiche › *Description* | remplacer la description entière par le bloc « Description » ci-dessous |
 | la version › *App Review Information* › *Notes* | coller le bloc « Texte à coller » de [`notes-revue.md`](notes-revue.md) |
+| *Confidentialité de l'app* › *Politique de confidentialité* › *Politique de confidentialité Apple TV* | coller le bloc « Politique de confidentialité Apple TV » ci-dessous (exigé pour soumettre une page tvOS, constaté le 30/11/2026, #320) |
 
 L'adresse de la politique est celle que l'app affiche déjà :
 `CoproFirst/Entree/Contenu/Genere/ContenuEmbarque.swift` › `https://coprofirst.fr/confidentialite.html`.
@@ -468,3 +469,28 @@ Un compte dans une résidence équipée de CoproFirst est nécessaire. CoproFirs
 soumise. Il y avait ici une seconde note, en français, qui décrivait encore la
 notification générique et le niveau *time-sensitive* après l'extinction du relais
 (#343) : elle est retirée.
+
+### Politique de confidentialité Apple TV
+
+Saisie par Philippe le 30/11/2026 (version tvOS 1.3, #320). L'Apple TV n'ouvre pas
+d'adresse : App Store Connect demande le texte lui-même. Il dit ce que fait `CoproFirstTV/`
+(son manifeste, `Audience/MesureDeLaTV.swift`, `Appairage/MemoireEcran.swift`,
+`Fil/CodeQR.swift`) et concorde avec la section Apple TV de la politique du site
+(coprofirst-site#189). « Aucune mesure d'audience pour l'éditeur » : la résidence compte les
+écrans vus, l'éditeur rien.
+
+```text
+CoproFirst sur Apple TV — politique de confidentialité
+
+L'application Apple TV affiche, en lecture seule, ce que voit le compte d'un résident dans sa résidence : ses notifications non lues, le fil de la résidence et la communauté. Elle parle directement au site de la résidence choisie (son adresse saisie, ou la démonstration) ; il n'y a pas d'annuaire des résidences. Rien ne part vers l'éditeur de l'application.
+
+Appairage. La TV affiche un code de huit lettres, valable dix minutes, que vous confirmez depuis l'application iPhone (Profil > Mes TV). La résidence remet alors à la TV un jeton qui ne permet que de lire ces contenus : rien ne peut être publié ni modifié depuis la TV, et aucun compte ne s'y crée. « Retirer » dans Mes TV, ou « Désappairer » sur la TV, met fin à l'appairage.
+
+Ce que la TV garde. L'adresse de la résidence et le jeton d'appairage, dans le Trousseau de l'Apple TV, sans synchronisation iCloud. Ce qu'elle affiche est lu en mémoire seulement et n'est pas conservé.
+
+Statistiques de visite. Comme l'application iPhone et le site, la résidence compte les écrans vus sur la TV (le fil, et la seule classe d'appareil « Apple TV », jamais un identifiant de l'appareil), rattachés au compte appairé, pour ses propres statistiques. Si vous avez refusé la collecte de statistiques de navigation (Profil > Vos droits (RGPD) sur l'iPhone), les écrans vus sur la TV ne sont pas comptés non plus.
+
+Ce que la TV ne fait pas : aucun suivi, aucune publicité, aucune mesure d'audience pour l'éditeur, aucun achat intégré, aucune notification, aucune bibliothèque de mesure ni de rapport de plantage. Les QR codes affichés sont dessinés sur l'appareil ; ils ne contiennent que l'adresse d'une page de la résidence, qui demande une connexion.
+
+Les données du compte (ce que vous lisez et écrivez dans la résidence) sont tenues par la résidence, sous sa propre politique de confidentialité. Politique complète de CoproFirst : https://coprofirst.fr/confidentialite.html — Vos droits auprès de l'éditeur : contact@coprofirst.fr ; réclamation possible auprès de la CNIL.
+```

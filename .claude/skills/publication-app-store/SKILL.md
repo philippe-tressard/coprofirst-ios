@@ -135,8 +135,16 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
   monte avec lui, et le champ « Version » de la page tvOS se règle sur elle.
   Le 30/11, l'archive **1.3 (4)** (`main` 0418e48, avec la mesure de la TV, #467) est
   faite au poste, envoyée et rattachée à la page tvOS ; ses notes de revue disent la
-  mesure (#470). Reste, avant de soumettre : la CI de `main` verte à ce commit, et le
-  « oui » écrit de Philippe.
+  mesure (#470). CI de `main` verte à ce commit (le lot d'interface 3/6, tombé sur une
+  requête d'accessibilité expirée, relancé vert) ; « oui » écrit de Philippe le 30/11.
+  **Soumise le 30/11/2026 à 19 h 14**, tvOS seule, publication **automatique**. App Store
+  Connect a d'abord refusé l'ajout : une page tvOS exige la **« Politique de confidentialité
+  Apple TV »** (App Store › Confidentialité de l'app › Politique de confidentialité, un texte :
+  l'Apple TV n'ouvre pas d'adresse), versionnée dans `confidentialite.md` §9. Avant
+  l'approbation, la politique du site doit décrire la TV (coprofirst-site#189) : elle disait
+  « pas publiée ». ⚠️ Les pas 6 et 7 n'ont été joués qu'après l'envoi : `main` avait avancé
+  depuis l'archive, et `avant_soumission.py` exige `HEAD` = `origin/main`. Une version sur
+  l'Apple TV seule s'inscrit dans `TV_SEULE` de `verifier_publication.py`.
   Le champ « Nouveautés » a disparu de la page après l'enregistrement : rien à coller.
   S'il revient, ce texte, sans écran de hall ni conseil :
 
