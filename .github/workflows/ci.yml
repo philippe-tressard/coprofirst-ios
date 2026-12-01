@@ -337,6 +337,13 @@ jobs:
           bash scripts/tests-simulateur.sh "${filtres[@]}" || statut=$?
           minutes=$(( (SECONDS - debut + 59) / 60 ))
           echo "Lot $LOT : $minutes min de tests, build reçu du job « Build des tests d'interface » (budget $BUDGET_LOT)" >> "$GITHUB_STEP_SUMMARY"
+          # Le temps HORS tests (simulateur, désinstallation, installation), plafond 10 min :
+          # signalé par une annotation d'erreur, le lot n'en devient pas rouge (#440).
+          hors=$(python3 -I scripts/hors_tests.py "$(( SECONDS - debut ))" "$LOT" \
+            .build/Resultats/tests.log .build/Resultats/relance.log) \
+            || hors="Lot $LOT : temps hors tests INCONNU — scripts/hors_tests.py en échec"
+          echo "$hors"
+          grep -v '^::' <<< "$hors" >> "$GITHUB_STEP_SUMMARY"
           [ "$statut" = 0 ] || exit "$statut"
           if [ "$minutes" -gt "$BUDGET_LOT" ]; then
             echo "::error::lot $LOT : $minutes min > $BUDGET_LOT — rééquilibrer les LOT_ sur les durées mesurées (#243)"
