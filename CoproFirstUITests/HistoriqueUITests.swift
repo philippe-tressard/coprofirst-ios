@@ -26,7 +26,7 @@ final class HistoriqueUITests: XCTestCase {
     @MainActor
     private func ouvrirLesGestes(_ id: Int, dans app: XCUIApplication) {
         let gestes = app.elementAcces("historique.gestes.\(id)")
-        for _ in 0..<6 where !(gestes.exists && gestes.isHittable) { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !(gestes.exists && gestes.isHittable)) { app.swipeUp() }
         XCTAssertTrue(gestes.exists, "l'entrée \(id) offre ses gestes")
         app.toucher(gestes)
     }

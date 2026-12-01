@@ -21,6 +21,10 @@
 # (#390) — une variable qui reçoit leur identifiant est jugée comme lui.
 # Et le détail d'une affaire s'ouvre par `app.ouvrirAffaire(carte, numero:)` (#458) : un toucher nu
 # suivi de `attendreDetailAffaire(…)` est refusé.
+# Une boucle de gestes passe par `Attente.repeter(auPlus:tantQue:_:)` (#494) : aucun
+# `for … in … where …` dans les tests d'interface (iPhone, TV, montre). `where` FILTRE les tours
+# sans sortir de la boucle — l'élément arrivé, la condition se réévaluait à chaque tour restant
+# (≈ 77 min sur 249 des tests d'interface, main bea1d9c).
 # Appelé par scripts/verifier-depot.sh. Sortie : 0 conforme, 1 refus.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -46,6 +50,8 @@ CoproFirstUITests/AffairesUITests.swift CoproFirstUITests/ConfirmationHoteUITest
 # $@ : les fichiers à lire. Rend le nombre de `tap()` directs hors commentaires.
 compter_tap() { cat "$@" /dev/null | grep -E '\.tap\(\)' | grep -vcE '^[[:space:]]*///?' ; }
 compter_balayages() { cat "$@" /dev/null | grep -E '\.swipe(Left|Right)\(\)' | grep -vcE '^[[:space:]]*///?' ; }
+# $@ : les fichiers à lire. Rend leurs lignes `for … in … where …`, hors commentaires, nommées.
+boucles_where() { grep -nHE '(^|[^[:alnum:]_])for [^{]* in [^{]* where ' "$@" /dev/null | grep -vE '^[^:]+:[0-9]+:[[:space:]]*///?' ; }
 
 autotest() {
   local d ok=0
@@ -55,6 +61,10 @@ autotest() {
   [ "$(compter_tap)" = 0 ] || ok=1
   printf '        onglet.swipeLeft()\n        // un swipeRight() se nomme ici\n' > "$d/b"
   [ "$(compter_balayages "$d/b")" = 1 ] || ok=1
+  printf '        for _ in 0..<6 where !x.isHittable { app.swipeUp() }\n        /// for _ in 0..<n where …\n' > "$d/c"
+  printf '        Attente.repeter(auPlus: 6, tantQue: !x.isHittable) { app.swipeUp() }\n        for y in ys { }\n' > "$d/e"
+  [ "$(boucles_where "$d/c" | wc -l | tr -d ' ')" = 1 ] || ok=1
+  [ -z "$(boucles_where "$d/e")" ] || ok=1
   rm -rf "${d:?}"
   return $ok
 }
@@ -79,6 +89,14 @@ done
 # shellcheck disable=SC2086
 BALAYAGES=$(compter_balayages $FICHIERS)
 [ "$BALAYAGES" = 0 ] || { echo "❌ $BALAYAGES swipeLeft()/swipeRight() directs — app.toucher, app.balayer, $POINT_ATTENTE"; fautes=1; }
+BOUCLES=$(git ls-files 'CoproFirstUITests/*.swift' 'CoproFirstTVUITests/*.swift' 'CoproFirstWatchUITests/*.swift')
+# shellcheck disable=SC2086
+WHERE=$(boucles_where $BOUCLES)
+[ -z "$WHERE" ] || {
+  echo "$WHERE"
+  echo "❌ boucle for … where dans les tests d'interface : elle ne s'arrête pas à l'arrivée — Attente.repeter(auPlus:tantQue:_:), $POINT_ATTENTE (#494)"
+  fautes=1
+}
 # Son autotest est joué par verifier-depot.sh, comme celui de tout script à `--autotest`.
 command -v python3 >/dev/null || { echo "❌ INCONNU : python3 absent, touchers d'onglet non lus (#334)"; exit 1; }
 # shellcheck disable=SC2086

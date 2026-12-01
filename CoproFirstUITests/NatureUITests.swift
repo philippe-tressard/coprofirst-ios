@@ -44,7 +44,7 @@ final class NatureUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("fil.ticket_ouvert:41").apparait(), "le fil est chargé")
         let datee = app.elementAcces("fil.ticket_mis_a_jour:44")
         // Une carte de très grand texte dépasse l'écran en hauteur : on la veut présente, pas « touchable ».
-        for _ in 0..<16 where !datee.exists || datee.frame.minY > app.frame.height { app.swipeUp() }
+        Attente.repeter(auPlus: 16, tantQue: !datee.exists || datee.frame.minY > app.frame.height) { app.swipeUp() }
         XCTAssertTrue(datee.label.contains("Calendrier"), datee.label)
         let carte = datee.frame
         XCTAssertLessThanOrEqual(carte.maxX, app.frame.width, "la carte ne déborde pas de l'écran : \(carte)")
@@ -53,7 +53,7 @@ final class NatureUITests: XCTestCase {
 
     @MainActor
     private func defiler(_ app: XCUIApplication, jusqua carte: XCUIElement) {
-        for _ in 0..<16 where !carte.exists || !carte.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 16, tantQue: !carte.exists || !carte.isHittable) { app.swipeUp() }
         XCTAssertTrue(carte.isHittable, "la carte est à l'écran")
     }
 }

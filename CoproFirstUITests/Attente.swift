@@ -26,6 +26,25 @@ enum Attente {
     static let effet: TimeInterval = 10
     /// Au plus deux reprises : au-delà, ce n'est plus un toucher perdu, c'est un défaut.
     static let reprises = 2
+
+    /// Le geste répété TANT QUE `condition` tient, au plus `essais` fois, et ARRÊTÉ dès qu'elle
+    /// ne tient plus (#494). La seule boucle de gestes des tests : `for _ in 0..<n where …`
+    /// FILTRE les tours sans sortir de la boucle — l'élément arrivé, la condition (une requête
+    /// d'accessibilité, 1 à 6 s en CI) se réévaluait à chaque tour restant, jusqu'à 2 × 40 fois
+    /// pour rien : ≈ 77 min sur 249 des tests d'interface (main bea1d9c, 01/12/2026), dont 24
+    /// des 27,5 de SuppressionCompteUITests. `true` si la condition a cessé de tenir ; `false`,
+    /// les essais épuisés (le dernier geste n'est pas vérifié : à l'appelant de le lire).
+    @MainActor
+    @discardableResult
+    static func repeter(
+        auPlus essais: Int, tantQue condition: @autoclosure () -> Bool, _ geste: () -> Void
+    ) -> Bool {
+        for _ in 0..<essais {
+            guard condition() else { return true }
+            geste()
+        }
+        return false
+    }
 }
 
 extension XCUIElement {
@@ -92,9 +111,7 @@ extension XCUIApplication {
     func amener(_ element: XCUIElement, auDessusDe borne: XCUIElement, essais: Int = 8) -> Bool {
         let arrive = { !borne.exists || element.frame.maxY + 8 <= borne.frame.minY }
         _ = element.sonde()
-        for _ in 0..<essais where !(element.exists && arrive()) {
-            swipeUp(velocity: .slow)
-        }
+        Attente.repeter(auPlus: essais, tantQue: !(element.exists && arrive())) { swipeUp(velocity: .slow) }
         return element.exists && arrive()
     }
 
@@ -103,12 +120,14 @@ extension XCUIApplication {
     fileprivate func amener(_ element: XCUIElement, essais: Int, jusqua arrive: () -> Bool) -> Bool {
         _ = element.sonde()
         let fenetre = windows.firstMatch
+        // Arrivé dans un sens, l'autre n'est pas tenté : `repeter` rend `true`.
         for (depart, arrivee) in [(0.5, 0.25), (0.25, 0.5)] {
-            for _ in 0..<essais where !(element.exists && arrive()) {
+            let atteint = Attente.repeter(auPlus: essais, tantQue: !(element.exists && arrive())) {
                 let vers = fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: arrivee))
                 fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: depart))
                     .press(forDuration: 0.05, thenDragTo: vers)
             }
+            if atteint { break }
         }
         return element.exists
     }
@@ -127,7 +146,7 @@ extension XCUIApplication {
         let fenetre = windows.firstMatch
         let origine = fenetre.coordinate(withNormalizedOffset: .zero)
         let arrive = { element.exists && fenetre.frame.contains(element.frame) }
-        for _ in 0..<essais where !arrive() {
+        Attente.repeter(auPlus: essais, tantQue: !arrive()) {
             let repere = element.exists ? element : (rangee ?? element)
             let hauteur = repere.frame.midY - fenetre.frame.minY
             let sens: CGFloat = !element.exists || element.frame.minX > fenetre.frame.midX ? 1 : -1
@@ -267,7 +286,7 @@ extension XCUIApplication {
     ) {
         XCTAssertTrue(onglet.apparait(), "à toucher : l'onglet \(onglet) absent", file: file, line: line)
         // De côté, `toucher` fait glisser la rangée ; au-dessus (la page a défilé), on la remonte.
-        for _ in 0..<6 where !onglet.isHittable && !deCote(onglet) { swipeDown() }
+        Attente.repeter(auPlus: 6, tantQue: !onglet.isHittable && !deCote(onglet)) { swipeDown() }
         let retenu = descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND isSelected == true", onglet.identifier)).firstMatch
         toucher(onglet, jusqua: effet ?? retenu, file: file, line: line)

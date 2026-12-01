@@ -94,7 +94,7 @@ final class EspaceCSUITests: XCTestCase {
         app.toucher(app.descendants(matching: .any)["Annuler"].firstMatch)
         let syndic = app.elementAcces("cs.annuaire.syndic.0")
         XCTAssertTrue(syndic.apparait(), "le syndic")
-        for _ in 0..<8 where !syndic.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 8, tantQue: !syndic.isHittable) { app.swipeUp() }
         LancementCaptures.capturer("cs-6-annuaire-syndic")
     }
 }

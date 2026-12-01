@@ -63,7 +63,7 @@ final class AvisReglementUITests: XCTestCase {
         // encore (`LazyVStack`), surtout en grand texte (#334).
         app.toucher(onglet, jusqua: element(app, "reglement.question"))
         let carte = app.descendants(matching: .any)[question].firstMatch
-        for _ in 0..<4 where !(carte.sonde() && carte.isHittable) {
+        Attente.repeter(auPlus: 4, tantQue: !(carte.sonde() && carte.isHittable)) {
             app.swipeUp()
         }
         app.toucher(carte)

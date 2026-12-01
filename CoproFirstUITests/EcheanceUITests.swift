@@ -60,15 +60,16 @@ final class EcheanceUITests: XCTestCase {
         let autres = app.elementAcces("affaire.agenda.autres")
         XCTAssertTrue(autres.exists, "« Autre agenda… »")
         LancementCaptures.capturer("agenda-1-menu-partager")
-        app.toucher(autres)
-        XCTAssertTrue(app.buttons["Google Agenda"].apparait(), "les pages servies du rendez-vous")
+        // Jusqu'aux pages servies : sous charge, le toucher se perdait et rien ne s'ouvrait (#478,
+        // PR #475). Le menu refermé, « Autre agenda… » n'existe plus : la reprise s'arrête là.
+        app.toucher(autres, jusqua: app.buttons["Google Agenda"])
         XCTAssertTrue(app.buttons["Outlook — Microsoft 365"].exists)
         LancementCaptures.capturer("agenda-2-autres-agendas")
     }
 
     @MainActor
     private func defiler(_ app: XCUIApplication, jusqua carte: XCUIElement) {
-        for _ in 0..<16 where !carte.exists || !carte.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 16, tantQue: !carte.exists || !carte.isHittable) { app.swipeUp() }
         XCTAssertTrue(carte.isHittable, "la carte est à l'écran")
     }
 }

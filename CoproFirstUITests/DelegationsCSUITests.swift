@@ -102,7 +102,7 @@ final class DelegationsCSUITests: XCTestCase {
             "le lieu retenu, nommé par le serveur (#130)")
         LancementCaptures.capturer("cs-annonces-hall-1-nouvelle")
         let creer = app.elementAcces("nouvelle-annonce-hall.creer")
-        for _ in 0..<6 where !creer.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !creer.isHittable) { app.swipeUp() }
         app.toucher(creer)
         XCTAssertTrue(app.elementAcces("annonce-hall.7").apparait(), "les archives s'ouvrent")
         LancementCaptures.capturer("cs-annonces-hall-2-archives")

@@ -141,7 +141,9 @@ extension XCUIApplication {
     func ouvrirDansPlus(_ libelle: String, jusqua effet: XCUIElement) {
         let plus = descendants(matching: .any)["Plus"].firstMatch
         XCTAssertTrue(plus.apparait())
-        toucher(plus)
+        // Jusqu'au titre de la page Plus : nu, un toucher perdu sur un simulateur froid laissait
+        // la page d'avant, et `amener` cherchait l'entrée vingt défilements durant (#478, PR #493).
+        toucher(plus, jusqua: navigationBars["Plus"])
         let entree = libelleAcces(libelle)
         XCTAssertTrue(amener(entree), "« \(libelle) » dans Plus")
         // Touchée par son IDENTIFIANT (« plus.espace-cs ») : le libellé, lui, se retrouve sur la
