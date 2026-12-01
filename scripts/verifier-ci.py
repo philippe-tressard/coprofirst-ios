@@ -6,7 +6,8 @@
 1. Le job « Dépôt » n'a qu'une étape `run`, et c'est `verifier-depot.sh` (#241) — outre l'alerte
    d'un rouge, le dernier pas de chaque job.
 
-Le poste, le hook pre-commit et la CI jouent alors exactement la même chose : le
+Le poste, le hook pre-commit et la CI jouent alors exactement la même chose (le hook y
+ajoute SwiftLint, que le job « Unitaires » joue en CI : `style-avant-commit.sh`, #491) : le
 16/11/2026, #240 est passée au poste puis a rougi en CI sur `verifier-logo.sh`, une
 étape que seul le job jouait. Un contrôle de plus s'ajoute DANS `verifier-depot.sh`
 (ou `scripts/controles-distants.sh`), jamais en étape du job.
@@ -58,6 +59,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
+import hors_build  # noqa: E402  (la liste « hors build » et son juge, #486)
 import portee  # noqa: E402  (la liste des dossiers, #341)
 import signaler_rouge  # noqa: E402  (l'alerte d'un rouge, #362)
 
@@ -344,6 +346,9 @@ def main() -> int:
     alertes = signaler_rouge.ecarts({f.name: f.read_text(encoding="utf-8")
                                      for f in sorted(WORKFLOW.parent.glob("*.yml"))})
     messages += alertes or ["✅ chaque job de chaque workflow finit par l'alerte d'un rouge (#362)"]
+    hors = hors_build.juger(RACINE)
+    messages += hors or ["✅ aucune entrée « hors build » n'est atteinte par un job que la détection saute (#486)"]
+    alertes += hors
     code = 1 if code == 1 or any(m.startswith("❌") for m in alertes) else max(code, 2 if alertes else 0)
     print("\n".join(messages))
     return code
