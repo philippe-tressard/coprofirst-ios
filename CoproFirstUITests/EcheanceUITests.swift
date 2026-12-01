@@ -60,8 +60,9 @@ final class EcheanceUITests: XCTestCase {
         let autres = app.elementAcces("affaire.agenda.autres")
         XCTAssertTrue(autres.exists, "« Autre agenda… »")
         LancementCaptures.capturer("agenda-1-menu-partager")
-        app.toucher(autres)
-        XCTAssertTrue(app.buttons["Google Agenda"].apparait(), "les pages servies du rendez-vous")
+        // Jusqu'aux pages servies : sous charge, le toucher se perdait et rien ne s'ouvrait (#478,
+        // PR #475). Le menu refermé, « Autre agenda… » n'existe plus : la reprise s'arrête là.
+        app.toucher(autres, jusqua: app.buttons["Google Agenda"])
         XCTAssertTrue(app.buttons["Outlook — Microsoft 365"].exists)
         LancementCaptures.capturer("agenda-2-autres-agendas")
     }
