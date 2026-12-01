@@ -24,7 +24,7 @@ final class AdminUITests: XCTestCase {
 
         // À traiter : la file du conseil, puis une demande de profil approuvée.
         let demande = app.elementAcces("admin.demande.41")
-        for _ in 0..<8 where !demande.sonde() || !demande.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 8, tantQue: !demande.sonde() || !demande.isHittable) { app.swipeUp() }
         XCTAssertTrue(demande.exists, "les demandes de profil")
         LancementCaptures.capturer("admin-1-a-traiter")
         app.elementAcces("admin.demande.41.approuver").tap()
@@ -45,7 +45,7 @@ final class AdminUITests: XCTestCase {
             app.elementAcces("onglet.utilisateurs"), jusqua: app.elementAcces("admin.utilisateurs.recherche"))
         let parExploitant = app.elementAcces("admin.fiche.operateur-exploitant")
         ouvrirLaFiche("sacha", 15, app)
-        for _ in 0..<6 where !parExploitant.sonde() { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !parExploitant.sonde()) { app.swipeUp() }
         XCTAssertTrue(parExploitant.exists, "le texte, à la place du geste")
         XCTAssertFalse(app.elementAcces("admin.fiche.role.operateur").exists, "aucun geste non servi")
         LancementCaptures.capturer("admin-3-fiche-operateur-exploitant")
@@ -53,7 +53,7 @@ final class AdminUITests: XCTestCase {
 
         ouvrirLaFiche("camille", 11, app)
         let retirerCS = app.elementAcces("admin.fiche.role.conseil_syndical")
-        for _ in 0..<6 where !retirerCS.sonde() { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !retirerCS.sonde()) { app.swipeUp() }
         app.toucher(retirerCS)
         XCTAssertTrue(
             app.libelleAcces("Retirer le rôle Conseil syndical de votre compte").apparait(),
@@ -93,7 +93,7 @@ final class AdminUITests: XCTestCase {
         // Les gestes sont au bas du formulaire, dont les cellules naissent au défilement.
         let communaute = app.elementAcces("admin.fiche.communaute")
         let supprimer = app.elementAcces("admin.fiche.supprimer")
-        for _ in 0..<6 where !supprimer.exists { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !supprimer.exists) { app.swipeUp() }
         XCTAssertTrue(supprimer.exists, "l'administrateur peut supprimer")
         XCTAssertTrue(communaute.exists, "l'administrateur peut interdire la communauté")
         LancementCaptures.capturer("admin-3-fiche-gestes")
@@ -113,7 +113,7 @@ final class AdminUITests: XCTestCase {
         XCTAssertTrue(alix.apparait())
         alix.tap()
         let ajouterCS = app.elementAcces("admin.fiche.role.conseil_syndical")
-        for _ in 0..<6 where !ajouterCS.exists { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !ajouterCS.exists) { app.swipeUp() }
         XCTAssertTrue(ajouterCS.exists, "« + CS », servi par le serveur")
         XCTAssertFalse(app.elementAcces("admin.fiche.role.operateur").exists, "aucun geste non servi")
         LancementCaptures.capturer("admin-3-fiche-roles")
@@ -137,7 +137,7 @@ final class AdminUITests: XCTestCase {
         LancementCaptures.capturer("admin-5-telemetrie-annee")
         // L'accès, site ou application, servi au-dessus du plancher (coprofirst#2726), sous le graphe.
         let accesApp = app.elementAcces("admin.telemetrie.acces.ios")
-        for _ in 0..<6 where !accesApp.exists { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !accesApp.exists) { app.swipeUp() }
         XCTAssertTrue(accesApp.exists, "les vues de l'app, servies")
     }
 
@@ -197,7 +197,7 @@ final class AdminUITests: XCTestCase {
         }
         plus.tap()
         let admin = app.libelleAcces("Admin")
-        for _ in 0..<6 where !admin.sonde() || !admin.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !admin.sonde() || !admin.isHittable) { app.swipeUp() }
         // Jusqu'à la barre du Paramétrage : un toucher perdu sous charge se reprend, et se
         // déclare (#183) — deux rouges de suite en CI sur #455, onglet absent après le toucher.
         app.toucher(admin, jusqua: app.elementAcces("onglet.maintenance"))

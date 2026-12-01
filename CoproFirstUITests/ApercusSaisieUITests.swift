@@ -19,7 +19,7 @@ final class ApercusSaisieUITests: XCTestCase {
         app.ouvrirLeProfil()
         let modifier = app.elementAcces("profil.modifierIdentite")
         XCTAssertTrue(modifier.apparait(), "le Profil, une fois le compte lu")
-        for _ in 0..<6 where !modifier.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 6, tantQue: !modifier.isHittable) { app.swipeUp() }
         app.toucher(modifier)
         XCTAssertTrue(
             app.elementDisant("profil.identite.nom-affiche", "Résident EXEMPLE").apparait(),
@@ -45,7 +45,7 @@ final class ApercusSaisieUITests: XCTestCase {
         let ajouter = app.elementAcces("cs.annuaire.conseil.ajouter")
         app.toucherLOnglet(ongletAnnuaire, jusqua: ajouter)
         XCTAssertTrue(ajouter.apparait(), "le conseil")
-        for _ in 0..<8 where !ajouter.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 8, tantQue: !ajouter.isHittable) { app.swipeUp() }
         app.toucher(ajouter)
         let prenom = app.elementAcces("cs.feuille.prenom")
         XCTAssertTrue(prenom.apparait(), "la feuille d'une fiche neuve")

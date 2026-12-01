@@ -68,7 +68,7 @@ final class EcheanceUITests: XCTestCase {
 
     @MainActor
     private func defiler(_ app: XCUIApplication, jusqua carte: XCUIElement) {
-        for _ in 0..<16 where !carte.exists || !carte.isHittable { app.swipeUp() }
+        Attente.repeter(auPlus: 16, tantQue: !carte.exists || !carte.isHittable) { app.swipeUp() }
         XCTAssertTrue(carte.isHittable, "la carte est à l'écran")
     }
 }

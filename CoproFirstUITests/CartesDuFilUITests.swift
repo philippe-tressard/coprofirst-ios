@@ -156,17 +156,17 @@ final class CartesDuFilUITests: XCTestCase {
             let question = app.elementAcces("nouvelle.categorie.question")
             XCTAssertTrue(question.apparait())
             // Les vignettes en grille : « Question » peut être sous le pli.
-            for _ in 0..<6 where !question.isHittable { app.swipeUp() }
+            Attente.repeter(auPlus: 6, tantQue: !question.isHittable) { app.swipeUp() }
             // Sous charge, un toucher se perd : la catégorie restait « sinistre », sans groupe (#282).
             app.toucher(question, jusqua: app.elementRetenu("nouvelle.categorie.question"))
             let groupe = app.elementAcces("modifier.plusDeDetails")
             if essentielle {
                 // Un `Form` ne crée pas ses lignes hors de l'écran : sur un petit écran (celui de
                 // la CI), le groupe est sous le pli — on défile jusqu'à lui (rouge du wagon #160).
-                for _ in 0..<6 where !groupe.sonde() { app.swipeUp() }
+                Attente.repeter(auPlus: 6, tantQue: !groupe.sonde()) { app.swipeUp() }
                 XCTAssertTrue(groupe.exists, "l'urgence d'une question se range")
                 let urgente = app.elementAcces("modifier.urgente")
-                for _ in 0..<6 where !(urgente.exists && urgente.isHittable) { app.swipeUp() }
+                Attente.repeter(auPlus: 6, tantQue: !(urgente.exists && urgente.isHittable)) { app.swipeUp() }
                 XCTAssertTrue(urgente.exists, "le groupe s'ouvre d'office : l'urgence porte une valeur")
                 LancementCaptures.capturer("modifier-essentielle-plus-de-details")
             } else {

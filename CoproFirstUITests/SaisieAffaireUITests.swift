@@ -99,7 +99,7 @@ final class SaisieAffaireUITests: XCTestCase {
         XCTAssertTrue(app.amener(el(app, "nouvelle.quiLaLira")))
         XCTAssertTrue(lu(app, "nouvelle.quiLaLira", contient: "catégorie choisie"), "rien à demander sans catégorie")
         let panne = el(app, "nouvelle.categorie.panne")
-        for _ in 0..<6 where !(panne.exists && panne.isHittable) { app.swipeDown() }
+        Attente.repeter(auPlus: 6, tantQue: !(panne.exists && panne.isHittable)) { app.swipeDown() }
         app.toucher(panne, jusqua: app.elementRetenu("nouvelle.categorie.panne"))
         XCTAssertTrue(app.amener(el(app, "nouvelle.lieuServi")))
         XCTAssertTrue(lu(app, "nouvelle.lieuServi", contient: "Toute la copropriété"), "le défaut, en clair")

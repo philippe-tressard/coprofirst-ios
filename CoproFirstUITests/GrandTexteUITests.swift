@@ -149,10 +149,12 @@ extension XCUIElement {
     /// AX5, et une cellule sortie de l'écran n'existe plus. Vers le bas, puis vers le haut.
     @MainActor
     fileprivate func defilerJusquA(_ app: XCUIApplication) {
+        // Arrivé vers le bas, le haut n'est pas tenté : `repeter` rend `true`.
         for versLeBas in [true, false] {
-            for _ in 0..<8 where !(exists && isHittable) {
+            let atteint = Attente.repeter(auPlus: 8, tantQue: !(exists && isHittable)) {
                 if versLeBas { app.swipeUp() } else { app.swipeDown() }
             }
+            if atteint { break }
         }
     }
 }

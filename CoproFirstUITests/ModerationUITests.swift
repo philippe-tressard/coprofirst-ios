@@ -47,7 +47,7 @@ final class ModerationUITests: XCTestCase {
         // Sous « Ce que j'affiche », plus bas que l'écran : une liste ne crée ses rangées
         // qu'en approchant, on la fait défiler jusqu'à elle.
         let entree = app.elementAcces("profil.masquees")
-        for _ in 0..<8 where entree.sonde() == false { app.swipeUp() }
+        Attente.repeter(auPlus: 8, tantQue: entree.sonde() == false) { app.swipeUp() }
         XCTAssertTrue(entree.exists, "l'entrée, le compte lu")
         app.toucher(entree)
 
