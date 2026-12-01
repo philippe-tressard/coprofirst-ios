@@ -10,9 +10,9 @@ import Testing
 /// Le registre d'un élément du Fil (#442) : SERVI (`FluxItem.registre`, contrat 2.17.0,
 /// coprofirst#3169), lu par `ElementDuFil(item:)` — la lecture de l'iPhone et de la TV du
 /// compte —, jamais recomposé des badges ni de l'état.
-private func carte(_ type: String, registre: String?, badges: String = "[]", meta: String = "null") throws
-    -> ElementDuFil
-{
+private func carte(
+    _ type: String, registre: String?, badges: String = "[]", meta: String = "null"
+) throws -> ElementDuFil {
     let servi = registre.map { #", "registre": "\#($0)""# } ?? ""
     let json = #"""
         {"type": "\#(type)", "id": "41", "date": "2026-11-30T09:00:00", "titre": "Fuite",
