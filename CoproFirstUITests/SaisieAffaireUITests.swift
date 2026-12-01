@@ -39,6 +39,17 @@ final class SaisieAffaireUITests: XCTestCase {
         app.toucher(vignette, jusqua: app.elementRetenu("nouvelle.categorie.\(categorie)"))
     }
 
+    /// La grille des catégories remontée jusqu'à ce que `vignette` soit tout entière SOUS la barre
+    /// de la feuille. Un seul `swipeDown()` l'a laissée à moitié dessous (y 86,7 à 165,4, la barre
+    /// de 78 à 132) : le toucher, au centre, partait sur la barre, trois fois sans effet (#498,
+    /// main 55b37b2). Lu sur les cadres : `isHittable` dit touchable un centre passé sous une barre.
+    private func remonter(_ app: XCUIApplication, jusqua vignette: XCUIElement) -> Bool {
+        let barre = app.navigationBars["Nouvelle affaire"]
+        let dessous = { vignette.exists && barre.exists && vignette.frame.minY >= barre.frame.maxY }
+        Attente.repeter(auPlus: 6, tantQue: !dessous()) { app.swipeDown() }
+        return dessous()
+    }
+
     func testEnEssentielleLUrgenceDUneQuestionSeRange() throws {
         let app = lancer()
         nouvelle(app, categorie: "question")
@@ -52,9 +63,8 @@ final class SaisieAffaireUITests: XCTestCase {
         XCTAssertTrue(app.amener(el(app, "nouvelle.urgente")), "déplié, l'urgence se règle")
         LancementCaptures.capturer("saisie-2-plus-de-details")
 
-        app.swipeDown()
         let panne = el(app, "nouvelle.categorie.panne")
-        XCTAssertTrue(panne.apparait())
+        XCTAssertTrue(remonter(app, jusqua: panne), "la grille revient sous la barre de la feuille")
         app.toucher(panne, jusqua: app.elementRetenu("nouvelle.categorie.panne"))
         XCTAssertTrue(app.amener(el(app, "nouvelle.urgente")), "l'urgence d'une panne est essentielle")
         // Le groupe se retire après le toucher : son absence s'attend, elle ne se lit pas
@@ -99,7 +109,7 @@ final class SaisieAffaireUITests: XCTestCase {
         XCTAssertTrue(app.amener(el(app, "nouvelle.quiLaLira")))
         XCTAssertTrue(lu(app, "nouvelle.quiLaLira", contient: "catégorie choisie"), "rien à demander sans catégorie")
         let panne = el(app, "nouvelle.categorie.panne")
-        Attente.repeter(auPlus: 6, tantQue: !(panne.exists && panne.isHittable)) { app.swipeDown() }
+        XCTAssertTrue(remonter(app, jusqua: panne), "la grille revient sous la barre de la feuille")
         app.toucher(panne, jusqua: app.elementRetenu("nouvelle.categorie.panne"))
         XCTAssertTrue(app.amener(el(app, "nouvelle.lieuServi")))
         XCTAssertTrue(lu(app, "nouvelle.lieuServi", contient: "Toute la copropriété"), "le défaut, en clair")
