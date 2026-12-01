@@ -145,8 +145,10 @@ struct FicheUtilisateurAdmin: View {
         let parExploitant = compte.operateurDesigneParLExploitant(
             instanceCommune: contexte.installation.operateurParExploitant == true)
         let roles = compte.gestesRoles
-        if !roles.isEmpty || parExploitant {
-            GestesRolesCompte(gestes: roles, parExploitant: parExploitant) { roleAConfirmer = $0 }
+        if !roles.isEmpty || !compte.gestesInconnus.isEmpty || parExploitant {
+            GestesRolesCompte(gestes: roles, inconnus: compte.gestesInconnus, parExploitant: parExploitant) {
+                roleAConfirmer = $0
+            }
         }
         if (droits.cs || droits.administrateur) && compte.actif && !compte.aDesLots {
             Section {

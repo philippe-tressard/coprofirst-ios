@@ -21,6 +21,10 @@ struct SectionSuppressionCompte: View {
         Section {
             if let erreur {
                 Text("Impossible de lire l'état de votre demande : \(erreur)").font(.footnote)
+            } else if let demande = etat?.demande, demande.inconnue {
+                // Un statut inconnu de l'app (#450) : la demande se dit, sans geste à offrir.
+                Text(demandeEnvoyee(demande) + " \(ReplisServis.etat).").font(.footnote).foregroundStyle(palette.textMuted)
+                    .accessibilityIdentifier("profil.suppression.inconnue")
             } else if let demande = etat?.demande {
                 Text(demandeEnvoyee(demande)).font(.footnote).foregroundStyle(palette.textMuted)
                 Button("Retirer ma demande") { Task { await retirer() } }

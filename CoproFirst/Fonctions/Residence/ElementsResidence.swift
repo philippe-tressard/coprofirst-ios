@@ -21,6 +21,8 @@ struct Gouttiere: View {
     /// Les natures que la résidence montre ; pictogramme SF et abrégé du site.
     enum Nature {
         case plan, reglement, assemblee, diagnostic, regle, contrat, intervention, affaire
+        /// Une origine servie que l'app ne connaît pas (#450) : ni affaire ni contrat — rien d'affirmé.
+        case autre
 
         var symbole: String {
             switch self {
@@ -32,6 +34,7 @@ struct Gouttiere: View {
             case .contrat: "doc.text"
             case .intervention: "wrench.and.screwdriver"
             case .affaire: "wrench.adjustable"
+            case .autre: "doc"
             }
         }
 
@@ -44,6 +47,7 @@ struct Gouttiere: View {
             case .contrat: "CONTRAT"
             case .intervention: "INTERV."
             case .affaire: "AFF."
+            case .autre: "AUTRE"
             }
         }
     }

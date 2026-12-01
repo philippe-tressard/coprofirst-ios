@@ -73,6 +73,9 @@ struct SyndicCS: Hashable, Sendable {
 
     /// Le nom vient du contrat de syndic : il ne se saisit pas ici (`utils/syndic.py`).
     var nomDuContrat: Bool { nomSyndicSource == "contrat" }
+    /// Le nom se saisit ici : la source dit une saisie, ou aucun contrat. Une source que l'app ne
+    /// connaît pas (#444) n'est pas prise pour une saisie : le champ reste fermé (#450).
+    var nomSaisissable: Bool { nomSyndicSource.map { ["saisie", "aucune"].contains($0) } ?? true }
 }
 
 /// Un interlocuteur du syndic.

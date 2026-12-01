@@ -113,12 +113,15 @@ struct FeuilleEnteteSyndic: View {
         FeuilleAnnuaire(titre: TextesAnnuaire.syndic, identifiant: "cs.feuille.entete-syndic", envoyer: envoyer) {
             Section {
                 TextField(TextesAnnuaireCS.nomSyndicIndication, text: champ(\.nomSyndic))
-                    .disabled(syndic.nomDuContrat)
+                    .disabled(!syndic.nomSaisissable)
                     .accessibilityLabel(TextesAnnuaireCS.nomSyndic)
             } header: {
                 Text(TextesAnnuaireCS.nomSyndic)
             } footer: {
-                Text(syndic.nomDuContrat ? TextesAnnuaireCS.nomDuContrat : TextesAnnuaireCS.nomSaisi)
+                Text(
+                    syndic.nomDuContrat
+                        ? TextesAnnuaireCS.nomDuContrat
+                        : syndic.nomSaisissable ? TextesAnnuaireCS.nomSaisi : TextesAnnuaireCS.nomSourceInconnue)
             }
             Section(TextesAnnuaireCS.adresse) {
                 TextField(TextesAnnuaireCS.adresseIndication, text: champ(\.adresse), axis: .vertical)

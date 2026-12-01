@@ -153,6 +153,10 @@ struct DemandeModificationView: View {
         Form {
             if let attente = demandes.first(where: { $0.etat == "en_attente" }) {
                 Section("Demande en attente") { Text(resume(attente)).foregroundStyle(palette.text) }
+            } else if let enCours = demandes.first(where: { !Self.etatsClos.contains($0.etat) }) {
+                // Un état que l'app ne connaît pas (#444) n'est pas pris pour une demande close : le
+                // formulaire ne revient pas tant qu'elle n'est ni approuvée ni rejetée (#450).
+                Section(ReplisServis.etat) { Text(resume(enCours)).foregroundStyle(palette.text) }
             } else if charge {
                 formulaire
             }
@@ -210,6 +214,8 @@ struct DemandeModificationView: View {
     }
 
     private static let etats = ["en_attente": "En attente", "approuvee": "Approuvée", "rejetee": "Rejetée"]
+    /// Les états d'une demande close : seuls ils rouvrent le formulaire (#450).
+    static let etatsClos: Set<String> = ["approuvee", "rejetee"]
 
     /// L'état d'une demande en clair ; un état inconnu, « État à voir sur le site » (#449).
     static func etat(_ code: String) -> String { ReplisServis.libelle(code, dans: etats, repli: ReplisServis.etat) }

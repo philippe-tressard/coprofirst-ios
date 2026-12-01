@@ -47,6 +47,8 @@ enum TextesAnnuaireCS {
     static let nomSyndicAbsent = "Nom du syndic non renseigné"
     static let nomDuContrat = "Vient du contrat de syndic — se change dans Prestataires\(Separateur.fleche)Contrats."
     static let nomSaisi = "Aucun contrat désigné : cette saisie s'affiche."
+    /// Une source du nom que l'app ne connaît pas (#450) : rien d'affirmé, rien de saisi ici.
+    static let nomSourceInconnue = "Origine du nom à voir sur le site : il ne se change pas ici."
     static let adresse = "Adresse"
     static let adresseIndication = "ex. 12 rue des Lilas, 75015 Paris"
     static let siteWeb = "Espace client (site web)"

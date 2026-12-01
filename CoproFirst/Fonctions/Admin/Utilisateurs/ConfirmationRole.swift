@@ -35,9 +35,10 @@ extension UtilisateurAdmin {
     /// « Opérateur désigné par l'exploitant » (`GestesRolesCompte.svelte`) : ce que l'écran
     /// DIT, pas ce qu'il offre — sur une instance commune (`operateur_par_exploitant` servi
     /// par `GET /config`), un compte actif qui porte le rôle et dont le serveur n'offre aucun
-    /// geste d'opérateur. Aucun geste n'en dépend (#94).
+    /// geste d'opérateur. Aucun geste n'en dépend (#94). Un geste servi que l'app ne connaît
+    /// pas est un geste : il ne fait pas dire « désigné par l'exploitant » (#450).
     func operateurDesigneParLExploitant(instanceCommune: Bool) -> Bool {
         guard instanceCommune, actif, roles.contains("operateur") else { return false }
-        return !gestesRoles.contains { $0.role == "operateur" }
+        return !gestesRoles.contains { $0.role == "operateur" } && !gestesInconnus.contains("operateur")
     }
 }

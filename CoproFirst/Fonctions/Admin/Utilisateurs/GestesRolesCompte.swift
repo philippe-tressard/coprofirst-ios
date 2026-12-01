@@ -14,6 +14,8 @@ import SwiftUI
 /// Le geste lui-même — la confirmation, puis l'appel — reste à la fiche (`demander`).
 struct GestesRolesCompte: View {
     let gestes: [GesteDeRole]
+    /// Les rôles au geste servi inconnu de l'app (#450) : « Opérateur : À voir sur le site ».
+    var inconnus: [String] = []
     var parExploitant = false
     let demander: (GesteDeRole) -> Void
     @Environment(\.palette) private var palette
@@ -29,6 +31,11 @@ struct GestesRolesCompte: View {
                 .tint(teinte(offert))
                 .accessibilityLabel(TextesUtilisateursAdmin.actionRole(offert))
                 .accessibilityIdentifier("admin.fiche.role.\(offert.role)")
+            }
+            ForEach(inconnus, id: \.self) { role in
+                Text(TextesUtilisateursAdmin.gesteInconnu(role))
+                    .foregroundStyle(palette.textMuted)
+                    .accessibilityIdentifier("admin.fiche.role.\(role).inconnu")
             }
             if parExploitant {
                 Text(TextesUtilisateursAdmin.operateurParExploitant)

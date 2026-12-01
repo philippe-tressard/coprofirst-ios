@@ -55,13 +55,16 @@ extension DemandeSuppressionCompte {
     }
 
     var ouverte: Bool { statut == Components.Schemas.StatutDemandeSuppression.Connue.ouverte.rawValue }
+    /// Un statut que l'app ne connaît pas (#444) : ni ouverte ni close, il se dit « à voir sur le
+    /// site » — jamais comme aucune demande, qui rouvrirait le formulaire (#450).
+    var inconnue: Bool { Components.Schemas.StatutDemandeSuppression.Connue(rawValue: statut) == nil }
 }
 
 extension EtatSuppressionCompte {
     init(_ lu: Components.Schemas.EtatDemandeSuppression) {
         let demande = lu.demande.map(DemandeSuppressionCompte.init)
         self.init(
-            demande: demande?.ouverte == true ? demande : nil, delaiJours: lu.delaiAnnonceJours,
+            demande: demande.flatMap { $0.ouverte || $0.inconnue ? $0 : nil }, delaiJours: lu.delaiAnnonceJours,
             consequences: lu.consequences)
     }
 }
