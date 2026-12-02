@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
-"""Six règles de la CI, lues dans `.github/workflows/ci.yml`.
+"""Sept règles de la CI, lues dans `.github/workflows/ci.yml`.
 
 1. Le job « Dépôt » n'a qu'une étape `run`, et c'est `verifier-depot.sh` (#241) — outre l'alerte
    d'un rouge, le dernier pas de chaque job.
@@ -41,6 +41,9 @@ ajoute SwiftLint, que le job « Unitaires » joue en CI : `style-avant-commit.sh
    Le 29/11/2026, Unitaires et l'échantillon iPad rebâtissaient ce que les six lots recevaient
    déjà : 4 à 10 min et 12,5 min de macOS par exécution, sur 5 places.
 
+7. Chaque job macOS se garde par la liste que sert la détection, et la famille qui le joue joue
+   aussi ce qu'il attend (`scripts/portee_cibles.py`, `juger_workflow`, #459).
+
 Et chaque job de chaque workflow finit par l'alerte d'un rouge de main ou d'un passage planifié
 (`scripts/signaler_rouge.py --verifier`, #362, standards/07 §1 bis).
 
@@ -61,6 +64,7 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
 import hors_build  # noqa: E402  (la liste « hors build » et son juge, #486)
 import portee  # noqa: E402  (la liste des dossiers, #341)
+import portee_cibles  # noqa: E402  (la portée par cible : chaque job macOS gardé par la liste lue, #459)
 import signaler_rouge  # noqa: E402  (l'alerte d'un rouge, #362)
 
 WORKFLOW = RACINE / ".github" / "workflows" / "ci.yml"
@@ -349,6 +353,9 @@ def main() -> int:
     hors = hors_build.juger(RACINE)
     messages += hors or ["✅ aucune entrée « hors build » n'est atteinte par un job que la détection saute (#486)"]
     alertes += hors
+    cibles = portee_cibles.juger_workflow(RACINE)
+    messages += cibles or ["✅ chaque job macOS gardé par la portée lue, sans saut en cascade (#459)"]
+    alertes += cibles
     code = 1 if code == 1 or any(m.startswith("❌") for m in alertes) else max(code, 2 if alertes else 0)
     print("\n".join(messages))
     return code

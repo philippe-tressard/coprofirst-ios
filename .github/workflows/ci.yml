@@ -4,7 +4,8 @@
 # CI : garde-fous du dépôt et REUSE (Linux) ; UN build de l'app iPhone (#408, #461), que jouent
 # les tests unitaires (avec SwiftLint), l'échantillon iPad et les tests d'interface en six lots ;
 # l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui ne
-# touche que la documentation ou l'outillage hors build n'occupe aucun exécutant macOS (#204, #486).
+# touche que la documentation ou l'outillage hors build n'occupe aucun exécutant macOS (#204, #486) ;
+# une PR d'une seule cible (Apple TV, montre, iPhone) ne joue que ses jobs (#459).
 # Actions épinglées par SHA de commit : une étiquette se déplace, un SHA non.
 name: CI
 
@@ -50,14 +51,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 -I scripts/signaler_rouge.py --signaler
 
-  # Documentation ou outillage hors build seuls (scripts/hors_build.py, #486) ? Lu sur les fichiers de la
-  # PR ; un push sur main, une liste vide ou illisible lancent tout (scripts/ci_documentation_seule.py).
+  # Quels jobs macOS la PR joue : la portée PAR CIBLE, dérivée de project.yml (scripts/portee_cibles.py,
+  # #459), composée avec la documentation et l'outillage hors build (#204, #486), qui n'en jouent aucun.
+  # Lu sur les fichiers de la PR ; un push sur main, une liste vide ou illisible, un fichier hors de
+  # toute cible jouent tout. Chaque job macOS se garde par `contains(fromJSON(…jouer), '<job>')`.
   detection:
-    name: Documentation seule ?
+    name: Portée de la PR
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      macos: ${{ steps.lue.outputs.macos }}
+      jouer: ${{ steps.lue.outputs.jouer }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,14 +72,14 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           TETE: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 -I scripts/ci_documentation_seule.py --autotest
+          python3 -I scripts/portee_cibles.py --autotest
           if [ "$EVENEMENT" = pull_request ]; then
             git diff --name-only --no-renames "$BASE...$TETE" > "$RUNNER_TEMP/changes.txt"
           else
             : > "$RUNNER_TEMP/changes.txt"
           fi
           cat "$RUNNER_TEMP/changes.txt"
-          python3 -I scripts/ci_documentation_seule.py < "$RUNNER_TEMP/changes.txt" | tee -a "$GITHUB_OUTPUT"
+          python3 -I scripts/portee_cibles.py < "$RUNNER_TEMP/changes.txt" | tee -a "$GITHUB_OUTPUT"
       - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
         if: failure() || cancelled()
         env:
@@ -91,7 +94,7 @@ jobs:
   unitaires:
     name: Unitaires (SwiftLint, client d'API, tests)
     needs: [detection, construire]
-    if: needs.detection.outputs.macos == 'true'
+    if: contains(fromJSON(needs.detection.outputs.jouer), 'unitaires')
     runs-on: macos-latest
     # Sur main, sa file à lui, comme l'interface (#235) : la poussée en cours va au bout, seule
     # la dernière en attente se joue — elle juge toute la plage. Le 25/11/2026, 8 exécutions
@@ -166,7 +169,7 @@ jobs:
     # reconstruisait en Release pour lire le même Info.plist (#406, verifier-ci.py règle 5).
     name: Apple Watch (build et tests)
     needs: detection
-    if: needs.detection.outputs.macos == 'true'
+    if: contains(fromJSON(needs.detection.outputs.jouer), 'montre')
     runs-on: macos-latest
     # Sur main, sa file à lui (voir `unitaires`, #397).
     concurrency:
@@ -200,7 +203,7 @@ jobs:
     # 30. Seul juge de la montre livrée dépendante de l'iPhone (#406, verifier-ci.py règle 5).
     name: Archive iPhone avec la montre (#324)
     needs: detection
-    if: needs.detection.outputs.macos == 'true'
+    if: contains(fromJSON(needs.detection.outputs.jouer), 'archive-montre')
     runs-on: macos-latest
     # Sur main, sa file à lui (voir `unitaires`, #397).
     concurrency:
@@ -230,7 +233,7 @@ jobs:
     # unitaires et l'échantillon iPad les jouent aussi : un seul build de l'app iPhone par exécution.
     name: Build des tests d'interface (#408)
     needs: detection
-    if: needs.detection.outputs.macos == 'true'
+    if: contains(fromJSON(needs.detection.outputs.jouer), 'construire')
     runs-on: macos-latest
     concurrency:
       group: ${{ github.event_name == 'push' && 'ci-construire-main' || format('ci-construire-{0}', github.run_id) }}
@@ -261,7 +264,7 @@ jobs:
   interface:
     name: Interface (${{ matrix.lot }}/${{ strategy.job-total }})
     needs: [detection, construire]
-    if: needs.detection.outputs.macos == 'true'
+    if: contains(fromJSON(needs.detection.outputs.jouer), 'interface')
     runs-on: macos-latest
     # Sur main, une file PAR LOT et par branche, plus par commit (#235, standards/09 §8 bis) :
     # quatre fusions rapprochées faisaient 8 jobs d'environ 60 min pour 3 exécutants macOS.
@@ -383,7 +386,7 @@ jobs:
     # limite ne bouge pas tant que la forme neuve n'est pas mesurée sur plusieurs runs.
     name: Échantillon (iPad)
     needs: [detection, construire]
-    if: needs.detection.outputs.macos == 'true'
+    if: contains(fromJSON(needs.detection.outputs.jouer), 'echantillons')
     runs-on: macos-latest
     # Sur main, sa file à lui (voir `unitaires`, #397).
     concurrency:
@@ -443,7 +446,7 @@ jobs:
     # le build seul de la montre a atteint 30 (#406) : 45.
     name: Écran de hall (Apple TV)
     needs: detection
-    if: needs.detection.outputs.macos == 'true'
+    if: contains(fromJSON(needs.detection.outputs.jouer), 'ecran-de-hall')
     runs-on: macos-latest
     # Sur main, sa file à lui (voir `unitaires`, #397).
     concurrency:
@@ -469,10 +472,11 @@ jobs:
 
   ios:
     # Le nom que la protection de main exige : il ne change pas. Vert seulement si CHAQUE job
-    # de `needs` hors la détection l'est, ou si la détection a LU une PR de documentation
-    # seule — jamais par défaut : une détection en échec rend rouge. Un job ajouté à `needs`
-    # est exigé d'office, sans ligne de plus ici (#288) ; scripts/verifier-ci.py refuse un
-    # job macOS absent de `needs`. Sur les PR seulement : sur main, une interface remplacée
+    # de `needs` hors la détection l'est, ou a été sauté parce que la détection, VERTE, ne l'a
+    # pas mis dans la liste servie (`jouer`, #459 ; vide pour la documentation seule, #204) —
+    # jamais par défaut : une détection en échec, un job sauté en cascade ou annulé rendent rouge
+    # (scripts/agregat-ci.sh et son autotest). Un job ajouté à `needs` est exigé d'office, sans
+    # ligne de plus ici (#288) ; scripts/verifier-ci.py refuse un job macOS absent de `needs`. Sur les PR seulement : sur main, une interface remplacée
     # dans sa file (#235) le rendrait vert sans avoir joué, ou rouge sans faute — chaque job
     # y parle pour lui-même.
     name: Build, tests, SwiftLint
@@ -481,19 +485,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Chaque job macOS vert, ou documentation seule
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Chaque job macOS vert, ou sauté par la portée lue
         env:
           DETECTION: ${{ needs.detection.result }}
-          MACOS: ${{ needs.detection.outputs.macos }}
+          JOUER: ${{ needs.detection.outputs.jouer }}
           BESOINS: ${{ toJSON(needs) }}
-        run: |
-          jq -r 'to_entries[] | "\(.key) : \(.value.result)"' <<<"$BESOINS"
-          if [ "$DETECTION" = success ] && [ "$MACOS" = false ]; then
-            echo "Documentation ou outillage hors build seuls : build et tests sautés, saut justifié par la liste lue."
-            exit 0
-          fi
-          # Illisible ou sans autre job que la détection : rouge, jamais vert par défaut.
-          [ "$(jq 'del(.detection) | length' <<<"$BESOINS")" -ge 1 ] \
-            || { echo "::error::aucun job à juger dans needs"; exit 1; }
-          rouges=$(jq -r 'del(.detection) | to_entries[] | select(.value.result != "success") | .key' <<<"$BESOINS")
-          [ -z "$rouges" ] || { echo "::error::pas verts : $(echo $rouges)"; exit 1; }
+        run: bash scripts/agregat-ci.sh
