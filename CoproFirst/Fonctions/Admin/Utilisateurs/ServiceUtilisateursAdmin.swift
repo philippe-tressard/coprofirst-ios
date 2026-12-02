@@ -52,6 +52,8 @@ struct UtilisateurAdmin: Hashable, Sendable, Identifiable {
     /// Les gestes de rôle servis (`gestes_roles`, contrat 1.18.0) ; aucun d'un modèle
     /// construit hors du serveur.
     var gestesRoles: [GesteDeRole] = []
+    /// Les rôles dont le geste servi est inconnu de l'app (#450) : dits « à voir sur le site ».
+    var gestesInconnus: [String] = []
     /// Averti de sa suppression pour inactivité ; s'efface à la reconnexion.
     var purgeAvertieLe: Date?
     var derniereConnexion: Date?
@@ -89,13 +91,23 @@ extension GesteDeRole {
     /// Les gestes servis (`gestes_roles`, contrat 1.18.0), dans l'ordre du site
     /// (`GestesRolesCompte.svelte`) ; un rôle sans geste n'offre rien.
     static func servis(_ lus: Components.Schemas.GestesRoles) -> [GesteDeRole] {
-        let servis: [(String, String?)] = [
-            ("conseil_syndical", lus.conseilSyndical?.brute), ("admin", lus.admin?.brute),
-            ("operateur", lus.operateur?.brute),
-        ]
-        return servis.compactMap { role, geste in
+        lus.parRole.compactMap { role, geste in
             geste.flatMap(GesteRole.init).map { GesteDeRole(role: role, geste: $0) }
         }
+    }
+
+    /// Les rôles dont le geste servi est INCONNU de l'app (une installation plus récente, #444) :
+    /// rien à offrir, mais le rôle n'est pas « sans geste » — sinon la fiche dirait à tort
+    /// l'opérateur « désigné par l'exploitant » (#450).
+    static func inconnus(_ lus: Components.Schemas.GestesRoles) -> [String] {
+        lus.parRole.compactMap { role, geste in geste.flatMap { GesteRole(rawValue: $0) == nil ? role : nil } }
+    }
+}
+
+private extension Components.Schemas.GestesRoles {
+    /// Chaque rôle et son geste brut, dans l'ordre du site (`GestesRolesCompte.svelte`).
+    var parRole: [(String, String?)] {
+        [("conseil_syndical", conseilSyndical?.brute), ("admin", admin?.brute), ("operateur", operateur?.brute)]
     }
 }
 
@@ -115,7 +127,8 @@ extension UtilisateurAdmin {
             ban: BanCommunaute(
                 interdit: lu.communauteInterdit ?? false, jusquAu: lu.communauteBanJusquAu,
                 banni: lu.communauteBanni ?? false),
-            gestesRoles: GesteDeRole.servis(lu.gestesRoles), purgeAvertieLe: lu.purgeAvertieLe,
+            gestesRoles: GesteDeRole.servis(lu.gestesRoles), gestesInconnus: GesteDeRole.inconnus(lu.gestesRoles),
+            purgeAvertieLe: lu.purgeAvertieLe,
             derniereConnexion: lu.derniereConnexion, creeLe: lu.creeLe, nomServi: lu.nomAffiche)
     }
 }

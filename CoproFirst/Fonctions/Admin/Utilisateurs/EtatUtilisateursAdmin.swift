@@ -166,6 +166,10 @@ enum TextesUtilisateursAdmin {
     static func roleCourt(_ role: String) -> String {
         role == "conseil_syndical" ? "CS" : RolesUtilisateur.libelleRole(role)
     }
+    /// Un rôle dont le geste servi est inconnu de l'app (#450) : « Opérateur : À voir sur le site ».
+    static func gesteInconnu(_ role: String) -> String {
+        "\(RolesUtilisateur.libelleRole(role)) : \(ReplisServis.valeur)"
+    }
     /// « + CS », « – Admin » : le tiret demi-cadratin du site.
     static func bouton(_ offert: GesteDeRole) -> String {
         (offert.geste == .ajouter ? "+ " : "– ") + roleCourt(offert.role)

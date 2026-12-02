@@ -61,12 +61,15 @@ struct DroitsOnglet: Hashable, Sendable {
     init(roles: [String], role: String?, statut: String?, estModerateur: Bool? = nil) {
         let portes = Set(roles.isEmpty ? [role].compactMap { $0 } : roles)
         let statut = statut ?? ""
+        // Un statut inconnu de l'app (#444) ne se lit pas comme « ni locataire ni gestionnaire » :
+        // les onglets `nonLocataire` et `nonGestionnaire` restent fermés, le serveur tranche (#450).
+        let inconnu = !RolesUtilisateur.statutConnu(statut)
         self.init(
             administrateur: !portes.isDisjoint(with: OngletsDuSite.rolesAdministrateur),
             operateur: !portes.isDisjoint(with: OngletsDuSite.rolesOperateur),
             proprioOuCS: !portes.isDisjoint(with: OngletsDuSite.rolesProprietaire) || (estModerateur ?? false),
-            locataire: OngletsDuSite.statutsLocataire.contains(statut),
-            gestionnaire: OngletsDuSite.statutsGestionnaire.contains(statut),
+            locataire: inconnu || OngletsDuSite.statutsLocataire.contains(statut),
+            gestionnaire: inconnu || OngletsDuSite.statutsGestionnaire.contains(statut),
             cs: estModerateur ?? false)
     }
 }

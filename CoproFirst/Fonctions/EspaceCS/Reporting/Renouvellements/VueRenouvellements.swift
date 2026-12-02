@@ -195,6 +195,9 @@ private struct LigneDiagnostic: View {
             PastilleTeinte(libelle: TextesRenouvellements.depasse, badge: "badge-red", compacte: true)
         } else if diagnostic.urgence == "annee" {
             PastilleTeinte(libelle: TextesRenouvellements.aFaireEn(annee), badge: "badge-orange", compacte: true)
+        } else if !diagnostic.urgenceConnue {
+            // Une urgence que l'app ne connaît pas (#444) ne prend pas le bleu de `futur` (#450).
+            PastilleTeinte.neutre(ReplisServis.etat)
         } else if let echeance = diagnostic.prochaineEcheance {
             PastilleTeinte(libelle: String(echeance.prefix(4)), badge: "badge-blue", compacte: true)
         }

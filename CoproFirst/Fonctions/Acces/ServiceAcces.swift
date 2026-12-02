@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
 
 /// Ce que « Mes lots & accès » demande à une installation (#13). Réalisé par
@@ -114,8 +115,13 @@ struct Bail: Hashable, Sendable, Identifiable {
     /// `locataire_nom_affiche` servi (contrat 1.25.0, #135).
     var locataireNomServi: String?
 
-    /// `bailEnCours`, `front/src/lib/bail.ts`.
-    var enCours: Bool { statut == "actif" || statut == "en_cours_sortie" }
+    /// `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#444) reste
+    /// avec les baux en cours : il ne sort ni des lots loués ni de la vue par locataire (#450).
+    var enCours: Bool { Self.enCours(statut) }
+    static func enCours(_ statut: String) -> Bool {
+        statut == "actif" || statut == "en_cours_sortie"
+            || Components.Schemas.StatutBail.Connue(rawValue: statut) == nil
+    }
     var termine: Bool { statut == "termine" }
     var nomLocataire: String {
         FormatsDuSite.nom(servi: locataireNomServi)

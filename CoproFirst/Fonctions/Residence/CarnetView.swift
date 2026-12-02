@@ -26,12 +26,14 @@ enum TextesCarnet {
     /// Sous « Contrat », dans la gouttière : un contrat qui n'a pas encore commencé (#259).
     static let aVenir = "À venir"
 
-    /// Où mène une entrée (`ORIGINES`) : « Ouvrir l'affaire : … ».
+    /// Où mène une entrée (`ORIGINES`) : « Ouvrir l'affaire : … ». Une origine inconnue de l'app
+    /// (#444) n'est pas rangée en affaire : son lien s'ouvre sur le site (#450).
     static func nature(_ origine: String) -> Gouttiere.Nature {
         switch origine {
         case "contrat": .contrat
         case "intervention": .intervention
-        default: .affaire
+        case "affaire": .affaire
+        default: .autre
         }
     }
 }

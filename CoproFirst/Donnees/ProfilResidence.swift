@@ -83,4 +83,10 @@ extension RolesUtilisateur {
     static func libelleStatut(_ statut: String) -> String {
         libellesStatut[statut] ?? libellesHerites[statut] ?? libellesRole[statut] ?? ReplisServis.statut
     }
+
+    /// Un statut que l'app connaît (ou aucun) : un statut servi par une installation plus
+    /// récente n'ouvre pas les onglets réservés aux non-locataires ni aux non-gestionnaires (#450).
+    static func statutConnu(_ statut: String) -> Bool {
+        statut.isEmpty || libellesStatut[statut] != nil || libellesHerites[statut] != nil
+    }
 }

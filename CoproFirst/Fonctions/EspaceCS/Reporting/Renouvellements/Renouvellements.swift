@@ -48,6 +48,10 @@ struct DiagnosticAEcheance: Hashable, Sendable, Identifiable {
     var permanent: Bool
     /// `depasse`, `annee` ou `futur`, tel que servi ; `nil` sans échéance connue.
     var urgence: String?
+
+    /// L'urgence est absente ou de celles que l'app connaît ; sinon elle se dit « à voir sur le
+    /// site », sans la teinte d'une autre (#450).
+    var urgenceConnue: Bool { urgence.map { ["depasse", "annee", "futur"].contains($0) } ?? true }
 }
 
 extension Renouvellements {
