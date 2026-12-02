@@ -36,6 +36,12 @@ Une annulation que le dépôt n'a pas demandée ouvre donc un ticket, elle aussi
 annulé le 30/11/2026, cause non identifiée (#476). Ce jour-là l'alerte a échoué à son tour,
 sans dire pourquoi ; depuis, l'erreur standard d'un `gh` en échec est reprise au message (`motif`).
 
+« Dépôt à jour » annule par dessein le passage de la poussée précédente (`cancel-in-progress`) :
+le suivant juge un `main` qui la contient. Son job « agir » passe alors `JUGE_ANNULE=true` ; si un
+run PLUS RÉCENT du même workflow existe sur `main`, l'annulation est ce remplacement, et rien ne
+se signale — deux faux tickets le 01/12/2026 (#488, #496 ; #497). Sans run plus récent (une
+annulation que le dépôt n'a pas demandée, #476), ou si la question échoue, l'alerte part.
+
 Sortie : 0 signalé ou rien à signaler, 1 envoi impossible ou écart. `--autotest`.
 """
 
@@ -112,11 +118,39 @@ def motif(erreur: Exception) -> str:
     return " ".join(texte.split())
 
 
+def remplacant(run: str, runs: list[dict]) -> int | None:
+    """PURE : le premier run de la liste plus récent que `run` (celui qui le remplace) ; sinon None."""
+    try:
+        plus_recents = [r["id"] for r in runs if int(r["id"]) > int(run)]
+    except (KeyError, TypeError, ValueError):
+        return None
+    return min(plus_recents) if plus_recents else None
+
+
+def remplace(env: dict, gh) -> int | None:
+    """Le run plus récent du même workflow sur `main` qui remplace celui-ci, quand son juge a été
+    annulé (`JUGE_ANNULE=true`, #497) ; None sinon, et None si la question échoue (l'alerte part)."""
+    if env.get("JUGE_ANNULE") != "true":
+        return None
+    depot, run = env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_RUN_ID", "")
+    try:
+        lu = json.loads(gh(["api", f"repos/{depot}/actions/runs/{run}"]))
+        runs = json.loads(gh(["api", f"repos/{depot}/actions/workflows/{lu['workflow_id']}/runs?branch=main&per_page=10"]))
+        return remplacant(run, runs.get("workflow_runs", []))
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as erreur:
+        print(f"signaler_rouge : remplaçant illisible ({motif(erreur)}) — l'annulation se signale")
+        return None
+
+
 def signaler(env: dict, gh) -> int:
     depot, workflow = env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_WORKFLOW", "")
     if not depot or not workflow:
         print("::error::GITHUB_REPOSITORY ou GITHUB_WORKFLOW absent : rien n'a été signalé")
         return 1
+    if (suivant := remplace(env, gh)) is not None:
+        print(f"signaler_rouge : rien à signaler (annulé par la poussée suivante : le run {suivant} juge "
+              "un main qui contient celle-ci, #497)")
+        return 0
     try:
         ouverts = json.loads(gh(["issue", "list", "-R", depot, "--state", "open", "--limit", "200",
                                  "--json", "number,title,updatedAt"]))
@@ -233,6 +267,40 @@ def autotest() -> bool:
     # L'étiquette refusée ne tait pas l'alerte, et son refus se lit.
     code, lignes = joue(lambda a: refuse(a, "label not found") if "--label" in a else gh(a))
     ok &= code == 0 and "label not found" in lignes[0] and lignes[-1] == "https://x/1"
+    ok &= autotest_remplace(env)
+    return bool(ok)
+
+
+def autotest_remplace(env: dict) -> bool:
+    """#497 : annulé et remplacé, rien ; annulé sans remplaçant, ou question en échec, l'alerte."""
+    def faux(runs: list[int], appels: list[list[str]]):
+        def gh(args: list[str]) -> str:
+            appels.append(args)
+            if args[:1] == ["api"] and args[1].endswith("/runs/100"):
+                return json.dumps({"id": 100, "workflow_id": 9})
+            if args[:1] == ["api"]:
+                return json.dumps({"workflow_runs": [{"id": r} for r in runs]})
+            return "[]" if args[:2] == ["issue", "list"] else "https://x/1\n"
+        return gh
+
+    def cree(env_: dict, gh) -> bool:
+        appels: list[list[str]] = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = signaler(env_, faux(gh, appels))
+        return code == 0 and any(a[:2] == ["issue", "create"] for a in appels)
+    annule = {**env, "GITHUB_RUN_ID": "100", "JUGE_ANNULE": "true"}
+    ok = not cree(annule, [101, 100, 99])                     # deux poussées rapprochées : rien
+    ok &= cree(annule, [100, 99])                             # annulation étrangère : l'alerte
+    ok &= cree({**annule, "JUGE_ANNULE": "false"}, [101])     # un rouge, pas une annulation : l'alerte
+    ok &= cree({**env, "GITHUB_RUN_ID": "100"}, [101])        # sans la variable : l'alerte
+
+    def casse(args: list[str]) -> str:
+        if args[:1] == ["api"]:
+            raise subprocess.CalledProcessError(1, ["gh", *args], stderr="HTTP 502")
+        return "[]" if args[:2] == ["issue", "list"] else "https://x/1\n"
+    with contextlib.redirect_stdout(io.StringIO()):
+        ok &= signaler(annule, casse) == 0                    # question en échec : l'alerte part quand même
+    ok &= remplacant("100", [{"id": "x"}]) is None and remplacant("100", []) is None
     return bool(ok)
 
 
