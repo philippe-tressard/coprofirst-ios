@@ -25,7 +25,7 @@ struct MoiCommunaute: Hashable, Sendable {
 enum OngletCommunaute: String, CaseIterable, Identifiable {
     case sondages, idees, annonces, avis
 
-    static let page = "communaute"
+    static let page = CheminDuSite.pageCommunaute  // nommée une fois (#454)
     var id: String { rawValue }
 
     /// Les descriptifs du site, relus (`DescriptifsRelus`, #441) : comme sous la barre des autres

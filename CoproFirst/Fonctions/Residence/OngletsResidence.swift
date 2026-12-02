@@ -11,8 +11,8 @@ enum OngletResidence: String, Sendable {
 }
 
 enum OngletsResidence {
-    /// L'identifiant de la page dans `pages.ts`.
-    static let page = "residence"
+    /// L'identifiant de la page dans `pages.ts`, nommé une fois (`CheminDuSite`, #454).
+    static let page = CheminDuSite.pageResidence
 
     /// Les onglets que ce compte ouvre (`OngletsDuSite.ouverts`, la règle du site),
     /// plus le masquage qui dépend des DONNÉES : l'administration n'a pas ouvert

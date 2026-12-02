@@ -137,8 +137,8 @@ extension [Affaire] {
 /// conseil syndical, dans les référentiels (`permise`, `ReferentielsAffaires.poseLesReservees`,
 /// #105).
 struct DroitsAffaires: Equatable, Sendable {
-    /// La page du site que porte ce menu (`pages.ts`).
-    static let page = "mes-demandes"
+    /// La page du site que porte ce menu (`pages.ts`), nommée une fois (`CheminDuSite`, #454).
+    static let page = CheminDuSite.pageAffaires
 
     /// Les onglets ouverts à ce compte (`OngletsDuSite.ouverts`, la règle du site).
     /// Profil pas encore lu : les seuls onglets sans réserve — un réservé reste caché.

@@ -59,21 +59,20 @@ enum CompositionDuCompte {
     static func lien(_ element: ElementDuFil) -> String {
         if let servi = element.lienServi, !servi.isEmpty { return servi }
         switch element.cible {
-        case .affaire(let id): return "\(route("mes-demandes"))/\(id)"
-        case .sondage(let id): return "\(route("communaute"))/\(id)"
-        case .document: return route("residence")
-        case .resume(let lien): return lien ?? route("tableau-de-bord")
+        case .affaire(let id): return CheminDuSite.affaire(id) ?? "/"
+        case .sondage(let id): return CheminDuSite.sondage(id) ?? "/"
+        case .document: return route(CheminDuSite.pageResidence)
+        case .resume(let lien): return lien ?? CheminDuSite.fil ?? "/"
         }
     }
 
-    static func route(_ page: String) -> String {
-        PagesParDefaut.toutes.first { $0.id == page }?.route ?? "/"
-    }
+    /// La route d'une page, celle de l'iPhone (`CheminDuSite.page`, #454) ; `/` si elle manque.
+    static func route(_ page: String) -> String { CheminDuSite.page(page) ?? "/" }
 
     private static func sondage(_ sondages: [SondageResume]) -> SondageALaUne? {
         sondages.filter { !$0.cloture && !$0.archivee }.max { $0.creeLe < $1.creeLe }.map {
             SondageALaUne(
-                id: $0.id, question: $0.question, votants: $0.nbVotants, lien: "\(route("communaute"))/\($0.id)",
+                id: $0.id, question: $0.question, votants: $0.nbVotants, lien: CheminDuSite.sondage($0.id) ?? "/",
                 detail: $0.description)
         }
     }
@@ -82,7 +81,8 @@ enum CompositionDuCompte {
         let vivantes = idees.filter { $0.archivee != true && ideeVivante.contains($0.statut) }
         return vivantes.max { ($0.nbVotes, $0.creeLe) < ($1.nbVotes, $1.creeLe) }.map {
             IdeeALaUne(
-                id: $0.id, titre: $0.titre, soutiens: $0.nbVotes, lien: "\(route("communaute"))#idees",
+                id: $0.id, titre: $0.titre, soutiens: $0.nbVotes,
+                lien: CheminDuSite.onglet("idees", de: route(CheminDuSite.pageCommunaute)),
                 detail: $0.description)
         }
     }
@@ -91,7 +91,8 @@ enum CompositionDuCompte {
         annonces.filter { $0.statut == annonceEnCours && $0.archivee != true }.max { $0.creeLe < $1.creeLe }.map {
             AnnonceALaUne(
                 id: $0.id, titre: $0.titre, prixCentimes: $0.prixCentimes, negociable: $0.negotiable ?? false,
-                photos: ($0.photos ?? []).filter(Fichiers.estImage), lien: "\(route("communaute"))#annonces",
+                photos: ($0.photos ?? []).filter(Fichiers.estImage),
+                lien: CheminDuSite.onglet("annonces", de: route(CheminDuSite.pageCommunaute)),
                 auteur: $0.auteur, detail: $0.description)
         }
     }
