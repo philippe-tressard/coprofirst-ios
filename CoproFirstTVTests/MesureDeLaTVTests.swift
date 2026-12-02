@@ -60,10 +60,11 @@ struct MesureDeLaTVTests {
         #expect(hall.audience.file.isEmpty)
     }
 
-    /// Sous 2.19.0, le serveur ignore le porteur : le lot y serait ANONYME, sans le refus du
-    /// compte. La TV n'envoie rien — une version illisible non plus.
+    /// Une version gardée sous le plancher (2.19.0 depuis #473 : en dessous, le serveur ignore le
+    /// porteur et le lot serait ANONYME, sans le refus du compte) : la TV n'envoie rien — une
+    /// version illisible non plus.
     @Test(arguments: ["2.18.0", "illisible"])
-    func sousLaPorteLaTVNEnvoieRien(contrat: String) async {
+    func sousLePlancherLaTVNEnvoieRien(contrat: String) async {
         let serveur = ServeurDeLaMesure()
         let hall = hall(.tv, contrat: contrat, serveur: serveur)
         hall.audience.noter("/tableau-de-bord")

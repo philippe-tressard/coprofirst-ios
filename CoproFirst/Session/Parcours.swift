@@ -183,7 +183,7 @@ final class Parcours {
     }
 
     /// GET /config relu à chaque ouverture : une résidence rouverte par Face ID ne repasse
-    /// pas par la découverte, et sa suspension (R6, #262) comme son contrat (#512) ont pu
+    /// pas par la découverte, et sa suspension (R6, #262) comme son contrat (#512, #473) ont pu
     /// changer depuis — le bandeau et les portes disent l'état servi (`ouverteAJour`). Un échec
     /// garde ce qui est connu ; les refus disent le reste.
     func relireLaConfiguration(_ installation: Installation) async {
