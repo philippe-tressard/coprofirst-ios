@@ -177,5 +177,5 @@ encore (#444). L'app la dit par une phrase de repli, jamais par son code (`Repli
 | Statut ou rôle d'un compte | « Statut à voir sur le site », « Rôle à voir sur le site » | à aligner | déclaré |
 | Type d'un accès, d'un objet, d'un prestataire, d'une annonce ; catégorie d'une annonce | « Type à voir sur le site », « Catégorie à voir sur le site » | à aligner | déclaré |
 | Gravité d'un constat, nom d'une tâche | « À voir sur le site » | à aligner | déclaré |
-| Urgence d'une échéance de Renouvellements (contrat, diagnostic) | « État à voir sur le site », neutre ; un contrat hors de l'année que les groupes du site ne rangent pas va dans « Autres échéances » (#511) | à aligner (coprofirst-android#448) | déclaré |
+| Urgence d'une échéance de Renouvellements (contrat, diagnostic) | « État à voir sur le site », neutre ; un contrat hors de l'année que les groupes du site ne rangent pas va dans « Autres échéances » (#511) | fait (coprofirst-android#448, 24c357b) | aucun |
 | Équipement de la résidence | son code, qui nomme son groupe au carnet | — | exception du juge |
