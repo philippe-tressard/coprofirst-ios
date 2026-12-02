@@ -81,7 +81,8 @@ enum CompositionDuCompte {
         let vivantes = idees.filter { $0.archivee != true && ideeVivante.contains($0.statut) }
         return vivantes.max { ($0.nbVotes, $0.creeLe) < ($1.nbVotes, $1.creeLe) }.map {
             IdeeALaUne(
-                id: $0.id, titre: $0.titre, soutiens: $0.nbVotes, lien: "\(route(CheminDuSite.pageCommunaute))#idees",
+                id: $0.id, titre: $0.titre, soutiens: $0.nbVotes,
+                lien: CheminDuSite.onglet("idees", de: route(CheminDuSite.pageCommunaute)),
                 detail: $0.description)
         }
     }
@@ -90,7 +91,8 @@ enum CompositionDuCompte {
         annonces.filter { $0.statut == annonceEnCours && $0.archivee != true }.max { $0.creeLe < $1.creeLe }.map {
             AnnonceALaUne(
                 id: $0.id, titre: $0.titre, prixCentimes: $0.prixCentimes, negociable: $0.negotiable ?? false,
-                photos: ($0.photos ?? []).filter(Fichiers.estImage), lien: "\(route(CheminDuSite.pageCommunaute))#annonces",
+                photos: ($0.photos ?? []).filter(Fichiers.estImage),
+                lien: CheminDuSite.onglet("annonces", de: route(CheminDuSite.pageCommunaute)),
                 auteur: $0.auteur, detail: $0.description)
         }
     }
