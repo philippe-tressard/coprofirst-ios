@@ -129,7 +129,7 @@ final class Parcours {
         clocheOuverte = false
         // Sans réseau, les abonnés seront prévenus à la reprise de la session.
         if consultation == nil { Task { [abonnes] in await abonnes.ouverte(installation) } }
-        if consultation == nil { Task { await relireLaSuspension(installation) } }
+        if consultation == nil { Task { await relireLaConfiguration(installation) } }
         if premiereConnexion, !connues.faceIDProposee(installation) {
             connues.noterFaceIDProposee(installation)
             proposerFaceID = true
@@ -183,13 +183,14 @@ final class Parcours {
     }
 
     /// GET /config relu à chaque ouverture : une résidence rouverte par Face ID ne repasse
-    /// pas par la découverte, et sa suspension (R6, #262) a pu changer depuis — le bandeau
-    /// dit l'état servi. Un échec garde ce qui est connu ; les refus disent le reste.
-    func relireLaSuspension(_ installation: Installation) async {
+    /// pas par la découverte, et sa suspension (R6, #262) comme son contrat (#512) ont pu
+    /// changer depuis — le bandeau et les portes disent l'état servi (`ouverteAJour`). Un échec
+    /// garde ce qui est connu ; les refus disent le reste.
+    func relireLaConfiguration(_ installation: Installation) async {
         guard let servie = try? await service.decouvrir(installation.adresse),
             ouverte?.adresse == installation.adresse
         else { return }
-        connues.noterSuspension(servie.suspendue, pour: installation)
+        connues.noterServie(servie, pour: installation)
     }
 
     /// Relit le profil de l'utilisateur dans la résidence ouverte (GET /auth/me).
