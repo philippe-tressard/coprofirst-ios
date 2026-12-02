@@ -115,16 +115,17 @@ final class FilDuHallUITests: XCTestCase {
         tuilesDansLEcranSansChevauchement(app)
     }
 
-    /// L'écran du code dit où le saisir : depuis l'iPhone, sur une installation qui sert la TV du
-    /// compte ; l'Espace CS du site, sur une plus ancienne (la démo à 2.17.0).
+    /// L'écran du code dit où le saisir : depuis l'iPhone, sur une installation au plancher (la
+    /// TV du compte y est, #473) ; l'Espace CS du site, sur une installation dont le contrat ne se
+    /// lit pas (l'écran de hall, jusqu'à #464).
     @MainActor
     func testLEcranDuCodeDitOuLeSaisir() {
-        for (contrat, attendu) in [("2.18.0", "votre iPhone"), ("2.17.0", "Espace CS")] {
+        for (contrat, attendu) in [("2.19.0", "votre iPhone"), ("2.x", "Espace CS")] {
             let app = XCUIApplication()
             app.launchArguments = ["-api-simulee", "-hall", "appairage", "-contrat", contrat]
             app.launch()
             XCTAssertTrue(element(app, "hall.code").apparait(), contrat)
-            XCTAssertTrue(element(app, "hall.phrase").label.contains(attendu), "« \(attendu) » sous \(contrat)")
+            XCTAssertTrue(element(app, "hall.phrase").label.contains(attendu), "« \(attendu) » à \(contrat)")
             app.terminate()
         }
     }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 /// Les textes de l'Apple TV, écrits une fois : les vues et les tests les lisent ici. La TV du
-/// compte (#443) d'abord ; l'écran de hall d'une installation sous 2.18.0 ensuite.
+/// compte (#443) d'abord ; l'écran de hall (portée « écran », jusqu'à #464) ensuite.
 enum EcranDeHall {
     static let titre = "CoproFirst"
     static let sousTitre = "Apple TV"
@@ -17,12 +17,13 @@ enum EcranDeHall {
     static let continuer = "Continuer"
     static let changer = "Changer de résidence"
 
-    // L'appairage (lot 3 ; #443) : le code, et où le saisir. Une installation qui sert la TV du
-    // compte (contrat 2.18.0) : depuis le profil, dans l'app de l'iPhone ou sur le site. Plus
-    // ancienne : l'écran de hall, que seul le conseil confirme, sur le site — l'iPhone n'offre
-    // plus l'onglet « Écrans du hall » (#443).
+    // L'appairage (lot 3 ; #443) : le code, et où le saisir — depuis le profil, dans l'app de
+    // l'iPhone ou sur le site (la TV du compte, au plancher depuis v3.133.8, #473). Une
+    // installation qui ne dit pas son contrat : l'écran de hall, que seul le conseil confirme,
+    // sur le site — l'iPhone n'offre plus l'onglet « Écrans du hall » (#443) ; retiré avec la
+    // portée « écran » (#464).
     static func appairage(_ residence: Installation) -> String {
-        residence.sert(.televisions) ? appairageDuCompte : appairageDuConseil
+        residence.sert(.plancher) ? appairageDuCompte : appairageDuConseil
     }
 
     static let appairageDuCompte = """

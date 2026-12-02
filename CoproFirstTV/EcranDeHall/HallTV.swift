@@ -71,7 +71,7 @@ final class HallTV {
 
     /// La version servie relue à l'entrée en diffusion (#456) : l'appairage garde la résidence du
     /// jour où il s'est fait, et une TV appairée sous 2.19.0 resterait muette après la mise à jour
-    /// du serveur (`PorteDeLaMesure`). Seule la version change — ni la palette ni le reste de ce
+    /// du serveur (`MesureDeLaTV`, `sert(.plancher)`). Seule la version change — ni la palette ni le reste de ce
     /// que la diffusion montre ; sans réseau, ce qu'on gardait reste.
     func relireLaVersion() async {
         guard let avant = appaire, let lue = await entree.relire(avant.residence),

@@ -6,8 +6,8 @@ import Foundation
 
 /// Ce que l'Apple TV demande au serveur (#218, lot 3 ; serveur coprofirst#2770, #3182) :
 /// l'appairage sans saisie (RFC 8628), confirmé depuis le profil d'un compte (portée « tv »,
-/// Profil › Mes TV, #443) — ou, sur une installation sous 2.18.0, par le conseil dans l'Espace
-/// CS du site (portée « écran ») —, puis la lecture avec SON jeton : le Fil du compte
+/// Profil › Mes TV, #443) — ou par le conseil dans l'Espace CS du site (portée « écran »,
+/// jusqu'à #464) —, puis la lecture avec SON jeton : le Fil du compte
 /// (`ServiceFilDuHall`), ou les affiches d'un écran de hall.
 protocol ServiceEcranTV: Sendable {
     /// POST /ecrans/appairage (public) : un code d'appareil secret et un code court à afficher.

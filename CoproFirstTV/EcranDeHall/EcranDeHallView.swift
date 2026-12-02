@@ -26,7 +26,7 @@ struct EcranDeHallView: View {
                 .id(residence.adresse)
             case .diffusion(let appairage):
                 // Le Fil du compte pour un jeton « tv » (#443, maquette 5.2 de #429) ; les affiches
-                // d'un écran de hall sinon — une installation sous 2.18.0, un appairage d'avant.
+                // d'un écran de hall sinon — un jeton « écran » (jusqu'à #464), un appairage d'avant.
                 let fil = hall.service.filDuHall
                 switch HallTV.diffusion(appairage.portee, litLeFil: fil != nil) {
                 case .fil:

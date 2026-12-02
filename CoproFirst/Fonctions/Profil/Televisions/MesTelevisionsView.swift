@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Profil › Mes TV (#443) — `MesTelevisions.svelte` du site : « Appairer une TV » avec le code
 /// qu'elle affiche et un nom, la liste des TV du compte (dernière lecture, date d'appairage), le
-/// retrait confirmé en rouge. Ouvert à TOUT profil ; derrière `sert(.televisions)` (Profil).
+/// retrait confirmé en rouge. Ouvert à TOUT profil ; derrière `sert(.plancher)` (Profil).
 ///
 /// La forme est celle de toute liste du Profil : `Chargement` (jamais un « aucune » qui prendrait
 /// un échec pour une absence), l'action primaire en tête, la création en feuille.

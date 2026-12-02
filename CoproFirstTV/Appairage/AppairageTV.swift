@@ -7,8 +7,8 @@ import Observation
 
 /// L'appairage de l'écran de hall, sans saisie sur la télévision (#218, lot 3 ; RFC 8628) :
 /// la TV demande un code court, l'affiche, et interroge le serveur à l'intervalle imposé
-/// jusqu'à ce qu'il soit confirmé — depuis le profil d'un compte (Profil › Mes TV, #443), ou,
-/// sous 2.18.0, par le conseil dans l'Espace CS du site.
+/// jusqu'à ce qu'il soit confirmé — depuis le profil d'un compte (Profil › Mes TV, #443), ou
+/// par le conseil dans l'Espace CS du site (portée « écran », jusqu'à #464).
 ///
 /// Un code échu ne se renouvelle PAS seul : l'écran le dit et attend « Afficher un nouveau
 /// code ». Une Apple TV oubliée dans un hall n'interroge pas le serveur sans fin.

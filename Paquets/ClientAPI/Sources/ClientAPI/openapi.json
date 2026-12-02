@@ -10596,7 +10596,7 @@
         "type": "object"
       },
       "JetonEcran": {
-        "description": "Le jeton de l'écran, rendu UNE fois ; à présenter en `Authorization: Bearer`.",
+        "description": "Le jeton de l'appareil, rendu UNE fois ; à présenter en `Authorization: Bearer`.",
         "properties": {
           "expire_le": {
             "format": "date-time",
@@ -10606,11 +10606,27 @@
           "jeton": {
             "title": "Jeton",
             "type": "string"
+          },
+          "portee": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ecran",
+                  "tv"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Portee"
           }
         },
         "required": [
           "jeton",
-          "expire_le"
+          "expire_le",
+          "portee"
         ],
         "title": "JetonEcran",
         "type": "object"
@@ -21534,7 +21550,7 @@
     },
     "securitySchemes": {
       "JetonAppareil": {
-        "description": "Le jeton d'un appareil appairé (montre, écran de hall) : une portée, et seulement les routes qu'elle ouvre.",
+        "description": "Le jeton d'un appareil appairé (montre, écran de hall, TV) : une portée, et seulement les routes qu'elle ouvre.",
         "scheme": "bearer",
         "type": "http"
       }
@@ -21543,7 +21559,7 @@
   "info": {
     "description": "API de gestion de copropriétés",
     "title": "CoproFirst API",
-    "version": "2.17.0"
+    "version": "2.19.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -25945,6 +25961,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
         "summary": "List Annonces",
         "tags": [
           "annonces"
@@ -27574,7 +27595,7 @@
     },
     "/auth/verifier-acces": {
       "get": {
-        "description": "Réservé au `forward_auth` de Caddy : 204 si CE fichier se lit, 401 ou 404 sinon.\n\nCaddy interroge cet endpoint avant de servir un fichier de `/uploads/*`, qui\nétait jusqu'ici public. Il ne renvoie **aucun contenu** : seul le code compte,\net un corps vide évite d'exposer quoi que ce soit sur le porteur du cookie.\n\n🔴 Il juge le FICHIER, plus seulement la session (#2154, 23/10/2026) : Caddy\ntransmet l'adresse demandée (`X-Forwarded-Uri`), et `exiger_fichier_lisible`\napplique le droit de lire l'objet qui le cite. Une session valide lisait\njusque-là la pièce jointe d'une affaire qu'elle ne voyait pas. Sans adresse\n(un appel direct), la réponse est 404 : il n'y a rien à autoriser.\n\nIl s'appuie volontairement sur `get_current_user`, la dépendance d'authentification\ncommune, et non sur une vérification allégée maison. Une seconde façon de valider\nune session serait une seconde sémantique à maintenir — et à faire diverger. Le\ncoût dominant est le trajet HTTP interne, pas la lecture en base qu'elle effectue :\nl'économiser ne rapporterait presque rien et laisserait un compte désactivé\nconserver l'accès jusqu'à l'expiration de son jeton (120 min).\n\n🔴 Sur une installation COMMUNE, toujours 404 (claude-config#604) : Caddy n'y sert\npas les fichiers, il les relaie à l'API (`installation_commune/fichiers`), qui lit\nla racine de la copropriété que l'hôte désigne. Une configuration de Caddy qui\nservirait encore sa racine unique ne sert donc rien — le sens fermé.",
+        "description": "Réservé au `forward_auth` de Caddy : 204 si CE fichier se lit, 401 ou 404 sinon.\n\nCaddy interroge cet endpoint avant de servir un fichier de `/uploads/*`, qui\nétait jusqu'ici public. Il ne renvoie **aucun contenu** : seul le code compte,\net un corps vide évite d'exposer quoi que ce soit sur le porteur du cookie.\n\n🔴 Il juge le FICHIER, plus seulement la session (#2154, 23/10/2026) : Caddy\ntransmet l'adresse demandée (`X-Forwarded-Uri`), et `exiger_fichier_lisible`\napplique le droit de lire l'objet qui le cite. Une session valide lisait\njusque-là la pièce jointe d'une affaire qu'elle ne voyait pas. Sans adresse\n(un appel direct), la réponse est 404 : il n'y a rien à autoriser.\n\nIl s'appuie volontairement sur la dépendance d'authentification commune\n(`lecteur_du_compte` : la session, ou le jeton d'une TV, #3182 — Caddy transmet\nl'en-tête `Authorization` de la requête d'origine), et non sur une vérification\nallégée maison. Une seconde façon de valider\nune session serait une seconde sémantique à maintenir — et à faire diverger. Le\ncoût dominant est le trajet HTTP interne, pas la lecture en base qu'elle effectue :\nl'économiser ne rapporterait presque rien et laisserait un compte désactivé\nconserver l'accès jusqu'à l'expiration de son jeton (120 min).\n\n🔴 Sur une installation COMMUNE, toujours 404 (claude-config#604) : Caddy n'y sert\npas les fichiers, il les relaie à l'API (`installation_commune/fichiers`), qui lit\nla racine de la copropriété que l'hôte désigne. Une configuration de Caddy qui\nservirait encore sa racine unique ne sert donc rien — le sens fermé.",
         "operationId": "get_auth_verifier_acces",
         "responses": {
           "204": {
@@ -27591,6 +27612,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
         "summary": "Verifier Acces",
         "tags": [
           "auth"
@@ -31125,6 +31151,7 @@
     },
     "/ecrans": {
       "get": {
+        "deprecated": true,
         "description": "Les écrans appairés, avec leur dernière lecture.",
         "operationId": "get_ecrans",
         "responses": {
@@ -31159,6 +31186,7 @@
         ]
       },
       "post": {
+        "deprecated": true,
         "description": "Le conseil saisit le code court affiché par l'écran, et choisit son nom et son périmètre.",
         "operationId": "post_ecrans",
         "requestBody": {
@@ -31223,7 +31251,7 @@
     },
     "/ecrans/appairage/jeton": {
       "post": {
-        "description": "L'écran échange son code d'appareil contre son jeton, une fois le code confirmé.\n\nSinon 400, et `detail` dit quoi faire : `en_attente` (réinterroger après\nl'intervalle), `ralentir` (l'intervalle a grandi de 5 s), `inconnu` (recommencer).",
+        "description": "L'appareil échange son code d'appareil contre son jeton, une fois le code confirmé —\npar le conseil (un écran de hall) ou depuis un profil (une TV, #3182) : `portee` le dit.\n\nSinon 400, et `detail` dit quoi faire : `en_attente` (réinterroger après\nl'intervalle), `ralentir` (l'intervalle a grandi de 5 s), `inconnu` (recommencer).",
         "operationId": "post_ecrans_appairage_jeton",
         "requestBody": {
           "content": {
@@ -31265,6 +31293,7 @@
     },
     "/ecrans/moi/affiches": {
       "get": {
+        "deprecated": true,
         "description": "Les affiches de son périmètre, non archivées — sans auteur, destinataires ni gestes.",
         "operationId": "get_ecrans_moi_affiches",
         "responses": {
@@ -31296,6 +31325,7 @@
     },
     "/ecrans/moi/affiches/{affiche_id}/images/{rang}": {
       "get": {
+        "deprecated": true,
         "description": "Une image d'une affiche que l'écran montre — 404 pour toute autre.",
         "operationId": "get_ecrans_moi_affiches_affiche_id_images_rang",
         "parameters": [
@@ -31354,6 +31384,7 @@
     },
     "/ecrans/moi/communaute": {
       "get": {
+        "deprecated": true,
         "description": "La communauté à la une (#3160) : un sondage, une idée, une petite annonce — sans\nauteur, contact ni réponse. Une tuile sans contenu est `null`.",
         "operationId": "get_ecrans_moi_communaute",
         "responses": {
@@ -31381,6 +31412,7 @@
     },
     "/ecrans/moi/communaute/annonces/{annonce_id}/photos/{rang}": {
       "get": {
+        "deprecated": true,
         "description": "Une photo de l'annonce que l'écran met à la une — 404 pour toute autre.",
         "operationId": "get_ecrans_moi_communaute_annonces_annonce_id_photos_rang",
         "parameters": [
@@ -31439,6 +31471,7 @@
     },
     "/ecrans/moi/fil": {
       "get": {
+        "deprecated": true,
         "description": "Le Fil public de son périmètre (#3159) : ce que tout résident y lit, dans l'ordre\nservi — urgences, épinglés, puis le reste —, sans auteur, destinataires ni gestes.",
         "operationId": "get_ecrans_moi_fil",
         "responses": {
@@ -31470,6 +31503,7 @@
     },
     "/ecrans/moi/fil/{element_id}/photos/{rang}": {
       "get": {
+        "deprecated": true,
         "description": "Une photo d'un élément que le Fil de l'écran sert — 404 pour toute autre.",
         "operationId": "get_ecrans_moi_fil_element_id_photos_rang",
         "parameters": [
@@ -31528,6 +31562,7 @@
     },
     "/ecrans/{ecran_id}": {
       "delete": {
+        "deprecated": true,
         "description": "Retire un écran : son jeton cesse aussitôt de servir.",
         "operationId": "delete_ecrans_ecran_id",
         "parameters": [
@@ -32169,6 +32204,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
         "summary": "Get Flux",
         "tags": [
           "flux"
@@ -32292,6 +32332,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
         "summary": "List Idees",
         "tags": [
           "idées"
@@ -37794,6 +37839,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
         "summary": "List Sondages",
         "tags": [
           "sondages",
@@ -37943,6 +37993,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
         "summary": "Get Sondage",
         "tags": [
           "sondages",
@@ -38509,6 +38564,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
         "summary": "Collect",
         "tags": [
           "telemetry"

@@ -11,7 +11,7 @@ import OpenAPIRuntime
 /// d'une alerte n'est pas noté : aucune page du site ne lui correspond.
 ///
 /// La montre ne sait ni la version servie ni le refus du compte : l'iPhone les lui dit à la
-/// liaison (`LiaisonGardee.mesure`, `PorteDeLaMesure.pourLaMontre`), et c'est sa porte.
+/// liaison (`LiaisonGardee.mesure`, `Installation.mesurableParLaMontre`), et c'est sa porte.
 extension LiaisonGardee: DestinataireAudience {
     var mesurable: Bool { mesure }
 }

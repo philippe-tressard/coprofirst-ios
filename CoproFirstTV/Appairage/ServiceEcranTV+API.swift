@@ -5,7 +5,7 @@ import ClientAPI
 import Foundation
 import OpenAPIRuntime
 
-/// L'Apple TV par le client GÉNÉRÉ (contrat 2.6.0, puis 2.18.0 pour la portée « tv »), sur une
+/// L'Apple TV par le client GÉNÉRÉ (contrat 2.6.0, la portée « tv » au plancher depuis #473), sur une
 /// session éphémère : la TV n'a ni compte ni cookie. Son jeton part en `Bearer` (`JetonAppareil`)
 /// sur le seul client des routes de sa portée — les affiches de l'écran de hall, ou les lectures
 /// du compte (`FilDuCompte+API.swift`).
@@ -40,13 +40,10 @@ struct ServiceEcranAPI: ServiceEcranTV, LitLesRefus {
 
     func interroger(_ codeAppareil: String, _ adresse: URL) async throws -> ReponseAppairage {
         let corps = Components.Schemas.Interrogation(codeAppareil: codeAppareil)
-        let (sortie, servi) = try await appeler {
-            try await CorpsServi.garder { try await client(adresse).postEcransAppairageJeton(body: .json(corps)) }
-        }
-        switch sortie {
+        switch try await appeler({ try await client(adresse).postEcransAppairageJeton(body: .json(corps)) }) {
         case .ok(let ok):
             let lu = try ok.body.json
-            return .jeton(JetonMasque(lu.jeton), expireLe: lu.expireLe, portee: ChampsJetonEcran.portee(servi))
+            return .jeton(JetonMasque(lu.jeton), expireLe: lu.expireLe, portee: PorteeAppareil(servie: lu.portee))
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse):
             // 400 et son `detail` : ce qu'il faut faire ensuite (RFC 8628 §3.5).
@@ -99,12 +96,10 @@ struct ServiceEcranAPI: ServiceEcranTV, LitLesRefus {
     }
 }
 
-/// Ce que la réponse du jeton sert au-dessus du plancher (`JetonEcran.portee`, contrat 2.18.0) —
-/// la portée seule, jamais le jeton. Absente ou inconnue : `ecran`, l'écran de hall d'avant.
-private struct ChampsJetonEcran: Decodable {
-    let portee: String?
-
-    static func portee(_ corps: Data?) -> PorteeAppareil {
-        Relecture.auDessusDuPlancher(Self.self, corps: corps)?.portee.flatMap(PorteeAppareil.init(rawValue:)) ?? .ecran
+extension PorteeAppareil {
+    /// La portée servie avec le jeton (`JetonEcran.portee`, au plancher depuis v3.133.8, #473).
+    /// Inconnue de l'app : `ecran`, le chemin le plus restreint — jamais les lectures du compte.
+    init(servie: Components.Schemas.JetonEcran.PorteePayload) {
+        self = PorteeAppareil(rawValue: servie.brute) ?? .ecran
     }
 }
