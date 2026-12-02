@@ -54,6 +54,39 @@ import Testing
     #expect(!diagnostic("imminent").urgenceConnue)
 }
 
+/// Renouvellements (#511) : aucun contrat ne disparaît du relevé — quelle que soit son urgence
+/// servie, connue ou non, dans l'année ou hors d'elle, avec ou sans date de fin, il tombe dans
+/// une des listes que la vue affiche.
+@Test(arguments: [nil, "preavis", "annee", "futur", "imminent"] as [String?])
+func renouvellementsAucunContratNeDisparait(urgence: String?) {
+    var contrats: [ContratARenouveler] = []
+    for dansLAnnee in [true, false] {
+        for dateFin in ["2028-03-31", nil] as [String?] {
+            contrats.append(
+                ContratARenouveler(
+                    id: contrats.count, libelle: "Contrat", prestataireNom: "Prestataire", nbNotations: 0,
+                    dateDebut: "2024-01-01", dateFin: dateFin, echeanceDansLAnnee: dansLAnnee, urgence: urgence,
+                    reconduit: false))
+        }
+    }
+    let releve = Renouvellements(
+        annee: 2026, preavisMois: 3, contratsEnPreavis: 0, echeancesContratsAnnee: 0, auditsAPlanifier: 0,
+        contrats: contrats, diagnostics: [])
+    let listes = releve.contratsDeLAnnee + releve.contratsFuturs + releve.contratsSansDate + releve.contratsAutres
+    #expect(Set(listes.map(\.id)) == Set(contrats.map(\.id)), "urgence \(urgence ?? "absente")")
+}
+
+/// Renouvellements : l'urgence inconnue d'un contrat ne prend la teinte d'aucune autre (#511).
+@Test func renouvellementsUneUrgenceInconnueDeContratNEstPasTeintee() {
+    func contrat(_ urgence: String?) -> ContratARenouveler {
+        ContratARenouveler(
+            id: 1, libelle: "Contrat", prestataireNom: "P", nbNotations: 0, dateDebut: "2024-01-01",
+            echeanceDansLAnnee: false, urgence: urgence, reconduit: false)
+    }
+    #expect(["preavis", "annee", "futur", nil].allSatisfy { contrat($0).urgenceConnue })
+    #expect(!contrat("imminent").urgenceConnue)
+}
+
 /// Avis éphémère : un ton inconnu se dit « information », le plus neutre — la phrase servie dit
 /// le reste (décision de #450 : aucun ton plus alarmant ni plus rassurant n'est affirmé).
 @Test func avisUnTonInconnuResteNeutre() throws {

@@ -12,6 +12,8 @@ enum TextesRenouvellements {
     static let reconduit = "♻ Reconduit"
     static let datesManquantes = "Dates manquantes"
     static let echeancesFutures = "Échéances futures"
+    /// Ce que les groupes du site ne rangent pas (#511) : rien n'y est affirmé de la date.
+    static let autresEcheances = "Autres échéances"
     static let diagnosticsIntro =
         "Échéances issues de Résidence / Diagnostics et Contrôles Réglementaires, calculées depuis le "
         + "dernier rapport + fréquence légale."
