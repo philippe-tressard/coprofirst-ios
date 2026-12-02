@@ -66,6 +66,7 @@ private struct SectionContrats: View {
             ForEach(releve.contratsDeLAnnee) { LigneContrat(contrat: $0, dansLAnnee: true) }
             groupe(TextesRenouvellements.echeancesFutures, releve.contratsFuturs)
             groupe(TextesRenouvellements.datesManquantes, releve.contratsSansDate)
+            groupe(TextesRenouvellements.autresEcheances, releve.contratsAutres)
         }
     }
 
@@ -93,7 +94,10 @@ private struct LigneContrat: View {
                 Text(TextesRenouvellements.prestataire(contrat))
                     .font(.subheadline).foregroundStyle(palette.textMuted)
                 FlowLayoutPastilles {
-                    if dansLAnnee, contrat.urgence == "preavis" {
+                    if !contrat.urgenceConnue {
+                        // Une urgence que l'app ne connaît pas (#511) ne prend la teinte d'aucune autre.
+                        PastilleTeinte.neutre(ReplisServis.etat)
+                    } else if dansLAnnee, contrat.urgence == "preavis" {
                         PastilleTeinte(libelle: TextesRenouvellements.preavisEnCours, badge: "badge-orange")
                     } else if dansLAnnee {
                         PastilleTeinte(libelle: TextesRenouvellements.actif, badge: "badge-blue")

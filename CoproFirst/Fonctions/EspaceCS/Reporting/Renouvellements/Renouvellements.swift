@@ -35,6 +35,10 @@ struct ContratARenouveler: Hashable, Sendable, Identifiable {
     /// `preavis`, `annee`, `futur`… tel que le serveur la classe ; `nil` : dates manquantes.
     var urgence: String?
     var reconduit: Bool
+
+    /// L'urgence est absente ou de celles que l'app connaît ; sinon elle se dit « à voir sur le
+    /// site », sans la teinte d'une autre (#450, #511).
+    var urgenceConnue: Bool { UrgenceServie.connue(urgence, parmi: ["preavis", "annee", "futur"]) }
 }
 
 /// Un diagnostic réglementaire applicable et sa prochaine échéance.
@@ -51,7 +55,16 @@ struct DiagnosticAEcheance: Hashable, Sendable, Identifiable {
 
     /// L'urgence est absente ou de celles que l'app connaît ; sinon elle se dit « à voir sur le
     /// site », sans la teinte d'une autre (#450).
-    var urgenceConnue: Bool { urgence.map { ["depasse", "annee", "futur"].contains($0) } ?? true }
+    var urgenceConnue: Bool { UrgenceServie.connue(urgence, parmi: ["depasse", "annee", "futur"]) }
+}
+
+/// Une urgence servie (`urgence_echeance`, une chaîne libre du contrat d'API) : absente, ou de
+/// celles que l'app sait teinter. Les deux lectures du relevé la jugent ici, chacune avec ses
+/// valeurs.
+enum UrgenceServie {
+    static func connue(_ urgence: String?, parmi connues: Set<String>) -> Bool {
+        urgence.map(connues.contains) ?? true
+    }
 }
 
 extension Renouvellements {
@@ -91,6 +104,13 @@ extension Renouvellements {
     }
     /// Les contrats sans échéance connue.
     var contratsSansDate: [ContratARenouveler] { contrats.filter { $0.urgence == nil } }
+    /// Tous les autres (#511) : hors de l'année, une urgence que l'app ne connaît pas, ou que la
+    /// règle des listes ci-dessus ne range pas (`futur` sans date de fin…). Aucun contrat servi ne
+    /// disparaît du relevé, et ce groupe n'affirme rien de sa date.
+    var contratsAutres: [ContratARenouveler] {
+        let ranges = Set((contratsDeLAnnee + contratsFuturs + contratsSansDate).map(\.id))
+        return contrats.filter { !ranges.contains($0.id) }
+    }
 
     /// Les diagnostics à échéance, rangés par l'année de leur échéance servie, dans l'ordre
     /// servi ; les permanents à part.
