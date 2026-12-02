@@ -15,23 +15,23 @@ import Testing
 
 private let installation = Installation(
     adresse: URL(string: "https://residence.example.com")!, nom: "Les Tilleuls", aUnLogo: false, codePalette: nil,
-    versionContrat: "2.18.0")
+    versionContrat: VersionContrat.plancher.description)
 
 @Test func lesDeuxServicesRealisentMesTV() {
     let _: any ServiceTelevisions = ServiceAPI()
     let _: any ServiceTelevisions = ServiceSimule(delai: .zero)
 }
 
-/// La porte générée : 2.18.0 ouvre Mes TV ; la démo à 2.17.0, et le plancher, non — l'entrée du
-/// Profil ne s'y offre pas.
-@Test func mesTVNeSOffrentQuAUneInstallationQuiLesSert() {
-    #expect(VersionContrat.televisions == VersionContrat(2, 18, 0))
-    #expect(installation.sert(.televisions))
+/// Au plancher (v3.133.8, #473) : Mes TV s'offrent à toute installation qui dit son contrat ; un
+/// contrat absent ou illisible ne les offre pas — l'entrée du Profil ne s'y offre pas.
+@Test func mesTVNeSOffrentQuAUneInstallationQuiDitSonContrat() {
+    #expect(VersionContrat.plancher >= VersionContrat(2, 18, 0), "la TV du compte est au plancher")
+    #expect(installation.sert(.plancher))
     var ancienne = installation
-    ancienne.versionContrat = "2.17.0"
-    #expect(!ancienne.sert(.televisions))
     ancienne.versionContrat = nil
-    #expect(!ancienne.sert(.televisions), "un contrat absent ferme la porte")
+    #expect(!ancienne.sert(.plancher), "un contrat absent ferme l'entrée")
+    ancienne.versionContrat = "2.x"
+    #expect(!ancienne.sert(.plancher), "un contrat illisible aussi")
 }
 
 /// La saisie suit la règle du site : huit lettres (tiret, espaces et casse libres) et un nom.

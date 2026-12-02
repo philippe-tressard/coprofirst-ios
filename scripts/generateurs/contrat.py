@@ -50,16 +50,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Le fichier `.ics` (`/agenda.ics`) ne se déclare pas : l'app ajoute le rendez-vous par
     # la feuille du système, et le site retire lui-même « Fichier .ics » des autres
     # agendas d'un appareil Apple (`autresAgendas`, coprofirst#3164).
-    # « televisions » (v3.131.0) : la TV du compte, appairée depuis le profil par tout compte
-    # (portée « tv » du jeton d'appareil). `portee` du jeton, champ au-dessus du plancher sur une
-    # route du plancher, se relit par `CorpsServi.garder` ; `registre` du Fil est au plancher
-    # depuis le contrat 2.17.0 et se lit par le type généré (#442).
-    "televisions": ("v3.131.0", "la TV du compte, appairée depuis le profil (coprofirst#3182, #443)",
-                    ("/televisions", "/televisions/{television_id}")),
-    # « mesureParJeton » (v3.132.0) : POST /telemetry/collect, route du plancher, admet le jeton
-    # d'appareil (TV d'un compte, montre) et rattache leur lot au compte, refus du profil compris
-    # (coprofirst#3195, #3196). Aucun chemin ne s'ajoute : la porte dit un comportement servi.
-    "mesureParJeton": ("v3.132.0", "la mesure d'audience par jeton d'appareil (coprofirst#3195, #456)", ()),
+    # « televisions » (v3.131.0, /televisions, la TV du compte, #443) et « mesureParJeton »
+    # (v3.132.0, la mesure d'audience par jeton d'appareil, #456) : au plancher depuis v3.133.8
+    # (#473), retirées ; `portee` du jeton d'appareil se lit par le type généré.
 }
 
 

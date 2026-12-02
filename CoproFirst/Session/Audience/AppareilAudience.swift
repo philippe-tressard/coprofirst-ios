@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.130.1 (commit 163b0ec70dce07309bdac6a5e87e67386322d343), api/app/utils/canaux_audience.py#APPAREILS_PAR_CANAL (constantes-clients.json).
+// Source : philippe-tressard/coprofirst v3.133.8 (commit 19701f9a28bbf8ff68ff8d82e45e87c7d10981d3), api/app/utils/canaux_audience.py#APPAREILS_PAR_CANAL (constantes-clients.json).
 
 import Foundation
 

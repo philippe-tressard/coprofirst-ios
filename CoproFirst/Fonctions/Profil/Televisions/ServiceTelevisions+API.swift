@@ -4,8 +4,8 @@
 import ClientAPI
 import Foundation
 
-/// Les TV du compte par le client GÉNÉRÉ (`TelevisionDemandee`, `TelevisionLue`, contrat
-/// 2.18.0, au-dessus du plancher). Un code inconnu, un compte à 8 TV : la phrase du serveur.
+/// Les TV du compte par le client GÉNÉRÉ (`TelevisionDemandee`, `TelevisionLue`, au plancher
+/// depuis #473). Un code inconnu, un compte à 8 TV : la phrase du serveur.
 extension ServiceAPI: ServiceTelevisions {
     func televisions(dans installation: Installation) async throws -> [TelevisionDuCompte] {
         let sortie = try await appeler { try await client(installation.adresse).getTelevisions() }

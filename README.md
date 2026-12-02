@@ -121,7 +121,7 @@ OS_SIMULATEUR=ci bash scripts/tests-simulateur.sh
 ### L'Apple TV : la TV du compte
 
 La cible `CoproFirstTV` (tvOS 17, #218) fait d'une Apple TV **la TV d'un compte** (#443,
-serveur coprofirst#3182, contrat 2.18.0) : elle montre, en lecture seule, ce que ce compte
+serveur coprofirst#3182, au plancher depuis #473) : elle montre, en lecture seule, ce que ce compte
 voit — ses alertes, le Fil et la Communauté. On y entre dans la résidence par son adresse,
 ou par la démo (lot 2) — ni QR, ni lien universel, ni Face ID, que tvOS n'a pas. La TV
 affiche alors un code de huit lettres, valable dix minutes ; la personne le saisit depuis
@@ -130,11 +130,10 @@ aussitôt (RFC 8628, jeton de portée « tv » : les routes de lecture du compte
 L'appairage et sa portée se gardent au Trousseau : rallumée, l'Apple TV reprend seule ;
 retirée du profil, ou sans lecture depuis 30 jours, elle affiche un nouveau code. Un clic de
 la télécommande propose « Désappairer », confirmé : la TV oublie son accès, que la personne
-coupe dans son profil. Sur une installation **sous 2.18.0** (la démo, tant qu'elle sert
-2.17.0), l'écran du code dit de le faire saisir par le conseil dans l'Espace CS du site, et
-la TV diffuse les annonces de hall d'un périmètre, comme l'écran de hall d'avant (lot 3 :
-une annonce toutes les quinze secondes, relues toutes les deux minutes) — l'app iPhone n'y
-offre aucun appairage. « À propos » (#320), offert à l'entrée, à l'appairage et
+coupe dans son profil. Un **écran de hall** que le conseil a appairé depuis l'Espace CS du
+site (portée « écran », servie jusqu'à la coupure de coprofirst#3185, #464) diffuse les
+annonces de hall d'un périmètre (lot 3 : une annonce toutes les quinze secondes, relues
+toutes les deux minutes) — l'app iPhone n'en appaire aucun. « À propos » (#320), offert à l'entrée, à l'appairage et
 par ce même clic, dit l'adresse du code de l'app et sa licence, puis les paquets embarqués
 avec leurs avis et le texte d'Apache-2.0 — la liste et les fichiers de l'iPhone
 (`scripts/verifier-dependances.py`). Son icône en couches et l'image de l'étagère sont
@@ -292,7 +291,7 @@ comme sur l'iPhone. Au clavier matériel (#223) : ⌘N « Nouvelle affaire », �
 une liste à tirer, ⌘F ouvre la recherche de l'écran qui en a une (Mes affaires,
 Prestataires, badges de l'Espace CS, utilisateurs de l'administration, choix de l'affaire
 d'un avis) ; ⌘ tenu les liste.
-Dans le Profil, **Mes appareils › Mes TV** (#443, contrat 2.18.0) : tout compte, quel que
+Dans le Profil, **Mes appareils › Mes TV** (#443, au plancher depuis #473) : tout compte, quel que
 soit son profil, appaire son Apple TV avec le code qu'elle affiche et un nom, voit ses TV
 (dernière lecture, date d'appairage) et en retire une, après confirmation. Se déconnecter
 de l'iPhone ne la retire pas. L'onglet « Écrans du hall » de l'Espace CS (#295) est retiré.

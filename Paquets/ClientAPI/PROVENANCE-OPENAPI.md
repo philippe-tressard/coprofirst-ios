@@ -9,9 +9,9 @@ GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN.
 
 | | |
 |---|---|
-| Source | philippe-tressard/coprofirst v3.130.1 (commit 163b0ec70dce07309bdac6a5e87e67386322d343), pièce jointe `openapi.json` de la release |
-| Commit | `163b0ec70dce07309bdac6a5e87e67386322d343` (`v3.130.1`) |
-| Version du contrat | `2.17.0` (`info.version` du contrat publié, servie par chaque installation en `version_contrat` de `GET /config`) |
+| Source | philippe-tressard/coprofirst v3.133.8 (commit 19701f9a28bbf8ff68ff8d82e45e87c7d10981d3), pièce jointe `openapi.json` de la release |
+| Commit | `19701f9a28bbf8ff68ff8d82e45e87c7d10981d3` (`v3.133.8`) |
+| Version du contrat | `2.19.0` (`info.version` du contrat publié, servie par chaque installation en `version_contrat` de `GET /config`) |
 | Préfixe servi | `/api` : les chemins du schéma s'entendent sous `https://<hôte>/api` |
 | Normalisation | `anyOf: [X, null]` réécrit en `type: [X, "null"]` (`$ref` : nullabilité retirée) — le générateur supprimait ces champs ; paramètres `in: cookie` retirés — iOS envoie les cookies de session seul ; toute énumération d'un schéma servi OUVERTE en `anyOf: [enum, string]` — une valeur neuve d'une installation plus récente se lit au lieu de faire tomber la réponse (#444) |
-| Au-dessus du plancher | `/televisions`, `/televisions/{television_id}` et `TelevisionConfirmee`, `TelevisionDemandee`, `TelevisionLue`, de v3.131.0 (contrat 2.18.0) — porte `VersionContrat.televisions`<br>la mesure d'audience par jeton d'appareil (coprofirst#3195, #456), sur une route du plancher, de v3.132.0 (contrat 2.19.0) — porte `VersionContrat.mesureParJeton` |
+| Au-dessus du plancher | aucune route |

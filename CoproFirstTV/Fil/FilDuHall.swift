@@ -21,9 +21,9 @@ extension ServiceEcranTV {
     var filDuHall: (any ServiceFilDuHall)? { self as? any ServiceFilDuHall }
 }
 
-/// La portée du jeton que la TV a reçu (`JetonEcran.portee`, contrat 2.18.0, au-dessus du
-/// plancher). Absente — une installation antérieure, un appairage gardé avant #443 — : `ecran`,
-/// l'écran de hall et ses affiches.
+/// La portée du jeton que la TV a reçu (`JetonEcran.portee`, au plancher depuis #473). Inconnue
+/// de l'app, ou absente d'un appairage gardé avant #443 : `ecran`, l'écran de hall et ses
+/// affiches.
 enum PorteeAppareil: String, Codable, Hashable, Sendable {
     case ecran, tv
 }

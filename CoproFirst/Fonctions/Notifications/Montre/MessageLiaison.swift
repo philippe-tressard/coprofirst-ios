@@ -23,9 +23,9 @@ enum LiaisonMontre {
 /// quand la résidence se ferme. Écrit UNE fois pour les deux
 /// côtés : l'iPhone l'écrit, la montre le lit — à la forme de `MessageLiaison` de Wear OS.
 enum MessageLiaison: Equatable, Sendable {
-    /// `mesure` : la résidence admet la mesure par jeton d'appareil (`PorteDeLaMesure`), et le
-    /// compte ne l'a pas refusée à la connaissance de l'iPhone — ce que la montre ne peut savoir
-    /// seule (`PorteDeLaMesure.pourLaMontre`). Absent d'un message
+    /// `mesure` : la résidence admet la mesure par jeton d'appareil, et le compte ne l'a pas
+    /// refusée à la connaissance de l'iPhone — ce que la montre ne peut savoir seule
+    /// (`Installation.mesurableParLaMontre`). Absent d'un message
     /// d'une app plus ancienne : `false`, défaut FERMÉ.
     case liaison(adresse: URL, residence: String, jeton: JetonMasque, expireLe: Date, mesure: Bool)
     /// La résidence se ferme sur l'iPhone : la montre oublie la liaison de cette adresse.
