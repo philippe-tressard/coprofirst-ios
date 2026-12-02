@@ -13,6 +13,12 @@ enum Attente {
     /// il ne coûte qu'à un test rouge.
     static let plafond: TimeInterval = 30
 
+    /// `cadre` est-il ENTIER dans `bornes`, elles-mêmes vues dans la fenêtre (#515) ? Une rangée
+    /// qui défile clippe ses onglets : la fenêtre seule ne le dit pas.
+    static func entier(_ cadre: CGRect, dans bornes: CGRect, fenetre: CGRect) -> Bool {
+        !cadre.isEmpty && bornes.intersection(fenetre).contains(cadre)
+    }
+
     /// Le délai d'une SONDE : l'élément est-il déjà là ? Pour ce qui peut légitimement
     /// manquer — une boucle qui fait défiler jusqu'à lui, un chemin facultatif, une
     /// absence à prouver une fois l'écran posé. Jamais pour affirmer une présence :
@@ -140,12 +146,20 @@ extension XCUIApplication {
     /// `rangee` : une ligne qui ne se CRÉE qu'en approchant (une carte d'une colonne de kanban,
     /// à droite) n'existe pas encore — on glisse alors vers la droite du contenu, à la hauteur
     /// de `rangee`, jusqu'à ce qu'elle existe dans la fenêtre.
+    ///
+    /// `bornee` : la rangée qui le CLIPPE (#515) — « arrivé » se lit alors sur elle, pas sur la
+    /// fenêtre : un onglet dans la fenêtre peut encore dépasser de sa rangée.
     @discardableResult
-    func amenerDansSaRangee(_ element: XCUIElement, par rangee: XCUIElement? = nil, essais: Int = 6) -> Bool {
+    func amenerDansSaRangee(
+        _ element: XCUIElement, par rangee: XCUIElement? = nil, bornee: XCUIElement? = nil, essais: Int = 6
+    ) -> Bool {
         guard (rangee ?? element).apparait() else { return false }
         let fenetre = windows.firstMatch
         let origine = fenetre.coordinate(withNormalizedOffset: .zero)
-        let arrive = { element.exists && fenetre.frame.contains(element.frame) }
+        let arrive = {
+            element.exists
+                && Attente.entier(element.frame, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame)
+        }
         Attente.repeter(auPlus: essais, tantQue: !arrive()) {
             let repere = element.exists ? element : (rangee ?? element)
             let hauteur = repere.frame.midY - fenetre.frame.minY
@@ -156,6 +170,15 @@ extension XCUIApplication {
                     CGVector(dx: largeur * (0.5 - 0.25 * sens), dy: hauteur)))
         }
         return arrive()
+    }
+
+    /// La rangée qui défile et porte `element` : la plus petite vue défilante qui le contient
+    /// (`BarreOnglets`, `RangeeChoisie`, un sélecteur de mode). `nil` hors d'une rangée.
+    fileprivate func rangeeDe(_ element: XCUIElement) -> XCUIElement? {
+        guard !element.identifier.isEmpty else { return nil }
+        return scrollViews.containing(.any, identifier: element.identifier).allElementsBoundByIndex
+            .filter { $0.frame.height < frame.height / 2 }
+            .min { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
     }
 
     /// L'élément est-il hors de la fenêtre DE CÔTÉ seulement (à sa hauteur, mais à gauche ou à
@@ -287,6 +310,15 @@ extension XCUIApplication {
         XCTAssertTrue(onglet.apparait(), "à toucher : l'onglet \(onglet) absent", file: file, line: line)
         // De côté, `toucher` fait glisser la rangée ; au-dessus (la page a défilé), on la remonte.
         Attente.repeter(auPlus: 6, tantQue: !onglet.isHittable && !deCote(onglet)) { swipeDown() }
+        // ENTIER dans sa rangée (#515) : à demi hors d'elle, il est « visible » dans la fenêtre, et
+        // le centre de cette partie tombait HORS de la rangée (PR #513 : x 385, rangée jusqu'à 382).
+        if let rangee = rangeeDe(onglet), !Attente.entier(onglet.frame, dans: rangee.frame, fenetre: frame) {
+            amenerDansSaRangee(onglet, bornee: rangee)
+            XCTAssertTrue(
+                Attente.entier(onglet.frame, dans: rangee.frame, fenetre: frame),
+                "l'onglet \(onglet.identifier) (\(onglet.frame)) dépasse de sa rangée (\(rangee.frame))",
+                file: file, line: line)
+        }
         let retenu = descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND isSelected == true", onglet.identifier)).firstMatch
         toucher(onglet, jusqua: effet ?? retenu, file: file, line: line)
