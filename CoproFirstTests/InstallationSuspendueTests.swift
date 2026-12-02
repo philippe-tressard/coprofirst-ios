@@ -44,7 +44,7 @@ func unRefusDuRegistreSeDitMotPourMot(_ statut: Int, _ phrase: String) throws {
 }
 
 /// Rouverte par Face ID, une résidence ne repasse pas par la découverte : sa suspension se
-/// relit à l'ouverture, et seule elle change — le reste attend la découverte.
+/// relit à l'ouverture, avec son contrat (#512) — le reste attend la découverte.
 @MainActor
 @Test func laSuspensionRelueNeToucheQuASaCle() throws {
     let suite = "suspension.\(UUID().uuidString)"
@@ -53,13 +53,38 @@ func unRefusDuRegistreSeDitMotPourMot(_ statut: Int, _ phrase: String) throws {
     let connues = InstallationsConnues(reglages: reglages, coffre: CoffreEnMemoire())
     let residence = Installation(adresse: adresse, nom: "Les Tilleuls", aUnLogo: false, codePalette: "prune")
     connues.retenir(residence)
-    connues.noterSuspension(true, pour: residence)
+    var servie = Installation(adresse: adresse, nom: "Autre nom", aUnLogo: true, codePalette: "roi")
+    servie.suspendue = true
+    connues.noterServie(servie, pour: residence)
     #expect(connues.liste.first?.suspendue == true)
     #expect(connues.liste.first?.codePalette == "prune")
+    #expect(connues.liste.first?.nom == "Les Tilleuls", "le nom attend la découverte")
     let relue = InstallationsConnues(reglages: reglages, coffre: CoffreEnMemoire())
     #expect(relue.liste.first?.suspendue == true, "gardée d'un lancement à l'autre")
-    connues.noterSuspension(false, pour: residence)
+    servie.suspendue = false
+    connues.noterServie(servie, pour: residence)
     #expect(connues.liste.first?.suspendue == false, "rétablie : le bandeau se retire")
+}
+
+/// Gardée sous une porte que son serveur a passée depuis (#512), une résidence rouverte par Face
+/// ID relit son contrat à l'ouverture : sans cela, la porte resterait fermée (Mes TV, mesure de
+/// la montre) jusqu'à la prochaine découverte.
+@MainActor
+@Test func leContratReluRouvreLesPortesServies() throws {
+    let suite = "contrat.\(UUID().uuidString)"
+    let reglages = try #require(UserDefaults(suiteName: suite))
+    defer { reglages.removePersistentDomain(forName: suite) }
+    let connues = InstallationsConnues(reglages: reglages, coffre: CoffreEnMemoire())
+    let gardee = Installation(adresse: adresse, nom: "Les Tilleuls", aUnLogo: false, versionContrat: "2.17.0")
+    connues.retenir(gardee)
+    #expect(connues.liste.first?.sert(.televisions) == false)
+    var servie = gardee
+    servie.versionContrat = VersionContrat.televisions.description
+    connues.noterServie(servie, pour: gardee)
+    #expect(connues.liste.first?.sert(.televisions) == true)
+    let relue = InstallationsConnues(reglages: reglages, coffre: CoffreEnMemoire())
+    let gardeeRelue = relue.liste.first?.versionContrat
+    #expect(gardeeRelue == VersionContrat.televisions.description, "gardé d'un lancement à l'autre")
 }
 
 /// Le bandeau compose le titre comme le site : `titre` + tiret + `precision` + « . ».
