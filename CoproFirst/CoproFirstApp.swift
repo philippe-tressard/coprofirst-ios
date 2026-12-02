@@ -11,10 +11,11 @@ struct CoproFirstApp: App {
     @State private var vitrine: Vitrine
 
     init() {
+        let arguments = ProcessInfo.processInfo.arguments
         #if DEBUG
         LancementSimule.direLEmpreinte()
+        if arguments.contains("-sans-animations") { UIView.setAnimationsEnabled(false) }
         #endif
-        let arguments = ProcessInfo.processInfo.arguments
         _parcours = State(initialValue: Lancement.parcours(arguments))
         _vitrine = State(initialValue: Lancement.vitrine(arguments))
         _reseau = State(initialValue: Lancement.reseau(arguments))
@@ -34,6 +35,11 @@ struct CoproFirstApp: App {
                     await Lancement.relierLaMontre(parcours, ProcessInfo.processInfo.arguments)
                     #if DEBUG
                     LancementSimule.toucherNotification(ProcessInfo.processInfo.arguments, delegue.push)
+                    if ProcessInfo.processInfo.arguments.contains("-animations-rapides") {
+                        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+                            for fenetre in scene.windows { fenetre.layer.speed = 100 }
+                        }
+                    }
                     #endif
                 }
         }

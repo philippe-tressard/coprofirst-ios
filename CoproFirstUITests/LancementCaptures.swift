@@ -25,6 +25,8 @@ enum LancementCaptures {
         // 30 s à une requête — SondageUITests rouge en CI le 12/11/2026, comme Accès (#123).
         app.launchArguments = ["-api-simulee", "-ecran", ecran, "-avis-durable"] + arguments
         app.launchArguments += ["-theme", environnement["THEME"] ?? "auto"]
+        if environnement["SANS_ANIMATIONS"] != nil { app.launchArguments += ["-sans-animations"] }
+        if environnement["ANIMATIONS_RAPIDES"] != nil { app.launchArguments += ["-animations-rapides"] }
         if let taille = taille ?? (environnement["GRAND_TEXTE"] != nil ? .ax5 : nil) {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", taille.rawValue]
         }
