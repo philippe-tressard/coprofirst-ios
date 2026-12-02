@@ -27,7 +27,8 @@ import Testing
     #expect(GesteDeRole.servis(lus) == [GesteDeRole(role: "admin", geste: .ajouter)])
     #expect(GesteDeRole.inconnus(lus) == ["operateur"])
     var compte = UtilisateurAdmin(
-        id: 1, prenom: "Camille", nom: "Exemple", email: "camille@example.com", statut: "copropriétaire", roles: ["operateur"],
+        id: 1, prenom: "Camille", nom: "Exemple", email: "camille@example.com", statut: "copropriétaire",
+        roles: ["operateur"],
         actif: true, emailVerifie: true, aDesLots: false, etiquettes: [:], ban: BanCommunaute(interdit: false),
         creeLe: .now)
     #expect(compte.operateurDesigneParLExploitant(instanceCommune: true), "sans aucun geste servi : désigné")

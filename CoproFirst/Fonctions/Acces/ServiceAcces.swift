@@ -119,7 +119,8 @@ struct Bail: Hashable, Sendable, Identifiable {
     /// avec les baux en cours : il ne sort ni des lots loués ni de la vue par locataire (#450).
     var enCours: Bool { Self.enCours(statut) }
     static func enCours(_ statut: String) -> Bool {
-        statut == "actif" || statut == "en_cours_sortie" || Components.Schemas.StatutBail.Connue(rawValue: statut) == nil
+        statut == "actif" || statut == "en_cours_sortie"
+            || Components.Schemas.StatutBail.Connue(rawValue: statut) == nil
     }
     var termine: Bool { statut == "termine" }
     var nomLocataire: String {
