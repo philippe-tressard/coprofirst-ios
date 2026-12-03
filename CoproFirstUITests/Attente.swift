@@ -13,6 +13,23 @@ enum Attente {
     /// il ne coûte qu'à un test rouge.
     static let plafond: TimeInterval = 30
 
+    /// `cadre` est-il ENTIER dans `bornes`, elles-mêmes vues dans la fenêtre (#515) ? Une rangée
+    /// qui défile clippe ses onglets : la fenêtre seule ne le dit pas.
+    static func entier(_ cadre: CGRect, dans bornes: CGRect, fenetre: CGRect) -> Bool {
+        !cadre.isEmpty && bornes.intersection(fenetre).contains(cadre)
+    }
+
+    /// Le glissé du doigt, en points, qui amène `cadre` dans `bornes` (négatif : vers la gauche,
+    /// le contenu suit) : le bord DÉPASSÉ, plus une marge (PR #517 : un sens lu sur `minX > milieu`,
+    /// puis une demi-fenêtre pour 9 pt l'éloignaient). Absent ou loin : une demi-fenêtre.
+    static func glisse(_ cadre: CGRect?, dans bornes: CGRect, fenetre: CGRect) -> CGFloat {
+        let vue = bornes.intersection(fenetre), plein = fenetre.width / 2, marge: CGFloat = 24
+        guard let cadre, !cadre.isEmpty else { return -plein }
+        if cadre.maxX > vue.maxX { return -min(cadre.maxX - vue.maxX + marge, plein) }
+        if cadre.minX < vue.minX { return min(vue.minX - cadre.minX + marge, plein) }
+        return 0
+    }
+
     /// Le délai d'une SONDE : l'élément est-il déjà là ? Pour ce qui peut légitimement
     /// manquer — une boucle qui fait défiler jusqu'à lui, un chemin facultatif, une
     /// absence à prouver une fois l'écran posé. Jamais pour affirmer une présence :
@@ -140,22 +157,45 @@ extension XCUIApplication {
     /// `rangee` : une ligne qui ne se CRÉE qu'en approchant (une carte d'une colonne de kanban,
     /// à droite) n'existe pas encore — on glisse alors vers la droite du contenu, à la hauteur
     /// de `rangee`, jusqu'à ce qu'elle existe dans la fenêtre.
+    ///
+    /// `bornee` : la rangée qui le CLIPPE (#515) — « arrivé » se lit alors sur elle, pas sur la
+    /// fenêtre : un onglet dans la fenêtre peut encore dépasser de sa rangée.
     @discardableResult
-    func amenerDansSaRangee(_ element: XCUIElement, par rangee: XCUIElement? = nil, essais: Int = 6) -> Bool {
+    func amenerDansSaRangee(
+        _ element: XCUIElement, par rangee: XCUIElement? = nil, bornee: XCUIElement? = nil, essais: Int = 6
+    ) -> Bool {
         guard (rangee ?? element).apparait() else { return false }
         let fenetre = windows.firstMatch
         let origine = fenetre.coordinate(withNormalizedOffset: .zero)
-        let arrive = { element.exists && fenetre.frame.contains(element.frame) }
+        let arrive = {
+            element.exists
+                && Attente.entier(element.frame, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame)
+        }
         Attente.repeter(auPlus: essais, tantQue: !arrive()) {
             let repere = element.exists ? element : (rangee ?? element)
             let hauteur = repere.frame.midY - fenetre.frame.minY
-            let sens: CGFloat = !element.exists || element.frame.minX > fenetre.frame.midX ? 1 : -1
             let largeur = fenetre.frame.width
-            origine.withOffset(CGVector(dx: largeur * (0.5 + 0.25 * sens), dy: hauteur))
-                .press(forDuration: 0.05, thenDragTo: origine.withOffset(
-                    CGVector(dx: largeur * (0.5 - 0.25 * sens), dy: hauteur)))
+            let dx = Attente.glisse(
+                element.exists ? element.frame : nil, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame)
+            let depart = origine.withOffset(CGVector(dx: (largeur - dx) / 2, dy: hauteur))
+            let arrivee = origine.withOffset(CGVector(dx: (largeur + dx) / 2, dy: hauteur))
+            if abs(dx) < largeur / 2 {
+                // Court et PRÉCIS : lent, tenu à la fin — aucun élan ne le prolonge au-delà.
+                depart.press(forDuration: 0.05, thenDragTo: arrivee, withVelocity: 200, thenHoldForDuration: 0.2)
+            } else {
+                depart.press(forDuration: 0.05, thenDragTo: arrivee)
+            }
         }
         return arrive()
+    }
+
+    /// La rangée qui défile et porte `element` : la plus petite vue défilante qui le contient
+    /// (`BarreOnglets`, `RangeeChoisie`, un sélecteur de mode). `nil` hors d'une rangée.
+    fileprivate func rangeeDe(_ element: XCUIElement) -> XCUIElement? {
+        guard !element.identifier.isEmpty else { return nil }
+        return scrollViews.containing(.any, identifier: element.identifier).allElementsBoundByIndex
+            .filter { $0.frame.height < frame.height / 2 }
+            .min { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
     }
 
     /// L'élément est-il hors de la fenêtre DE CÔTÉ seulement (à sa hauteur, mais à gauche ou à
@@ -287,6 +327,15 @@ extension XCUIApplication {
         XCTAssertTrue(onglet.apparait(), "à toucher : l'onglet \(onglet) absent", file: file, line: line)
         // De côté, `toucher` fait glisser la rangée ; au-dessus (la page a défilé), on la remonte.
         Attente.repeter(auPlus: 6, tantQue: !onglet.isHittable && !deCote(onglet)) { swipeDown() }
+        // ENTIER dans sa rangée (#515) : à demi hors d'elle, il est « visible » dans la fenêtre, et
+        // le centre de cette partie tombait HORS de la rangée (PR #513 : x 385, rangée jusqu'à 382).
+        if let rangee = rangeeDe(onglet), !Attente.entier(onglet.frame, dans: rangee.frame, fenetre: frame) {
+            amenerDansSaRangee(onglet, bornee: rangee)
+            XCTAssertTrue(
+                Attente.entier(onglet.frame, dans: rangee.frame, fenetre: frame),
+                "l'onglet \(onglet.identifier) (\(onglet.frame)) dépasse de sa rangée (\(rangee.frame))",
+                file: file, line: line)
+        }
         let retenu = descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND isSelected == true", onglet.identifier)).firstMatch
         toucher(onglet, jusqua: effet ?? retenu, file: file, line: line)
