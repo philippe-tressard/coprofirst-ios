@@ -19,6 +19,17 @@ enum Attente {
         !cadre.isEmpty && bornes.intersection(fenetre).contains(cadre)
     }
 
+    /// Le glissé du doigt, en points, qui amène `cadre` dans `bornes` (négatif : vers la gauche,
+    /// le contenu suit) : le bord DÉPASSÉ, plus une marge (PR #517 : un sens lu sur `minX > milieu`,
+    /// puis une demi-fenêtre pour 9 pt l'éloignaient). Absent ou loin : une demi-fenêtre.
+    static func glisse(_ cadre: CGRect?, dans bornes: CGRect, fenetre: CGRect) -> CGFloat {
+        let vue = bornes.intersection(fenetre), plein = fenetre.width / 2, marge: CGFloat = 24
+        guard let cadre, !cadre.isEmpty else { return -plein }
+        if cadre.maxX > vue.maxX { return -min(cadre.maxX - vue.maxX + marge, plein) }
+        if cadre.minX < vue.minX { return min(vue.minX - cadre.minX + marge, plein) }
+        return 0
+    }
+
     /// Le délai d'une SONDE : l'élément est-il déjà là ? Pour ce qui peut légitimement
     /// manquer — une boucle qui fait défiler jusqu'à lui, un chemin facultatif, une
     /// absence à prouver une fois l'écran posé. Jamais pour affirmer une présence :
@@ -163,11 +174,17 @@ extension XCUIApplication {
         Attente.repeter(auPlus: essais, tantQue: !arrive()) {
             let repere = element.exists ? element : (rangee ?? element)
             let hauteur = repere.frame.midY - fenetre.frame.minY
-            let sens: CGFloat = !element.exists || element.frame.minX > fenetre.frame.midX ? 1 : -1
             let largeur = fenetre.frame.width
-            origine.withOffset(CGVector(dx: largeur * (0.5 + 0.25 * sens), dy: hauteur))
-                .press(forDuration: 0.05, thenDragTo: origine.withOffset(
-                    CGVector(dx: largeur * (0.5 - 0.25 * sens), dy: hauteur)))
+            let dx = Attente.glisse(
+                element.exists ? element.frame : nil, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame)
+            let depart = origine.withOffset(CGVector(dx: (largeur - dx) / 2, dy: hauteur))
+            let arrivee = origine.withOffset(CGVector(dx: (largeur + dx) / 2, dy: hauteur))
+            if abs(dx) < largeur / 2 {
+                // Court et PRÉCIS : lent, tenu à la fin — aucun élan ne le prolonge au-delà.
+                depart.press(forDuration: 0.05, thenDragTo: arrivee, withVelocity: 200, thenHoldForDuration: 0.2)
+            } else {
+                depart.press(forDuration: 0.05, thenDragTo: arrivee)
+            }
         }
         return arrive()
     }

@@ -29,4 +29,30 @@ final class AttenteUITests: XCTestCase {
         XCTAssertTrue(Attente.entier(CGRect(x: 300, y: 172, width: 60, height: 44), dans: large, fenetre: fenetre))
         XCTAssertFalse(Attente.entier(.zero, dans: large, fenetre: fenetre), "un cadre vide n'est jamais entier")
     }
+
+    /// Un onglet LARGE qui dépasse un peu à droite se ramène par un glissé COURT vers la gauche
+    /// (PR #517, job 143837773191) : `onglet.badges` de x 179,3 à 390,7, la rangée de 20 à 382.
+    /// Le sens se lisait sur `minX > milieu` : six glissés vers la droite l'éloignaient. Puis un
+    /// glissé d'une demi-fenêtre le jetait de l'autre côté (x -8 au poste) : il manquait 9 pt.
+    func testUnOngletQuiDepasseUnPeuSeRameneParUnGlisseCourt() {
+        let fenetre = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let rangee = CGRect(x: 20, y: 168, width: 362, height: 52)
+        let large = CGRect(x: 179.3, y: 172, width: 211.4, height: 44)
+        XCTAssertEqual(Attente.glisse(large, dans: rangee, fenetre: fenetre), -32.7, accuracy: 0.01, "9 pt + la marge")
+        let rejete = CGRect(x: -8, y: 172, width: 211.4, height: 44)
+        XCTAssertEqual(Attente.glisse(rejete, dans: rangee, fenetre: fenetre), 52, accuracy: 0.01, "vers la droite")
+        let dedans = CGRect(x: 100, y: 172, width: 211.4, height: 44)
+        XCTAssertEqual(Attente.glisse(dedans, dans: rangee, fenetre: fenetre), 0, "entier : rien à glisser")
+    }
+
+    /// Loin ou absent : le geste d'avant, une demi-fenêtre, dans le sens du bord dépassé.
+    func testUnOngletLoinOuAbsentGardeLeGlisseDUneDemiFenetre() {
+        let fenetre = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let rangee = CGRect(x: 20, y: 168, width: 362, height: 52)
+        let loin = CGRect(x: 450, y: 172, width: 129, height: 44)
+        XCTAssertEqual(Attente.glisse(loin, dans: rangee, fenetre: fenetre), -201, "loin à droite")
+        let loinAGauche = CGRect(x: -400, y: 172, width: 129, height: 44)
+        XCTAssertEqual(Attente.glisse(loinAGauche, dans: rangee, fenetre: fenetre), 201, "loin à gauche")
+        XCTAssertEqual(Attente.glisse(nil, dans: rangee, fenetre: fenetre), -201, "pas encore là")
+    }
 }
