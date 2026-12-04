@@ -88,10 +88,10 @@ final class InstallationsConnues {
     }
 
     /// Ce que GET /config redit à l'ouverture : la suspension (R6, #262) et le contrat servi.
-    /// Une résidence rouverte par Face ID ne repasse pas par la découverte : gardée sous une
-    /// porte que son serveur a passée depuis, elle la fermerait — Mes TV, la mesure de la
-    /// montre, et au plancher monté (#473) les masquages — jusqu'à la prochaine découverte
-    /// (#512). Le reste (nom, logo, palette) se relit à la découverte.
+    /// Une résidence rouverte par Face ID ne repasse pas par la découverte : gardée sous un
+    /// plancher monté depuis (#473), elle fermerait `sert(.plancher)` — Mes TV, les masquages,
+    /// la mesure de la montre — jusqu'à la prochaine découverte (#512). Le reste (nom, logo,
+    /// palette) se relit à la découverte.
     func noterServie(_ servie: Installation, pour installation: Installation) {
         guard let rang = liste.firstIndex(where: { $0.adresse == installation.adresse }),
             liste[rang].suspendue != servie.suspendue || liste[rang].versionContrat != servie.versionContrat

@@ -50,9 +50,9 @@ struct ProfilView: View {
                             .accessibilityIdentifier("profil.masquees")
                         }
                     }
-                    // Mes appareils › Mes TV (#443) : à tout profil, si l'installation sert la TV du
-                    // compte (contrat 2.18.0) — sous elle, aucun appairage ne s'offre.
-                    if ouverte.sert(.televisions) {
+                    // Mes appareils › Mes TV (#443) : à tout profil, si l'installation dit son contrat
+                    // (la TV du compte est au plancher depuis v3.133.14, #473).
+                    if ouverte.sert(.plancher) {
                         Section {
                             NavigationLink {
                                 MesTelevisionsView(installation: ouverte)

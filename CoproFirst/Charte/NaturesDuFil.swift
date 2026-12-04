@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.130.1 (commit 163b0ec70dce07309bdac6a5e87e67386322d343), front/src/lib/flux.ts#NATURES_DU_FIL (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.133.14 (commit 9abfea7ef8edd492ea266cc4fb303408a14d6e00), front/src/lib/flux.ts#NATURES_DU_FIL (tables-clients.json).
 
 /// Ce que le fil montre de chaque type d'élément : libellé, teinte, pictogramme (Lucide).
 enum NaturesDuFil {

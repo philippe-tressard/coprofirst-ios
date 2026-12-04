@@ -10,8 +10,8 @@ import SwiftUI
 /// `-api-simulee -hall appairage|diffusion|vide|fil|fil-vide` — le code d'appairage qui attend
 /// d'être confirmé, trois affiches d'un écran de hall qui défilent, ou aucune ; le Fil du compte
 /// en tuiles (#429, #443, `FilSimule`, jeton de portée « tv »), ou un Fil vide. La résidence sert
-/// le contrat de la TV du compte (2.18.0) ; `-contrat 2.17.0` la vieillit (le texte de
-/// l'appairage dit alors l'Espace CS du site). Le Fil se règle : `-fil-sans urgence,annonce…`
+/// le contrat du plancher, qui porte la TV du compte (#473) ; `-contrat 2.x` le rend illisible
+/// (le texte de l'appairage dit alors l'Espace CS du site). Le Fil se règle : `-fil-sans urgence,annonce…`
 /// (`FilSimule.Manque`), `-fil-plein` (une alerte, trois urgences, six épinglés),
 /// `-mise-en-avant <tuile>` (une tuile tenue agrandie : `urgence.ticket_ouvert:41`, `epingles`…),
 /// `-sans-cadence` (la grille immobile, pour la mesurer), `-mouvement-reduit`, `-grand-texte`. `-a-propos` ouvre « À propos » à l'entrée et à
@@ -20,8 +20,8 @@ import SwiftUI
 /// parle aux vraies installations, et rien n'est gardé au Trousseau.
 enum LancementTVSimule {
     /// Une résidence inventée, à la palette « prune » ; celle des tests aussi. Elle sert la TV du
-    /// compte (contrat 2.18.0, `VersionContrat.televisions`).
-    static let residence = residence(contrat: VersionContrat.televisions.description)
+    /// compte (au plancher, #473).
+    static let residence = residence(contrat: VersionContrat.plancher.description)
 
     static func residence(contrat: String) -> Installation {
         Installation(

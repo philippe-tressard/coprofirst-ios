@@ -102,7 +102,7 @@ Session parallèle. Dossiers : `Fonctions/Communaute`, `Fonctions/FAQ`, `Fonctio
 | `communaute` | `annonces` | fait | #14, #286 | Filtres, tri, détail, contact, statut (auteur), réponses, déposer sans photo ; masquer ce que publie l'auteur d'une annonce ou d'une réponse (#286, contrat 2.9.0) ; corriger, photos : site |
 | `communaute` | `avis` | fait | #14 | Liste, filtre, donner, corriger, archiver, restaurer ; répondre, retenir, exporter : site |
 | `faq` | — | fait | #14 | Lecture ; rédaction et réorganisation : site. Les catégories qu'un statut ne lit pas ne sont pas servies (`GET /faq`, coprofirst#2506, livré le 04/11/2026) : l'app n'affiche que ce qu'elle reçoit, rien à masquer |
-| `profil` | — | fait | #14, #166, #286, #443 | Sous « Plus », saisie d'une affaire comprise (#69), demande de suppression du compte (#166), personnes masquées et « Ne plus masquer » (#286, contrat 2.9.0), Mes appareils › Mes TV : appairer une Apple TV par son code et un nom, la liste, le retrait (#443, contrat 2.18.0, à tout profil) ; photo, étages, démarche nouvel arrivant, décor des fêtes : site |
+| `profil` | — | fait | #14, #166, #286, #443 | Sous « Plus », saisie d'une affaire comprise (#69), demande de suppression du compte (#166), personnes masquées et « Ne plus masquer » (#286, contrat 2.9.0), Mes appareils › Mes TV : appairer une Apple TV par son code et un nom, la liste, le retrait (#443, contrat 2.18.0, au plancher depuis #473, à tout profil) ; photo, étages, démarche nouvel arrivant, décor des fêtes : site |
 | `notifications` | — | fait | #14, #17 | La cloche de chaque écran ; une notification push la rouvre au toucher, sur sa résidence (#17) |
 
 ### #15 — Espace conseil syndical et Délégations

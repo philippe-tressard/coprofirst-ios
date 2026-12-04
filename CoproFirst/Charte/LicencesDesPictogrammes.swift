@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.130.1 (commit 163b0ec70dce07309bdac6a5e87e67386322d343), LICENSES/ISC.txt et MIT.txt.
+// Source : philippe-tressard/coprofirst v3.133.14 (commit 9abfea7ef8edd492ea266cc4fb303408a14d6e00), LICENSES/ISC.txt et MIT.txt.
 
 /// Les licences des pictogrammes Lucide de l'app (`Pictogrammes.xcassets`), avec
 /// leurs titulaires : l'avis doit accompagner chaque copie (ISC, MIT).

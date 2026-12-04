@@ -28,12 +28,11 @@ extension ServiceCoproFirst {
     var serviceAudience: (any ServiceAudience<Installation>)? { self as? any ServiceAudience<Installation> }
 }
 
-extension PorteDeLaMesure {
-    /// Ce que l'iPhone dit à la montre à la liaison (`MessageLiaison`, #456) : la porte, et aucun
+extension Installation {
+    /// Ce que l'iPhone dit à la montre à la liaison (`MessageLiaison`, #456) : la résidence dit son
+    /// contrat (la mesure par jeton d'appareil est au plancher depuis v3.133.14, #473), et aucun
     /// refus CONNU du compte — la montre ne sait ni l'un ni l'autre. Un refus pas encore lu (la
-    /// liaison part à l'ouverture, avant `GET /auth/me`) ne ferme pas : au-dessus de la porte, le
-    /// serveur l'applique, comme pour la TV. Un refus posé, lui, ferme dès l'iPhone.
-    static func pourLaMontre(_ installation: Installation) -> Bool {
-        ouverte(installation) && installation.profil?.refusMesure != true
-    }
+    /// liaison part à l'ouverture, avant `GET /auth/me`) ne ferme pas : le serveur l'applique,
+    /// comme pour la TV. Un refus posé, lui, ferme dès l'iPhone.
+    var mesurableParLaMontre: Bool { sert(.plancher) && profil?.refusMesure != true }
 }

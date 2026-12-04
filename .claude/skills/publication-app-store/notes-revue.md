@@ -32,7 +32,7 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 | Sur iPad, Profil et À propos sont dans la barre latérale, pas sous « Plus » | `BarreLateraleUITests` (#221) |
 | Code source ouvert, lien dans l'app | Plus › À propos › « Code source de l'app » (AGPL §13) |
 | Apple Watch (depuis la 1.2) : la cloche de la dernière résidence ouverte, en lecture seule ; un jeton de montre (cloche seule, 30 jours, révocable) remis par l'iPhone, retiré à la déconnexion | `CoproFirst/Fonctions/Notifications/Montre/` (`LiaisonMontre.active`, allumée le 26/11/2026) ; `CoproFirstWatch/` ; route `/montres` (coprofirst#2771) |
-| Apple TV (première publication tvOS, #320, #443) : la TV d'un compte, appairée par un code de huit lettres (dix minutes) saisi depuis le Profil de l'iPhone (« Mes TV » › « Appairer une TV »), par tout profil ; lecture seule des alertes, du Fil et de la Communauté du compte ; ses pages vues comptées par la résidence, à partir du contrat 2.19.0, le refus du compte appliqué par le serveur (#456) | `CoproFirstTV/` ; `CoproFirstTV/Audience/MesureDeLaTV.swift` ; `CoproFirst/Fonctions/Profil/Televisions/TextesTelevisions.swift` — **la démo doit servir au moins le contrat 2.18.0 avant de soumettre** : à 2.17.0, l'iPhone n'offre aucun appairage et la revue ne pourrait pas appairer la TV |
+| Apple TV (première publication tvOS, #320, #443) : la TV d'un compte, appairée par un code de huit lettres (dix minutes) saisi depuis le Profil de l'iPhone (« Mes TV » › « Appairer une TV »), par tout profil ; lecture seule des alertes, du Fil et de la Communauté du compte ; ses pages vues comptées par la résidence, à partir du contrat 2.19.0, le refus du compte appliqué par le serveur (#456) | `CoproFirstTV/` ; `CoproFirstTV/Audience/MesureDeLaTV.swift` ; `CoproFirst/Fonctions/Profil/Televisions/TextesTelevisions.swift` — la démo sert le contrat du plancher (2.19.0 depuis #473), qui porte la TV du compte : une démo qui ne dirait pas son contrat n'offrirait aucun appairage, et la revue ne pourrait pas appairer la TV |
 
 ## Texte à coller : iPhone, iPad et Apple Watch
 
@@ -112,7 +112,7 @@ distribution). Its source is linked from More > About (on iPad: About in the sid
 ## Texte à coller : Apple TV
 
 La page tvOS (#320, #443). Le réviseur appaire la TV avec n'importe quel personnage de
-la démo : celle-ci doit servir au moins le contrat 2.18.0.
+la démo : celle-ci sert le contrat du plancher (2.19.0 depuis #473), qui porte la TV du compte.
 
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a

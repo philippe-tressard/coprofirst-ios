@@ -11,11 +11,12 @@ import Foundation
 ///
 /// JAMAIS l'écran de hall : sa portée (`ecran`) n'a pas de compte, le serveur refuse son lot
 /// (403). La porte se lit sur la PORTÉE gardée, comme ce que la diffusion montre
-/// (`HallTV.diffusion`), jamais sur la version seule.
+/// (`HallTV.diffusion`), et sur une résidence qui dit son contrat (la mesure par jeton est au
+/// plancher depuis v3.133.14, #473) : un contrat absent n'envoie rien, défaut FERMÉ.
 extension MemoireEcran.Appairage: DestinataireAudience {
     var adresse: URL { residence.adresse }
 
-    var mesurable: Bool { portee == .tv && PorteDeLaMesure.ouverte(residence) }
+    var mesurable: Bool { portee == .tv && residence.sert(.plancher) }
 }
 
 /// La mesure par le client de la TV : le lot commun (`EnvoiAudience`), le jeton en porteur sur

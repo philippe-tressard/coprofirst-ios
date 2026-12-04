@@ -131,9 +131,9 @@ private struct AppAvecMontre {
 // MARK: - La mesure de la montre (#456)
 
 /// L'iPhone dit à la montre si elle peut compter ses pages vues : la résidence admet le jeton sur
-/// la collecte (contrat 2.19.0, coprofirst#3195), et aucun refus n'est CONNU — un refus pas encore
-/// lu, le serveur l'applique à partir de cette version, comme pour la TV. Sinon — version
-/// ancienne ou illisible, refus posé —, `false` : défaut FERMÉ.
+/// la collecte (contrat 2.19.0, coprofirst#3195, au plancher depuis #473), et aucun refus n'est
+/// CONNU — un refus pas encore lu, le serveur l'applique, comme pour la TV. Sinon — version
+/// ancienne, absente ou illisible, refus posé —, `false` : défaut FERMÉ.
 @Test(arguments: [
     ("2.19.0" as String?, false as Bool?, true),
     ("2.20.1", false, true),
@@ -148,7 +148,7 @@ func laMontreNeMesureQueSurLaPorteEtSansRefus(contrat: String?, refus: Bool?, at
     var installation = ServiceSimule.residence
     installation.versionContrat = contrat
     installation.profil = ProfilResidence(statut: "locataire", roles: [], refusMesure: refus)
-    #expect(PorteDeLaMesure.pourLaMontre(installation) == attendu)
+    #expect(installation.mesurableParLaMontre == attendu)
 }
 
 /// Le drapeau part avec la liaison, et un message sans lui (une app plus ancienne) se lit fermé.

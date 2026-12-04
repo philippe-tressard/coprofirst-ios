@@ -4,11 +4,12 @@
 import XCTest
 
 /// Profil › Mes TV (#443) : un LOCATAIRE appaire sa TV avec le code qu'elle affiche, la voit dans
-/// la liste, la retire — sans passer par l'Espace CS. Une installation sous 2.18.0 (la démo à
-/// 2.17.0) n'offre pas l'entrée. Sur l'API simulée : seul `BCDF-GHJK` est un code en attente.
+/// la liste, la retire — sans passer par l'Espace CS. Une installation dont le contrat ne se lit
+/// pas n'offre pas l'entrée (au plancher depuis #473). Sur l'API simulée : seul `BCDF-GHJK` est
+/// un code en attente.
 final class TelevisionsUITests: XCTestCase {
-    /// Un locataire, sur une installation qui sert la TV du compte.
-    private let porte = ["-compte", "locataire", "-contrat", "2.18.0"]
+    /// Un locataire, sur une installation au plancher : elle sert la TV du compte (#473).
+    private let porte = ["-compte", "locataire", "-contrat", "2.19.0"]
 
     override func setUp() {
         continueAfterFailure = false
@@ -62,14 +63,15 @@ final class TelevisionsUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("television.8").disparait(), "elle quitte la liste")
     }
 
-    /// Une installation sous 2.18.0 n'offre pas Mes TV : la porte de version ferme l'entrée.
+    /// Une installation dont le contrat ne se lit pas n'offre pas Mes TV : défaut fermé
+    /// (`sert(.plancher)`, #473).
     @MainActor
-    func testSousLeContratDeLaTVLEntreeNeSOffrePas() throws {
-        let app = ouvrirMesTV(["-compte", "locataire", "-contrat", "2.17.0"])
+    func testSansContratLisibleLEntreeNeSOffrePas() throws {
+        let app = ouvrirMesTV(["-compte", "locataire", "-contrat", "2.x"])
         // L'entrée la plus basse du compte, sous les autres : le compte est lu, la liste posée.
         let suppression = app.elementAcces("profil.suppression.demander")
         XCTAssertTrue(app.amener(suppression, essais: 40), "le Profil, lu jusqu'en bas")
-        XCTAssertFalse(app.elementAcces("profil.televisions").sonde(), "aucun appairage sous 2.18.0")
+        XCTAssertFalse(app.elementAcces("profil.televisions").sonde(), "aucun appairage sans contrat lisible")
     }
 }
 

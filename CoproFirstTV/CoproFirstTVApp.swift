@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// L'app Apple TV : la TV d'un compte (#443) — appairée depuis son profil, elle montre ce que ce
-/// compte voit (alertes, Fil, Communauté) ; sous 2.18.0, l'écran de hall d'une résidence (#218).
+/// compte voit (alertes, Fil, Communauté) ; un jeton « écran », l'écran de hall d'une résidence (#218).
 /// Elle ne fait que lire : aucune saisie après l'adresse, aucune connexion sur la TV.
 ///
 /// Elle compile les MÊMES fichiers que l'app iPhone pour la charte et les formats du site

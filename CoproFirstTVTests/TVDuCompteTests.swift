@@ -11,17 +11,17 @@ import Testing
 
 // La TV du compte (#443, serveur coprofirst#3182) : la portée servie du jeton, l'appairage
 // gardé d'avant, les routes de lecture du compte — et rien d'autre —, la composition des trois
-// zones, et les textes d'une installation qui sert, ou non, le contrat 2.18.0.
+// zones, et les textes d'une installation qui dit, ou non, son contrat (au plancher, #473).
 
 private let adresse = URL(string: "https://tilleuls.example.com")!
 
 // MARK: - La portée
 
-/// `JetonEcran.portee` (contrat 2.18.0) se lit au-dessus du plancher ; absente (2.17.0), c'est
-/// l'écran de hall d'avant.
+/// `JetonEcran.portee` se lit par le type généré (requise depuis le plancher v3.133.14, #473) ;
+/// une portée que l'app ne connaît pas, c'est l'écran de hall, le chemin le plus restreint.
 @Test(arguments: [
     (#"{"jeton": "secret-tv", "expire_le": "2026-12-29T10:00:00", "portee": "tv"}"#, PorteeAppareil.tv),
-    (#"{"jeton": "secret-ecran", "expire_le": "2026-12-29T10:00:00"}"#, .ecran),
+    (#"{"jeton": "secret-ecran", "expire_le": "2026-12-29T10:00:00", "portee": "ecran"}"#, .ecran),
     (#"{"jeton": "secret-x", "expire_le": "2026-12-29T10:00:00", "portee": "autre"}"#, .ecran),
 ])
 func laPorteeServieSuitLeJeton(json: String, attendue: PorteeAppareil) async throws {
@@ -144,11 +144,12 @@ private func element(_ id: Int, _ registre: RegistreDuFil = .fil) -> ElementDuFi
 
 // MARK: - Les textes
 
-/// L'écran du code dit où le saisir : depuis l'iPhone sur une installation qui sert la TV du
-/// compte ; l'Espace CS du site sur une plus ancienne, où l'app n'offre aucun appairage.
+/// L'écran du code dit où le saisir : depuis l'iPhone sur une installation au plancher (la TV du
+/// compte y est, #473) ; l'Espace CS du site sur une installation dont le contrat ne se lit pas,
+/// où l'app n'offre aucun appairage.
 @Test func leCodeSeSaisitLaOuLInstallationLOffre() {
     let recente = LancementTVSimule.residence
-    let ancienne = LancementTVSimule.residence(contrat: "2.17.0")
+    let ancienne = LancementTVSimule.residence(contrat: "2.x")
     #expect(EcranDeHall.appairage(recente) == EcranDeHall.appairageDuCompte)
     #expect(EcranDeHall.appairage(recente).contains("votre iPhone"))
     #expect(!EcranDeHall.appairage(recente).contains("conseil"))
@@ -204,7 +205,7 @@ private final class ServeurDuCompte: ClientTransport, @unchecked Sendable {
         return (reponse, HTTPBody(corps))
     }
 
-    /// Ce que sert une installation 2.18.0 au compte d'une TV — registre compris.
+    /// Ce que sert une installation au plancher au compte d'une TV — registre compris.
     static let compte: [String: String] = [
         "/notifications": #"""
             [{"id": 9, "type": "ticket", "titre": "Votre affaire avance", "corps": "<p>Chez le prestataire.</p>",
@@ -258,7 +259,7 @@ private final class ServeurDuCompte: ClientTransport, @unchecked Sendable {
         Issue.record("l'appairage reprend : \(hall.etape)")
         return
     }
-    #expect(residence.versionContrat == "2.18.0")
+    #expect(residence.versionContrat == VersionContrat.plancher.description)
     #expect(EcranDeHall.appairage(residence) == EcranDeHall.appairageDuCompte)
 }
 
