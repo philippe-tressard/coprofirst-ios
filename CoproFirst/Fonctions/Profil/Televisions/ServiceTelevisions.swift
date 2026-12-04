@@ -8,7 +8,7 @@ import Foundation
 /// connecté, quel que soit son profil — confirmer le code qu'affiche l'Apple TV, voir ses
 /// TV, les retirer. Lui seul les voit ; le conseil ne les voit pas.
 ///
-/// Au plancher depuis v3.133.8 (#473) : ces routes ne s'appellent que pour une installation qui
+/// Au plancher depuis v3.133.14 (#473) : ces routes ne s'appellent que pour une installation qui
 /// dit son contrat (`installation.sert(.plancher)`, Profil).
 ///
 /// 🔴 Se déconnecter de l'iPhone NE RETIRE PAS la TV (décision du 29/11/2026) : aucune de

@@ -18,7 +18,7 @@ enum EcranDeHall {
     static let changer = "Changer de résidence"
 
     // L'appairage (lot 3 ; #443) : le code, et où le saisir — depuis le profil, dans l'app de
-    // l'iPhone ou sur le site (la TV du compte, au plancher depuis v3.133.8, #473). Une
+    // l'iPhone ou sur le site (la TV du compte, au plancher depuis v3.133.14, #473). Une
     // installation qui ne dit pas son contrat : l'écran de hall, que seul le conseil confirme,
     // sur le site — l'iPhone n'offre plus l'onglet « Écrans du hall » (#443) ; retiré avec la
     // portée « écran » (#464).

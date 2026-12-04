@@ -97,7 +97,7 @@ struct ServiceEcranAPI: ServiceEcranTV, LitLesRefus {
 }
 
 extension PorteeAppareil {
-    /// La portée servie avec le jeton (`JetonEcran.portee`, au plancher depuis v3.133.8, #473).
+    /// La portée servie avec le jeton (`JetonEcran.portee`, au plancher depuis v3.133.14, #473).
     /// Inconnue de l'app : `ecran`, le chemin le plus restreint — jamais les lectures du compte.
     init(servie: Components.Schemas.JetonEcran.PorteePayload) {
         self = PorteeAppareil(rawValue: servie.brute) ?? .ecran

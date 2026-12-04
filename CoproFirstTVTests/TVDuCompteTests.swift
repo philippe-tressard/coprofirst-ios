@@ -17,7 +17,7 @@ private let adresse = URL(string: "https://tilleuls.example.com")!
 
 // MARK: - La portée
 
-/// `JetonEcran.portee` se lit par le type généré (requise depuis le plancher v3.133.8, #473) ;
+/// `JetonEcran.portee` se lit par le type généré (requise depuis le plancher v3.133.14, #473) ;
 /// une portée que l'app ne connaît pas, c'est l'écran de hall, le chemin le plus restreint.
 @Test(arguments: [
     (#"{"jeton": "secret-tv", "expire_le": "2026-12-29T10:00:00", "portee": "tv"}"#, PorteeAppareil.tv),

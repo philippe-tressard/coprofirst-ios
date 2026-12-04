@@ -25,12 +25,13 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.133.8"
+VERSION = "v3.133.14"
 RAISON = (
     "contrat 2.19.0 : la version que servent demo.coprofirst.fr et 5hostachy.fr, mesurée par la "
     "concordance quotidienne (#83, #473) — toutes deux au moins 2.19.0, donc le plancher monte à la "
-    "release la plus récente de ce contrat, v3.133.8. `portee` du jeton d'appareil devient requis et "
+    "release la plus récente de ce contrat, v3.133.14. `portee` du jeton d'appareil devient requis et "
     "se lit par le type généré ; la TV du compte (`/televisions`) et la mesure par jeton d'appareil "
     "entrent au plancher, avec leurs portes. Montée décidée par le coordinateur des sessions le "
-    "02/12/2026, avec l'app Android à la même valeur (coprofirst-android#447)"
+    "02/12/2026, valeur fixée le 04/12/2026 après la publication tvOS 1.3 (#320), avec l'app "
+    "Android à la même valeur (coprofirst-android#447)"
 )

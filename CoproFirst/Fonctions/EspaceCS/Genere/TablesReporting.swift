@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.133.8 (commit 19701f9a28bbf8ff68ff8d82e45e87c7d10981d3), front/src/lib/reporting.ts#TEINTE_AGE, front/src/lib/reporting.ts#MODES_SUIVI, front/src/lib/entretien-periodique.ts#ETATS_VISITE, front/src/lib/reporting.ts#MOTIFS_EVOLUTION, front/src/lib/reporting.ts#MOTIF_EVOLUTION_PAR_DEFAUT, front/src/lib/components/reporting/BarresCroisees.svelte@[data-teinte='*'] (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.133.14 (commit 9abfea7ef8edd492ea266cc4fb303408a14d6e00), front/src/lib/reporting.ts#TEINTE_AGE, front/src/lib/reporting.ts#MODES_SUIVI, front/src/lib/entretien-periodique.ts#ETATS_VISITE, front/src/lib/reporting.ts#MOTIFS_EVOLUTION, front/src/lib/reporting.ts#MOTIF_EVOLUTION_PAR_DEFAUT, front/src/lib/components/reporting/BarresCroisees.svelte@[data-teinte='*'] (tables-clients.json).
 
 import SwiftUI
 

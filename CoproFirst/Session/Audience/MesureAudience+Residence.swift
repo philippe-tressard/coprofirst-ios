@@ -30,7 +30,7 @@ extension ServiceCoproFirst {
 
 extension Installation {
     /// Ce que l'iPhone dit à la montre à la liaison (`MessageLiaison`, #456) : la résidence dit son
-    /// contrat (la mesure par jeton d'appareil est au plancher depuis v3.133.8, #473), et aucun
+    /// contrat (la mesure par jeton d'appareil est au plancher depuis v3.133.14, #473), et aucun
     /// refus CONNU du compte — la montre ne sait ni l'un ni l'autre. Un refus pas encore lu (la
     /// liaison part à l'ouverture, avant `GET /auth/me`) ne ferme pas : le serveur l'applique,
     /// comme pour la TV. Un refus posé, lui, ferme dès l'iPhone.

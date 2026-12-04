@@ -51,7 +51,7 @@ struct ProfilView: View {
                         }
                     }
                     // Mes appareils › Mes TV (#443) : à tout profil, si l'installation dit son contrat
-                    // (la TV du compte est au plancher depuis v3.133.8, #473).
+                    // (la TV du compte est au plancher depuis v3.133.14, #473).
                     if ouverte.sert(.plancher) {
                         Section {
                             NavigationLink {

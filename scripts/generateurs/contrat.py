@@ -51,7 +51,7 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # la feuille du système, et le site retire lui-même « Fichier .ics » des autres
     # agendas d'un appareil Apple (`autresAgendas`, coprofirst#3164).
     # « televisions » (v3.131.0, /televisions, la TV du compte, #443) et « mesureParJeton »
-    # (v3.132.0, la mesure d'audience par jeton d'appareil, #456) : au plancher depuis v3.133.8
+    # (v3.132.0, la mesure d'audience par jeton d'appareil, #456) : au plancher depuis v3.133.14
     # (#473), retirées ; `portee` du jeton d'appareil se lit par le type généré.
 }
 

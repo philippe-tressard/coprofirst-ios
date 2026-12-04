@@ -22,7 +22,7 @@ private let installation = Installation(
     let _: any ServiceTelevisions = ServiceSimule(delai: .zero)
 }
 
-/// Au plancher (v3.133.8, #473) : Mes TV s'offrent à toute installation qui dit son contrat ; un
+/// Au plancher (v3.133.14, #473) : Mes TV s'offrent à toute installation qui dit son contrat ; un
 /// contrat absent ou illisible ne les offre pas — l'entrée du Profil ne s'y offre pas.
 @Test func mesTVNeSOffrentQuAUneInstallationQuiDitSonContrat() {
     #expect(VersionContrat.plancher >= VersionContrat(2, 18, 0), "la TV du compte est au plancher")
