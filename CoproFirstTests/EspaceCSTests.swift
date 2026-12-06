@@ -46,21 +46,9 @@ private let toutes = PagesParDefaut.toutes
     #expect(OngletsEspaceCS.ecrans["annuaire"] == OngletAnnuaireCS.self)
 }
 
-/// « Écrans du hall » est retiré exprès (#443) : jamais inscrit, et encore un onglet du site
-/// du plancher — le jour où le plancher ne le sert plus, la déclaration se retire.
-@MainActor
-@Test func lOngletDesEcransDuHallEstRetire() {
-    let duSite = Set((OngletsDuSite.parPage["espace-cs"] ?? []).map(\.id))
-    #expect(OngletsEspaceCS.retires == ["ecrans"])
-    for id in OngletsEspaceCS.retires {
-        #expect(OngletsEspaceCS.ecrans[id] == nil, "« \(id) » : retiré ET inscrit")
-        #expect(duSite.contains(id), "« \(id) » : le plancher ne le sert plus, retirer la déclaration")
-    }
-}
-
 @Test func lesOngletsSuiventLOrdreDuSite() {
     let ids = OngletsDuSite.ouverts(page: "espace-cs", droits: droits(["conseil_syndical"])).map(\.id)
-    #expect(ids == ["validations", "badges", "reporting", "annonces-hall", "ecrans", "annuaire", "courriels"])
+    #expect(ids == ["validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels"])
 }
 
 @Test func chaqueOngletADesDescriptifsDuSite() {

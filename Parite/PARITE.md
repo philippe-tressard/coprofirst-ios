@@ -117,7 +117,6 @@ Après les écrans des résidents. Dossiers : `Fonctions/EspaceCS`, `Fonctions/D
 | `espace-cs` | `annonces-hall` | fait | #15 | Créer (titre, message, périmètre, format, Diffusion CS / syndic / copie), archives : renvoyer, archiver, restaurer, supprimer — les gestes que le serveur ouvre (#56) ; photos, assistant, aperçu, reprise du fil, WhatsApp et PDF restent au site |
 | `espace-cs` | `annuaire` | fait | #15 | Conseil (AG, WhatsApp, président) et syndic (cabinet, interlocuteur principal, ordre), fiches à ajouter, corriger, retirer ; le rapprochement par le nom, servi à la frappe (#55) ; les consignes de la fiche arrivant restent au site |
 | `espace-cs` | `courriels` | fait | #15 | Le journal de la relève : verdict, motif, affaire rejointe |
-| `espace-cs` | `ecrans` | site seulement | #295, #443 | Retiré de l'app le 29/11/2026 (#443) : l'Apple TV s'appaire depuis Profil › Mes TV, par tout profil (ligne `profil`). Le site retire la page avec la coupure des écrans de hall (coprofirst#3185) ; l'onglet est déclaré retiré (`OngletsEspaceCS.retires`), ni « Bientôt » ni dans la barre |
 | `delegations` | — | fait | #15 | Liste, Accepter (l'aidant), Révoquer, Nouvelle délégation (conseil) ; lecture seule (coprofirst#1534) ; gestes servis (`peut_accepter`, `peut_revoquer`) et réponses typées (#56) |
 
 ### #16 — Administration, en partie

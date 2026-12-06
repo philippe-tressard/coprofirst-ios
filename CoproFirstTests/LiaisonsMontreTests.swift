@@ -131,18 +131,19 @@ private struct AppAvecMontre {
 // MARK: - La mesure de la montre (#456)
 
 /// L'iPhone dit à la montre si elle peut compter ses pages vues : la résidence admet le jeton sur
-/// la collecte (contrat 2.19.0, coprofirst#3195, au plancher depuis #473), et aucun refus n'est
-/// CONNU — un refus pas encore lu, le serveur l'applique, comme pour la TV. Sinon — version
-/// ancienne, absente ou illisible, refus posé —, `false` : défaut FERMÉ.
+/// la collecte (contrat 2.19.0, coprofirst#3195, au plancher depuis #473 — le plancher se lit
+/// généré, jamais en dur : une valeur écrite ici tombe sous le plancher à sa montée, #294), et
+/// aucun refus n'est CONNU — un refus pas encore lu, le serveur l'applique, comme pour la TV.
+/// Sinon — version sous le plancher, absente ou illisible, refus posé —, `false` : défaut FERMÉ.
 @Test(arguments: [
-    ("2.19.0" as String?, false as Bool?, true),
-    ("2.20.1", false, true),
-    ("2.19.0", nil, true),
+    (VersionContrat.plancher.description as String?, false as Bool?, true),
+    ("99.0.0", false, true),
+    (VersionContrat.plancher.description, nil, true),
     ("2.18.0", false, false),
     ("2.18.0", nil, false),
     (nil, false, false),
     ("illisible", false, false),
-    ("2.19.0", true, false),
+    (VersionContrat.plancher.description, true, false),
 ])
 func laMontreNeMesureQueSurLaPorteEtSansRefus(contrat: String?, refus: Bool?, attendu: Bool) {
     var installation = ServiceSimule.residence
@@ -166,10 +167,13 @@ func laMontreNeMesureQueSurLaPorteEtSansRefus(contrat: String?, refus: Bool?, at
     #expect(!mesure, "un message d'avant #456 ne permet pas la mesure")
 }
 
-/// À l'ouverture, la liaison part AVANT que `GET /auth/me` dise le refus : sur une résidence à
-/// 2.19.0, elle permet la mesure ; sous la porte, ou un refus connu, elle ne la permet pas.
+/// À l'ouverture, la liaison part AVANT que `GET /auth/me` dise le refus : sur une résidence au
+/// plancher, elle permet la mesure ; dessous, ou un refus connu, elle ne la permet pas.
 @MainActor
-@Test(arguments: [("2.19.0", nil as Bool?, true), ("2.18.0", nil, false), ("2.19.0", true, false)])
+@Test(arguments: [
+    (VersionContrat.plancher.description, nil as Bool?, true), ("2.18.0", nil, false),
+    (VersionContrat.plancher.description, true, false),
+])
 func laLiaisonTransmisePorteLaPermissionDeMesure(contrat: String, refus: Bool?, attendu: Bool) async throws {
     let app = await AppAvecMontre()
     var residence = app.residence
