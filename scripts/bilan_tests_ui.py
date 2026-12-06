@@ -46,7 +46,8 @@ import re
 import sys
 
 #: La seule liste des causes qui ouvrent droit à UNE relance — ajouter une cause
-#: demande une mesure (un run qui la montre) et son ticket. #50 : la perte de
+#: demande une mesure (un run qui la montre) et son ticket ; son message réel entre dans
+#: `MESURES` (bilan_tests_ui_autotest.py), sinon l'autotest rougit (#474). #50 : la perte de
 #: connexion après trois requêtes d'accessibilité expirées, l'app vivante.
 CAUSES_RELANCE = {
     "Lost connection to the application": "perte de connexion à l'app (trois requêtes d'accessibilité expirées)",
@@ -59,6 +60,15 @@ CAUSES_RELANCE = {
     # (#50). « main thread busy » n'y est PAS : c'est le fil de l'APP qui ne répond plus,
     # un gel possible de l'app, que rien ne doit relancer en silence.
     "Timed out while evaluating UI query": "photographie de l'arbre d'accessibilité expirée (runner saturé)",
+    # #474, run 47339386968 (job 145067159866) : XCTest bloque dans « Check for interrupting
+    # elements » et le canal d'accessibilité du RUNNER expire ; les autres tests passent. Seule
+    # la phrase mesurée : kAXErrorIPCTimeout ailleurs reste rouge tant qu'un run ne l'a pas montré.
+    "Failed to get list of active applications: Accessibility error kAXErrorIPCTimeout":
+        "liste des apps actives expirée (canal d'accessibilité du runner)",
+    # #474, run 47359916364 (jobs 145140111850, 145185089879) : la synthèse de ⌘N expire, l'app
+    # vivante. Au poste, c'est aussi l'effet de la veille (#322) : le résumé la dit à part.
+    "Failed to synthesize event: Timed out while synthesizing event":
+        "synthèse d'un événement expirée (simulateur du runner)",
 }
 #: Au-delà, ce n'est plus un accroc du runner : le run reste rouge.
 PLAFOND_TESTS = 2

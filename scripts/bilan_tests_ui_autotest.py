@@ -30,6 +30,69 @@ Test Case '-[CoproFirstUITests.BarreLateraleUITests testLaBarreLateraleListeTout
 """
 
 
+#: Chaque cause de `CAUSES_RELANCE`, avec le message d'échec RÉEL du run qui l'a montrée (le
+#: `failureText` du résumé de xcresult, recopié du journal) : une cause ne s'ajoute pas sans
+#: sa mesure, et sa mesure n'est pas fabriquée depuis le motif.
+MESURES = {
+    "Lost connection to the application": PERTE,  # #50, run 42066224812
+    "Failed to get background assertion for target app": LANCEMENT,  # #246, run 43858383798
+    # #457, run 46210169917, job 141245968910
+    "Timed out while launching application via Xcode":
+        "Failed to launch <app> via Xcode: Timed out while launching application via Xcode.",
+    # #282, run 44135010683
+    "Timed out while evaluating UI query": "Failed to get matching snapshots: Timed out while evaluating UI query.",
+    # #474, run 47339386968, job 145067159866 (PR #518, Interface 3/6)
+    "Failed to get list of active applications: Accessibility error kAXErrorIPCTimeout":
+        "Failed to get list of active applications: Accessibility error kAXErrorIPCTimeout "
+        "from AXUIElementCopyMultipleAttributeValues for 1102",
+    # #474, run 47359916364, jobs 145140111850 et 145185089879 (main, Échantillon iPad, ⌘N)
+    "Failed to synthesize event: Timed out while synthesizing event":
+        "Failed to synthesize event: Timed out while synthesizing event.",
+}
+#: Ce qui ressemble à une cause sans en être une : un vrai échec, ou une variante jamais mesurée.
+#: Aucun ne relance — le run reste rouge.
+VRAIS_ECHECS = {
+    "une assertion": "XCTAssertTrue failed - « affaire.modifier » attendu",
+    "un élément introuvable": "Failed to tap \"affaire.modifier\" Button: No matches found for Elements matching "
+                              "predicate '\"affaire.modifier\" IN identifiers'",
+    "le fil de l'app occupé (un gel possible, #323)":
+        "Failed to get matching snapshots: Unable to perform work on main run loop, process main thread busy for 30.0s",
+    "kAXErrorIPCTimeout ailleurs que la liste des apps (non mesuré)":
+        "Failed to get matching snapshots: Accessibility error kAXErrorIPCTimeout",
+    "un événement refusé, pas expiré (non mesuré)": "Failed to synthesize event: Couldn't synthesize event",
+}
+
+
+def _autotest_causes(b) -> int:
+    """#474 : chaque cause déclarée relance, seule ; aucun vrai échec ne relance, seul ou à côté d'elle."""
+    rate = 0
+    if set(MESURES) != set(b.CAUSES_RELANCE):
+        print(f"❌ causes sans mesure : {sorted(set(b.CAUSES_RELANCE) - set(MESURES))} ; "
+              f"mesures sans cause : {sorted(set(MESURES) - set(b.CAUSES_RELANCE))}")
+        rate += 1
+    test = "PrestatairesAffaireUITests/testLeConseilRetireEtAjouteUnPrestataire()"
+    seul = ["-only-testing:CoproFirstUITests/PrestatairesAffaireUITests/testLeConseilRetireEtAjouteUnPrestataire"]
+    for motif, message in MESURES.items():
+        if motif not in message:
+            print(f"❌ la mesure de « {motif} » ne porte pas son motif")
+            rate += 1
+        sortie, raison, liste = b.decider(_resume((b.CIBLE_INTERFACE, test, message)))
+        if sortie != 0 or liste != seul:
+            print(f"❌ « {motif} » seul : sortie {sortie} ({raison}), {liste} — une relance attendue")
+            rate += 1
+        for nom, echec in VRAIS_ECHECS.items():
+            sortie, raison, _ = b.decider(_resume((b.CIBLE_INTERFACE, test, message), (b.CIBLE_INTERFACE, test, echec)))
+            if sortie != 1:
+                print(f"❌ « {motif} » et {nom} dans le même test : sortie {sortie} ({raison}) — aucune relance attendue")
+                rate += 1
+    for nom, echec in VRAIS_ECHECS.items():
+        sortie, raison, _ = b.decider(_resume((b.CIBLE_INTERFACE, test, echec)))
+        if sortie != 1:
+            print(f"❌ {nom}, seul : sortie {sortie} ({raison}) — aucune relance attendue")
+            rate += 1
+    return rate
+
+
 def _resume(*echecs: tuple[str, str, str], nombre: int | None = None) -> dict:
     return {
         "result": "Failed" if echecs else "Passed",
@@ -153,6 +216,7 @@ def autotest(b) -> int:
             print(f"❌ joues, {nom} : sortie {obtenu} ({motif})")
             rate += 1
     rate += _autotest_filtres(b)
+    rate += _autotest_causes(b)
     rangs = b.lenteurs(JOURNAL)
     if rangs != {"AccesUITests/testSignalerPerduPuisDeclarer": 2, "AffairesUITests/testUneCarteOuvreSonDetail": 1}:
         print(f"❌ lenteurs : {rangs}")
