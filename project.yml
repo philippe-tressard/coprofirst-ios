@@ -154,10 +154,10 @@ targets:
         INFOPLIST_KEY_NSPrincipalClass: EmpreinteDesTests
         TEST_TARGET_NAME: CoproFirst
   # L'Apple TV (#218) : la TV du compte (#443), appairée depuis le profil, qui montre en
-  # lecture seule les alertes, le Fil et la Communauté du compte (maquette 5.2, #429) — ou, pour
-  # un jeton de portée « écran » (jusqu'à #464), les affiches d'un écran de hall. Elle compile les MÊMES
-  # fichiers que l'iPhone pour la charte, les formats et les lectures du site, nommément : un dossier de l'app n'y
-  # entre que s'il compile pour tvOS sans `#if os(…)`. Ce qui est propre à iOS s'isole dans
+  # lecture seule les alertes, le Fil et la Communauté du compte (maquette 5.2, #429) ; l'écran
+  # de hall du conseil est retiré (#464). Elle compile les MÊMES fichiers que l'iPhone pour la
+  # charte, les formats et les lectures du site, nommément : un dossier de l'app n'y entre que
+  # s'il compile pour tvOS sans `#if os(…)`. Ce qui est propre à iOS s'isole dans
   # son fichier et s'exclut ici, avec sa raison.
   CoproFirstTV:
     type: application

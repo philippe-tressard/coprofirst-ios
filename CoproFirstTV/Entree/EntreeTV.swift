@@ -55,10 +55,9 @@ final class EntreeTV {
     /// La relecture de `GET /config` qui suit une reprise (`reprendre`) — attendue par les tests.
     private(set) var actualisation: Task<Void, Never>?
 
-    /// La résidence d'une TV retirée (lot 3) : l'appairage reprend, sans nouvelle saisie. Elle
-    /// a pu changer depuis l'appairage — un écran de hall coupé par un serveur passé à 2.18.0
-    /// (coprofirst#3185) doit dire de saisir le code depuis l'iPhone, plus l'Espace CS : sa
-    /// configuration se relit ; sans réseau, celle qu'on gardait reste.
+    /// La résidence d'une TV retirée (lot 3), ou d'un écran de hall d'avant la coupure (#464) :
+    /// l'appairage reprend, sans nouvelle saisie. Elle a pu changer depuis l'appairage — son nom,
+    /// sa palette, son contrat : sa configuration se relit ; sans réseau, celle qu'on gardait reste.
     func reprendre(_ residence: Installation) {
         self.residence = residence
         decouverte.signaler(nil)

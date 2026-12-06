@@ -5,9 +5,9 @@ import ClientAPI
 import Foundation
 import Observation
 
-/// Où en est l'écran de hall (#218) : l'entrée (lot 2), l'appairage, puis la diffusion
-/// (lot 3). L'étape se DÉDUIT de deux faits — une résidence reconnue, un appairage gardé —
-/// et ne se range nulle part ailleurs.
+/// Où en est la TV (#218, #443) : l'entrée (lot 2), l'appairage, puis la diffusion du Fil du
+/// compte (lot 3). L'étape se DÉDUIT de deux faits — une résidence reconnue, un appairage
+/// gardé — et ne se range nulle part ailleurs.
 @MainActor @Observable
 final class HallTV {
     enum Etape: Equatable {
@@ -17,14 +17,14 @@ final class HallTV {
     }
 
     let entree: EntreeTV
-    let service: any ServiceEcranTV
+    let service: any ServiceFilDuHall
     private let memoire: MemoireEcran
     private(set) var appaire: MemoireEcran.Appairage?
     /// Les pages vues de la TV d'un compte (#456) : à son appairage, s'il les accepte
     /// (`MemoireEcran.Appairage.mesurable`) ; l'API simulée n'envoie rien.
     @ObservationIgnored let audience: MesureAudience<MemoireEcran.Appairage>
 
-    init(entree: EntreeTV = EntreeTV(), service: any ServiceEcranTV = ServiceEcranAPI(), memoire: MemoireEcran) {
+    init(entree: EntreeTV = EntreeTV(), service: any ServiceFilDuHall = ServiceEcranAPI(), memoire: MemoireEcran) {
         self.entree = entree
         self.service = service
         self.memoire = memoire
@@ -32,6 +32,12 @@ final class HallTV {
         audience = MesureAudience(
             service: service as? any ServiceAudience<MemoireEcran.Appairage>, appareil: .deCetAppareil)
         audience.courante = { [weak self] in self?.appaire }
+        // Un écran de hall gardé d'avant la coupure (#464) : son jeton ne lit plus rien. Il
+        // s'oublie, et la même résidence redemande un code — celui de la TV du compte.
+        if appaire == nil, let residence = memoire.perime() {
+            memoire.oublier()
+            entree.reprendre(residence)
+        }
     }
 
     var etape: Etape {
@@ -40,31 +46,12 @@ final class HallTV {
         return .entree
     }
 
-    /// Ce que la diffusion montre, décidé par la PORTÉE servie du jeton (#443), jamais par la
-    /// version : un serveur à 2.18.0 émet encore des jetons « écran » jusqu'à coprofirst#3185.
-    enum Diffusion: Equatable {
-        /// Le Fil du compte, en tuiles.
-        case fil
-        /// Les affiches d'un écran de hall.
-        case affiches
-        /// Un jeton « tv » sans service qui lise le Fil : rien, surtout pas les affiches, que
-        /// la portée refuse (401 — la TV se désappairerait).
-        case indisponible
-    }
-
-    nonisolated static func diffusion(_ portee: PorteeAppareil, litLeFil: Bool) -> Diffusion {
-        switch portee {
-        case .tv: litLeFil ? .fil : .indisponible
-        case .ecran: .affiches
-        }
-    }
-
     /// La palette de ce que l'écran montre : celle de la résidence dès qu'il y en a une.
     var residence: Installation? { appaire?.residence ?? entree.residence }
 
-    /// Le code est confirmé : la TV garde son accès, et ce qu'il ouvre, puis diffuse.
-    func appairer(_ residence: Installation, jeton: JetonMasque, portee: PorteeAppareil) {
-        let appairage = MemoireEcran.Appairage(residence: residence, jeton: jeton, portee: portee)
+    /// Le code est confirmé : la TV garde son accès, puis diffuse.
+    func appairer(_ residence: Installation, jeton: JetonMasque) {
+        let appairage = MemoireEcran.Appairage(residence: residence, jeton: jeton)
         memoire.ranger(appairage)
         appaire = appairage
     }
@@ -79,13 +66,14 @@ final class HallTV {
         else { return }
         var residence = avant.residence
         residence.versionContrat = lue.versionContrat
-        let neuf = MemoireEcran.Appairage(residence: residence, jeton: avant.jeton, portee: avant.portee)
+        let neuf = MemoireEcran.Appairage(residence: residence, jeton: avant.jeton)
         memoire.ranger(neuf)
         appaire = neuf
     }
 
-    /// Le serveur ne reconnaît plus le jeton, ou on a désappairé l'écran au hall (lot 5) :
-    /// l'écran oublie son accès et affiche un nouveau code, pour la même résidence.
+    /// Le serveur ne reconnaît plus le jeton (la TV retirée dans Mes TV, ou échue), ou on l'a
+    /// désappairée (lot 5) : la TV oublie son accès et affiche un nouveau code, pour la même
+    /// résidence.
     func retirer() {
         guard let appaire else { return }
         audience.oublier()

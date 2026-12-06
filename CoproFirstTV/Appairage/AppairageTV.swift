@@ -7,8 +7,7 @@ import Observation
 
 /// L'appairage de l'écran de hall, sans saisie sur la télévision (#218, lot 3 ; RFC 8628) :
 /// la TV demande un code court, l'affiche, et interroge le serveur à l'intervalle imposé
-/// jusqu'à ce qu'il soit confirmé — depuis le profil d'un compte (Profil › Mes TV, #443), ou
-/// par le conseil dans l'Espace CS du site (portée « écran », jusqu'à #464).
+/// jusqu'à ce qu'il soit confirmé — depuis le profil d'un compte (Profil › Mes TV, #443).
 ///
 /// Un code échu ne se renouvelle PAS seul : l'écran le dit et attend « Afficher un nouveau
 /// code ». Une Apple TV oubliée dans un hall n'interroge pas le serveur sans fin.
@@ -42,9 +41,9 @@ final class AppairageTV {
         self.maintenant = maintenant
     }
 
-    /// Une demande, puis les interrogations jusqu'au jeton et à sa portée. `nil` si le code
-    /// expire, si la demande échoue ou si la tâche s'arrête (l'écran a quitté l'appairage).
-    func suivre() async -> (jeton: JetonMasque, portee: PorteeAppareil)? {
+    /// Une demande, puis les interrogations jusqu'au jeton. `nil` si le code expire, si la
+    /// demande échoue ou si la tâche s'arrête (l'écran a quitté l'appairage).
+    func suivre() async -> JetonMasque? {
         etat = .demande
         let demande: DemandeAppairageTV
         do {
@@ -63,8 +62,8 @@ final class AppairageTV {
                 return nil
             }
             switch try? await service.interroger(demande.codeAppareil, residence.adresse) {
-            case .jeton(let jeton, _, let portee)?:
-                return (jeton, portee)
+            case .jeton(let jeton, _)?:
+                return jeton
             case .ralentir?:
                 intervalle += ReponseAppairage.ralentissement
             case .inconnu?:

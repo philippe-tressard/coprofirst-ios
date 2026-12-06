@@ -34,16 +34,15 @@ private func appairage(_ serveur: ServeurEcranSimule, _ horloge: HorlogeSimulee)
 }
 
 /// Le code s'affiche, l'écran interroge à l'intervalle imposé, et le jeton arrive dès que
-/// le conseil confirme (#218, lot 3 ; RFC 8628).
+/// le compte confirme (#218, lot 3 ; #443 ; RFC 8628).
 @MainActor
 @Test func leCodeSAfficheEtLeJetonArriveALaConfirmation() async {
     let serveur = ServeurEcranSimule()
-    await serveur.regler(interrogations: [.enAttente, .enAttente, .jeton("jeton-1", expireLe: .now, portee: .tv)])
+    await serveur.regler(interrogations: [.enAttente, .enAttente, .jeton("jeton-1", expireLe: .now)])
     let horloge = HorlogeSimulee()
     let modele = appairage(serveur, horloge)
     let recu = await modele.suivre()
-    #expect(recu?.jeton == "jeton-1")
-    #expect(recu?.portee == .tv, "la portée servie suit le jeton")
+    #expect(recu == "jeton-1")
     #expect(await serveur.interrogees == 3)
     #expect(horloge.attentes == [.seconds(5), .seconds(5), .seconds(5)], "à l'intervalle imposé")
     guard case .code(let code, _) = modele.etat else {
@@ -57,7 +56,7 @@ private func appairage(_ serveur: ServeurEcranSimule, _ horloge: HorlogeSimulee)
 @MainActor
 @Test func ralentirAllongeLIntervalle() async {
     let serveur = ServeurEcranSimule()
-    await serveur.regler(interrogations: [.ralentir, .ralentir, .jeton("j", expireLe: .now, portee: .tv)])
+    await serveur.regler(interrogations: [.ralentir, .ralentir, .jeton("j", expireLe: .now)])
     let horloge = HorlogeSimulee()
     _ = await appairage(serveur, horloge).suivre()
     #expect(horloge.attentes == [.seconds(5), .seconds(10), .seconds(15)])

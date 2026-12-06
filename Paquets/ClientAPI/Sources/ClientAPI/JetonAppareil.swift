@@ -13,9 +13,8 @@ import OpenAPIRuntime
 ///
 /// UN client par jeton, et ce client ne sert QUE les routes de sa portée — la TV du compte
 /// (portée « tv », coprofirst#3182 : les lectures du compte, et les photos de `/uploads/…` par
-/// `FichierParJeton`), l'écran de hall (`GET /ecrans/moi/affiches` et leurs images), la montre
-/// (`GET /notifications`, portée « montre », coprofirst#2771) — et, pour la TV et la montre, la
-/// mesure d'audience (`POST /telemetry/collect`, coprofirst#3195) : le jeton ne part vers
+/// `FichierParJeton`), la montre (`GET /notifications`, portée « montre », coprofirst#2771) —
+/// et, pour l'une et l'autre, la mesure d'audience (`POST /telemetry/collect`, coprofirst#3195) : le jeton ne part vers
 /// aucune autre route, ni vers un autre hôte.
 public struct JetonAppareil: ClientMiddleware {
     private let jeton: JetonMasque

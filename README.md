@@ -130,15 +130,15 @@ aussitôt (RFC 8628, jeton de portée « tv » : les routes de lecture du compte
 L'appairage et sa portée se gardent au Trousseau : rallumée, l'Apple TV reprend seule ;
 retirée du profil, ou sans lecture depuis 30 jours, elle affiche un nouveau code. Un clic de
 la télécommande propose « Désappairer », confirmé : la TV oublie son accès, que la personne
-coupe dans son profil. Un **écran de hall** que le conseil a appairé depuis l'Espace CS du
-site (portée « écran », servie jusqu'à la coupure de coprofirst#3185, #464) diffuse les
-annonces de hall d'un périmètre (lot 3 : une annonce toutes les quinze secondes, relues
-toutes les deux minutes) — l'app iPhone n'en appaire aucun. « À propos » (#320), offert à l'entrée, à l'appairage et
+coupe dans son profil. L'**écran de hall** que le conseil appairait depuis l'Espace CS du
+site (portée « écran », les annonces de hall d'un périmètre) est coupé par le serveur depuis
+le contrat 3.0.0 (coprofirst#3185) et retiré de l'app (#464) : une TV qui en gardait un
+l'oublie à son lancement et affiche un nouveau code, à saisir depuis le profil. « À propos » (#320), offert à l'entrée, à l'appairage et
 par ce même clic, dit l'adresse du code de l'app et sa licence, puis les paquets embarqués
 avec leurs avis et le texte d'Apache-2.0 — la liste et les fichiers de l'iPhone
 (`scripts/verifier-dependances.py`). Son icône en couches et l'image de l'étagère sont
 rendues depuis le logo (`scripts/importer-logo.sh`, table `scripts/images_logo.py`). En
-Debug, `-api-simulee -hall appairage|diffusion|vide`, `-a-propos`, `-composant <paquet>` et
+Debug, `-api-simulee -hall appairage`, `-a-propos`, `-composant <paquet>` et
 `-theme clair|sombre` la montrent sans serveur, pour les captures.
 
 **Le Fil en tuiles** (#429, maquette 5.2, gardée entière ; #443 pour ce qu'il lit) : sur fond
@@ -155,7 +155,7 @@ delà de trois urgences, les suivantes passent au carrousel. Les lectures sont c
 l'iPhone, compilées par la cible (`ElementDuFil(item:)`, `NotificationRecue`, `Idee`,
 `Annonce`, `SondageResume`), composées par `CompositionDuCompte`. En Debug, `-hall fil|fil-vide`
 le montre sans serveur, réglé par `-fil-sans alertes,urgence,epingles,sondage,idee,annonce`,
-`-contrat 2.17.0` (l'écran du code d'une installation plus ancienne), `-mise-en-avant <tuile>`,
+`-mise-en-avant <tuile>`,
 `-sans-cadence` (la grille immobile, pour la mesurer),
 `-mouvement-reduit` et `-grand-texte` (`LancementTVSimule`, `FilSimule` : les jeux de démo de
 l'iPhone). Elle embarque son propre manifeste de confidentialité
@@ -294,7 +294,8 @@ d'un avis) ; ⌘ tenu les liste.
 Dans le Profil, **Mes appareils › Mes TV** (#443, au plancher depuis #473) : tout compte, quel que
 soit son profil, appaire son Apple TV avec le code qu'elle affiche et un nom, voit ses TV
 (dernière lecture, date d'appairage) et en retire une, après confirmation. Se déconnecter
-de l'iPhone ne la retire pas. L'onglet « Écrans du hall » de l'Espace CS (#295) est retiré.
+de l'iPhone ne la retire pas. L'onglet « Écrans du hall » de l'Espace CS (#295), retiré de
+l'app par #443, a quitté le site avec la coupure des écrans de hall (#464).
 **Sur l'iPhone pliable** ouvert (#119, livré par #275), l'app se lit comme un carnet : les
 pages en intercalaires sur la tranche droite, le fil une journée par double page (la
 fiche ouverte en face) ; **pincer** ouvre la semaine du lundi au dimanche (#277), chaque
@@ -335,7 +336,7 @@ comptent aussi leurs pages vues, à l'ouverture et au retour au premier plan, cl
 TV » et « Apple Watch », avec le jeton de l'appareil — à partir du contrat 2.19.0 seulement
 (coprofirst#3195 : en dessous, le serveur rangerait le lot en anonyme, sans le refus du
 compte) ; la montre, de plus, si l'iPhone le lui permet à la liaison (aucun refus connu au
-Profil ; le serveur applique le refus). Jamais l'écran de hall (#456). L'onglet
+Profil ; le serveur applique le refus). L'onglet
 Télémétrie montre la répartition servie : « Accès : site ou application », et l'accès de
 chaque page quand la période en a plusieurs.
 

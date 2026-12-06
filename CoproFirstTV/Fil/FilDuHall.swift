@@ -15,19 +15,6 @@ protocol ServiceFilDuHall: ServiceEcranTV {
     func photo(_ chemin: String, _ adresse: URL, jeton: JetonMasque) async throws -> Data
 }
 
-extension ServiceEcranTV {
-    /// Le Fil, si ce service le sert ; l'écran ne le lit qu'avec un jeton de portée « tv »
-    /// (`MemoireEcran.Appairage.portee`) — sinon, les affiches de l'écran de hall.
-    var filDuHall: (any ServiceFilDuHall)? { self as? any ServiceFilDuHall }
-}
-
-/// La portée du jeton que la TV a reçu (`JetonEcran.portee`, au plancher depuis #473). Inconnue
-/// de l'app, ou absente d'un appairage gardé avant #443 : `ecran`, l'écran de hall et ses
-/// affiches.
-enum PorteeAppareil: String, Codable, Hashable, Sendable {
-    case ecran, tv
-}
-
 /// Un élément du Fil du compte.
 struct ElementDuHall: Identifiable, Hashable, Sendable {
     /// `type:id`, comme le Fil de l'iPhone (`ElementDuFil.id`).
