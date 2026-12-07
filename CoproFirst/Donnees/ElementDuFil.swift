@@ -81,10 +81,13 @@ struct JourDuFil: Identifiable, Hashable, Sendable {
 }
 
 enum Chronologie {
+    /// Le calendrier du fil : le jour de PARIS, celui que le serveur sert (`FluxItem.jour`) et
+    /// que `FormatsDuSite` écrit, quel que soit le fuseau de l'appareil (#522). Il suivait
+    /// l'appareil : hors de Paris, la semaine du carnet et le jour servi divergeaient.
     static let calendrier: Calendar = {
         var calendrier = Calendar(identifier: .gregorian)
         calendrier.locale = Locale(identifier: "fr_FR")
-        calendrier.timeZone = .current
+        calendrier.timeZone = FormatsDuSite.paris
         return calendrier
     }()
 
@@ -99,7 +102,7 @@ enum Chronologie {
     static func entete(_ jour: Date, maintenant: Date = .now) -> String {
         let quantieme = calendrier.component(.day, from: jour)
         let numero = quantieme == 1 ? "1ᵉʳ" : String(quantieme)
-        let jourSemaine = jour.formatted(.dateTime.weekday(.wide).locale(Locale(identifier: "fr_FR")))
+        let jourSemaine = FormatsDuSite.jourDeLaSemaine(jour)
         if calendrier.isDate(jour, inSameDayAs: maintenant) {
             return "Aujourd'hui\(Separateur.point)\(jourSemaine) \(numero)".uppercased()
         }
@@ -109,7 +112,7 @@ enum Chronologie {
             return "Hier\(Separateur.point)\(jourSemaine) \(numero)".uppercased()
         }
         let memeAnnee = calendrier.isDate(jour, equalTo: maintenant, toGranularity: .year)
-        let mois = jour.formatted(.dateTime.month(.wide).locale(Locale(identifier: "fr_FR")))
+        let mois = FormatsDuSite.mois(jour)
         let annee = memeAnnee ? "" : " \(calendrier.component(.year, from: jour))"
         return "\(jourSemaine) \(numero) \(mois)\(annee)".uppercased()
     }

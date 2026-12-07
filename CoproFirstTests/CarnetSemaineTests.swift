@@ -22,6 +22,15 @@ private func jour(_ iso: String) -> Date {
 
 private func iso(_ date: Date) -> String { FormatsDuSite.jourISO(date) }
 
+/// Une carte publiée à `datee`, rangée au jour `servie` par le serveur.
+private func carte(_ id: String = "carte", servie: String? = nil, datee: Date = jour("2026-11-16")) -> ElementDuFil {
+    var element = ElementDuFil(
+        id: "publication:\(id)", type: "publication", date: datee, titre: id, detail: nil,
+        badges: [], meConcerne: false, cible: .affaire(id: 1))
+    element.jourServi = servie
+    return element
+}
+
 struct SemaineDuFilTests {
     @Test func laSemaineVaDuLundiAuDimanche() {
         // Le mercredi 18 novembre 2026 et le dimanche 22 : la même semaine.
@@ -43,6 +52,21 @@ struct SemaineDuFilTests {
         #expect(!semaine.contient(jour("2027-01-04")))
     }
 
+    /// Garde-fou de #522 : le dimanche 6 décembre 2026 à 23:30 UTC, il est déjà lundi 7 à Paris.
+    /// La semaine se prend au jour de Paris, celui que le serveur sert (`jourISO`), quel que soit
+    /// le fuseau de l'appareil. Elle se prenait au fuseau de l'appareil : en UTC (le runner de la
+    /// CI), la semaine finissait le 6 ; à l'est de Paris, chaque colonne portait la veille.
+    @Test func laSemaineSePrendAParisQuandIlEstDejaLundi() throws {
+        let instant = try #require(FormatsDuSite.lire("2026-12-06T23:30:00Z"))
+        #expect(Chronologie.calendrier.timeZone == FormatsDuSite.paris, "le calendrier du fil est celui de Paris")
+        let semaine = SemaineDuFil(contenant: instant)
+        #expect(iso(semaine.lundi) == "2026-12-07")
+        #expect(semaine.jours.map(iso) == (7...13).map { String(format: "2026-12-%02d", $0) })
+        #expect(semaine.contient(instant))
+        #expect(Chronologie.parJour([carte(datee: instant)]).map { iso($0.jour) } == ["2026-12-07"])
+        #expect(Chronologie.entete(instant, maintenant: instant) == "AUJOURD'HUI ·\u{00A0}LUNDI 7")
+    }
+
     @Test func laPeriodeDemandeeEstLaSemaineEntiere() {
         let semaine = SemaineDuFil(contenant: jour("2026-11-18"))
         #expect(iso(semaine.periode.lowerBound) == "2026-11-16")
@@ -51,14 +75,9 @@ struct SemaineDuFilTests {
 
     @Test func chaqueCarteVaAuJourQueLeServeurSert() {
         let semaine = SemaineDuFil(contenant: jour("2026-11-18"))
-        func carte(_ id: String, _ jourServi: String?) -> ElementDuFil {
-            var element = ElementDuFil(
-                id: "publication:\(id)", type: "publication", date: jour("2026-11-16"), titre: id, detail: nil,
-                badges: [], meConcerne: false, cible: .affaire(id: 1))
-            element.jourServi = jourServi
-            return element
-        }
-        let rangees = semaine.ranger([carte("coupure", "2026-11-19"), carte("ag", "2026-11-16"), carte("hors", nil)])
+        let rangees = semaine.ranger([
+            carte("coupure", servie: "2026-11-19"), carte("ag", servie: "2026-11-16"), carte("hors", servie: nil),
+        ])
         #expect(rangees.count == 7)
         #expect(rangees[3].map(\.titre) == ["coupure"], "au jeudi de son échéance, pas au lundi de sa publication")
         #expect(rangees[0].map(\.titre) == ["ag"])

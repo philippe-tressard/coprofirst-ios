@@ -140,7 +140,8 @@ final class CarnetUITests: XCTestCase {
         XCTAssertTrue(semaine.disparait())
     }
 
-    /// Le jour d'aujourd'hui tel que l'app l'écrit (`jourISO`, à Paris).
+    /// Le jour d'aujourd'hui tel que l'app l'écrit (`jourISO`, à Paris) et tel qu'elle prend sa
+    /// semaine (`Chronologie.calendrier`, à Paris depuis #522).
     private static var aujourdhuiISO: String {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")

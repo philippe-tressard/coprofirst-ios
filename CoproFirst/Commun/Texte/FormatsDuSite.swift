@@ -18,6 +18,8 @@ import Foundation
 /// | `relatif(_:)` | — (propre aux apps, #226) | « il y a 2 heures », « hier » |
 /// | `jourCourt(_:semaine:)` | `fmtJourCourt`, idem (v3.79.0) | « mar. 17 nov. », « 19 nov. » |
 /// | `jourISO(_:)` | `jourIso`, idem | « 2026-04-02 » (envoyé) |
+/// | `jourDeLaSemaine(_:)` | — (en-tête d'un jour du fil, #522) | « jeudi » |
+/// | `mois(_:)` | — (en-tête d'un jour du fil, #522) | « avril » |
 /// | `moisAnnee(_:)` | `fmtMonthYear`, idem | « novembre 2026 » |
 /// | `moisCourt(_:)` | `fmtMoisCourt`, idem | « nov. » |
 /// | `nombre(_:)` | `fmtNombre`, `front/src/lib/utils.ts` | « 47 047 », « 64,5 » |
@@ -140,6 +142,13 @@ enum FormatsDuSite {
         let jour = Calendar(identifier: .gregorian).dateComponents(in: paris, from: valeur)
         return String(format: "%04d-%02d-%02d", jour.year ?? 0, jour.month ?? 0, jour.day ?? 0)
     }
+
+    /// « jeudi » : le jour de la semaine seul, à Paris — l'en-tête d'un jour du fil
+    /// (`Chronologie.entete`, #522 : il suivait l'appareil).
+    static func jourDeLaSemaine(_ valeur: Date) -> String { valeur.formatted(style.weekday(.wide)) }
+
+    /// « avril » : le mois seul, à Paris — l'en-tête d'un jour du fil (#522).
+    static func mois(_ valeur: Date) -> String { valeur.formatted(style.month(.wide)) }
 
     /// `fmtMonthYear` : « novembre 2026 » — un mois servi « 2026-11 » (#16, la
     /// télémétrie sur douze mois), ou un instant.
