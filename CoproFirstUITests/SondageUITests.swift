@@ -14,8 +14,9 @@ final class SondageUITests: XCTestCase {
         let app = LancementCaptures.lancer()
         // Le fil se charge, puis la carte peut être sous l'écran (très grand texte).
         XCTAssertTrue(app.elementAcces("fil.ticket_ouvert:41").apparait(), "le fil est chargé")
-        toucher(app.elementAcces("fil.sondage_ouvert:3"), dans: app)
-        XCTAssertTrue(app.elementAcces("sondage.question").apparait())
+        // Jusqu'à l'effet (#282) : un toucher par coordonnées perdu laissait le fil, et le test
+        // attendait 40 min, assertion après assertion (#523). Le vote garde le sien (#296).
+        app.toucher(app.elementAcces("fil.sondage_ouvert:3"), jusqua: app.elementAcces("sondage.question"))
         // Sur iPad, le sondage s'ouvre dans la colonne de fiche, à côté du fil (#222) : on fait
         // défiler SA liste, lue ici tant que la question y est (#296).
         listeDuSondage = cadre(app.collectionViews.containing(.any, identifier: "sondage.question").firstMatch)
