@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.133.14 (commit 9abfea7ef8edd492ea266cc4fb303408a14d6e00), front/src/lib/pages.ts#PAGES, front/src/lib/roles.ts#ROLES_DU_DROIT, front/src/lib/roles.ts#STATUTS_DU_PROFIL (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.134.0 (commit 4fa33db935e021a962ed40522558cadba2bcb190), front/src/lib/pages.ts#PAGES, front/src/lib/roles.ts#ROLES_DU_DROIT, front/src/lib/roles.ts#STATUTS_DU_PROFIL (tables-clients.json).
 
 /// Les onglets de chaque page du site, dans leur ordre, avec leur réserve (#29).
 /// La règle qui en décide l'ouverture : `OngletsDuSite.ouverts` (Navigation/OngletsOuverts.swift).
@@ -41,7 +41,6 @@ enum OngletsDuSite {
             OngletDuSite(id: "badges", libelle: "Badges & télécommandes", reserve: nil, ouvertOperateur: false),
             OngletDuSite(id: "reporting", libelle: "Reporting", reserve: nil, ouvertOperateur: false),
             OngletDuSite(id: "annonces-hall", libelle: "Annonces Hall", reserve: nil, ouvertOperateur: false),
-            OngletDuSite(id: "ecrans", libelle: "Écrans du hall", reserve: nil, ouvertOperateur: false),
             OngletDuSite(id: "annuaire", libelle: "Annuaire CS & Syndic", reserve: nil, ouvertOperateur: false),
             OngletDuSite(id: "courriels", libelle: "Courriels affaires", reserve: nil, ouvertOperateur: false),
         ],

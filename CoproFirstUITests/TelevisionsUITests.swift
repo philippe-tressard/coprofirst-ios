@@ -8,8 +8,9 @@ import XCTest
 /// pas n'offre pas l'entrée (au plancher depuis #473). Sur l'API simulée : seul `BCDF-GHJK` est
 /// un code en attente.
 final class TelevisionsUITests: XCTestCase {
-    /// Un locataire, sur une installation au plancher : elle sert la TV du compte (#473).
-    private let porte = ["-compte", "locataire", "-contrat", "2.19.0"]
+    /// Un locataire, sur l'installation simulée, qui sert le plancher : la TV du compte y est
+    /// servie (#473) — aucune version figée ici, elle tomberait sous le plancher à sa montée (#464).
+    private let porte = ["-compte", "locataire"]
 
     override func setUp() {
         continueAfterFailure = false

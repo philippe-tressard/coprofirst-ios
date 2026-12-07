@@ -9,43 +9,36 @@ import Testing
 
 @testable import CoproFirst
 
-// La TV du compte (#443, serveur coprofirst#3182) : la portée servie du jeton, l'appairage
-// gardé d'avant, les routes de lecture du compte — et rien d'autre —, la composition des trois
-// zones, et les textes d'une installation qui dit, ou non, son contrat (au plancher, #473).
+// La TV du compte (#443, serveur coprofirst#3182) : la portée servie du jeton, les routes de
+// lecture du compte — et rien d'autre —, la composition des trois zones, et ses textes.
 
 private let adresse = URL(string: "https://tilleuls.example.com")!
 
 // MARK: - La portée
 
-/// `JetonEcran.portee` se lit par le type généré (requise depuis le plancher v3.133.14, #473) ;
-/// une portée que l'app ne connaît pas, c'est l'écran de hall, le chemin le plus restreint.
-@Test(arguments: [
-    (#"{"jeton": "secret-tv", "expire_le": "2026-12-29T10:00:00", "portee": "tv"}"#, PorteeAppareil.tv),
-    (#"{"jeton": "secret-ecran", "expire_le": "2026-12-29T10:00:00", "portee": "ecran"}"#, .ecran),
-    (#"{"jeton": "secret-x", "expire_le": "2026-12-29T10:00:00", "portee": "autre"}"#, .ecran),
-])
-func laPorteeServieSuitLeJeton(json: String, attendue: PorteeAppareil) async throws {
+/// La portée de la réponse d'appairage se lit par le type généré, qui ne connaît que « tv » depuis le contrat
+/// 3.0.0 (#464) : un jeton de portée « tv » s'accepte.
+@Test func unJetonDePorteeTVSAccepte() async throws {
+    let json = #"{"jeton": "secret-tv", "expire_le": "2026-12-29T10:00:00", "portee": "tv"}"#
     let transport = ServeurDuCompte(["/ecrans/appairage/jeton": json])
     let reponse = try await ServiceEcranAPI(transport: transport).interroger("code", adresse)
-    guard case .jeton(_, _, let portee) = reponse else {
+    guard case .jeton(let jeton, _) = reponse else {
         Issue.record("un jeton attendu : \(reponse)")
         return
     }
-    #expect(portee == attendue)
+    #expect(jeton == "secret-tv")
 }
 
-/// Un appairage gardé AVANT #443 n'a pas de portée : il se lit en écran de hall, et ne se perd pas
-/// à la mise à jour de l'app.
-@Test func unAppairageGardeSansPorteeSeLitEnEcranDeHall() throws {
-    let coffre = CoffreEnMemoire()
-    let garde = MemoireEcran.Appairage(residence: LancementTVSimule.residence, jeton: "jeton-1", portee: .tv)
-    var objet = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(garde)) as? [String: Any])
-    #expect(objet["portee"] as? String == "tv")
-    objet["portee"] = nil
-    #expect(coffre.ranger(try JSONSerialization.data(withJSONObject: objet), "ecran-de-hall"))
-    let lu = try #require(MemoireEcran(coffre: coffre).lire(), "l'appairage d'avant se relit")
-    #expect(lu.portee == .ecran)
-    #expect(lu.jeton == "jeton-1")
+/// Une autre portée — « ecran », que le serveur n'émet plus (coprofirst#3185), ou une inconnue —
+/// ne se décode pas : refusée, elle n'ouvre jamais les lectures du compte, et la TV ne garde
+/// pas le jeton (l'appairage continue d'interroger, `AppairageTV.suivre`).
+@Test(arguments: ["ecran", "autre"])
+func uneAutrePorteeEstRefusee(portee: String) async throws {
+    let json = #"{"jeton": "secret-x", "expire_le": "2026-12-29T10:00:00", "portee": "\#(portee)"}"#
+    let transport = ServeurDuCompte(["/ecrans/appairage/jeton": json])
+    await #expect(throws: (any Error).self) {
+        _ = try await ServiceEcranAPI(transport: transport).interroger("code", adresse)
+    }
 }
 
 // MARK: - Les routes du compte
@@ -144,18 +137,14 @@ private func element(_ id: Int, _ registre: RegistreDuFil = .fil) -> ElementDuFi
 
 // MARK: - Les textes
 
-/// L'écran du code dit où le saisir : depuis l'iPhone sur une installation au plancher (la TV du
-/// compte y est, #473) ; l'Espace CS du site sur une installation dont le contrat ne se lit pas,
-/// où l'app n'offre aucun appairage.
-@Test func leCodeSeSaisitLaOuLInstallationLOffre() {
-    let recente = LancementTVSimule.residence
-    let ancienne = LancementTVSimule.residence(contrat: "2.x")
-    #expect(EcranDeHall.appairage(recente) == EcranDeHall.appairageDuCompte)
-    #expect(EcranDeHall.appairage(recente).contains("votre iPhone"))
-    #expect(!EcranDeHall.appairage(recente).contains("conseil"))
-    #expect(EcranDeHall.appairage(ancienne) == EcranDeHall.appairageDuConseil)
-    #expect(EcranDeHall.desappairerMessage(.tv).contains("Mes TV"))
-    #expect(EcranDeHall.desappairerMessage(.ecran).contains("Espace CS"))
+/// L'écran du code dit où le saisir — depuis le profil, dans l'app de l'iPhone ou sur le site —,
+/// et « Désappairer », où couper l'accès : Mes TV. Plus jamais le conseil ni l'Espace CS (#464).
+@Test func leCodeSeSaisitDepuisLeProfil() {
+    #expect(EcranDeHall.appairage.contains("votre iPhone"))
+    #expect(EcranDeHall.desappairerMessage.contains("Mes TV"))
+    for texte in [EcranDeHall.appairage, EcranDeHall.desappairerMessage, EcranDeHall.gestesTitre] {
+        #expect(!texte.contains("conseil") && !texte.contains("Espace CS") && !texte.contains("écran de hall"))
+    }
 }
 
 // MARK: - Le serveur simulé
@@ -233,26 +222,18 @@ private final class ServeurDuCompte: ClientTransport, @unchecked Sendable {
     ]
 }
 
-// MARK: - La portée décide, et un retrait relit la résidence
+// MARK: - Un retrait relit la résidence
 
-/// Ce que la diffusion montre ne dépend que de la portée servie : un jeton « écran » ne lit
-/// jamais le Fil du compte, un jeton « tv » jamais les affiches (401, désappairage).
-@Test func laPorteeDecideDeCeQueLaTVMontre() {
-    #expect(HallTV.diffusion(.tv, litLeFil: true) == .fil)
-    #expect(HallTV.diffusion(.tv, litLeFil: false) == .indisponible)
-    #expect(HallTV.diffusion(.ecran, litLeFil: true) == .affiches, "un jeton « écran » ne lit pas /flux")
-    #expect(HallTV.diffusion(.ecran, litLeFil: false) == .affiches)
-}
-
-/// Un écran de hall appairé sous 2.17.0, coupé par un serveur passé à 2.18.0 (coprofirst#3185) :
-/// revenu à l'appairage, il relit la résidence et dit de saisir le code depuis l'iPhone.
+/// Une TV appairée sous un contrat plus ancien, retirée depuis : revenue à l'appairage, elle
+/// relit la résidence telle qu'elle est servie maintenant.
 @MainActor
 @Test func unRetraitRelitLaResidenceAvantDeRedemanderUnCode() async {
     let ancienne = LancementTVSimule.residence(contrat: "2.17.0")
     let coffre = CoffreEnMemoire()
-    MemoireEcran(coffre: coffre).ranger(.init(residence: ancienne, jeton: "jeton-ecran", portee: .ecran))
+    MemoireEcran(coffre: coffre).ranger(.init(residence: ancienne, jeton: "jeton-tv"))
     let entree = EntreeTV(service: DecouverteFixe(LancementTVSimule.residence))
-    let hall = HallTV(entree: entree, service: ServeurEcranSimule(), memoire: MemoireEcran(coffre: coffre))
+    let hall = HallTV(
+        entree: entree, service: ServeurFilSimule(lecture: .success(.vide)), memoire: MemoireEcran(coffre: coffre))
     hall.retirer()
     await entree.actualisation?.value
     guard case .appairage(let residence) = hall.etape else {
@@ -260,7 +241,6 @@ private final class ServeurDuCompte: ClientTransport, @unchecked Sendable {
         return
     }
     #expect(residence.versionContrat == VersionContrat.plancher.description)
-    #expect(EcranDeHall.appairage(residence) == EcranDeHall.appairageDuCompte)
 }
 
 /// Un compte que la Communauté refuse (403 avec son motif) : la zone est vide, ses alertes et

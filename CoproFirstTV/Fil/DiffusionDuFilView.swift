@@ -48,7 +48,7 @@ struct DiffusionDuFilView: View {
         GrilleDuHallView(diffusion: diffusion, reduit: reduit, espace: espace)
             .environment(\.colorScheme, .light)
             .modifier(GrandTexteImpose(actif: reglages.grandTexte))
-            .gestesDuHall(.tv, retiree: diffusion.retire, retire: retire)
+            .gestesDuHall(retiree: diffusion.retire, retire: retire)
             .task { await diffusion.diffuser() }
     }
 }

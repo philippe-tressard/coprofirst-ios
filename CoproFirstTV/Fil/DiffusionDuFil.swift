@@ -9,7 +9,7 @@ import Observation
 /// la tuile mise en avant — et le rythme (`CadenceDuHall`) qui les fait avancer.
 ///
 /// Le réseau manque : la dernière lecture reste à l'écran. Le jeton est retiré ou échu (401) :
-/// `retire` passe à vrai, et l'écran revient à l'appairage — comme `DiffusionTV`.
+/// `retire` passe à vrai, et l'écran revient à l'appairage.
 @MainActor @Observable
 final class DiffusionDuFil {
     private(set) var fil: FilDuHall = .vide

@@ -10,15 +10,15 @@ import SwiftUI
 struct AppairageTVView: View {
     @State private var appairage: AppairageTV
     @State private var essai = 0
-    /// La résidence telle qu'elle est servie MAINTENANT (relue après un retrait) : sa version
-    /// dit où saisir le code — l'appairage en cours garde la sienne.
+    /// La résidence telle qu'elle est servie MAINTENANT (relue après un retrait) : son nom et
+    /// sa palette — l'appairage en cours garde la sienne.
     let residence: Installation
-    let appaire: (JetonMasque, PorteeAppareil) -> Void
+    let appaire: (JetonMasque) -> Void
     let changer: () -> Void
     @Environment(\.palette) private var palette
 
     init(
-        residence: Installation, service: any ServiceEcranTV, appaire: @escaping (JetonMasque, PorteeAppareil) -> Void,
+        residence: Installation, service: any ServiceEcranTV, appaire: @escaping (JetonMasque) -> Void,
         changer: @escaping () -> Void
     ) {
         _appairage = State(initialValue: AppairageTV(residence: residence, service: service))
@@ -29,7 +29,7 @@ struct AppairageTVView: View {
 
     var body: some View {
         VStack(spacing: Mise.marge) {
-            EnTeteHall(titre: residence.nom, phrase: EcranDeHall.appairage(residence))
+            EnTeteHall(titre: residence.nom, phrase: EcranDeHall.appairage)
             etat
                 .frame(minHeight: MiseTV.placeCode)
             HStack(spacing: Mise.marge) {
@@ -45,7 +45,7 @@ struct AppairageTVView: View {
         }
         .animation(.snappy, value: appairage.etat)
         .task(id: essai) {
-            if let recu = await appairage.suivre() { appaire(recu.jeton, recu.portee) }
+            if let jeton = await appairage.suivre() { appaire(jeton) }
         }
     }
 

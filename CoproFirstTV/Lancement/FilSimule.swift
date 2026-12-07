@@ -97,13 +97,5 @@ actor ServeurFilSimule: ServiceFilDuHall {
     func interroger(_ codeAppareil: String, _ adresse: URL) async throws -> ReponseAppairage {
         try await ecran.interroger(codeAppareil, adresse)
     }
-
-    func affiches(_ adresse: URL, jeton: JetonMasque) async throws -> [AfficheHall] {
-        try await ecran.affiches(adresse, jeton: jeton)
-    }
-
-    func image(_ affiche: Int, rang: Int, _ adresse: URL, jeton: JetonMasque) async throws -> Data {
-        try await ecran.image(affiche, rang: rang, adresse, jeton: jeton)
-    }
 }
 #endif

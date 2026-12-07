@@ -19,8 +19,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   **Élargie le 15/11/2026 (#218)** : une cible **Apple TV** (`CoproFirstTV`, tvOS 17),
   **la TV du compte** depuis le 29/11/2026 (#443) — appairée par code depuis Profil › Mes
   TV, à tout profil, elle LIT les alertes, le Fil et la Communauté du compte (jeton de
-  portée « tv », coprofirst#3182 ; maquette 5.2, #429) ; un jeton de portée « écran »,
-  l'écran de hall d'avant (affiches d'un périmètre, coprofirst#2770), jusqu'à #464. Elle compile les fichiers de l'app nommément
+  portée « tv », coprofirst#3182 ; maquette 5.2, #429) ; l'écran de hall du conseil (portée
+  « écran ») est retiré depuis la coupure du serveur (contrat 3.0.0, #464). Elle compile les fichiers de l'app nommément
   dans `project.yml` ; ce qui est propre à iOS s'isole dans son fichier et s'exclut.
   **Et le 16/11/2026 (#226)** : une cible **Apple Watch** (`CoproFirstWatch`, watchOS
   10), la cloche de la dernière résidence ouverte en **lecture seule** (jeton de montre,

@@ -77,23 +77,20 @@ final class FilDuHallUITests: XCTestCase {
         XCTAssertEqual(avant.value as? String, "epingles")
     }
 
-    /// Un clic de la télécommande propose « Désappairer » — sur le Fil comme sur les affiches
-    /// (`GestesDuHall`, écrit une fois) : c'est la seule sortie de l'écran.
+    /// Un clic de la télécommande propose « Désappairer » (`GestesDuHall`) : c'est la seule sortie
+    /// de l'écran.
     @MainActor
     func testUnClicProposeDeDesappairer() {
-        for hall in ["fil", "diffusion"] {
-            let app = XCUIApplication()
-            app.launchArguments = ["-api-simulee", "-hall", hall]
-            app.launch()
-            XCTAssertTrue(element(app, "hall.residence").apparait(), hall)
-            XCUIRemote.shared.press(.select)
-            // Le dialogue est du système : son bouton se trouve par son identifiant, ou son libellé.
-            let desappairer = app.descendants(matching: .any).matching(
-                NSPredicate(format: "identifier == %@ OR label == %@", "hall.desappairer", "Désappairer")
-            ).firstMatch
-            XCTAssertTrue(desappairer.apparait(), "le clic, sur « \(hall) »")
-            app.terminate()
-        }
+        let app = XCUIApplication()
+        app.launchArguments = ["-api-simulee", "-hall", "fil"]
+        app.launch()
+        XCTAssertTrue(element(app, "hall.residence").apparait())
+        XCUIRemote.shared.press(.select)
+        // Le dialogue est du système : son bouton se trouve par son identifiant, ou son libellé.
+        let desappairer = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ OR label == %@", "hall.desappairer", "Désappairer")
+        ).firstMatch
+        XCTAssertTrue(desappairer.apparait(), "le clic, sur le Fil")
     }
 
     /// Le fond reste clair quand l'Apple TV est en sombre : on le lit sur l'écran capturé.
@@ -115,19 +112,17 @@ final class FilDuHallUITests: XCTestCase {
         tuilesDansLEcranSansChevauchement(app)
     }
 
-    /// L'écran du code dit où le saisir : depuis l'iPhone, sur une installation au plancher (la
-    /// TV du compte y est, #473) ; l'Espace CS du site, sur une installation dont le contrat ne se
-    /// lit pas (l'écran de hall, jusqu'à #464).
+    /// L'écran du code dit où le saisir : depuis l'iPhone (la TV du compte, #443) — plus jamais
+    /// l'Espace CS du site (l'écran de hall, retiré par #464).
     @MainActor
     func testLEcranDuCodeDitOuLeSaisir() {
-        for (contrat, attendu) in [("2.19.0", "votre iPhone"), ("2.x", "Espace CS")] {
-            let app = XCUIApplication()
-            app.launchArguments = ["-api-simulee", "-hall", "appairage", "-contrat", contrat]
-            app.launch()
-            XCTAssertTrue(element(app, "hall.code").apparait(), contrat)
-            XCTAssertTrue(element(app, "hall.phrase").label.contains(attendu), "« \(attendu) » à \(contrat)")
-            app.terminate()
-        }
+        let app = XCUIApplication()
+        app.launchArguments = ["-api-simulee", "-hall", "appairage"]
+        app.launch()
+        XCTAssertTrue(element(app, "hall.code").apparait())
+        let phrase = element(app, "hall.phrase").label
+        XCTAssertTrue(phrase.contains("votre iPhone"), phrase)
+        XCTAssertFalse(phrase.contains("Espace CS"), phrase)
     }
 
     @MainActor

@@ -112,7 +112,7 @@ distribution). Its source is linked from More > About (on iPad: About in the sid
 ## Texte à coller : Apple TV
 
 La page tvOS (#320, #443). Le réviseur appaire la TV avec n'importe quel personnage de
-la démo : celle-ci sert le contrat du plancher (2.19.0 depuis #473), qui porte la TV du compte.
+la démo : celle-ci sert le contrat du plancher (3.0.0 depuis #464), qui porte la TV du compte.
 
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a

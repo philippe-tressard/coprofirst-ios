@@ -9,14 +9,14 @@ import Foundation
 /// de la TV en porteur. Le lot est rattaché au compte de la TV, et le refus posé au profil y
 /// vaut — côté serveur : la TV ne lit pas `/auth/me` (sa portée le refuse).
 ///
-/// JAMAIS l'écran de hall : sa portée (`ecran`) n'a pas de compte, le serveur refuse son lot
-/// (403). La porte se lit sur la PORTÉE gardée, comme ce que la diffusion montre
-/// (`HallTV.diffusion`), et sur une résidence qui dit son contrat (la mesure par jeton est au
-/// plancher depuis v3.133.14, #473) : un contrat absent n'envoie rien, défaut FERMÉ.
+/// Un appairage gardé est toujours celui d'une TV du compte : un écran de hall d'avant la coupure
+/// ne se relit pas (`MemoireEcran.perime`, #464). La porte se lit sur une résidence qui dit son
+/// contrat (la mesure par jeton est au plancher depuis v3.133.14, #473) : un contrat absent
+/// n'envoie rien, défaut FERMÉ.
 extension MemoireEcran.Appairage: DestinataireAudience {
     var adresse: URL { residence.adresse }
 
-    var mesurable: Bool { portee == .tv && residence.sert(.plancher) }
+    var mesurable: Bool { residence.sert(.plancher) }
 }
 
 /// La mesure par le client de la TV : le lot commun (`EnvoiAudience`), le jeton en porteur sur

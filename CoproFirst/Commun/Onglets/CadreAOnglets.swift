@@ -17,9 +17,6 @@ struct PageAOnglets {
     /// son adresse du site (`routes`, générées). Sans elles, un onglet non inscrit dit
     /// « Bientôt ».
     var routes: [String: String]?
-    /// Les onglets du site que l'app retire exprès (une décision datée, dite dans la table de
-    /// la page) : jamais dans la barre, ni « Bientôt » ni « Sur le site ».
-    var retires: Set<String> = []
     /// Le titre de l'écran : le libellé du menu par défaut — un grand titre ne passe pas
     /// à la ligne, « Espace Conseil Syndical (CS) » se tronquerait.
     var titre: KeyPath<PageDeNavigation, String> = \.libelle
@@ -47,7 +44,7 @@ struct CadreAOnglets: View {
 
     /// Les onglets que ce compte ouvre, dans l'ordre du site (`OngletsDuSite.ouverts`).
     private var ouverts: [OngletDuSite] {
-        OngletsDuSite.ouverts(page: page.id, droits: droits).filter { !page.retires.contains($0.id) }
+        OngletsDuSite.ouverts(page: page.id, droits: droits)
     }
 
     /// Ceux que l'app ne porte pas, sur une page qui renvoie au site.

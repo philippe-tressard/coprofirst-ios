@@ -25,13 +25,13 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.133.14"
+VERSION = "v3.134.0"
 RAISON = (
-    "contrat 2.19.0 : la version que servent demo.coprofirst.fr et 5hostachy.fr, mesurée par la "
-    "concordance quotidienne (#83, #473) — toutes deux au moins 2.19.0, donc le plancher monte à la "
-    "release la plus récente de ce contrat, v3.133.14. `portee` du jeton d'appareil devient requis et "
-    "se lit par le type généré ; la TV du compte (`/televisions`) et la mesure par jeton d'appareil "
-    "entrent au plancher, avec leurs portes. Montée décidée par le coordinateur des sessions le "
-    "02/12/2026, valeur fixée le 04/12/2026 après la publication tvOS 1.3 (#320), avec l'app "
-    "Android à la même valeur (coprofirst-android#447)"
+    "contrat 3.0.0 : la version que servent demo.coprofirst.fr et 5hostachy.fr, mesurée par la "
+    "concordance quotidienne (#83, #464) — toutes deux au moins 3.0.0, donc le plancher monte à la "
+    "release la plus récente de ce contrat, v3.134.0. Le serveur coupe les écrans de hall "
+    "(coprofirst#3183, #3185) : plus aucun jeton de portée « écran », les lectures de l'écran "
+    "(`/ecrans/moi/fil`, `/ecrans/moi/communaute`) sortent du contrat ; l'app retire l'écran de hall "
+    "et ne garde que la TV du compte (portée « tv »). Montée décidée par le coordinateur des sessions "
+    "le 06/12/2026, après la mise en production de la coupure (04/12/2026)"
 )
