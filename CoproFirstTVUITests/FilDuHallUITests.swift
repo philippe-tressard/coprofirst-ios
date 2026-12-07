@@ -14,10 +14,6 @@ final class FilDuHallUITests: XCTestCase {
     ]
     private static let tuilesDuPireCas = ["urgence.publication:12", "urgence.ticket_mis_a_jour:38"]
 
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     @MainActor
     private func lancer(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()

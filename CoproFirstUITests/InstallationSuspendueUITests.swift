@@ -8,10 +8,6 @@ import XCTest
 final class InstallationSuspendueUITests: XCTestCase {
     private static let bandeau = "bandeau.installation"
 
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
-
     private func lancer(_ arguments: String...) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-api-simulee"] + arguments

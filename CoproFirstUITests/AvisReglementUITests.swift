@@ -8,10 +8,6 @@ import XCTest
 /// extrait. `TEST_RUNNER_CAPTURES`, `TEST_RUNNER_THEME` et `TEST_RUNNER_GRAND_TEXTE`
 /// en laissent les captures (`LancementCaptures`).
 final class AvisReglementUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
-
     @MainActor
     func testUnFondementOuvreSaSectionEtAmeneASonExtrait() throws {
         let app = LancementCaptures.lancer()

@@ -19,10 +19,6 @@ import XCTest
 /// preuve du geste reste l'état durable qui le suit : l'accès perdu ne se signale
 /// plus, le code déclaré est dans la liste relue.
 final class AccesUITests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     @MainActor
     private func ouvrirAcces() -> XCUIApplication {
         let app = XCUIApplication()

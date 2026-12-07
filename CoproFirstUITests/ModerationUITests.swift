@@ -11,10 +11,6 @@ import XCTest
 final class ModerationUITests: XCTestCase {
     private let porte = ["-compte", "resident"]
 
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     /// La réponse du syndic, sur l'affaire 41 : « ⋯ » offre de la signaler et de masquer son
     /// auteur ; la confirmation dit ce qui disparaît, et l'avis le confirme.
     func testUneSuiteDUnAutreSeSignaleEtSonAuteurSeMasque() throws {

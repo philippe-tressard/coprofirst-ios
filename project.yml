@@ -303,6 +303,7 @@ targets:
       - path: CoproFirstTVUITests
       - path: CoproFirstUITests/Attente.swift
       - path: CoproFirstUITests/EmpreinteDesTests.swift
+      - path: CoproFirstUITests/ArretAuPremierEchecUITests.swift
     dependencies:
       - target: CoproFirstTV
     settings:
@@ -478,6 +479,7 @@ targets:
       - path: CoproFirstUITests/Attente.swift
       - path: CoproFirstUITests/AttenteEtat.swift
       - path: CoproFirstUITests/EmpreinteDesTests.swift
+      - path: CoproFirstUITests/ArretAuPremierEchecUITests.swift
     dependencies:
       - target: CoproFirstWatch
     settings:
