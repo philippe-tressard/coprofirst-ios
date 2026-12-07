@@ -9,10 +9,6 @@ import XCTest
 /// une fiche de l'annuaire. Recherche par identifiant, jamais par type (`AccesUITests`).
 /// Captures et rendus : `LancementCaptures`.
 final class EspaceCSUITests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     @MainActor
     func testLesTroisOngletsDuConseil() throws {
         let app = LancementCaptures.lancer()

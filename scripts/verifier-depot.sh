@@ -265,6 +265,8 @@ NUS=$(grep -rnE '\.searchable\(|\.submitLabel\(\.search\)' CoproFirst --include=
 
 # Un toucher passe par le point commun (#217) : plafond décroissant des tap() directs.
 TOUCHERS=$(bash scripts/verifier-touchers.sh) || { echo "$TOUCHERS"; echec "touchers hors du point commun (#217)"; }
+# Un test d'interface s'arrête à son premier échec, posé par le principal seul (#523).
+ARRET=$(python3 -I scripts/verifier-arret-echec.py) || { echo "$ARRET"; echec "continueAfterFailure hors du principal des tests (#523)"; }
 
 # La simulation reste aux builds Debug (#84) : l'autotest prouve que le juge refuse
 # un symbole hors de `#if DEBUG`, puis le juge lit l'app. INCONNU (2) est un échec.

@@ -8,10 +8,6 @@ import XCTest
 /// et retire un avis (#207). Captures jointes. Recherche par identifiant ou libellé, jamais
 /// par type (voir `AccesUITests`) ; chaque toucher par `app.toucher` (#217).
 final class PrestatairesUITests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     /// Le récapitulatif servi des avis (#207) : l'exercice le plus récent ouvert, un badge
     /// d'avis qui se voit dépliable et dit, déplié, l'auteur et le commentaire.
     @MainActor

@@ -9,10 +9,6 @@ import XCTest
 /// unitaires (`LogoResidenceTests`) ; ceux-ci parcourent les écrans et en laissent les
 /// captures (`TEST_RUNNER_CAPTURES`, `TEST_RUNNER_THEME`).
 final class LogoResidenceUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
-
     @MainActor
     func testLeLogoAuContrat1_15_0() throws {
         try parcourir(contrat: "1.15.0")

@@ -8,10 +8,6 @@ import XCTest
 /// liaison, sans alerte ou sans réseau. Les éléments se trouvent par leur identifiant, jamais
 /// par leur type. L'ordre se prouve aussi, sans écran, dans `ClocheTests`.
 final class ClocheMontreUITests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     @MainActor
     private func lancer(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()

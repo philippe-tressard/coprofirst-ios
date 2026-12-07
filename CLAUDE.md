@@ -108,7 +108,9 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   le poste gardé éveillé (`caffeinate`), sa veille dite au résumé, un rouge sous veille
   INCONNU (`scripts/veille_poste.py`, #322) ;
   chaque test sous sa limite (`LIMITE_TEST`), et xcodebuild coupé après `SILENCE_MAX` sans
-  un mot (`borne.py --silence`) : INCONNU, le dernier test commencé nommé au résumé (#457) ;
+  un mot (`borne.py --silence`) ou, en CI, avant l'échéance du job (`scripts/echeance_job.py`,
+  #523) : INCONNU, le dernier test commencé nommé au résumé (#457) ; chaque test d'interface
+  arrêté à son premier échec par le principal des paquets (`scripts/verifier-arret-echec.py`, #523) ;
   un passage filtré n'est vert que si CHAQUE filtre a joué (#96, #170), et que si le binaire JOUÉ
   dit l'empreinte des sources (`scripts/empreinte_tests.py`, INCONNU sinon, #328) — et l'app
   JOUÉE aussi, l'app et le runner désinstallés avant chaque passage (skill `swiftui-patterns` §8) ; le résumé

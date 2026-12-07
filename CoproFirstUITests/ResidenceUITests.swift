@@ -5,10 +5,6 @@ import XCTest
 
 /// Ma résidence et l'Annuaire (#12), sur l'API simulée (un compte du conseil syndical).
 final class ResidenceUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
-
     @MainActor
     func testLesTroisOngletsDeLaResidence() throws {
         let app = XCUIApplication()

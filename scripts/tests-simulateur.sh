@@ -48,7 +48,9 @@
 #     survit pas), éteint le simulateur s'il l'a démarré, et rend le verrou ;
 #   - un test figé est coupé par une limite PAR TEST (`LIMITE_TEST`), et un xcodebuild MUET
 #     au-delà de `SILENCE_MAX` (scripts/borne.py --silence) : INCONNU, sortie 2, le dernier
-#     test commencé nommé au résumé (#457 : 63 min sans un mot après un « Failed to launch »).
+#     test commencé nommé au résumé (#457 : 63 min sans un mot après un « Failed to launch ») ;
+#     en CI, le passage entier coupé avant l'échéance du job (scripts/echeance_job.py, #523) :
+#     un test commencé tard atteignait la limite du job avant la sienne, coupé sans un mot.
 #
 # Appareil : un iPhone de série par défaut ; `APPAREIL=ipad` pour un iPad Pro 13 pouces
 # (#220) ; `APPAREIL=tv` pour une Apple TV 4K et le schéma CoproFirstTV (#218) ;
@@ -247,29 +249,8 @@ mesurer() {
   echo
 }
 
-# xcodebuild, son journal à l'écran et dans $1, et sa sortie pour code de retour. En
-# arrière-plan et attendu par `wait` : un signal (l'arrêt par le pid) est alors traité
-# tout de suite — bash le garderait jusqu'à la fin d'une commande de premier plan. Chaque
-# test sous sa limite, et xcodebuild coupé s'il se tait (#457) : `$RESULTATS/muet` le dit.
-lancer() {
-  local journal=$1 dernier limites=()
-  shift
-  # La limite par test, aux seules actions qui jouent des tests (pas au build seul, #408).
-  case "$1" in test | test-without-building) limites=(-test-timeouts-enabled YES
-    -default-test-execution-time-allowance "$LIMITE_TEST" -maximum-test-execution-time-allowance "$LIMITE_TEST") ;; esac
-  rm -f "$RESULTATS/code"
-  { python3 -I scripts/borne.py --silence "$SILENCE_MAX" 86400 xcodebuild -- "$XCODEBUILD" "$@" ${limites[@]+"${limites[@]}"} 2>&1
-    echo $? > "$RESULTATS/code"; } | tee "$journal" &
-  wait $!
-  if grep -qF "xcodebuild — muet depuis $SILENCE_MAX s" "$journal"; then
-    dernier=$(sed -nE "s/^Test Case '-\[[A-Za-z]+\.([A-Za-z0-9_]+) ([A-Za-z0-9_]+)\]' started.*/\1\/\2/p" "$journal" | tail -n 1)
-    touch "$RESULTATS/muet"
-    echo "::error title=xcodebuild muet (#457)::aucune sortie en $SILENCE_MAX s, coupé — dernier test commencé : ${dernier:-aucun}" >&2
-    echo "**xcodebuild muet (#457)** : aucune sortie en $SILENCE_MAX s, coupé — dernier test commencé : \`${dernier:-aucun}\`. INCONNU : un gel du runner ou du simulateur, rien n'est jugé, sans relance." >> "$RESUME"
-    return 2
-  fi
-  return "$(cat "$RESULTATS/code" 2>/dev/null || echo 2)"
-}
+# `lancer`, l'appel borné de xcodebuild (#457, #523) : un morceau à part, sourcé.
+source scripts/lancer-xcodebuild.sh
 
 # Le résumé de $1.xcresult, écrit dans $2 ; sortie non nulle s'il ne se lit pas.
 resumer() {
@@ -386,7 +367,7 @@ jouer_passage() {
   local debut=$SECONDS code seuls decision
   lancer "$RESULTATS/tests.log" "$premier" "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
   code=$?
-  [ ! -e "$RESULTATS/muet" ] || return 2
+  [ ! -e "$RESULTATS/coupe" ] || return 2
   # Le runner n'a pas démarré, aucun test joué (#50, « AX loaded notification ») : le
   # passage se rejoue UNE fois, sans rebuild, déclaré — et c'est la seule relance permise.
   local relance_faite=""
@@ -396,7 +377,7 @@ jouer_passage() {
     mv "$RESULTATS/tests.log" "$RESULTATS/demarrage.log" && rm -rf "$RESULTATS/tests.xcresult"
     lancer "$RESULTATS/tests.log" test-without-building "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
     code=$?
-    [ ! -e "$RESULTATS/muet" ] || return 2
+    [ ! -e "$RESULTATS/coupe" ] || return 2
     relance_faite=oui
   fi
   python3 -I scripts/bilan_tests_ui.py lenteurs "$RESULTATS/tests.log" "$RESUME"
@@ -443,7 +424,7 @@ jouer_passage() {
   lancer "$RESULTATS/relance.log" test-without-building "${communs[@]}" "${relance[@]}" \
     -resultBundlePath "$RESULTATS/relance.xcresult"
   code=$?
-  [ ! -e "$RESULTATS/muet" ] || return 2
+  [ ! -e "$RESULTATS/coupe" ] || return 2
   python3 -I scripts/bilan_tests_ui.py lenteurs "$RESULTATS/relance.log" "$RESUME"
   if [ "$code" -ne 0 ]; then
     echo "Relance : rouge à son tour — le run échoue." >> "$RESUME"

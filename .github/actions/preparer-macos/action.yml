@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 #
-# La préparation commune des jobs macOS de la CI, écrite une fois (#420) : le Xcode du
-# runner, l'outillage épinglé, puis le projet XcodeGen — sauf `projet: 'false'`, pour le job
-# qui le génère plus tard (Unitaires) ou qui n'en a pas besoin (l'archive de la montre).
+# La préparation commune des jobs macOS de la CI, écrite une fois (#420) : l'échéance du job
+# (#523), le Xcode du runner, l'outillage épinglé, puis le projet XcodeGen — sauf
+# `projet: 'false'`, pour le job qui le génère plus tard (Unitaires) ou qui n'en a pas besoin
+# (l'archive de la montre).
 # `produits: 'true'` : le job joue les produits du job `construire` (#408, #461) — l'artefact
 # reçu et déplié à sa place, écrit une fois pour les unitaires, l'iPad et les six lots.
 # Elle suit `actions/checkout`, qui seul rend ce fichier lisible.
@@ -19,6 +20,11 @@ inputs:
 runs:
   using: composite
   steps:
+    # D'abord : l'échéance du job, lue de son `timeout-minutes` — un passage de tests se coupe
+    # avant elle, INCONNU et son test nommé, plutôt que GitHub sans un mot (#523).
+    - name: Échéance du job (scripts/echeance_job.py, #523)
+      shell: bash
+      run: python3 -I scripts/echeance_job.py ecrire >> "$GITHUB_ENV"
     - name: Xcode du runner
       shell: bash
       run: xcodebuild -version

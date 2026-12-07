@@ -10,10 +10,6 @@ import XCTest
 /// Recherche par identifiant, jamais par type (`AccesUITests`).
 @MainActor
 final class ApercusSaisieUITests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     func testLeProfilSOuvreSurLeNomServiPuisSuitLaFrappe() throws {
         let app = LancementCaptures.lancer()
         app.ouvrirLeProfil()

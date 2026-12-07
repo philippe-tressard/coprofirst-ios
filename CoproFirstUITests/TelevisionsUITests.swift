@@ -12,10 +12,6 @@ final class TelevisionsUITests: XCTestCase {
     /// servie (#473) — aucune version figée ici, elle tomberait sous le plancher à sa montée (#464).
     private let porte = ["-compte", "locataire"]
 
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     @MainActor
     private func ouvrirMesTV(_ arguments: [String]) -> XCUIApplication {
         let app = LancementCaptures.lancer(arguments: arguments)

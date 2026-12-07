@@ -7,10 +7,6 @@ import XCTest
 /// Hall, Courriels affaires —, contre l'API simulée (un compte du conseil). Recherche par
 /// identifiant, jamais par type (`AccesUITests`). Captures et rendus : `LancementCaptures`.
 final class DelegationsCSUITests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     @MainActor
     func testLesDelegationsSAcceptentSeRevoquentEtSeCreent() throws {
         let app = LancementCaptures.lancer()

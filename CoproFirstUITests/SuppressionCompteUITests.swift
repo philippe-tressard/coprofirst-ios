@@ -7,10 +7,6 @@ import XCTest
 /// demande depuis le Profil, le mot de passe exigé, la demande retirable. Sur l'API
 /// simulée : « refuse » comme mot de passe est refusé, comme le fait le serveur.
 final class SuppressionCompteUITests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     @MainActor
     private func ouvrirLeProfil() -> XCUIApplication {
         let app = LancementCaptures.lancer()

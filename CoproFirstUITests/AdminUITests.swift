@@ -8,10 +8,6 @@ import XCTest
 /// identifiant, jamais par type ; un onglet hors de l'écran se fait défiler avant d'être
 /// touché. Captures : `LancementCaptures`.
 final class AdminUITests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
-
     @MainActor
     func testLeParametrageDeLAdministrateur() throws {
         let app = ouvrirLeParametrage(["-compte", "administrateur"])
