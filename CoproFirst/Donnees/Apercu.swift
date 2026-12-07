@@ -12,8 +12,9 @@ enum Apercu {
     static let fil = filInvente(.appareil)
 
     /// Le « maintenant » et le calendrier d'où se datent le fil inventé et ses échéances :
-    /// ceux de l'appareil, sauf pour un test qui fixe l'heure et le fuseau (#316). Une seule
-    /// horloge : la publication et l'échéance ne peuvent pas se dater de deux façons.
+    /// l'heure de l'appareil et le calendrier du fil (Paris, #522), sauf pour un test qui fixe
+    /// l'heure et le fuseau (#316). Une seule horloge : la publication et l'échéance ne peuvent
+    /// pas se dater de deux façons.
     struct Horloge {
         let maintenant: Date
         let calendrier: Calendar

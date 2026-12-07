@@ -12,7 +12,7 @@ import Foundation
 /// coprofirst#2834). Les jours s'y comparent par leur écriture ISO à Paris (`jourISO`), celle
 /// que le serveur sert et reçoit : aucun fuseau ne s'y glisse.
 struct SemaineDuFil: Hashable, Sendable {
-    /// Minuit du lundi, au calendrier du fil (`Chronologie.calendrier`).
+    /// Minuit du lundi à Paris, au calendrier du fil (`Chronologie.calendrier`, #522).
     let lundi: Date
 
     /// La semaine qui contient `jour`.

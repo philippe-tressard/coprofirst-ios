@@ -86,10 +86,6 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
 
 #: (fichier, règle) → (nombre de lignes, raison). Une raison dit pourquoi, et depuis quand.
 EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
-    ("CoproFirst/Donnees/ElementDuFil.swift", "formats"): (
-        2, "les en-têtes du fil (« LUNDI 2 NOVEMBRE ») suivent `Chronologie.calendrier`, qui range "
-           "le fil au fuseau de l'APPAREIL : les écrire à Paris décalerait le jour d'un appareil "
-           "hors de France — à trancher avec le rangement lui-même (#346, 24/11/2026)"),
     ("CoproFirst/Donnees/Apercu.swift", "formats"): (
         1, "des données SIMULÉES : un horodatage ISO, comme le serveur sérialise ses colonnes "
            "(24/11/2026)"),
