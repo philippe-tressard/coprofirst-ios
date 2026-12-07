@@ -44,6 +44,9 @@ ajoute SwiftLint, que le job « Unitaires » joue en CI : `style-avant-commit.sh
 7. Chaque job macOS se garde par la liste que sert la détection, et la famille qui le joue joue
    aussi ce qu'il attend (`scripts/portee_cibles.py`, `juger_workflow`, #459).
 
+8. Chaque job qui joue `tests-simulateur.sh` passe par la préparation qui écrit son échéance, et
+   sa limite (`timeout-minutes`) se lit : le passage se coupe avant le job (`echeance_job.py`, #523).
+
 Et chaque job de chaque workflow finit par l'alerte d'un rouge de main ou d'un passage planifié
 (`scripts/signaler_rouge.py --verifier`, #362, standards/07 §1 bis).
 
@@ -62,6 +65,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
+import echeance_job  # noqa: E402  (l'échéance du job, écrite avant les tests, #523)
 import hors_build  # noqa: E402  (la liste « hors build » et son juge, #486)
 import portee  # noqa: E402  (la liste des dossiers, #341)
 import portee_cibles  # noqa: E402  (la portée par cible : chaque job macOS gardé par la liste lue, #459)
@@ -356,6 +360,9 @@ def main() -> int:
     cibles = portee_cibles.juger_workflow(RACINE)
     messages += cibles or ["✅ chaque job macOS gardé par la portée lue, sans saut en cascade (#459)"]
     alertes += cibles
+    echeance = [f"❌ {f}" for f in echeance_job.refus(WORKFLOW.read_text(encoding="utf-8"))]
+    messages += echeance or ["✅ chaque job qui joue les tests écrit son échéance, sous sa limite lisible (#523)"]
+    alertes += echeance
     code = 1 if code == 1 or any(m.startswith("❌") for m in alertes) else max(code, 2 if alertes else 0)
     print("\n".join(messages))
     return code

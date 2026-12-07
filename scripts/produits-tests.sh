@@ -41,7 +41,7 @@ construire_produits() {
   lancer "$RESULTATS/build.log" build-for-testing "$@" ENABLE_ONLY_ACTIVE_RESOURCES=NO || {
     # Muet, coupé au silence (#457) : un gel du runner, pas une compilation ratée — INCONNU, comme
     # un passage de tests ; le résumé le dit déjà (`lancer`), sans « en échec » qui le contredirait (#469).
-    [ ! -e "$RESULTATS/muet" ] || return 2
+    [ ! -e "$RESULTATS/coupe" ] || return 2
     echo "❌ build-for-testing en échec : $RESULTATS/build.log" >&2
     echo "Build des tests : en échec." >> "$RESUME"
     return 1

@@ -368,3 +368,9 @@ seule la CI le dit.
    script, ou `xcrun simctl uninstall <udid> fr.coprofirst.app` (et
    `fr.coprofirst.app.uitests.xctrunner`) avant, et ne rien conclure d'un mutant qui n'a
    pas rougi sans avoir vu son empreinte.
+9. **Un test d'interface s'arrête à son premier échec** (#523) : un toucher perdu laissait
+   chaque assertion suivante attendre à son tour, 40 min, jusqu'à la coupure du job. Le
+   principal des paquets (`EmpreinteDesTests`) le pose avant chaque `setUp` ; une classe
+   n'écrit jamais `continueAfterFailure` (`scripts/verifier-arret-echec.py`). Le passage
+   entier, lui, se coupe avant l'échéance du job (`scripts/echeance_job.py`) : INCONNU, le
+   test nommé, au lieu de GitHub sans un mot.

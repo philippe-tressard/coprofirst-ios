@@ -19,7 +19,9 @@
 #   - un build pour six lots (#408) : le build seul, les produits reçus, absents, mêlés ou
 #     d'un autre Xcode, et un build muet INCONNU (#469) — dans scripts/autotest-produits-tests.sh,
 #     sourcé ici ;
-#   - la limite par test posée, et un xcodebuild muet coupé, INCONNU, son test nommé (#457).
+#   - la limite par test posée, et un xcodebuild muet coupé, INCONNU, son test nommé (#457) ;
+#   - un passage coupé avant l'échéance du job, INCONNU, son test nommé ; en CI sans échéance,
+#     rien de joué, INCONNU (#523).
 #
 # Un contrôle qui ne refuse rien ne prouve rien : chaque cas a été vu rouge en
 # retirant la ligne qu'il éprouve.
@@ -32,6 +34,8 @@ autotest() {
   d=$(mktemp -d) || return 2
   # Le dossier ne survit pas à l'autotest, même interrompu.
   trap "rm -rf '$d'" EXIT
+  # Une échéance lointaine (#523) : en CI (job « Dépôt »), sans elle, chaque passage serait INCONNU.
+  export ECHEANCE_JOB=$(( $(date +%s) + 2 * 86400 ))
   cat > "$d/faux" <<'FAUX'
 #!/bin/bash
 echo "$*" >> "$FAUX_DOSSIER/appels"
@@ -266,6 +270,20 @@ FAUX
   pkill -P "$gardien" 2>/dev/null; kill "$gardien" 2>/dev/null; rm -f "$d/geler"; journal_essai=$sans_gel
   grep -q '^\*\*xcodebuild muet (#457)\*\* : aucune sortie en 1 s, coupé — dernier test commencé : `AccesUITests/testSignalerPerduPuisDeclarer`' \
     "$d/resume.md" || { echo "❌ un xcodebuild muet ne se coupe pas, ou ne nomme pas son test (#457)"; rate=$((rate + 1)); }
+  # Un passage qui atteint l'échéance du job (#523) : coupé avant que GitHub ne coupe le job,
+  # INCONNU, le test nommé, sans relance. Le gel n'est pas muet ici (SILENCE_MAX d'un jour) :
+  # seule l'échéance — 1 s, marge nulle — le coupe.
+  journal_essai+=$'\n'"Test Case '-[CoproFirstUITests.SondageUITests testUnVoteAPreciserCommenteSousLaCharte]' started."
+  touch "$d/geler"; (sleep 20; rm -f "$d/geler") > /dev/null 2>&1 & gardien=$!
+  ECHEANCE_JOB=$(( $(date +%s) + 1 )) MARGE_JOB=0 SILENCE_MAX=86400 scenario "échéance du job : INCONNU, sans relance" 65 \
+    '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 2 non "$vert"
+  pkill -P "$gardien" 2>/dev/null; kill "$gardien" 2>/dev/null; rm -f "$d/geler"; journal_essai=$sans_gel
+  grep -q '^\*\*Échéance du job (#523)\*\* : coupé avant la limite du job.* — dernier test commencé : `SondageUITests/testUnVoteAPreciserCommenteSousLaCharte`' \
+    "$d/resume.md" || { echo "❌ un passage n'est pas coupé avant l'échéance du job, ou ne nomme pas son test (#523)"; rate=$((rate + 1)); }
+  # En CI sans échéance : rien ne se joue, INCONNU — une borne d'un jour laisserait GitHub couper.
+  GITHUB_ACTIONS=true ECHEANCE_JOB= scenario "CI sans échéance : INCONNU" 0 "$vert" 0 2 non
+  grep -q '^\*\*Échéance du job (#523)\*\* : ❓ INCONNU : ECHEANCE_JOB absente en CI' "$d/resume.md" \
+    || { echo "❌ un passage en CI sans échéance ne se dit pas INCONNU (#523)"; rate=$((rate + 1)); }
   scenario "perte de connexion, relance rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 65 65 oui
   scenario "relance qui ne joue rien : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 1 oui "$vide"
   scenario "résumé de la relance illisible : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 1 oui
