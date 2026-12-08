@@ -130,8 +130,9 @@ enum FormatsDuSite {
         jourCourt(lire(iso), semaine: semaine, maintenant: maintenant)
     }
 
-    /// L'année d'un instant à Paris (le 31 décembre à 23 h 30 UTC est déjà l'an suivant).
-    private static func annee(_ valeur: Date) -> Int {
+    /// `anneeDe` : l'année d'un instant à Paris (le 31 décembre à 23 h 30 UTC est déjà l'an
+    /// suivant), jamais au fuseau de l'appareil : celle que la date affichée écrit (#524).
+    static func annee(_ valeur: Date) -> Int {
         Calendar(identifier: .gregorian).dateComponents(in: paris, from: valeur).year ?? 0
     }
 

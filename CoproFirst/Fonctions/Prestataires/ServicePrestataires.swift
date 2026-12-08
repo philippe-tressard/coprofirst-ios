@@ -123,4 +123,17 @@ struct Releve: Hashable, Sendable, Identifiable {
     var index: Int?
     var note: String?
     var photoUrl: String?
+
+    /// Les relevés par année de Paris, celle que leur date affichée écrit (`anneeDe` du site,
+    /// #524), les années récentes d'abord ; dans une année, l'ordre de l'API.
+    static func parAnnee(_ releves: [Releve]) -> [(annee: Int?, releves: [Releve])] {
+        var annees: [Int?] = []
+        var parAnnee: [Int?: [Releve]] = [:]
+        for releve in releves {
+            let annee = FormatsDuSite.lire(releve.dateReleve).map(FormatsDuSite.annee)
+            if parAnnee[annee] == nil { annees.append(annee) }
+            parAnnee[annee, default: []].append(releve)
+        }
+        return annees.sorted { ($0 ?? .min) > ($1 ?? .min) }.map { ($0, parAnnee[$0] ?? []) }
+    }
 }

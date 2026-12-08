@@ -131,7 +131,7 @@ extension AvisSimules {
         var affairesDuPrestataire = try affaires(prestataire)
         var avis = avis
         avis.ticketId = envoi.affaire
-        let courante = annee ?? Calendar.current.component(.year, from: .now)
+        let courante = annee ?? FormatsDuSite.annee(.now)
         var indice = exercices.firstIndex { $0.annee == courante }
         if indice == nil {
             exercices.insert(

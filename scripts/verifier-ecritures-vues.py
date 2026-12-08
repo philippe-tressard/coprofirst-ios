@@ -9,6 +9,11 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
   de Paris — jamais `.formatted(`, `format: .dateTime`, `format: .number`, un `DateFormatter` ou
   un `NumberFormatter` hors de `Commun/Texte/` (#346 : onze formats écrits dans des écrans, trois
   au fuseau de l'appareil) ;
+- **fuseau** : le jour et l'année se prennent à Paris, comme le serveur et le site — jamais
+  `Calendar.current` ni `TimeZone.current` hors de `Commun/Texte/` : `FormatsDuSite.annee`,
+  `.jourISO`, ou `Chronologie.calendrier` (#522 : la semaine du fil ; #524 : l'année des
+  relevés, rangés l'an d'avant à New York). Un `Calendar(identifier:)` sans `timeZone` échappe au
+  motif : il se relit à la revue ;
 - **mesures** : un rayon de coin et un cadre de 44 pt se lisent dans `Mise` (`Charte/`) — jamais
   `cornerRadius: <nombre>` ni `frame(… 44 …)` hors de `Charte/` (#347). Les petits espacements
   (`spacing:`, `padding`) restent libres : la skill le dit ;
@@ -51,6 +56,11 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
         re.compile(r"\.formatted\(|format:\s*\.(?:dateTime|number)\b|\b(?:Date|Number)Formatter\("),
         "CoproFirst/Commun/Texte/",
         "par FormatsDuSite (Commun/Texte/FormatsDuSite.swift), fr-FR et fuseau de Paris",
+    ),
+    "fuseau": (
+        re.compile(r"\b(?:NS)?(?:Calendar|TimeZone)\.(?:current|autoupdatingCurrent|local)\b"),
+        "CoproFirst/Commun/Texte/",
+        "à Paris : FormatsDuSite.annee(_:), .jourISO(_:), ou Chronologie.calendrier",
     ),
     "mesures": (
         re.compile(r"cornerRadius:\s*\d|\.frame\([^)]*\b44\b"),
@@ -165,6 +175,13 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", "let f = DateFormatter()"): {"formats"},
         ("CoproFirst/Commun/Texte/FormatsDuSite.swift", "valeur.formatted(style)"): set(),
         ("CoproFirst/V.swift", "Text(FormatsDuSite.nombre(n))"): set(),
+        ("CoproFirst/V.swift", "let a = Calendar.current.component(.year, from: d)"): {"fuseau"},
+        ("CoproFirstWatch/V.swift", "var c = Calendar.autoupdatingCurrent"): {"fuseau"},
+        ("CoproFirst/V.swift", "f.timeZone = TimeZone.current"): {"fuseau"},
+        ("CoproFirst/V.swift", "let c = NSCalendar.current"): {"fuseau"},
+        ("CoproFirst/V.swift", "f.timeZone = NSTimeZone.local"): {"fuseau"},
+        ("CoproFirst/V.swift", "let a = FormatsDuSite.annee(d)"): set(),
+        ("CoproFirst/V.swift", "let c = Chronologie.calendrier"): set(),
         ("CoproFirst/V.swift", ".background(c, in: .rect(cornerRadius: 10, style: .continuous))"): {"mesures"},
         ("CoproFirst/V.swift", "RoundedRectangle(cornerRadius: 22)"): {"mesures"},
         ("CoproFirst/V.swift", ".frame(width: 44, height: 44)"): {"mesures"},
@@ -214,7 +231,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, mesures, lectures, contacts, chemins, feuilles et dépliages par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, feuilles et dépliages par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 
