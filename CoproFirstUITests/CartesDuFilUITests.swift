@@ -3,13 +3,13 @@
 
 import XCTest
 
-/// Chaque carte du fil s'ouvre, contre l'API simulée.
+/// Chaque carte du fil s'ouvre, contre l'API simulée — par le lancement commun, qui rend
+/// durable l'avis d'un geste (`-avis-durable`) : lancé à part, il repartait après ses 4 s
+/// avant que le runner le lise, l'avis « Affaire archivée » pourtant affiché (#527).
 final class CartesDuFilUITests: XCTestCase {
+    @MainActor
     private func lancer(_ arguments: [String] = []) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-api-simulee", "-ecran", "fil"] + arguments
-        app.launch()
-        return app
+        LancementCaptures.lancer(ecran: "fil", arguments: arguments)
     }
 
     /// « Répondre » est le geste d'un résident : le conseil suit l'affaire par la Suite.
@@ -101,6 +101,8 @@ final class CartesDuFilUITests: XCTestCase {
         let archivee = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", "Affaire archivée")).firstMatch
         XCTAssertTrue(archivee.apparait())
+        // Le garde-fou de `-avis-durable` (#527) : passé les 4 s de l'app, l'avis est toujours là.
+        XCTAssertTrue(archivee.demeure(6), "sous -avis-durable, l'avis ne se retire pas")
         XCTAssertFalse(app.elementAcces("affaire.archiver").exists)
     }
 
