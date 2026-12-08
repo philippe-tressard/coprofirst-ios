@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.134.0 (commit 4fa33db935e021a962ed40522558cadba2bcb190), openapi.json de la release (énumérations des schémas servis).
+// Source : philippe-tressard/coprofirst v3.134.4 (commit 37ca8482f99ec20d560fb71367b7260208c5341b), openapi.json de la release (énumérations des schémas servis).
 
 /// Chaque énumération ouverte du contrat (#444) : `brute` et `connue(_:)` (`EnumerationOuverte`).
 extension Components.Schemas.Annonce.TonPayload: EnumerationOuverte {}

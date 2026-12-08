@@ -25,13 +25,12 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.134.0"
+VERSION = "v3.134.4"
 RAISON = (
     "contrat 3.0.0 : la version que servent demo.coprofirst.fr et 5hostachy.fr, mesurée par la "
-    "concordance quotidienne (#83, #464) — toutes deux au moins 3.0.0, donc le plancher monte à la "
-    "release la plus récente de ce contrat, v3.134.0. Le serveur coupe les écrans de hall "
-    "(coprofirst#3183, #3185) : plus aucun jeton de portée « écran », les lectures de l'écran "
-    "(`/ecrans/moi/fil`, `/ecrans/moi/communaute`) sortent du contrat ; l'app retire l'écran de hall "
-    "et ne garde que la TV du compte (portée « tv »). Montée décidée par le coordinateur des sessions "
-    "le 06/12/2026, après la mise en production de la coupure (04/12/2026)"
+    "concordance quotidienne (#83, #528) — toutes deux servent la v3.134.4 (`version_logicielle` de "
+    "GET /config, constaté le 08/12/2026), en production depuis le 07/12/2026. Le contrat reste 3.0.0 : "
+    "les v3.134.1 à v3.134.4 (dépendances, bcrypt 5, tests) ne changent ni route ni champ ; seuls les "
+    "corps de fichier téléversés y sont déclarés `format: binary`. Montée décidée par le coordinateur "
+    "des sessions le 08/12/2026"
 )
