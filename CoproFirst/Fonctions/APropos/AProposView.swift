@@ -82,7 +82,7 @@ struct AProposView: View {
     }
 
     private var mention: String {
-        let annee = Calendar.current.component(.year, from: .now)
+        let annee = FormatsDuSite.annee(.now)
         var morceaux = [AProposResidence.mentionAnnee(debut: lu?.anneeDebut, courante: annee)]
         if let texte = lu?.texte { morceaux.append(texte) }
         if let version = SourceDeLApp.version() { morceaux.append("app \(version)") }
