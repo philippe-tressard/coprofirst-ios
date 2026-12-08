@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.134.0 (commit 4fa33db935e021a962ed40522558cadba2bcb190), front/src/lib/pages.ts#PAGES, front/src/lib/types-acces.ts#STATUTS_ACCES, front/src/lib/types-acces.ts#TYPES_ACCES, front/src/lib/bail.ts#ETATS_BAIL, front/src/lib/bail.ts#TYPES_OBJET_BAIL, front/src/lib/bail.ts#STATUTS_OBJET_BAIL, front/src/lib/constats.ts#GRAVITES_CONSTAT (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.134.4 (commit 37ca8482f99ec20d560fb71367b7260208c5341b), front/src/lib/pages.ts#PAGES, front/src/lib/types-acces.ts#STATUTS_ACCES, front/src/lib/types-acces.ts#TYPES_ACCES, front/src/lib/bail.ts#ETATS_BAIL, front/src/lib/bail.ts#TYPES_OBJET_BAIL, front/src/lib/bail.ts#STATUTS_OBJET_BAIL, front/src/lib/constats.ts#GRAVITES_CONSTAT (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit de « Mes lots & accès » et que le contrat ne sert pas.
