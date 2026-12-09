@@ -39,8 +39,10 @@ est `app.ouvrirAffaire(carte, numero:)`, qui touche jusqu'au numéro du détail.
 dit : une attente du détail qui ne suit pas DIRECTEMENT le toucher.
 
 Il refuse de même (#532) une aide `ouvrir…` qui FINIT par un geste nu — toucher sans `jusqua:`,
-`tap()` direct, toucher au dessin —, un `return <nom>` final mis à part : son nom promet une page
-ouverte, et l'appelant lit aussitôt cette page. Nu, le toucher de la carte d'un avis s'est perdu
+`tap()` direct, toucher au dessin —, un `return <nom>` final et les constats (`XCTAssert…`) qui le
+suivent mis à part : son nom promet une page ouverte, et l'appelant lit aussitôt cette page. Un
+constat de l'effet ne rejoue pas un toucher perdu : `ouvrirLaFiche` (AdminUITests) touchait la ligne
+nu, puis attendait la fiche (#534). Nu, le toucher de la carte d'un avis s'est perdu
 sous charge dans `ouvrirLAvis` : la liste est restée, et l'en-tête de l'avis a manqué 30 s plus
 loin (PR #529, run 48108099807). Hors de sa vue, et dit : une ouverture nommée autrement — la
 convention de nom `ouvrir…` la rend visible, comme `onglet…` un onglet — et un geste nu final
@@ -105,6 +107,10 @@ OUVRIR_JUSQUA = "app.toucher(élément, jusqua: ce que montre la page ouverte) (
 AIDE_OUVRIR = re.compile(r"(?<![\w])func\s+(ouvrir\w*)\s*(?:<[^>{]*>\s*)?\(")
 #: Le `return <nom>` qui finit une aide (`return app`).
 RETOUR_FINAL = re.compile(r"\n\s*return\s+\w+\s*$")
+#: Un constat (`XCTAssert…(`) en début d'instruction : il lit la page, il ne l'ouvre pas (#534).
+CONSTAT = re.compile(r"(?:^|\n)[ \t]*XCTAssert\w*\s*\(")
+#: Un geste DANS un constat : une aide `ouvrir…` ou un toucher en argument.
+GESTE_DANS_CONSTAT = re.compile(r"\.(?:ouvrir|toucher)\w*\s*\(")
 #: `let x = …` ou `var x = …`, jusqu'à la fin de la ligne.
 LIAISON = re.compile(r"\b(?:let|var)\s+(\w+)\s*=\s*([^\n]*)")
 
@@ -296,8 +302,21 @@ def corps(propre: str, debut: int) -> tuple[int, int] | None:
     return None
 
 
+def dernier_geste(corps_aide: str) -> str:
+    """Le corps d'une aide jusqu'à son dernier geste : sans le `return <nom>` final ni les constats
+    (`XCTAssert…`) qui le suivent — un geste nu suivi de l'attente de son effet reste nu (#534)."""
+    texte = RETOUR_FINAL.sub("", corps_aide.rstrip()).rstrip()
+    while constats := list(CONSTAT.finditer(texte)):
+        lu = appel_lu(texte, constats[-1].end() - 1)
+        if not lu or texte[lu[1]:].strip() or GESTE_DANS_CONSTAT.search(texte[constats[-1].start() :]):
+            break  # un constat qui ouvre lui-même (`XCTAssertTrue(app.ouvrirAffaire(…))`) est un geste
+        texte = texte[: constats[-1].start()].rstrip()
+    return texte
+
+
 def aides_ouvrir_nues(propre: str) -> list[tuple[int, str, str | None]]:
-    """Les aides `ouvrir…` dont le DERNIER geste, un `return <nom>` final mis à part, est nu (#532).
+    """Les aides `ouvrir…` dont le DERNIER geste, `return <nom>` et constats finaux mis à part, est nu
+    (#532, #534).
     Une aide illisible (paramètres ou corps qui ne se ferment pas) est refusée, INCONNU."""
     trouves = []
     for m in AIDE_OUVRIR.finditer(propre):
@@ -307,7 +326,7 @@ def aides_ouvrir_nues(propre: str) -> list[tuple[int, str, str | None]]:
         if bornes is None:
             trouves.append((ligne, "INCONNU : aide ouvrir… illisible, parenthèses ou accolades déséquilibrées", None))
             continue
-        if finit_par_un_geste_nu(RETOUR_FINAL.sub("", propre[bornes[0] : bornes[1]].rstrip()).rstrip()):
+        if finit_par_un_geste_nu(dernier_geste(propre[bornes[0] : bornes[1]])):
             trouves.append((ligne, f"{m.group(1)}() finit par un geste nu", OUVRIR_JUSQUA))
     return trouves
 
@@ -371,6 +390,8 @@ def autotest() -> int:
         "aide ouvrir nue, return final": "func ouvrirX() -> XCUIApplication {\n    app.toucher(\n      c, essais: 3)\n    return app\n}",
         "aide ouvrir générique": "func ouvrirX<T: Equatable>(_ t: T) {\n    app.toucher(carte)\n}",
         "aide ouvrir illisible": "func ouvrirX() {\n    app.toucher(carte, jusqua: e)\n",
+        "aide ouvrir nue, puis constat": 'func ouvrirLaFiche() {\n    ligne.tap()\n    XCTAssertTrue(app.elementAcces("admin.fiche.fermer").apparait(), "la fiche")\n}',
+        "aide ouvrir nue, constats sur deux lignes": 'func ouvrirX() -> XCUIApplication {\n    app.toucher(c)\n    XCTAssertTrue(\n      e.apparait(), "x)")\n    XCTAssert(f.exists)\n    return app\n}',
     }
     admis = {
         "effet": 'app.toucher(app.elementAcces("onglet.x"), jusqua: carte)',
@@ -403,6 +424,9 @@ def autotest() -> int:
         "barre voisine, sans tabBars": 'let barre = app.navigationBars.firstMatch\napp.toucher(barre.buttons["OK"])',
         "déclaration du détail": "func attendreDetailAffaire(_ numero: String) -> Bool {",
         "aide ouvrir jusqu'à son effet": "func ouvrirLAvis() {\n    app.toucher(carte, jusqua: titre)\n}",
+        "aide ouvrir, constat qui ouvre": 'func ouvrirX() {\n    app.toucher(a)\n    XCTAssertTrue(app.ouvrirAffaire(c, numero: "A-1"))\n}',
+        "aide ouvrir jusqu'à son effet, puis constat": "func ouvrirX() {\n    app.toucher(l, jusqua: e)\n    XCTAssertTrue(e.exists)\n}",
+        "aide ouvrir, constat après un geste nu intermédiaire suivi d'une aide": "func ouvrirX() {\n    app.toucher(a)\n    app.ouvrirDansPlus(\"P\", jusqua: t)\n    XCTAssertTrue(t.exists)\n}",
         "aide ouvrir par une autre aide": 'func ouvrirP() -> XCUIApplication {\n    app.ouvrirDansPlus("P", jusqua: t)\n    return app\n}',
         "aide ouvrir, accolade en chaîne": 'func ouvrirX() {\n    let s = "}\\""\n    app.toucher(c, jusqua: e)\n}',
         "aide ouvrir, geste nu au milieu": "func ouvrirX() {\n    app.toucher(a)\n    app.toucher(b, jusqua: e)\n}",

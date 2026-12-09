@@ -21,7 +21,8 @@
 # (#390) — une variable qui reçoit leur identifiant est jugée comme lui.
 # Et le détail d'une affaire s'ouvre par `app.ouvrirAffaire(carte, numero:)` (#458) : un toucher nu
 # suivi de `attendreDetailAffaire(…)` est refusé. Une aide `ouvrir…` qui finit par un geste nu
-# l'est aussi (#532) : l'appelant lit la page aussitôt, sans reprise d'un toucher perdu.
+# l'est aussi (#532), même suivie du constat de son effet (#534) : l'appelant lit la page
+# aussitôt, sans reprise d'un toucher perdu.
 # Une boucle de gestes passe par `Attente.repeter(auPlus:tantQue:_:)` (#494) : aucun
 # `for … in … where …` dans les tests d'interface (iPhone, TV, montre). `where` FILTRE les tours
 # sans sortir de la boucle — l'élément arrivé, la condition se réévaluait à chaque tour restant
@@ -30,7 +31,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-PLAFOND_TAP=41
+PLAFOND_TAP=40
 POINT_ATTENTE=CoproFirstUITests/Attente.swift
 # Les points communs eux-mêmes, seuls à toucher par `tap()` : Attente.swift, et les gestes à
 # valeur qu'il a laissé partir sous les 500 lignes (AttenteEtat.swift, #468).
