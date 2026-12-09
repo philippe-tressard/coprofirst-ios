@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN. -->
-<!-- Source : philippe-tressard/coprofirst v3.134.4 (commit 37ca8482f99ec20d560fb71367b7260208c5341b), front/src/lib/icones-svg.json (bar-chart-3). -->
+<!-- Source : philippe-tressard/coprofirst v3.134.6 (commit 33fff8854d1a94347471666931b87926b33ae24f), front/src/lib/icones-svg.json (bar-chart-3). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#000000"><path d="M3 3v18h18"/><path d="M7 18v-5"/><path d="M11 18V9"/><path d="M15 18V5"/><path d="M19 18v-8"/></svg>
