@@ -175,8 +175,10 @@ final class AdminUITests: XCTestCase {
         champ.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + recherche)
         let ligne = app.elementAcces("admin.utilisateur.\(id)")
         XCTAssertTrue(ligne.apparait())
-        ligne.tap()
-        XCTAssertTrue(app.elementAcces("admin.fiche.fermer").apparait(), "la fiche")
+        // Jusqu'à la fiche (#534) : nu, un toucher perdu sous charge n'était pas rejoué, et la fiche
+        // manquait 30 s plus loin (même classe que #532). Le clavier de la recherche, s'il couvre la
+        // ligne, se ferme d'abord (`toucherUneFois`).
+        app.toucher(ligne, jusqua: app.elementAcces("admin.fiche.fermer"))
     }
 
     @MainActor
