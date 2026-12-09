@@ -62,7 +62,10 @@ final class AvisReglementUITests: XCTestCase {
         Attente.repeter(auPlus: 4, tantQue: !(carte.sonde() && carte.isHittable)) {
             app.swipeUp()
         }
-        app.toucher(carte)
+        // Jusqu'à la page de l'avis (#532) : nu, un toucher perdu sous charge laissait la liste, et
+        // l'avis manquait 30 s plus loin (PR #529, run 48108099807). Une reprise retrouverait la
+        // question dans le TITRE de la page, si elle tarde : un texte, qu'un toucher n'ouvre pas.
+        app.toucher(carte, jusqua: app.navigationBars["Avis sur le règlement"])
     }
 
     private func element(_ app: XCUIApplication, _ identifiant: String) -> XCUIElement {

@@ -38,6 +38,14 @@ le test rougissait 30 s plus loin, puis sur chaque geste suivant (main be4a5ad).
 est `app.ouvrirAffaire(carte, numero:)`, qui touche jusqu'au numéro du détail. Hors de sa vue, et
 dit : une attente du détail qui ne suit pas DIRECTEMENT le toucher.
 
+Il refuse de même (#532) une aide `ouvrir…` qui FINIT par un geste nu — toucher sans `jusqua:`,
+`tap()` direct, toucher au dessin —, un `return <nom>` final mis à part : son nom promet une page
+ouverte, et l'appelant lit aussitôt cette page. Nu, le toucher de la carte d'un avis s'est perdu
+sous charge dans `ouvrirLAvis` : la liste est restée, et l'en-tête de l'avis a manqué 30 s plus
+loin (PR #529, run 48108099807). Hors de sa vue, et dit : une ouverture nommée autrement — la
+convention de nom `ouvrir…` la rend visible, comme `onglet…` un onglet — et un geste nu final
+DANS un bloc (`if … { app.toucher(x) }`) : seule la fin du corps se lit.
+
 Il tient aussi la BARRE DU BAS (#478) : un toucher dont l'élément est cherché dans `tabBars`,
 en ligne (`app.tabBars.buttons["Résidence"]`) ou par une variable qui l'a reçue (`let barre =
 app.tabBars.firstMatch`, puis `barre.buttons["Accès"]`). Nu, celui de « Accès » s'est perdu sur
@@ -67,6 +75,10 @@ EXCEPTIONS = {
         "aux tailles d'accessibilité, les onglets de la Résidence sont un MENU : une reprise "
         "le refermerait (toucher non idempotent, Attente.swift) — 23/11/2026, #334"
     ),
+    ("CoproFirstUITests/HistoriqueUITests.swift", "ouvrirLesGestes() finit par un geste nu"): (
+        "le « ⋯ » d'une entrée est un MENU (`BoutonDesGestes`) : une reprise le refermerait ; "
+        "l'appelant lit le geste du menu — 09/12/2026, #532"
+    ),
 }
 
 #: motif entier de l'identifiant d'un toucher → son point commun, qui attend l'effet.
@@ -87,6 +99,12 @@ OUVRIR_AFFAIRE = "app.ouvrirAffaire(carte, numero:) (AttenteDetailAffaire.swift,
 ATTENTE_DETAIL = re.compile(r"(?<![\w])attendreDetailAffaire\s*\(")
 #: Un `tap()` direct qui finit le texte lu.
 TAP_FINAL = re.compile(r"\.tap\(\)\s*$")
+#: Le conseil à une aide `ouvrir…` qui finit par un geste nu (#532).
+OUVRIR_JUSQUA = "app.toucher(élément, jusqua: ce que montre la page ouverte) (#532)"
+#: Une aide d'ouverture, par son nom.
+AIDE_OUVRIR = re.compile(r"(?<![\w])func\s+(ouvrir\w*)\s*(?:<[^>{]*>\s*)?\(")
+#: Le `return <nom>` qui finit une aide (`return app`).
+RETOUR_FINAL = re.compile(r"\n\s*return\s+\w+\s*$")
 #: `let x = …` ou `var x = …`, jusqu'à la fin de la ligne.
 LIAISON = re.compile(r"\b(?:let|var)\s+(\w+)\s*=\s*([^\n]*)")
 
@@ -226,8 +244,20 @@ def nus(chemin: str, texte: str) -> list[tuple[int, str, str | None]]:
         receveur = m.group(1)
         if designe_un_onglet(receveur, liees, barres):
             trouves.append((propre.count("\n", 0, m.start(1)) + 1, f"{receveur}.tap()", point_commun(receveur, liees)))
-    trouves += ouvertures_nues(propre)
+    trouves += ouvertures_nues(propre) + aides_ouvrir_nues(propre)
     return sorted(trouves)
+
+
+def finit_par_un_geste_nu(avant: str) -> bool:
+    """Le texte (sans blancs finaux) FINIT-il par un toucher sans `jusqua:`, un toucher au dessin
+    ou un `tap()` direct ?"""
+    if TAP_FINAL.search(avant):
+        return True
+    appels = sorted([*APPEL.finditer(avant), *APPEL_DESSIN.finditer(avant)], key=lambda a: a.start())
+    if not appels:
+        return False
+    lu = appel_lu(avant, appels[-1].end() - 1)
+    return bool(lu) and lu[1] == len(avant) and not any(a.startswith("jusqua:") for a in lu[0][1:])
 
 
 def ouvertures_nues(propre: str) -> list[tuple[int, str, str | None]]:
@@ -237,16 +267,48 @@ def ouvertures_nues(propre: str) -> list[tuple[int, str, str | None]]:
     for m in ATTENTE_DETAIL.finditer(propre):
         if propre[max(0, m.start() - 5) : m.start()] == "func ":
             continue
-        avant = propre[: propre.rfind("\n", 0, m.start()) + 1].rstrip()
-        nu = bool(TAP_FINAL.search(avant))
-        appels = sorted([*APPEL.finditer(avant), *APPEL_DESSIN.finditer(avant)], key=lambda a: a.start())
-        if not nu and appels:
-            dernier = appels[-1]
-            lu = appel_lu(avant, dernier.end() - 1)
-            nu = bool(lu) and lu[1] == len(avant) and not any(a.startswith("jusqua:") for a in lu[0][1:])
-        if nu:
+        if finit_par_un_geste_nu(propre[: propre.rfind("\n", 0, m.start()) + 1].rstrip()):
             ligne = propre.count("\n", 0, m.start()) + 1
             trouves.append((ligne, "détail ouvert par un toucher nu", OUVRIR_AFFAIRE))
+    return trouves
+
+
+def corps(propre: str, debut: int) -> tuple[int, int] | None:
+    """Les bornes (après `{`, sur `}`) du premier bloc ouvert à partir de `debut`, chaînes sautées ;
+    None s'il ne se ferme pas."""
+    ouvrante = propre.find("{", debut)
+    profondeur, dans_chaine, i = 0, False, ouvrante
+    while 0 <= i < len(propre):
+        c = propre[i]
+        if dans_chaine:
+            dans_chaine = c == "\\" or c != '"'
+            i += 2 if c == "\\" else 1
+            continue
+        if c == '"':
+            dans_chaine = True
+        elif c == "{":
+            profondeur += 1
+        elif c == "}":
+            profondeur -= 1
+            if profondeur == 0:
+                return ouvrante + 1, i
+        i += 1
+    return None
+
+
+def aides_ouvrir_nues(propre: str) -> list[tuple[int, str, str | None]]:
+    """Les aides `ouvrir…` dont le DERNIER geste, un `return <nom>` final mis à part, est nu (#532).
+    Une aide illisible (paramètres ou corps qui ne se ferment pas) est refusée, INCONNU."""
+    trouves = []
+    for m in AIDE_OUVRIR.finditer(propre):
+        ligne = propre.count("\n", 0, m.start()) + 1
+        lu = appel_lu(propre, m.end() - 1)
+        bornes = corps(propre, lu[1]) if lu else None
+        if bornes is None:
+            trouves.append((ligne, "INCONNU : aide ouvrir… illisible, parenthèses ou accolades déséquilibrées", None))
+            continue
+        if finit_par_un_geste_nu(RETOUR_FINAL.sub("", propre[bornes[0] : bornes[1]].rstrip()).rstrip()):
+            trouves.append((ligne, f"{m.group(1)}() finit par un geste nu", OUVRIR_JUSQUA))
     return trouves
 
 
@@ -303,6 +365,12 @@ def autotest() -> int:
         "barre du bas, entrée en variable": 'let admin = app.tabBars.buttons["Admin"]\napp.toucher(admin)',
         "barre du bas, tap direct": 'let barre = app.tabBars.firstMatch\nbarre.buttons.element(boundBy: 2).tap()',
         "détail ouvert, toucher sur deux lignes": 'app.toucher(\n    carte, essais: 3)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
+        "aide ouvrir nue": 'private func ouvrirLAvis(_ app: XCUIApplication, question: String) {\n    app.toucher(carte)\n}',
+        "aide ouvrir, tap direct": "func ouvrirLaFiche() {\n    ligne.tap()\n}",
+        "aide ouvrir au dessin": "func ouvrirX() {\n    app.toucherAuDessin(carte)\n  }",
+        "aide ouvrir nue, return final": "func ouvrirX() -> XCUIApplication {\n    app.toucher(\n      c, essais: 3)\n    return app\n}",
+        "aide ouvrir générique": "func ouvrirX<T: Equatable>(_ t: T) {\n    app.toucher(carte)\n}",
+        "aide ouvrir illisible": "func ouvrirX() {\n    app.toucher(carte, jusqua: e)\n",
     }
     admis = {
         "effet": 'app.toucher(app.elementAcces("onglet.x"), jusqua: carte)',
@@ -334,6 +402,11 @@ def autotest() -> int:
         "barre du bas lue": 'let barre = app.tabBars.firstMatch\nXCTAssertTrue(barre.buttons["Accès"].exists)',
         "barre voisine, sans tabBars": 'let barre = app.navigationBars.firstMatch\napp.toucher(barre.buttons["OK"])',
         "déclaration du détail": "func attendreDetailAffaire(_ numero: String) -> Bool {",
+        "aide ouvrir jusqu'à son effet": "func ouvrirLAvis() {\n    app.toucher(carte, jusqua: titre)\n}",
+        "aide ouvrir par une autre aide": 'func ouvrirP() -> XCUIApplication {\n    app.ouvrirDansPlus("P", jusqua: t)\n    return app\n}',
+        "aide ouvrir, accolade en chaîne": 'func ouvrirX() {\n    let s = "}\\""\n    app.toucher(c, jusqua: e)\n}',
+        "aide ouvrir, geste nu au milieu": "func ouvrirX() {\n    app.toucher(a)\n    app.toucher(b, jusqua: e)\n}",
+        "aide d'un autre nom": "func afficher() {\n    app.toucher(carte)\n}",
     }
     ok = True
     for nom, code in refuses.items():

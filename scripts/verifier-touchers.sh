@@ -20,7 +20,8 @@
 # `app.ouvrirModificationAffaire()` (#400), le × d'un prestataire par `app.retirerPrestataire(id)`
 # (#390) — une variable qui reçoit leur identifiant est jugée comme lui.
 # Et le détail d'une affaire s'ouvre par `app.ouvrirAffaire(carte, numero:)` (#458) : un toucher nu
-# suivi de `attendreDetailAffaire(…)` est refusé.
+# suivi de `attendreDetailAffaire(…)` est refusé. Une aide `ouvrir…` qui finit par un geste nu
+# l'est aussi (#532) : l'appelant lit la page aussitôt, sans reprise d'un toucher perdu.
 # Une boucle de gestes passe par `Attente.repeter(auPlus:tantQue:_:)` (#494) : aucun
 # `for … in … where …` dans les tests d'interface (iPhone, TV, montre). `where` FILTRE les tours
 # sans sortir de la boucle — l'élément arrivé, la condition se réévaluait à chaque tour restant

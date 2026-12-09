@@ -313,7 +313,8 @@ seule la CI le dit.
    Un toucher qui OUVRE une page (idempotent) et peut se perdre sous charge passe par
    `app.toucher(élément, jusqua: effet)` : rejoué au plus `Attente.reprises` fois, chaque
    reprise déclarée au résumé du run (`bilan_tests_ui.py`, #282) — jamais pour un
-   interrupteur ni un envoi. Un DÉPLIAGE (année, exercice, fiche, avis) se déplie par
+   interrupteur ni un envoi. Une aide `ouvrir…` ne finit pas par un geste nu : le juge
+   (`scripts/touchers_onglets.py`) la refuse, un menu y est une exception déclarée (#532). Un DÉPLIAGE (année, exercice, fiche, avis) se déplie par
    `app.deplier(en-tête)` : il lit l'état que pose `.depliage(…)` dans la vue (« déplié »), et
    ne rejoue un toucher perdu qu'à état inchangé (#384 ; le juge des écritures refuse une
    indication « Déplie… » écrite sur place). Un INTERRUPTEUR se bascule par
