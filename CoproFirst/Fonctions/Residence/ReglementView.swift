@@ -79,6 +79,7 @@ struct ReglementView: View {
                 .overlay {
                     RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous).strokeBorder(palette.infoBordure)
                 }
+                .accessibilityIdentifier("reglement.avertissement")
             VStack(alignment: .leading, spacing: 8) {
                 EnTeteRubrique(titre: TextesReglement.texte)
                 Text(TextesReglement.texteDansLaFiche).font(.subheadline).foregroundStyle(palette.textMuted)
