@@ -38,6 +38,15 @@ final class AvisReglementUITests: XCTestCase {
         LancementCaptures.capturer("avis-avant")
     }
 
+    /// #536 — toujours en très grand texte (AX5) : l'avertissement y tient un écran, le champ de
+    /// la question et les cartes viennent deux et trois écrans plus bas, et le `LazyVStack` ne les
+    /// crée qu'en approchant. Un utilisateur les atteint en faisant défiler : le test aussi.
+    @MainActor
+    func testEnTresGrandTexteLaQuestionEtLAvisSAtteignentEnDefilant() throws {
+        let app = LancementCaptures.lancer(taille: .ax5)
+        ouvrirLAvis(app, question: "Puis-je poser une jardinière sur le garde-corps ?")
+    }
+
     @MainActor
     private func ouvrirLAvis(_ app: XCUIApplication, question: String) {
         let barre = app.tabBars.firstMatch
@@ -55,13 +64,14 @@ final class AvisReglementUITests: XCTestCase {
             app.toucher(onglets)
         }
         XCTAssertTrue(onglet.apparait())
-        // Le champ de la question, en tête de la page : la carte, plus bas, peut ne pas exister
-        // encore (`LazyVStack`), surtout en grand texte (#334).
-        app.toucher(onglet, jusqua: element(app, "reglement.question"))
+        // L'avertissement, en tête de la page à toute taille. Le champ de la question le suit, puis
+        // la carte : le `LazyVStack` ne les crée qu'en approchant (#334), et en très grand texte ils
+        // sont deux et trois écrans plus bas — le champ attendu là manquait à coup sûr (#536).
+        app.toucher(onglet, jusqua: element(app, "reglement.avertissement"))
+        XCTAssertTrue(app.amener(element(app, "reglement.question")), "le champ de la question s'atteint (#536)")
         let carte = app.descendants(matching: .any)[question].firstMatch
-        Attente.repeter(auPlus: 4, tantQue: !(carte.sonde() && carte.isHittable)) {
-            app.swipeUp()
-        }
+        // 20 petits défilements au plus : en AX5, le champ puis la carte en ont pris 12 (iOS 26.5, 09/12/2026).
+        XCTAssertTrue(app.amener(carte, essais: 20), "la carte de la question s'atteint")
         // Jusqu'à la page de l'avis (#532) : nu, un toucher perdu sous charge laissait la liste, et
         // l'avis manquait 30 s plus loin (PR #529, run 48108099807). Une reprise retrouverait la
         // question dans le TITRE de la page, si elle tarde : un texte, qu'un toucher n'ouvre pas.
