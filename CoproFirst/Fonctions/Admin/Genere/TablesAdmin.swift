@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.134.6 (commit 33fff8854d1a94347471666931b87926b33ae24f), front/src/lib/pages.ts#PAGES, front/src/lib/taches.ts#LIBELLE_TACHE, front/src/lib/taches.ts#STATUTS_TACHE, front/src/lib/roles.ts#ATTRIBUTS_ROLE, front/src/lib/roles.ts#ATTRIBUTS_STATUT (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), front/src/lib/pages.ts#PAGES, front/src/lib/taches.ts#LIBELLE_TACHE, front/src/lib/taches.ts#STATUTS_TACHE, front/src/lib/roles.ts#ATTRIBUTS_ROLE, front/src/lib/roles.ts#ATTRIBUTS_STATUT (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit du Paramétrage et que le contrat ne sert pas.

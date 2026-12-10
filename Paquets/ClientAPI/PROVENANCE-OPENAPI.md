@@ -9,9 +9,9 @@ GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN.
 
 | | |
 |---|---|
-| Source | philippe-tressard/coprofirst v3.134.6 (commit 33fff8854d1a94347471666931b87926b33ae24f), pièce jointe `openapi.json` de la release |
-| Commit | `33fff8854d1a94347471666931b87926b33ae24f` (`v3.134.6`) |
-| Version du contrat | `3.0.0` (`info.version` du contrat publié, servie par chaque installation en `version_contrat` de `GET /config`) |
+| Source | philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), pièce jointe `openapi.json` de la release |
+| Commit | `b5acee75545bc897cfed675ffe2ed1a434282c14` (`v3.135.0`) |
+| Version du contrat | `3.1.0` (`info.version` du contrat publié, servie par chaque installation en `version_contrat` de `GET /config`) |
 | Préfixe servi | `/api` : les chemins du schéma s'entendent sous `https://<hôte>/api` |
 | Normalisation | `anyOf: [X, null]` réécrit en `type: [X, "null"]` (`$ref` : nullabilité retirée) — le générateur supprimait ces champs ; paramètres `in: cookie` retirés — iOS envoie les cookies de session seul ; toute énumération d'un schéma servi OUVERTE en `anyOf: [enum, string]` — une valeur neuve d'une installation plus récente se lit au lieu de faire tomber la réponse (#444) |
 | Au-dessus du plancher | aucune route |

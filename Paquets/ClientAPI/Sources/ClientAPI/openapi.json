@@ -9716,6 +9716,32 @@
         "title": "GestesSondages",
         "type": "object"
       },
+      "GlossaireServi": {
+        "properties": {
+          "format": {
+            "title": "Format",
+            "type": "integer"
+          },
+          "termes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TermeServi"
+            },
+            "title": "Termes",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "version",
+          "termes"
+        ],
+        "title": "GlossaireServi",
+        "type": "object"
+      },
       "GroupeCarnet": {
         "description": "Les entrées d'un équipement, dans l'ordre où l'écran les montre.",
         "properties": {
@@ -10385,6 +10411,39 @@
           "messages"
         ],
         "title": "JournalCourriels",
+        "type": "object"
+      },
+      "LangueServie": {
+        "properties": {
+          "choix": {
+            "title": "Choix",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "langue": {
+            "title": "Langue",
+            "type": "string"
+          },
+          "langues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Langues",
+            "type": "array"
+          },
+          "par_defaut": {
+            "title": "Par Defaut",
+            "type": "string"
+          }
+        },
+        "required": [
+          "langue",
+          "langues",
+          "par_defaut"
+        ],
+        "title": "LangueServie",
         "type": "object"
       },
       "Lecture": {
@@ -11311,6 +11370,13 @@
           },
           "fonction": {
             "title": "Fonction",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "langue": {
+            "title": "Langue",
             "type": [
               "string",
               "null"
@@ -17906,6 +17972,29 @@
         "title": "TelevisionLue",
         "type": "object"
       },
+      "TermeServi": {
+        "properties": {
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "fr": {
+            "title": "Fr",
+            "type": "string"
+          },
+          "quoi": {
+            "title": "Quoi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fr",
+          "en",
+          "quoi"
+        ],
+        "title": "TermeServi",
+        "type": "object"
+      },
       "TicketCreate": {
         "properties": {
           "affaires_liees": {
@@ -19934,6 +20023,13 @@
             "title": "Id",
             "type": "integer"
           },
+          "langue": {
+            "title": "Langue",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "last_seen_actualites": {
             "format": "date-time",
             "title": "Last Seen Actualites",
@@ -20236,6 +20332,13 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "langue": {
+            "title": "Langue",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "last_seen_actualites": {
             "format": "date-time",
@@ -21226,7 +21329,7 @@
   "info": {
     "description": "API de gestion de copropriétés",
     "title": "CoproFirst API",
-    "version": "3.0.0"
+    "version": "3.1.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -31762,6 +31865,27 @@
         ]
       }
     },
+    "/glossaire": {
+      "get": {
+        "operationId": "get_glossaire",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlossaireServi"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Glossaire Servi",
+        "tags": [
+          "langue"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "description": "Health check : vérifie aussi la disponibilité de la DB.\n\nRetourne 503 si la DB est inaccessible. C'est la sonde sur laquelle quatre\nscripts d'exploitation décident — `bascule.sh`, `boot-role-guard.sh`,\n`health-watch.sh` et `check-reliability.sh` interrogent tous `/api/health` —\ndonc **un 200 ici autorise un basculement de production**.\n(La docstring nommait `check-stack.sh`, supprimé le 20/09/2026 : elle\ndésignait le seul appelant qui ne décidait de rien.)",
@@ -32176,6 +32300,42 @@
         "summary": "Voter",
         "tags": [
           "idées"
+        ]
+      }
+    },
+    "/langue": {
+      "get": {
+        "operationId": "get_langue",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LangueServie"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
+        "summary": "Langue Servie",
+        "tags": [
+          "langue"
         ]
       }
     },
