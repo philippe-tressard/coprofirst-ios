@@ -25,7 +25,7 @@ dans `tables-clients.json` (#128), les constantes du serveur dans `constantes-cl
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, descriptifs, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, descriptifs, ecrire_table, element, tableau_calcule
 
 #: Rien ne se lit dans les sources : tables et constantes viennent de la release (#237).
 SOURCES: list[str] = []
@@ -45,16 +45,6 @@ def defauts_preferences(ctx) -> dict[str, bool]:
     if not isinstance(defauts, dict) or not defauts or not all(isinstance(v, bool) for v in defauts.values()):
         raise SystemExit(f"❌ constantes-clients.json : defautsPreferences illisible ({defauts!r})")
     return defauts
-
-
-def element(type_: str, **champs) -> str:
-    """Un élément de tableau Swift ; au-delà de 120 colonnes, un argument par ligne."""
-    arguments = [f"{nom}: {chaine(valeur)}" for nom, valeur in champs.items()]
-    ligne = f"        {type_}({', '.join(arguments)}),\n"
-    if len(ligne) <= 121:
-        return ligne
-    return f"        {type_}(\n" + "".join(f"            {a},\n" for a in arguments[:-1]) + (
-        f"            {arguments[-1]}),\n")
 
 
 def statut(code: str, libelle: str, pastille: str) -> str:
@@ -114,20 +104,18 @@ def profil(ctx) -> str:
         "    /// Le thème : une préférence de l'APPAREIL (le cookie du site), ses choix (`OPTIONS_THEME`).\n"
         f"    static let cleTheme = {chaine(ctx.table('cookieTheme'))}\n"
         f"    static let themeParDefaut = {chaine(ctx.table('themeParDefaut'))}\n"
-        "    static let optionsTheme: [OptionTheme] = [\n"
-        + "".join(
-            element("OptionTheme", code=o["val"], libelle=o["label"], detail=o["desc"])
-            for o in ctx.table("optionsTheme"))
-        + "    ]\n"
-        "    /// Les défauts d'une préférence jamais réglée — ceux du SERVEUR (`DEFAUTS`).\n"
+        + tableau_calcule("optionsTheme", "[OptionTheme]", [
+            element("OptionTheme", ("libelle", "detail"), 12, code=o["val"], libelle=o["label"], detail=o["desc"])
+            for o in ctx.table("optionsTheme")])
+        + "    /// Les défauts d'une préférence jamais réglée — ceux du SERVEUR (`DEFAUTS`).\n"
         "    static let defautsPreferences: [String: Bool] = [\n"
         + "".join(f"        {chaine(cle)}: {'true' if v else 'false'},\n" for cle, v in defauts.items())
         + "    ]\n"
         "    /// Les deux canaux et leurs deux cases (`CANAUX_NOTIFS`).\n"
-        "    static let canauxNotifications: [CanalNotifications] = [\n"
-        + "".join(element("CanalNotifications", titre=c["titre"], mon=c["mon"], autres=c["autres"]) for c in canaux)
-        + "    ]\n"
-        "    /// Les profils qu'on peut demander depuis son profil (`STATUTS_DEMANDABLES`).\n"
+        + tableau_calcule("canauxNotifications", "[CanalNotifications]", [
+            element("CanalNotifications", ("titre",), 12, titre=c["titre"], mon=c["mon"], autres=c["autres"])
+            for c in canaux])
+        + "    /// Les profils qu'on peut demander depuis son profil (`STATUTS_DEMANDABLES`).\n"
         "    static let statutsDemandables: [String] = [\n"
         + "".join(f"        {chaine(s)},\n" for s in ctx.table("statutsDemandables"))
         + "    ]\n"

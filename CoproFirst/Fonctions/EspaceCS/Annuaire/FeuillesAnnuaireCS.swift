@@ -23,7 +23,6 @@ struct FeuilleEnteteConseil: View {
                 Toggle(TextesAnnuaireCS.dateAG, isOn: $aUneDate.animation(.snappy))
                 if aUneDate {
                     DatePicker(TextesAnnuaireCS.dateAG, selection: $date, displayedComponents: .date)
-                        .environment(\.locale, Locale(identifier: "fr_FR"))
                         .environment(\.timeZone, FormatsDuSite.paris)
                 }
             }

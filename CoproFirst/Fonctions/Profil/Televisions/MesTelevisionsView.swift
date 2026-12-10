@@ -47,7 +47,7 @@ struct MesTelevisionsView: View {
                     Text(TextesTelevisions.retirerMessage(tv))
                 }
         } squelette: {
-            liste([TelevisionDuCompte(id: 0, nom: "Salon", creeLe: .now, vuLe: .now, expireLe: .now)])
+            liste([TelevisionDuCompte(id: 0, nom: Langue.texte("Salon"), creeLe: .now, vuLe: .now, expireLe: .now)])
         }
         .background(palette.bg)
         .navigationTitle(TextesTelevisions.titre)

@@ -43,6 +43,10 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// deux comptes initiaux d'une installation neuve. Tant qu'il tient, l'app n'ouvre que
     /// « Choisir votre mot de passe » (`MotDePasseTemporaireView`) ; `nil` vaut « non ».
     var motDePasseAChanger: Bool?
+    /// La langue CHOISIE par le compte (`langue` de `GET /auth/me`, contrat 3.1.0,
+    /// coprofirst#3296) : « fr », « en », ou `nil` — suivre l'appareil. Elle se garde avec le
+    /// profil de CETTE résidence : un compte d'une autre résidence a son propre choix (#540).
+    var langue: String?
 
     /// Les rôles comme l'en-tête de l'accueil les annonce : le statut, puis les rôles
     /// qui ajoutent quelque chose (`misEnAvant`), sans doublon — `EnteteAccueil.svelte`.
@@ -69,7 +73,8 @@ extension ProfilResidence {
             statut: moi.statut.brute, roles: (moi.roles ?? []) + [moi.role.brute],
             libelleLogement: moi.libelleLogement, accesMenu: moi.accesMenu ?? [],
             saisieAffaire: moi.saisieAffaireEffective, estModerateur: moi.estModerateur, idCompte: moi.id,
-            refusMesure: moi.optOutTelemetrie ?? false, motDePasseAChanger: moi.motDePasseAChanger ?? false)
+            refusMesure: moi.optOutTelemetrie ?? false, motDePasseAChanger: moi.motDePasseAChanger ?? false,
+            langue: moi.langue)
     }
 }
 

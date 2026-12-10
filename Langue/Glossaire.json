@@ -1,0 +1,154 @@
+{
+  "source": "philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
+  "version": "1.0.0",
+  "termes": {
+    "affaire": {
+      "fr": "affaire",
+      "en": "case"
+    },
+    "affiche_de_hall": {
+      "fr": "affiche de hall",
+      "en": "lobby notice"
+    },
+    "ag": {
+      "fr": "AG",
+      "en": "general meeting"
+    },
+    "aidant": {
+      "fr": "aidant",
+      "en": "carer"
+    },
+    "appel_de_fonds": {
+      "fr": "appel de fonds",
+      "en": "call for funds"
+    },
+    "assemblee_generale": {
+      "fr": "assemblée générale",
+      "en": "general meeting"
+    },
+    "badge": {
+      "fr": "badge",
+      "en": "fob"
+    },
+    "bailleur": {
+      "fr": "bailleur",
+      "en": "landlord"
+    },
+    "batiment": {
+      "fr": "bâtiment",
+      "en": "block"
+    },
+    "budget_previsionnel": {
+      "fr": "budget prévisionnel",
+      "en": "forecast budget"
+    },
+    "carnet_d_entretien": {
+      "fr": "carnet d'entretien",
+      "en": "maintenance log"
+    },
+    "charges": {
+      "fr": "charges",
+      "en": "service charges"
+    },
+    "compte_rendu": {
+      "fr": "compte rendu",
+      "en": "minutes"
+    },
+    "conseil_syndical": {
+      "fr": "conseil syndical",
+      "en": "co-owners' council"
+    },
+    "convocation": {
+      "fr": "convocation",
+      "en": "notice of meeting"
+    },
+    "coproprietaire": {
+      "fr": "copropriétaire",
+      "en": "co-owner"
+    },
+    "coproprietaire_occupant": {
+      "fr": "copropriétaire occupant",
+      "en": "owner-occupier"
+    },
+    "copropriete": {
+      "fr": "copropriété",
+      "en": "co-owned building"
+    },
+    "cs": {
+      "fr": "CS",
+      "en": "council"
+    },
+    "diagnostics": {
+      "fr": "diagnostics",
+      "en": "surveys"
+    },
+    "exercice": {
+      "fr": "exercice",
+      "en": "financial year"
+    },
+    "fonds_de_travaux": {
+      "fr": "fonds de travaux",
+      "en": "works fund"
+    },
+    "locataire": {
+      "fr": "locataire",
+      "en": "tenant"
+    },
+    "lot": {
+      "fr": "lot",
+      "en": "unit"
+    },
+    "mandataire": {
+      "fr": "mandataire",
+      "en": "letting agent"
+    },
+    "ordre_du_jour": {
+      "fr": "ordre du jour",
+      "en": "agenda"
+    },
+    "parties_communes": {
+      "fr": "parties communes",
+      "en": "common parts"
+    },
+    "parties_privatives": {
+      "fr": "parties privatives",
+      "en": "private parts"
+    },
+    "prestataire": {
+      "fr": "prestataire",
+      "en": "contractor"
+    },
+    "proces_verbal": {
+      "fr": "procès-verbal",
+      "en": "minutes"
+    },
+    "pv": {
+      "fr": "PV",
+      "en": "minutes"
+    },
+    "reglement_de_copropriete": {
+      "fr": "règlement de copropriété",
+      "en": "co-ownership rules"
+    },
+    "residence": {
+      "fr": "résidence",
+      "en": "residence"
+    },
+    "resident": {
+      "fr": "résident",
+      "en": "resident"
+    },
+    "resolution": {
+      "fr": "résolution",
+      "en": "resolution"
+    },
+    "syndic": {
+      "fr": "syndic",
+      "en": "managing agent"
+    },
+    "tantiemes": {
+      "fr": "tantièmes",
+      "en": "unit entitlement"
+    }
+  }
+}

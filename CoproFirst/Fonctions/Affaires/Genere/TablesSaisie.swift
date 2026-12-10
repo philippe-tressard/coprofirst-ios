@@ -9,15 +9,25 @@
 enum TablesSaisie {
     /// Les choix du Profil, dans l'ordre du site : les modes que le serveur ENREGISTRE
     /// (`MODES`) — « Selon mon rôle » n'en est pas un (coprofirst#2615).
-    static let options: [OptionSaisie] = [
-        OptionSaisie(code: "essentielle", libelle: "Essentielle", detail: "Les champs qu’il faut, rien de plus"),
-        OptionSaisie(code: "complete", libelle: "Complète", detail: "Toutes les sections, pour qualifier et suivre"),
-    ]
+    static var options: [OptionSaisie] {
+        [
+            OptionSaisie(
+                code: "essentielle",
+                libelle: Langue.texte("Essentielle"),
+                detail: Langue.texte("Les champs qu’il faut, rien de plus")),
+            OptionSaisie(
+                code: "complete",
+                libelle: Langue.texte("Complète"),
+                detail: Langue.texte("Toutes les sections, pour qualifier et suivre")),
+        ]
+    }
     /// La phrase discrète du formulaire (`LIBELLE_MODE`).
-    static let libellesMode: [String: String] = [
-        "essentielle": "Saisie essentielle",
-        "complete": "Saisie complète",
-    ]
+    static var libellesMode: [String: String] {
+        [
+            "essentielle": Langue.texte("Saisie essentielle"),
+            "complete": Langue.texte("Saisie complète"),
+        ]
+    }
     /// Les sections d'une affaire, dans l'ordre du cadre (`TICKET`) : le vocabulaire de
     /// `sections_essentielles`.
     static let sectionsAffaire: [String] = [

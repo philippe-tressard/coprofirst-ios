@@ -197,6 +197,32 @@ def chaine(valeur) -> str:
     return f'"{texte}"'
 
 
+def texte(valeur) -> str:
+    """Un texte AFFICHÉ (#540) : la clé française du catalogue, résolue dans la langue
+    appliquée à chaque lecture — `Langue.texte("…")`. La table qui en porte est un
+    `static var` calculé (`tableau_calcule`) : un `static let` figerait la première langue."""
+    return f"Langue.texte({chaine(valeur)})"
+
+
+def tableau_calcule(nom: str, type_: str, elements: list[str]) -> str:
+    """`static var nom: type_ { [ … ] }` : un tableau ou un dictionnaire (`type_` entier,
+    `[OptionTheme]`, `[String: String]`) dont les éléments portent des textes affichés,
+    recalculé à chaque lecture. `elements` : une ligne chacun, retrait de 12."""
+    return f"    static var {nom}: {type_} {{\n        [\n" + "".join(elements) + "        ]\n    }\n"
+
+
+def element(type_: str, traduits: tuple[str, ...] = (), retrait: int = 8, **champs) -> str:
+    """Un élément de tableau Swift ; au-delà de 120 colonnes, un argument par ligne. Les
+    champs `traduits` sont des textes affichés (`texte`, #540)."""
+    arguments = [f"{nom}: {texte(valeur) if nom in traduits else chaine(valeur)}" for nom, valeur in champs.items()]
+    marge = " " * retrait
+    ligne = f"{marge}{type_}({', '.join(arguments)}),\n"
+    if len(ligne) <= 121:
+        return ligne
+    return f"{marge}{type_}(\n" + "".join(f"{marge}    {a},\n" for a in arguments[:-1]) + (
+        f"{marge}    {arguments[-1]}),\n")
+
+
 def booleen(valeur) -> str:
     return "true" if valeur else "false"
 

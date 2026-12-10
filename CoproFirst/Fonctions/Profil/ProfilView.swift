@@ -29,6 +29,10 @@ struct ProfilView: View {
                     sectionIdentite(compte)
                     sectionSecurite(ouverte)
                     SectionSaisieAffaire(installation: ouverte)
+                    // La langue du compte (contrat 3.1.0, #540), dans l'ordre du site : saisie, langue, thème.
+                    if ouverte.sert(.plancher) {
+                        SectionLangue(installation: ouverte)
+                    }
                 }
                 sectionApparence
                 if let compte {
@@ -126,12 +130,13 @@ struct ProfilView: View {
                 Group {
                     LabeledContent("Profil d'utilisateur", value: RolesUtilisateur.libelleStatut(compte.statut))
                     LabeledContent("Bâtiment", value: compte.batimentNom ?? "—")
-                    LabeledContent("Statut du compte", value: compte.actif ? "Actif" : "Inactif")
+                    LabeledContent(
+                        "Statut du compte", value: compte.actif ? Langue.texte("Actif") : Langue.texte("Inactif"))
                     LabeledContent("Membre depuis", value: FormatsDuSite.date(compte.creeLe))
                     if let derniere = compte.derniereConnexion {
                         LabeledContent("Dernière connexion", value: FormatsDuSite.dateHeure(derniere))
                     }
-                    NavigationLink("Demander une modification (profil / bâtiment)") {
+                    NavigationLink(Langue.texte("Demander une modification (profil / bâtiment)")) {
                         DemandeModificationView(installation: ouverte)
                     }
                     .foregroundStyle(palette.primary)
@@ -280,12 +285,15 @@ private struct SectionDroits: View {
                 Task {
                     do {
                         try await parcours.serviceProfil.refuserTelemetrie(valeur, dans: installation)
-                        phrase = valeur ? "Collecte de statistiques désactivée." : "Collecte de statistiques réactivée."
+                        phrase =
+                            valeur
+                            ? Langue.texte("Collecte de statistiques désactivée.")
+                            : Langue.texte("Collecte de statistiques réactivée.")
                         // La mesure de l'app lit le refus dans le profil de la session.
                         await parcours.rafraichirProfil()
                     } catch {
                         modifie(compte)
-                        phrase = ErreurService.phrase(error, sinon: "Erreur lors de la mise à jour.")
+                        phrase = ErreurService.phrase(error, sinon: Langue.texte("Erreur lors de la mise à jour."))
                     }
                 }
             })
@@ -296,18 +304,18 @@ private struct SectionDroits: View {
         defer { enCours = false }
         do {
             export = try await parcours.serviceProfil.exporterTelemetrie(installation)
-            phrase = "Export prêt."
+            phrase = Langue.texte("Export prêt.")
         } catch {
-            phrase = ErreurService.phrase(error, sinon: "Erreur lors de l'export.")
+            phrase = ErreurService.phrase(error, sinon: Langue.texte("Erreur lors de l'export."))
         }
     }
 
     private func effacerDonnees() async {
         do {
             try await parcours.serviceProfil.effacerTelemetrie(installation)
-            phrase = "Données de navigation effacées."
+            phrase = Langue.texte("Données de navigation effacées.")
         } catch {
-            phrase = ErreurService.phrase(error, sinon: "Erreur lors de la suppression.")
+            phrase = ErreurService.phrase(error, sinon: Langue.texte("Erreur lors de la suppression."))
         }
     }
 }

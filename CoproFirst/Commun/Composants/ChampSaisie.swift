@@ -25,7 +25,7 @@ struct ChampSaisie<Champ: View>: View {
                     RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
                         .strokeBorder(enErreur ? palette.danger : palette.borderChamp, lineWidth: 1)
                 }
-                .accessibilityLabel(Text(libelle.capitalized(with: Locale(identifier: "fr_FR"))))
+                .accessibilityLabel(Text(libelle.capitalized(with: Langue.courante.locale)))
         }
     }
 }

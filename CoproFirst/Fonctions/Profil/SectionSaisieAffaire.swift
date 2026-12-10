@@ -70,7 +70,8 @@ struct SectionSaisieAffaire: View {
                 // Le mode effectif, recalculé par le serveur, devient celui du profil.
                 await parcours.rafraichirProfil()
             } catch {
-                let phrase = ErreurService.phrase(error, sinon: "Le réglage de la saisie n'a pas pu être enregistré")
+                let phrase = ErreurService.phrase(
+                    error, sinon: Langue.texte("Le réglage de la saisie n'a pas pu être enregistré"))
                 withAnimation(.snappy) { refus = phrase }
             }
             withAnimation(.snappy) { demande = nil }

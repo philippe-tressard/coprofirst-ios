@@ -10,11 +10,16 @@ enum TablesProfil {
     /// Le thème : une préférence de l'APPAREIL (le cookie du site), ses choix (`OPTIONS_THEME`).
     static let cleTheme = "theme"
     static let themeParDefaut = "auto"
-    static let optionsTheme: [OptionTheme] = [
-        OptionTheme(code: "auto", libelle: "Automatique", detail: "Suit le réglage de l’appareil"),
-        OptionTheme(code: "clair", libelle: "Clair", detail: "Toujours clair"),
-        OptionTheme(code: "sombre", libelle: "Sombre", detail: "Toujours sombre"),
-    ]
+    static var optionsTheme: [OptionTheme] {
+        [
+            OptionTheme(
+                code: "auto",
+                libelle: Langue.texte("Automatique"),
+                detail: Langue.texte("Suit le réglage de l’appareil")),
+            OptionTheme(code: "clair", libelle: Langue.texte("Clair"), detail: Langue.texte("Toujours clair")),
+            OptionTheme(code: "sombre", libelle: Langue.texte("Sombre"), detail: Langue.texte("Toujours sombre")),
+        ]
+    }
     /// Les défauts d'une préférence jamais réglée — ceux du SERVEUR (`DEFAUTS`).
     static let defautsPreferences: [String: Bool] = [
         "mon_batiment_mail": true,
@@ -23,16 +28,18 @@ enum TablesProfil {
         "autres_batiments_app": true,
     ]
     /// Les deux canaux et leurs deux cases (`CANAUX_NOTIFS`).
-    static let canauxNotifications: [CanalNotifications] = [
-        CanalNotifications(
-            titre: "Notifications par e-mail",
-            mon: "mon_batiment_mail",
-            autres: "autres_batiments_mail"),
-        CanalNotifications(
-            titre: "Notifications dans l'application",
-            mon: "mon_batiment_app",
-            autres: "autres_batiments_app"),
-    ]
+    static var canauxNotifications: [CanalNotifications] {
+        [
+            CanalNotifications(
+                titre: Langue.texte("Notifications par e-mail"),
+                mon: "mon_batiment_mail",
+                autres: "autres_batiments_mail"),
+            CanalNotifications(
+                titre: Langue.texte("Notifications dans l'application"),
+                mon: "mon_batiment_app",
+                autres: "autres_batiments_app"),
+        ]
+    }
     /// Les profils qu'on peut demander depuis son profil (`STATUTS_DEMANDABLES`).
     static let statutsDemandables: [String] = [
         "copropriétaire_résident",

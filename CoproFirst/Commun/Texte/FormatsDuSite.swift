@@ -3,7 +3,8 @@
 
 import Foundation
 
-/// Les formats du site, à la MÊME règle que lui (#37) — fr-FR, fuseau de Paris :
+/// Les formats du site, à la MÊME règle que lui (#37) — la locale de la langue appliquée
+/// (fr-FR, ou en-GB, #540), le fuseau de Paris. Rendus en français :
 ///
 /// | App | Site (`front/src/lib/date.ts`, relu à v3.61.0) | Rendu |
 /// |---|---|---|
@@ -30,7 +31,9 @@ import Foundation
 /// propre format de date ou de nombre : il passe par ici.
 enum FormatsDuSite {
     static let tiret = "—"
-    private static let locale = Locale(identifier: "fr_FR")
+    /// La locale de la langue appliquée (#540) : les mots et l'ordre suivent la langue, le
+    /// fuseau reste celui de Paris — la règle du site (`localeCourante`, coprofirst#3299).
+    private static var locale: Locale { Langue.courante.locale }
     private static let posix = Locale(identifier: "en_US_POSIX")
     static let paris = TimeZone(identifier: "Europe/Paris") ?? .gmt
 
@@ -92,8 +95,8 @@ enum FormatsDuSite {
     /// L'âge d'un élément, au formateur relatif d'iOS (style « nommé ») : « il y a 2 heures »,
     /// « hier », « la semaine dernière ». Le site n'en a pas ; l'app le dit sur la carte d'une
     /// affaire et sur une alerte de la montre (#226) — et l'Android, à la même règle
-    /// (`FormatsDuSite.relatif` de coprofirst-android). En français, à Paris, quelle que soit
-    /// la langue de l'appareil.
+    /// (`FormatsDuSite.relatif` de coprofirst-android). Dans la langue appliquée (#540), à
+    /// l'heure de Paris.
     static func relatif(_ valeur: Date?, maintenant: Date = .now) -> String {
         guard let valeur else { return tiret }
         let formateur = RelativeDateTimeFormatter()
