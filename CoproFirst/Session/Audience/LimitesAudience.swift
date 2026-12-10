@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.134.6 (commit 33fff8854d1a94347471666931b87926b33ae24f), pièce jointe openapi.json de la release (LotAudience, EvenementAudience).
+// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), pièce jointe openapi.json de la release (LotAudience, EvenementAudience).
 
 /// Ce que le contrat borne d'un lot de mesure d'audience — au-delà, le serveur refuse le lot entier (422).
 enum LimitesAudience {

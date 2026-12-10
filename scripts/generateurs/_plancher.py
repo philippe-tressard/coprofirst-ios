@@ -25,11 +25,11 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.134.6"
+VERSION = "v3.135.0"
 RAISON = (
-    "contrat 3.0.0 : la version que servent demo.coprofirst.fr et 5hostachy.fr, mesurée par la "
-    "concordance quotidienne (#83, #533) — toutes deux servent la v3.134.6 (`version_logicielle` de "
-    "GET /config, constaté le 09/12/2026). Le contrat reste 3.0.0 : les v3.134.5 et v3.134.6 (outils "
-    "de CI et de mise en production du serveur) ne changent ni route ni champ. Montée décidée par le "
-    "coordinateur des sessions le 09/12/2026"
+    "contrat 3.1.0 : la plus ancienne version que servent demo.coprofirst.fr (v3.135.0) et 5hostachy.fr "
+    "(v3.138.0, contrat 3.2.0), mesurée par la concordance quotidienne (#83, #541 ; `version_logicielle` "
+    "de GET /config, constaté le 10/12/2026). Le contrat 3.1.0 ajoute la langue de chacun et le "
+    "glossaire de la copropriété (coprofirst#3296) : `GET /langue`, `GET /glossaire`, `langue` de "
+    "`MeUpdate` et de `UserRead`, tous facultatifs. Montée demandée par l'app en anglais (#540)"
 )

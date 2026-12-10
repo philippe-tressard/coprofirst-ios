@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.134.6 (commit 33fff8854d1a94347471666931b87926b33ae24f), front/src/lib/notations.ts#ETATS, front/src/lib/notations.ts#PAR_ETAT, front/src/lib/notations.ts#SEUILS_DE_MOYENNE, front/src/lib/notations.ts#ETAT_AU_DELA (tables-clients.json), front/src/lib/notations.ts#POINTS_FORTS, front/src/lib/notations.ts#POINTS_FAIBLES, front/src/lib/notations.ts#FORME_COMMENTAIRE (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), front/src/lib/notations.ts#ETATS, front/src/lib/notations.ts#PAR_ETAT, front/src/lib/notations.ts#SEUILS_DE_MOYENNE, front/src/lib/notations.ts#ETAT_AU_DELA (tables-clients.json), front/src/lib/notations.ts#POINTS_FORTS, front/src/lib/notations.ts#POINTS_FAIBLES, front/src/lib/notations.ts#FORME_COMMENTAIRE (tables-clients.json).
 
 /// La notation d'un prestataire, telle que le site l'écrit.
 enum TablesNotations {
