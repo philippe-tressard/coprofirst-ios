@@ -56,6 +56,16 @@ enum Langue: String, CaseIterable, Sendable {
         }
     }
 
+    /// Le drapeau qui précède le nom au Profil (décision de Philippe, 10/12/2026) : décoratif,
+    /// VoiceOver ne lit que le nom. L'anglais prend celui du Royaume-Uni, la variante servie
+    /// (`locale` en-GB). « Automatique », au lot 6, aura un globe.
+    var drapeau: String {
+        switch self {
+        case .fr: "🇫🇷"  // langue : un drapeau, rien à traduire
+        case .en: "🇬🇧"  // langue : un drapeau, rien à traduire
+        }
+    }
+
     /// La locale des formats : l'anglais du Royaume-Uni (jour/mois/année, 24 h), comme le
     /// site (`LOCALES` de `front/src/lib/i18n/index.ts`) ; le fuseau reste celui de Paris.
     var locale: Locale {
