@@ -38,10 +38,10 @@ enum CibleDuFil: Hashable, Sendable {
     /// La flèche de la carte, comme `typeVoirLabel` du site.
     var libelle: String {
         switch self {
-        case .affaire: "Voir le détail"
-        case .sondage: "Voir le sondage"
-        case .document: "Ouvrir le document"
-        case .resume: "Voir le résumé"
+        case .affaire: Langue.texte("Voir le détail")
+        case .sondage: Langue.texte("Voir le sondage")
+        case .document: Langue.texte("Ouvrir le document")
+        case .resume: Langue.texte("Voir le résumé")
         }
     }
 }

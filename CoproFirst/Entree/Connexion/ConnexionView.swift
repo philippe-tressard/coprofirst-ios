@@ -69,7 +69,7 @@ struct ConnexionView: View {
                         .background(palette.neutreFond, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
                 }
                 ChampSaisie(
-                    libelle: "Adresse électronique",
+                    libelle: Langue.texte("Adresse électronique"),
                     champ: {
                         TextField("vous@example.com", text: $email)
                             .keyboardType(.emailAddress)
@@ -82,7 +82,8 @@ struct ConnexionView: View {
                             .accessibilityIdentifier("connexion.email")
                     }, enErreur: erreur == .identifiantsRefuses)
                 ChampSaisie(
-                    libelle: "Mot de passe", champ: { champMotDePasse }, enErreur: erreur == .identifiantsRefuses)
+                    libelle: Langue.texte("Mot de passe"), champ: { champMotDePasse },
+                    enErreur: erreur == .identifiantsRefuses)
                 Button("Mot de passe oublié ?") { ouvrirSurLeSite("auth/mot-de-passe-oublie") }
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(palette.primary)

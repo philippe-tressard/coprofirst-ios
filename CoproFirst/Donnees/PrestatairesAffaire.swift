@@ -17,18 +17,20 @@ struct PrestataireAffaire: Identifiable, Hashable, Sendable {
 }
 
 enum TextesPrestatairesAffaire {
-    static let section = "Prestataires"
-    static let ajouter = "Ajouter un prestataire"
-    static let aucun = "Aucun prestataire pour l'instant."
-    static let tousChoisis = "Tous les prestataires de la résidence sont déjà sur l'affaire."
-    static let catalogueIllisible = "La liste des prestataires de la résidence n'a pas pu être lue."
-    static let pied = "Le premier est celui que montre le Kanban."
-    static func retirer(_ nom: String) -> String { "Retirer \(nom)" }
-    static let monter = "Monter"
-    static let descendre = "Descendre"
+    static var section: String { Langue.texte("Prestataires") }
+    static var ajouter: String { Langue.texte("Ajouter un prestataire") }
+    static var aucun: String { Langue.texte("Aucun prestataire pour l'instant.") }
+    static var tousChoisis: String { Langue.texte("Tous les prestataires de la résidence sont déjà sur l'affaire.") }
+    static var catalogueIllisible: String {
+        Langue.texte("La liste des prestataires de la résidence n'a pas pu être lue.")
+    }
+    static var pied: String { Langue.texte("Le premier est celui que montre le Kanban.") }
+    static func retirer(_ nom: String) -> String { Langue.texte("Retirer \(nom)") }
+    static var monter: String { Langue.texte("Monter") }
+    static var descendre: String { Langue.texte("Descendre") }
     /// « Intervenants : A, B · ↺ Mensuel » — ce que VoiceOver lit de la fiche.
     static func intervenant(_ phrase: String, nombre: Int) -> String {
-        "\(nombre > 1 ? "Intervenants" : "Intervenant") : \(phrase)"
+        nombre > 1 ? Langue.texte("Intervenants : \(phrase)") : Langue.texte("Intervenant : \(phrase)")
     }
 
     /// « Ascenseurs du Parc +1 » : le premier, et combien d'autres — la carte du Kanban

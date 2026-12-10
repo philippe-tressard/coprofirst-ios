@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import re
 
-from generateurs._commun import CHARTE, propriete
+from generateurs._commun import CHARTE, chaine, marque_code, propriete, tableau_calcule, texte
 
 SOURCES: list[str] = []  # tables et constantes publiées à la release (#128, #237)
 
@@ -61,13 +61,10 @@ def natures(ctx) -> int:
     trouvees = natures_du_fil(ctx)
     corps = ctx.entete(_sources(ctx, "naturesDuFil"))
     corps += "\n/// Ce que le fil montre de chaque type d'élément : libellé, teinte, pictogramme (Lucide).\n"
-    corps += "enum NaturesDuFil {\n    static let parType: [String: NatureDuFil] = [\n"
-    for type_, libelle, couleur, fond, icone in trouvees:
-        corps += (
-            f'        "{type_}": NatureDuFil(libelle: "{libelle}", couleur: \\.{propriete(couleur)}, '
-            f'fond: \\.{propriete(fond)}, icone: "{icone}"),\n'
-        )
-    corps += "    ]\n}\n"
+    corps += "enum NaturesDuFil {\n" + tableau_calcule("parType", "[String: NatureDuFil]", [
+        f'            "{type_}": NatureDuFil(libelle: {texte(libelle)}, couleur: \\.{propriete(couleur)}, '
+        f'fond: \\.{propriete(fond)}, icone: "{icone}"),\n'
+        for type_, libelle, couleur, fond, icone in trouvees]) + "}\n"
     ctx.ecrire(CHARTE / "NaturesDuFil.swift", corps)
     return len(trouvees)
 
@@ -83,7 +80,7 @@ def statuts(ctx) -> int:
     # Le LIBELLÉ d'un statut est servi (`statut_libelle`, #105) : seule la teinte se génère.
     corps += "\n/// La pastille de chaque statut d'une affaire (sa classe `badge-*`), comme le site l'écrit.\n"
     corps += "enum StatutsAffaire {\n    static let pastilles: [String: String] = [\n"
-    corps += "".join(f'        "{v}": "{b}",\n' for v, b in trouves)
+    corps += "".join(f'        {chaine(v)}: {chaine(b)},{marque_code(v)}\n' for v, b in trouves)
     corps += "    ]\n}\n"
     ctx.ecrire(CHARTE / "StatutsAffaire.swift", corps)
     return len(trouves)
@@ -100,8 +97,8 @@ def roles(ctx) -> int:
         raise SystemExit(f"❌ rolesMisEnAvant : {en_avant!r} n'est pas une liste de rôles d'attributsRole")
 
     def dico(nom: str, paires: list[tuple[str, str]]) -> str:
-        return f"    static let {nom}: [String: String] = [\n" + "".join(
-            f'        "{c}": "{l}",\n' for c, l in paires) + "    ]\n"
+        return tableau_calcule(nom, "[String: String]", [
+            f"            {chaine(c)}: {texte(l)},{marque_code(c)}\n" for c, l in paires])
 
     corps = ctx.entete(_sources(ctx, *noms))
     corps += "\n/// Les libellés des rôles et statuts d'un utilisateur, comme le site les écrit.\n"

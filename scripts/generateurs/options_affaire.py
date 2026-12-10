@@ -11,7 +11,7 @@ Les deux tables se lisent dans `tables-clients.json` de la release (`ctx.table`,
 
 from __future__ import annotations
 
-from generateurs._commun import CHARTE, chaine, ecrire_table
+from generateurs._commun import CHARTE, ecrire_table, element, tableau_calcule
 
 SOURCES: list[str] = []  # tables-clients.json de la release (#356), pas les sources du site
 
@@ -27,12 +27,8 @@ def generer(ctx) -> str:
     manquantes = [c for c in cles if c not in options]
     if manquantes:
         raise SystemExit(f"❌ optionsPublication ne décrit pas {manquantes}")
-    lignes = "".join(
-        f"        Option(\n"
-        f"            cle: {chaine(c)}, action: {chaine(options[c]['action'])}, etat: {chaine(options[c]['etat'])},\n"
-        f"            aide: {chaine(options[c]['aide'])}),\n"
-        for c in cles
-    )
+    lignes = [element("Option", ("action", "etat", "aide"), 12, cle=c, action=options[c]["action"],
+                      etat=options[c]["etat"], aide=options[c]["aide"]) for c in cles]
     corps = (
         "    /// Une option : la clé (le champ de `TicketUpdate`), le verbe, l'état actif, et ce\n"
         "    /// qu'elle fait.\n"
@@ -43,9 +39,7 @@ def generer(ctx) -> str:
         "        let aide: String\n"
         "    }\n\n"
         "    /// Dans l'ordre du site.\n"
-        "    static let affaire: [Option] = [\n"
-        + lignes
-        + "    ]\n"
+        + tableau_calcule("affaire", "[Option]", lignes)
     )
     ecrire_table(ctx, CHARTE / "OptionsDuSite.swift", "front/src/lib/tickets.ts (OPTIONS_TICKET), "
                  "options-publication.ts (OPTIONS_PUBLICATION)", "OptionsDuSite",

@@ -52,7 +52,7 @@ struct MarquesPages: @unchecked Sendable {
     private func cle(_ hote: String) -> String { "marque-page/\(hote)" }
 
     private func cle(_ hote: String, _ cle: MemoireDesSelections.Cle) -> String {
-        "marque-page/\(hote)/\(cle.page)/\(cle.liste)"
+        "marque-page/\(hote)/\(cle.page)/\(cle.liste)"  // langue : une clé de rangement, jamais affichée
     }
 }
 

@@ -29,7 +29,7 @@ from __future__ import annotations
 import pathlib
 import re
 
-from generateurs._commun import CHARTE, NAVIGATION, SIGNATURE
+from generateurs._commun import CHARTE, NAVIGATION, SIGNATURE, chaine, marque_code, tableau_calcule, texte
 
 SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas dans les sources
 
@@ -58,12 +58,9 @@ def _sans_picto(label: str | None) -> str:
     return re.sub(r"^[^\w«(]+", "", label or "").strip()
 
 
-def _swift_texte(texte: str) -> str:
-    return texte.replace('"', '\\"')
-
-
-def _ensemble(valeurs: list[str]) -> str:
-    return "[" + ", ".join(f'"{v}"' for v in valeurs) + "]"
+def _ensemble(nom: str, valeurs: list[str]) -> str:
+    """`static let nom: Set<String> = [...]` : des CODES servis, marqués s'ils portent un accent."""
+    return f"    static let {nom}: Set<String> = [" + ", ".join(chaine(v) for v in valeurs) + f"]{marque_code(*valeurs)}\n"
 
 
 def _swift(ctx, pages: list[dict]) -> tuple[str, int]:
@@ -75,35 +72,33 @@ def _swift(ctx, pages: list[dict]) -> tuple[str, int]:
         onglets = page.get("onglets") or []
         if not onglets:
             continue
-        lignes.append(f'        "{page["id"]}": [\n')
+        lignes.append(f'            "{page["id"]}": [\n')
         for o in onglets:
             reserve = o.get("reserve")
             if reserve is not None and reserve not in RESERVES:
                 raise SystemExit(f"❌ réserve inconnue « {reserve} » ({page['id']}/{o['id']}) — l'app doit l'apprendre")
             r = f".{reserve}" if reserve else "nil"
             lignes.append(
-                f'            OngletDuSite(id: "{o["id"]}", libelle: "{_swift_texte(_sans_picto(o.get("label")))}", '
+                f'                OngletDuSite(id: "{o["id"]}", libelle: {texte(_sans_picto(o.get("label")))}, '
                 f"reserve: {r}, ouvertOperateur: {'true' if o.get('ouvertOperateur') else 'false'}),\n"
             )
             n += 1
-        lignes.append("        ],\n")
+        lignes.append("            ],\n")
     corps = "\n/// Les onglets de chaque page du site, dans leur ordre, avec leur réserve (#29).\n"
     corps += "/// La règle qui en décide l'ouverture : `OngletsDuSite.ouverts` (Navigation/OngletsOuverts.swift).\n"
     corps += "enum OngletsDuSite {\n"
-    corps += "    static let parPage: [String: [OngletDuSite]] = [\n" + "".join(lignes) + "    ]\n\n"
+    corps += tableau_calcule("parPage", "[String: [OngletDuSite]]", lignes) + "\n"
     corps += "    /// Les pages de l'administration : un non-administrateur n'y ouvre que les onglets\n"
     corps += "    /// `ouvertOperateur`, s'il est opérateur.\n"
-    corps += f"    static let pagesReserveesAdmin: Set<String> = {_ensemble(reservees)}\n\n"
+    corps += _ensemble("pagesReserveesAdmin", reservees) + "\n"
     corps += "    /// Qui porte chaque droit : rôles (`ROLES_DU_DROIT`, que lit `aRole` de `stores/auth.ts`),\n"
     corps += "    /// statuts (`STATUTS_DU_PROFIL` de `roles.ts`). Le modérateur n'y est pas : il est servi\n"
     corps += "    /// (`est_moderateur`) ; `isProprioOuCS` = un de `rolesProprietaire`, ou modérateur.\n"
-    corps += f"    static let rolesAdministrateur: Set<String> = {_ensemble(_liste(ctx, 'rolesDuDroit', 'admin'))}\n"
-    corps += f"    static let rolesOperateur: Set<String> = {_ensemble(_liste(ctx, 'rolesDuDroit', 'operateur'))}\n"
-    corps += f"    static let rolesProprietaire: Set<String> = {_ensemble(_liste(ctx, 'rolesDuDroit', 'proprietaire'))}\n"
-    statuts_locataire = _liste(ctx, "statutsDuProfil", "locataire")
-    corps += f"    static let statutsLocataire: Set<String> = {_ensemble(statuts_locataire)}\n"
-    statuts_gestionnaire = _liste(ctx, "statutsDuProfil", "gestionnaire")
-    corps += f"    static let statutsGestionnaire: Set<String> = {_ensemble(statuts_gestionnaire)}\n"
+    corps += _ensemble("rolesAdministrateur", _liste(ctx, "rolesDuDroit", "admin"))
+    corps += _ensemble("rolesOperateur", _liste(ctx, "rolesDuDroit", "operateur"))
+    corps += _ensemble("rolesProprietaire", _liste(ctx, "rolesDuDroit", "proprietaire"))
+    corps += _ensemble("statutsLocataire", _liste(ctx, "statutsDuProfil", "locataire"))
+    corps += _ensemble("statutsGestionnaire", _liste(ctx, "statutsDuProfil", "gestionnaire"))
     corps += "}\n"
     return corps, n
 
@@ -113,7 +108,7 @@ def titre_du_fil(ctx) -> str:
     titre = ctx.table("titreFil")
     if not isinstance(titre, str) or not titre.strip():
         raise SystemExit(f"❌ tables-clients.json : titreFil n'est pas un titre : {titre!r}")
-    return _swift_texte(titre.strip())
+    return titre.strip()
 
 
 def pages(ctx) -> int:
@@ -126,14 +121,14 @@ def pages(ctx) -> int:
         if not isinstance(p.get("acces"), str) or not p["acces"]:
             raise SystemExit(f"❌ tables-clients.json : la page {p['id']!r} du menu n'a pas de public (acces)")
         lignes.append(
-            f'        PageDeNavigation(id: "{p["id"]}", route: "{p["href"]}", '
-            f'libelle: "{p["navLabel"]}", titre: "{p["titre"]}", icone: "{p["icone"]}", acces: "{p["acces"]}"),\n'
+            f'            PageDeNavigation(id: "{p["id"]}", route: "{p["href"]}", '
+            f'libelle: {texte(p["navLabel"])}, titre: {texte(p["titre"])}, icone: "{p["icone"]}", acces: "{p["acces"]}"),\n'
         )
     corps = ctx.entete(f"{ctx.source_table('pages')} et {ctx.source_table('titreFil')} (tables-clients.json)")
     corps += "\n/// Les pages de navigation du site, dans l'ordre par défaut ; `pages_order` le remplace.\n"
-    corps += "enum PagesParDefaut {\n    static let toutes: [PageDeNavigation] = [\n" + "".join(lignes) + "    ]\n"
+    corps += "enum PagesParDefaut {\n" + tableau_calcule("toutes", "[PageDeNavigation]", lignes)
     corps += "    /// Le titre de la section du tableau de bord que le fil de l'app reprend (`.titre-fil`).\n"
-    corps += f'    static let titreDuFil = "{titre_du_fil(ctx)}"\n}}\n'
+    corps += f"    static var titreDuFil: String {{ {texte(titre_du_fil(ctx))} }}\n}}\n"
     ctx.ecrire(NAVIGATION / "PagesParDefaut.swift", corps)
     return len(lignes)
 

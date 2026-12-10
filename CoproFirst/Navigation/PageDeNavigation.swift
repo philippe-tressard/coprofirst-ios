@@ -42,12 +42,14 @@ struct SurchargePage: Codable, Hashable, Sendable {
 /// c'est son nom qui s'affiche — jamais un raccourci qui le contredirait. Le titre
 /// de l'écran, lui, reste le titre de la page (« Mes lots & accès »).
 enum LibellesBarre {
-    static let courts: [String: String] = [
-        OrdrePages.idFil: OrdrePages.libelleFil,
-        "residence": "Résidence",
-        "mes-demandes": "Affaires",
-        "mon-lot": "Accès",
-    ]
+    static var courts: [String: String] {
+        [
+            OrdrePages.idFil: OrdrePages.libelleFil,
+            "residence": Langue.texte("Résidence"),
+            "mes-demandes": Langue.texte("Affaires"),
+            "mon-lot": Langue.texte("Accès"),
+        ]
+    }
 
     /// `defaut` : la page telle que `pages.ts` la décrit, avant toute surcharge.
     static func libelle(_ defaut: PageDeNavigation, surcharge: SurchargePage?) -> String {
@@ -64,7 +66,7 @@ enum OrdrePages {
     /// Le tableau de bord du site devient le fil de l'app.
     static let idFil = "tableau-de-bord"
     /// « Fil d'activité », comme le titre de la section au tableau de bord du site.
-    static let libelleFil = PagesParDefaut.titreDuFil
+    static var libelleFil: String { PagesParDefaut.titreDuFil }
 
     static func ordonner(
         _ pages: [PageDeNavigation], ordre: [String]?, surcharges: [String: SurchargePage]

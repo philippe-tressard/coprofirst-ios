@@ -73,13 +73,14 @@ struct DemoView: View {
             } else {
                 // Sans route qui serve les identifiants : la connexion, pré-remplie.
                 let adresse = AdresseInstallation.normaliser(ContenuVitrine.adresseDemo)
-                let demo = adresse.map { Installation(adresse: $0, nom: "Démo", aUnLogo: false) }
+                let demo = adresse.map { Installation(adresse: $0, nom: Langue.texte("Démo"), aUnLogo: false) }
                 parcours.chemin.append(
                     .connexion(
                         .init(
                             installation: demo,
                             email: "\(personnage.code)@\(ContenuVitrine.adresseDemo)",
-                            aide: "Le mot de passe de « \(personnage.role) » est publié sur coprofirst.fr.")))
+                            aide: Langue.texte(
+                                "Le mot de passe de « \(personnage.role) » est publié sur coprofirst.fr."))))
             }
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error) }

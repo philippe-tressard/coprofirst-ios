@@ -12,9 +12,9 @@ enum StatutsAffaire {
         "en_ag": "badge-purple",
         "en_cours": "badge-orange",
         "chez_prestataire": "badge-yellow",
-        "résolu": "badge-green",
-        "annulé": "badge-gray",
-        "fermé": "badge-gray",
+        "résolu": "badge-green",  // langue : code servi, pas un texte
+        "annulé": "badge-gray",  // langue : code servi, pas un texte
+        "fermé": "badge-gray",  // langue : code servi, pas un texte
         "publie": "badge-blue",
     ]
 }

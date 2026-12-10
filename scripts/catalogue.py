@@ -36,7 +36,7 @@ TABLE = "Localizable"
 
 #: Les clés sans anglais, au plus — un plafond qui ne fait que DESCENDRE, jusqu'à 0 : l'app
 #: ne s'ouvre à l'anglais qu'à zéro (#540).
-PLAFOND_SANS_ANGLAIS = 224
+PLAFOND_SANS_ANGLAIS = 191
 
 JETON = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSpaA]")
 

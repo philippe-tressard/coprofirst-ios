@@ -120,7 +120,7 @@ def licences(ctx) -> None:
     corps += "\n/// Les licences des pictogrammes Lucide de l'app (`Pictogrammes.xcassets`), avec\n"
     corps += "/// leurs titulaires : l'avis doit accompagner chaque copie (ISC, MIT).\n"
     corps += "enum LicencesDesPictogrammes {\n"
-    corps += "    static let composant = \"Lucide\"\n"
+    corps += "    static let composant = \"Lucide\"  // langue : le nom du composant, un nom propre\n"
     for spdx, texte in textes.items():
         ctx.ecrire(pathlib.Path("LICENSES") / f"{spdx}.txt", texte)
         corps += f'    static let {spdx.lower()} = #"""\n'

@@ -36,7 +36,7 @@ struct Lecture: Codable, Hashable, Sendable {
     /// Ce que dit la bulle du site, et ce que VoiceOver lit : « Qui la lit : CS. Lue par
     /// le conseil syndical seul. » — « Qui le lit » pour un sondage.
     func enClair(masculin: Bool = false) -> String {
-        "Qui \(masculin ? "le" : "la") lit : \(titre). \(phrase)"
+        masculin ? Langue.texte("Qui le lit : \(titre). \(phrase)") : Langue.texte("Qui la lit : \(titre). \(phrase)")
     }
 
     /// La phrase entière d'un détail : la bulle, puis ceux qui ne lisent pas.
