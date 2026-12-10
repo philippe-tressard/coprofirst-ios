@@ -31,9 +31,15 @@ struct PiecesJointes: Hashable, Sendable {
     /// « 2 photos, 1 pièce jointe » — ce que dit la vignette d'une carte au lecteur d'écran.
     var enClair: String? {
         var morceaux: [String] = []
-        if !photos.isEmpty { morceaux.append(photos.count > 1 ? "\(photos.count) photos" : "1 photo") }
+        // Les nombres passent en `String` : un entier interpolé serait formaté par la langue.
+        if !photos.isEmpty {
+            morceaux.append(
+                photos.count > 1 ? Langue.texte("\(String(photos.count)) photos") : Langue.texte("1 photo"))
+        }
         if !documents.isEmpty {
-            morceaux.append(documents.count > 1 ? "\(documents.count) pièces jointes" : "1 pièce jointe")
+            morceaux.append(
+                documents.count > 1
+                    ? Langue.texte("\(String(documents.count)) pièces jointes") : Langue.texte("1 pièce jointe"))
         }
         return morceaux.isEmpty ? nil : morceaux.joined(separator: ", ")
     }

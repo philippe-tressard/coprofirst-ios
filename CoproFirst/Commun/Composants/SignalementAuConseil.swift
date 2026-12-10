@@ -5,9 +5,9 @@ import SwiftUI
 
 /// Les mots du signalement, écrits une fois (`lib/signalements.ts` du site).
 enum TextesSignalement {
-    static let titre = "Signaler au conseil syndical"
+    static var titre: String { Langue.texte("Signaler au conseil syndical") }
     /// L'avis qui suit l'envoi : rien ne change à l'écran.
-    static let transmis = "Signalement transmis au conseil syndical"
+    static var transmis: String { Langue.texte("Signalement transmis au conseil syndical") }
 }
 
 /// « Signaler au conseil syndical » : un motif obligatoire, puis l'envoi — les mots de

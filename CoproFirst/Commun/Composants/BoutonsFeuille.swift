@@ -35,7 +35,7 @@ struct BoutonsFeuille: ToolbarContent {
 
 /// Les mots du pied de formulaire, écrits une fois (`PiedFormulaire.svelte`).
 enum TextesFeuille {
-    static let annuler = "Annuler"
-    static let enregistrer = "Enregistrer"
-    static let enCours = "Enregistrement…"
+    static var annuler: String { Langue.texte("Annuler") }
+    static var enregistrer: String { Langue.texte("Enregistrer") }
+    static var enCours: String { Langue.texte("Enregistrement…") }
 }

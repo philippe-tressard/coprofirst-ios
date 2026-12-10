@@ -15,8 +15,8 @@ enum GesteSuite: String, CaseIterable, Identifiable, Sendable, GesteDeMenu {
     var libelle: String {
         switch self {
         // Le titre de la boîte qui corrige une Suite (`SUITE.libelleModifier` du site).
-        case .modifier: "Modifier la suite"
-        case .signaler: "Signaler cette suite au conseil syndical"
+        case .modifier: Langue.texte("Modifier la suite")
+        case .signaler: Langue.texte("Signaler cette suite au conseil syndical")
         case .masquer: TextesMasquage.geste("…")
         case .supprimer: TextesSuite.supprimer
         }
@@ -63,28 +63,29 @@ enum GesteSuite: String, CaseIterable, Identifiable, Sendable, GesteDeMenu {
 /// `affaires-en-liste.ts`), écrits une fois.
 enum TextesSuite {
     /// Le bouton « ⋯ » d'une entrée, pour VoiceOver.
-    static let gestes = "Actions sur cette entrée"
-    static let supprimer = "Supprimer cette entrée"
-    static let confirmer = "Supprimer"
-    static let corrigee = "Entrée corrigée"
+    static var gestes: String { Langue.texte("Actions sur cette entrée") }
+    static var supprimer: String { Langue.texte("Supprimer cette entrée") }
+    static var confirmer: String { Langue.texte("Supprimer") }
+    static var corrigee: String { Langue.texte("Entrée corrigée") }
     /// L'avis d'une Suite qui change l'état (`affaires-en-liste.ts` du site).
-    static let statutMisAJour = "Statut mis à jour"
-    static let supprimee = "Entrée supprimée"
+    static var statutMisAJour: String { Langue.texte("Statut mis à jour") }
+    static var supprimee: String { Langue.texte("Entrée supprimée") }
     /// Le titre de la feuille : le mot du geste — « Modifier la suite » se tronquait
     /// entre « Annuler » et « Enregistrer », comme « Ajouter une suite » (`SUITE.court`).
-    static let titreCorrection = "Modifier"
-    static let etatDonne = "L'entrée porte ce changement d'état, à sa date."
-    static let etatDAvant = "L'état d'avant l'entrée : elle reste un commentaire."
+    static var titreCorrection: String { Langue.texte("Modifier") }
+    static var etatDonne: String { Langue.texte("L'entrée porte ce changement d'état, à sa date.") }
+    static var etatDAvant: String { Langue.texte("L'état d'avant l'entrée : elle reste un commentaire.") }
     /// Quand l'affaire n'a pas suivi la correction (#187) : laisser l'affaire dans son état.
-    static let laisser = "Laisser ainsi"
-    static let compris = "OK"
+    static var laisser: String { Langue.texte("Laisser ainsi") }
+    static var compris: String { Langue.texte("OK") }
 
     /// Appliquer à l'affaire l'état que le serveur propose (`etat_propose`, #187).
-    static func appliquer(_ etat: String) -> String { "Appliquer « \(etat) » à l’affaire" }
+    static func appliquer(_ etat: String) -> String { Langue.texte("Appliquer « \(etat) » à l’affaire") }
 
     /// La question posée avant d'effacer : ce qui disparaît, et ce qui ne change pas.
     static func question(_ suite: SuiteAffaire) -> String {
-        "L’entrée du \(FormatsDuSite.date(suite.date)) disparaît du fil. L’état de l’affaire ne change pas."
+        Langue.texte(
+            "L’entrée du \(FormatsDuSite.date(suite.date)) disparaît du fil. L’état de l’affaire ne change pas.")
     }
 }
 

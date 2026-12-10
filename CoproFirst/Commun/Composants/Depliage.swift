@@ -13,7 +13,8 @@ extension View {
     ///
     /// `actif: false` : rien à déplier (une règle sans détail) — ni état ni indication.
     func depliage(
-        ouvert: Bool, deplier: String, replier: String, etats: (ouvert: String, ferme: String) = ("déplié", "replié"),
+        ouvert: Bool, deplier: String, replier: String,
+        etats: (ouvert: String, ferme: String) = (Langue.texte("déplié"), Langue.texte("replié")),
         actif: Bool = true
     ) -> some View {
         accessibilityValue(actif ? (ouvert ? etats.ouvert : etats.ferme) : "")

@@ -37,7 +37,7 @@ enum Fichiers {
     /// « PDF », « WORD », « EXCEL » — le type montré (`typeFichier` du site).
     static func typeAffiche(_ chemin: String) -> String {
         let ext = extensionDe(nomAffiche(chemin)).uppercased()
-        return ext.isEmpty ? "FICHIER" : FichiersDuSite.familles[ext] ?? ext
+        return ext.isEmpty ? Langue.texte("FICHIER") : FichiersDuSite.familles[ext] ?? ext
     }
 
     /// Le nom montré, sans son extension (`nomSansExtension` du site).

@@ -12,8 +12,8 @@ enum GesteMessage: String, CaseIterable, Identifiable, Sendable, GesteDeMenu {
 
     var libelle: String {
         switch self {
-        case .modifier: "Modifier mon message"
-        case .supprimer: "Supprimer mon message"
+        case .modifier: Langue.texte("Modifier mon message")
+        case .supprimer: Langue.texte("Supprimer mon message")
         }
     }
 
@@ -41,15 +41,15 @@ enum GesteMessage: String, CaseIterable, Identifiable, Sendable, GesteDeMenu {
 /// Les mots des gestes d'un message, ceux du site (`FilMessagesTicket.svelte`), écrits une fois.
 enum TextesMessage {
     /// Le bouton « ⋯ » d'un message, pour VoiceOver.
-    static let gestes = "Actions sur mon message"
+    static var gestes: String { Langue.texte("Actions sur mon message") }
     /// La question avant de retirer : le message part aussi de l'Historique (son miroir).
-    static let question = "Supprimer ce message ? Il disparaît aussi de l’Historique."
-    static let confirmer = "Supprimer"
-    static let corrige = "Message modifié"
-    static let supprime = "Message supprimé"
+    static var question: String { Langue.texte("Supprimer ce message ? Il disparaît aussi de l’Historique.") }
+    static var confirmer: String { Langue.texte("Supprimer") }
+    static var corrige: String { Langue.texte("Message modifié") }
+    static var supprime: String { Langue.texte("Message supprimé") }
     /// Le titre de la feuille, et son bouton.
-    static let titreCorrection = "Modifier"
-    static let enregistrer = "Enregistrer"
+    static var titreCorrection: String { Langue.texte("Modifier") }
+    static var enregistrer: String { Langue.texte("Enregistrer") }
 }
 
 /// Un geste d'un menu « ⋯ » : celui d'une entrée de l'Historique (`GesteSuite`), celui

@@ -86,7 +86,7 @@ struct PiecesJointesView: View {
                 apercus = urls
                 apercu = urls[rang]
             } catch {
-                echec = ErreurService.phrase(error, sinon: "La pièce jointe n'a pas pu s'ouvrir.")
+                echec = ErreurService.phrase(error, sinon: Langue.texte("La pièce jointe n'a pas pu s'ouvrir."))
             }
         }
     }

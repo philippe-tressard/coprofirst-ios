@@ -38,9 +38,12 @@ struct DetailAffaireView: View {
 
     /// La forme d'une affaire, le temps qu'elle arrive.
     static let squelette = DetailAffaire(
-        id: 0, numero: "A-0000", titre: "Une affaire de la résidence qui se charge",
-        description: String(repeating: "Le détail de l'affaire arrive. ", count: 5), categorie: "",
-        statut: "ouvert", urgente: false, creeLe: .now, auteur: "Le conseil syndical", lieu: "Bâtiment",
+        id: 0, numero: "A-0000",
+        titre: "Une affaire de la résidence qui se charge",  // langue : squelette masqué (redacted), jamais lu
+        description: String(
+            repeating: "Le détail de l'affaire arrive. ", count: 5),  // langue : squelette masqué (redacted), jamais lu
+        categorie: "", statut: "ouvert", urgente: false, creeLe: .now,
+        auteur: "Le conseil syndical", lieu: "Bâtiment",  // langue : squelette masqué (redacted), jamais lu
         suites: [])
 }
 

@@ -31,9 +31,13 @@ struct SondageView: View {
     }
 
     static let squelette = DetailSondage(
-        id: 0, question: "Une question posée à la résidence", description: "Le sondage se charge.",
+        id: 0,
+        question: "Une question posée à la résidence",  // langue : squelette masqué (redacted), jamais lu
+        description: "Le sondage se charge.",  // langue : squelette masqué (redacted), jamais lu
         options: (1...3).map {
-            OptionSondage(id: $0, libelle: "Une réponse possible", champLibre: false, nbVotes: nil, reponsesLibres: [])
+            OptionSondage(
+                id: $0, libelle: "Une réponse possible",  // langue : squelette masqué (redacted), jamais lu
+                champLibre: false, nbVotes: nil, reponsesLibres: [])
         },
         monVote: nil, cloture: false, clotureLe: nil, resultatsVisibles: false, commentaires: [], moi: nil)
 }

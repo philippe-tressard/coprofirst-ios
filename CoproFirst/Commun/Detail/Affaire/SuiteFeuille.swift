@@ -44,7 +44,7 @@ struct SuiteFeuille: View {
         let proposes = SaisieSuite.etats(pour: affaire)
         let etats = corrigee == nil || saisie.suiviCorrigeable(parmi: proposes.map(\.code)) ? proposes : []
         // Le mot court du site (`SUITE.court`) : le libellé entier se tronquait entre les boutons.
-        FeuilleDeSaisie(titre: corrigee == nil ? "Suite" : TextesSuite.titreCorrection, erreur: erreur) {
+        FeuilleDeSaisie(titre: corrigee == nil ? Langue.texte("Suite") : TextesSuite.titreCorrection, erreur: erreur) {
             if !etats.isEmpty {
                 Section {
                     Picker("État", selection: $saisie.statut) {
@@ -74,7 +74,8 @@ struct SuiteFeuille: View {
 
     private var piedDuSuivi: String {
         if corrigee != nil { return saisie.changeEtat ? TextesSuite.etatDonne : TextesSuite.etatDAvant }
-        return saisie.changeEtat ? "L'affaire changera d'état." : "Garder l'état : un commentaire seul."
+        return saisie.changeEtat
+            ? Langue.texte("L'affaire changera d'état.") : Langue.texte("Garder l'état : un commentaire seul.")
     }
 
     /// Le texte de l'entrée. Celui qu'on corrige et que l'app ne sait pas réécrire sans
@@ -94,7 +95,8 @@ struct SuiteFeuille: View {
             Section("Commentaire") {
                 TextField(
                     saisie.changeEtat
-                        ? "Un mot sur ce changement (facultatif)" : "Ajoutez un commentaire de suivi…",
+                        ? Langue.texte("Un mot sur ce changement (facultatif)")
+                        : Langue.texte("Ajoutez un commentaire de suivi…"),
                     text: $saisie.contenu, axis: .vertical
                 )
                 .lineLimit(4...12)
@@ -121,7 +123,7 @@ struct SuiteFeuille: View {
                 envoyee(TextesSuite.corrigee)
             } else {
                 try await service.ajouterSuite(saisie, a: affaire.id, dans: installation)
-                envoyee(saisie.changeEtat ? TextesSuite.statutMisAJour : "Commentaire ajouté")
+                envoyee(saisie.changeEtat ? TextesSuite.statutMisAJour : Langue.texte("Commentaire ajouté"))
             }
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }

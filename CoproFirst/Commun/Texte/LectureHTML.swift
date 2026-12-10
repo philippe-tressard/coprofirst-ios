@@ -138,8 +138,9 @@ enum Entites {
         "times": "×", "copy": "©", "reg": "®", "trade": "™", "sup2": "²", "sup3": "³",
         "eacute": "é", "egrave": "è", "ecirc": "ê", "euml": "ë", "agrave": "à", "acirc": "â",
         "ccedil": "ç", "icirc": "î", "iuml": "ï", "ocirc": "ô", "ugrave": "ù", "ucirc": "û",
-        "uuml": "ü", "oelig": "œ", "aelig": "æ", "Eacute": "É", "Egrave": "È", "Ecirc": "Ê",
-        "Agrave": "À", "Ccedil": "Ç", "OElig": "Œ", "shy": "",
+        "uuml": "ü", "oelig": "œ", "aelig": "æ", "shy": "",
+        "Eacute": "É", "Egrave": "È", "Ecirc": "Ê",  // langue : noms d'entités HTML, pas un texte
+        "Agrave": "À", "Ccedil": "Ç", "OElig": "Œ",  // langue : noms d'entités HTML, pas un texte
     ]
 
     static func decoder(_ texte: String) -> String {

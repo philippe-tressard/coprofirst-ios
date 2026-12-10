@@ -43,14 +43,16 @@ struct RepondreFeuille: View {
             }
             .padding(Mise.marge)
             .background(palette.bg)
-            .navigationTitle(corrige == nil ? "Répondre" : TextesMessage.titreCorrection)
+            .navigationTitle(corrige == nil ? Langue.texte("Répondre") : TextesMessage.titreCorrection)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(corrige == nil ? "Envoyer" : TextesMessage.enregistrer) { Task { await envoyer() } }
-                        .disabled(!aEnvoyer || enCours)
-                        .gesteEnLigne()
-                        .accessibilityIdentifier("repondre.envoyer")
+                    Button(corrige == nil ? Langue.texte("Envoyer") : TextesMessage.enregistrer) {
+                        Task { await envoyer() }
+                    }
+                    .disabled(!aEnvoyer || enCours)
+                    .gesteEnLigne()
+                    .accessibilityIdentifier("repondre.envoyer")
                 }
             }
             .onAppear {

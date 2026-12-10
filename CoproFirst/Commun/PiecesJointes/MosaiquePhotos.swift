@@ -55,8 +55,12 @@ struct MosaiquePhotos: View {
     }
 
     private func libelle(_ rang: Int, reste: Int) -> String {
-        let base = "Photo \(rang + 1) sur \(chemins.count)"
-        return reste > 0 ? "\(base), et \(reste) de plus" : base
+        // Une phrase entière par cas ; les nombres passent en `String` (#540).
+        let numero = String(rang + 1)
+        let total = String(chemins.count)
+        return reste > 0
+            ? Langue.texte("Photo \(numero) sur \(total), et \(String(reste)) de plus")
+            : Langue.texte("Photo \(numero) sur \(total)")
     }
 }
 
