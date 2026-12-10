@@ -82,7 +82,7 @@ struct FormulaireIdentite: View {
         .onAppear { if saisie.email.isEmpty { saisie = SaisieIdentite(compte) } }
     }
 
-    static let titre = "Informations personnelles"
+    static var titre: String { Langue.texte("Informations personnelles") }
 
     private func enregistrer() async {
         envoi = true
@@ -93,11 +93,11 @@ struct FormulaireIdentite: View {
             fermer()
             enregistre(
                 lien
-                    ? """
+                    ? Langue.texte("""
                         Un lien de confirmation a été envoyé à \(saisie.email). Votre adresse actuelle \
                         reste celle du compte jusqu’à ce que vous cliquiez dessus.
-                        """
-                    : "Profil mis à jour")
+                        """)
+                    : Langue.texte("Profil mis à jour"))
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error) }
         }
@@ -136,9 +136,12 @@ struct MotDePasseView: View {
             } footer: {
                 Text(
                     temporaire
-                        ? "Votre mot de passe est temporaire : saisissez-le, puis choisissez-en un nouveau "
-                            + "pour continuer."
-                        : "Il vous faut votre mot de passe actuel, puis le nouveau saisi deux fois.")
+                        ? Langue.texte(
+                            """
+                            Votre mot de passe est temporaire : saisissez-le, puis choisissez-en un nouveau pour \
+                            continuer.
+                            """)
+                        : Langue.texte("Il vous faut votre mot de passe actuel, puis le nouveau saisi deux fois."))
             }
             Section {
                 SecureField("Nouveau mot de passe", text: $nouveau).textContentType(.newPassword)
@@ -159,7 +162,12 @@ struct MotDePasseView: View {
                 Button {
                     Task { await modifier() }
                 } label: {
-                    Text(envoi ? "Modification…" : temporaire ? "Choisir ce mot de passe" : "Modifier le mot de passe")
+                    Text(
+                        envoi
+                            ? Langue.texte("Modification…")
+                            : temporaire
+                                ? Langue.texte("Choisir ce mot de passe") : Langue.texte("Modifier le mot de passe")
+                    )
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.plein)
@@ -179,16 +187,22 @@ struct MotDePasseView: View {
         .alert("Mot de passe modifié", isPresented: $reussi) { Button("OK") { fermer() } }
     }
 
-    static let titreTemporaire = "Choisir votre mot de passe"
+    static var titreTemporaire: String { Langue.texte("Choisir votre mot de passe") }
 
     /// Ce qui manque encore, ou rien quand le bouton peut s'ouvrir.
     private var attente: String? {
-        if actuel.isEmpty { return "Saisissez d’abord votre mot de passe \(temporaire ? "temporaire" : "actuel")." }
+        if actuel.isEmpty {
+            return temporaire
+                ? Langue.texte("Saisissez d’abord votre mot de passe temporaire.")
+                : Langue.texte("Saisissez d’abord votre mot de passe actuel.")
+        }
         if nouveau.count < TablesProfil.longueurMinimaleMotDePasse {
             let minimum = TablesProfil.longueurMinimaleMotDePasse
-            return "Le nouveau mot de passe doit faire \(minimum) caractères au minimum."
+            return Langue.texte("Le nouveau mot de passe doit faire \(minimum) caractères au minimum.")
         }
-        if nouveau != confirmation { return "Les deux saisies du nouveau mot de passe doivent être identiques." }
+        if nouveau != confirmation {
+            return Langue.texte("Les deux saisies du nouveau mot de passe doivent être identiques.")
+        }
         return nil
     }
 

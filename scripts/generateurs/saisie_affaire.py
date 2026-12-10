@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import json
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, ecrire_table, element, tableau_calcule, texte
 
 SOURCES: list[str] = []  # tables-clients.json et constantes-clients.json de la release (#356)
 #: Les constantes du serveur, publiées (`constantes-clients.json`).
@@ -59,17 +59,13 @@ def tables(ctx, modes: list[str], sections: list[str]) -> str:
     return (
         "    /// Les choix du Profil, dans l'ordre du site : les modes que le serveur ENREGISTRE\n"
         "    /// (`MODES`) — « Selon mon rôle » n'en est pas un (coprofirst#2615).\n"
-        "    static let options: [OptionSaisie] = [\n"
-        + "".join(
-            f"        OptionSaisie(code: {chaine(o['val'])}, libelle: {chaine(o['label'])}, "
-            f"detail: {chaine(o['desc'])}),\n"
-            for o in options)
-        + "    ]\n"
-        "    /// La phrase discrète du formulaire (`LIBELLE_MODE`).\n"
-        "    static let libellesMode: [String: String] = [\n"
-        + "".join(f"        {chaine(m)}: {chaine(libelles[m])},\n" for m in modes)
-        + "    ]\n"
-        "    /// Les sections d'une affaire, dans l'ordre du cadre (`TICKET`) : le vocabulaire de\n"
+        + tableau_calcule("options", "[OptionSaisie]", [
+            element("OptionSaisie", ("libelle", "detail"), 12, code=o["val"], libelle=o["label"], detail=o["desc"])
+            for o in options])
+        + "    /// La phrase discrète du formulaire (`LIBELLE_MODE`).\n"
+        + tableau_calcule("libellesMode", "[String: String]",
+                          [f"            {chaine(m)}: {texte(libelles[m])},\n" for m in modes])
+        + "    /// Les sections d'une affaire, dans l'ordre du cadre (`TICKET`) : le vocabulaire de\n"
         "    /// `sections_essentielles`.\n"
         "    static let sectionsAffaire: [String] = [\n"
         + "".join(f"        {chaine(s)},\n" for s in sections)

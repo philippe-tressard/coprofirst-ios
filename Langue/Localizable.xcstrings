@@ -1,0 +1,1928 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "" : {
+      "shouldTranslate" : false
+    },
+    " " : {
+      "shouldTranslate" : false
+    },
+    " ; l'administration de la résidence la traite sous %lld jours au plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "; the residence's administration handles it within %lld days at most."
+          }
+        }
+      }
+    },
+    " L'administration de la résidence la traite sous %lld jours au plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " The residence's administration handles it within %lld days at most."
+          }
+        }
+      }
+    },
+    "%@" : {
+      "shouldTranslate" : false
+    },
+    "%@ %@" : {
+      "shouldTranslate" : false
+    },
+    "%@ (%@)" : {
+      "shouldTranslate" : false
+    },
+    "%@ (%lld)" : {
+      "shouldTranslate" : false
+    },
+    "%@ : %@" : {
+      "shouldTranslate" : false
+    },
+    "%@%@" : {
+      "shouldTranslate" : false
+    },
+    "%@%@%@" : {
+      "shouldTranslate" : false
+    },
+    "%@, %@" : {
+      "shouldTranslate" : false
+    },
+    "%@, %lld affaires" : {},
+    "%@. En saisie essentielle, les autres sections se rangent dans « Plus de détails », avec leur valeur par défaut. Ce choix vaut pour votre compte, sur tous vos appareils." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. In essential entry, the other sections are tucked into “More details”, with their default value. This choice applies to your account, on all your devices."
+          }
+        }
+      }
+    },
+    "%@facultatif" : {},
+    "%lld" : {
+      "shouldTranslate" : false
+    },
+    "%lld %%" : {
+      "shouldTranslate" : false
+    },
+    "%lld affaire(s) suivie(s)" : {},
+    "%lld affaires" : {},
+    "%lld filtre(s) retenu(s)" : {},
+    "%lld réponses" : {},
+    "%lld sur 5" : {},
+    "%lld votants" : {},
+    "%lld votes" : {},
+    "%lld étoile sur 5" : {},
+    "%lld étoiles sur 5" : {},
+    "%lld, %lld affaire(s)" : {},
+    "%lld/%lld extrait%@ vérifié%@" : {},
+    "*" : {
+      "shouldTranslate" : false
+    },
+    "**%@** %@" : {
+      "shouldTranslate" : false
+    },
+    "+%lld" : {
+      "shouldTranslate" : false
+    },
+    "+33 6 39 98 00 00" : {
+      "shouldTranslate" : false
+    },
+    "01/01/2026" : {
+      "shouldTranslate" : false
+    },
+    "1 réponse" : {},
+    "1 votant" : {},
+    "Abandonner cette affaire ?" : {},
+    "Abandonner la saisie" : {},
+    "Acceptez-vous que cet avis soit lu de tous et publié sur coprofirst.fr ?" : {},
+    "Actif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        }
+      }
+    },
+    "Activer" : {},
+    "Actualité" : {},
+    "Adresse e-mail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address"
+          }
+        }
+      }
+    },
+    "Affaire" : {},
+    "Afficher le mot de passe" : {},
+    "Afficher mes coordonnées aux autres résidents" : {},
+    "Ajouter à Calendrier" : {},
+    "Ajoutez un commentaire de suivi…" : {},
+    "Annonce" : {},
+    "Annonce introuvable" : {},
+    "Annuler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Aperçu du fil d'une résidence" : {},
+    "Appairer une TV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair a TV"
+          }
+        }
+      }
+    },
+    "Apparence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "Approuvée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved"
+          }
+        }
+      }
+    },
+    "Archiver" : {},
+    "Archivée" : {},
+    "Aucun filtre" : {},
+    "Aucune" : {},
+    "Aucune TV appairée pour le moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No TV paired yet."
+          }
+        }
+      }
+    },
+    "Aucune affaire" : {},
+    "Aucune affaire trouvée" : {},
+    "Aucune archive" : {},
+    "Aucune lecture pour le moment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not read yet"
+          }
+        }
+      }
+    },
+    "Automatique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "Autre agenda…" : {},
+    "Avis sur le règlement" : {},
+    "Baux" : {},
+    "Bientôt" : {},
+    "Bât. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block %@"
+          }
+        }
+      }
+    },
+    "Bâtiment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        }
+      }
+    },
+    "Bâtiment souhaité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requested block"
+          }
+        }
+      }
+    },
+    "Caméra indisponible" : {},
+    "Caractéristiques" : {},
+    "Catégorie" : {},
+    "Ce choix vaut pour cet appareil : il est retenu par l'app, pas par votre compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This choice applies to this device: the app remembers it, not your account."
+          }
+        }
+      }
+    },
+    "Ce choix vaut pour votre compte, sur tous vos appareils. Les textes rédigés par la copropriété restent dans leur langue." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This choice applies to your account, on all your devices. Texts written by the co-owned building stay in their own language."
+          }
+        }
+      }
+    },
+    "Ce que j'affiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What I show"
+          }
+        }
+      }
+    },
+    "Ce que publie %@ est masqué pour vous" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What %@ posts is hidden from you"
+          }
+        }
+      }
+    },
+    "Ce qui a manqué%@" : {},
+    "Ce qui concerne votre compte — validation, rôle, demande traitée — vous parvient toujours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anything about your account — approval, role, request handled — always reaches you."
+          }
+        }
+      }
+    },
+    "Ce qui me concerne" : {},
+    "Ce qui vous a manqué" : {},
+    "Cet appareil ne peut pas lire de QR code. Saisissez l'adresse du site." : {},
+    "Cette réponse\n\nCette action est irréversible." : {},
+    "Cette réponse inclut un champ de précision" : {},
+    "Cette saisie diffère du nouveau mot de passe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This entry differs from the new password."
+          }
+        }
+      }
+    },
+    "Champ de précision" : {},
+    "Changer de résidence" : {},
+    "Chargement" : {},
+    "Chargement des catégories" : {},
+    "Choisir ce mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose this password"
+          }
+        }
+      }
+    },
+    "Choisir votre mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your password"
+          }
+        }
+      }
+    },
+    "Clair" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
+    "Clore cette affaire ?" : {},
+    "Clore sans fusionner" : {},
+    "Clôture le %@" : {},
+    "Cochée" : {},
+    "Code affiché par la TV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code shown on the TV"
+          }
+        }
+      }
+    },
+    "Collecte de statistiques désactivée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistics collection turned off."
+          }
+        }
+      }
+    },
+    "Collecte de statistiques réactivée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistics collection turned back on."
+          }
+        }
+      }
+    },
+    "Commentaire" : {},
+    "Communauté" : {},
+    "Complète" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full"
+          }
+        }
+      }
+    },
+    "Composants tiers" : {},
+    "Confirmation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation"
+          }
+        }
+      }
+    },
+    "Confirmer la demande" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm the request"
+          }
+        }
+      }
+    },
+    "Conformément au RGPD, vous pouvez exercer vos droits d'accès, rectification, portabilité et effacement en contactant le responsable de traitement à l'adresse indiquée dans la politique de confidentialité." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under the GDPR, you can exercise your rights of access, rectification, portability and erasure by contacting the data controller at the address given in the privacy policy."
+          }
+        }
+      }
+    },
+    "Connectez-vous à votre espace" : {},
+    "Continuer" : {},
+    "Continuer la saisie" : {},
+    "Copier le lien" : {},
+    "Copier le numéro" : {},
+    "Copro. résident%@Actif" : {},
+    "CoproFirst" : {},
+    "Créer, modifier ou stopper un sondage se fait sur le site." : {},
+    "De mon ou mes bâtiments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From my block(s)"
+          }
+        }
+      }
+    },
+    "De quoi s'agit-il ?" : {},
+    "Demande de modification" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change request"
+          }
+        }
+      }
+    },
+    "Demande de suppression envoyée le %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion request sent on %@."
+          }
+        }
+      }
+    },
+    "Demande de suppression envoyée. Un accusé de réception vous est adressé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion request sent. An acknowledgement is on its way to you."
+          }
+        }
+      }
+    },
+    "Demande de suppression retirée : votre compte est conservé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion request withdrawn: your account is kept."
+          }
+        }
+      }
+    },
+    "Demande en attente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request pending"
+          }
+        }
+      }
+    },
+    "Demande envoyée au conseil syndical" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request sent to the co-owners' council"
+          }
+        }
+      }
+    },
+    "Demander l'accès" : {},
+    "Demander la suppression de mon compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request the deletion of my account"
+          }
+        }
+      }
+    },
+    "Demander une modification (profil / bâtiment)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request a change (profile / block)"
+          }
+        }
+      }
+    },
+    "Depuis le site" : {},
+    "Dernière connexion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last sign-in"
+          }
+        }
+      }
+    },
+    "Dernière lecture : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last read: %@"
+          }
+        }
+      }
+    },
+    "Des autres bâtiments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the other blocks"
+          }
+        }
+      }
+    },
+    "Description" : {},
+    "Diffusion sur coprofirst.fr" : {},
+    "Dites-nous ce qui ne va pas : c'est ce qui fait progresser le site." : {},
+    "Données de navigation effacées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browsing data erased."
+          }
+        }
+      }
+    },
+    "Décochée, vous voyez les actualités de toute la copropriété, sauf celles marquées confidentielles ; cochée, vous ne voyez que celles de votre bâtiment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unticked, you see the news of the whole co-owned building, except items marked confidential; ticked, you only see those of your block."
+          }
+        }
+      }
+    },
+    "Décrivez l'objet, son état, conditions de remise…" : {},
+    "Décrivez votre idée…" : {},
+    "Déplacer vers %@" : {},
+    "Déplacer vers…" : {},
+    "Dépliée" : {},
+    "Effacer la recherche" : {},
+    "Effacer mes données de navigation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erase my browsing data"
+          }
+        }
+      }
+    },
+    "En attente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending"
+          }
+        }
+      }
+    },
+    "En quelques mots" : {},
+    "Enregistrement…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        }
+      }
+    },
+    "Enregistrer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "Entrer dans la démonstration" : {},
+    "Envoi…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        }
+      }
+    },
+    "Envoyer" : {},
+    "Envoyer la demande" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the request"
+          }
+        }
+      }
+    },
+    "Erreur lors de l'enregistrement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error while saving"
+          }
+        }
+      }
+    },
+    "Erreur lors de l'export." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error during the export."
+          }
+        }
+      }
+    },
+    "Erreur lors de la mise à jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error during the update."
+          }
+        }
+      }
+    },
+    "Erreur lors de la suppression." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error during the deletion."
+          }
+        }
+      }
+    },
+    "Essayez un autre mot, ou incluez les Archives." : {},
+    "Essentielle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essential"
+          }
+        }
+      }
+    },
+    "Ex : Agence Dupont, Cabinet ABC…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Smith Agency, ABC Partners…"
+          }
+        }
+      }
+    },
+    "Ex : Gestionnaire, Mandataire…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Property manager, Letting agent…"
+          }
+        }
+      }
+    },
+    "Ex. Enfin une résidence où l'on sait ce qui se passe" : {},
+    "Ex. Lave-linge presque neuf" : {},
+    "Ex. Vélos électriques en libre-service" : {},
+    "Expliquez brièvement…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explain briefly…"
+          }
+        }
+      }
+    },
+    "Export prêt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export ready."
+          }
+        }
+      }
+    },
+    "Exporter mes données de navigation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export my browsing data"
+          }
+        }
+      }
+    },
+    "Fermer" : {},
+    "Filtrer" : {},
+    "Fonction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Job title"
+          }
+        }
+      }
+    },
+    "Format %@" : {},
+    "Historique des demandes (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request history (%lld)"
+          }
+        }
+      }
+    },
+    "Idée" : {},
+    "Idée introuvable" : {},
+    "Il vous faut votre mot de passe actuel, puis le nouveau saisi deux fois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need your current password, then the new one entered twice."
+          }
+        }
+      }
+    },
+    "Impossible d'afficher le Kanban" : {},
+    "Impossible d'afficher les affaires" : {},
+    "Impossible d'afficher les archives" : {},
+    "Impossible de lire l'état de votre demande : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request's status could not be read: %@"
+          }
+        }
+      }
+    },
+    "Inactif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive"
+          }
+        }
+      }
+    },
+    "Inchangé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unchanged"
+          }
+        }
+      }
+    },
+    "Inclure les archives (%@)" : {},
+    "Informations légales" : {},
+    "Informations personnelles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal details"
+          }
+        }
+      }
+    },
+    "L'annonce « %@ »\n\nCette action est irréversible." : {},
+    "L'aperçu de l'annonce arrive, sur deux lignes au plus." : {},
+    "L'objet" : {},
+    "La langue n'a pas pu être enregistrée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The language could not be saved"
+          }
+        }
+      }
+    },
+    "La photo de profil et l'étage de votre logement se règlent sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile photo and your home's floor are set on the website."
+          }
+        }
+      }
+    },
+    "La résidence" : {},
+    "La résidence n'a pas encore publié ce texte." : {},
+    "Langue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "Langue de l'interface" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface language"
+          }
+        }
+      }
+    },
+    "Le document se télécharge." : {},
+    "Le fil se remplira des affaires, actualités et documents de la résidence." : {},
+    "Le geste n'a pas abouti" : {},
+    "Le geste « Masquer ce que publie… » se trouve sur une annonce, une réponse ou un message." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The “Hide what … posts” action is on a listing, a reply or a message."
+          }
+        }
+      }
+    },
+    "Le liseré doré : une affaire résolue y alimente le carnet d'entretien." : {},
+    "Le motif sera transmis au conseil syndical, avec le contenu concerné." : {},
+    "Le nouveau mot de passe doit faire %lld caractères au minimum." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new password must be at least %lld characters long."
+          }
+        }
+      }
+    },
+    "Le problème, en détail" : {},
+    "Le rapport n'a pas pu s'ouvrir." : {},
+    "Le réglage de la saisie n'a pas pu être enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The entry setting could not be saved"
+          }
+        }
+      }
+    },
+    "Les affaires closes et les actualités passées rejoignent cet onglet." : {},
+    "Les champs qu’il faut, rien de plus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fields you need, nothing more"
+          }
+        }
+      }
+    },
+    "Les deux saisies du nouveau mot de passe doivent être identiques." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both entries of the new password must match."
+          }
+        }
+      }
+    },
+    "Les modifications du profil d'utilisateur et du bâtiment sont soumises à validation du conseil syndical." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to the user profile and the block are subject to the co-owners' council's approval."
+          }
+        }
+      }
+    },
+    "Les photos s'ajoutent ensuite, depuis l'annonce sur le site." : {},
+    "Les réglages marqués « par défaut » n'ont jamais été modifiés : enregistrez pour en faire votre choix." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings marked “default” have never been changed: save to make them your choice."
+          }
+        }
+      }
+    },
+    "Lieu" : {},
+    "Lieu : %@" : {},
+    "Maintenance%@Ascenseurs" : {},
+    "Masquer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
+    "Masquer ce que publie %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide what %@ posts"
+          }
+        }
+      }
+    },
+    "Masquer ce que publie %@ ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide what %@ posts?"
+          }
+        }
+      }
+    },
+    "Masquer le mot de passe" : {},
+    "Membre depuis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member since"
+          }
+        }
+      }
+    },
+    "Mes TV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My TVs"
+          }
+        }
+      }
+    },
+    "Mes appareils" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My devices"
+          }
+        }
+      }
+    },
+    "Mes autres résidences" : {},
+    "Messages" : {},
+    "Modification…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating…"
+          }
+        }
+      }
+    },
+    "Modifier" : {},
+    "Modifier le mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the password"
+          }
+        }
+      }
+    },
+    "Modifier mes informations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit my details"
+          }
+        }
+      }
+    },
+    "Mon logement : %@" : {},
+    "Mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        }
+      }
+    },
+    "Mot de passe actuel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current password"
+          }
+        }
+      }
+    },
+    "Mot de passe modifié" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password changed"
+          }
+        }
+      }
+    },
+    "Mot de passe oublié ?" : {},
+    "Mot de passe temporaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporary password"
+          }
+        }
+      }
+    },
+    "Motif (facultatif)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason (optional)"
+          }
+        }
+      }
+    },
+    "Motif / justification" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason / justification"
+          }
+        }
+      }
+    },
+    "N'afficher que les contenus de mon ou mes bâtiments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only show content from my block(s)"
+          }
+        }
+      }
+    },
+    "Nature" : {},
+    "Ne plus masquer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop hiding"
+          }
+        }
+      }
+    },
+    "Nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surname"
+          }
+        }
+      }
+    },
+    "Nom de la TV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV name"
+          }
+        }
+      }
+    },
+    "Non" : {},
+    "Non cochée" : {},
+    "Non lue" : {},
+    "Non précisé" : {},
+    "Note" : {},
+    "Notifications dans l'application" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In-app notifications"
+          }
+        }
+      }
+    },
+    "Notifications par e-mail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email notifications"
+          }
+        }
+      }
+    },
+    "Nouveau mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New password"
+          }
+        }
+      }
+    },
+    "Nouveau profil d'utilisateur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New user profile"
+          }
+        }
+      }
+    },
+    "Nouvel accès ou déclaration" : {},
+    "Nouvelle affaire" : {},
+    "Négociable" : {},
+    "OK" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Onglet" : {},
+    "Onglets" : {},
+    "Oublier toutes les résidences" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget all residences"
+          }
+        }
+      }
+    },
+    "Oui" : {},
+    "Oui, effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, erase"
+          }
+        }
+      }
+    },
+    "Ouvre Mes lots & accès" : {},
+    "Ouvre l'annuaire du syndic" : {},
+    "Ouvre la connexion à cette résidence" : {},
+    "Ouvre le document" : {},
+    "Ouvre le document." : {},
+    "Ouvre le rapport" : {},
+    "Ouvre le site de la résidence" : {},
+    "Ouvre les photos en grand." : {},
+    "Ouvre un lien hors de l'app" : {},
+    "Ouvrir sur le site" : {},
+    "Où en est cette annonce ?" : {},
+    "Partager l'export" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the export"
+          }
+        }
+      }
+    },
+    "Partager le lien" : {},
+    "Partager…" : {},
+    "Pas encore de compte ?" : {},
+    "Personne n’est masqué" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody is hidden"
+          }
+        }
+      }
+    },
+    "Personnes masquées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden people"
+          }
+        }
+      }
+    },
+    "Photo indisponible" : {},
+    "Pièces jointes%@%lld" : {},
+    "Plus" : {},
+    "Plus d'actions" : {},
+    "Plus tard" : {},
+    "Plusieurs lieux sont désignés : ils se modifient depuis le site." : {},
+    "Politique de confidentialité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        }
+      }
+    },
+    "Pourquoi signalez-vous ce contenu ?" : {},
+    "Prix (€)" : {},
+    "Prix négociable" : {},
+    "Profil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        }
+      }
+    },
+    "Profil d'utilisateur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User profile"
+          }
+        }
+      }
+    },
+    "Profil mis à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile updated"
+          }
+        }
+      }
+    },
+    "Préciser dans %@%@" : {},
+    "Préférences enregistrées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences saved"
+          }
+        }
+      }
+    },
+    "Prénom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First name"
+          }
+        }
+      }
+    },
+    "Prénom NOM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First name SURNAME"
+          }
+        }
+      }
+    },
+    "Prénom Nom du compte" : {},
+    "Prénom Nom du demandeur" : {},
+    "Préparation du rendez-vous…" : {},
+    "Qui la lit" : {},
+    "Qui le lit" : {},
+    "Reconnue" : {},
+    "Refuser la collecte de statistiques de navigation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refuse the collection of browsing statistics"
+          }
+        }
+      }
+    },
+    "Rejetée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejected"
+          }
+        }
+      }
+    },
+    "Repliée" : {},
+    "Restaurer" : {},
+    "Retirer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "Retirer cette TV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this TV"
+          }
+        }
+      }
+    },
+    "Retirer la TV %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the TV %@"
+          }
+        }
+      }
+    },
+    "Retirer ma demande" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw my request"
+          }
+        }
+      }
+    },
+    "Retirer mon vote" : {},
+    "Rien de neuf" : {},
+    "Rédigée avec l'assistant" : {},
+    "Réessayer" : {},
+    "Répondre" : {},
+    "Répondre aux avis et retenir ceux de coprofirst.fr se fait sur le site." : {},
+    "Résidence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Residence"
+          }
+        }
+      }
+    },
+    "Résidence : %@" : {},
+    "Résidence reconnue : %@" : {},
+    "Résidences" : {},
+    "Rôles : %@" : {},
+    "Saisie complète" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full entry"
+          }
+        }
+      }
+    },
+    "Saisie d'une affaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case entry"
+          }
+        }
+      }
+    },
+    "Saisie essentielle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essential entry"
+          }
+        }
+      }
+    },
+    "Saisissez d’abord votre mot de passe actuel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First enter your current password."
+          }
+        }
+      }
+    },
+    "Saisissez d’abord votre mot de passe temporaire." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First enter your temporary password."
+          }
+        }
+      }
+    },
+    "Salon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Living room"
+          }
+        }
+      }
+    },
+    "Scanner le QR code" : {},
+    "Scanner le QR code de la fiche d'arrivée" : {},
+    "Se connecter" : {},
+    "Se déconnecter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        }
+      }
+    },
+    "Signaler" : {},
+    "Signaler cette idée au conseil syndical" : {},
+    "Signaler cette réponse" : {},
+    "Signaler l'annonce" : {},
+    "Signaler la réponse de l'assistant" : {},
+    "Signalez un problème ou posez une question au conseil syndical." : {},
+    "Société" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Company"
+          }
+        }
+      }
+    },
+    "Sombre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        }
+      }
+    },
+    "Statut : %@" : {},
+    "Statut du compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account status"
+          }
+        }
+      }
+    },
+    "Statut — Bâtiment" : {},
+    "Suit le réglage de l’appareil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follows the device setting"
+          }
+        }
+      }
+    },
+    "Suivi" : {},
+    "Supprimer" : {},
+    "Supprimer définitivement" : {},
+    "Supprimer mon compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete my account"
+          }
+        }
+      }
+    },
+    "Sur votre Apple TV, ouvrez l'application CoproFirst : elle affiche un code de huit lettres, valable dix minutes. Saisissez-le ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your Apple TV, open the CoproFirst app: it shows an eight-letter code, valid for ten minutes. Enter it here."
+          }
+        }
+      }
+    },
+    "Sécurité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Security"
+          }
+        }
+      }
+    },
+    "TV retirée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV removed"
+          }
+        }
+      }
+    },
+    "Texte remplacé depuis" : {},
+    "Thème" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        }
+      }
+    },
+    "Titre" : {},
+    "Total" : {},
+    "Toujours clair" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always light"
+          }
+        }
+      }
+    },
+    "Toujours sombre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always dark"
+          }
+        }
+      }
+    },
+    "Toute personne devant l'écran verra ce que vous voyez. N'appairez que la TV que vous avez sous les yeux : un code transmis par quelqu'un d'autre lui ouvrirait votre compte en lecture." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone in front of the screen will see what you see. Only pair the TV right in front of you: a code passed on by someone else would open your account to them for reading."
+          }
+        }
+      }
+    },
+    "Toutes catégories" : {},
+    "Toutes les natures" : {},
+    "Toutes les sections, pour qualifier et suivre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every section, to qualify and follow up"
+          }
+        }
+      }
+    },
+    "Tri" : {},
+    "Type" : {},
+    "Téléphone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone"
+          }
+        }
+      }
+    },
+    "Un bogue concerne le site, pas un lieu de la copropriété." : {},
+    "Un lien de confirmation a été envoyé à %@. Votre adresse actuelle reste celle du compte jusqu’à ce que vous cliquiez dessus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A confirmation link has been sent to %@. Your current address remains the account's until you click it."
+          }
+        }
+      }
+    },
+    "Un lien de confirmation partira à la nouvelle adresse et un avis à l’actuelle, qui reste celle de votre compte — connexion comprise — jusqu’à ce que vous cliquiez sur le lien." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A confirmation link will go to the new address and a notice to the current one, which remains your account's — sign-in included — until you click the link."
+          }
+        }
+      }
+    },
+    "Un mot sur ce changement (facultatif)" : {},
+    "Un prestataire de la résidence" : {},
+    "Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez une affaire, elle sera suivie jusqu'à sa résolution." : {},
+    "Une annonce de hall" : {},
+    "Une autre résidence" : {},
+    "Urgente" : {},
+    "Utiliser le mot de passe" : {},
+    "Voir l'affaire" : {},
+    "Voir les identifiants publics" : {},
+    "Voir sur le site" : {},
+    "Vos droits (RGPD)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rights (GDPR)"
+          }
+        }
+      }
+    },
+    "Voter pour cette idée" : {},
+    "Votre Apple TV affiche vos alertes, le Fil et la Communauté, tels que vous les voyez dans CoproFirst. Elle ne peut rien modifier, et reste en service tant qu'elle s'allume au moins une fois par mois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Apple TV shows your alerts, the Feed and the Community, just as you see them in CoproFirst. It cannot change anything, and stays in service as long as it is switched on at least once a month."
+          }
+        }
+      }
+    },
+    "Votre avis se lit de vous et du conseil syndical. À partir de %lld étoiles, vous pourrez accepter qu'il se lise de tous." : {},
+    "Votre avis…" : {},
+    "Votre mot de passe" : {},
+    "Votre mot de passe est changé. La résidence n'a pas pu être relue : tirez vers le bas pour l'ouvrir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password is changed. The residence could not be reloaded: pull down to open it."
+          }
+        }
+      }
+    },
+    "Votre mot de passe est temporaire : saisissez-le, puis choisissez-en un nouveau pour continuer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password is temporary: enter it, then choose a new one to continue."
+          }
+        }
+      }
+    },
+    "Votre mot de passe, pour confirmer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password, to confirm"
+          }
+        }
+      }
+    },
+    "Votre réponse" : {},
+    "Vous ne verrez plus ses annonces, ses réponses ni ses messages dans les affaires. Rien n’est supprimé, et cette personne n’en est pas avertie. Vous pourrez revenir sur ce choix dans votre profil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will no longer see their listings, replies or messages in cases. Nothing is deleted, and this person is not told. You can undo this choice in your profile."
+          }
+        }
+      }
+    },
+    "Vous ne voyez plus les annonces, les réponses ni les messages dans les affaires de ces personnes. Elles n’en sont pas averties, et rien n’est supprimé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You no longer see these people's listings, replies or messages in cases. They are not told, and nothing is deleted."
+          }
+        }
+      }
+    },
+    "Vous pouvez demander la suppression de votre compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can request the deletion of your account"
+          }
+        }
+      }
+    },
+    "Vous voyez de nouveau ce que publie %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You see what %@ posts again"
+          }
+        }
+      }
+    },
+    "Vous êtes ici" : {},
+    "XXXXXXXX" : {},
+    "adresse@example.com" : {},
+    "appairée le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "paired on %@"
+          }
+        }
+      }
+    },
+    "changement de type vers « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "type change to “%@”"
+          }
+        }
+      }
+    },
+    "depuis le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "since %@"
+          }
+        }
+      }
+    },
+    "déménagement vers %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "move to %@"
+          }
+        }
+      }
+    },
+    "https://…" : {},
+    "iPad" : {},
+    "iPhone" : {},
+    "requis" : {},
+    "residence.example.com" : {},
+    "réglage par défaut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "default setting"
+          }
+        }
+      }
+    },
+    "vous@example.com" : {},
+    "« %@ »" : {
+      "shouldTranslate" : false
+    },
+    "« %@ » arrive dans une prochaine version de l'app." : {},
+    "« %@ » cessera aussitôt d'afficher vos alertes, le Fil et la Communauté. Pour la remettre en service, il faudra l'appairer de nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” will immediately stop showing your alerts, the Feed and the Community. To bring it back into service, you will have to pair it again."
+          }
+        }
+      }
+    },
+    "« %@ » est appairée : la TV reçoit son accès dans quelques secondes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is paired: the TV receives its access within a few seconds."
+          }
+        }
+      }
+    },
+    "À propos" : {},
+    "État" : {},
+    "— Inchangé —" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— Unchanged —"
+          }
+        }
+      }
+    },
+    "⚠️ **%@** %@" : {
+      "shouldTranslate" : false
+    },
+    "⛔ %@" : {
+      "shouldTranslate" : false
+    },
+    "✉️ %@" : {
+      "shouldTranslate" : false
+    },
+    "✏️" : {
+      "shouldTranslate" : false
+    },
+    "✓" : {
+      "shouldTranslate" : false
+    },
+    "✓ %@" : {
+      "shouldTranslate" : false
+    },
+    "⭐" : {
+      "shouldTranslate" : false
+    },
+    "👤 %@" : {
+      "shouldTranslate" : false
+    },
+    "📁 Archives (%lld)" : {},
+    "📚 Dans la FAQ" : {}
+  },
+  "version" : "1.0"
+}

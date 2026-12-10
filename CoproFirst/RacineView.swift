@@ -63,6 +63,8 @@ struct RacineView: View {
             PageWebView(url: page.url).ignoresSafeArea()
         }
         .environment(\.palette, palette)
+        // La langue du compte de la résidence ouverte, sinon celle de l'appareil (#540).
+        .langueAppliquee(Langue.effective(choix: parcours.ouverteAJour?.profil?.langue))
         .themeChoisi()
         .animation(.smooth(duration: 0.35), value: parcours.ouverte)
         .animation(.smooth(duration: 0.35), value: parcours.ouverteAJour?.profil?.motDePasseAChanger)

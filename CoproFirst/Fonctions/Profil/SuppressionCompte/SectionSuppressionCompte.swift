@@ -57,13 +57,17 @@ struct SectionSuppressionCompte: View {
     }
 
     private func demandeEnvoyee(_ demande: DemandeSuppressionCompte) -> String {
-        "Demande de suppression envoyée le \(FormatsDuSite.date(demande.creeLe))."
-            + (demande.delaiJours.map { " L'administration de la résidence la traite sous \($0) jours au plus." } ?? "")
+        Langue.texte("Demande de suppression envoyée le \(FormatsDuSite.date(demande.creeLe)).")
+            + (demande.delaiJours.map {
+                Langue.texte(" L'administration de la résidence la traite sous \($0) jours au plus.")
+            } ?? "")
     }
 
     private func invitation(_ etat: EtatSuppressionCompte) -> String {
-        "Vous pouvez demander la suppression de votre compte"
-            + (etat.delaiJours.map { " ; l'administration de la résidence la traite sous \($0) jours au plus." } ?? ".")
+        Langue.texte("Vous pouvez demander la suppression de votre compte")
+            + (etat.delaiJours.map {
+                Langue.texte(" ; l'administration de la résidence la traite sous \($0) jours au plus.")
+            } ?? ".")
     }
 
     private var service: any ServiceSuppressionCompte { parcours.serviceSuppressionCompte }
@@ -81,7 +85,7 @@ struct SectionSuppressionCompte: View {
     private func demander(motDePasse: String, motif: String) async -> String? {
         do {
             _ = try await service.demanderSuppression(motDePasse: motDePasse, motif: motif, dans: installation)
-            phrase = "Demande de suppression envoyée. Un accusé de réception vous est adressé."
+            phrase = Langue.texte("Demande de suppression envoyée. Un accusé de réception vous est adressé.")
             await lire()
             return nil
         } catch {
@@ -94,7 +98,7 @@ struct SectionSuppressionCompte: View {
         defer { envoi = false }
         do {
             try await service.retirerDemandeSuppression(installation)
-            phrase = "Demande de suppression retirée : votre compte est conservé."
+            phrase = Langue.texte("Demande de suppression retirée : votre compte est conservé.")
             await lire()
         } catch {
             phrase = ErreurService.depuis(error).phrase
@@ -114,7 +118,7 @@ private struct DemandeSuppressionFeuille: View {
     @State private var refus: String?
 
     var body: some View {
-        FeuilleDeSaisie(titre: "Supprimer mon compte", erreur: nil) {
+        FeuilleDeSaisie(titre: Langue.texte("Supprimer mon compte"), erreur: nil) {
             Section {
                 ForEach(Array(etat.consequences.enumerated()), id: \.offset) { _, consequence in
                     Text(consequence).font(.subheadline)
@@ -131,7 +135,7 @@ private struct DemandeSuppressionFeuille: View {
             if let refus { MessageErreur(texte: refus) }
         } barre: {
             BoutonsFeuille(
-                envoi: envoi, libelle: "Confirmer la demande", actif: !motDePasse.isEmpty,
+                envoi: envoi, libelle: Langue.texte("Confirmer la demande"), actif: !motDePasse.isEmpty,
                 identifiant: "suppression.confirmer"
             ) {
                 envoi = true

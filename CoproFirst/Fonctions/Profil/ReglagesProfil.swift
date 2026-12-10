@@ -59,8 +59,8 @@ struct PreferencesView: View {
             }
             ForEach(TablesProfil.canauxNotifications, id: \.mon) { canal in
                 Section(canal.titre) {
-                    caseDe("De mon ou mes bâtiments", cle: canal.mon)
-                    caseDe("Des autres bâtiments", cle: canal.autres)
+                    caseDe(Langue.texte("De mon ou mes bâtiments"), cle: canal.mon)
+                    caseDe(Langue.texte("Des autres bâtiments"), cle: canal.autres)
                 }
             }
             Section {
@@ -125,10 +125,10 @@ struct PreferencesView: View {
             enregistre(neuf)
             withAnimation(.snappy) {
                 lecture.heritees = []
-                phrase = ("Préférences enregistrées", true)
+                phrase = (Langue.texte("Préférences enregistrées"), true)
             }
         } catch {
-            let echec = ErreurService.phrase(error, sinon: "Erreur lors de l'enregistrement")
+            let echec = ErreurService.phrase(error, sinon: Langue.texte("Erreur lors de l'enregistrement"))
             withAnimation(.snappy) { phrase = (echec, false) }
         }
     }
@@ -213,7 +213,12 @@ struct DemandeModificationView: View {
         }
     }
 
-    private static let etats = ["en_attente": "En attente", "approuvee": "Approuvée", "rejetee": "Rejetée"]
+    private static var etats: [String: String] {
+        [
+            "en_attente": Langue.texte("En attente"), "approuvee": Langue.texte("Approuvée"),
+            "rejetee": Langue.texte("Rejetée"),
+        ]
+    }
     /// Les états d'une demande close : seuls ils rouvrent le formulaire (#450).
     static let etatsClos: Set<String> = ["approuvee", "rejetee"]
 
@@ -222,8 +227,10 @@ struct DemandeModificationView: View {
 
     private func resume(_ demande: DemandeModification) -> String {
         [
-            demande.statutSouhaite.map { "changement de type vers « \(RolesUtilisateur.libelleStatut($0)) »" },
-            demande.batimentSouhaite.map { "déménagement vers \($0)" },
+            demande.statutSouhaite.map {
+                Langue.texte("changement de type vers « \(RolesUtilisateur.libelleStatut($0)) »")
+            },
+            demande.batimentSouhaite.map { Langue.texte("déménagement vers \($0)") },
         ].compactMap { $0 }.joined(separator: " + ").capitalisee
     }
 
@@ -242,7 +249,7 @@ struct DemandeModificationView: View {
         do {
             try await parcours.serviceProfil.demanderModification(
                 statut: statut, batiment: batiment, motif: motif, dans: installation)
-            phrase = ("Demande envoyée au conseil syndical", true)
+            phrase = (Langue.texte("Demande envoyée au conseil syndical"), true)
             await charger()
         } catch {
             phrase = (ErreurService.depuis(error).phrase, false)

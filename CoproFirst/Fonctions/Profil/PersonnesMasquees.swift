@@ -25,7 +25,7 @@ struct PersonnesMasqueesView: View {
         } contenu: { masques, _ in
             liste(masques.filter { !retires.contains($0.auteurId) })
         } squelette: {
-            liste([Masquage(auteurId: 0, auteur: "Prénom NOM", creeLe: .now)])
+            liste([Masquage(auteurId: 0, auteur: Langue.texte("Prénom NOM"), creeLe: .now)])
         }
         .background(palette.bg)
         .navigationTitle(TextesMasquage.titreListe)

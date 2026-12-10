@@ -15,8 +15,10 @@ struct MotDePasseTemporaireView: View {
     @State private var geste: GesteDeSortie?
 
     /// Changé, mais le compte n'a pas encore été relu (réseau) : tirer vers le bas le relit.
-    static let nonRelu =
-        "Votre mot de passe est changé. La résidence n'a pas pu être relue : tirez vers le bas pour l'ouvrir."
+    static var nonRelu: String {
+        Langue.texte(
+            "Votre mot de passe est changé. La résidence n'a pas pu être relue : tirez vers le bas pour l'ouvrir.")
+    }
 
     var body: some View {
         NavigationStack {

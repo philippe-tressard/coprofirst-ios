@@ -1,0 +1,271 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+"""Le CATALOGUE de traduction de l'app (#540) : `Localizable.xcstrings`, clés en français
+(la langue source, `standards/11` §8), valeurs en anglais.
+
+Les clés ne s'écrivent pas à la main : le compilateur les extrait de chaque texte
+localisable (`SWIFT_EMIT_LOC_STRINGS`, des `.stringsdata` dans les produits du build) ;
+`extraire` les reporte au catalogue — une clé neuve s'y ajoute sans traduction, une clé
+que plus aucun code n'emploie s'en retire. Les traductions se versent par `traduire`.
+
+    python3 scripts/catalogue.py extraire <dossier de build>   # les .stringsdata de chaque cible
+    python3 scripts/catalogue.py extraire <dossier> --verifier # la CI : rien à reporter, sinon rouge
+    python3 scripts/catalogue.py manquantes                    # les clés sans anglais (JSON)
+    python3 scripts/catalogue.py traduire <traductions.json>   # {clé: anglais | {one, other}}
+    python3 scripts/catalogue.py verifier                      # le garde-fou, sans build
+
+`verifier` (lancé par `verifier-depot.sh`) refuse : un catalogue illisible ou hors de sa
+forme ; une traduction dont les jetons de format (`%@`, `%lld`…) diffèrent de sa clé ; une
+traduction qui emploie un terme du glossaire du serveur sans sa traduction servie
+(`Langue/Glossaire.json`, la règle de `lint:catalogue` du site) ; plus de clés sans anglais
+que le plafond, qui ne fait que descendre.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+import unicodedata
+
+RACINE = pathlib.Path(__file__).resolve().parents[1]
+CATALOGUE = RACINE / "Langue" / "Localizable.xcstrings"
+GLOSSAIRE = RACINE / "Langue" / "Glossaire.json"
+TABLE = "Localizable"
+
+#: Les clés sans anglais, au plus — un plafond qui ne fait que DESCENDRE, jusqu'à 0 : l'app
+#: ne s'ouvre à l'anglais qu'à zéro (#540).
+PLAFOND_SANS_ANGLAIS = 224
+
+JETON = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSpaA]")
+
+
+# ── Lecture et écriture, à la forme d'Xcode ─────────────────────────────────────────
+
+
+def lire(chemin: pathlib.Path = CATALOGUE) -> dict:
+    if not chemin.exists():
+        return {"sourceLanguage": "fr", "strings": {}, "version": "1.0"}
+    return json.loads(chemin.read_text(encoding="utf-8"))
+
+
+def ecrire(catalogue: dict, chemin: pathlib.Path = CATALOGUE) -> None:
+    """La forme qu'Xcode écrit lui-même (`"clé" : valeur`, clés triées) : l'ouvrir dans
+    Xcode ne réécrit pas le fichier."""
+    texte = json.dumps(catalogue, ensure_ascii=False, indent=2, sort_keys=True, separators=(",", " : "))
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(texte + "\n", encoding="utf-8", newline="\n")
+
+
+def anglais(entree: dict) -> dict | str | None:
+    """La traduction anglaise d'une entrée : une chaîne, `{forme: chaîne}` pour un pluriel,
+    ou `None` si elle manque ou n'est pas « translated »."""
+    locale = (entree.get("localizations") or {}).get("en") or {}
+    if "stringUnit" in locale:
+        unite = locale["stringUnit"]
+        return unite.get("value") if unite.get("state") == "translated" else None
+    pluriel = (locale.get("variations") or {}).get("plural")
+    if isinstance(pluriel, dict) and pluriel:
+        formes = {f: v.get("stringUnit", {}) for f, v in pluriel.items()}
+        if all(u.get("state") == "translated" for u in formes.values()):
+            return {f: u.get("value", "") for f, u in formes.items()}
+    return None
+
+
+def entree_anglaise(valeur: str | dict) -> dict:
+    """L'entrée `en` d'une traduction : une chaîne, ou les formes d'un pluriel."""
+    if isinstance(valeur, str):
+        return {"stringUnit": {"state": "translated", "value": valeur}}
+    return {"variations": {"plural": {forme: {"stringUnit": {"state": "translated", "value": texte}}
+                                      for forme, texte in valeur.items()}}}
+
+
+# ── Extraire, traduire ──────────────────────────────────────────────────────────────
+
+
+#: Les cibles dont les textes entrent au catalogue — pas celles des tests.
+CIBLES = ("CoproFirst",)
+
+
+def de_cible(fichier: pathlib.Path) -> bool:
+    """Un `.stringsdata` d'une des `CIBLES` : sous `<cible>.build`, le dossier de la CIBLE
+    (celui du projet, qui porte le même nom, est l'enfant direct d'`Intermediates.noindex`)."""
+    parties = fichier.parts
+    return any(p == f"{c}.build" and i > 0 and parties[i - 1] != "Intermediates.noindex"
+               for i, p in enumerate(parties) for c in CIBLES)
+
+
+def cles_extraites(dossier: pathlib.Path) -> set[str]:
+    """Les clés de la table `Localizable` de chaque `.stringsdata` des `CIBLES` sous `dossier`."""
+    cles: set[str] = set()
+    fichiers = [f for f in dossier.rglob("*.stringsdata") if de_cible(f)]
+    if not fichiers:
+        raise SystemExit(f"❓ INCONNU : aucun .stringsdata sous {dossier} — le build l'a-t-il produit ?")
+    for fichier in fichiers:
+        donnees = json.loads(fichier.read_text(encoding="utf-8"))
+        cles.update(e["key"] for e in donnees.get("tables", {}).get(TABLE, []))
+    return cles
+
+
+def reporter(catalogue: dict, cles: set[str]) -> tuple[int, int]:
+    """Ajoute les clés neuves, retire celles que plus rien n'emploie ; rend (ajoutées, retirées)."""
+    chaines = catalogue.setdefault("strings", {})
+    neuves = cles - set(chaines)
+    perimees = set(chaines) - cles
+    for cle in neuves:
+        # Une clé sans mot (« %@ %@ », « — ») ne se traduit pas : Xcode la marque ainsi.
+        chaines[cle] = {} if a_traduire(cle) else {"shouldTranslate": False}
+    for cle in perimees:
+        del chaines[cle]
+    return len(neuves), len(perimees)
+
+
+def a_traduire(cle: str) -> bool:
+    """Une clé qui porte au moins un mot ; les jetons de format n'en sont pas."""
+    return bool(re.search(r"[^\W\d_]{2}", JETON.sub("", cle)))
+
+
+def traduire(catalogue: dict, traductions: dict) -> list[str]:
+    """Verse `{clé: anglais}` ; rend les clés inconnues du catalogue (rien n'est versé alors)."""
+    chaines = catalogue["strings"]
+    inconnues = [c for c in traductions if c not in chaines]
+    if inconnues:
+        return inconnues
+    for cle, valeur in traductions.items():
+        chaines[cle].setdefault("localizations", {})["en"] = entree_anglaise(valeur)
+    return []
+
+
+# ── Vérifier ────────────────────────────────────────────────────────────────────────
+
+
+def jetons(texte: str) -> list[str]:
+    """Les jetons de format, sans leur position (`%1$@` → `%@`), triés."""
+    return sorted(re.sub(r"^%\d+\$", "%", j) for j in JETON.findall(texte.replace("%%", "")))
+
+
+def normal(texte: str) -> str:
+    return unicodedata.normalize("NFC", texte).replace("’", "'").replace("ʼ", "'").lower()
+
+
+def termes_employes(cle: str, glossaire: dict) -> list[dict]:
+    """Les termes du glossaire qu'une clé emploie — les plus longs d'abord, un terme trouvé
+    retire son passage ; un sigle (AG, CS) à la casse près ; le pluriel français est le même
+    terme. La règle de `termesEmployes` du site (`front/scripts/lib-catalogue.mjs`)."""
+    reste = unicodedata.normalize("NFC", cle).replace("’", "'")
+    trouves = []
+    for code, terme in sorted(glossaire.items(), key=lambda t: -len(t[1]["fr"])):
+        francais = terme["fr"]
+        corps = re.escape(francais).replace("'", "['’]")
+        drapeaux = 0 if francais == francais.upper() else re.IGNORECASE
+        m = re.search(rf"(?<![^\W_]){corps}[sx]?(?![^\W_])", reste, drapeaux)
+        if m:
+            trouves.append({"code": code, **terme})
+            reste = reste[: m.start()] + " " * (m.end() - m.start()) + reste[m.end():]
+    return trouves
+
+
+def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS) -> list[str]:
+    erreurs = []
+    if catalogue.get("sourceLanguage") != "fr" or not isinstance(catalogue.get("strings"), dict):
+        return ["❌ catalogue : la langue source doit être le français, et `strings` une table"]
+    sans_anglais = []
+    for cle, entree in catalogue["strings"].items():
+        if entree.get("shouldTranslate") is False:
+            if a_traduire(cle):
+                erreurs.append(f"❌ « {cle} » porte des mots : elle se traduit (shouldTranslate)")
+            continue
+        valeur = anglais(entree)
+        if valeur is None:
+            sans_anglais.append(cle)
+            continue
+        formes = valeur.values() if isinstance(valeur, dict) else [valeur]
+        for texte in formes:
+            if jetons(texte) != jetons(cle):
+                erreurs.append(f"❌ « {cle} » → « {texte} » : jetons de format différents")
+            for terme in termes_employes(cle, glossaire):
+                if normal(terme["en"]) not in normal(texte):
+                    erreurs.append(f"❌ « {cle} » → « {texte} » : « {terme['fr']} » se traduit "
+                                   f"« {terme['en']} » (glossaire du serveur, {terme['code']})")
+    if len(sans_anglais) > plafond:
+        exemples = ", ".join(f"« {c} »" for c in sorted(sans_anglais)[:5])
+        erreurs.append(f"❌ {len(sans_anglais)} clés sans anglais (plafond {plafond}) : {exemples}…")
+    elif len(sans_anglais) < plafond:
+        erreurs.append(f"❌ {len(sans_anglais)} clés sans anglais : descendre PLAFOND_SANS_ANGLAIS à "
+                       f"{len(sans_anglais)} (scripts/catalogue.py)")
+    return erreurs
+
+
+def autotest() -> None:
+    glossaire = {"lot": {"fr": "lot", "en": "unit"}, "ag": {"fr": "AG", "en": "general meeting"},
+                 "copropriete": {"fr": "copropriété", "en": "co-owned building"},
+                 "reglement": {"fr": "règlement de copropriété", "en": "co-ownership rules"}}
+    assert [t["code"] for t in termes_employes("Mes lots", glossaire)] == ["lot"]
+    assert [t["code"] for t in termes_employes("Le règlement de copropriété", glossaire)] == ["reglement"]
+    assert termes_employes("Une ag", glossaire) == [] and termes_employes("Pilotage", glossaire) == []
+    assert jetons("%1$@ a %lld lots") == jetons("%lld units for %@")
+    cat = {"sourceLanguage": "fr", "strings": {}}
+    assert reporter(cat, {"Mes lots", "%lld lots"}) == (2, 0)
+    assert traduire(cat, {"Inconnue": "x"}) == ["Inconnue"]
+    assert traduire(cat, {"Mes lots": "My lots", "%lld lots": {"one": "%lld unit", "other": "%lld units"}}) == []
+    assert any("glossaire" in f for f in fautes(cat, glossaire, 0)), "un terme retraduit doit être refusé"
+    traduire(cat, {"Mes lots": "My units"})
+    assert fautes(cat, glossaire, 0) == []
+    traduire(cat, {"Mes lots": "My %@ units"})
+    assert any("jetons" in f for f in fautes(cat, glossaire, 0)), "un jeton ajouté doit être refusé"
+    cat["strings"]["Neuve"] = {}
+    traduire(cat, {"Mes lots": "My units"})
+    assert any("sans anglais (plafond 0)" in f for f in fautes(cat, glossaire, 0))
+    assert any("descendre" in f for f in fautes(cat, glossaire, 2))
+    assert reporter(cat, {"Mes lots"}) == (0, 2)
+    assert reporter(cat, {"Mes lots", "%@ %@"}) == (1, 0) and cat["strings"]["%@ %@"] == {"shouldTranslate": False}
+    racine = pathlib.Path("/D/Build/Intermediates.noindex")
+    assert de_cible(racine / "CoproFirst.build/Debug-iphonesimulator/CoproFirst.build/o/a.stringsdata")
+    assert not de_cible(racine / "CoproFirst.build/Debug-iphonesimulator/CoproFirstUITests.build/o/a.stringsdata")
+    assert fautes(cat, glossaire, 0) == [] and not a_traduire("%lld — %@") and a_traduire("%lld lots")
+
+
+def main(arguments: list[str]) -> int:
+    autotest()
+    commande = arguments[0] if arguments else "verifier"
+    catalogue = lire()
+    if commande == "extraire" and len(arguments) == 3 and arguments[2] == "--verifier":
+        cles = cles_extraites(pathlib.Path(arguments[1]))
+        neuves, perimees = sorted(cles - set(catalogue["strings"])), sorted(set(catalogue["strings"]) - cles)
+        if neuves or perimees:
+            print(f"❌ catalogue en retard sur le code : {len(neuves)} clés à ajouter ({neuves[:5]}), "
+                  f"{len(perimees)} à retirer ({perimees[:5]}) — `catalogue.py extraire` après un build")
+            return 1
+        print(f"✅ catalogue à jour du code : {len(cles)} clés")
+        return 0
+    if commande == "extraire" and len(arguments) == 2:
+        ajoutees, retirees = reporter(catalogue, cles_extraites(pathlib.Path(arguments[1])))
+        ecrire(catalogue)
+        print(f"✅ catalogue : {ajoutees} clés ajoutées, {retirees} retirées, {len(catalogue['strings'])} en tout")
+        return 0
+    if commande == "manquantes":
+        manquantes = sorted(c for c, e in catalogue["strings"].items() if anglais(e) is None)
+        print(json.dumps(manquantes, ensure_ascii=False, indent=1))
+        return 0
+    if commande == "traduire" and len(arguments) == 2:
+        inconnues = traduire(catalogue, json.loads(pathlib.Path(arguments[1]).read_text(encoding="utf-8")))
+        if inconnues:
+            print("❌ clés absentes du catalogue (extraire d'abord) : " + ", ".join(inconnues[:10]))
+            return 1
+        ecrire(catalogue)
+        print("✅ traductions versées")
+        return 0
+    if commande == "verifier":
+        glossaire = json.loads(GLOSSAIRE.read_text(encoding="utf-8"))["termes"]
+        erreurs = fautes(catalogue, glossaire)
+        traduites = sum(anglais(e) is not None for e in catalogue["strings"].values())
+        print("\n".join(erreurs) or f"✅ catalogue : {len(catalogue['strings'])} clés, {traduites} traduites, "
+              f"glossaire respecté")
+        return 1 if erreurs else 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

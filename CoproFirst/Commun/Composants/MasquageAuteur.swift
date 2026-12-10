@@ -7,26 +7,35 @@ import SwiftUI
 /// écrits une fois : la Communauté, une affaire et le Profil les lisent ici.
 enum TextesMasquage {
     static let symbole = "eye.slash"
-    static let confirmer = "Masquer"
-    static let titreListe = "Personnes masquées"
-    static let aide =
-        "Vous ne voyez plus les annonces, les réponses ni les messages dans les affaires de ces personnes. "
-        + "Elles n’en sont pas averties, et rien n’est supprimé."
-    static let personne = "Personne n’est masqué"
-    static let ouSeTrouve =
-        "Le geste « Masquer ce que publie… » se trouve sur une annonce, une réponse ou un message."
-    static let nePlusMasquer = "Ne plus masquer"
-    static let message =
-        "Vous ne verrez plus ses annonces, ses réponses ni ses messages dans les affaires. "
-        + "Rien n’est supprimé, et cette personne n’en est pas avertie. "
-        + "Vous pourrez revenir sur ce choix dans votre profil."
+    static var confirmer: String { Langue.texte("Masquer") }
+    static var titreListe: String { Langue.texte("Personnes masquées") }
+    static var aide: String {
+        Langue.texte(
+            """
+            Vous ne voyez plus les annonces, les réponses ni les messages dans les affaires de ces personnes. \
+            Elles n’en sont pas averties, et rien n’est supprimé.
+            """)
+    }
+    static var personne: String { Langue.texte("Personne n’est masqué") }
+    static var ouSeTrouve: String {
+        Langue.texte("Le geste « Masquer ce que publie… » se trouve sur une annonce, une réponse ou un message.")
+    }
+    static var nePlusMasquer: String { Langue.texte("Ne plus masquer") }
+    static var message: String {
+        Langue.texte(
+            """
+            Vous ne verrez plus ses annonces, ses réponses ni ses messages dans les affaires. \
+            Rien n’est supprimé, et cette personne n’en est pas avertie. \
+            Vous pourrez revenir sur ce choix dans votre profil.
+            """)
+    }
 
     /// Le geste, sur une publication : « Masquer ce que publie Camille ESSAI ».
-    static func geste(_ nom: String) -> String { "Masquer ce que publie \(nom)" }
-    static func question(_ nom: String) -> String { "Masquer ce que publie \(nom) ?" }
-    static func masque(_ nom: String) -> String { "Ce que publie \(nom) est masqué pour vous" }
-    static func demasque(_ nom: String) -> String { "Vous voyez de nouveau ce que publie \(nom)" }
-    static func depuis(_ date: Date) -> String { "depuis le \(FormatsDuSite.date(date))" }
+    static func geste(_ nom: String) -> String { Langue.texte("Masquer ce que publie \(nom)") }
+    static func question(_ nom: String) -> String { Langue.texte("Masquer ce que publie \(nom) ?") }
+    static func masque(_ nom: String) -> String { Langue.texte("Ce que publie \(nom) est masqué pour vous") }
+    static func demasque(_ nom: String) -> String { Langue.texte("Vous voyez de nouveau ce que publie \(nom)") }
+    static func depuis(_ date: Date) -> String { Langue.texte("depuis le \(FormatsDuSite.date(date))") }
 }
 
 /// « Masquer ce que publie… » : la question du site (`confirmerPuis` de `masquer()`), puis
