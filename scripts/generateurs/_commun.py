@@ -234,6 +234,32 @@ def element(type_: str, traduits: tuple[str, ...] = (), retrait: int = 8, **cham
         f"{marge}    {arguments[-1]}),\n")
 
 
+def libelle(valeur: str) -> str:
+    """Un libellé AFFICHÉ (`texte`), sauf s'il ne porte aucun mot (« A4 ») : rien à traduire."""
+    return texte(valeur) if re.search(r"[^\W\d_]{2}", valeur) else chaine(valeur)
+
+
+def teintes(nom: str, doc: str, entrees: list[tuple[str, str, str]]) -> str:
+    """Un libellé teinté par code servi ; le libellé est affiché, recalculé à chaque lecture."""
+    return f"    /// {doc}\n" + tableau_calcule(nom, "[String: LibelleTeinte]", [
+        f"            {chaine(c)}: LibelleTeinte({libelle(l)}, {chaine(b)}),\n" for c, l, b in entrees])
+
+
+def couples(nom: str, doc: str, entrees: list[tuple[str, str]]) -> str:
+    """Des (code, libellé affiché), dans l'ordre du site, recalculés à chaque lecture."""
+    return f"    /// {doc}\n" + tableau_calcule(nom, "[(code: String, libelle: String)]", [
+        f"            ({chaine(c)}, {libelle(l)}),\n" for c, l in entrees])
+
+
+def dictionnaire(nom: str, doc: str, entrees: dict, traduits: bool = False) -> str:
+    """Une valeur par code servi ; `traduits` : des textes affichés, recalculés à chaque lecture."""
+    if traduits:
+        return f"    /// {doc}\n" + tableau_calcule(nom, "[String: String]", [
+            f"            {chaine(c)}: {texte(v)},\n" for c, v in entrees.items()])
+    lignes = "".join(f"        {chaine(c)}: {chaine(v)},\n" for c, v in entrees.items())
+    return f"    /// {doc}\n    static let {nom}: [String: String] = [\n{lignes}    ]\n"
+
+
 def booleen(valeur) -> str:
     return "true" if valeur else "false"
 

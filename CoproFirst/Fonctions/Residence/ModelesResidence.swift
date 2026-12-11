@@ -95,7 +95,7 @@ struct ContenuFiche: Sendable {
     /// « Bât. 2 » — la correspondance que le site fait (`batimentLabel`).
     func libelleBatiment(_ id: Int?) -> String {
         guard let id else { return TextesResidence.copropriete }
-        return batiments.first { $0.id == id }.map { "Bât. \($0.numero)" } ?? "Bât. ?"
+        return batiments.first { $0.id == id }.map { Langue.texte("Bât. \($0.numero)") } ?? Langue.texte("Bât. ?")
     }
 }
 

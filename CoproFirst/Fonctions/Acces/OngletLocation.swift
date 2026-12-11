@@ -124,10 +124,10 @@ private struct Inventaire: View {
 
     private func ligne(_ objet: ObjetRemis) -> some View {
         let statut = LibellesAcces.statutObjet(objet.statut)
-        var details = ["Qté \(FormatsDuSite.nombre(objet.quantite))"]
+        var details = [Langue.texte("Qté \(FormatsDuSite.nombre(objet.quantite))")]
         if let reference = objet.reference, !reference.isEmpty { details.append(reference) }
-        details.append("Remis le \(FormatsDuSite.date(objet.remisLe))")
-        if objet.renduLe != nil { details.append("Rendu le \(FormatsDuSite.date(objet.renduLe))") }
+        details.append(Langue.texte("Remis le \(FormatsDuSite.date(objet.remisLe))"))
+        if objet.renduLe != nil { details.append(Langue.texte("Rendu le \(FormatsDuSite.date(objet.renduLe))")) }
         return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(LibellesAcces.typeObjet(objet.type)).font(.subheadline)

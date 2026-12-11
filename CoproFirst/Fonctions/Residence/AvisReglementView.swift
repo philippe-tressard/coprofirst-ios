@@ -3,27 +3,35 @@
 
 import SwiftUI
 
-/// Les textes de l'avis à renvois (`AvisReglement.svelte`, `ExtraitsReglement.svelte`).
+/// Les textes de l'avis à renvois (`AvisReglement.svelte`, `ExtraitsReglement.svelte`), résolus
+/// dans la langue appliquée à chaque lecture (#540).
 enum TextesAvis {
-    static let fondements = "Ce qui fonde l'avis"
-    static let reglement = "Le règlement de copropriété"
-    static let assemblees = "Les assemblées générales"
-    static let reserves = "Réserves"
-    static let nonRetrouveCourt = "⚠️ Non retrouvé"
-    static let retrouve = "Retrouvé dans le texte"
-    static let allerAuxExtraits = "Ouvre la section et montre l'extrait"
+    static var fondements: String { Langue.texte("Ce qui fonde l'avis") }
+    static var reglement: String { Langue.texte("Le règlement de copropriété") }
+    static var assemblees: String { Langue.texte("Les assemblées générales") }
+    static var reserves: String { Langue.texte("Réserves") }
+    static var nonRetrouveCourt: String { Langue.texte("⚠️ Non retrouvé") }
+    static var retrouve: String { Langue.texte("Retrouvé dans le texte") }
+    static var allerAuxExtraits: String { Langue.texte("Ouvre la section et montre l'extrait") }
 
-    /// « Renvoi sans extrait — à vérifier : R3. » (`renvois_sans_extrait`, servi).
+    /// « Renvoi sans extrait — à vérifier : R3. » (`renvois_sans_extrait`, servi) ; une phrase
+    /// entière par nombre.
     static func sansExtrait(_ renvois: [String]) -> String {
-        let pluriel = renvois.count > 1 ? "s" : ""
-        return "Renvoi sans extrait\(pluriel)\(Separateur.tiret)à vérifier\u{00A0}: "
-            + renvois.joined(separator: ", ") + "."
+        let liste = renvois.joined(separator: ", ")
+        return renvois.count > 1
+            ? Langue.texte("Renvoi sans extraits\(Separateur.tiret)à vérifier\u{00A0}: \(liste).")
+            : Langue.texte("Renvoi sans extrait\(Separateur.tiret)à vérifier\u{00A0}: \(liste).")
     }
 
     /// Un extrait que le code n'a pas retrouvé le dit en clair, avec la référence donnée.
     static func nonRetrouve(_ extrait: ExtraitReglement) -> String {
-        let reference = extrait.reference.flatMap { $0.isEmpty ? nil : " (référence donnée : \($0))" } ?? ""
-        return "⚠️ Non retrouvé mot pour mot dans le texte\(Separateur.tiret)à vérifier\(reference)"
+        guard let reference = extrait.reference, !reference.isEmpty else {
+            return Langue.texte("⚠️ Non retrouvé mot pour mot dans le texte\(Separateur.tiret)à vérifier")
+        }
+        return Langue.texte("""
+            ⚠️ Non retrouvé mot pour mot dans le texte\(Separateur.tiret)à vérifier \
+            (référence donnée : \(reference))
+            """)
     }
 }
 
@@ -222,7 +230,9 @@ private struct SectionPliee<Contenu: View>: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .depliage(ouvert: ouverte, deplier: "Déplie la section", replier: "Replie la section")
+            .depliage(
+                ouvert: ouverte, deplier: Langue.texte("Déplie la section"),
+                replier: Langue.texte("Replie la section"))
             .accessibilityIdentifier(identifiant)
             if ouverte {
                 VStack(alignment: .leading, spacing: 14) { contenu }

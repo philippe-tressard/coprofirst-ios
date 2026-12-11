@@ -47,7 +47,9 @@ struct RubriqueRegles: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!depliable)
-                .depliage(ouvert: depliee, deplier: "Déplie la règle", replier: "Replie la règle", actif: depliable)
+                .depliage(
+                    ouvert: depliee, deplier: Langue.texte("Déplie la règle"),
+                    replier: Langue.texte("Replie la règle"), actif: depliable)
             }
         }
         .animationEtat(ouverte, reduit: mouvementReduit)

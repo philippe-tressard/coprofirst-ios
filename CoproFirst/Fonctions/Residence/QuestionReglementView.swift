@@ -67,26 +67,26 @@ struct QuestionReglementView: View {
     /// « Posée le … Avis indicatif… Rédigé par …, d'après …. » (`CarteQuestionReglement`).
     private var mention: String {
         let posee = FormatsDuSite.dateHeure(question.poseeLe)
-        var texte = "Posée le \(posee). Avis indicatif, qui ne se substitue pas aux actes authentiques."
+        let texte = Langue.texte("Posée le \(posee). Avis indicatif, qui ne se substitue pas aux actes authentiques.")
         switch (question.modele, question.provenance) {
-        case let (modele?, provenance?): texte += " Rédigé par \(modele), d'après \(provenance)."
-        case let (modele?, nil): texte += " Rédigé par \(modele)."
-        case let (nil, provenance?): texte += " Rédigé d'après \(provenance)."
-        case (nil, nil): break
+        case let (modele?, provenance?):
+            return texte + " " + Langue.texte("Rédigé par \(modele), d'après \(provenance).")
+        case let (modele?, nil): return texte + " " + Langue.texte("Rédigé par \(modele).")
+        case let (nil, provenance?): return texte + " " + Langue.texte("Rédigé d'après \(provenance).")
+        case (nil, nil): return texte
         }
-        return texte
     }
 
     /// Un avis d'avant les renvois se rend comme il l'a toujours été (`CarteQuestionReglement`).
     @ViewBuilder
     private var avisDAvant: some View {
         riche(question.reponse)
-        section("D'après le règlement", question.selonReglement)
-        ExtraitsReglementView(titre: "Extraits du règlement", extraits: question.extraitsReglement)
-        section("D'après les assemblées générales", question.selonAG)
-        ExtraitsReglementView(titre: "Extraits des décisions d'AG", extraits: question.extraitsAG)
-        section("Synthèse", question.synthese)
-        section("Réserves", question.reserves)
+        section(Langue.texte("D'après le règlement"), question.selonReglement)
+        ExtraitsReglementView(titre: Langue.texte("Extraits du règlement"), extraits: question.extraitsReglement)
+        section(Langue.texte("D'après les assemblées générales"), question.selonAG)
+        ExtraitsReglementView(titre: Langue.texte("Extraits des décisions d'AG"), extraits: question.extraitsAG)
+        section(Langue.texte("Synthèse"), question.synthese)
+        section(TextesAvis.reserves, question.reserves)
     }
 
     private func riche(_ html: String) -> some View {

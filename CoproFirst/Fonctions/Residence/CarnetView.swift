@@ -3,28 +3,37 @@
 
 import SwiftUI
 
-/// Les textes du Carnet d'entretien, comme le site les écrit (`CarnetEntretien.svelte`).
+/// Les textes du Carnet d'entretien, comme le site les écrit (`CarnetEntretien.svelte`), résolus
+/// dans la langue appliquée à chaque lecture (#540).
 enum TextesCarnet {
-    static let aide =
-        "Ce que la copropriété a fait entretenir, réparer et contrôler. Il est constitué automatiquement "
-        + "à partir des contrats, des entretiens terminés et des affaires résolues du bâti, rangées sous "
-        + "l'équipement que le conseil syndical désigne — rien n'y est saisi à la main. Une question ou une "
-        + "nuisance n'y figure pas."
-    static let sansEquipement = "Sans équipement rattaché"
-    static let vide = "Aucun contrat, aucune intervention terminée ni aucun ticket résolu pour ce périmètre."
-    static let perimetre = "Périmètre"
-    static let tous = "Toute la résidence"
+    static var aide: String {
+        Langue.texte("""
+            Ce que la copropriété a fait entretenir, réparer et contrôler. Il est constitué automatiquement \
+            à partir des contrats, des entretiens terminés et des affaires résolues du bâti, rangées sous \
+            l'équipement que le conseil syndical désigne — rien n'y est saisi à la main. Une question ou une \
+            nuisance n'y figure pas.
+            """)
+    }
+    static var sansEquipement: String { Langue.texte("Sans équipement rattaché") }
+    static var vide: String {
+        Langue.texte("Aucun contrat, aucune intervention terminée ni aucun ticket résolu pour ce périmètre.")
+    }
+    static var perimetre: String { Langue.texte("Périmètre") }
+    static var tous: String { Langue.texte("Toute la résidence") }
     /// Le bilan de l'exercice (conseil syndical) reste sur le site pour l'instant.
-    static let bilanSurLeSite = "Le bilan de l'exercice, réservé au conseil syndical, se consulte sur le site."
-
-    /// « 2 visites attendues » : le compte en gras, le reste de la phrase ensuite.
-    static func visitesAttendues(_ n: Int) -> String {
-        n > 1 ? "\(n) visites attendues" : "1 visite attendue"
+    static var bilanSurLeSite: String {
+        Langue.texte("Le bilan de l'exercice, réservé au conseil syndical, se consulte sur le site.")
     }
 
-    static let echeanceDepassee = "dont l'échéance est dépassée :"
+    /// « 2 visites attendues » : le compte en gras, le reste de la phrase ensuite. Une clé par
+    /// nombre : l'anglais a son pluriel.
+    static func visitesAttendues(_ n: Int) -> String {
+        n > 1 ? Langue.texte("\(String(n)) visites attendues") : Langue.texte("1 visite attendue")
+    }
+
+    static var echeanceDepassee: String { Langue.texte("dont l'échéance est dépassée :") }
     /// Sous « Contrat », dans la gouttière : un contrat qui n'a pas encore commencé (#259).
-    static let aVenir = "À venir"
+    static var aVenir: String { Langue.texte("À venir") }
 
     /// Où mène une entrée (`ORIGINES`) : « Ouvrir l'affaire : … ». Une origine inconnue de l'app
     /// (#444) n'est pas rangée en affaire : son lien s'ouvre sur le site (#450).
