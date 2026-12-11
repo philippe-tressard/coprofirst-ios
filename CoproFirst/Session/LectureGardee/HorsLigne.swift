@@ -27,20 +27,23 @@ struct ConsultationHorsLigne: Equatable, Sendable {
 
     /// « Hors ligne — à jour au 10/11/2026 à 14:32 » : d'où viennent les données.
     var phrase: String {
-        "Hors ligne — à jour au \(FormatsDuSite.dateCourte(aJourAu)) à \(FormatsDuSite.heure(aJourAu))"
+        Langue.texte("Hors ligne — à jour au \(FormatsDuSite.dateCourte(aJourAu)) à \(FormatsDuSite.heure(aJourAu))")
     }
 }
 
 /// Les mots de la consultation hors ligne, écrits une fois.
 enum TextesHorsLigne {
     /// Sous la date : pourquoi les gestes sont grisés.
-    static let consultationSeule = "Consultation seule : les gestes reviennent avec le réseau."
+    static var consultationSeule: String { Langue.texte("Consultation seule : les gestes reviennent avec le réseau.") }
     /// Ce que VoiceOver lit sur un geste désactivé.
-    static let raison = "Indisponible hors ligne : ce geste revient avec le réseau."
+    static var raison: String { Langue.texte("Indisponible hors ligne : ce geste revient avec le réseau.") }
     /// Le bandeau d'un appareil qui perd le réseau, l'app ouverte.
-    static let peutDater = "Hors ligne — ce qui est affiché peut dater."
+    static var peutDater: String { Langue.texte("Hors ligne — ce qui est affiché peut dater.") }
     /// Une lecture trop ancienne vient d'être effacée : rien à ouvrir sans réseau.
-    static let perimee =
-        "Vous êtes hors ligne, et la dernière lecture gardée sur cet appareil datait de plus de "
-        + "\(LectureGardee.joursMax) jours : elle a été effacée. Retrouvez du réseau pour rouvrir votre espace."
+    static var perimee: String {
+        Langue.texte("""
+            Vous êtes hors ligne, et la dernière lecture gardée sur cet appareil datait de plus de \
+            \(String(LectureGardee.joursMax)) jours : elle a été effacée. Retrouvez du réseau pour rouvrir votre espace.
+            """)
+    }
 }

@@ -8,7 +8,7 @@
 /// Les licences des pictogrammes Lucide de l'app (`Pictogrammes.xcassets`), avec
 /// leurs titulaires : l'avis doit accompagner chaque copie (ISC, MIT).
 enum LicencesDesPictogrammes {
-    static let composant = "Lucide"
+    static let composant = "Lucide"  // langue : le nom du composant, un nom propre
     static let isc = #"""
         ISC License
 

@@ -54,7 +54,8 @@ final class Parcours {
         didSet {
             #if DEBUG
             if aOuvrir != oldValue {
-                JournalDuFil.commun.noter("demande \(aOuvrir.map { "posée : \($0)" } ?? "effacée")")
+                let demande = aOuvrir.map { "posée : \($0)" } ?? "effacée"  // langue : journal de débogage
+                JournalDuFil.commun.noter("demande \(demande)")
             }
             #endif
         }
@@ -163,7 +164,7 @@ final class Parcours {
         }
         presentation = nouvelle
         #if DEBUG
-        JournalDuFil.commun.noter("présentation : \(nouvelle)")
+        JournalDuFil.commun.noter("présentation : \(nouvelle)")  // langue : journal de débogage
         #endif
     }
 
@@ -215,8 +216,9 @@ final class Parcours {
         // Les abonnés d'abord : leurs retraits demandent la session que la déconnexion va fermer.
         await abonnes.fermee(installation)
         let atteint = await service.deconnecter(installation)
-        let injoignable =
+        let injoignable = Langue.texte(
             "Le serveur n'a pas répondu : la session est effacée de cet appareil, il la révoquera à son expiration."
+        )
         revenirALaConnexion(installation, avis: atteint ? nil : injoignable)
     }
 
@@ -250,6 +252,7 @@ final class Parcours {
         chemin = []
         avis =
             injoignables == 0
-            ? nil : "Certaines résidences n'ont pas répondu : leurs sessions sont effacées de cet appareil."
+            ? nil
+            : Langue.texte("Certaines résidences n'ont pas répondu : leurs sessions sont effacées de cet appareil.")
     }
 }

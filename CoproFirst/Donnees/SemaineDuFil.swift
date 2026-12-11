@@ -53,16 +53,17 @@ struct SemaineDuFil: Hashable, Sendable {
 
     /// « Semaine du 16 novembre 2026 » : la date longue du site (`fmtDateLong`), jamais un
     /// format écrit ici.
-    var titre: String { "\(TextesSemaine.semaine) du \(FormatsDuSite.dateLongue(lundi))" }
+    var titre: String { TextesSemaine.titre(FormatsDuSite.dateLongue(lundi)) }
 }
 
 /// Les textes de la semaine du carnet — écrits une fois.
 enum TextesSemaine {
-    static let semaine = "Semaine"
-    static let precedente = "Semaine précédente"
-    static let suivante = "Semaine suivante"
-    static let rien = "Rien ce jour"
+    /// « Semaine du 16 novembre 2026 » : la date, déjà écrite par `FormatsDuSite`.
+    static func titre(_ lundi: String) -> String { Langue.texte("Semaine du \(lundi)") }
+    static var precedente: String { Langue.texte("Semaine précédente") }
+    static var suivante: String { Langue.texte("Semaine suivante") }
+    static var rien: String { Langue.texte("Rien ce jour") }
     /// Les actions de VoiceOver : le même passage que le pincement et l'écartement.
-    static let voirLaSemaine = "Voir la semaine"
-    static let ouvrirCeJour = "Ouvrir ce jour"
+    static var voirLaSemaine: String { Langue.texte("Voir la semaine") }
+    static var ouvrirCeJour: String { Langue.texte("Ouvrir ce jour") }
 }

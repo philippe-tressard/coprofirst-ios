@@ -33,27 +33,29 @@ enum ErreurService: Error, Equatable, Sendable {
     var phrase: String {
         switch self {
         case .hoteInconnu:
-            "Cette adresse répond, mais aucune résidence n'y est installée. Vérifiez-la sur votre fiche d'arrivée."
+            Langue.texte(
+                "Cette adresse répond, mais aucune résidence n'y est installée. Vérifiez-la sur votre fiche d'arrivée."
+            )
         case .injoignable:
-            "Impossible de joindre cette adresse. Vérifiez-la, ou réessayez dans un instant."
+            Langue.texte("Impossible de joindre cette adresse. Vérifiez-la, ou réessayez dans un instant.")
         case .horsLigne:
-            "Vous êtes hors ligne. Vérifiez votre connexion, puis réessayez."
+            Langue.texte("Vous êtes hors ligne. Vérifiez votre connexion, puis réessayez.")
         case .pasCoproFirst:
-            "Cette adresse ne mène pas à une résidence CoproFirst."
+            Langue.texte("Cette adresse ne mène pas à une résidence CoproFirst.")
         case .residenceAMettreAJour:
-            "Cette résidence doit être mise à jour pour s'ouvrir dans l'app. Prévenez son administrateur."
+            Langue.texte("Cette résidence doit être mise à jour pour s'ouvrir dans l'app. Prévenez son administrateur.")
         case .identifiantsRefuses:
-            "Adresse électronique ou mot de passe incorrect."
+            Langue.texte("Adresse électronique ou mot de passe incorrect.")
         case .tropDEssais:
-            "Trop d'essais. Patientez quelques minutes avant de réessayer."
+            Langue.texte("Trop d'essais. Patientez quelques minutes avant de réessayer.")
         case .sessionExpiree:
-            "Votre session a expiré. Connectez-vous de nouveau."
+            Langue.texte("Votre session a expiré. Connectez-vous de nouveau.")
         case .introuvable:
-            "Cet élément n'est plus disponible, ou vous n'y avez pas accès."
+            Langue.texte("Cet élément n'est plus disponible, ou vous n'y avez pas accès.")
         case .refus(let refus):
             refus.phrase
         case .inattendue:
-            "La résidence n'a pas pu répondre. Réessayez dans un instant."
+            Langue.texte("La résidence n'a pas pu répondre. Réessayez dans un instant.")
         }
     }
 

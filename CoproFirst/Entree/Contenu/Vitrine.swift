@@ -45,7 +45,8 @@ final class Vitrine {
     /// Ce que `ContenuVitrineTests` garantit lisible et complet.
     static let embarquee: PagesVitrine = {
         guard let pages = PagesVitrine.lire(Data(ContenuEmbarque.json.utf8)) else {
-            preconditionFailure("copie embarquée de contenu.json illisible — ContenuVitrineTests la refuse")
+            preconditionFailure(
+                "copie embarquée de contenu.json illisible — ContenuVitrineTests la refuse")  // langue : développeur
         }
         return pages
     }()

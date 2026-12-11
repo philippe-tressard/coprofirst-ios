@@ -7,26 +7,32 @@
 
 /// Les libellés des rôles et statuts d'un utilisateur, comme le site les écrit.
 enum RolesUtilisateur {
-    static let libellesRole: [String: String] = [
-        "résident": "Résident",
-        "propriétaire": "Propriétaire",
-        "conseil_syndical": "Conseil syndical",
-        "admin": "Admin",
-        "externe": "Externe",
-        "operateur": "Opérateur",
-    ]
-    static let libellesStatut: [String: String] = [
-        "copropriétaire_résident": "Copropriétaire résident",
-        "copropriétaire_bailleur": "Copropriétaire bailleur",
-        "locataire": "Locataire",
-        "syndic": "Syndic",
-        "mandataire": "Mandataire",
-        "aidant": "Aidant (proche)",
-        "admin_technique": "Compte technique",
-    ]
-    static let libellesHerites: [String: String] = [
-        "bailleur": "Copropriétaire bailleur",
-    ]
+    static var libellesRole: [String: String] {
+        [
+            "résident": Langue.texte("Résident"),  // langue : code servi, pas un texte
+            "propriétaire": Langue.texte("Propriétaire"),  // langue : code servi, pas un texte
+            "conseil_syndical": Langue.texte("Conseil syndical"),
+            "admin": Langue.texte("Admin"),
+            "externe": Langue.texte("Externe"),
+            "operateur": Langue.texte("Opérateur"),
+        ]
+    }
+    static var libellesStatut: [String: String] {
+        [
+            "copropriétaire_résident": Langue.texte("Copropriétaire résident"),  // langue : code servi, pas un texte
+            "copropriétaire_bailleur": Langue.texte("Copropriétaire bailleur"),  // langue : code servi, pas un texte
+            "locataire": Langue.texte("Locataire"),
+            "syndic": Langue.texte("Syndic"),
+            "mandataire": Langue.texte("Mandataire"),
+            "aidant": Langue.texte("Aidant (proche)"),
+            "admin_technique": Langue.texte("Compte technique"),
+        ]
+    }
+    static var libellesHerites: [String: String] {
+        [
+            "bailleur": Langue.texte("Copropriétaire bailleur"),
+        ]
+    }
     /// Les rôles que l'en-tête de l'accueil ajoute au statut, dans cet ordre.
     static let misEnAvant: [String] = ["conseil_syndical", "admin"]
 }

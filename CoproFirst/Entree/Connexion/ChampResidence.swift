@@ -16,7 +16,7 @@ struct ChampResidence: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ChampSaisie(
-                libelle: "Votre résidence",
+                libelle: Langue.texte("Votre résidence"),
                 champ: {
                     HStack(spacing: 10) {
                         TextField("residence.example.com", text: $saisie)

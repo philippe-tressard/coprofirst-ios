@@ -204,6 +204,13 @@ def texte(valeur) -> str:
     return f"Langue.texte({chaine(valeur)})"
 
 
+def marque_code(*codes: str) -> str:
+    """La marque de fin de ligne d'un CODE servi qui porte un accent (`"résident"`,
+    `"résolu"`) : `verifier-langue.py` le prendrait pour un texte affiché (#540). Rien
+    pour un code sans accent."""
+    return "  // langue : code servi, pas un texte" if any(re.search(r"[À-ÿ]", c) for c in codes) else ""
+
+
 def tableau_calcule(nom: str, type_: str, elements: list[str]) -> str:
     """`static var nom: type_ { [ … ] }` : un tableau ou un dictionnaire (`type_` entier,
     `[OptionTheme]`, `[String: String]`) dont les éléments portent des textes affichés,

@@ -133,19 +133,28 @@ extension FaceIDFeuille {
         let rassurant: Bool
     }
 
-    /// La question, au nom de la biométrie de l'appareil — sans elle, le code suffira.
+    /// La question, au nom de la biométrie de l'appareil — sans elle, le code suffira. Une
+    /// phrase entière par geste : elle se traduit d'un bloc.
     nonisolated static func proposer(_ materiel: String?, nom: String) -> (titre: String, texte: String) {
-        let geste =
+        let texte =
             switch materiel {
-            case "Touch ID": "une empreinte"
-            case nil: "le code de cet appareil"
-            default: "un regard"
+            case "Touch ID":
+                Langue.texte("""
+                    La prochaine fois, une empreinte suffira pour retrouver le fil de \(nom), \
+                    sans ressaisir votre mot de passe.
+                    """)
+            case nil:
+                Langue.texte("""
+                    La prochaine fois, le code de cet appareil suffira pour retrouver le fil de \(nom), \
+                    sans ressaisir votre mot de passe.
+                    """)
+            default:
+                Langue.texte("""
+                    La prochaine fois, un regard suffira pour retrouver le fil de \(nom), \
+                    sans ressaisir votre mot de passe.
+                    """)
             }
-        return (
-            materiel.map { "Ouvrir avec \($0) ?" } ?? "Garder votre session ?",
-            "La prochaine fois, \(geste) suffira pour retrouver le fil de \(nom), "
-                + "sans ressaisir votre mot de passe."
-        )
+        return (materiel.map { Langue.texte("Ouvrir avec \($0) ?") } ?? Langue.texte("Garder votre session ?"), texte)
     }
 
     nonisolated private static func dire(_ issue: Issue, nom: String, materiel: String?) -> Dit {
@@ -153,8 +162,9 @@ extension FaceIDFeuille {
         case .gardee(let protection): dire(protection, nom: nom, materiel: materiel)
         case .echec:
             Dit(
-                symbole: "xmark.shield", titre: "Session non gardée",
-                texte: "Cet appareil n'a pas pu garder votre session : vous rouvrirez \(nom) avec votre mot de passe.",
+                symbole: "xmark.shield", titre: Langue.texte("Session non gardée"),
+                texte: Langue.texte(
+                    "Cet appareil n'a pas pu garder votre session : vous rouvrirez \(nom) avec votre mot de passe."),
                 rassurant: false)
         }
     }
@@ -164,22 +174,32 @@ extension FaceIDFeuille {
         switch protection {
         case .biometrie(let biometrie):
             Dit(
-                symbole: "checkmark.shield.fill", titre: "Protégée par \(biometrie)",
-                texte: "Votre session à \(nom) est gardée sur cet appareil ; \(biometrie) seul la rouvre.",
+                symbole: "checkmark.shield.fill", titre: Langue.texte("Protégée par \(biometrie)"),
+                texte: Langue.texte(
+                    "Votre session à \(nom) est gardée sur cet appareil ; \(biometrie) seul la rouvre."),
                 rassurant: true)
         case .codeAppareil:
             Dit(
-                symbole: "lock.shield", titre: "Protégée par le verrouillage de l'appareil",
+                symbole: "lock.shield", titre: Langue.texte("Protégée par le verrouillage de l'appareil"),
                 texte: materiel.map {
-                    "\($0) n'est pas configuré : quiconque connaît le code de cet appareil rouvre votre "
-                        + "session. Configurez \($0) dans Réglages pour la protéger davantage."
-                } ?? "Quiconque connaît le code de cet appareil rouvre votre session.",
+                    Langue.texte("""
+                        \($0) n'est pas configuré : quiconque connaît le code de cet appareil rouvre votre \
+                        session. Configurez \($0) dans Réglages pour la protéger davantage.
+                        """)
+                } ?? Langue.texte("Quiconque connaît le code de cet appareil rouvre votre session."),
                 rassurant: false)
         case .aucune:
             Dit(
-                symbole: "exclamationmark.shield", titre: "Gardée sans protection",
-                texte: "Cet appareil n'a \(materiel.map { "ni code ni \($0)" } ?? "pas de code") : quiconque le "
-                    + "tient rouvre votre session. Ajoutez un code dans Réglages pour la protéger.",
+                symbole: "exclamationmark.shield", titre: Langue.texte("Gardée sans protection"),
+                texte: materiel.map {
+                    Langue.texte("""
+                        Cet appareil n'a ni code ni \($0) : quiconque le tient rouvre votre session. \
+                        Ajoutez un code dans Réglages pour la protéger.
+                        """)
+                } ?? Langue.texte("""
+                    Cet appareil n'a pas de code : quiconque le tient rouvre votre session. \
+                    Ajoutez un code dans Réglages pour la protéger.
+                    """),
                 rassurant: false)
         }
     }

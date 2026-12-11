@@ -44,10 +44,10 @@ enum AgendaEnLigne: String, CaseIterable, Identifiable, Sendable {
 
     var libelle: String {
         switch self {
-        case .google: "Google Agenda"
+        case .google: Langue.texte("Google Agenda")
         case .outlook: "Outlook.com"
-        case .microsoft365: "Outlook — Microsoft 365"
-        case .yahoo: "Yahoo Agenda"
+        case .microsoft365: "Outlook — Microsoft 365"  // langue : le nom du service, le même partout
+        case .yahoo: Langue.texte("Yahoo Agenda")
         }
     }
 

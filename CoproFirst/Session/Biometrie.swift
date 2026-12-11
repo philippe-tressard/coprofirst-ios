@@ -30,9 +30,9 @@ struct Biometrie: Equatable {
 
     static func pour(_ type: LABiometryType) -> Biometrie {
         switch type {
-        case .faceID: Biometrie(nom: "Face ID", symbole: "faceid")
-        case .touchID: Biometrie(nom: "Touch ID", symbole: "touchid")
-        case .opticID: Biometrie(nom: "Optic ID", symbole: "opticid")
+        case .faceID: Biometrie(nom: "Face ID", symbole: "faceid")  // langue : le nom d'Apple, le même partout
+        case .touchID: Biometrie(nom: "Touch ID", symbole: "touchid")  // langue : le nom d'Apple, le même partout
+        case .opticID: Biometrie(nom: "Optic ID", symbole: "opticid")  // langue : le nom d'Apple, le même partout
         default: aucune
         }
     }
@@ -40,5 +40,5 @@ struct Biometrie: Equatable {
     private static let aucune = Biometrie(nom: nil, symbole: "lock.open.fill")
 
     /// Le libellé du bouton : « Ouvrir avec Face ID », ou « Ouvrir mon espace ».
-    var ouvrir: String { nom.map { "Ouvrir avec \($0)" } ?? "Ouvrir mon espace" }
+    var ouvrir: String { nom.map { Langue.texte("Ouvrir avec \($0)") } ?? Langue.texte("Ouvrir mon espace") }
 }

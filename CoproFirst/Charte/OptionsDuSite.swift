@@ -17,12 +17,18 @@ enum OptionsDuSite {
     }
 
     /// Dans l'ordre du site.
-    static let affaire: [Option] = [
-        Option(
-            cle: "epingle", action: "Épingler", etat: "Épinglée",
-            aide: "Maintenue en tête du fil d’activité."),
-        Option(
-            cle: "urgente", action: "Marquer urgente", etat: "Urgente",
-            aide: "Signalée par un bord rouge sur la carte."),
-    ]
+    static var affaire: [Option] {
+        [
+            Option(
+                cle: "epingle",
+                action: Langue.texte("Épingler"),
+                etat: Langue.texte("Épinglée"),
+                aide: Langue.texte("Maintenue en tête du fil d’activité.")),
+            Option(
+                cle: "urgente",
+                action: Langue.texte("Marquer urgente"),
+                etat: Langue.texte("Urgente"),
+                aide: Langue.texte("Signalée par un bord rouge sur la carte.")),
+        ]
+    }
 }

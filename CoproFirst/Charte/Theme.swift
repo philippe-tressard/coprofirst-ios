@@ -25,8 +25,9 @@ struct NatureDuFil: Sendable {
     let icone: String
 
     /// Un type que la table ne connaît pas : neutre, jamais une erreur.
-    static let inconnue = NatureDuFil(
-        libelle: "Élément", couleur: \.filInconnu, fond: \.filInconnuFond, icone: "circle")
+    static var inconnue: NatureDuFil {
+        NatureDuFil(libelle: Langue.texte("Élément"), couleur: \.filInconnu, fond: \.filInconnuFond, icone: "circle")
+    }
 }
 
 /// Les pictogrammes Lucide du site, rendus par leur équivalent SF Symbols.

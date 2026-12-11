@@ -6,22 +6,30 @@ import UIKit
 
 /// Les textes de la confirmation d'hôte (#82), écrits une fois.
 enum ConfirmationHote {
-    static let titre = "Vérifiez l'adresse"
-    static let annonce = "Votre mot de passe va être envoyé à :"
-    static let conseil =
-        "Comparez-la lettre à lettre avec celle de votre fiche d'arrivée : une adresse qui lui ressemble "
-        + "peut imiter votre résidence."
-    static let verification = "Vérification de l'adresse…"
-    static let reconnue = "Adresse reconnue comme une installation CoproFirst."
-    static let avertissement = "Cette adresse n'est pas reconnue comme une installation CoproFirst."
-    static let detailAvertissement =
-        "Si vous n'êtes pas certain de l'adresse, ne vous connectez pas : demandez-la au conseil syndical "
-        + "ou au gestionnaire de votre résidence."
-    static let secondAccord = "Je connais cette adresse et je veux m'y connecter quand même"
-    static let confirmer = "Me connecter à cette adresse"
-    static let annuler = "Annuler"
+    static var titre: String { Langue.texte("Vérifiez l'adresse") }
+    static var annonce: String { Langue.texte("Votre mot de passe va être envoyé à :") }
+    static var conseil: String {
+        Langue.texte("""
+            Comparez-la lettre à lettre avec celle de votre fiche d'arrivée : une adresse qui lui ressemble \
+            peut imiter votre résidence.
+            """)
+    }
+    static var verification: String { Langue.texte("Vérification de l'adresse…") }
+    static var reconnue: String { Langue.texte("Adresse reconnue comme une installation CoproFirst.") }
+    static var avertissement: String {
+        Langue.texte("Cette adresse n'est pas reconnue comme une installation CoproFirst.")
+    }
+    static var detailAvertissement: String {
+        Langue.texte("""
+            Si vous n'êtes pas certain de l'adresse, ne vous connectez pas : demandez-la au conseil syndical \
+            ou au gestionnaire de votre résidence.
+            """)
+    }
+    static var secondAccord: String { Langue.texte("Je connais cette adresse et je veux m'y connecter quand même") }
+    static var confirmer: String { Langue.texte("Me connecter à cette adresse") }
+    static var annuler: String { Langue.texte("Annuler") }
 
-    static func nomServi(_ nom: String) -> String { "Ce serveur se présente comme « \(nom) »." }
+    static func nomServi(_ nom: String) -> String { Langue.texte("Ce serveur se présente comme « \(nom) ».") }
 
     /// L'hôte en entier, port compris, tel qu'il recevra le mot de passe — un nom de
     /// domaine international s'y lit sous sa forme encodée (`xn--…`), qui ne se déguise pas.

@@ -101,15 +101,15 @@ enum Chronologie {
     /// « AUJOURD'HUI · LUNDI 2 », « HIER · DIMANCHE 1ᵉʳ », puis « SAMEDI 31 OCTOBRE ».
     static func entete(_ jour: Date, maintenant: Date = .now) -> String {
         let quantieme = calendrier.component(.day, from: jour)
-        let numero = quantieme == 1 ? "1ᵉʳ" : String(quantieme)
+        let numero = quantieme == 1 ? Langue.texte("1ᵉʳ") : String(quantieme)
         let jourSemaine = FormatsDuSite.jourDeLaSemaine(jour)
         if calendrier.isDate(jour, inSameDayAs: maintenant) {
-            return "Aujourd'hui\(Separateur.point)\(jourSemaine) \(numero)".uppercased()
+            return "\(Langue.texte("Aujourd'hui"))\(Separateur.point)\(jourSemaine) \(numero)".uppercased()
         }
         if let hier = calendrier.date(byAdding: .day, value: -1, to: maintenant),
             calendrier.isDate(jour, inSameDayAs: hier)
         {
-            return "Hier\(Separateur.point)\(jourSemaine) \(numero)".uppercased()
+            return "\(Langue.texte("Hier"))\(Separateur.point)\(jourSemaine) \(numero)".uppercased()
         }
         let memeAnnee = calendrier.isDate(jour, equalTo: maintenant, toGranularity: .year)
         let mois = FormatsDuSite.mois(jour)

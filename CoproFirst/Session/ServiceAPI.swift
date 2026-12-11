@@ -58,7 +58,7 @@ final class ServiceAPI: ServiceCoproFirst {
     func reprendre(_ installation: Installation) async throws {
         guard
             let jeton = Trousseau.lire(
-                pour: installation.hote, raison: "Ouvrir votre espace à \(installation.nom)")
+                pour: installation.hote, raison: Langue.texte("Ouvrir votre espace à \(installation.nom)"))
         else { throw ErreurService.sessionExpiree }
         poserCookie("refresh_token", valeur: jeton.enClair, installation)
         // La porte du 401 (`Renouvellement`) : le jeton neuf y remplace l'ancien au Trousseau.

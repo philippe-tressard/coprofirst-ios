@@ -10,11 +10,11 @@ enum ContenuVitrine {
 
     // MARK: Accueil « le sceau » (maquette validée)
 
-    static let devise = "La copropriété, enfin partagée."
-    static let entrer = "Entrer dans ma résidence"
-    static let decouvrirDemo = "Découvrir la démo"
-    static let enSavoirPlus = "En savoir plus sur CoproFirst"
-    static let essayerDemo = "Essayer la démo"
+    static var devise: String { Langue.texte("La copropriété, enfin partagée.") }
+    static var entrer: String { Langue.texte("Entrer dans ma résidence") }
+    static var decouvrirDemo: String { Langue.texte("Découvrir la démo") }
+    static var enSavoirPlus: String { Langue.texte("En savoir plus sur CoproFirst") }
+    static var essayerDemo: String { Langue.texte("Essayer la démo") }
 
     // MARK: Démo
 

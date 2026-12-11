@@ -7,19 +7,21 @@
 
 /// Les pages de navigation du site, dans l'ordre par défaut ; `pages_order` le remplace.
 enum PagesParDefaut {
-    static let toutes: [PageDeNavigation] = [
-        PageDeNavigation(id: "tableau-de-bord", route: "/tableau-de-bord", libelle: "Accueil", titre: "Tableau de bord", icone: "layout-dashboard", acces: "tous"),
-        PageDeNavigation(id: "residence", route: "/residence", libelle: "Résidence", titre: "Ma résidence", icone: "building-2", acces: "tous"),
-        PageDeNavigation(id: "mes-demandes", route: "/tickets", libelle: "Affaires", titre: "Mes affaires", icone: "message-square-text", acces: "tous"),
-        PageDeNavigation(id: "mon-lot", route: "/mon-lot", libelle: "Mes lots & accès", titre: "Mes lots & accès", icone: "key-round", acces: "tous"),
-        PageDeNavigation(id: "annuaire", route: "/annuaire", libelle: "Annuaire", titre: "Annuaire", icone: "users", acces: "tous"),
-        PageDeNavigation(id: "prestataires", route: "/prestataires", libelle: "Prestataires", titre: "Prestataires", icone: "hard-hat", acces: "cs"),
-        PageDeNavigation(id: "communaute", route: "/sondages", libelle: "Communauté", titre: "Communauté", icone: "users-round", acces: "resident"),
-        PageDeNavigation(id: "faq", route: "/faq", libelle: "FAQ", titre: "FAQ", icone: "help-circle", acces: "tous"),
-        PageDeNavigation(id: "espace-cs", route: "/espace-cs", libelle: "Espace CS", titre: "Espace Conseil Syndical (CS)", icone: "shield-half", acces: "cs"),
-        PageDeNavigation(id: "admin", route: "/admin", libelle: "Admin", titre: "Paramétrage", icone: "sliders-horizontal", acces: "admin"),
-        PageDeNavigation(id: "delegations", route: "/delegations", libelle: "Délégations", titre: "Délégations aidant", icone: "heart-handshake", acces: "cs-ou-aidant"),
-    ]
+    static var toutes: [PageDeNavigation] {
+        [
+            PageDeNavigation(id: "tableau-de-bord", route: "/tableau-de-bord", libelle: Langue.texte("Accueil"), titre: Langue.texte("Tableau de bord"), icone: "layout-dashboard", acces: "tous"),
+            PageDeNavigation(id: "residence", route: "/residence", libelle: Langue.texte("Résidence"), titre: Langue.texte("Ma résidence"), icone: "building-2", acces: "tous"),
+            PageDeNavigation(id: "mes-demandes", route: "/tickets", libelle: Langue.texte("Affaires"), titre: Langue.texte("Mes affaires"), icone: "message-square-text", acces: "tous"),
+            PageDeNavigation(id: "mon-lot", route: "/mon-lot", libelle: Langue.texte("Mes lots & accès"), titre: Langue.texte("Mes lots & accès"), icone: "key-round", acces: "tous"),
+            PageDeNavigation(id: "annuaire", route: "/annuaire", libelle: Langue.texte("Annuaire"), titre: Langue.texte("Annuaire"), icone: "users", acces: "tous"),
+            PageDeNavigation(id: "prestataires", route: "/prestataires", libelle: Langue.texte("Prestataires"), titre: Langue.texte("Prestataires"), icone: "hard-hat", acces: "cs"),
+            PageDeNavigation(id: "communaute", route: "/sondages", libelle: Langue.texte("Communauté"), titre: Langue.texte("Communauté"), icone: "users-round", acces: "resident"),
+            PageDeNavigation(id: "faq", route: "/faq", libelle: Langue.texte("FAQ"), titre: Langue.texte("FAQ"), icone: "help-circle", acces: "tous"),
+            PageDeNavigation(id: "espace-cs", route: "/espace-cs", libelle: Langue.texte("Espace CS"), titre: Langue.texte("Espace Conseil Syndical (CS)"), icone: "shield-half", acces: "cs"),
+            PageDeNavigation(id: "admin", route: "/admin", libelle: Langue.texte("Admin"), titre: Langue.texte("Paramétrage"), icone: "sliders-horizontal", acces: "admin"),
+            PageDeNavigation(id: "delegations", route: "/delegations", libelle: Langue.texte("Délégations"), titre: Langue.texte("Délégations aidant"), icone: "heart-handshake", acces: "cs-ou-aidant"),
+        ]
+    }
     /// Le titre de la section du tableau de bord que le fil de l'app reprend (`.titre-fil`).
-    static let titreDuFil = "Fil d'activité"
+    static var titreDuFil: String { Langue.texte("Fil d'activité") }
 }

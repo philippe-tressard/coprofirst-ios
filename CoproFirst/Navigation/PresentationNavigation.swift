@@ -71,8 +71,8 @@ enum EntreeFixe: String, CaseIterable, Identifiable, Sendable {
 
     var libelle: String {
         switch self {
-        case .profil: "Profil"
-        case .aPropos: "À propos"
+        case .profil: Langue.texte("Profil")
+        case .aPropos: Langue.texte("À propos")
         }
     }
 
