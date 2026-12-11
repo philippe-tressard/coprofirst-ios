@@ -41,7 +41,7 @@ struct NouvelleAffaireView: View {
     }
 
     var body: some View {
-        FeuilleDeSaisie(titre: "Nouvelle affaire", erreur: erreur) {
+        FeuilleDeSaisie(titre: Langue.texte("Nouvelle affaire"), erreur: erreur) {
             if let categories {
                 ChampsAffaire(
                     saisie: $saisie, categories: categories, installation: installation, service: service,
@@ -103,12 +103,18 @@ struct NouvelleAffaireView: View {
         }
     }
 
-    /// Ce que cette feuille ne pose pas, selon ce que le serveur permet à qui la remplit.
+    /// Ce que cette feuille ne pose pas, selon ce que le serveur permet à qui la remplit — une
+    /// phrase entière par cas (#540).
     private var aPoserSurLeSite: String {
-        let pieces = "Les photos et les documents s'ajoutent depuis le site."
-        return poseLesReservees
-            ? "\(pieces) L'équipement, la date, l'intervenant, les destinataires et les affaires liées aussi."
-            : "\(pieces) Le conseil syndical désigne l'équipement, la date, l'intervenant et les destinataires."
+        poseLesReservees
+            ? Langue.texte("""
+                Les photos et les documents s'ajoutent depuis le site. L'équipement, la date, l'intervenant, \
+                les destinataires et les affaires liées aussi.
+                """)
+            : Langue.texte("""
+                Les photos et les documents s'ajoutent depuis le site. Le conseil syndical désigne l'équipement, \
+                la date, l'intervenant et les destinataires.
+                """)
     }
 
     private func envoyer() async {

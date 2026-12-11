@@ -12,7 +12,7 @@ struct PastillesDeSuivi: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                pastille("Toutes", code: nil)
+                pastille(Langue.texte("Toutes"), code: nil)
                 ForEach(etat.optionsDeSuivi) { option in
                     pastille(option.libelle, code: option.code)
                 }

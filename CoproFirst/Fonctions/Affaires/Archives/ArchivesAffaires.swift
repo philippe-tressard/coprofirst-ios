@@ -83,7 +83,9 @@ struct ArchivesAffaires: View {
         .textCase(nil)
         .listRowInsets(EdgeInsets(top: 0, leading: Mise.marge, bottom: 0, trailing: Mise.marge))
         .accessibilityLabel("\(annee), \(compte) affaire(s)")
-        .depliage(ouvert: ouverte, deplier: "Déplie l'année", replier: "Replie l'année", etats: ("dépliée", "repliée"))
+        .depliage(
+            ouvert: ouverte, deplier: Langue.texte("Déplie l'année"), replier: Langue.texte("Replie l'année"),
+            etats: (Langue.texte("dépliée"), Langue.texte("repliée")))
         .accessibilityIdentifier("archives.annee.\(annee)")
     }
 

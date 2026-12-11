@@ -114,12 +114,18 @@ struct FormeDeSaisie: Equatable, Sendable {
 
     /// La phrase discrète en tête du formulaire : la saisie en cours, et où la changer.
     func phrase(rangees: Int) -> String {
-        let renvoi = rangees > 0 ? "\(Separateur.tiret)les autres sections sont dans « Plus de détails »" : ""
-        return "\(mode.libelle)\(renvoi). À changer dans votre profil."
+        rangees > 0
+            ? Langue.texte("""
+                \(mode.libelle)\(Separateur.tiret)les autres sections sont dans « Plus de détails ». \
+                À changer dans votre profil.
+                """)
+            : Langue.texte("\(mode.libelle). À changer dans votre profil.")
     }
 
-    /// « Plus de détails (1 section) ».
+    /// « Plus de détails (1 section) » : une clé par nombre (#540).
     static func intitule(_ nombre: Int) -> String {
-        "Plus de détails (\(nombre) \(nombre > 1 ? "sections" : "section"))"
+        nombre > 1
+            ? Langue.texte("Plus de détails (\(String(nombre)) sections)")
+            : Langue.texte("Plus de détails (\(String(nombre)) section)")
     }
 }

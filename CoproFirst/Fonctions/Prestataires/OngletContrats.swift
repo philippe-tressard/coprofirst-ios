@@ -140,7 +140,8 @@ private struct CarteContrat: View {
             // rangée, une pastille y passe à la ligne (#191).
             ForEach(Array(contrat.remplacement.pastilles.enumerated()), id: \.offset) { rang, libelle in
                 PastilleTeinte(libelle: libelle, badge: "badge-gray", compacte: true)
-                    .elementIdentifie("contrat.\(contrat.id).remplacement.\(rang)", lu: libelle)
+                    .elementIdentifie(
+                        "contrat.\(contrat.id).remplacement.\(rang)", lu: libelle)  // langue : identifiant
             }
             if contrat.prochaineVisite == nil && !contrat.remplacement.estDatee {
                 PastilleTeinte(libelle: TextesPrestataires.sansEcheanceCapsule, badge: "badge-gray", compacte: true)

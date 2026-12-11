@@ -15,13 +15,18 @@ publie dans `tables-clients.json` de chaque release (#128) :
   jusqu'à leur publication (#13, #227) ;
 - `typesPrestataire` et `filtresContrat` (`prestataires.ts`).
 
+La partie « Prestataires » est passée à l'anglais (#540) : descriptifs, catégories et filtre
+« Contrat » sont des textes AFFICHÉS, en `static var` calculés par `Langue.texte` ; les codes
+restent littéraux. La partie « Mes lots & accès » reste en `static let`, sa zone n'y est pas
+encore passée.
+
 → `CoproFirst/Fonctions/Acces/Genere/TablesAcces.swift` et
 `CoproFirst/Fonctions/Prestataires/Genere/TablesPrestataires.swift`.
 """
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, descriptifs, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, descriptifs, ecrire_table, element, tableau_calcule, texte
 
 SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas dans les sources
 
@@ -56,17 +61,15 @@ def acces(ctx) -> str:
 
 
 def prestataires(ctx) -> str:
-    types = "".join(
-        f"        TypePrestataire(code: {chaine(t['val'])}, libelle: {chaine(t['label'])}, "
-        f"description: {chaine(t['desc'])}),\n"
-        for t in ctx.table("typesPrestataire"))
-    filtres = "".join(f"        ({chaine(f['val'])}, {chaine(f['label'])}),\n" for f in ctx.table("filtresContrat"))
+    types = [element("TypePrestataire", ("libelle", "description"), 12, code=t["val"], libelle=t["label"],
+                     description=t["desc"]) for t in ctx.table("typesPrestataire")]
+    filtres = [f"            ({chaine(f['val'])}, {texte(f['label'])}),\n" for f in ctx.table("filtresContrat")]
     return (
-        descriptifs(ctx, "prestataires")
+        descriptifs(ctx, "prestataires", traduits=True)
         + "    /// Les catégories de prestataires, dans l'ordre du site (`TYPES_PRESTATAIRE`).\n"
-        "    static let types: [TypePrestataire] = [\n" + types + "    ]\n"
-        "    /// Le filtre « Contrat » (`FILTRES_CONTRAT`).\n"
-        "    static let filtresContrat: [(code: String, libelle: String)] = [\n" + filtres + "    ]\n"
+        + tableau_calcule("types", "[TypePrestataire]", types)
+        + "    /// Le filtre « Contrat » (`FILTRES_CONTRAT`).\n"
+        + tableau_calcule("filtresContrat", "[(code: String, libelle: String)]", filtres)
     )
 
 

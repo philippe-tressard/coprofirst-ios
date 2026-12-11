@@ -55,8 +55,11 @@ struct ChampsAvis: View {
     private func motifs(_ titre: String, _ liste: [String], coches: Binding<Set<String>>, cle: String) -> some View {
         Section(titre) {
             ForEach(Array(liste.enumerated()), id: \.element) { rang, motif in
+                // Le motif coché est la valeur enregistrée ; la case l'affiche dans la langue appliquée (#540).
                 CaseACocher(
-                    libelle: motif, identifiant: "avis.\(cle).\(rang)",
+                    libelle: ReplisServis.libelle(
+                        motif, dans: TablesNotations.libellesMotifs, repli: ReplisServis.valeur),
+                    identifiant: "avis.\(cle).\(rang)",  // langue : identifiant d'accessibilité
                     coche: Binding(
                         get: { coches.wrappedValue.contains(motif) },
                         set: { coche in

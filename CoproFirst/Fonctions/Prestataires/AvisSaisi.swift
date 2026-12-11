@@ -142,48 +142,58 @@ extension AffaireANoter {
 /// Les mots de la saisie d'un avis — ceux de `GesteNoter`, `FormulaireNotation`,
 /// `ChoixAffaireAvis` et `NotationsPrestataire`.
 enum TextesSaisieAvis {
-    static let noter = "⭐ Noter"
-    static let titreNoter = "Noter"
-    static let modifier = "Modifier cet avis"
-    static let retirer = "Retirer cet avis"
-    static let gestes = "Gestes de l'avis"
-    static let etatGroupe = "État de l'intervention"
-    static let pointsForts = "Points forts"
-    static let pointsFaibles = "Points faibles"
-    static let commentaireGenere = "Commentaire généré"
-    static let rienDeCoche = "Rien de coché pour l’instant."
-    static let commentaireLibre = "Commentaire libre"
-    static let aideLibre = "(facultatif, sauf pour « Mauvais »)"
-    static let choisirEtat = "Choisissez l'état : Mauvais, Neutre ou Excellent"
-    static let mauvaisSansCommentaire = "Un avis « Mauvais » doit être justifié par un commentaire"
-    static func confirmerAjout(_ prestataire: String) -> String {
-        "Confirmez l'ajout de \(prestataire) à l'affaire choisie"
+    static var noter: String { Langue.texte("⭐ Noter") }
+    static var titreNoter: String { Langue.texte("Noter") }
+    static var modifier: String { Langue.texte("Modifier cet avis") }
+    static var retirer: String { Langue.texte("Retirer cet avis") }
+    static var gestes: String { Langue.texte("Gestes de l'avis") }
+    static var etatGroupe: String { Langue.texte("État de l'intervention") }
+    static var pointsForts: String { Langue.texte("Points forts") }
+    static var pointsFaibles: String { Langue.texte("Points faibles") }
+    static var commentaireGenere: String { Langue.texte("Commentaire généré") }
+    static var rienDeCoche: String { Langue.texte("Rien de coché pour l’instant.") }
+    static var commentaireLibre: String { Langue.texte("Commentaire libre") }
+    static var aideLibre: String { Langue.texte("(facultatif, sauf pour « Mauvais »)") }
+    static var choisirEtat: String { Langue.texte("Choisissez l'état : Mauvais, Neutre ou Excellent") }
+    static var mauvaisSansCommentaire: String {
+        Langue.texte("Un avis « Mauvais » doit être justifié par un commentaire")
     }
-    static let enregistree = "Notation enregistrée"
-    static let modifie = "Avis modifié"
-    static let retire = "Avis retiré."
-    static let suppressionImpossible = "Suppression impossible"
+    static func confirmerAjout(_ prestataire: String) -> String {
+        Langue.texte("Confirmez l'ajout de \(prestataire) à l'affaire choisie")
+    }
+    static var enregistree: String { Langue.texte("Notation enregistrée") }
+    static var modifie: String { Langue.texte("Avis modifié") }
+    static var retire: String { Langue.texte("Avis retiré.") }
+    static var suppressionImpossible: String { Langue.texte("Suppression impossible") }
 
     // Le choix de l'affaire (`ChoixAffaireAvis.svelte`)
-    static let affaireConcernee = "Affaire concernée"
-    static let rechercheAffaire = "Numéro, titre, équipement, mot du suivi…"
-    static let changer = "Changer"
-    static func avec(_ prestataire: String) -> String { "Avec \(prestataire.isEmpty ? "ce prestataire" : prestataire)" }
-    static let autresAffaires = "Autres affaires"
-    static let rechercheEnCours = "Recherche dans le suivi, les messages et les pièces jointes…"
-    static let aucuneAffaire = "Aucune affaire ne correspond."
-    static let sansAffaire = "Sans affaire, l’avis porte sur le prestataire en général."
+    static var affaireConcernee: String { Langue.texte("Affaire concernée") }
+    static var rechercheAffaire: String { Langue.texte("Numéro, titre, équipement, mot du suivi…") }
+    static var changer: String { Langue.texte("Changer") }
+    static func avec(_ prestataire: String) -> String {
+        prestataire.isEmpty ? Langue.texte("Avec ce prestataire") : Langue.texte("Avec \(prestataire)")
+    }
+    static var autresAffaires: String { Langue.texte("Autres affaires") }
+    static var rechercheEnCours: String { Langue.texte("Recherche dans le suivi, les messages et les pièces jointes…") }
+    static var aucuneAffaire: String { Langue.texte("Aucune affaire ne correspond.") }
+    static var sansAffaire: String { Langue.texte("Sans affaire, l’avis porte sur le prestataire en général.") }
     static func ajouter(_ prestataire: String, a titre: String) -> String {
-        "Ajouter \(prestataire) comme intervenant de « \(titre) » (son avis y sera rattaché)"
+        Langue.texte("Ajouter \(prestataire) comme intervenant de « \(titre) » (son avis y sera rattaché)")
     }
 
     // Le retrait (`NotationsPrestataire.supprimer`)
-    static let confirmerRetrait = "Retirer l’avis"
+    static var confirmerRetrait: String { Langue.texte("Retirer l’avis") }
     /// Ce que VoiceOver lit du bouton : « Retirer l’avis de Conseil syndical ».
-    static func retirerDe(_ avis: AvisPrestataire) -> String { "Retirer l’avis de \(avis.auteurNom ?? "ce membre")" }
+    static func retirerDe(_ avis: AvisPrestataire) -> String {
+        avis.auteurNom.map { Langue.texte("Retirer l’avis de \($0)") } ?? Langue.texte("Retirer l’avis de ce membre")
+    }
+    /// La confirmation du retrait : l'état, l'auteur, le commentaire s'il y en a un — une phrase
+    /// entière par cas (#540).
     static func retrait(_ avis: AvisPrestataire) -> String {
-        "État « \(EtatAvis.libelle(avis.etat)) » de \(avis.auteurNom ?? "un membre du CS")"
-            + (avis.commentaire.map { "\(Separateur.tiret)« \($0) »" } ?? "")
-            + "\n\nLa suppression est définitive, et la moyenne du prestataire sera recalculée."
+        let etat = EtatAvis.libelle(avis.etat)
+        let auteur = avis.auteurNom.map { Langue.texte("État « \(etat) » de \($0)") }
+            ?? Langue.texte("État « \(etat) » de un membre du CS")
+        return auteur + (avis.commentaire.map { "\(Separateur.tiret)« \($0) »" } ?? "") + "\n\n"
+            + Langue.texte("La suppression est définitive, et la moyenne du prestataire sera recalculée.")
     }
 }
