@@ -27,7 +27,6 @@ private final class Enregistreur: ClientTransport, @unchecked Sendable {
 
 @Test func automatiqueVientDAbordPuisChaqueLangueEmbarquee() {
     #expect(ChoixLangue.offerts == [.automatique, .langue(.fr), .langue(.en)])
-    #expect(ChoixLangue.offerts.map(\.code) == ["auto", "fr", "en"], "les codes du site (ChoixLangue.svelte)")
     #expect(ChoixLangue.automatique.signe == "🌐" && ChoixLangue.langue(.fr).signe == "🇫🇷")
     #expect(ChoixLangue.automatique.nom == "Automatique", "dans la langue appliquée : le français des tests")
     #expect(ChoixLangue.langue(.en).nom == "English", "le nom d'une langue ne se traduit pas")

@@ -94,8 +94,7 @@ struct SectionLangue: View {
 }
 
 /// Un choix de Profil › Langue : « Automatique » (aucun choix, l'appareil décide) ou une langue
-/// embarquée. Le code `auto` est celui du site (`AUTOMATIQUE` de `ChoixLangue.svelte`) ; il ne
-/// part jamais au serveur, qui reçoit `""`.
+/// embarquée. « Automatique » part au serveur en `""`, jamais en mot.
 enum ChoixLangue: Hashable {
     case automatique
     case langue(Langue)
@@ -116,8 +115,6 @@ enum ChoixLangue: Hashable {
         if case .langue(let langue) = self { return langue }
         return nil
     }
-
-    var code: String { langue?.rawValue ?? "auto" }  // langue : un code, pas un texte
 
     /// Le nom affiché : celui de la langue dans sa langue, « Automatique » dans la langue appliquée.
     var nom: String { langue?.nom ?? Langue.texte("Automatique") }
