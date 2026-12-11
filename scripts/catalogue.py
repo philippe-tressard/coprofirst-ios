@@ -44,11 +44,11 @@ PLAFOND_SANS_ANGLAIS = 116
 #: a disparu, ou qui n'emploie plus le terme, est une faute — elle masquerait un retour.
 HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
     ("La tâche a signalé son démarrage et n’a pas encore rendu son compte rendu.", "compte_rendu"):
-        "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion",
+        "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion ; le serveur en fait une entrée distincte, « run report » (coprofirst#3342) : l'exception se retire quand elle sera au glossaire servi",
     ("La tâche a DÉMARRÉ — elle a écrit son battement de début — mais son compte rendu n'est jamais arrivé. "
      "Le ménage a donc bien eu lieu ; c'est la chaîne de remontée qui est rompue. Chercher du côté du réseau, "
      "de la clé de maintenance ou du format de la charge utile, pas du côté de la tâche.", "compte_rendu"):
-        "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion",
+        "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion ; le serveur en fait une entrée distincte, « run report » (coprofirst#3342) : l'exception se retire quand elle sera au glossaire servi",
 }
 
 JETON = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSpaA]")

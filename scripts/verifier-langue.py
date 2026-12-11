@@ -68,7 +68,9 @@ LOCALISANTS = re.compile(
     r"accessibilityValue|help|badge)|Langue\.texte)\s*\(\s*(?:\w+:\s*)?"
     # un ternaire de littéraux s'y traduit aussi : `Text(envoi ? "Envoi…" : "Envoyer")`, chaîné
     # compris ; une branche `?` n'y est une clé que si ce qui suit est littéral (`TERNAIRE_LITTERAL`)
-    r"(?:(?:[^()\"\n:]*\?\s*\"[^\"\n]*\"\s*:\s*)*[^()\"\n:]*\?\s*(?:\"[^\"\n]*\"\s*:\s*)?)?$"
+    # (pas de `\s*` après le `:` d'une branche : la classe qui suit lit déjà les blancs, et deux
+    # façons de les lire rendaient le retour arrière exponentiel — CodeQL, #548)
+    r"(?:(?:[^()\"\n:]*\?\s*\"[^\"\n]*\"\s*:)*[^()\"\n:]*\?\s*(?:\"[^\"\n]*\"\s*:\s*)?)?$"
     r"|\bprompt:\s*$|:\s*Localized(?:StringResource|StringKey)\??\s*=\s*$")
 
 HORS_AFFICHAGE = re.compile(
@@ -80,7 +82,7 @@ LOCALE_EN_DUR = re.compile(r'Locale\(identifier:\s*"(?!en_US_POSIX)[^"]+"\)')
 #: Ce qui suit un littéral en branche `?` d'un ternaire, quand TOUTES les autres branches sont
 #: littérales : sinon le ternaire est une `String` (`Text(urgent ? "Urgent" : nature.libelle)`),
 #: affichée telle quelle — le littéral compte.
-TERNAIRE_LITTERAL = re.compile(r'\s*:\s*(?:[^()"\n:]*\?\s*"[^"\n]*"\s*:\s*)*"[^"\n]*"\s*[,)]')
+TERNAIRE_LITTERAL = re.compile(r'\s*:(?:[^()"\n:]*\?\s*"[^"\n]*"\s*:)*\s*"[^"\n]*"\s*[,)]')
 MARQUE = "// langue :"
 
 
