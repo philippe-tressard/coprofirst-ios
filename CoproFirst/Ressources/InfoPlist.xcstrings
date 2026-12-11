@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Invite de la caméra (project.yml) ; le français est celui d'Info.plist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera reads the QR code on your arrival sheet, which gives your residence's address."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Invite de Face ID (project.yml) ; le français est celui d'Info.plist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID opens your space without re-entering your password."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

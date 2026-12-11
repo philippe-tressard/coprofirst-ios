@@ -8,8 +8,8 @@ localisable (`SWIFT_EMIT_LOC_STRINGS`, des `.stringsdata` dans les produits du b
 `extraire` les reporte au catalogue — une clé neuve s'y ajoute sans traduction, une clé
 que plus aucun code n'emploie s'en retire. Les traductions se versent par `traduire`.
 
-    python3 scripts/catalogue.py extraire <dossier de build>   # les .stringsdata de chaque cible
-    python3 scripts/catalogue.py extraire <dossier> --verifier # la CI : rien à reporter, sinon rouge
+    python3 scripts/catalogue.py extraire <dossier de build>   # les .stringsdata des quatre apps
+    python3 scripts/catalogue.py extraire <dossier> --verifier [cible…] # la CI : rien à reporter
     python3 scripts/catalogue.py manquantes                    # les clés sans anglais (JSON)
     python3 scripts/catalogue.py traduire <traductions.json>   # {clé: anglais | {one, other}}
     python3 scripts/catalogue.py verifier                      # le garde-fou, sans build
@@ -19,7 +19,13 @@ forme ; une traduction dont les jetons de format (`%@`, `%lld`…) diffèrent de
 traduction qui emploie un terme du glossaire du serveur sans sa traduction servie
 (`Langue/Glossaire.json`, la règle de `lint:catalogue` du site), hors des exceptions
 déclarées avec leur raison (`HORS_GLOSSAIRE`) ; plus de clés sans anglais
-que le plafond, qui ne fait que descendre.
+que le plafond, qui ne fait que descendre ; une invite de permission d'`Info.plist`
+(`project.yml`) sans son anglais dans `InfoPlist.xcstrings`.
+
+Les quatre apps (`CIBLES`) partagent le catalogue. `extraire` n'écrit qu'avec les quatre
+construites — une clé de la TV ou de la montre ne se retire pas parce que seul l'iPhone est
+construit. `--verifier` juge les cibles nommées (toutes par défaut) : chacune doit avoir été
+construite, sinon INCONNU ; une clé à retirer ne se juge qu'avec les quatre.
 """
 
 from __future__ import annotations
@@ -31,8 +37,10 @@ import sys
 import unicodedata
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
-CATALOGUE = RACINE / "Langue" / "Localizable.xcstrings"
+CATALOGUE = RACINE / "CoproFirst" / "Commun" / "Texte" / "Localizable.xcstrings"
 GLOSSAIRE = RACINE / "Langue" / "Glossaire.json"
+INVITES = RACINE / "CoproFirst" / "Ressources" / "InfoPlist.xcstrings"
+PROJET = RACINE / "project.yml"
 TABLE = "Localizable"
 
 #: Les clés sans anglais, au plus — un plafond qui ne fait que DESCENDRE, jusqu'à 0 : l'app
@@ -100,28 +108,53 @@ def entree_anglaise(valeur: str | dict) -> dict:
 # ── Extraire, traduire ──────────────────────────────────────────────────────────────
 
 
-#: Les cibles dont les textes entrent au catalogue — pas celles des tests.
-CIBLES = ("CoproFirst",)
+#: Les cibles dont les textes entrent au catalogue — pas celles des tests : les quatre apps.
+CIBLES = ("CoproFirst", "CoproFirstTV", "CoproFirstWatch", "CoproFirstWatchWidget")
 
 
-def de_cible(fichier: pathlib.Path) -> bool:
-    """Un `.stringsdata` d'une des `CIBLES` : sous `<cible>.build`, le dossier de la CIBLE
-    (celui du projet, qui porte le même nom, est l'enfant direct d'`Intermediates.noindex`)."""
+def de_cible(fichier: pathlib.Path) -> str | None:
+    """La cible d'un `.stringsdata` s'il est d'une des `CIBLES` : sous `<cible>.build`, le
+    dossier de la CIBLE (celui du projet, qui porte le même nom, est l'enfant direct
+    d'`Intermediates.noindex`)."""
     parties = fichier.parts
-    return any(p == f"{c}.build" and i > 0 and parties[i - 1] != "Intermediates.noindex"
-               for i, p in enumerate(parties) for c in CIBLES)
+    return next((c for i, p in enumerate(parties) for c in CIBLES
+                 if p == f"{c}.build" and i > 0 and parties[i - 1] != "Intermediates.noindex"), None)
 
 
-def cles_extraites(dossier: pathlib.Path) -> set[str]:
-    """Les clés de la table `Localizable` de chaque `.stringsdata` des `CIBLES` sous `dossier`."""
-    cles: set[str] = set()
-    fichiers = [f for f in dossier.rglob("*.stringsdata") if de_cible(f)]
-    if not fichiers:
+def cles_extraites(dossier: pathlib.Path) -> dict[str, set[str]]:
+    """Par cible construite sous `dossier`, les clés de la table `Localizable` de ses
+    `.stringsdata`."""
+    cles: dict[str, set[str]] = {}
+    for fichier in dossier.rglob("*.stringsdata"):
+        if cible := de_cible(fichier):
+            donnees = json.loads(fichier.read_text(encoding="utf-8"))
+            cles.setdefault(cible, set()).update(e["key"] for e in donnees.get("tables", {}).get(TABLE, []))
+    if not cles:
         raise SystemExit(f"❓ INCONNU : aucun .stringsdata sous {dossier} — le build l'a-t-il produit ?")
-    for fichier in fichiers:
-        donnees = json.loads(fichier.read_text(encoding="utf-8"))
-        cles.update(e["key"] for e in donnees.get("tables", {}).get(TABLE, []))
     return cles
+
+
+def ecart(catalogue: dict, par_cible: dict[str, set[str]], jugees: tuple[str, ...]) -> tuple[list, list, str]:
+    """(clés à ajouter, clés à retirer, réserve) des cibles `jugees` : à retirer ne se juge
+    qu'avec les quatre apps construites, sinon la réserve le dit."""
+    absentes = [c for c in jugees if c not in par_cible]
+    if absentes:
+        raise SystemExit(f"❓ INCONNU : cible(s) non construite(s) sous le dossier : {', '.join(absentes)}")
+    chaines = set(catalogue["strings"])
+    neuves = sorted(set().union(*(par_cible[c] for c in jugees)) - chaines)
+    if set(CIBLES) <= set(par_cible):
+        return neuves, sorted(chaines - set().union(*par_cible.values())), ""
+    return neuves, [], " — clés à retirer non jugées ici (les quatre apps ne sont pas construites)"
+
+
+def invites_sans_anglais(projet: str, invites: dict) -> list[str]:
+    """Les invites de permission d'Info.plist (`NS…UsageDescription` de project.yml) sans
+    anglais dans `InfoPlist.xcstrings`, et celles qu'il traduit sans qu'elles existent."""
+    declarees = set(re.findall(r"^\s*(NS\w+UsageDescription):", projet, re.M))
+    traduites = {c for c, e in invites.get("strings", {}).items() if anglais(e) is not None}
+    return [f"❌ invite {c} sans anglais (CoproFirst/Ressources/InfoPlist.xcstrings)"
+            for c in sorted(declarees - traduites)] + [
+        f"❌ invite {c} traduite mais absente de project.yml" for c in sorted(traduites - declarees)]
 
 
 def reporter(catalogue: dict, cles: set[str]) -> tuple[int, int]:
@@ -242,8 +275,24 @@ def autotest() -> None:
     assert reporter(cat, {"Mes lots"}) == (0, 2)
     assert reporter(cat, {"Mes lots", "%@ %@"}) == (1, 0) and cat["strings"]["%@ %@"] == {"shouldTranslate": False}
     racine = pathlib.Path("/D/Build/Intermediates.noindex")
-    assert de_cible(racine / "CoproFirst.build/Debug-iphonesimulator/CoproFirst.build/o/a.stringsdata")
+    assert de_cible(racine / "CoproFirst.build/Debug-iphonesimulator/CoproFirst.build/o/a.stringsdata") == "CoproFirst"
     assert not de_cible(racine / "CoproFirst.build/Debug-iphonesimulator/CoproFirstUITests.build/o/a.stringsdata")
+    assert not de_cible(racine / "CoproFirst.build/Debug-appletvsimulator/CoproFirstTVTests.build/o/a.stringsdata")
+    assert de_cible(racine / "CoproFirst.build/Debug-watchsimulator/CoproFirstWatchWidget.build/a.stringsdata") \
+        == "CoproFirstWatchWidget"
+    cat2 = {"strings": {"A": {}, "T": {}, "Morte": {}}}
+    assert ecart(cat2, {"CoproFirst": {"A", "N"}}, ("CoproFirst",)) == (["N"], [], ecart(
+        cat2, {"CoproFirst": {"A"}}, ("CoproFirst",))[2]), "seul l'iPhone : rien ne se retire"
+    assert ecart(cat2, {c: {"A", "T"} for c in CIBLES}, CIBLES)[:2] == ([], ["Morte"])
+    try:
+        ecart(cat2, {"CoproFirst": {"A"}}, ("CoproFirstTV",))
+        raise AssertionError("une cible jugée non construite doit être INCONNU")
+    except SystemExit:
+        pass
+    projet = "  NSCameraUsageDescription: \"x\"\n  NSFaceIDUsageDescription: \"y\"\n"
+    invites = {"strings": {"NSCameraUsageDescription": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "c"}}}}}}
+    assert invites_sans_anglais(projet, invites) == [
+        "❌ invite NSFaceIDUsageDescription sans anglais (CoproFirst/Ressources/InfoPlist.xcstrings)"]
     assert fautes(cat, glossaire, 0, {}) == [] and not a_traduire("%lld — %@") and a_traduire("%lld lots")
     traduire(cat, {"Mes lots": "My plots"})
     assert any("glossaire" in f for f in fautes(cat, glossaire, 0, {}))
@@ -256,17 +305,25 @@ def main(arguments: list[str]) -> int:
     autotest()
     commande = arguments[0] if arguments else "verifier"
     catalogue = lire()
-    if commande == "extraire" and len(arguments) == 3 and arguments[2] == "--verifier":
-        cles = cles_extraites(pathlib.Path(arguments[1]))
-        neuves, perimees = sorted(cles - set(catalogue["strings"])), sorted(set(catalogue["strings"]) - cles)
+    if commande == "extraire" and len(arguments) >= 3 and arguments[2] == "--verifier":
+        jugees = tuple(arguments[3:]) or CIBLES
+        if inconnues := [c for c in jugees if c not in CIBLES]:
+            print(f"❌ cible(s) inconnue(s) : {', '.join(inconnues)} — CIBLES : {', '.join(CIBLES)}")
+            return 2
+        neuves, perimees, reserve = ecart(catalogue, cles_extraites(pathlib.Path(arguments[1])), jugees)
         if neuves or perimees:
             print(f"❌ catalogue en retard sur le code : {len(neuves)} clés à ajouter ({neuves[:5]}), "
                   f"{len(perimees)} à retirer ({perimees[:5]}) — `catalogue.py extraire` après un build")
             return 1
-        print(f"✅ catalogue à jour du code : {len(cles)} clés")
+        print(f"✅ catalogue à jour du code ({', '.join(jugees)}) : {len(catalogue['strings'])} clés{reserve}")
         return 0
     if commande == "extraire" and len(arguments) == 2:
-        ajoutees, retirees = reporter(catalogue, cles_extraites(pathlib.Path(arguments[1])))
+        par_cible = cles_extraites(pathlib.Path(arguments[1]))
+        if absentes := [c for c in CIBLES if c not in par_cible]:
+            print(f"❓ INCONNU : {', '.join(absentes)} non construite(s) — rien n'est écrit, une clé de "
+                  "ces apps se retirerait. Construire les trois schémas dans ce dossier d'abord.")
+            return 2
+        ajoutees, retirees = reporter(catalogue, set().union(*par_cible.values()))
         ecrire(catalogue)
         print(f"✅ catalogue : {ajoutees} clés ajoutées, {retirees} retirées, {len(catalogue['strings'])} en tout")
         return 0
@@ -284,7 +341,8 @@ def main(arguments: list[str]) -> int:
         return 0
     if commande == "verifier":
         glossaire = json.loads(GLOSSAIRE.read_text(encoding="utf-8"))["termes"]
-        erreurs = fautes(catalogue, glossaire)
+        erreurs = fautes(catalogue, glossaire) + invites_sans_anglais(
+            PROJET.read_text(encoding="utf-8"), lire(INVITES))
         traduites = sum(anglais(e) is not None for e in catalogue["strings"].values())
         print("\n".join(erreurs) or f"✅ catalogue : {len(catalogue['strings'])} clés, {traduites} traduites, "
               f"glossaire respecté")

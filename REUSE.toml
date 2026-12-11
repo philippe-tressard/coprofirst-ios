@@ -116,10 +116,12 @@ SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
 SPDX-License-Identifier = "AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore"
 
 # La LANGUE (#540) : le catalogue de traduction (Localizable.xcstrings, écrit par
-# scripts/catalogue.py) et le glossaire de la copropriété, GÉNÉRÉ depuis la pièce jointe
-# glossaire.json de coprofirst (scripts/generateurs/glossaire.py) — du JSON, sans commentaire.
+# scripts/catalogue.py, embarqué par les quatre apps), l'anglais des invites de permission
+# (InfoPlist.xcstrings) et le glossaire de la copropriété,
+# GÉNÉRÉ depuis la pièce jointe glossaire.json de coprofirst (scripts/generateurs/glossaire.py)
+# — du JSON, sans commentaire.
 [[annotations]]
-path = ["Langue/Localizable.xcstrings", "Langue/Glossaire.json"]
+path = ["CoproFirst/Commun/Texte/Localizable.xcstrings", "CoproFirst/Ressources/InfoPlist.xcstrings", "Langue/Glossaire.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Philippe TRESSARD"
 SPDX-License-Identifier = "AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore"
