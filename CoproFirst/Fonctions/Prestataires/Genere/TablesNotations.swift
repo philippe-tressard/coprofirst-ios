@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), front/src/lib/notations.ts#ETATS, front/src/lib/notations.ts#PAR_ETAT, front/src/lib/notations.ts#SEUILS_DE_MOYENNE, front/src/lib/notations.ts#ETAT_AU_DELA (tables-clients.json), front/src/lib/notations.ts#POINTS_FORTS, front/src/lib/notations.ts#POINTS_FAIBLES, front/src/lib/notations.ts#FORME_COMMENTAIRE (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), front/src/lib/notations.ts#ETATS, front/src/lib/notations.ts#PAR_ETAT, front/src/lib/notations.ts#SEUILS_DE_MOYENNE, front/src/lib/notations.ts#ETAT_AU_DELA (tables-clients.json), front/src/lib/notations.ts#POINTS_FORTS, front/src/lib/notations.ts#POINTS_FAIBLES, front/src/lib/notations.ts#FORME_COMMENTAIRE, front/src/lib/notations.ts#RENDU_COMMENTAIRE (tables-clients.json de v3.145.0, au-dessus du plancher) (tables-clients.json).
 // swiftlint:disable line_length
 
 /// La notation d'un prestataire, telle que le site l'écrit.
@@ -56,5 +56,15 @@ enum TablesNotations {
     static let finDeGroupe = "."
     static let entreGroupes = " "
     static let avantLibre = "\n"
+    /// `RENDU_COMMENTAIRE` (#553) : ce que le rendu d'un avis traduit — la phrase reste
+    /// enregistrée en français ; le texte libre se rend tel qu'il est écrit.
+    static let renduTraduits: Set<String> = ["pointsFaibles", "pointsForts", "prefixeFaibles", "prefixeForts"]  // langue : les champs de la règle, pas des textes
+    /// Le début de chaque groupe rendu dans la langue appliquée (sa clé : sans son espace finale).
+    static var prefixesRendus: [String: String] {
+        [
+            "Points forts : ": Langue.texte("Points forts :"),  // langue : la clé est le début enregistré
+            "Points faibles : ": Langue.texte("Points faibles :"),  // langue : la clé est le début enregistré
+        ]
+    }
 }
 // swiftlint:enable line_length

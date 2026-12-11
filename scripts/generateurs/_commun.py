@@ -55,7 +55,7 @@ class Contexte:
                 raise SystemExit(f"❌ {nom} : déclarée à {declaree[0]}, au plancher ou au-dessous — "
                                  "la retirer de _plancher.PIECES_AU_DESSUS")
             return self.version.piece_jointe(nom), self.provenance
-        return Version(declaree[0]).piece_jointe(nom), (
+        return _version(declaree[0]).piece_jointe(nom), (
             f"{DEPOT} {declaree[0]} (pièce au-dessus du plancher {self.version.etiquette}, "
             "_plancher.PIECES_AU_DESSUS)")
 
@@ -108,15 +108,40 @@ class Contexte:
         Aucun générateur ne lit plus le front par motif (#356) : `INTERDITS` de `generer.py`
         refuse `front/src/lib/` et `front/src/styles/`. Une table absente, ou un format que
         ce script ne connaît pas, arrête la génération : la source a changé de forme."""
-        tables = _tables_clients(self.version)
+        tables, etiquette = self._tables_de(nom)
         if nom not in tables:
-            raise SystemExit(f"❌ tables-clients.json de {self.version.etiquette} : table « {nom} » absente")
+            raise SystemExit(f"❌ tables-clients.json de {etiquette} : table « {nom} » absente")
         return tables[nom]["valeur"]
+
+    def _tables_de(self, nom: str) -> tuple[dict, str]:
+        """Les tables où lire `nom`, et leur version : celle que `_plancher.TABLES_AU_DESSUS`
+        déclare quand elle dépasse la version générée — si la table n'y fait qu'ajouter."""
+        declaree = _plancher.TABLES_AU_DESSUS.get(nom)
+        if declaree is not None and _cle(declaree[0]) <= _cle(_plancher.VERSION):
+            raise SystemExit(f"❌ table {nom} : déclarée à {declaree[0]}, au plancher ou au-dessous — "
+                             "la retirer de _plancher.TABLES_AU_DESSUS")
+        bas = _tables_clients(self.version)
+        if declaree is None or _cle(declaree[0]) <= _cle(self.version.etiquette):
+            return bas, self.version.etiquette
+        haut = _tables_clients(_version(declaree[0]))
+        avant, apres = (bas.get(nom) or {}).get("valeur"), (haut.get(nom) or {}).get("valeur")
+        if avant is not None and not (isinstance(avant, dict) and isinstance(apres, dict)
+                                      and all(apres.get(cle) == valeur for cle, valeur in avant.items())):
+            raise SystemExit(f"❌ table {nom} : à {declaree[0]}, elle ne fait pas qu'ajouter à celle de "
+                             f"{self.version.etiquette} — l'app ne peut la lire au-dessus du plancher")
+        return haut, declaree[0]
 
     def source_table(self, nom: str) -> str:
         """Le fichier du site dont la table est tirée (`front/src/lib/bail.ts#ETATS_BAIL`)."""
         self.table(nom)
-        source = _tables_clients(self.version)[nom].get("source")
+        tables, etiquette = self._tables_de(nom)
+        source = tables[nom].get("source")
+        if etiquette != self.version.etiquette:  # une table au-dessus du plancher se dit telle
+            return f"{self.provenance_brute(source)} (tables-clients.json de {etiquette}, au-dessus du plancher)"
+        return self.provenance_brute(source)
+
+    @staticmethod
+    def provenance_brute(source) -> str:
         if isinstance(source, dict) and source and all(isinstance(v, str) for v in source.values()):
             return ", ".join(source.values())  # une table à plusieurs colonnes (`notations`)
         return source if isinstance(source, str) else "tables-clients.json"
@@ -170,6 +195,16 @@ def _piece_publiee(version: Version, piece: str, cle: str) -> dict:
                 f"— ces générateurs lisent le format {FORMAT_TABLES}, version {FORMAT_TABLES}.x")
         _PIECES[(version.etiquette, piece)] = contenu
     return _PIECES[(version.etiquette, piece)]
+
+
+_VERSIONS: dict[str, Version] = {}
+
+
+def _version(etiquette: str) -> Version:
+    """Une version publiée, lue une fois par génération."""
+    if etiquette not in _VERSIONS:
+        _VERSIONS[etiquette] = Version(etiquette)
+    return _VERSIONS[etiquette]
 
 
 def _tables_clients(version: Version) -> dict:

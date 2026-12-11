@@ -10455,12 +10455,32 @@
         }
       }
     },
+    "Points faibles :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weaknesses:"
+          }
+        }
+      }
+    },
     "Points forts" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strengths"
+          }
+        }
+      }
+    },
+    "Points forts :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strengths:"
           }
         }
       }
@@ -14440,7 +14460,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "deadline met"
+            "value" : "on time"
           }
         }
       }
@@ -14550,7 +14570,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "disputed invoice"
+            "value" : "invoice disputed"
           }
         }
       }
@@ -14590,7 +14610,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "responsive contact"
+            "value" : "responsive"
           }
         }
       }
@@ -14650,7 +14670,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "documents provided"
+            "value" : "documentation provided"
           }
         }
       }
@@ -14760,7 +14780,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "careful work"
+            "value" : "high-quality workmanship"
           }
         }
       }
@@ -14770,7 +14790,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "work to redo"
+            "value" : "work needs redoing"
           }
         }
       }

@@ -47,3 +47,16 @@ PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
         "demo.coprofirst.fr sert encore v3.135.0, le plancher n'a pas à monter pour un juge de build",
     ),
 }
+
+#: Les TABLES publiées (`tables-clients.json`) lues au-dessus du plancher : table → (version
+#: publiée, raison). La table entière se lit à cette version — les autres restent au plancher —,
+#: à une condition que la génération vérifie : elle n'y fait qu'AJOUTER (chaque clé de la table
+#: au plancher y garde sa valeur). Même retrait que les pièces : au plancher, la génération s'arrête.
+TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
+    "commentaireAvis": (
+        "v3.145.0",
+        "tables 1.16.0 (coprofirst#3343) : `rendu`, la règle qui rend la phrase générée d'un avis dans la "
+        "langue du lecteur (#553) ; le commentaire reste enregistré en français, à la même forme qu'au "
+        "plancher — un serveur plus ancien n'en voit aucune différence",
+    ),
+}
