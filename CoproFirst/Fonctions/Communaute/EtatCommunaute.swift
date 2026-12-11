@@ -138,7 +138,7 @@ final class EtatCommunaute {
             idees.elements[rang].monVote.toggle()
             idees.elements[rang].nbVotes += idees.elements[rang].monVote ? 1 : -1
         }
-        let reussi = await agir("Vote enregistré", recharger: .idees, installation, avec: service) {
+        let reussi = await agir(Langue.texte("Vote enregistré"), recharger: .idees, installation, avec: service) {
             try await service.voterIdee(idee.id, dans: installation)
         }
         if !reussi { withAnimation(.snappy) { idees.elements = avant } }
@@ -177,13 +177,13 @@ extension EtatCommunaute {
     ) -> GestesReponses {
         GestesReponses(
             publier: { contenu in
-                await self.agir("Réponse publiée", recharger: onglet, installation, avec: service) {
+                await self.agir(Langue.texte("Réponse publiée"), recharger: onglet, installation, avec: service) {
                     try await service.repondreCommunaute(contenu, a: cible, dans: installation)
                     return nil
                 }
             },
             retirer: { reponse in
-                _ = await self.agir("Réponse supprimée", recharger: onglet, installation, avec: service) {
+                _ = await self.agir(Langue.texte("Réponse supprimée"), recharger: onglet, installation, avec: service) {
                     try await service.supprimerReponseCommunaute(reponse.id, de: cible, dans: installation)
                     return nil
                 }

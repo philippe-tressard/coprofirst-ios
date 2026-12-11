@@ -12,13 +12,13 @@ enum TextesDuPied {
     static let sitePlateforme = "https://coprofirst.fr"
     static let depotSource = "https://github.com/philippe-tressard/coprofirst"
     static let licenceSPDX = "AGPL-3.0-or-later"
-    static let licenceNom = "GNU Affero General Public License, version 3 ou ultérieure"
+    static var licenceNom: String { Langue.texte("GNU Affero General Public License, version 3 ou ultérieure") }
     static let licenceURL = "https://github.com/philippe-tressard/coprofirst/blob/main/LICENSE"
     /// Les liens du pied de page : libellé, et l'infobulle du site s'il en a une.
-    static let site = (libelle: "À propos de CoproFirst", aide: "Le site de présentation de CoproFirst, le logiciel qui fait tourner ce site")
-    static let source = (libelle: "Logiciel libre", aide: "Le code source de la version en service")
-    static let mentions = (libelle: "Mentions légales", aide: "")
-    static let confidentialite = (libelle: "Confidentialité", aide: "")
+    static var site: (libelle: String, aide: String) { (libelle: Langue.texte("À propos de CoproFirst"), aide: Langue.texte("Le site de présentation de CoproFirst, le logiciel qui fait tourner ce site")) }
+    static var source: (libelle: String, aide: String) { (libelle: Langue.texte("Logiciel libre"), aide: Langue.texte("Le code source de la version en service")) }
+    static var mentions: (libelle: String, aide: String) { (libelle: Langue.texte("Mentions légales"), aide: "") }
+    static var confidentialite: (libelle: String, aide: String) { (libelle: Langue.texte("Confidentialité"), aide: "") }
     /// Les clés de GET /config qui règlent la mention (`CLES_PIED`).
     static let cleAnneeDebut = "pied_de_page_annee_debut"
     static let cleTexte = "pied_de_page_texte"

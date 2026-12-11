@@ -45,7 +45,7 @@ struct DetailAnnonce: View {
                 if annonce.estAuteur == true { suivi(annonce) }
                 FilReponses(
                     reponses: annonce.reponses ?? [], moi: etat.moi?.id, gestes: gestes, retrait: retrait,
-                    invite: "Une question sur cette annonce ?")
+                    invite: Langue.texte("Une question sur cette annonce ?"))
             }
             .scrollContentBackground(.hidden)
             .background(palette.bg)
@@ -147,7 +147,7 @@ struct DetailAnnonce: View {
     private func changer(_ annonce: Annonce, _ statut: String) async {
         guard statut != annonce.statut else { return }
         let service = parcours.serviceCommunaute
-        _ = await etat.agir("Statut mis à jour", recharger: .annonces, installation, avec: service) {
+        _ = await etat.agir(Langue.texte("Statut mis à jour"), recharger: .annonces, installation, avec: service) {
             try await service.changerStatutAnnonce(annonce.id, statut: statut, dans: installation)
             return nil
         }
@@ -162,7 +162,8 @@ struct DetailAnnonce: View {
 
     private func supprimer(_ annonce: Annonce) async {
         let service = parcours.serviceCommunaute
-        let reussi = await etat.agir("Annonce supprimée", recharger: .annonces, installation, avec: service) {
+        let phrase = Langue.texte("Annonce supprimée")
+        let reussi = await etat.agir(phrase, recharger: .annonces, installation, avec: service) {
             try await service.supprimerAnnonce(annonce.id, dans: installation)
             return nil
         }

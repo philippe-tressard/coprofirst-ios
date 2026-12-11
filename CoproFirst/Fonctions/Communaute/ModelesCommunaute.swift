@@ -30,7 +30,9 @@ enum OngletCommunaute: String, CaseIterable, Identifiable {
 
     /// Les descriptifs du site, relus (`DescriptifsRelus`, #441) : comme sous la barre des autres
     /// pages à onglets (`CadreAOnglets`), en tête de chaque rubrique (`DescriptifDeRubrique`).
-    static let descriptifs = DescriptifsRelus.affiches(TablesCommunaute.descriptifs, page: "communaute")
+    static var descriptifs: [String: String] {
+        DescriptifsRelus.affiches(TablesCommunaute.descriptifs, page: "communaute")
+    }
 
     /// Le libellé du site ; l'identifiant à défaut, pour qu'un manque se voie.
     var libelle: String {
@@ -125,11 +127,12 @@ struct EntreeStatut {
 enum RegleCommunaute {
     static let noteRemarque = TablesCommunaute.noteRemarque
     static let notePubliable = TablesCommunaute.notePubliable
-    static let statutsIdee = TablesCommunaute.statutsIdee
-    static let typesAnnonce = TablesCommunaute.typesAnnonce
-    static let categoriesAnnonce = TablesCommunaute.categoriesAnnonce
-    static let trisAnnonce = TablesCommunaute.trisAnnonce
-    static let statutsAnnonce = TablesCommunaute.statutsAnnonce
+    // Des libellés affichés, relus dans la langue appliquée à chaque lecture (#540).
+    static var statutsIdee: [EntreeStatut] { TablesCommunaute.statutsIdee }
+    static var typesAnnonce: [(code: String, libelle: String)] { TablesCommunaute.typesAnnonce }
+    static var categoriesAnnonce: [(code: String, libelle: String)] { TablesCommunaute.categoriesAnnonce }
+    static var trisAnnonce: [(code: String, libelle: String)] { TablesCommunaute.trisAnnonce }
+    static var statutsAnnonce: [EntreeStatut] { TablesCommunaute.statutsAnnonce }
 
     /// Sous le seuil du serveur, l'avis dit ce qui a manqué.
     static func demandeRemarque(_ note: Int) -> Bool { (TablesCommunaute.noteMin..<noteRemarque).contains(note) }

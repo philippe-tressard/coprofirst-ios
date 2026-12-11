@@ -47,24 +47,33 @@ enum ComposantsTiers {
     static let apache = "Apache-2.0"
 
     /// L'iPhone et l'iPad : les pictogrammes du fil (`Pictogrammes.xcassets`), puis les paquets.
-    static let tous: [ComposantTiers] = [
-        ComposantTiers(
-            nom: LicencesDesPictogrammes.composant, licences: "ISC, MIT",
-            role: "Les pictogrammes du fil d'activité.",
-            textes: [.ecrit(LicencesDesPictogrammes.isc), .ecrit(LicencesDesPictogrammes.mit)]),
-    ] + paquets
+    static var tous: [ComposantTiers] {
+        [
+            ComposantTiers(
+                nom: LicencesDesPictogrammes.composant, licences: "ISC, MIT",  // langue : identifiants SPDX
+                role: Langue.texte("Les pictogrammes du fil d'activité."),
+                textes: [.ecrit(LicencesDesPictogrammes.isc), .ecrit(LicencesDesPictogrammes.mit)]),
+        ] + paquets
+    }
 
     /// Les paquets Swift embarqués par CHAQUE app (le client de l'API) : tout ce que l'Apple
     /// TV embarque d'autrui — elle n'a pas les pictogrammes du fil.
-    static let paquets: [ComposantTiers] = [
-        paquet("swift-openapi-runtime", role: "Les types du client de l'API de CoproFirst.", avis: true),
-        paquet("swift-openapi-urlsession", role: "Le transport des requêtes vers la résidence.", avis: true),
-        paquet("swift-http-types", role: "Les requêtes et les réponses HTTP.", avis: true),
-        // Sans fichier NOTICE dans son dépôt : la licence seule.
-        paquet("swift-collections", role: "La file d'attente du transport.", avis: false),
-    ]
+    static var paquets: [ComposantTiers] {
+        [
+            // `avis:` avant le rôle : `scripts/verifier-dependances.py` le lit avant toute parenthèse.
+            paquet(
+                "swift-openapi-runtime", avis: true,
+                role: Langue.texte("Les types du client de l'API de CoproFirst.")),
+            paquet(
+                "swift-openapi-urlsession", avis: true,
+                role: Langue.texte("Le transport des requêtes vers la résidence.")),
+            paquet("swift-http-types", avis: true, role: Langue.texte("Les requêtes et les réponses HTTP.")),
+            // Sans fichier NOTICE dans son dépôt : la licence seule.
+            paquet("swift-collections", avis: false, role: Langue.texte("La file d'attente du transport.")),
+        ]
+    }
 
-    private static func paquet(_ nom: String, role: String, avis: Bool) -> ComposantTiers {
+    private static func paquet(_ nom: String, avis: Bool, role: String) -> ComposantTiers {
         ComposantTiers(
             nom: nom, licences: apache, role: role,
             textes: (avis ? [.embarque("NOTICE-\(nom)")] : []) + [.embarque(apache)])

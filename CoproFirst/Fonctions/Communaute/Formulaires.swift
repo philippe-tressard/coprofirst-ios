@@ -95,10 +95,11 @@ struct FormulaireIdee: View {
                 TextField("Décrivez votre idée…", text: $description, axis: .vertical).lineLimit(5...12)
             }
         }
-        .modifier(PiedFormulaire(titre: "Nouvelle idée", complet: complet, envoi: envoi, erreur: erreur) {
+        .modifier(PiedFormulaire(titre: Langue.texte("Nouvelle idée"), complet: complet, envoi: envoi, erreur: erreur) {
             let service = parcours.serviceCommunaute
             let (titre, texte) = (titre.trimmingCharacters(in: .whitespaces), HTMLDeSaisie.depuis(description))
-            envoyer(Envoi(etat, "Idée soumise !", .idees, installation, service), $envoi, $erreur, fermer) {
+            let reussite = Envoi(etat, Langue.texte("Idée soumise !"), .idees, installation, service)
+            envoyer(reussite, $envoi, $erreur, fermer) {
                 try await service.proposerIdee(titre: titre, description: texte, dans: installation)
             }
         })
@@ -148,15 +149,19 @@ struct FormulaireAnnonce: View {
                 Text("Les photos s'ajoutent ensuite, depuis l'annonce sur le site.")
             }
         }
-        .modifier(PiedFormulaire(titre: "Déposer une annonce", complet: complet, envoi: envoi, erreur: erreur) {
-            let service = parcours.serviceCommunaute
-            var envoyee = saisie
-            envoyee.titre = saisie.titre.trimmingCharacters(in: .whitespaces)
-            envoyee.description = HTMLDeSaisie.depuis(saisie.description)
-            envoyer(Envoi(etat, "Annonce publiée !", .annonces, installation, service), $envoi, $erreur, fermer) {
-                try await service.deposerAnnonce(envoyee, dans: installation)
-            }
-        })
+        .modifier(
+            PiedFormulaire(
+                titre: Langue.texte("Déposer une annonce"), complet: complet, envoi: envoi, erreur: erreur
+            ) {
+                let service = parcours.serviceCommunaute
+                var envoyee = saisie
+                envoyee.titre = saisie.titre.trimmingCharacters(in: .whitespaces)
+                envoyee.description = HTMLDeSaisie.depuis(saisie.description)
+                let reussite = Envoi(etat, Langue.texte("Annonce publiée !"), .annonces, installation, service)
+                envoyer(reussite, $envoi, $erreur, fermer) {
+                    try await service.deposerAnnonce(envoyee, dans: installation)
+                }
+            })
     }
 
     private var complet: Bool {
@@ -230,8 +235,8 @@ struct FormulaireAvis: View {
         .onAppear(perform: preremplir)
         .modifier(
             PiedFormulaire(
-                titre: existant == nil ? "Donner mon avis" : "Modifier l'avis", complet: saisie.complete, envoi: envoi,
-                erreur: erreur
+                titre: existant == nil ? Langue.texte("Donner mon avis") : Langue.texte("Modifier l'avis"),
+                complet: saisie.complete, envoi: envoi, erreur: erreur
             ) {
                 let service = parcours.serviceCommunaute
                 var envoyee = saisie
@@ -239,13 +244,14 @@ struct FormulaireAvis: View {
                 let id = existant?.id
                 let merci =
                     id != nil
-                    ? "Avis mis à jour"
+                    ? Langue.texte("Avis mis à jour")
                     : (envoyee.consentementEnvoye == true
-                        ? """
+                        ? Langue.texte(
+                            """
                             Merci ! Votre témoignage nous aide à faire connaître CoproFirst. Il sera \
                             relu avant de paraître sur coprofirst.fr.
-                            """
-                        : "Merci pour votre avis : il nous aide à améliorer CoproFirst.")
+                            """)
+                        : Langue.texte("Merci pour votre avis : il nous aide à améliorer CoproFirst."))
                 envoyer(Envoi(etat, merci, .avis, installation, service), $envoi, $erreur, fermer) {
                     if let id {
                         try await service.corrigerAvis(id, envoyee, dans: installation)

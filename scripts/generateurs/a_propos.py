@@ -13,16 +13,21 @@ sont servis par l'installation (GET /config/legal), jamais écrits dans l'app.
 
 Les trois tables se lisent dans `tables-clients.json` de la release (`ctx.table`, #356) :
 `plateforme`, `elementsPied`, `clesPied` — plus aucun fichier du site ne se lit ici.
+
+Le nom de la licence, les libellés et les infobulles des liens sont AFFICHÉS : des `static var`
+calculés par `Langue.texte` (#540) ; le nom du logiciel, les adresses et les clés restent littéraux.
 """
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, ecrire_table, texte
 
 SOURCES: list[str] = []  # tables-clients.json de la release (#356), pas les sources du site
 
 #: Les liens du pied de page que l'écran reprend, par leur code (`ELEMENTS_PIED`).
 LIENS = ("site", "source", "mentions", "confidentialite")
+#: Les champs de `plateforme` qui s'affichent comme une phrase (#540).
+TRADUITS = ("licenceNom",)
 #: Le nom Swift de chaque champ de `plateforme` (`NOM_PLATEFORME`… de `plateforme.ts`).
 PLATEFORME = (("nomPlateforme", "nom"), ("sitePlateforme", "site"), ("depotSource", "depotSource"),
               ("licenceSPDX", "licenceSpdx"), ("licenceNom", "licenceNom"), ("licenceURL", "licenceUrl"))
@@ -66,11 +71,14 @@ def generer(ctx) -> str:
     for nom, cle in PLATEFORME:
         if not plateforme.get(cle):
             raise SystemExit(f"❌ plateforme : {cle} introuvable")
-        corps += f"    static let {nom} = {chaine(_texte(f'plateforme.{cle}', plateforme[cle]))}\n"
+        valeur = _texte(f"plateforme.{cle}", plateforme[cle])
+        corps += (f"    static var {nom}: String {{ {texte(valeur)} }}\n" if nom in TRADUITS
+                  else f"    static let {nom} = {chaine(valeur)}\n")
     corps += "    /// Les liens du pied de page : libellé, et l'infobulle du site s'il en a une.\n"
     for code in LIENS:
         libelle, infobulle = lus[code]
-        corps += f"    static let {code} = (libelle: {chaine(libelle)}, aide: {chaine(infobulle)})\n"
+        aide = texte(infobulle) if infobulle else chaine(infobulle)
+        corps += f"    static var {code}: (libelle: String, aide: String) {{ (libelle: {texte(libelle)}, aide: {aide}) }}\n"
     corps += "    /// Les clés de GET /config qui règlent la mention (`CLES_PIED`).\n"
     for nom, cle in (("cleAnneeDebut", "anneeDebut"), ("cleTexte", "texte")):
         if not cles.get(cle):

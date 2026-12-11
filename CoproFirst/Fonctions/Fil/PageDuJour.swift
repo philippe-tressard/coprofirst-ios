@@ -90,8 +90,8 @@ private struct Ephemeride: View {
 }
 
 enum PageDuJourTextes {
-    static let veille = "Veille"
-    static let lendemain = "Lendemain"
+    static var veille: String { Langue.texte("Veille") }
+    static var lendemain: String { Langue.texte("Lendemain") }
 }
 
 extension Array {

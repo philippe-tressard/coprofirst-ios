@@ -25,7 +25,8 @@ struct CategorieFAQ: Hashable, Sendable, Identifiable {
         var ordre: [String] = []
         var parNom: [String: [QuestionFAQ]] = [:]
         for question in questions {
-            let nom = question.categorie.trimmingCharacters(in: .whitespaces).isEmpty ? "Général" : question.categorie
+            let vide = question.categorie.trimmingCharacters(in: .whitespaces).isEmpty
+            let nom = vide ? Langue.texte("Général") : question.categorie
             if parNom[nom] == nil { ordre.append(nom) }
             parNom[nom, default: []].append(question)
         }
@@ -89,26 +90,28 @@ extension ServiceSimule: ServiceFAQ {
         try await Task.sleep(for: .milliseconds(400))
         return [
             QuestionFAQ(
-                id: 1, categorie: "🏠 Vie en résidence", question: """
-                    Comment signaler une panne dans les parties communes ?
-                    """,
+                id: 1, categorie: "🏠 Vie en résidence",  // langue : donnée simulée
+                question: "Comment signaler une panne dans les parties communes ?",  // langue : donnée simulée
                 reponse: """
                     <p>Créez une <strong>affaire</strong> depuis la rubrique Affaires : le conseil \
                     syndical la suit jusqu'à sa résolution.</p>
                     """),
             QuestionFAQ(
-                id: 2, categorie: "🏠 Vie en résidence", question: "Où déposer les encombrants ?",
+                id: 2, categorie: "🏠 Vie en résidence",  // langue : donnée simulée
+                question: "Où déposer les encombrants ?",  // langue : donnée simulée
                 reponse: """
                     <p>Un local est réservé au rez-de-chaussée du bâtiment B. La collecte passe le \
                     premier mardi du mois.</p><ul><li>Pas de gravats</li><li>Pas de produits \
                     toxiques</li></ul>
                     """),
             QuestionFAQ(
-                id: 3, categorie: "🔑 Accès", question: "Quel prix pour un badge ou une télécommande ?",
-                reponse: "<p>Le prix est fixé par le conseil syndical ; il figure sur la demande d'accès.</p>"),
+                id: 3, categorie: "🔑 Accès",  // langue : donnée simulée
+                question: "Quel prix pour un badge ou une télécommande ?",  // langue : donnée simulée
+                reponse: "<p>Le prix est fixé par le conseil syndical ; "  // langue : donnée simulée
+                    + "il figure sur la demande d'accès.</p>"),  // langue : donnée simulée
             QuestionFAQ(
-                id: 4, categorie: "", question: "Qui contacter en cas d'urgence la nuit ?",
-                reponse: "<p>Le numéro d'astreinte du syndic est affiché dans chaque hall.</p>"),
+                id: 4, categorie: "", question: "Qui contacter en cas d'urgence la nuit ?",  // langue : simulée
+                reponse: "<p>Le numéro d'astreinte du syndic est affiché dans chaque hall.</p>"),  // langue : simulée
         ]
     }
 }

@@ -5,11 +5,14 @@ libellé pour un lecteur d'écran — la table que coprofirst publie pour ses cl
 v3.108.0 (`typesNotification`, `typeNotificationParDefaut` de `constantes-clients.json`,
 coprofirst#2802) → `CoproFirst/Fonctions/Notifications/Genere/TypesNotification.swift`,
 lue par la ligne d'alerte de la montre (#226) comme par la montre Wear OS.
+
+Le libellé est AFFICHÉ (lu par VoiceOver) : un `Langue.texte`, la table un `static var`
+calculé (#540).
 """
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, ecrire_table, tableau_calcule, texte
 
 SOURCES: list[str] = []
 
@@ -23,7 +26,7 @@ def _decrit(valeur, quoi: str) -> tuple[str, str]:
 
 
 def _ligne(pictogramme: str, libelle: str) -> str:
-    return f"TypeNotification(pictogramme: {chaine(pictogramme)}, libelle: {chaine(libelle)})"
+    return f"TypeNotification(pictogramme: {chaine(pictogramme)}, libelle: {texte(libelle)})"
 
 
 def generer(ctx) -> str:
@@ -32,14 +35,12 @@ def generer(ctx) -> str:
         raise SystemExit(f"❌ typesNotification : forme inattendue ({types!r}) — l'app doit l'apprendre")
     decrits = {cle: _decrit(valeur, f"typesNotification[{cle}]") for cle, valeur in types.items()}
     defaut = _decrit(ctx.constante("typeNotificationParDefaut"), "typeNotificationParDefaut")
-    table = "".join(f"        {chaine(cle)}: {_ligne(*decrit)},\n" for cle, decrit in sorted(decrits.items()))
     corps = (
         "    /// Par type d'alerte (`NotificationRecue.type`) : son pictogramme et son libellé.\n"
-        "    static let parType: [String: TypeNotification] = [\n"
-        + table
-        + "    ]\n\n"
-        "    /// Un type que l'app ne connaît pas encore.\n"
-        f"    static let parDefaut = {_ligne(*defaut)}\n"
+        + tableau_calcule("parType", "[String: TypeNotification]", [
+            f"            {chaine(cle)}: {_ligne(*decrit)},\n" for cle, decrit in sorted(decrits.items())])
+        + "\n    /// Un type que l'app ne connaît pas encore.\n"
+        f"    static var parDefaut: TypeNotification {{ {_ligne(*defaut)} }}\n"
     )
     ecrire_table(
         ctx, FONCTIONS / "Notifications" / "Genere" / "TypesNotification.swift",

@@ -19,13 +19,16 @@ dans `tables-clients.json` (#128), les constantes du serveur dans `constantes-cl
 - profils demandables (`statutsDemandables`, publiée) ;
 - longueur minimale d'un mot de passe (`longueurMinMotDePasse`, constante du serveur).
 
+Les libellés et les descriptifs de la Communauté sont AFFICHÉS : des `static var` calculés par
+`Langue.texte` (#540) ; codes, teintes et seuils restent littéraux.
+
 → `CoproFirst/Fonctions/Communaute/Genere/TablesCommunaute.swift` et
 `CoproFirst/Fonctions/Profil/Genere/TablesProfil.swift`.
 """
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, descriptifs, ecrire_table, element, tableau_calcule
+from generateurs._commun import FONCTIONS, chaine, couples, descriptifs, ecrire_table, element, tableau_calcule
 
 #: Rien ne se lit dans les sources : tables et constantes viennent de la release (#237).
 SOURCES: list[str] = []
@@ -48,11 +51,11 @@ def defauts_preferences(ctx) -> dict[str, bool]:
 
 
 def statut(code: str, libelle: str, pastille: str) -> str:
-    return element("EntreeStatut", code=code, libelle=libelle, pastille=pastille)
+    return element("EntreeStatut", ("libelle",), 12, code=code, libelle=libelle, pastille=pastille)
 
 
-def libelles(table: list, cle: str = "val") -> str:
-    return "".join(f"        ({chaine(e[cle])}, {chaine(e['label'])}),\n" for e in table)
+def libelles(nom: str, doc: str, table: list, cle: str = "val") -> str:
+    return couples(nom, doc, [(e[cle], e["label"]) for e in table])
 
 
 def communaute(ctx) -> str:
@@ -63,29 +66,19 @@ def communaute(ctx) -> str:
         raise SystemExit(f"❌ teinteStatutAnnonce ne teinte pas : {manquantes}")
     return (
         "    /// Les états d'une idée, dans l'ordre du cycle de vie (`STATUTS_IDEE`).\n"
-        "    static let statutsIdee: [EntreeStatut] = [\n"
-        + "".join(statut(s["value"], s["label"], s["badge"]) for s in ctx.table("statutsIdee"))
-        + "    ]\n"
-        "    /// Les types d'annonce (`TYPES_ANNONCE`).\n"
-        "    static let typesAnnonce: [(code: String, libelle: String)] = [\n"
-        + libelles(ctx.table("typesAnnonce"))
-        + "    ]\n"
-        "    /// Les catégories d'annonce (`CATEGORIES_ANNONCE`).\n"
-        "    static let categoriesAnnonce: [(code: String, libelle: String)] = [\n"
-        + libelles(ctx.table("categoriesAnnonce"))
-        + "    ]\n"
-        "    /// Les tris des annonces (`TRIS_ANNONCE`).\n"
-        "    static let trisAnnonce: [(code: String, libelle: String)] = [\n"
-        + libelles(ctx.table("trisAnnonce"))
-        + "    ]\n"
-        "    /// Les états d'une annonce et leur teinte (`STATUTS_ANNONCE`, `TEINTE_STATUT_ANNONCE`).\n"
-        "    static let statutsAnnonce: [EntreeStatut] = [\n"
-        + "".join(statut(s["val"], s["label"], teintes[s["val"]]) for s in statuts_annonce)
-        + "    ]\n"
-        "    /// La note d'un avis et ses seuils — la règle du SERVEUR (`utils/avis.py`) :\n"
+        + tableau_calcule("statutsIdee", "[EntreeStatut]", [
+            statut(s["value"], s["label"], s["badge"]) for s in ctx.table("statutsIdee")])
+        + libelles("typesAnnonce", "Les types d'annonce (`TYPES_ANNONCE`).", ctx.table("typesAnnonce"))
+        + libelles("categoriesAnnonce", "Les catégories d'annonce (`CATEGORIES_ANNONCE`).",
+                   ctx.table("categoriesAnnonce"))
+        + libelles("trisAnnonce", "Les tris des annonces (`TRIS_ANNONCE`).", ctx.table("trisAnnonce"))
+        + "    /// Les états d'une annonce et leur teinte (`STATUTS_ANNONCE`, `TEINTE_STATUT_ANNONCE`).\n"
+        + tableau_calcule("statutsAnnonce", "[EntreeStatut]", [
+            statut(s["val"], s["label"], teintes[s["val"]]) for s in statuts_annonce])
+        + "    /// La note d'un avis et ses seuils — la règle du SERVEUR (`utils/avis.py`) :\n"
         "    /// sous `noteRemarque`, ce qui a manqué ; à partir de `notePubliable`, l'accord de diffusion.\n"
         + "".join(f"    static let {nom} = {entier(ctx, nom)}\n" for nom in NOTES)
-        + descriptifs(ctx, "communaute")
+        + descriptifs(ctx, "communaute", traduits=True)
     )
 
 

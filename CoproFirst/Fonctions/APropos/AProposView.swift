@@ -146,13 +146,15 @@ struct PageLegaleView: View {
                         Text(TextesDuPied.source.libelle).font(.titre(.title3)).foregroundStyle(palette.text)
                             .accessibilityAddTraits(.isHeader)
                         Text(
-                            (try? AttributedString(markdown: """
-                            Ce site et cette app reposent sur **\(TextesDuPied.nomPlateforme)**, distribué sous la \
-                            [\(TextesDuPied.licenceNom)](\(TextesDuPied.licenceURL)) (\(TextesDuPied.licenceSPDX)) : \
-                            chacun peut l'utiliser, l'étudier, le modifier et le redistribuer, à condition de \
-                            publier ses modifications sous la même licence. Le code est sur \
-                            [GitHub](\(TextesDuPied.depotSource)).
-                            """)) ?? AttributedString(TextesDuPied.licenceNom)
+                            (try? AttributedString(
+                                markdown: Langue.texte(
+                                    """
+                                    Ce site et cette app reposent sur **\(TextesDuPied.nomPlateforme)**, distribué \
+                                    sous la [\(TextesDuPied.licenceNom)](\(TextesDuPied.licenceURL)) \
+                                    (\(TextesDuPied.licenceSPDX)) : chacun peut l'utiliser, l'étudier, le modifier \
+                                    et le redistribuer, à condition de publier ses modifications sous la même \
+                                    licence. Le code est sur [GitHub](\(TextesDuPied.depotSource)).
+                                    """))) ?? AttributedString(TextesDuPied.licenceNom)
                         )
                         .font(.body).foregroundStyle(palette.text).tint(palette.primary)
                     }
