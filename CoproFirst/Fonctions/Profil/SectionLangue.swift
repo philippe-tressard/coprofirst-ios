@@ -40,6 +40,8 @@ struct SectionLangue: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .labelsHidden()
+                .gesteEnLigne()
                 .disabled(demande != nil)
                 .listRowBackground(palette.surface)
                 .accessibilityIdentifier("profil.langue")
