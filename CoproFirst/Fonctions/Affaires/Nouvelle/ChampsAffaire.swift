@@ -196,6 +196,18 @@ struct ChampsAffaire: View {
         }
     }
 
+    /// L'avertissement d'une affaire urgente : les numéros d'urgence, joints par le point du site.
+    private var avertissementUrgence: String {
+        let numeros = [
+            Langue.texte("15 (SAMU)"), Langue.texte("17 (Police secours)"), Langue.texte("18 (Sapeurs-pompiers)"),
+            Langue.texte("112 (urgences)"),
+        ].joined(separator: Separateur.point)
+        return Langue.texte("""
+            Une affaire urgente laisse une trace de votre signalement ; elle n'alerte pas les secours. \
+            En cas de danger : \(numeros).
+            """)
+    }
+
     /// L'urgence (`mise_en_avant` du cadre) : à son rang, ou rangée dans « Plus de détails ».
     @ViewBuilder
     private var urgence: some View {
@@ -206,12 +218,7 @@ struct ChampsAffaire: View {
         .accessibilityIdentifier("\(prefixe).urgente")
         if saisie.urgente {
             // Ce que dit l'avertissement du site : l'app trace, elle n'alerte pas.
-            Text(
-                "Une affaire urgente laisse une trace de votre signalement ; elle n'alerte pas les "
-                    + "secours. En cas de danger : "
-                    + ["15 (SAMU)", "17 (Police secours)", "18 (Sapeurs-pompiers)", "112 (urgences)"]
-                    .joined(separator: Separateur.point) + "."
-            )
+            Text(avertissementUrgence)
             .font(.footnote)
             .foregroundStyle(palette.danger)
             .transition(.opacity)

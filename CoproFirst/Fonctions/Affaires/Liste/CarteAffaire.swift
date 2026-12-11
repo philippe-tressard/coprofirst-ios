@@ -84,10 +84,10 @@ struct CarteAffaire: View {
     /// Ce que VoiceOver lit, dans l'ordre utile : l'urgence d'abord.
     private var libelleVocal: Text {
         var morceaux: [String] = []
-        if affaire.urgente { morceaux.append("Urgente") }
+        if affaire.urgente { morceaux.append(Langue.texte("Urgente")) }
         morceaux.append(affaire.titre)
         morceaux.append(affaire.statutLibelle)
-        if archive { morceaux.append("archivée") }
+        if archive { morceaux.append(Langue.texte("archivée")) }
         morceaux.append(FormatsDuSite.relatif(affaire.creeLe))
         if let lieu = affaire.lieu { morceaux.append(lieu) }
         if let lecture = Lecture.aMontrer(affaire.lecture) { morceaux.append(lecture.enClair()) }

@@ -143,7 +143,8 @@ struct BoutonNoter: View {
             .tint(palette.primary)
             .frame(minHeight: Mise.cible)
             .gesteEnLigne()
-            .accessibilityIdentifier(contrat.map { "contrat.\($0).noter" } ?? "prestataire.\(prestataire.id).noter")
+            .accessibilityIdentifier(
+                contrat.map { "contrat.\($0).noter" } ?? "prestataire.\(prestataire.id).noter")  // langue : identifiant
             .sheet(
                 isPresented: $ouvert, onDismiss: { gestes.avis.feuilleFermee() },
                 content: {

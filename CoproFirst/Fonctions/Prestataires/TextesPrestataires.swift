@@ -8,68 +8,81 @@ import Foundation
 /// `OngletContrats`, `CarteContrat`, `OngletConsommations`).
 enum TextesPrestataires {
     // Prestataires
-    static let recherche = "Nom, métier, équipement, contact, téléphone…"
-    static let categorie = "Catégorie"
-    static let contrat = "Contrat"
-    static let tous = "Tous"
-    static let aucunPrestataire = "Aucun prestataire"
-    static let aucunPrestatairePourCriteres = "Aucun prestataire pour ces critères"
-    static func aucunActif(_ filtre: Bool) -> String { "Aucun prestataire actif\(filtre ? " pour ces critères" : "")" }
-    static let archivesRangees = "Les fiches archivées sont rangées dans les Archives, ci-dessous."
-    static let archives = "📁 Archives"
-    static func sousContrat(_ n: Int) -> String { "📄 Sous contrat (\(n))" }
-    static let telephone = "Téléphone"
-    static let email = "Email"
-    static let adresse = "Adresse"
-    static let contrats = "Contrats"
-    static let prochaineVisite = "Prochaine visite"
-    static func avisDuConseil(_ n: Int) -> String { "Avis du conseil syndical (\(n))" }
+    static var recherche: String { Langue.texte("Nom, métier, équipement, contact, téléphone…") }
+    static var categorie: String { Langue.texte("Catégorie") }
+    static var contrat: String { Langue.texte("Contrat") }
+    static var tous: String { Langue.texte("Tous") }
+    static var aucunPrestataire: String { Langue.texte("Aucun prestataire") }
+    static var aucunPrestatairePourCriteres: String { Langue.texte("Aucun prestataire pour ces critères") }
+    static func aucunActif(_ filtre: Bool) -> String {
+        filtre ? Langue.texte("Aucun prestataire actif pour ces critères") : Langue.texte("Aucun prestataire actif")
+    }
+    static var archivesRangees: String {
+        Langue.texte("Les fiches archivées sont rangées dans les Archives, ci-dessous.")
+    }
+    static var archives: String { Langue.texte("📁 Archives") }
+    static func sousContrat(_ n: Int) -> String { Langue.texte("📄 Sous contrat (\(String(n)))") }
+    static var telephone: String { Langue.texte("Téléphone") }
+    static var email: String { Langue.texte("Email") }
+    static var adresse: String { Langue.texte("Adresse") }
+    static var contrats: String { Langue.texte("Contrats") }
+    static var prochaineVisite: String { Langue.texte("Prochaine visite") }
+    static func avisDuConseil(_ n: Int) -> String { Langue.texte("Avis du conseil syndical (\(String(n)))") }
 
     // Contrats
-    static func contratsActifs(_ n: Int) -> String { n > 1 ? "\(n) contrats actifs" : "\(n) contrat actif" }
-    static func sansEcheance(_ n: Int) -> String { "\(n) sans échéance" }
-    static let aucunContrat = "Aucun contrat"
-    static let aucunContratActif = "Aucun contrat actif"
-    static let contratsArchivesRanges = "Les contrats archivés sont rangés dans les Archives, ci-dessous."
-    static let sansIntervenant = "sans intervenant"
-    static let sansEcheanceCapsule = "Sans échéance"
-    static let leContrat = "Le contrat"
-    static let debut = "Début"
-    static let dureeInitiale = "Durée initiale"
-    static let frequence = "Fréquence"
-    static let description = "Description"
-    static func documents(_ n: Int) -> String { "Documents (\(n))" }
+    static func contratsActifs(_ n: Int) -> String {
+        n > 1 ? Langue.texte("\(String(n)) contrats actifs") : Langue.texte("\(String(n)) contrat actif")
+    }
+    static func sansEcheance(_ n: Int) -> String { Langue.texte("\(String(n)) sans échéance") }
+    static var aucunContrat: String { Langue.texte("Aucun contrat") }
+    static var aucunContratActif: String { Langue.texte("Aucun contrat actif") }
+    static var contratsArchivesRanges: String {
+        Langue.texte("Les contrats archivés sont rangés dans les Archives, ci-dessous.")
+    }
+    static var sansIntervenant: String { Langue.texte("sans intervenant") }
+    static var sansEcheanceCapsule: String { Langue.texte("Sans échéance") }
+    static var leContrat: String { Langue.texte("Le contrat") }
+    static var debut: String { Langue.texte("Début") }
+    static var dureeInitiale: String { Langue.texte("Durée initiale") }
+    static var frequence: String { Langue.texte("Fréquence") }
+    static var description: String { Langue.texte("Description") }
+    static func documents(_ n: Int) -> String { Langue.texte("Documents (\(String(n)))") }
 
     // Résiliation et remplacement (`CarteContrat.svelte`, contrat 1.29.0, #185)
     static func remplacePar(_ prestataire: String, des debut: String) -> String {
-        "🔁 Remplacé par \(prestataire)\(Separateur.point)dès le \(FormatsDuSite.dateCourte(debut))"
+        Langue.texte("🔁 Remplacé par \(prestataire)\(Separateur.point)dès le \(FormatsDuSite.dateCourte(debut))")
     }
     static func resilie(_ date: String, passe: Bool) -> String {
-        "\(passe ? libelleResilieLe : "Résilié au") \(FormatsDuSite.dateCourte(date))"
+        let jour = FormatsDuSite.dateCourte(date)
+        return passe ? Langue.texte("Résilié le \(jour)") : Langue.texte("Résilié au \(jour)")
     }
     static func remplace(_ prestataire: String, resilieAu: String?) -> String {
-        "🔁 Remplace \(prestataire)" + (resilieAu.map { " (résilié au \(FormatsDuSite.dateCourte($0)))" } ?? "")
+        guard let resilieAu else { return Langue.texte("🔁 Remplace \(prestataire)") }
+        return Langue.texte("🔁 Remplace \(prestataire) (résilié au \(FormatsDuSite.dateCourte(resilieAu)))")
     }
-    static let libelleResilieLe = "Résilié le"
-    static let libelleRemplacePar = "Remplacé par"
-    static let libelleRemplace = "Remplace"
+    static var libelleResilieLe: String { Langue.texte("Résilié le") }
+    static var libelleRemplacePar: String { Langue.texte("Remplacé par") }
+    static var libelleRemplace: String { Langue.texte("Remplace") }
     /// La ligne du détail : « Contrat — Prestataire » (`SEPARATEUR.tiret`).
     static func lie(_ contrat: ContratLie) -> String {
         "\(contrat.libelle)\(Separateur.tiret)\(contrat.prestataireNom)"
     }
-    static let aucunDocument = "Aucun document."
+    static var aucunDocument: String { Langue.texte("Aucun document.") }
 
     // Consommations
-    static let compteur = "Compteur"
-    static let aucunReleve = "Aucun relevé"
-    static func index(_ valeur: String) -> String { "Index \(valeur)" }
-    static let releveSansIndex = "Relevé sans index"
-    static let photoDuReleve = "Relevé de compteur"
-    static let aucunFournisseur = "Aucun fournisseur"
+    static var compteur: String { Langue.texte("Compteur") }
+    static var aucunReleve: String { Langue.texte("Aucun relevé") }
+    static func index(_ valeur: String) -> String { Langue.texte("Index \(valeur)") }
+    static var releveSansIndex: String { Langue.texte("Relevé sans index") }
+    static var photoDuReleve: String { Langue.texte("Relevé de compteur") }
+    static var aucunFournisseur: String { Langue.texte("Aucun fournisseur") }
 
     /// Les gestes du conseil syndical, que l'app ne porte pas encore (coprofirst#2507) ;
     /// noter, corriger et retirer un avis, si (#207).
-    static let gestesSurLeSite =
-        "Ajouter ou corriger une fiche, un contrat ou un relevé, archiver : "
-        + "ces gestes du conseil syndical se font sur le site de la résidence."
+    static var gestesSurLeSite: String {
+        Langue.texte("""
+            Ajouter ou corriger une fiche, un contrat ou un relevé, archiver : ces gestes du conseil syndical se \
+            font sur le site de la résidence.
+            """)
+    }
 }

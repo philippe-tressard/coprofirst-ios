@@ -6,7 +6,10 @@ import SwiftUI
 /// « Prestataires » (page `prestataires` du site, #13) : trois onglets — Prestataires,
 /// Contrats, Consommations. Le conseil syndical y note, corrige et retire les avis (#207).
 struct PrestatairesView: View {
-    static let descriptifs = DescriptifsRelus.affiches(TablesPrestataires.descriptifs, page: "prestataires")
+    /// Les descriptifs du site, relus (`DescriptifsRelus`) dans la langue appliquée (#540).
+    static var descriptifs: [String: String] {
+        DescriptifsRelus.affiches(TablesPrestataires.descriptifs, page: "prestataires")
+    }
     let contexte: ContexteDeMenu
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette

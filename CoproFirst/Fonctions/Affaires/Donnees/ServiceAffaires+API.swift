@@ -129,9 +129,9 @@ enum ErreurAffaires: Error, Equatable, Sendable {
 
     var phrase: String {
         switch self {
-        case .saisieRefusee: "La résidence a refusé l'enregistrement. Vérifiez la saisie, puis réessayez."
-        case .categorieInconnue: "Cette catégorie n'est pas connue de la résidence."
-        case .serviceAbsent: "Les affaires ne sont pas disponibles dans cette version de l'app."
+        case .saisieRefusee: Langue.texte("La résidence a refusé l'enregistrement. Vérifiez la saisie, puis réessayez.")
+        case .categorieInconnue: Langue.texte("Cette catégorie n'est pas connue de la résidence.")
+        case .serviceAbsent: Langue.texte("Les affaires ne sont pas disponibles dans cette version de l'app.")
         case .service(let erreur): erreur.phrase
         }
     }

@@ -95,15 +95,18 @@ extension LigneIntervention {
 
 /// Les textes des avis — ceux de `NotationsPrestataire.svelte`.
 enum TextesAvisPrestataire {
-    static let sansAffaire = "Avis sans affaire"
-    static let nonNotee = "non notée"
-    static func exercice(_ libelle: String) -> String { "Exercice \(libelle)" }
-    /// « 5 interventions · 4 notées ».
+    static var sansAffaire: String { Langue.texte("Avis sans affaire") }
+    static var nonNotee: String { Langue.texte("non notée") }
+    static func exercice(_ libelle: String) -> String { Langue.texte("Exercice \(libelle)") }
+    /// « 5 interventions · 4 notées » : une phrase entière par nombre (#540).
     static func nombres(_ exercice: ExerciceAvis) -> String {
-        let interventions = exercice.nbInterventions > 1 ? "interventions" : "intervention"
-        let notees = exercice.nbNotees > 1 ? "notées" : "notée"
-        return "\(FormatsDuSite.nombre(exercice.nbInterventions)) \(interventions)\(Separateur.point)"
-            + "\(FormatsDuSite.nombre(exercice.nbNotees)) \(notees)"
+        let nombre = FormatsDuSite.nombre(exercice.nbInterventions)
+        let interventions =
+            exercice.nbInterventions > 1
+            ? Langue.texte("\(nombre) interventions") : Langue.texte("\(nombre) intervention")
+        let notees = FormatsDuSite.nombre(exercice.nbNotees)
+        let notation = exercice.nbNotees > 1 ? Langue.texte("\(notees) notées") : Langue.texte("\(notees) notée")
+        return "\(interventions)\(Separateur.point)\(notation)"
     }
     /// « 3 Excellent ».
     static func compte(_ nombre: Int, _ etat: String) -> String {
@@ -113,15 +116,19 @@ enum TextesAvisPrestataire {
     static func moyenne(_ moyenne: Double) -> String {
         "\(EtatAvis.libelle(EtatAvis.deMoyenne(moyenne)))\(Separateur.point)\(FormatsDuSite.nombre(moyenne))/5"
     }
-    /// Ce que VoiceOver lit du badge de moyenne : « Excellent, 4,33 sur 5, 3 avis ».
+    /// Ce que VoiceOver lit du badge de moyenne : « Excellent, 4,33 sur 5, 3 avis ». Une clé
+    /// pour un avis, une pour plusieurs : « 1 review », « 3 reviews » (comme l'Android, #540).
     static func moyenneEnClair(_ moyenne: Double, nombre: Int) -> String {
-        "\(EtatAvis.libelle(EtatAvis.deMoyenne(moyenne))), \(FormatsDuSite.nombre(moyenne)) sur 5, "
-            + "\(FormatsDuSite.nombre(nombre)) avis"
+        let etat = EtatAvis.libelle(EtatAvis.deMoyenne(moyenne))
+        let note = FormatsDuSite.nombre(moyenne)
+        return nombre == 1
+            ? Langue.texte("\(etat), \(note) sur 5, 1 avis")
+            : Langue.texte("\(etat), \(note) sur 5, \(FormatsDuSite.nombre(nombre)) avis")
     }
     /// Ce que VoiceOver lit d'un badge d'avis.
     static func badge(_ avis: AvisPrestataire) -> String {
-        "Avis \(EtatAvis.libelle(avis.etat))"
+        Langue.texte("Avis \(EtatAvis.libelle(avis.etat))")
     }
-    static let deplier = "Déplie l'avis"
-    static let replier = "Replie l'avis"
+    static var deplier: String { Langue.texte("Déplie l'avis") }
+    static var replier: String { Langue.texte("Replie l'avis") }
 }

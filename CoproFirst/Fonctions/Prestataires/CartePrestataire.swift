@@ -40,7 +40,8 @@ struct CartePrestataire: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .depliage(ouvert: deplie, deplier: "Déplie la fiche", replier: "Replie la fiche")
+                .depliage(
+                    ouvert: deplie, deplier: Langue.texte("Déplie la fiche"), replier: Langue.texte("Replie la fiche"))
                 .accessibilityIdentifier("prestataire.\(prestataire.id)")
                 capsules(contrats: contrats)
                 if !compact || deplie { apercuContacts }

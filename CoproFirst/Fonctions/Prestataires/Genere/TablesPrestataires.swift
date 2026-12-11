@@ -4,28 +4,47 @@
 //
 // swift-format-ignore-file
 // Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), front/src/lib/pages.ts#PAGES, front/src/lib/prestataires.ts#TYPES_PRESTATAIRE, front/src/lib/prestataires.ts#FILTRES_CONTRAT (tables-clients.json).
-// swiftlint:disable line_length
 
 /// Ce que le site écrit de « Prestataires » et que le contrat ne sert pas.
 enum TablesPrestataires {
     /// Le descriptif de chaque onglet de la page `prestataires` (texte du site, parfois HTML).
-    static let descriptifs: [String: String] = [
-        "prestataires": "Intervenants et contrats d'entretien de la résidence.",
-        "contrats": "Contrats d'entretien en cours, leur échéance et leurs documents.",
-        "consommations": "Suivi des relevés de compteurs et abonnements de la résidence.",
-    ]
+    static var descriptifs: [String: String] {
+        [
+            "prestataires": Langue.texte("Intervenants et contrats d'entretien de la résidence."),
+            "contrats": Langue.texte("Contrats d'entretien en cours, leur échéance et leurs documents."),
+            "consommations": Langue.texte("Suivi des relevés de compteurs et abonnements de la résidence."),
+        ]
+    }
     /// Les catégories de prestataires, dans l'ordre du site (`TYPES_PRESTATAIRE`).
-    static let types: [TypePrestataire] = [
-        TypePrestataire(code: "maintenance_depannage", libelle: "🔧 Maintenance & dépannage", description: "Entretien, réparations"),
-        TypePrestataire(code: "travaux", libelle: "🏗️ Travaux", description: "Interventions importantes"),
-        TypePrestataire(code: "reglementaire", libelle: "📋 Réglementaire", description: "Contrôles obligatoires"),
-        TypePrestataire(code: "etudes_expertise", libelle: "📐 Études & expertise", description: "Diagnostics, maîtrise d’œuvre"),
-        TypePrestataire(code: "gestion", libelle: "🏢 Gestion", description: "Syndic, gestion locative"),
-    ]
+    static var types: [TypePrestataire] {
+        [
+            TypePrestataire(
+                code: "maintenance_depannage",
+                libelle: Langue.texte("🔧 Maintenance & dépannage"),
+                description: Langue.texte("Entretien, réparations")),
+            TypePrestataire(
+                code: "travaux",
+                libelle: Langue.texte("🏗️ Travaux"),
+                description: Langue.texte("Interventions importantes")),
+            TypePrestataire(
+                code: "reglementaire",
+                libelle: Langue.texte("📋 Réglementaire"),
+                description: Langue.texte("Contrôles obligatoires")),
+            TypePrestataire(
+                code: "etudes_expertise",
+                libelle: Langue.texte("📐 Études & expertise"),
+                description: Langue.texte("Diagnostics, maîtrise d’œuvre")),
+            TypePrestataire(
+                code: "gestion",
+                libelle: Langue.texte("🏢 Gestion"),
+                description: Langue.texte("Syndic, gestion locative")),
+        ]
+    }
     /// Le filtre « Contrat » (`FILTRES_CONTRAT`).
-    static let filtresContrat: [(code: String, libelle: String)] = [
-        ("sous_contrat", "📄 Sous contrat"),
-        ("sans_contrat", "Sans contrat"),
-    ]
+    static var filtresContrat: [(code: String, libelle: String)] {
+        [
+            ("sous_contrat", Langue.texte("📄 Sous contrat")),
+            ("sans_contrat", Langue.texte("Sans contrat")),
+        ]
+    }
 }
-// swiftlint:enable line_length

@@ -124,7 +124,8 @@ struct RecapitulatifAvis: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
-            .depliage(ouvert: ouvert, deplier: "Déplie l'exercice", replier: "Replie l'exercice")
+            .depliage(
+                ouvert: ouvert, deplier: Langue.texte("Déplie l'exercice"), replier: Langue.texte("Replie l'exercice"))
             .accessibilityIdentifier("avis.exercice.\(exercice.annee)")
             if ouvert {
                 ForEach(exercice.lignes) { ligne in ligneIntervention(ligne) }

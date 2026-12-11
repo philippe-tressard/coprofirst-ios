@@ -60,9 +60,10 @@ struct KanbanAffaires: View {
             Button("Clore sans fusionner") { Task { await deplacer(cloture.affaire, vers: cloture.statut) } }
             Button("Annuler", role: .cancel) {}
         } message: { cloture in
-            Text(
-                "\(cloture.candidates) affaire(s) liée(s) pourraient y être fusionnées. "
-                    + "La fusion se fait depuis le site.")
+            Text("""
+                \(cloture.candidates) affaire(s) liée(s) pourraient y être fusionnées. \
+                La fusion se fait depuis le site.
+                """)
         }
     }
 

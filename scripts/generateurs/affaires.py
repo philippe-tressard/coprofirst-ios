@@ -24,13 +24,18 @@ libellés et l'ordre vivent dans le front du site :
 Chaque table se lit dans `tables-clients.json` de la release (`ctx.table`, #356) :
 `naturesAffaire`, `teinteNature`, `colonnesKanban`, `motColonneVide`, `groupesSuivi`,
 `categorieActualite` — plus aucun fichier du site ne se lit ici.
+
+Le libellé d'une nature, le mot d'une colonne vide et celui d'un groupe de suivi sont des
+textes AFFICHÉS : un `static var` calculé par `Langue.texte` (#540). Codes, abrégés de la
+gouttière (que l'app n'écrit pas), pictogrammes et teintes restent littéraux.
 """
 
 from __future__ import annotations
 
 import re
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table, propriete, sans_pictogramme
+from generateurs._commun import (FONCTIONS, chaine, ecrire_table, element, propriete, sans_pictogramme,
+                                 tableau_calcule, texte)
 
 SOURCES: list[str] = []  # tables-clients.json de la release (#356), pas les sources du site
 
@@ -80,14 +85,13 @@ def natures(ctx) -> str:
     if not isinstance(teintes, dict):
         raise SystemExit(f"❌ teinteNature : forme inattendue ({teintes!r}) — l'app doit l'apprendre")
     natures = [
-        f"        NatureAffaire(code: {chaine(n['val'])}, libelle: {chaine(n['libelle'])}, "
-        f"abrege: {chaine(n['abrege'])}, emoji: {chaine(n['emoji'])}, icone: {chaine(n['icone'])}, "
-        f"badge: {chaine(badge_de_nature(n['val'], teintes))}),\n"
+        element("NatureAffaire", ("libelle",), 12, code=n["val"], libelle=n["libelle"], abrege=n["abrege"],
+                emoji=n["emoji"], icone=n["icone"], badge=badge_de_nature(n["val"], teintes))
         for n in _liste("naturesAffaire", ctx.table("naturesAffaire"))
     ]
     return (
         "    /// Les natures d'une affaire, dans l'ordre du filtre — `NATURES`.\n"
-        "    static let natures: [NatureAffaire] = [\n" + "".join(natures) + "    ]\n"
+        + tableau_calcule("natures", "[NatureAffaire]", natures)
     )
 
 
@@ -105,7 +109,7 @@ def kanban(ctx) -> str:
         "    static let teintesKanban: [String: KeyPath<Palette, Color> & Sendable] = [\n"
         + "".join(lignes) + "    ]\n"
         "    /// Ce qu'une colonne vide affiche (`MOT_COLONNE_VIDE`).\n"
-        f"    static let colonneVide = {chaine(_texte('motColonneVide', ctx.table('motColonneVide')))}\n"
+        f"    static var colonneVide: String {{ {texte(_texte('motColonneVide', ctx.table('motColonneVide')))} }}\n"
     )
 
 
@@ -113,14 +117,14 @@ def statuts(ctx) -> str:
     # Les états du cycle, leurs libellés et ceux qu'une Suite propose sont SERVIS
     # (`statuts`, `proposable`, #105) : `STATUTS_TICKET` n'est plus lu ici.
     groupes = [
-        f"        GroupeDeSuivi(code: {chaine(g['value'])}, libelle: {chaine(sans_pictogramme(g['label']))}, "
+        f"            GroupeDeSuivi(code: {chaine(g['value'])}, libelle: {texte(sans_pictogramme(g['label']))}, "
         f"statuts: [{', '.join(chaine(s) for s in g['statuts'])}]),\n"
         for g in _liste("groupesSuivi", ctx.table("groupesSuivi"))
     ]
     return (
         "    /// Des statuts que le filtre « Suivi » réunit sous une option (`GROUPES_SUIVI`).\n"
-        "    static let groupesDeSuivi: [GroupeDeSuivi] = [\n" + "".join(groupes) + "    ]\n"
-        "    /// La catégorie d'une actualité (`CATEGORIE_ACTUALITE`).\n"
+        + tableau_calcule("groupesDeSuivi", "[GroupeDeSuivi]", groupes)
+        + "    /// La catégorie d'une actualité (`CATEGORIE_ACTUALITE`).\n"
         f"    static let categorieActualite = {chaine(_texte('categorieActualite', ctx.table('categorieActualite')))}\n"
     )
 

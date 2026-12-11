@@ -20,14 +20,22 @@ Depuis v3.109.0, la saisie guidée d'un avis se lit aussi dans `tables-clients.j
   chaque groupe (`phraseForts`, `phraseFaibles`), et les quatre séparateurs que
   `AvisSaisi` compose et décompose — aucun ne s'écrit dans l'app.
 
+Le libellé d'un état est un texte AFFICHÉ : un `static var` calculé par `Langue.texte`
+(#540). Les motifs et les débuts de phrase, eux, COMPOSENT le commentaire enregistré, que
+`AvisSaisi` relit pour recocher les cases : ils restent la valeur du site, en français, quelle
+que soit la langue de qui note. Seule la case qui porte un motif se traduit
+(`libellesMotifs`, la clé est le motif enregistré).
+
 → `CoproFirst/Fonctions/Prestataires/Genere/TablesNotations.swift`.
 """
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, ecrire_table, tableau_calcule, texte
 
 SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas dans les sources
+#: La marque des valeurs qui composent le commentaire enregistré (#540).
+COMPOSE = "  // langue : compose le commentaire enregistré, pas un texte traduit\n"
 #: La forme du commentaire (`FORME_COMMENTAIRE`), clé publiée → constante générée.
 FORME = {"prefixeForts": "phraseForts", "prefixeFaibles": "phraseFaibles", "entreMotifs": "entreMotifs",
          "finDeGroupe": "finDeGroupe", "entreGroupes": "entreGroupes", "avantLibre": "avantLibre"}
@@ -71,10 +79,9 @@ def generer(ctx) -> str:
         "    /// Les états d'un avis, dans l'ordre du site (`ETATS`).\n"
         f"    static let etats = [{', '.join(chaine(e) for e in etats)}]\n"
         "    /// Le libellé de chaque état (`PAR_ETAT`).\n"
-        "    static let libelles: [String: String] = [\n"
-        + "".join(f"        {chaine(e)}: {chaine(table[e]['libelle'])},\n" for e in etats)
-        + "    ]\n"
-        "    /// La classe de teinte de chaque état (`PAR_ETAT`).\n"
+        + tableau_calcule("libelles", "[String: String]",
+                          [f"            {chaine(e)}: {texte(table[e]['libelle'])},\n" for e in etats])
+        + "    /// La classe de teinte de chaque état (`PAR_ETAT`).\n"
         "    static let teintes: [String: String] = [\n"
         + "".join(f"        {chaine(e)}: {chaine(table[e]['badge'])},\n" for e in etats)
         + "    ]\n"
@@ -84,13 +91,18 @@ def generer(ctx) -> str:
         + "    ]\n"
         "    /// Au-delà de la dernière borne.\n"
         f"    static let etatAuDela = {chaine(au_dela)}\n"
-        "    /// Les motifs à cocher, par nature (`POINTS_FORTS`, `POINTS_FAIBLES`).\n"
-        f"    static let pointsForts = [{', '.join(chaine(m) for m in forts)}]\n"
-        f"    static let pointsFaibles = [{', '.join(chaine(m) for m in faibles)}]\n"
-        "    /// La forme de la phrase générée et du commentaire (`FORME_COMMENTAIRE`) : le début\n"
+        "    /// Les motifs à cocher, par nature (`POINTS_FORTS`, `POINTS_FAIBLES`) : la valeur enregistrée.\n"
+        f"    static let pointsForts = [{', '.join(chaine(m) for m in forts)}]{COMPOSE}"
+        f"    static let pointsFaibles = [{', '.join(chaine(m) for m in faibles)}]{COMPOSE}"
+        "    /// Ce que la case de chaque motif affiche, dans la langue appliquée (#540).\n"
+        + tableau_calcule("libellesMotifs", "[String: String]", [
+            f"            {chaine(m)}: {texte(m)},  // langue : la clé est le motif enregistré\n"
+            for m in forts + faibles])
+        + "    /// La forme de la phrase générée et du commentaire (`FORME_COMMENTAIRE`) : le début\n"
         "    /// de chaque groupe, puis ses motifs joints par `entreMotifs`, puis `finDeGroupe` ;\n"
         "    /// les groupes, joints par `entreGroupes` ; le texte libre suit après `avantLibre`.\n"
-        + "".join(f"    static let {nom} = {chaine(forme[cle])}\n" for cle, nom in FORME.items())
+        + "".join(f"    static let {nom} = {chaine(forme[cle])}{COMPOSE if nom.startswith('phrase') else chr(10)}"
+                  for cle, nom in FORME.items())
     )
     ecrire_table(ctx, FONCTIONS / "Prestataires" / "Genere" / "TablesNotations.swift",
                  f"{ctx.provenance_tables('notations')}, {provenance}", "TablesNotations",

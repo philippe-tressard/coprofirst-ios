@@ -178,17 +178,21 @@ def ecrire_table(ctx: Contexte, relatif: pathlib.Path, source: str, nom: str, do
     ctx.ecrire(relatif, texte)
 
 
-def descriptifs(ctx: Contexte, identifiant: str) -> str:
+def descriptifs(ctx: Contexte, identifiant: str, *, traduits: bool = False) -> str:
     """Le descriptif de chaque onglet d'une page (`pages`), écrit une fois pour chaque table qui
     les porte (#402, #441). Les onglets eux-mêmes — libellé, ordre, réserve — sont générés une
     fois pour toute l'app : `Charte/OngletsDuSite.swift` (#30). Ce qu'un écran en affiche passe
-    par `DescriptifsRelus.affiches` (`scripts/verifier-descriptifs.py`)."""
+    par `DescriptifsRelus.affiches` (`scripts/verifier-descriptifs.py`).
+
+    `traduits` : des textes AFFICHÉS, un `static var` calculé par `Langue.texte` (#540) — la
+    page dont la zone est passée à l'anglais ; les autres restent un `static let` d'ici là."""
     page = next(p for p in ctx.table("pages") if p["id"] == identifiant)
+    doc = f"    /// Le descriptif de chaque onglet de la page `{identifiant}` (texte du site, parfois HTML).\n"
+    if traduits:
+        return doc + tableau_calcule("descriptifs", "[String: String]", [
+            f"            {chaine(o['id'])}: {texte(o.get('descriptif', ''))},\n" for o in page["onglets"]])
     lignes = "".join(f"        {chaine(o['id'])}: {chaine(o.get('descriptif', ''))},\n" for o in page["onglets"])
-    return (
-        f"    /// Le descriptif de chaque onglet de la page `{identifiant}` (texte du site, parfois HTML).\n"
-        "    static let descriptifs: [String: String] = [\n" + lignes + "    ]\n"
-    )
+    return doc + "    static let descriptifs: [String: String] = [\n" + lignes + "    ]\n"
 
 
 def chaine(valeur) -> str:
