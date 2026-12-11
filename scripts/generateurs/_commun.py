@@ -137,7 +137,7 @@ class Contexte:
         tables, etiquette = self._tables_de(nom)
         source = tables[nom].get("source")
         if etiquette != self.version.etiquette:  # une table au-dessus du plancher se dit telle
-            return f"{self.provenance_brute(source)} (tables-clients.json de {etiquette}, au-dessus du plancher)"
+            return f"{self.provenance_brute(source)} (de {etiquette}, au-dessus du plancher)"
         return self.provenance_brute(source)
 
     @staticmethod
