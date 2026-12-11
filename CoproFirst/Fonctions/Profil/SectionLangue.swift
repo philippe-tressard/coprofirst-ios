@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// « Langue », Français ou English (#540) — entre la saisie d'une affaire et le thème,
+/// « Langue », 🇫🇷 Français ou 🇬🇧 English (#540) — entre la saisie d'une affaire et le thème,
 /// comme le Profil du site (`ChoixLangue.svelte`, coprofirst#3299).
 ///
 /// Le choix vit sur le COMPTE (`langue`, PATCH /auth/me) : il suit l'utilisateur sur tous
@@ -29,7 +29,11 @@ struct SectionLangue: View {
             Section {
                 Picker("Langue de l'interface", selection: Binding(get: { coche }, set: { choisir($0) })) {
                     ForEach(Langue.embarquees, id: \.self) { langue in
-                        Text(verbatim: langue.nom).tag(langue)
+                        // Le drapeau décore, le nom se lit : VoiceOver dit « Français », pas
+                        // « drapeau : France, Français ».
+                        Text(verbatim: "\(langue.drapeau) \(langue.nom)")
+                            .accessibilityLabel(Text(verbatim: langue.nom))
+                            .tag(langue)
                     }
                 }
                 .pickerStyle(.segmented)
