@@ -7389,7 +7389,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The “Hide what … posts” action is on a listing, a reply or a message."
+            "value" : "The “Hide what … posts” action is on a post, a reply or a message."
           }
         }
       }
@@ -13740,7 +13740,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will no longer see their listings, replies or messages in cases. Nothing is deleted, and this person is not told. You can undo this choice in your profile."
+            "value" : "You will no longer see their posts, replies or messages in cases. Nothing is deleted, and this person is not told. You can undo this choice in your profile."
           }
         }
       }
@@ -13750,7 +13750,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You no longer see these people's listings, replies or messages in cases. They are not told, and nothing is deleted."
+            "value" : "You no longer see these people's posts, replies or messages in cases. They are not told, and nothing is deleted."
           }
         }
       }
