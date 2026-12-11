@@ -7,7 +7,10 @@ import SwiftUI
 /// Mes badges d’accès (Vigik), Télécommandes de parking, Gestion locative (à qui la
 /// gère). Les deux gestes d'accès sont en haut, sur les deux onglets d'accès.
 struct AccesView: View {
-    static let descriptifs = DescriptifsRelus.affiches(TablesAcces.descriptifs, page: "mon-lot")
+    /// Les descriptifs du site, relus (`DescriptifsRelus`) dans la langue appliquée (#540).
+    static var descriptifs: [String: String] {
+        DescriptifsRelus.affiches(TablesAcces.descriptifs, page: "mon-lot")
+    }
     let contexte: ContexteDeMenu
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
@@ -139,7 +142,11 @@ private struct SqueletteLots: View {
             Carte {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Caractéristiques").font(.title3)
-                    ForEach(0..<5, id: \.self) { _ in LigneFiche(libelle: "Libellé", valeur: "Une valeur") }
+                    ForEach(0..<5, id: \.self) { _ in
+                        LigneFiche(
+                            libelle: "Libellé",  // langue : squelette masqué (redacted), jamais lu
+                            valeur: "Une valeur")  // langue : squelette masqué (redacted), jamais lu
+                    }
                 }
             }
         }

@@ -66,7 +66,10 @@ struct LotsStandard: View {
                             .accessibilityAddTraits(.isHeader)
                         CaracteristiquesDuLot(
                             lot: lot,
-                            avant: [("Lot", lot.numero), ("Bâtiment", lot.batimentNom ?? FormatsDuSite.tiret)])
+                            avant: [
+                                (Langue.texte("Lot"), lot.numero),
+                                (Langue.texte("Bâtiment"), lot.batimentNom ?? FormatsDuSite.tiret),
+                            ])
                     }
                 }
                 .id(lot.id)
@@ -119,9 +122,9 @@ struct LotsDuLocataire: View {
             id: bail.id, numero: bail.lotNumero ?? FormatsDuSite.tiret, type: bail.lotType,
             typeAppartement: bail.lotTypeAppartement, etage: bail.lotEtage, superficie: bail.lotSuperficie,
             batimentNom: bail.lotBatimentNom, etageLibelle: bail.lotEtageLibelle)
-        var apres = [("Entrée", FormatsDuSite.dateCourte(bail.dateEntree))]
+        var apres = [(Langue.texte("Entrée"), FormatsDuSite.dateCourte(bail.dateEntree))]
         if bail.dateSortiePrevue != nil {
-            apres.append(("Sortie prévue", FormatsDuSite.dateCourte(bail.dateSortiePrevue)))
+            apres.append((Langue.texte("Sortie prévue"), FormatsDuSite.dateCourte(bail.dateSortiePrevue)))
         }
         let statut = LibellesAcces.statutBail(bail.statut)
         let proprietaire = bail.nomBailleur
@@ -132,7 +135,8 @@ struct LotsDuLocataire: View {
                     Spacer(minLength: 8)
                     PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
                 }
-                CaracteristiquesDuLot(lot: lot, avant: [("Bâtiment", bail.lotBatimentNom ?? FormatsDuSite.tiret)])
+                CaracteristiquesDuLot(
+                    lot: lot, avant: [(Langue.texte("Bâtiment"), bail.lotBatimentNom ?? FormatsDuSite.tiret)])
                 ForEach(Array(apres.enumerated()), id: \.offset) { _, ligne in
                     LigneFiche(libelle: ligne.0, valeur: ligne.1)
                 }
@@ -220,9 +224,10 @@ private struct CarteLocataire: View {
     }
 
     private func periode(_ bail: Bail) -> String {
-        var texte = "Depuis le \(FormatsDuSite.dateCourte(bail.dateEntree))"
+        var texte = Langue.texte("Depuis le \(FormatsDuSite.dateCourte(bail.dateEntree))")
         if bail.dateSortiePrevue != nil {
-            texte += "\(Separateur.point)Sortie prévue \(FormatsDuSite.dateCourte(bail.dateSortiePrevue))"
+            let sortie = FormatsDuSite.dateCourte(bail.dateSortiePrevue)
+            texte += Separateur.point + Langue.texte("Sortie prévue \(sortie)")
         }
         return texte
     }

@@ -38,16 +38,18 @@ struct Gouttiere: View {
             }
         }
 
+        /// L'abrégé du site, dans la langue appliquée (#540) : la colonne est étroite, l'anglais
+        /// garde des abrégés aussi courts (« AG » → « GM », comme l'app Android).
         var abrege: String {
             switch self {
-            case .plan: "PLAN"
-            case .reglement, .regle: "RÈGL."
-            case .assemblee: "AG"
-            case .diagnostic: "DIAG."
-            case .contrat: "CONTRAT"
-            case .intervention: "INTERV."
-            case .affaire: "AFF."
-            case .autre: "AUTRE"
+            case .plan: Langue.texte("PLAN")
+            case .reglement, .regle: Langue.texte("RÈGL.")
+            case .assemblee: Langue.texte("AG")
+            case .diagnostic: Langue.texte("DIAG.")
+            case .contrat: Langue.texte("CONTRAT")
+            case .intervention: Langue.texte("INTERV.")
+            case .affaire: Langue.texte("AFF.")
+            case .autre: Langue.texte("AUTRE")
             }
         }
     }

@@ -26,38 +26,43 @@ enum OngletsResidence {
     }
 }
 
-/// Les textes de la Fiche — écrits une fois, comme le site les écrit.
+/// Les textes de la Fiche — écrits une fois, comme le site les écrit, résolus dans la langue
+/// appliquée à chaque lecture (#540).
 enum TextesResidence {
-    static let titre = "Ma résidence"
-    static let copropriete = "Copropriété"
-    static let aucunePhoto = "Aucune photo"
-    static let nonConfiguree = "Résidence non configurée"
-    static let nonConfigureeDetail = "Les informations de la résidence ne sont pas encore disponibles."
-    static let adresse = "Adresse"
-    static let immatriculation = "N° immatriculation"
-    static let lotsPrincipaux = "Lots d'habitation, commerces et bureaux"
-    static let lotsTotal = "Lots au total"
-    static let assurance = "🛡️ Assurance"
-    static let syndic = "🏢 Syndic"
-    static let composition = "Composition"
-    static let regles = "📋 Règles & Recommandations"
-    static let reglesVide = "Aucune règle ajoutée."
-    static let plans = "🗺️ Plans"
-    static let plansVide = "Aucun plan ajouté."
-    static let reglement = "📖 Règlement de copropriété"
-    static let reglementVide = "Aucun règlement ajouté."
-    static let comptesRendus = "📋 Comptes-rendus d'AG"
-    static let comptesRendusVide = "Aucun compte-rendu ajouté."
-    static let diagnostics = "🔍 Diagnostics et Contrôles Réglementaires"
-    static let diagnosticsVide = "Aucun diagnostic réglementaire disponible."
-    static let synthese = "💡 Synthèse"
-    static let annexes = "Annexes"
+    static var titre: String { Langue.texte("Ma résidence") }
+    static var copropriete: String { Langue.texte("Copropriété") }
+    static var aucunePhoto: String { Langue.texte("Aucune photo") }
+    static var nonConfiguree: String { Langue.texte("Résidence non configurée") }
+    static var nonConfigureeDetail: String {
+        Langue.texte("Les informations de la résidence ne sont pas encore disponibles.")
+    }
+    static var adresse: String { Langue.texte("Adresse") }
+    static var immatriculation: String { Langue.texte("N° immatriculation") }
+    static var lotsPrincipaux: String { Langue.texte("Lots d'habitation, commerces et bureaux") }
+    static var lotsTotal: String { Langue.texte("Lots au total") }
+    static var assurance: String { Langue.texte("🛡️ Assurance") }
+    static var syndic: String { Langue.texte("🏢 Syndic") }
+    static var composition: String { Langue.texte("Composition") }
+    static var regles: String { Langue.texte("📋 Règles & Recommandations") }
+    static var reglesVide: String { Langue.texte("Aucune règle ajoutée.") }
+    static var plans: String { Langue.texte("🗺️ Plans") }
+    static var plansVide: String { Langue.texte("Aucun plan ajouté.") }
+    static var reglement: String { Langue.texte("📖 Règlement de copropriété") }
+    static var reglementVide: String { Langue.texte("Aucun règlement ajouté.") }
+    static var comptesRendus: String { Langue.texte("📋 Comptes-rendus d'AG") }
+    static var comptesRendusVide: String { Langue.texte("Aucun compte-rendu ajouté.") }
+    static var diagnostics: String { Langue.texte("🔍 Diagnostics et Contrôles Réglementaires") }
+    static var diagnosticsVide: String { Langue.texte("Aucun diagnostic réglementaire disponible.") }
+    static var synthese: String { Langue.texte("💡 Synthèse") }
+    static var annexes: String { Langue.texte("Annexes") }
 
     /// « — échéance 12/03/2027 (reconduit tacitement) » (`echeance`, FicheResidence).
     static func echeance(_ date: Date?, reconduit: Bool) -> String {
         guard let date else { return "" }
-        return "\(Separateur.tiret)échéance \(FormatsDuSite.dateCourte(date))"
-            + (reconduit ? " (reconduit tacitement)" : "")
+        let jour = FormatsDuSite.dateCourte(date)
+        let echeance =
+            reconduit ? Langue.texte("échéance \(jour) (reconduit tacitement)") : Langue.texte("échéance \(jour)")
+        return Separateur.tiret + echeance
     }
 
     /// « — mandat jusqu'au … » ou « — mandat échu depuis le … » (`mandat`) : un
@@ -65,6 +70,7 @@ enum TextesResidence {
     static func mandat(_ date: Date?, echu: Bool) -> String {
         guard let date else { return "" }
         let jour = FormatsDuSite.dateCourte(date)
-        return echu ? "\(Separateur.tiret)mandat échu depuis le \(jour)" : "\(Separateur.tiret)mandat jusqu'au \(jour)"
+        return Separateur.tiret
+            + (echu ? Langue.texte("mandat échu depuis le \(jour)") : Langue.texte("mandat jusqu'au \(jour)"))
     }
 }

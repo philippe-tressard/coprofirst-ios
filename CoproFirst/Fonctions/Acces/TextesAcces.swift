@@ -6,90 +6,120 @@ import Foundation
 /// Les textes de « Mes lots & accès », écrits une fois — ceux du site
 /// (`routes/(app)/mon-lot/`, `components/OngletAcces.svelte`, `LotsLocataire`,
 /// `LotsBailleur`, `CaracteristiquesLot`, `OngletGestionLocative`, `InventaireBail`).
+/// Résolus dans la langue appliquée à chaque lecture (#540).
 enum TextesAcces {
     // Mes lots
-    static let aucunLot = "Aucun lot associé"
-    static let aucunLotDetail = "Votre compte n'est pas encore lié à un lot."
-    static let aucunLotAide =
-        "Si votre compte vient d'être validé, la liaison se fait automatiquement. "
-        + "Si aucun lot n'apparaît, contactez le gestionnaire du site ou faites une nouvelle demande."
-    static let erreurLots = "Impossible d’afficher vos lots"
-    static let lotAffiche = "Lot affiché"
-    static let caracteristiques = "Caractéristiques"
-    static let lotLoue = "🏠 Lot loué"
-    static let lotsLoues = "🏠 Lots loués"
-    static let lotsEnPropriete = "🏢 Lots en propriété"
-    static let lotsPossedes = "🏢 Lots possédés"
-    static let locataires = "👥 Locataires"
-    static let lotsVacants = "🔓 Lots vacants"
-    static let lotsVacantsAide =
-        "Ces lots n'ont pas de bail actif. Créez un bail depuis la fiche du lot ou l'onglet Gestion locative."
-    static let occupe = "Occupé"
-    static let vacant = "Vacant"
-    static let aucunBailActif = "Aucun bail actif"
-    static let aucunBailActifAide =
-        "Votre propriétaire doit vous rattacher depuis la section Gestion locative de son espace."
-    static let questionsLocationSurLeSite = "Les questions sur votre location se répondent sur le site de la résidence."
-    static let proprietaire = "🏢 Propriétaire :"
-    static let charges = "Mes charges selon le règlement"
+    static var aucunLot: String { Langue.texte("Aucun lot associé") }
+    static var aucunLotDetail: String { Langue.texte("Votre compte n'est pas encore lié à un lot.") }
+    static var aucunLotAide: String {
+        Langue.texte("""
+            Si votre compte vient d'être validé, la liaison se fait automatiquement. \
+            Si aucun lot n'apparaît, contactez le gestionnaire du site ou faites une nouvelle demande.
+            """)
+    }
+    static var erreurLots: String { Langue.texte("Impossible d’afficher vos lots") }
+    static var lotAffiche: String { Langue.texte("Lot affiché") }
+    static var caracteristiques: String { Langue.texte("Caractéristiques") }
+    static var lotLoue: String { Langue.texte("🏠 Lot loué") }
+    static var lotsLoues: String { Langue.texte("🏠 Lots loués") }
+    static var lotsEnPropriete: String { Langue.texte("🏢 Lots en propriété") }
+    static var lotsPossedes: String { Langue.texte("🏢 Lots possédés") }
+    static var locataires: String { Langue.texte("👥 Locataires") }
+    static var lotsVacants: String { Langue.texte("🔓 Lots vacants") }
+    static var lotsVacantsAide: String {
+        Langue.texte("""
+            Ces lots n'ont pas de bail actif. Créez un bail depuis la fiche du lot ou l'onglet \
+            Gestion locative.
+            """)
+    }
+    static var occupe: String { Langue.texte("Occupé") }
+    static var vacant: String { Langue.texte("Vacant") }
+    static var aucunBailActif: String { Langue.texte("Aucun bail actif") }
+    static var aucunBailActifAide: String {
+        Langue.texte("Votre propriétaire doit vous rattacher depuis la section Gestion locative de son espace.")
+    }
+    static var questionsLocationSurLeSite: String {
+        Langue.texte("Les questions sur votre location se répondent sur le site de la résidence.")
+    }
+    static var proprietaire: String { Langue.texte("🏢 Propriétaire :") }
+    static var charges: String { Langue.texte("Mes charges selon le règlement") }
     /// L'app ne porte pas ce tableau : il est calculé dans le front du site
     /// (`charges-lots.ts`), et le coprofirst#2507 demande à l'API de le servir.
-    static let chargesSurLeSite =
-        "Le tableau de vos charges, clé par clé, se consulte sur le site de la résidence : "
-        + "l'app ne recalcule pas ce que le règlement répartit."
+    static var chargesSurLeSite: String {
+        Langue.texte("""
+            Le tableau de vos charges, clé par clé, se consulte sur le site de la résidence : \
+            l'app ne recalcule pas ce que le règlement répartit.
+            """)
+    }
 
     // Badges et télécommandes
-    static let nouvelAcces = "Nouvel accès"
-    static let declarerUnAcces = "Déclarer un accès"
-    static let badgesVigik = "Badges d'accès (Vigik)"
-    static let telecommandes = "Télécommandes de parking"
-    static let aucunBadge = "Aucun badge enregistré."
-    static let aucuneTelecommande = "Aucune télécommande enregistrée."
-    static let signalerPerdu = "Signaler perdu"
-    static let signalerPerduQuestion = "Signaler cet accès comme perdu ?"
-    static let signalementEnregistre = "Signalement enregistré"
-    static let accesConfies = "🏠 Accès confiés par votre bailleur"
-    static let accesConfiesIntro = "Ces accès vous ont été confiés par votre propriétaire pour la durée de votre bail."
-    static let aucunAccesConfie = "Aucun accès ne vous a encore été confié par votre propriétaire."
-    static let vueParLocataire = "👥 Vue par locataire"
-    static let vueParLocataireIntro = "Résumé des accès (Vigik / télécommandes) confiés à vos locataires."
-    static let aucunBailActifPoint = "Aucun bail actif."
-    static let aucunAccesConfieBadge = "Aucun accès confié"
-    static let toutRecuperer = "↩ Tout récupérer"
-    static let toutRecupererQuestion = "Récupérer tous les accès confiés à ce locataire ?"
-    static let accesRecuperes = "Accès récupérés"
-    static func accesConfiesCompte(_ n: Int) -> String { n > 1 ? "\(n) accès confiés" : "\(n) accès confié" }
+    static var nouvelAcces: String { Langue.texte("Nouvel accès") }
+    static var declarerUnAcces: String { Langue.texte("Déclarer un accès") }
+    static var badgesVigik: String { Langue.texte("Badges d'accès (Vigik)") }
+    static var telecommandes: String { Langue.texte("Télécommandes de parking") }
+    static var aucunBadge: String { Langue.texte("Aucun badge enregistré.") }
+    static var aucuneTelecommande: String { Langue.texte("Aucune télécommande enregistrée.") }
+    static var signalerPerdu: String { Langue.texte("Signaler perdu") }
+    static var signalerPerduQuestion: String { Langue.texte("Signaler cet accès comme perdu ?") }
+    static var signalementEnregistre: String { Langue.texte("Signalement enregistré") }
+    static var accesConfies: String { Langue.texte("🏠 Accès confiés par votre bailleur") }
+    static var accesConfiesIntro: String {
+        Langue.texte("Ces accès vous ont été confiés par votre propriétaire pour la durée de votre bail.")
+    }
+    static var aucunAccesConfie: String {
+        Langue.texte("Aucun accès ne vous a encore été confié par votre propriétaire.")
+    }
+    static var vueParLocataire: String { Langue.texte("👥 Vue par locataire") }
+    static var vueParLocataireIntro: String {
+        Langue.texte("Résumé des accès (Vigik / télécommandes) confiés à vos locataires.")
+    }
+    static var aucunBailActifPoint: String { Langue.texte("Aucun bail actif.") }
+    static var aucunAccesConfieBadge: String { Langue.texte("Aucun accès confié") }
+    static var toutRecuperer: String { Langue.texte("↩ Tout récupérer") }
+    static var toutRecupererQuestion: String { Langue.texte("Récupérer tous les accès confiés à ce locataire ?") }
+    static var accesRecuperes: String { Langue.texte("Accès récupérés") }
+    /// Une clé par nombre : l'anglais a son pluriel, le français reste le même.
+    static func accesConfiesCompte(_ n: Int) -> String {
+        n > 1 ? Langue.texte("\(String(n)) accès confiés") : Langue.texte("\(String(n)) accès confié")
+    }
 
     // Formulaires
-    static let nouvelleDemande = "Nouvelle demande d'accès"
-    static let typeDAcces = "Type d'accès"
-    static let lotConcerne = "Lot concerné"
-    static let selectionner = "— Sélectionner —"
-    static let quantite = "Quantité"
-    static let motif = "Motif"
-    static let motifIndication = "Raison de la demande…"
-    static let choisirUnLot = "Sélectionnez un lot"
-    static let demandeEnvoyee = "Demande envoyée au conseil syndical"
-    static let declarerExistant = "Déclarer un accès existant"
-    static let codeReference = "Code / référence"
-    static let codeIndication = "Ex : 1234567890"
-    static let codeAide = "Si ce code figure dans nos imports, l'entrée sera automatiquement liée à votre compte."
-    static let saisirUnCode = "Saisissez un code"
-    static let accesEnregistre = "Accès enregistré"
-    static let accesEnregistreImport = "Accès enregistré (import mis à jour)"
-    static let annuler = "Annuler"
-    static func lot(_ numero: String) -> String { "Lot \(numero)" }
+    static var nouvelleDemande: String { Langue.texte("Nouvelle demande d'accès") }
+    static var typeDAcces: String { Langue.texte("Type d'accès") }
+    static var lotConcerne: String { Langue.texte("Lot concerné") }
+    static var selectionner: String { Langue.texte("— Sélectionner —") }
+    static var quantite: String { Langue.texte("Quantité") }
+    static var motif: String { Langue.texte("Motif") }
+    static var motifIndication: String { Langue.texte("Raison de la demande…") }
+    static var choisirUnLot: String { Langue.texte("Sélectionnez un lot") }
+    static var demandeEnvoyee: String { Langue.texte("Demande envoyée au conseil syndical") }
+    static var declarerExistant: String { Langue.texte("Déclarer un accès existant") }
+    static var codeReference: String { Langue.texte("Code / référence") }
+    static var codeIndication: String { Langue.texte("Ex : 1234567890") }
+    static var codeAide: String {
+        Langue.texte("Si ce code figure dans nos imports, l'entrée sera automatiquement liée à votre compte.")
+    }
+    static var saisirUnCode: String { Langue.texte("Saisissez un code") }
+    static var accesEnregistre: String { Langue.texte("Accès enregistré") }
+    static var accesEnregistreImport: String { Langue.texte("Accès enregistré (import mis à jour)") }
+    static var annuler: String { Langue.texte("Annuler") }
+    static func lot(_ numero: String) -> String { Langue.texte("Lot \(numero)") }
 
     // Gestion locative
-    static func bauxActifs(_ n: Int) -> String { "Baux actifs (\(n))" }
-    static func archives(_ n: Int) -> String { "📁 Archives (\(n))" }
-    static let aucunBailTermine = "Aucun bail terminé."
-    static let entree = "Entrée :"
-    static let sortiePrevue = "Sortie prévue :"
-    static let sortieReelle = "Sortie réelle :"
-    static func inventaire(_ n: Int) -> String { n == 1 ? "Inventaire (1 objet)" : "Inventaire (\(n) objets)" }
-    static let aucunObjet = "Aucun objet enregistré."
-    static let gestesLocationSurLeSite =
-        "Créer ou terminer un bail, corriger un locataire, tenir l'inventaire : "
-        + "ces gestes se font sur le site de la résidence."
+    static func bauxActifs(_ n: Int) -> String { Langue.texte("Baux actifs (\(String(n)))") }
+    static func archives(_ n: Int) -> String { Langue.texte("📁 Archives (\(String(n)))") }
+    static var aucunBailTermine: String { Langue.texte("Aucun bail terminé.") }
+    static var entree: String { Langue.texte("Entrée :") }
+    static var sortiePrevue: String { Langue.texte("Sortie prévue :") }
+    static var sortieReelle: String { Langue.texte("Sortie réelle :") }
+    static func inventaire(_ n: Int) -> String {
+        n == 1 ? Langue.texte("Inventaire (1 objet)") : Langue.texte("Inventaire (\(String(n)) objets)")
+    }
+    static var aucunObjet: String { Langue.texte("Aucun objet enregistré.") }
+    static var gestesLocationSurLeSite: String {
+        Langue.texte("""
+            Créer ou terminer un bail, corriger un locataire, tenir l'inventaire : \
+            ces gestes se font sur le site de la résidence.
+            """)
+    }
 }

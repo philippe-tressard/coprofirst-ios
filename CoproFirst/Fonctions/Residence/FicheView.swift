@@ -223,13 +223,20 @@ private struct CompositionBatiments: View {
     @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var taille
 
-    private static let colonnes = ["Parkings", "Caves", "Appartements", "Loc. commerciaux"]
+    private static var colonnes: [String] {
+        [
+            Langue.texte("Parkings"), Langue.texte("Caves"), Langue.texte("Appartements"),
+            Langue.texte("Loc. commerciaux"),
+        ]
+    }
 
     private var lignes: [(nom: String, valeurs: [Int])] {
         var lignes = contenu.batiments.map {
-            ("Bât. \($0.numero)", [$0.parkings, $0.caves, $0.appartements, $0.locauxCommerciaux])
+            (Langue.texte("Bât. \($0.numero)"), [$0.parkings, $0.caves, $0.appartements, $0.locauxCommerciaux])
         }
-        if contenu.fiche.parkingsCommuns > 0 { lignes.append(("Communs", [contenu.fiche.parkingsCommuns, 0, 0, 0])) }
+        if contenu.fiche.parkingsCommuns > 0 {
+            lignes.append((Langue.texte("Communs"), [contenu.fiche.parkingsCommuns, 0, 0, 0]))
+        }
         return lignes
     }
 
@@ -241,7 +248,7 @@ private struct CompositionBatiments: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(TextesResidence.composition).styleLibelle()
             if taille.isAccessibilitySize {
-                ForEach(lignes + [("Total", totaux)], id: \.nom) { ligne in
+                ForEach(lignes + [(Langue.texte("Total"), totaux)], id: \.nom) { ligne in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(ligne.nom).font(.headline)
                         ForEach(Self.colonnes.indices, id: \.self) { i in

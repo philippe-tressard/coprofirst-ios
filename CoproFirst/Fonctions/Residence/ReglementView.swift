@@ -3,32 +3,51 @@
 
 import SwiftUI
 
-/// Les textes de l'onglet Règlement (`OngletReglement.svelte` et ses cartes).
+/// Les textes de l'onglet Règlement (`OngletReglement.svelte` et ses cartes), résolus dans la
+/// langue appliquée à chaque lecture (#540).
 enum TextesReglement {
-    static let avertissementCS =
-        "Les réponses sont un **avis indicatif**, rédigé par l'assistant d'après le texte de travail joint ici : "
-        + "il ne se substitue pas aux actes authentiques, qui seuls font foi. Relisez-le — et vérifiez les extraits "
-        + "signalés ⚠️ — avant de le relayer."
-    static let avertissement =
-        "Les réponses sont un **avis indicatif** : seuls les actes authentiques font foi. En cas de doute, "
-        + "interrogez un juriste ou le syndic."
-    static let texte = "Texte du règlement"
-    static let texteDansLaFiche = "Le règlement de copropriété est disponible sur le site, dans la Fiche."
-    static let voirDansLaFiche = "Voir le règlement dans la Fiche"
-    static let votreQuestion = "Votre question"
-    static let exemple = "Ex. : Un copropriétaire peut-il installer une climatisation sur son balcon ?"
-    static let poser = "Poser la question"
-    static let lecture = "Lecture du règlement…"
-    static let patience = "L'assistant lit tout le règlement avant de répondre : comptez jusqu'à deux minutes."
-    static let indisponibleCS =
-        "L'assistant n'est pas activé pour cet usage : Admin › Assistant IA › « Question au règlement de copropriété »."
-    static let indisponible = "L'assistant ne répond pas pour le moment : réessayez plus tard."
-    static let sansTexte = "Le texte du règlement n'est pas encore à la disposition de l'assistant."
-    static let questionsPosees = "Questions posées"
-    static let vosQuestions = "Vos questions"
-    static let aucune = "Aucune question posée"
-    static let aucuneDetail = "Les réponses de l'assistant s'afficheront ici."
-    static let aucuneDetailPrive = "Vous seul et le conseil syndical les lisez."
+    static var avertissementCS: String {
+        Langue.texte("""
+            Les réponses sont un **avis indicatif**, rédigé par l'assistant d'après le texte de travail joint ici : \
+            il ne se substitue pas aux actes authentiques, qui seuls font foi. Relisez-le — et vérifiez les extraits \
+            signalés ⚠️ — avant de le relayer.
+            """)
+    }
+    static var avertissement: String {
+        Langue.texte("""
+            Les réponses sont un **avis indicatif** : seuls les actes authentiques font foi. En cas de doute, \
+            interrogez un juriste ou le syndic.
+            """)
+    }
+    static var texte: String { Langue.texte("Texte du règlement") }
+    static var texteDansLaFiche: String {
+        Langue.texte("Le règlement de copropriété est disponible sur le site, dans la Fiche.")
+    }
+    static var voirDansLaFiche: String { Langue.texte("Voir le règlement dans la Fiche") }
+    static var votreQuestion: String { Langue.texte("Votre question") }
+    static var exemple: String {
+        Langue.texte("Ex. : Un copropriétaire peut-il installer une climatisation sur son balcon ?")
+    }
+    static var poser: String { Langue.texte("Poser la question") }
+    static var lecture: String { Langue.texte("Lecture du règlement…") }
+    static var patience: String {
+        Langue.texte("L'assistant lit tout le règlement avant de répondre : comptez jusqu'à deux minutes.")
+    }
+    static var indisponibleCS: String {
+        Langue.texte("""
+            L'assistant n'est pas activé pour cet usage : Admin › Assistant IA › \
+            « Question au règlement de copropriété ».
+            """)
+    }
+    static var indisponible: String { Langue.texte("L'assistant ne répond pas pour le moment : réessayez plus tard.") }
+    static var sansTexte: String {
+        Langue.texte("Le texte du règlement n'est pas encore à la disposition de l'assistant.")
+    }
+    static var questionsPosees: String { Langue.texte("Questions posées") }
+    static var vosQuestions: String { Langue.texte("Vos questions") }
+    static var aucune: String { Langue.texte("Aucune question posée") }
+    static var aucuneDetail: String { Langue.texte("Les réponses de l'assistant s'afficheront ici.") }
+    static var aucuneDetailPrive: String { Langue.texte("Vous seul et le conseil syndical les lisez.") }
     /// La limite du champ, celle du site (`maxlength`).
     static let longueurMaximale = 2000
 }
@@ -234,11 +253,18 @@ struct PiedQuestion: View {
         PastilleTeinte(libelle: question.verdictLibelle, badge: question.badgeDuVerdict, compacte: true)
         if !question.extraits.isEmpty {
             let n = question.extraits.count
-            Text("\(question.verifies)/\(n) extrait\(n > 1 ? "s" : "") vérifié\(question.verifies > 1 ? "s" : "")")
+            extraitsVerifies(question.verifies, sur: n)
                 .foregroundStyle(question.verifies < n ? palette.warningTexte : palette.textMuted)
         }
         if !question.texteEnVigueur { Text("Texte remplacé depuis").foregroundStyle(palette.warningTexte) }
         if question.dansLaFAQ { Text("📚 Dans la FAQ").foregroundStyle(palette.textMuted) }
         if let auteur = question.auteur { Text(auteur).foregroundStyle(palette.textMuted) }
+    }
+
+    /// « 2/3 extraits vérifiés » : une phrase entière par cas, comme le site l'accorde — le
+    /// nombre d'extraits, puis celui des vérifiés (jamais plus que d'extraits).
+    private func extraitsVerifies(_ verifies: Int, sur n: Int) -> Text {
+        if n <= 1 { return Text("\(verifies)/\(n) extrait vérifié") }
+        return verifies > 1 ? Text("\(verifies)/\(n) extraits vérifiés") : Text("\(verifies)/\(n) extraits vérifié")
     }
 }

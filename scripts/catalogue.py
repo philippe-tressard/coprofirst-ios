@@ -37,7 +37,7 @@ TABLE = "Localizable"
 
 #: Les clés sans anglais, au plus — un plafond qui ne fait que DESCENDRE, jusqu'à 0 : l'app
 #: ne s'ouvre à l'anglais qu'à zéro (#540).
-PLAFOND_SANS_ANGLAIS = 72
+PLAFOND_SANS_ANGLAIS = 57
 
 #: Les clés où un terme du glossaire n'est PAS employé dans son sens : (clé, code du terme) →
 #: raison. La traduction n'y doit pas la traduction servie du terme ; une exception dont la clé
@@ -49,6 +49,9 @@ HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
      "Le ménage a donc bien eu lieu ; c'est la chaîne de remontée qui est rompue. Chercher du côté du réseau, "
      "de la clé de maintenance ou du format de la charge utile, pas du côté de la tâche.", "compte_rendu"):
         "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion",
+    ("AG", "ag"):
+        "l'abrégé de la gouttière du carnet (Gouttiere.Nature.abrege) : « general meeting » ne tient pas dans la "
+        "colonne ; « GM », comme l'app Android (#470)",
 }
 
 JETON = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSpaA]")

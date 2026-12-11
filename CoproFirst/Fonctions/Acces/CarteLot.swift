@@ -23,15 +23,17 @@ struct CaracteristiquesDuLot: View {
 
     private var lignes: [(String, String)] {
         var lignes = avant
-        if lot.type != nil { lignes.append(("Type", lot.typeLu)) }
-        if let etage = lot.etageLu { lignes.append(("Étage", etage)) }
+        if lot.type != nil { lignes.append((Langue.texte("Type"), lot.typeLu)) }
+        if let etage = lot.etageLu { lignes.append((Langue.texte("Étage"), etage)) }
         // ⚠️ Le site écrit ici la valeur brute (« 64.5 m² ») et `fmtNombre` dans la vue
         // du bailleur (« 64,5 m² ») : l'app suit `fmtNombre` partout — écart signalé
         // dans le coprofirst#2507.
-        if let superficie = lot.superficie { lignes.append(("Superficie", "\(FormatsDuSite.nombre(superficie)) m²")) }
-        if let usage = lot.numeroUsage, !usage.isEmpty { lignes.append(("Porte ou place", usage)) }
-        if let situe = lot.perimetres("situe_dans") { lignes.append(("Situé dans", situe)) }
-        if let desservi = lot.perimetres("desservi_par") { lignes.append(("Desservi par", desservi)) }
+        if let superficie = lot.superficie {
+            lignes.append((Langue.texte("Superficie"), "\(FormatsDuSite.nombre(superficie)) m²"))
+        }
+        if let usage = lot.numeroUsage, !usage.isEmpty { lignes.append((Langue.texte("Porte ou place"), usage)) }
+        if let situe = lot.perimetres("situe_dans") { lignes.append((Langue.texte("Situé dans"), situe)) }
+        if let desservi = lot.perimetres("desservi_par") { lignes.append((Langue.texte("Desservi par"), desservi)) }
         return lignes
     }
 }
