@@ -59,11 +59,14 @@ enum EcranDeHall {
     }
     static var lireDansLApp: String { Langue.texte("Lisez-les dans l'app") }
     static func parAuteur(_ auteur: String) -> String { Langue.texte("Par \(auteur)") }
+    // 0 a sa clé : l'anglais y met le pluriel (« 0 votes »), le français garde « 0 vote ».
     static func votants(_ nombre: Int) -> String {
+        if nombre == 0 { return Langue.texte("0 vote") }
         let affiche = FormatsDuSite.nombre(nombre)
         return nombre > 1 ? Langue.texte("\(affiche) votes") : Langue.texte("\(affiche) vote")
     }
     static func soutiens(_ nombre: Int) -> String {
+        if nombre == 0 { return Langue.texte("0 soutien") }
         let affiche = FormatsDuSite.nombre(nombre)
         return nombre > 1 ? Langue.texte("\(affiche) soutiens") : Langue.texte("\(affiche) soutien")
     }

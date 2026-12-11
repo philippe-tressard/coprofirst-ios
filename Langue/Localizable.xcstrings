@@ -861,6 +861,16 @@
     "+33 6 39 98 00 00" : {
       "shouldTranslate" : false
     },
+    "0 vote" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 votes"
+          }
+        }
+      }
+    },
     "01/01/2026" : {
       "shouldTranslate" : false
     },
@@ -1679,7 +1689,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notice deleted"
+            "value" : "Post deleted"
           }
         }
       }
@@ -2439,7 +2449,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No notices"
+            "value" : "No posts"
           }
         }
       }
