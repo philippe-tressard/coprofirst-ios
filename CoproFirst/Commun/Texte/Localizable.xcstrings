@@ -423,6 +423,16 @@
         }
       }
     },
+    "%@ nouvelles alertes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ new alerts"
+          }
+        }
+      }
+    },
     "%@ o" : {
       "localizations" : {
         "en" : {
@@ -480,6 +490,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ with no deadline"
+          }
+        }
+      }
+    },
+    "%@ soutien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ supporter"
+          }
+        }
+      }
+    },
+    "%@ soutiens" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ supporters"
           }
         }
       }
@@ -855,11 +885,61 @@
     "**%@** %@" : {
       "shouldTranslate" : false
     },
+    "+%@ autres alertes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ more alerts"
+          }
+        }
+      }
+    },
+    "+%@ autres épinglés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ more pinned"
+          }
+        }
+      }
+    },
     "+%lld" : {
       "shouldTranslate" : false
     },
+    "+1 autre alerte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+1 more alert"
+          }
+        }
+      }
+    },
+    "+1 autre épinglé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+1 more pinned"
+          }
+        }
+      }
+    },
     "+33 6 39 98 00 00" : {
       "shouldTranslate" : false
+    },
+    "0 soutien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 supporters"
+          }
+        }
+      }
     },
     "0 vote" : {
       "localizations" : {
@@ -873,6 +953,26 @@
     },
     "01/01/2026" : {
       "shouldTranslate" : false
+    },
+    "1 non lue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 unread"
+          }
+        }
+      }
+    },
+    "1 nouvelle alerte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 new alert"
+          }
+        }
+      }
     },
     "1 photo" : {
       "localizations" : {
@@ -1424,6 +1524,16 @@
         }
       }
     },
+    "Afficher un nouveau code" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show a new code"
+          }
+        }
+      }
+    },
     "Agrégation télémétrie" : {
       "localizations" : {
         "en" : {
@@ -1560,6 +1670,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alert"
+          }
+        }
+      }
+    },
+    "Alertes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts"
           }
         }
       }
@@ -2444,6 +2564,16 @@
         }
       }
     },
+    "Aucune alerte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No alerts"
+          }
+        }
+      }
+    },
     "Aucune annonce" : {
       "localizations" : {
         "en" : {
@@ -3204,6 +3334,16 @@
         }
       }
     },
+    "Ce code a expiré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This code has expired."
+          }
+        }
+      }
+    },
     "Ce geste n'est pas disponible ici." : {
       "localizations" : {
         "en" : {
@@ -3474,6 +3614,26 @@
         }
       }
     },
+    "Cette TV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This TV"
+          }
+        }
+      }
+    },
+    "Cette TV affichera vos alertes, le Fil et la Communauté de votre résidence. Saisissez l'adresse de son site, ou essayez la démo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This TV will show your residence's alerts, Feed and Community. Enter its website address, or try the demo."
+          }
+        }
+      }
+    },
     "Cette adresse n'est pas reconnue comme une installation CoproFirst." : {
       "localizations" : {
         "en" : {
@@ -3644,6 +3804,16 @@
         }
       }
     },
+    "Chargement des alertes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading alerts"
+          }
+        }
+      }
+    },
     "Chargement des catégories" : {
       "localizations" : {
         "en" : {
@@ -3804,6 +3974,16 @@
         }
       }
     },
+    "Code QR : ouvrir « %@ » dans l'app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code: open “%@” in the app"
+          }
+        }
+      }
+    },
     "Code affiché par la TV" : {
       "localizations" : {
         "en" : {
@@ -3820,6 +4000,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App source code"
+          }
+        }
+      }
+    },
+    "Code valable jusqu'à %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code valid until %@."
           }
         }
       }
@@ -4454,6 +4644,16 @@
         }
       }
     },
+    "CoproFirst, nouvelles alertes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CoproFirst, new alerts"
+          }
+        }
+      }
+    },
     "Copropriétaire bailleur" : {
       "localizations" : {
         "en" : {
@@ -4660,6 +4860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What is it about?"
+          }
+        }
+      }
+    },
+    "Demande d'un code…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requesting a code…"
           }
         }
       }
@@ -5184,6 +5394,16 @@
         }
       }
     },
+    "Déjà lues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already read"
+          }
+        }
+      }
+    },
     "Délégation acceptée" : {
       "localizations" : {
         "en" : {
@@ -5344,6 +5564,16 @@
         }
       }
     },
+    "Dépliées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanded"
+          }
+        }
+      }
+    },
     "Déploiement automatique" : {
       "localizations" : {
         "en" : {
@@ -5370,6 +5600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Post the first ad by tapping “+”."
+          }
+        }
+      }
+    },
+    "Désappairer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpair"
           }
         }
       }
@@ -5780,6 +6020,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essential"
+          }
+        }
+      }
+    },
+    "Et aussi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "And also"
           }
         }
       }
@@ -7154,6 +7404,16 @@
         }
       }
     },
+    "La résidence ne répond pas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The residence is not responding"
+          }
+        }
+      }
+    },
     "La suite" : {
       "localizations" : {
         "en" : {
@@ -7424,6 +7684,16 @@
         }
       }
     },
+    "Le nombre de nouvelles alertes de la résidence, sans leur contenu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number of new alerts from the residence, without their content"
+          }
+        }
+      }
+    },
     "Le nouveau mot de passe doit faire %lld caractères au minimum." : {
       "localizations" : {
         "en" : {
@@ -7590,6 +7860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The transport of requests to the residence."
+          }
+        }
+      }
+    },
+    "Lecture du Fil…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the Feed…"
           }
         }
       }
@@ -8070,6 +8350,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Location: %@"
+          }
+        }
+      }
+    },
+    "Lisez-les dans l'app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read them in the app"
           }
         }
       }
@@ -9605,6 +9895,16 @@
         }
       }
     },
+    "Ouvrez CoproFirst sur l'iPhone pour relier la montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open CoproFirst on the iPhone to link the watch"
+          }
+        }
+      }
+    },
     "Ouvrir avec %@" : {
       "localizations" : {
         "en" : {
@@ -9781,6 +10081,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Page views today"
+          }
+        }
+      }
+    },
+    "Par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By %@"
           }
         }
       }
@@ -10211,6 +10521,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asked on %@. Indicative opinion, which does not replace the authentic deeds."
+          }
+        }
+      }
+    },
+    "Pour afficher vos alertes, le Fil et la Communauté, saisissez ce code depuis l'app CoproFirst sur votre iPhone : Profil, puis « Mes TV ». Ou sur le site, dans votre profil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To show your alerts, the Feed and the Community, enter this code in the CoproFirst app on your iPhone: Profile, then “My TVs”. Or on the website, in your profile."
           }
         }
       }
@@ -11045,6 +11365,16 @@
         }
       }
     },
+    "Repliées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapsed"
+          }
+        }
+      }
+    },
     "Reporting" : {
       "localizations" : {
         "en" : {
@@ -11255,6 +11585,16 @@
         }
       }
     },
+    "Rien à afficher pour l'instant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to show yet"
+          }
+        }
+      }
+    },
     "RÈGL." : {
       "localizations" : {
         "en" : {
@@ -11351,6 +11691,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try again"
+          }
+        }
+      }
+    },
+    "Répondez dans l'app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply in the app"
           }
         }
       }
@@ -11865,6 +12215,16 @@
         }
       }
     },
+    "Scannez pour ouvrir dans l'app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan to open in the app"
+          }
+        }
+      }
+    },
     "Se connecter" : {
       "localizations" : {
         "en" : {
@@ -12231,6 +12591,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actual move-out:"
+          }
+        }
+      }
+    },
+    "Soutenez dans l'app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support it in the app"
           }
         }
       }
@@ -13415,6 +13785,16 @@
         }
       }
     },
+    "Vos alertes, le Fil et la Communauté s'afficheront ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your alerts, the Feed and the Community will appear here."
+          }
+        }
+      }
+    },
     "Vos badges Vigik : ceux que vous détenez (tableau ci-dessous), vos demandes (bouton « + Nouvel accès », en haut à droite, pour obtenir un badge supplémentaire) et vos déclarations (bouton « + Déclarer un accès », pour signaler un badge que vous détenez déjà). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">Quel prix pour un badge ou une télécommande ?</a>" : {
       "localizations" : {
         "en" : {
@@ -13481,6 +13861,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vote for this idea"
+          }
+        }
+      }
+    },
+    "Votez dans l'app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vote in the app"
           }
         }
       }
@@ -14015,6 +14405,26 @@
         }
       }
     },
+    "dont %@ urgentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "including %@ urgent"
+          }
+        }
+      }
+    },
+    "dont 1 urgente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "including 1 urgent"
+          }
+        }
+      }
+    },
     "dont l'échéance est dépassée :" : {
       "localizations" : {
         "en" : {
@@ -14418,6 +14828,16 @@
         }
       }
     },
+    "« Désappairer » : la TV oublie son accès et affiche un nouveau code. Pour couper l'accès lui-même, retirez la TV dans votre profil, rubrique « Mes TV », dans l'app CoproFirst ou sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Unpair”: the TV forgets its access and shows a new code. To cut off the access itself, remove the TV in your profile, under “My TVs”, in the CoproFirst app or on the website."
+          }
+        }
+      }
+    },
     "À classer" : {
       "localizations" : {
         "en" : {
@@ -14588,6 +15008,16 @@
         }
       }
     },
+    "Épinglé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned"
+          }
+        }
+      }
+    },
     "Épinglée" : {
       "localizations" : {
         "en" : {
@@ -14674,6 +15104,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Get alerts on this phone"
+          }
+        }
+      }
+    },
+    "à débattre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "negotiable"
           }
         }
       }

@@ -10,8 +10,8 @@ import Foundation
 /// - Le français est la langue source : les clés du catalogue (`Localizable.xcstrings`) sont
 ///   les phrases françaises (`standards/11` §8). L'anglais est la seule seconde langue.
 /// - La langue de l'appareil est celle qu'iOS choisit pour l'app parmi celles qu'elle
-///   EMBARQUE (la langue de l'iPhone, ou celle de l'app dans Réglages) : sans catalogue
-///   anglais, c'est toujours le français.
+///   EMBARQUE (le français et l'anglais, `CFBundleLocalizations`) : la langue de l'iPhone, ou
+///   celle de l'app dans Réglages. Les tests jouent en français, forcé par leurs schémas.
 /// - L'Apple TV et l'Apple Watch suivent l'appareil : elles n'ont pas de Profil.
 /// - Ce que la copropriété saisit reste dans sa langue : seul ce que l'app écrit se traduit.
 ///
@@ -77,10 +77,11 @@ enum Langue: String, CaseIterable, Sendable {
 
     /// Le texte d'une ressource du catalogue dans la langue appliquée. La seule porte d'un
     /// texte qui ne passe pas par une vue (`Text`, `Button`… le lisent dans l'environnement) :
-    /// `String(localized:)` seul suivrait l'appareil, jamais le choix du compte.
-    static func texte(_ ressource: LocalizedStringResource) -> String {
+    /// `String(localized:)` seul suivrait l'appareil, jamais le choix du compte. `dans:` nomme
+    /// une autre langue que l'appliquée — pour un test, qui ne touche pas la langue de l'app.
+    static func texte(_ ressource: LocalizedStringResource, dans langue: Langue? = nil) -> String {
         var ressource = ressource
-        ressource.locale = courante.locale
+        ressource.locale = (langue ?? courante).locale
         return String(localized: ressource)
     }
 }

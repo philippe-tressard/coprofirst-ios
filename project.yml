@@ -75,8 +75,8 @@ targets:
         # l'archive dirait autre chose que le projet.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        # Français seul : aucune autre langue n'est proposée (CLAUDE.md).
-        CFBundleLocalizations: [fr]
+        # Français et anglais (#540) : le catalogue de CoproFirst/Commun/Texte, à chaque app.
+        CFBundleLocalizations: [fr, en]
         ITSAppUsesNonExemptEncryption: false
         # Le QR code de la fiche d'arrivée porte l'adresse du site de la résidence.
         NSCameraUsageDescription: "La caméra lit le QR code de votre fiche d'arrivée, qui donne l'adresse de votre résidence."
@@ -252,7 +252,7 @@ targets:
         CFBundleDevelopmentRegion: fr
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [fr]
+        CFBundleLocalizations: [fr, en]
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
     settings:
@@ -373,7 +373,7 @@ targets:
         CFBundleDevelopmentRegion: fr
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [fr]
+        CFBundleLocalizations: [fr, en]
         ITSAppUsesNonExemptEncryption: false
         # Une app montre autonome dans son paquet, compagne de l'app iPhone.
         WKApplication: true
@@ -437,7 +437,7 @@ targets:
         CFBundleDevelopmentRegion: fr
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [fr]
+        CFBundleLocalizations: [fr, en]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

@@ -14,7 +14,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
 
 ## Stack et état
 
-- **Application iOS native en SwiftUI**, iOS 17 minimum, iPhone et iPad, **français seul**.
+- **Application iOS native en SwiftUI**, iOS 17 minimum, iPhone et iPad, **français et anglais**
+  depuis le 11/12/2026 (#540 : catalogue `CoproFirst/Commun/Texte/Localizable.xcstrings`, porte `Langue`).
   Décision du 01/11/2026 (coprofirst#2460) : native, pas une WebView ; iOS seul.
   **Élargie le 15/11/2026 (#218)** : une cible **Apple TV** (`CoproFirstTV`, tvOS 17),
   **la TV du compte** depuis le 29/11/2026 (#443) — appairée par code depuis Profil › Mes

@@ -105,7 +105,7 @@ PORTEE=$(python3 -I scripts/portee.py) || { echo "$PORTEE"; echec "portée des c
 # jamais écrits à la main. Toute autre exception se discute, elle ne s'ajoute pas.
 # Le catalogue de traduction (#540) : une seule table, que le compilateur nomme `Localizable`
 # (un `Text("…")` ne choisit pas sa table) — écrit par scripts/catalogue.py.
-DISPENSES_LONGUEUR='^(LICENSE|LICENSES/.*|Paquets/ClientAPI/Sources/ClientAPI/openapi\.json|.*Package\.resolved|Langue/Localizable\.xcstrings)$'
+DISPENSES_LONGUEUR='^(LICENSE|LICENSES/.*|Paquets/ClientAPI/Sources/ClientAPI/openapi\.json|.*Package\.resolved|CoproFirst/Commun/Texte/Localizable\.xcstrings)$'
 
 while IFS= read -r f; do
   [ -f "$f" ] || continue

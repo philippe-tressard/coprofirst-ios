@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+#
+# Aucun job ne construit les quatre apps ensemble (#540) : leurs clés (`cles-catalogue`) se
+# réunissent dans l'agrégat, qui refuse une clé que plus aucune app n'emploie. Un job sauté par
+# la portée lue n'en laisse pas : non jugé, dit en avertissement — jamais vert en silence. Un
+# motif sans artefact ne fait pas échouer le téléchargement (download-artifact v8.0.2).
+name: Aucune clé morte au catalogue
+description: Les clés des apps construites, réunies ; une clé que plus aucune app n'emploie est refusée
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        pattern: cles-catalogue-*
+        path: cles-catalogue
+        merge-multiple: true
+    - name: Aucune clé morte, les quatre apps réunies (catalogue.py perimees)
+      shell: bash
+      run: |
+        shopt -s nullglob
+        fichiers=(cles-catalogue/*.json)
+        if [ ${#fichiers[@]} -eq 0 ]; then
+          echo "::warning::catalogue : clés à retirer non jugées, aucun job de build n'a joué"; exit 0
+        fi
+        code=0; sortie=$(python3 -I scripts/catalogue.py perimees "${fichiers[@]}") || code=$?
+        echo "$sortie"
+        if [ "$code" -eq 2 ]; then echo "::warning::$sortie"; exit 0; fi
+        exit "$code"
