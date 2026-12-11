@@ -10,6 +10,8 @@ que plus aucun code n'emploie s'en retire. Les traductions se versent par `tradu
 
     python3 scripts/catalogue.py extraire <dossier de build>   # les .stringsdata des quatre apps
     python3 scripts/catalogue.py extraire <dossier> --verifier [cible…] # la CI : rien à reporter
+    python3 scripts/catalogue.py cles <dossier> <sortie.json>  # la CI : les clés de chaque app construite
+    python3 scripts/catalogue.py perimees <cles.json>…         # la CI : aucune clé morte, les quatre réunies
     python3 scripts/catalogue.py manquantes                    # les clés sans anglais (JSON)
     python3 scripts/catalogue.py traduire <traductions.json>   # {clé: anglais | {one, other}}
     python3 scripts/catalogue.py verifier                      # le garde-fou, sans build
@@ -25,7 +27,9 @@ que le plafond, qui ne fait que descendre ; une invite de permission d'`Info.pli
 Les quatre apps (`CIBLES`) partagent le catalogue. `extraire` n'écrit qu'avec les quatre
 construites — une clé de la TV ou de la montre ne se retire pas parce que seul l'iPhone est
 construit. `--verifier` juge les cibles nommées (toutes par défaut) : chacune doit avoir été
-construite, sinon INCONNU ; une clé à retirer ne se juge qu'avec les quatre.
+construite, sinon INCONNU ; une clé à retirer ne se juge qu'avec les quatre. Aucun job de CI
+ne les construit ensemble : chacun écrit les clés des siennes (`cles`), et l'agrégat les réunit
+pour refuser une clé que plus aucune app n'emploie (`perimees`) — INCONNU, dit, s'il en manque.
 """
 
 from __future__ import annotations
@@ -34,6 +38,7 @@ import json
 import pathlib
 import re
 import sys
+import tempfile
 import unicodedata
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
@@ -147,9 +152,27 @@ def ecart(catalogue: dict, par_cible: dict[str, set[str]], jugees: tuple[str, ..
     return neuves, [], " — clés à retirer non jugées ici (les quatre apps ne sont pas construites)"
 
 
+def cles_mortes(catalogue: dict, fichiers: list[pathlib.Path]) -> tuple[int, str]:
+    """(code, message) : les clés du catalogue qu'aucune app n'emploie, d'après les clés que
+    chaque job a écrites (`cles`) ; INCONNU (2) s'il manque une des quatre apps."""
+    par_cible: dict[str, set[str]] = {}
+    for fichier in fichiers:
+        for cible, cles in json.loads(fichier.read_text(encoding="utf-8")).items():
+            par_cible.setdefault(cible, set()).update(cles)
+    if absentes := [c for c in CIBLES if c not in par_cible]:
+        return 2, f"❓ INCONNU : clés à retirer non jugées — clés absentes pour {', '.join(absentes)} (job sauté ?)"
+    mortes = sorted(set(catalogue["strings"]) - set().union(*par_cible.values()))
+    if mortes:
+        return 1, (f"❌ {len(mortes)} clé(s) que plus aucune app n'emploie ({mortes[:5]}) — "
+                   "`catalogue.py extraire` après le build des trois schémas")
+    return 0, f"✅ aucune clé morte au catalogue ({len(par_cible)} apps réunies)"
+
+
 def invites_sans_anglais(projet: str, invites: dict) -> list[str]:
     """Les invites de permission d'Info.plist (`NS…UsageDescription` de project.yml) sans
-    anglais dans `InfoPlist.xcstrings`, et celles qu'il traduit sans qu'elles existent."""
+    anglais dans `InfoPlist.xcstrings`, et celles qu'il traduit sans qu'elles existent. Les
+    invites s'écrivent toutes dans project.yml (l'iPhone seul en demande) : une invite posée
+    ailleurs échapperait à ce juge."""
     declarees = set(re.findall(r"^\s*(NS\w+UsageDescription):", projet, re.M))
     traduites = {c for c, e in invites.get("strings", {}).items() if anglais(e) is not None}
     return [f"❌ invite {c} sans anglais (CoproFirst/Ressources/InfoPlist.xcstrings)"
@@ -289,6 +312,13 @@ def autotest() -> None:
         raise AssertionError("une cible jugée non construite doit être INCONNU")
     except SystemExit:
         pass
+    with tempfile.TemporaryDirectory() as dossier:
+        a, b = pathlib.Path(dossier, "a.json"), pathlib.Path(dossier, "b.json")
+        a.write_text(json.dumps({"CoproFirst": ["A"], "CoproFirstTV": ["T"]}), encoding="utf-8")
+        b.write_text(json.dumps({"CoproFirstWatch": [], "CoproFirstWatchWidget": []}), encoding="utf-8")
+        assert cles_mortes(cat2, [a])[0] == 2, "une app sans ses clés : INCONNU"
+        assert cles_mortes(cat2, [a, b])[0] == 1 and "Morte" in cles_mortes(cat2, [a, b])[1]
+        assert cles_mortes({"strings": {"A": {}, "T": {}}}, [a, b])[0] == 0
     projet = "  NSCameraUsageDescription: \"x\"\n  NSFaceIDUsageDescription: \"y\"\n"
     invites = {"strings": {"NSCameraUsageDescription": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "c"}}}}}}
     assert invites_sans_anglais(projet, invites) == [
@@ -327,6 +357,16 @@ def main(arguments: list[str]) -> int:
         ecrire(catalogue)
         print(f"✅ catalogue : {ajoutees} clés ajoutées, {retirees} retirées, {len(catalogue['strings'])} en tout")
         return 0
+    if commande == "cles" and len(arguments) == 3:
+        par_cible = cles_extraites(pathlib.Path(arguments[1]))
+        pathlib.Path(arguments[2]).write_text(
+            json.dumps({c: sorted(k) for c, k in par_cible.items()}, ensure_ascii=False), encoding="utf-8")
+        print(f"✅ clés écrites : {', '.join(f'{c} ({len(k)})' for c, k in sorted(par_cible.items()))}")
+        return 0
+    if commande == "perimees" and len(arguments) >= 2:
+        code, message = cles_mortes(catalogue, [pathlib.Path(f) for f in arguments[1:]])
+        print(message)
+        return code
     if commande == "manquantes":
         manquantes = sorted(c for c, e in catalogue["strings"].items() if anglais(e) is None)
         print(json.dumps(manquantes, ensure_ascii=False, indent=1))
