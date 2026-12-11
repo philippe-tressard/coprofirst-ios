@@ -2745,7 +2745,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contracts whose end or notice falls in %@. Notice period: %@ month(s)."
+            "value" : "Contracts whose end or notice falls in %@. Notice period: %@ months."
+          }
+        }
+      }
+    },
+    "Contrats dont la fin ou le préavis tombe en %@. Préavis de 1 mois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contracts whose end or notice falls in %@. Notice period: 1 month."
           }
         }
       }
@@ -9757,7 +9767,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "★ %@ (reviews: %@)"
+            "value" : "★ %@ (%@ reviews)"
+          }
+        }
+      }
+    },
+    "★ %@ (1 avis)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "★ %@ (1 review)"
           }
         }
       }

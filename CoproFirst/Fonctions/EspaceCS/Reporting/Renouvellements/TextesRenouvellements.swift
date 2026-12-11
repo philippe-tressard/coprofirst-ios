@@ -37,7 +37,10 @@ enum TextesRenouvellements {
     static func contratsIntro(_ annee: Int, preavis: Int) -> String {
         let an = String(annee)
         let mois = String(preavis)
-        return Langue.texte("Contrats dont la fin ou le préavis tombe en \(an). Préavis de \(mois) mois.")
+        // Une clé par nombre, pour le pluriel anglais (« 1 month », « 3 months ») ; le français est le même.
+        return preavis == 1
+            ? Langue.texte("Contrats dont la fin ou le préavis tombe en \(an). Préavis de 1 mois.")
+            : Langue.texte("Contrats dont la fin ou le préavis tombe en \(an). Préavis de \(mois) mois.")
     }
 
     static func aucuneEcheance(_ annee: Int) -> String {
@@ -70,7 +73,11 @@ enum TextesRenouvellements {
     /// « ★ 2,5 (4 avis) », ou rien sans note.
     static func note(_ contrat: ContratARenouveler) -> String? {
         guard let note = contrat.noteMoyenne else { return nil }
-        return Langue.texte("★ \(FormatsDuSite.nombre(note)) (\(String(contrat.nbNotations)) avis)")
+        let moyenne = FormatsDuSite.nombre(note)
+        // Une clé pour un avis, une pour plusieurs : « 1 review », « 4 reviews » (comme l'Android).
+        return contrat.nbNotations == 1
+            ? Langue.texte("★ \(moyenne) (1 avis)")
+            : Langue.texte("★ \(moyenne) (\(String(contrat.nbNotations)) avis)")
     }
 
     static func dernierRapport(_ jour: String?) -> String {
