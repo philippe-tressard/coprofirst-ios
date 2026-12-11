@@ -12,10 +12,11 @@ struct OngletReporting: OngletDePage {
     let contexte: ContexteOnglet
     @Environment(\.palette) private var palette
     /// Les modes que l'app porte : la relance du syndic se compose sur le site ; puis la
-    /// vue Renouvellements.
-    private static let modes =
+    /// vue Renouvellements. Calculés dans la langue appliquée (#540).
+    private static var modes: [(code: String, libelle: String)] {
         TablesReporting.modes.filter { $0.code != "relance" }
-        + [(code: renouvellements, libelle: TextesRenouvellements.titre)]
+            + [(code: renouvellements, libelle: TextesRenouvellements.titre)]
+    }
     private static let renouvellements = "renouvellements"
     @State private var mode = OngletReporting.modes.first?.code ?? "suivi"
 
@@ -78,10 +79,14 @@ struct OngletReporting: OngletDePage {
         total: 3, anciennes: 1, delaiJours: 90, fusionnees: 0, parCategorie: [], parBatiment: [],
         affaires: (0..<3).map {
             AffaireSuivie(
-                id: -$0 - 1, numero: "TK-A00000", titre: "Une affaire de la résidence", statut: "ouvert",
-                libelleStatut: "Ouvert", libelleCategorie: "Catégorie", ouverteLe: "2026-01-01", ageJours: 10,
-                anciennete: "recente",
-                apercu: "L'aperçu de l'affaire arrive.", apercuIA: false, aEvolue: false, motifEvolution: nil,
+                id: -$0 - 1, numero: "TK-A00000",
+                titre: "Une affaire de la résidence",  // langue : squelette masqué (redacted), jamais lu
+                statut: "ouvert",
+                libelleStatut: "Ouvert",  // langue : squelette masqué (redacted), jamais lu
+                libelleCategorie: "Catégorie",  // langue : squelette masqué (redacted), jamais lu
+                ouverteLe: "2026-01-01", ageJours: 10, anciennete: "recente",
+                apercu: "L'aperçu de l'affaire arrive.",  // langue : squelette masqué (redacted), jamais lu
+                apercuIA: false, aEvolue: false, motifEvolution: nil,
                 etatVisite: nil)
         })
 }

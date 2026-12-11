@@ -7,12 +7,16 @@ lu dans `tables-clients.json` de la release (#128) :
   eux-mêmes, leur ordre et leur réserve sont dans `Charte/OngletsDuSite.swift` ;
 - les civilités d'une fiche de l'annuaire (table `civilites`).
 
+Les descriptifs sont des textes AFFICHÉS : un `static var` calculé par `Langue.texte`
+(#540). Les civilités, elles, sont une VALEUR enregistrée de la fiche (`genre`, choisie
+puis envoyée au serveur, relue dans le nom servi) : elles ne se traduisent pas.
+
 → `CoproFirst/Fonctions/EspaceCS/Genere/TablesEspaceCS.swift`.
 """
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, ecrire_table, tableau_calcule, texte
 
 SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas dans les sources
 
@@ -27,11 +31,11 @@ def generer(ctx) -> str:
         raise SystemExit(f"❌ la table civilites change de forme : {civilites!r}")
     corps = (
         "    /// Le descriptif de chaque onglet de la page `espace-cs` (texte du site).\n"
-        "    static let descriptifs: [String: String] = [\n"
-        + "".join(f"        {chaine(i)}: {chaine(d)},\n" for i, d in descriptifs)
-        + "    ]\n"
-        "    /// Les civilités d'une fiche de l'annuaire, dans l'ordre du site (`CIVILITES`).\n"
-        f"    static let civilites: [String] = [{', '.join(chaine(c) for c in civilites)}]\n"
+        + tableau_calcule("descriptifs", "[String: String]",
+                          [f"            {chaine(i)}: {texte(d)},\n" for i, d in descriptifs])
+        + "    /// Les civilités d'une fiche de l'annuaire, dans l'ordre du site (`CIVILITES`).\n"
+        f"    static let civilites: [String] = [{', '.join(chaine(c) for c in civilites)}]"
+        "  // langue : valeur enregistrée de la fiche, pas un texte\n"
     )
     ecrire_table(ctx, FONCTIONS / "EspaceCS" / "Genere" / "TablesEspaceCS.swift",
                  f"{ctx.source_table('pages')}, {ctx.source_table('civilites')} (tables-clients.json)",

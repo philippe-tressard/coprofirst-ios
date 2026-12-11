@@ -5,26 +5,33 @@ import SwiftUI
 
 /// Les textes de l'Annuaire, comme le site les écrit (`pages.ts`, `annuaire/+page.svelte`).
 enum TextesAnnuaire {
-    static let titre = "Annuaire"
-    static let descriptif =
-        "Coordonnées des membres du Conseil Syndical et du Syndic. En cas d'urgence, contactez le syndic "
-        + "directement par téléphone. Sinon, faites une demande depuis la plateforme."
-    static let conseil = "Conseil Syndical"
-    static let syndic = "Syndic"
-    static let whatsapp = "Groupe WhatsApp copropriété"
-    static let espaceClient = "Espace client"
-    static let aucunMembre = "Aucun membre CS enregistré."
-    static let aucunContact = "Aucun contact syndic enregistré."
-    static let sansBatiment = "Sans bâtiment"
-    static let president = "Président du Conseil Syndical"
-    static let principal = "Gestionnaire principal"
+    static var titre: String { Langue.texte("Annuaire") }
+    static var descriptif: String {
+        Langue.texte("""
+            Coordonnées des membres du Conseil Syndical et du Syndic. En cas d'urgence, contactez le syndic \
+            directement par téléphone. Sinon, faites une demande depuis la plateforme.
+            """)
+    }
+    static var conseil: String { Langue.texte("Conseil Syndical") }
+    static var syndic: String { Langue.texte("Syndic") }
+    static var whatsapp: String { Langue.texte("Groupe WhatsApp copropriété") }
+    static var espaceClient: String { Langue.texte("Espace client") }
+    static var aucunMembre: String { Langue.texte("Aucun membre CS enregistré.") }
+    static var aucunContact: String { Langue.texte("Aucun contact syndic enregistré.") }
+    static var sansBatiment: String { Langue.texte("Sans bâtiment") }
+    static var president: String { Langue.texte("Président du Conseil Syndical") }
+    static var principal: String { Langue.texte("Gestionnaire principal") }
 
-    static func gestionnaire(_ site: String) -> String { "Gestionnaire \(site)" }
+    static func gestionnaire(_ site: String) -> String { Langue.texte("Gestionnaire \(site)") }
 
     /// « Voté en AG 2026 - 12 juin 2026 ».
     static func voteEnAG(_ annee: Int, le date: Date?) -> String {
-        "Voté en AG \(String(annee))" + (date.map { " - \(FormatsDuSite.dateLongue($0))" } ?? "")
+        let an = String(annee)
+        guard let date else { return Langue.texte("Voté en AG \(an)") }
+        return Langue.texte("Voté en AG \(an) - \(FormatsDuSite.dateLongue(date))")
     }
+
+    static func batiment(_ nom: String) -> String { Langue.texte("Bâtiment \(nom)") }
 }
 
 /// L'annuaire : les membres du conseil syndical, puis le syndic et ses contacts —
@@ -106,7 +113,7 @@ private struct SectionConseil: View {
                 ForEach(groupes, id: \.batiment) { groupe in
                     VStack(alignment: .leading, spacing: 8) {
                         Label(
-                            groupe.batiment.map { "Bâtiment \($0)" } ?? TextesAnnuaire.sansBatiment,
+                            groupe.batiment.map(TextesAnnuaire.batiment) ?? TextesAnnuaire.sansBatiment,
                             systemImage: "building.2"
                         )
                         .styleLibelle()
@@ -115,7 +122,7 @@ private struct SectionConseil: View {
                     }
                 }
             } else {
-                ForEach(annuaire.cs.membres) { membre($0, lieu: $0.batimentNom.map { "Bât. \($0)" }) }
+                ForEach(annuaire.cs.membres) { membre($0, lieu: $0.batimentNom.map(TextesAnnuaireCS.batiment)) }
             }
         }
     }

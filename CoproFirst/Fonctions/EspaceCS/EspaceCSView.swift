@@ -26,19 +26,22 @@ struct EspaceCSView: View {
     }
 
     /// Les descriptifs du site, moins ceux qui promettent un geste que l'app laisse au site
-    /// (`DescriptifsRelus`, #402).
-    static let descriptifs = DescriptifsRelus.affiches(TablesEspaceCS.descriptifs, page: "espace-cs")
+    /// (`DescriptifsRelus`, #402). Calculés dans la langue appliquée (#540), et lus hors de
+    /// l'acteur principal par les tests.
+    nonisolated static var descriptifs: [String: String] {
+        DescriptifsRelus.affiches(TablesEspaceCS.descriptifs, page: "espace-cs")
+    }
 }
 
 extension EspaceCSView: EcranDeMenu {}
 
 /// Les mots du cadre et ce que les onglets partagent.
 enum TextesEspaceCS {
-    static let reserve = "Cet espace est réservé au conseil syndical."
-    static let serviceAbsent = "Cet onglet n'est pas disponible avec cette résidence."
-    static let approuver = "Approuver"
-    static let rejeter = "Rejeter"
-    static let modifier = "Modifier"
-    static let supprimer = "Supprimer"
-    static let annuler = "Annuler"
+    static var reserve: String { Langue.texte("Cet espace est réservé au conseil syndical.") }
+    static var serviceAbsent: String { Langue.texte("Cet onglet n'est pas disponible avec cette résidence.") }
+    static var approuver: String { Langue.texte("Approuver") }
+    static var rejeter: String { Langue.texte("Rejeter") }
+    static var modifier: String { Langue.texte("Modifier") }
+    static var supprimer: String { Langue.texte("Supprimer") }
+    static var annuler: String { Langue.texte("Annuler") }
 }

@@ -158,8 +158,12 @@ private struct SqueletteDelegations: View {
             ForEach(0..<3, id: \.self) { _ in
                 CarteDelegation(
                     delegation: Delegation(
-                        id: 0, mandantId: 0, mandantNom: "Une personne aidée", aidantId: 0,
-                        aidantNom: "Son proche aidant", statut: "active", motif: "Le motif de la délégation",
+                        id: 0, mandantId: 0,
+                        mandantNom: "Une personne aidée",  // langue : squelette masqué (redacted), jamais lu
+                        aidantId: 0,
+                        aidantNom: "Son proche aidant",  // langue : squelette masqué (redacted), jamais lu
+                        statut: "active",
+                        motif: "Le motif de la délégation",  // langue : squelette masqué (redacted), jamais lu
                         dateDebut: nil, dateFin: nil),
                     enCours: false, accepter: {}, revoquer: {})
             }

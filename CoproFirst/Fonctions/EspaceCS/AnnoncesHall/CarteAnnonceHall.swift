@@ -48,7 +48,9 @@ struct CarteAnnonceHall: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .depliage(ouvert: ouverte, deplier: "Montre le message et ses envois", replier: "Replie l'annonce")
+                .depliage(
+                    ouvert: ouverte, deplier: Langue.texte("Montre le message et ses envois"),
+                    replier: Langue.texte("Replie l'annonce"))
                 .accessibilityIdentifier("annonce-hall.\(annonce.id)")
                 if ouverte { corps.transition(.opacity.combined(with: .move(edge: .top))) }
                 marqueurs

@@ -8,11 +8,13 @@
 /// Ce que le site écrit des Courriels affaires de l'Espace CS et que le contrat ne sert pas.
 enum TablesCourriels {
     /// Ce que la relève a fait d'un message (`VERDICTS_RELEVE`), teinté par son ton.
-    static let verdicts: [String: LibelleTeinte] = [
-        "accepte": LibelleTeinte("Ajouté au fil", "badge-green"),
-        "relance": LibelleTeinte("Transmis au conseil", "badge-blue"),
-        "refuse": LibelleTeinte("Refusé", "badge-orange"),
-        "ignore": LibelleTeinte("Ignoré", "badge-gray"),
-        "a_classer": LibelleTeinte("À classer", "badge-orange"),
-    ]
+    static var verdicts: [String: LibelleTeinte] {
+        [
+            "accepte": LibelleTeinte(Langue.texte("Ajouté au fil"), "badge-green"),
+            "relance": LibelleTeinte(Langue.texte("Transmis au conseil"), "badge-blue"),
+            "refuse": LibelleTeinte(Langue.texte("Refusé"), "badge-orange"),
+            "ignore": LibelleTeinte(Langue.texte("Ignoré"), "badge-gray"),
+            "a_classer": LibelleTeinte(Langue.texte("À classer"), "badge-orange"),
+        ]
+    }
 }

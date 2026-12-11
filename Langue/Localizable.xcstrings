@@ -82,6 +82,66 @@
         }
       }
     },
+    "%@ audit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ audit"
+          }
+        }
+      }
+    },
+    "%@ audits" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ audits"
+          }
+        }
+      }
+    },
+    "%@ badge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fob"
+          }
+        }
+      }
+    },
+    "%@ badge sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fob of %@"
+          }
+        }
+      }
+    },
+    "%@ badges" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fobs"
+          }
+        }
+      }
+    },
+    "%@ badges sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fobs of %@"
+          }
+        }
+      }
+    },
     "%@ banni de la communauté pour 1 mois (probatoire)." : {
       "localizations" : {
         "en" : {
@@ -112,6 +172,26 @@
         }
       }
     },
+    "%@ destinataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ recipient"
+          }
+        }
+      }
+    },
+    "%@ destinataires" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ recipients"
+          }
+        }
+      }
+    },
     "%@ en retard" : {
       "localizations" : {
         "en" : {
@@ -122,12 +202,43 @@
         }
       }
     },
+    "%@ enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saved"
+          }
+        }
+      }
+    },
     "%@ exécution(s) en échec ces %@ derniers jours." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ failed run(s) in the last %@ days."
+          }
+        }
+      }
+    },
+    "%@ j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "%@ jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ days"
           }
         }
       }
@@ -369,6 +480,16 @@
     "%lld étoiles sur 5" : {},
     "%lld, %lld affaire(s)" : {},
     "%lld/%lld extrait%@ vérifié%@" : {},
+    "(sans objet)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(no subject)"
+          }
+        }
+      }
+    },
     "*" : {
       "shouldTranslate" : false
     },
@@ -432,6 +553,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1"
+          }
+        }
+      }
+    },
+    "4521, Dupont, appartement 12…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4521, Dupont, flat 12…"
+          }
+        }
+      }
+    },
+    "AG %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General meeting %@"
           }
         }
       }
@@ -539,6 +680,16 @@
         }
       }
     },
+    "Active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        }
+      }
+    },
     "Activer" : {
       "localizations" : {
         "en" : {
@@ -589,6 +740,16 @@
         }
       }
     },
+    "Adresse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
     "Adresse e-mail" : {
       "localizations" : {
         "en" : {
@@ -635,6 +796,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Case"
+          }
+        }
+      }
+    },
+    "Affaire #%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case #%@"
           }
         }
       }
@@ -706,6 +877,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Telemetry aggregation"
+          }
+        }
+      }
+    },
+    "Aidant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carer"
           }
         }
       }
@@ -790,6 +971,16 @@
         }
       }
     },
+    "Ajouté au fil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to the timeline"
+          }
+        }
+      }
+    },
     "Amélioration" : {
       "localizations" : {
         "en" : {
@@ -811,7 +1002,77 @@
       }
     },
     "Annonce" : {},
+    "Annonce %@ créée et envoyée à %@ membre du CS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ notice created and sent to %@ council member"
+          }
+        }
+      }
+    },
+    "Annonce %@ créée et envoyée à %@ membres du CS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ notice created and sent to %@ council members"
+          }
+        }
+      }
+    },
+    "Annonce %@ créée — aucun membre du CS à notifier sur ce périmètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ notice created — no council member to notify in this area"
+          }
+        }
+      }
+    },
+    "Annonce archivée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice archived"
+          }
+        }
+      }
+    },
     "Annonce introuvable" : {},
+    "Annonce renvoyée au CS du périmètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice resent to the area's council"
+          }
+        }
+      }
+    },
+    "Annonce restaurée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice restored"
+          }
+        }
+      }
+    },
+    "Annonce supprimée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice deleted"
+          }
+        }
+      }
+    },
     "Annonces Hall" : {
       "localizations" : {
         "en" : {
@@ -852,12 +1113,32 @@
         }
       }
     },
+    "Annulée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        }
+      }
+    },
     "Année (12 mois)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Year (12 months)"
+          }
+        }
+      }
+    },
+    "Année AG non renseignée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General meeting year not set"
           }
         }
       }
@@ -902,12 +1183,32 @@
         }
       }
     },
+    "Appelle ce numéro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calls this number"
+          }
+        }
+      }
+    },
     "Appliquer « %@ » à l’affaire" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apply “%@” to the case"
+          }
+        }
+      }
+    },
+    "Approuver" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve"
           }
         }
       }
@@ -962,6 +1263,36 @@
         }
       }
     },
+    "Aucun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "Aucun badge enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fobs recorded"
+          }
+        }
+      }
+    },
+    "Aucun badge ne correspond à cette recherche." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fob matches this search."
+          }
+        }
+      }
+    },
     "Aucun compte en attente." : {
       "localizations" : {
         "en" : {
@@ -978,6 +1309,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No minutes."
+          }
+        }
+      }
+    },
+    "Aucun contact syndic enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No managing agent contact recorded."
+          }
+        }
+      }
+    },
+    "Aucun contrat désigné : cette saisie s'affiche." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No contract designated: this entry is shown."
+          }
+        }
+      }
+    },
+    "Aucun diagnostic applicable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No applicable survey"
+          }
+        }
+      }
+    },
+    "Aucun entretien périodique ouvert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open periodic maintenance jobs."
           }
         }
       }
@@ -1009,6 +1380,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No unit linked"
+          }
+        }
+      }
+    },
+    "Aucun membre CS enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No council member recorded."
+          }
+        }
+      }
+    },
+    "Aucun message relevé pour l’instant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No messages collected yet."
           }
         }
       }
@@ -1085,7 +1476,27 @@
       }
     },
     "Aucune affaire" : {},
+    "Aucune affaire ouverte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open cases."
+          }
+        }
+      }
+    },
     "Aucune affaire trouvée" : {},
+    "Aucune annonce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notices"
+          }
+        }
+      }
+    },
     "Aucune archive" : {},
     "Aucune demande en attente." : {
       "localizations" : {
@@ -1103,6 +1514,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No telemetry data"
+          }
+        }
+      }
+    },
+    "Aucune délégation." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No delegations."
           }
         }
       }
@@ -1137,6 +1558,16 @@
         }
       }
     },
+    "Aucune échéance de contrat en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No contract deadline in %@"
+          }
+        }
+      }
+    },
     "Audit de sécurité nocturne" : {
       "localizations" : {
         "en" : {
@@ -1157,12 +1588,42 @@
         }
       }
     },
+    "Audits à (re)planifier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audits to (re)schedule"
+          }
+        }
+      }
+    },
     "Aujourd'hui" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        }
+      }
+    },
+    "Auto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        }
+      }
+    },
+    "Auto : le serveur choisit le plus grand format où le texte tient." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto: the server chooses the largest format the text fits in."
           }
         }
       }
@@ -1203,6 +1664,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other calendar…"
+          }
+        }
+      }
+    },
+    "Autres échéances" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other deadlines"
           }
         }
       }
@@ -1349,6 +1820,16 @@
         }
       }
     },
+    "Bâtiment %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block %@"
+          }
+        }
+      }
+    },
     "Bâtiment / logement" : {
       "localizations" : {
         "en" : {
@@ -1481,6 +1962,16 @@
         }
       }
     },
+    "Ce que le site a fait de chaque message reçu à l'adresse des affaires — réponses du syndic, fils transférés par le conseil : ajouté à une affaire, refusé ou ignoré, et pourquoi. Un message refusé se corrige puis se transfère de nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the website did with each message received at the cases address — replies from the managing agent, threads forwarded by the council: added to a case, refused or ignored, and why. A refused message is corrected, then forwarded again."
+          }
+        }
+      }
+    },
     "Ce que publie %@ est masqué pour vous" : {
       "localizations" : {
         "en" : {
@@ -1590,6 +2081,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This device cannot read QR codes. Enter the site's address."
+          }
+        }
+      }
+    },
+    "Cet espace est réservé au conseil syndical." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This area is reserved for the co-owners' council."
           }
         }
       }
@@ -1714,6 +2215,16 @@
         }
       }
     },
+    "Changement d’état depuis le dernier résumé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status change since the last summary"
+          }
+        }
+      }
+    },
     "Changer de résidence" : {
       "localizations" : {
         "en" : {
@@ -1781,6 +2292,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose your password"
+          }
+        }
+      }
+    },
+    "Choisir…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        }
+      }
+    },
+    "Civilité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
           }
         }
       }
@@ -2028,6 +2559,16 @@
         }
       }
     },
+    "Comptes en attente, demandes d'accès et validations à traiter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending accounts, access requests and approvals to handle."
+          }
+        }
+      }
+    },
     "Comptes rendus" : {
       "localizations" : {
         "en" : {
@@ -2078,6 +2619,16 @@
         }
       }
     },
+    "Confié au locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrusted to the tenant"
+          }
+        }
+      }
+    },
     "Conformément au RGPD, vous pouvez exercer vos droits d'accès, rectification, portabilité et effacement en contactant le responsable de traitement à l'adresse indiquée dans la politique de confidentialité." : {
       "localizations" : {
         "en" : {
@@ -2104,6 +2655,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign-in and footer"
+          }
+        }
+      }
+    },
+    "Conseil Syndical" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co-owners' council"
+          }
+        }
+      }
+    },
+    "Conseil Syndical enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co-owners' council saved"
           }
         }
       }
@@ -2169,12 +2740,72 @@
         }
       }
     },
+    "Contrats dont la fin ou le préavis tombe en %@. Préavis de %@ mois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contracts whose end or notice falls in %@. Notice period: %@ months."
+          }
+        }
+      }
+    },
+    "Contrats dont la fin ou le préavis tombe en %@. Préavis de 1 mois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contracts whose end or notice falls in %@. Notice period: 1 month."
+          }
+        }
+      }
+    },
+    "Contrats en préavis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contracts in their notice period"
+          }
+        }
+      }
+    },
+    "Contrats prestataires — échéances %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contractor contracts — deadlines %@"
+          }
+        }
+      }
+    },
     "Contrôles de fiabilité" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reliability checks"
+          }
+        }
+      }
+    },
+    "Coordonnées des membres du CS et du syndic." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact details of the council members and the managing agent."
+          }
+        }
+      }
+    },
+    "Coordonnées des membres du Conseil Syndical et du Syndic. En cas d'urgence, contactez le syndic directement par téléphone. Sinon, faites une demande depuis la plateforme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact details of the co-owners' council members and the managing agent. In an emergency, call the managing agent directly. Otherwise, make a request through the platform."
           }
         }
       }
@@ -2300,7 +2931,67 @@
         }
       }
     },
+    "Créer l'annonce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create the notice"
+          }
+        }
+      }
+    },
     "Créer, modifier ou stopper un sondage se fait sur le site." : {},
+    "Créez la première annonce depuis l'onglet « Nouvelle annonce »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create the first notice from the “New notice” tab."
+          }
+        }
+      }
+    },
+    "Créez une annonce à afficher dans le hall des bâtiments : PDF à la charte de la résidence, envoyé par mail aux membres du CS concernés, puis conservé dans l'historique." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a notice to display in the blocks' lobbies: a PDF in the residence's style, emailed to the council members concerned, then kept in the history."
+          }
+        }
+      }
+    },
+    "Date de fin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End date"
+          }
+        }
+      }
+    },
+    "Date de l'AG" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General meeting date"
+          }
+        }
+      }
+    },
+    "Dates manquantes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing dates"
+          }
+        }
+      }
+    },
     "De mon ou mes bâtiments" : {
       "localizations" : {
         "en" : {
@@ -2544,12 +3235,42 @@
         }
       }
     },
+    "Diagnostics et Contrôles Réglementaires" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surveys and regulatory inspections"
+          }
+        }
+      }
+    },
+    "Diagnostics à validité permanente (sauf si révision nécessaire)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surveys with permanent validity (unless a review is needed)."
+          }
+        }
+      }
+    },
     "Difficultés" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Difficulties"
+          }
+        }
+      }
+    },
+    "Diffusion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribution"
           }
         }
       }
@@ -2572,6 +3293,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Browsing data erased."
+          }
+        }
+      }
+    },
+    "Du %@ au %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@ to %@"
+          }
+        }
+      }
+    },
+    "Du %@%@illimité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@%@no end date"
+          }
+        }
+      }
+    },
+    "Du nouveau depuis le dernier résumé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something new since the last summary"
           }
         }
       }
@@ -2608,6 +3359,36 @@
         }
       }
     },
+    "Délégation acceptée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delegation accepted"
+          }
+        }
+      }
+    },
+    "Délégation créée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delegation created"
+          }
+        }
+      }
+    },
+    "Délégation révoquée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delegation revoked"
+          }
+        }
+      }
+    },
     "Délégations" : {
       "localizations" : {
         "en" : {
@@ -2634,6 +3415,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demo"
+          }
+        }
+      }
+    },
+    "Dépassé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdue"
           }
         }
       }
@@ -2686,6 +3477,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erase my browsing data"
+          }
+        }
+      }
+    },
+    "Elle disparaît de l'annuaire des résidents dès l'enregistrement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It disappears from the residents' directory as soon as it is saved."
+          }
+        }
+      }
+    },
+    "Email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
           }
         }
       }
@@ -2821,12 +3632,52 @@
         }
       }
     },
+    "Envoyer au syndic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to the managing agent"
+          }
+        }
+      }
+    },
+    "Envoyer aux membres du CS du périmètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to the area's council members"
+          }
+        }
+      }
+    },
     "Envoyer la demande" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send the request"
+          }
+        }
+      }
+    },
+    "Envoyée le %@ à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent on %@ to %@"
+          }
+        }
+      }
+    },
+    "Erreur chargement annuaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error loading the directory"
           }
         }
       }
@@ -2901,6 +3752,26 @@
         }
       }
     },
+    "Espace client" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client area"
+          }
+        }
+      }
+    },
+    "Espace client (site web)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client area (website)"
+          }
+        }
+      }
+    },
     "Essayer la démo" : {
       "localizations" : {
         "en" : {
@@ -2932,6 +3803,26 @@
         }
       }
     },
+    "Ex : Assistance personne âgée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Help for an elderly person"
+          }
+        }
+      }
+    },
+    "Ex : Coupure d'eau jeudi matin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Water cut on Thursday morning"
+          }
+        }
+      }
+    },
     "Ex : Gestionnaire, Mandataire…" : {
       "localizations" : {
         "en" : {
@@ -2951,6 +3842,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "E.g. Block A, Flat 12…"
+          }
+        }
+      }
+    },
+    "Expirée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
           }
         }
       }
@@ -3076,12 +3977,32 @@
       }
     },
     "Filtrer" : {},
+    "Fixer une date de fin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set an end date"
+          }
+        }
+      }
+    },
     "Fonction" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Job title"
+          }
+        }
+      }
+    },
+    "Fonction — ex. Directeur de gérance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Job title — e.g. Head of property management"
           }
         }
       }
@@ -3096,7 +4017,26 @@
         }
       }
     },
-    "Format %@" : {},
+    "Format" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        }
+      }
+    },
+    "Format %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format %@"
+          }
+        }
+      }
+    },
     "Garder l'état : un commentaire seul." : {
       "localizations" : {
         "en" : {
@@ -3137,6 +4077,36 @@
         }
       }
     },
+    "Gestes pour %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions for %@"
+          }
+        }
+      }
+    },
+    "Gestes sur l'annonce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions on the notice"
+          }
+        }
+      }
+    },
+    "Gestion des accès délégués pour les proches aidants : un proche peut consulter à votre place ce qui vous est adressé, sans pouvoir agir en votre nom ni que cela constitue une procuration d'assemblée générale." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delegated access for family carers: a relative can view what is addressed to you in your place, without being able to act on your behalf, and without this being a general meeting proxy."
+          }
+        }
+      }
+    },
     "Gestion locative" : {
       "localizations" : {
         "en" : {
@@ -3147,12 +4117,42 @@
         }
       }
     },
+    "Gestionnaire %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ manager"
+          }
+        }
+      }
+    },
+    "Gestionnaire principal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main property manager"
+          }
+        }
+      }
+    },
     "Google Agenda" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Google Calendar"
+          }
+        }
+      }
+    },
+    "Groupe WhatsApp copropriété" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co-owned building WhatsApp group"
           }
         }
       }
@@ -3219,6 +4219,16 @@
     },
     "Idée" : {},
     "Idée introuvable" : {},
+    "Ignoré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignored"
+          }
+        }
+      }
+    },
     "Il vous faut votre mot de passe actuel, puis le nouveau saisi deux fois." : {
       "localizations" : {
         "en" : {
@@ -3272,6 +4282,16 @@
         }
       }
     },
+    "Impossible d’afficher les badges" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fobs could not be shown"
+          }
+        }
+      }
+    },
     "Impossible d’afficher les demandes de profil" : {
       "localizations" : {
         "en" : {
@@ -3298,6 +4318,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Users could not be shown"
+          }
+        }
+      }
+    },
+    "Imprimé sur l'affiche : il dit où elle doit être posée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Printed on the notice: it says where it should be put up."
           }
         }
       }
@@ -3360,6 +4390,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signed up"
+          }
+        }
+      }
+    },
+    "Inscrit lié" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked user"
           }
         }
       }
@@ -3494,8 +4534,27 @@
         }
       }
     },
+    "L'aidant devra accepter la délégation. Il pourra consulter à la place de la personne aidée ce qui lui est adressé, sans agir en son nom. L'accès aidant ne constitue pas une procuration d'AG." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The carer will have to accept the delegation. They will be able to view what is addressed to the person cared for, in their place, without acting on their behalf. Carer access is not a general meeting proxy."
+          }
+        }
+      }
+    },
     "L'annonce « %@ »\n\nCette action est irréversible." : {},
-    "L'aperçu de l'annonce arrive, sur deux lignes au plus." : {},
+    "L'aperçu de l'annonce arrive, sur deux lignes au plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notice preview is on its way, two lines at most."
+          }
+        }
+      }
+    },
     "L'arborescence des bâtiments et des espaces que l'on peut viser." : {
       "localizations" : {
         "en" : {
@@ -3643,6 +4702,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next time, a fingerprint will be enough to get back to the %@ feed, without re-entering your password."
+          }
+        }
+      }
+    },
+    "La relance du syndic, les points CS / Syndic et leurs comptes rendus, les résumés de l’assistant, la fusion des affaires liées, l’export PDF et la synthèse des prestataires se font sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders to the managing agent, council / managing agent meetings and their minutes, the assistant's summaries, merging linked cases, PDF export and the contractors' overview are done on the website."
           }
         }
       }
@@ -3923,12 +4992,32 @@
         }
       }
     },
+    "Le texte de l'affiche…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text of the notice…"
+          }
+        }
+      }
+    },
     "Le texte et la mise en page de chaque courriel envoyé par le site, avec l'historique des envois." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The text and layout of each email sent by the website, with the sending history."
+          }
+        }
+      }
+    },
+    "Les %@ derniers messages reçus à l'adresse des affaires, du plus récent au plus ancien. Un message refusé n'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro d'affaire dans l'objet), puis transférez-le de nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last %@ messages received at the cases address, newest first. A refused message is not lost: correct what the reason points out (most often the case number in the subject), then forward it again."
           }
         }
       }
@@ -3950,6 +5039,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The links between accounts and units, to spot and remove wrong assignments."
+          }
+        }
+      }
+    },
+    "Les badges apparaissent ici une fois l’import Excel résolu, ou déclarés par leurs porteurs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fobs appear here once the Excel import is resolved, or when their holders declare them."
           }
         }
       }
@@ -4044,6 +5143,16 @@
         }
       }
     },
+    "Les menus « mandant » et « aidant » sont vides : la liste des résidents n'a pas pu être chargée — ce n'est pas qu'aucun résident n'est éligible." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The “principal” and “carer” menus are empty: the list of residents could not be loaded — it is not that no resident is eligible."
+          }
+        }
+      }
+    },
     "Les modifications du profil d'utilisateur et du bâtiment sont soumises à validation du conseil syndical." : {
       "localizations" : {
         "en" : {
@@ -4055,6 +5164,16 @@
       }
     },
     "Les photos s'ajoutent ensuite, depuis l'annonce sur le site." : {},
+    "Les photos, l’assistant de rédaction, l’aperçu avant envoi, la reprise d’un élément du fil, le partage WhatsApp et le PDF de l’affiche se trouvent sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos, the writing assistant, the preview before sending, reusing an item from the Feed, WhatsApp sharing and the notice's PDF are on the website."
+          }
+        }
+      }
+    },
     "Les réglages marqués « par défaut » n'ont jamais été modifiés : enregistrez pour en faire votre choix." : {
       "localizations" : {
         "en" : {
@@ -4182,6 +5301,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The entry of %@ disappears from the timeline. The status of the case does not change."
+          }
+        }
+      }
+    },
+    "M'envoyer une copie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send me a copy"
           }
         }
       }
@@ -4397,6 +5526,16 @@
         }
       }
     },
+    "Message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        }
+      }
+    },
     "Message modifié" : {
       "localizations" : {
         "en" : {
@@ -4568,6 +5707,26 @@
         }
       }
     },
+    "Montre le message et ses envois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the message and where it was sent"
+          }
+        }
+      }
+    },
+    "Montre l’expéditeur et le motif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the sender and the reason"
+          }
+        }
+      }
+    },
     "Mot de passe" : {
       "localizations" : {
         "en" : {
@@ -4614,6 +5773,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temporary password"
+          }
+        }
+      }
+    },
+    "Motif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason"
           }
         }
       }
@@ -4779,6 +5948,26 @@
         }
       }
     },
+    "Nom du syndic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Managing agent's name"
+          }
+        }
+      }
+    },
+    "Nom du syndic non renseigné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Managing agent's name not set"
+          }
+        }
+      }
+    },
     "Non" : {},
     "Non cochée" : {
       "localizations" : {
@@ -4790,8 +5979,28 @@
         }
       }
     },
+    "Non envoyée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent"
+          }
+        }
+      }
+    },
     "Non lue" : {},
     "Non précisé" : {},
+    "Non réalisée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done"
+          }
+        }
+      }
+    },
     "Note" : {},
     "Notifications dans l'application" : {
       "localizations" : {
@@ -4809,6 +6018,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email notifications"
+          }
+        }
+      }
+    },
+    "Nouveau membre CS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New council member"
+          }
+        }
+      }
+    },
+    "Nouveau membre Syndic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New managing agent contact"
+          }
+        }
+      }
+    },
+    "Nouveau message depuis le dernier résumé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New message since the last summary"
           }
         }
       }
@@ -4850,6 +6089,77 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New case"
+          }
+        }
+      }
+    },
+    "Nouvelle affaire, jamais résumée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New case, never summarised"
+          }
+        }
+      }
+    },
+    "Nouvelle annonce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New notice"
+          }
+        }
+      }
+    },
+    "Nouvelle délégation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New delegation"
+          }
+        }
+      }
+    },
+    "Nouvelle délégation aidant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New carer delegation"
+          }
+        }
+      }
+    },
+    "Nouvelle suite depuis le dernier résumé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New follow-up since the last summary"
+          }
+        }
+      }
+    },
+    "N° %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No. %@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "N° de téléphone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone number"
           }
         }
       }
@@ -4902,6 +6212,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Operator appointed by the service provider"
+          }
+        }
+      }
+    },
+    "Origine du nom à voir sur le site : il ne se change pas ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the name comes from is shown on the website: it cannot be changed here."
           }
         }
       }
@@ -4991,7 +6311,16 @@
         }
       }
     },
-    "Ouvre un lien hors de l'app" : {},
+    "Ouvre un lien hors de l'app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a link outside the app"
+          }
+        }
+      }
+    },
     "Ouvrir avec %@" : {
       "localizations" : {
         "en" : {
@@ -5124,6 +6453,26 @@
         }
       }
     },
+    "Par bâtiment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By block"
+          }
+        }
+      }
+    },
+    "Par catégorie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By category"
+          }
+        }
+      }
+    },
     "Paramétrage" : {
       "localizations" : {
         "en" : {
@@ -5191,6 +6540,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No account yet?"
+          }
+        }
+      }
+    },
+    "Permanent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanent"
+          }
+        }
+      }
+    },
+    "Personne aidée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person cared for"
+          }
+        }
+      }
+    },
+    "Personne aidée (mandant)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person cared for (principal)"
           }
         }
       }
@@ -5389,6 +6768,26 @@
     },
     "Prix (€)" : {},
     "Prix négociable" : {},
+    "Prochaine échéance : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next deadline: %@"
+          }
+        }
+      }
+    },
+    "Proche aidant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family carer"
+          }
+        }
+      }
+    },
     "Profil" : {
       "localizations" : {
         "en" : {
@@ -5445,6 +6844,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protected by the device lock"
+          }
+        }
+      }
+    },
+    "Préavis en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice period running"
           }
         }
       }
@@ -5525,6 +6934,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparing the appointment…"
+          }
+        }
+      }
+    },
+    "Président du Conseil Syndical" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chair of the co-owners' council"
+          }
+        }
+      }
+    },
+    "Périmètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Area"
           }
         }
       }
@@ -5619,6 +7048,16 @@
         }
       }
     },
+    "Rafraîchir la liste des courriels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh the list of emails"
+          }
+        }
+      }
+    },
     "Rapport non reçu" : {
       "localizations" : {
         "en" : {
@@ -5709,6 +7148,26 @@
         }
       }
     },
+    "Refusé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refused"
+          }
+        }
+      }
+    },
+    "Rejeter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reject"
+          }
+        }
+      }
+    },
     "Rejeter la demande de %@ ?" : {
       "localizations" : {
         "en" : {
@@ -5749,12 +7208,72 @@
         }
       }
     },
+    "Relance envoyée depuis le dernier résumé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder sent since the last summary"
+          }
+        }
+      }
+    },
+    "Relancer le syndic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the managing agent a reminder"
+          }
+        }
+      }
+    },
     "Remise à zéro de la démo" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demo reset"
+          }
+        }
+      }
+    },
+    "Renouvellements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renewals"
+          }
+        }
+      }
+    },
+    "Renvoyer au CS du périmètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resend to the area's council"
+          }
+        }
+      }
+    },
+    "Replie l'annonce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapses the notice"
+          }
+        }
+      }
+    },
+    "Replie le message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapses the message"
           }
         }
       }
@@ -5779,7 +7298,16 @@
         }
       }
     },
-    "Restaurer" : {},
+    "Restaurer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        }
+      }
+    },
     "Retirer" : {
       "localizations" : {
         "en" : {
@@ -5806,6 +7334,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove this TV"
+          }
+        }
+      }
+    },
+    "Retirer cette fiche de l'annuaire ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this entry from the directory?"
           }
         }
       }
@@ -5872,7 +7410,26 @@
         }
       }
     },
-    "Rédigée avec l'assistant" : {},
+    "Réalisée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "Rédigée avec l'assistant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written with the assistant"
+          }
+        }
+      }
+    },
     "Réessayer" : {
       "localizations" : {
         "en" : {
@@ -5960,6 +7517,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Provisional results: the poll is still open."
+          }
+        }
+      }
+    },
+    "Résumé de l’assistant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant's summary"
+          }
+        }
+      }
+    },
+    "Révoquer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke"
+          }
+        }
+      }
+    },
+    "Révoquer cette délégation ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke this delegation?"
+          }
+        }
+      }
+    },
+    "Révoquée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoked"
           }
         }
       }
@@ -6090,6 +7687,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Living room"
+          }
+        }
+      }
+    },
+    "Sans bâtiment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No block"
+          }
+        }
+      }
+    },
+    "Sans date, la délégation reste valable sans limite." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a date, the delegation stays valid with no time limit."
           }
         }
       }
@@ -6348,6 +7965,26 @@
         }
       }
     },
+    "Son PDF sera effacé ; les photos qu'elle reprend restent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its PDF will be erased; the photos it uses remain."
+          }
+        }
+      }
+    },
+    "Son PDF sera effacé ; les photos qu'elle reprend restent. Elle a déjà été envoyée par courriel : les destinataires la gardent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its PDF will be erased; the photos it uses remain. It has already been sent by email: the recipients keep it."
+          }
+        }
+      }
+    },
     "Sondage" : {
       "localizations" : {
         "en" : {
@@ -6468,6 +8105,26 @@
         }
       }
     },
+    "Suivi affaires" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case progress"
+          }
+        }
+      }
+    },
+    "Suivi entretiens périodiques" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodic maintenance progress"
+          }
+        }
+      }
+    },
     "Supprimer" : {
       "localizations" : {
         "en" : {
@@ -6538,6 +8195,16 @@
         }
       }
     },
+    "Supprimer « %@ » ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        }
+      }
+    },
     "Supprimé trente jours après cet avertissement s'il ne se reconnecte pas." : {
       "localizations" : {
         "en" : {
@@ -6588,12 +8255,32 @@
         }
       }
     },
+    "Syndic enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Managing agent saved"
+          }
+        }
+      }
+    },
     "Synthèse" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Summary"
+          }
+        }
+      }
+    },
+    "Synthèses et indicateurs du conseil syndical, de l’état des affaires ouvertes aux échéances des contrats — à consulter ou à exporter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summaries and indicators for the co-owners' council, from the state of open cases to contract deadlines — to view or export."
           }
         }
       }
@@ -6659,7 +8346,16 @@
         }
       }
     },
-    "Titre" : {},
+    "Titre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        }
+      }
+    },
     "Total" : {},
     "Total (10 ans)" : {
       "localizations" : {
@@ -6691,6 +8387,16 @@
         }
       }
     },
+    "Tous" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
     "Tous comptes" : {
       "localizations" : {
         "en" : {
@@ -6701,12 +8407,32 @@
         }
       }
     },
+    "Tous les badges Vigik et télécommandes de la copropriété, avec leur porteur et leur lot, à tenir à jour et à exporter. Le fichier du syndic s’importe depuis l’administration (Admin › Imports)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All the co-owned building's Vigik fobs and remotes, with their holder and their unit, to keep up to date and export. The managing agent's file is imported from the administration (Admin › Imports)."
+          }
+        }
+      }
+    },
     "Tous les comptes : statut, bâtiment, rôles, modification et suppression." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "All accounts: status, block, roles, editing and deletion."
+          }
+        }
+      }
+    },
+    "Tous les diagnostics sont non applicables." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of the surveys apply."
           }
         }
       }
@@ -6773,6 +8499,16 @@
         }
       }
     },
+    "Transmis au conseil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passed to the council"
+          }
+        }
+      }
+    },
     "Tri" : {},
     "Trop d'essais. Patientez quelques minutes avant de réessayer." : {
       "localizations" : {
@@ -6830,6 +8566,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phone"
+          }
+        }
+      }
+    },
+    "Téléphones" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phones"
+          }
+        }
+      }
+    },
+    "URL communauté WhatsApp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WhatsApp community URL"
           }
         }
       }
@@ -6927,7 +8683,16 @@
         }
       }
     },
-    "Une annonce de hall" : {},
+    "Une annonce de hall" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lobby notice"
+          }
+        }
+      }
+    },
     "Une autre résidence" : {
       "localizations" : {
         "en" : {
@@ -7024,6 +8789,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Approved on %@"
+          }
+        }
+      }
+    },
+    "Vient du contrat de syndic — se change dans Prestataires%@Contrats." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes from the managing agent's contract — change it in Contractors%@Contracts."
           }
         }
       }
@@ -7242,6 +9017,36 @@
         }
       }
     },
+    "Voté en AG" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elected at general meeting"
+          }
+        }
+      }
+    },
+    "Voté en AG %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elected at the %@ general meeting"
+          }
+        }
+      }
+    },
+    "Voté en AG %@ - %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elected at the %@ general meeting - %@"
+          }
+        }
+      }
+    },
     "Vous" : {
       "localizations" : {
         "en" : {
@@ -7433,6 +9238,46 @@
         }
       }
     },
+    "affaire fusionnée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "merged case"
+          }
+        }
+      }
+    },
+    "affaire non fermée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "case not closed"
+          }
+        }
+      }
+    },
+    "affaires fusionnées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "merged cases"
+          }
+        }
+      }
+    },
+    "affaires non fermées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cases not closed"
+          }
+        }
+      }
+    },
     "appairée le %@" : {
       "localizations" : {
         "en" : {
@@ -7449,6 +9294,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "type change to “%@”"
+          }
+        }
+      }
+    },
+    "de plus de %@ jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "over %@ days old"
           }
         }
       }
@@ -7483,7 +9338,86 @@
         }
       }
     },
-    "https://…" : {},
+    "entretien non clos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "maintenance job not closed"
+          }
+        }
+      }
+    },
+    "entretiens non clos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "maintenance jobs not closed"
+          }
+        }
+      }
+    },
+    "envoyé le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sent on %@"
+          }
+        }
+      }
+    },
+    "ex. 01 99 00 12 34" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 01 99 00 12 34"
+          }
+        }
+      }
+    },
+    "ex. 12 rue des Lilas, 75015 Paris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 12 rue des Lilas, 75015 Paris"
+          }
+        }
+      }
+    },
+    "ex. 2024" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 2024"
+          }
+        }
+      }
+    },
+    "ex. Cabinet Bertrand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Bertrand Partners"
+          }
+        }
+      }
+    },
+    "https://…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://…"
+          }
+        }
+      }
+    },
     "iPad" : {
       "localizations" : {
         "en" : {
@@ -7510,6 +9444,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "read-only"
+          }
+        }
+      }
+    },
+    "préavis dès %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notice from %@"
           }
         }
       }
@@ -7627,6 +9571,16 @@
         }
       }
     },
+    "À classer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To be filed"
+          }
+        }
+      }
+    },
     "À cocher uniquement pour un nouveau résident qui emménage dans la copropriété. Déclenche automatiquement : message de bienvenue, envoi des consignes de copropriété, demande d'étiquette de boîte aux lettres auprès du syndic, et demande d'ajout sur l'interphone auprès du Conseil Syndical." : {
       "localizations" : {
         "en" : {
@@ -7637,12 +9591,32 @@
         }
       }
     },
+    "À faire en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due in %@"
+          }
+        }
+      }
+    },
     "À jour" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Up to date"
+          }
+        }
+      }
+    },
+    "À planifier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To schedule"
           }
         }
       }
@@ -7674,6 +9648,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To check on the website"
+          }
+        }
+      }
+    },
+    "Échéances contrats en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contract deadlines in %@"
+          }
+        }
+      }
+    },
+    "Échéances futures" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Future deadlines"
+          }
+        }
+      }
+    },
+    "Échéances issues de Résidence / Diagnostics et Contrôles Réglementaires, calculées depuis le dernier rapport + fréquence légale." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlines taken from Residence / Surveys and regulatory inspections, calculated from the last report + legal frequency."
+          }
+        }
+      }
+    },
+    "Écrit un courriel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writes an email"
           }
         }
       }
@@ -7748,6 +9762,36 @@
         }
       }
     },
+    "★ %@ (%@ avis)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "★ %@ (%@ reviews)"
+          }
+        }
+      }
+    },
+    "★ %@ (1 avis)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "★ %@ (1 review)"
+          }
+        }
+      }
+    },
+    "♻ Reconduit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "♻ Renewed"
+          }
+        }
+      }
+    },
     "⚠️ **%@** %@" : {
       "shouldTranslate" : false
     },
@@ -7765,6 +9809,16 @@
     },
     "✓ %@" : {
       "shouldTranslate" : false
+    },
+    "✓ Permanent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✓ Permanent"
+          }
+        }
+      }
     },
     "⭐" : {
       "shouldTranslate" : false
