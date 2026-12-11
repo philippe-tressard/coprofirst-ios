@@ -17,10 +17,15 @@ struct OngletAnnonces: View {
     /// L'annonce ouverte : poussée sur iPhone, à côté de la liste sur iPad (#222).
     @State private var choisie: Int?
 
-    static let textes = TextesListe(
-        vide: "Aucune annonce", videDetail: "Déposez la première annonce en touchant « + ».",
-        erreur: "Impossible d'afficher les annonces", enCours: "Aucune annonce en cours",
-        enCoursDetail: "Les annonces conclues sont rangées dans les Archives, ci-dessous.", symbole: "tag")
+    static var textes: TextesListe {
+        TextesListe(
+            vide: Langue.texte("Aucune annonce"),
+            videDetail: Langue.texte("Déposez la première annonce en touchant « + »."),
+            erreur: Langue.texte("Impossible d'afficher les annonces"),
+            enCours: Langue.texte("Aucune annonce en cours"),
+            enCoursDetail: Langue.texte("Les annonces conclues sont rangées dans les Archives, ci-dessous."),
+            symbole: "tag")
+    }
 
     var body: some View {
         let liste = etat.annonces
@@ -83,7 +88,9 @@ struct OngletAnnonces: View {
         VStack(alignment: .leading, spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    Pastille(libelle: "Tous", retenue: type == nil) { withAnimation(.snappy) { type = nil } }
+                    Pastille(libelle: Langue.texte("Tous"), retenue: type == nil) {
+                        withAnimation(.snappy) { type = nil }
+                    }
                     ForEach(RegleCommunaute.typesAnnonce, id: \.code) { genre in
                         Pastille(libelle: genre.libelle, retenue: type == genre.code) {
                             withAnimation(.snappy) { type = genre.code }
@@ -116,7 +123,7 @@ struct OngletAnnonces: View {
         } label: {
             Label(
                 categorie.map { RegleCommunaute.categorieAnnonce($0) }
-                    ?? "Toutes catégories", systemImage: "line.3.horizontal.decrease.circle")
+                    ?? Langue.texte("Toutes catégories"), systemImage: "line.3.horizontal.decrease.circle")
         }
     }
 

@@ -103,8 +103,10 @@ struct FilView: View {
             await parcours.rafraichirProfil()
         }
         #if DEBUG
-        .onAppear { JournalDuFil.commun.noter("Fil \(numero) apparu (\(parcours.presentation))") }
-        .onDisappear { JournalDuFil.commun.noter("Fil \(numero) retiré (\(parcours.presentation))") }
+        .onAppear { JournalDuFil.commun.noter("Fil \(numero) apparu (\(parcours.presentation))") }  // langue : journal
+        .onDisappear {
+            JournalDuFil.commun.noter("Fil \(numero) retiré (\(parcours.presentation))")  // langue : journal
+        }
         #endif
     }
 
@@ -260,8 +262,9 @@ struct FilView: View {
         parcours.aOuvrir = nil
         let element = jours.flatMap(\.elements).first(where: { $0.id == id })
         #if DEBUG
-        JournalDuFil.commun.noter(
-            "Fil \(numero) consomme \(id) (\(parcours.presentation)) : \(element == nil ? "introuvable" : "ouvert")")
+        let issue = element == nil ? "introuvable" : "ouvert"
+        let trace = "Fil \(numero) consomme \(id) (\(parcours.presentation)) : \(issue)"  // langue : journal
+        JournalDuFil.commun.noter(trace)
         #endif
         guard let element else { return }
         ouvrir(element)

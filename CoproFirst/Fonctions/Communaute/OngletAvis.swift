@@ -14,11 +14,16 @@ struct OngletAvis: View {
     @Environment(\.palette) private var palette
     @State private var note: Int?
 
-    static let textes = TextesListe(
-        vide: "Aucun avis pour l'instant",
-        videDetail: "Dites-nous ce que l'application vous apporte : votre avis nous aide à l'améliorer.",
-        erreur: "Impossible d'afficher les avis", enCours: "Aucun avis en cours",
-        enCoursDetail: "Les avis retirés sont rangés dans les Archives, ci-dessous.", symbole: "star")
+    static var textes: TextesListe {
+        TextesListe(
+            vide: Langue.texte("Aucun avis pour l'instant"),
+            videDetail: Langue.texte(
+                "Dites-nous ce que l'application vous apporte : votre avis nous aide à l'améliorer."),
+            erreur: Langue.texte("Impossible d'afficher les avis"),
+            enCours: Langue.texte("Aucun avis en cours"),
+            enCoursDetail: Langue.texte("Les avis retirés sont rangés dans les Archives, ci-dessous."),
+            symbole: "star")
+    }
 
     var body: some View {
         let liste = etat.avis
@@ -90,7 +95,8 @@ struct OngletAvis: View {
 
     private func archiver(_ avis: AvisResident, _ archive: Bool) async {
         let service = parcours.serviceCommunaute
-        _ = await etat.agir(archive ? "Archivé" : "Restauré", recharger: .avis, installation, avec: service) {
+        let phrase = archive ? Langue.texte("Archivé") : Langue.texte("Restauré")
+        _ = await etat.agir(phrase, recharger: .avis, installation, avec: service) {
             try await service.archiverAvis(avis.id, archive: archive, dans: installation)
             return nil
         }
@@ -99,7 +105,9 @@ struct OngletAvis: View {
     private var filtres: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                Pastille(libelle: "Toutes", retenue: note == nil) { withAnimation(.snappy) { note = nil } }
+                Pastille(libelle: Langue.texte("Toutes"), retenue: note == nil) {
+                    withAnimation(.snappy) { note = nil }
+                }
                 ForEach([5, 4, 3, 2, 1], id: \.self) { valeur in
                     Pastille(libelle: "\(valeur) ★", retenue: note == valeur) {
                         withAnimation(.snappy) { note = valeur }
@@ -125,9 +133,11 @@ private struct CarteAvis: View {
             Etoiles(note: avis.note)
             Text(avis.titre).font(.headline).foregroundStyle(palette.text)
             FlowEtiquettes(espace: 6) {
-                if !avis.luDeTous { PastilleTeinte(libelle: "Auteur et conseil seulement", badge: "badge-gray") }
+                if !avis.luDeTous {
+                    PastilleTeinte(libelle: Langue.texte("Auteur et conseil seulement"), badge: "badge-gray")
+                }
                 if avis.retenu {
-                    PastilleTeinte(libelle: "Retenu pour coprofirst.fr", badge: "badge-green")
+                    PastilleTeinte(libelle: Langue.texte("Retenu pour coprofirst.fr"), badge: "badge-green")
                 }
                 if let auteur = [avis.auteurNom, avis.auteurRole].compactMap({ $0 })
                     .joined(separator: Separateur.point).nonVide {

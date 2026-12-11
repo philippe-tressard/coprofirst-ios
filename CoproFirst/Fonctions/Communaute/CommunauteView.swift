@@ -8,7 +8,7 @@ import SwiftUI
 /// que l'Avis, un compte suspendu lit le motif du serveur.
 struct CommunauteView: View {
     let installation: Installation
-    var titre = "Communauté"
+    var titre = Langue.texte("Communauté")
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @State private var etat = EtatCommunaute()
@@ -88,9 +88,9 @@ struct CommunauteView: View {
     private var libelleCreer: String {
         switch etat.onglet {
         case .sondages: ""
-        case .idees: "Nouvelle idée"
-        case .annonces: "Déposer une annonce"
-        case .avis: "Donner mon avis"
+        case .idees: Langue.texte("Nouvelle idée")
+        case .annonces: Langue.texte("Déposer une annonce")
+        case .avis: Langue.texte("Donner mon avis")
         }
     }
 

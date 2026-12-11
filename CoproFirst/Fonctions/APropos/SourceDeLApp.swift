@@ -9,10 +9,12 @@ import Foundation
 /// dépôt du serveur, lui, est celui du site (`TextesDuPied.depotSource`).
 enum SourceDeLApp {
     static let depot = "https://github.com/philippe-tressard/coprofirst-ios"
-    static let libelle = "Code source de l'app"
-    static let aide = "Le code de cette app"
-    /// La licence, dite comme le pied de page du site.
-    static let licence = "\(TextesDuPied.nomPlateforme) est distribué sous la \(TextesDuPied.licenceNom)."
+    static var libelle: String { Langue.texte("Code source de l'app") }
+    static var aide: String { Langue.texte("Le code de cette app") }
+    /// La licence, dite comme le pied de page du site — relue dans la langue appliquée (#540).
+    static var licence: String {
+        Langue.texte("\(TextesDuPied.nomPlateforme) est distribué sous la \(TextesDuPied.licenceNom).")
+    }
 
     /// La version de l'app construite (« 1.2 »), lue dans son paquet.
     static func version(_ paquet: Bundle = .main) -> String? {

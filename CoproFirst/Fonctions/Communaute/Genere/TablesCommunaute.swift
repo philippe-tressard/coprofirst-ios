@@ -8,44 +8,54 @@
 /// Ce que le site écrit de la Communauté et que le contrat ne sert pas.
 enum TablesCommunaute {
     /// Les états d'une idée, dans l'ordre du cycle de vie (`STATUTS_IDEE`).
-    static let statutsIdee: [EntreeStatut] = [
-        EntreeStatut(code: "ouverte", libelle: "💡 Ouverte", pastille: "badge-blue"),
-        EntreeStatut(code: "retenue", libelle: "✅ Retenue", pastille: "badge-green"),
-        EntreeStatut(code: "realisee", libelle: "🎉 Réalisée", pastille: "badge-purple"),
-        EntreeStatut(code: "rejetee", libelle: "❌ Rejetée", pastille: "badge-gray"),
-    ]
+    static var statutsIdee: [EntreeStatut] {
+        [
+            EntreeStatut(code: "ouverte", libelle: Langue.texte("💡 Ouverte"), pastille: "badge-blue"),
+            EntreeStatut(code: "retenue", libelle: Langue.texte("✅ Retenue"), pastille: "badge-green"),
+            EntreeStatut(code: "realisee", libelle: Langue.texte("🎉 Réalisée"), pastille: "badge-purple"),
+            EntreeStatut(code: "rejetee", libelle: Langue.texte("❌ Rejetée"), pastille: "badge-gray"),
+        ]
+    }
     /// Les types d'annonce (`TYPES_ANNONCE`).
-    static let typesAnnonce: [(code: String, libelle: String)] = [
-        ("vente", "🏷️ Vente"),
-        ("don", "🎁 Don"),
-        ("recherche", "🔍 Recherche"),
-    ]
+    static var typesAnnonce: [(code: String, libelle: String)] {
+        [
+            ("vente", Langue.texte("🏷️ Vente")),
+            ("don", Langue.texte("🎁 Don")),
+            ("recherche", Langue.texte("🔍 Recherche")),
+        ]
+    }
     /// Les catégories d'annonce (`CATEGORIES_ANNONCE`).
-    static let categoriesAnnonce: [(code: String, libelle: String)] = [
-        ("appartement", "🏠 Appartement"),
-        ("parking_cave", "🅿️ Parking / Cave"),
-        ("mobilier", "🛋️ Mobilier"),
-        ("electromenager", "🫙 Électroménager"),
-        ("high_tech", "💻 High-tech"),
-        ("vehicule", "🚗 Véhicule"),
-        ("vetements", "👗 Vêtements"),
-        ("services", "🛠️ Services"),
-        ("divers", "📦 Divers"),
-    ]
+    static var categoriesAnnonce: [(code: String, libelle: String)] {
+        [
+            ("appartement", Langue.texte("🏠 Appartement")),
+            ("parking_cave", Langue.texte("🅿️ Parking / Cave")),
+            ("mobilier", Langue.texte("🛋️ Mobilier")),
+            ("electromenager", Langue.texte("🫙 Électroménager")),
+            ("high_tech", Langue.texte("💻 High-tech")),
+            ("vehicule", Langue.texte("🚗 Véhicule")),
+            ("vetements", Langue.texte("👗 Vêtements")),
+            ("services", Langue.texte("🛠️ Services")),
+            ("divers", Langue.texte("📦 Divers")),
+        ]
+    }
     /// Les tris des annonces (`TRIS_ANNONCE`).
-    static let trisAnnonce: [(code: String, libelle: String)] = [
-        ("recent", "Plus récentes"),
-        ("prix_asc", "Prix croissant"),
-        ("prix_desc", "Prix décroissant"),
-    ]
+    static var trisAnnonce: [(code: String, libelle: String)] {
+        [
+            ("recent", Langue.texte("Plus récentes")),
+            ("prix_asc", Langue.texte("Prix croissant")),
+            ("prix_desc", Langue.texte("Prix décroissant")),
+        ]
+    }
     /// Les états d'une annonce et leur teinte (`STATUTS_ANNONCE`, `TEINTE_STATUT_ANNONCE`).
-    static let statutsAnnonce: [EntreeStatut] = [
-        EntreeStatut(code: "en_cours", libelle: "En cours", pastille: "badge-green"),
-        EntreeStatut(code: "reserve", libelle: "Réservé", pastille: "badge-orange"),
-        EntreeStatut(code: "vendu", libelle: "Vendu", pastille: "badge-blue"),
-        EntreeStatut(code: "donne", libelle: "Donné", pastille: "badge-blue"),
-        EntreeStatut(code: "annule", libelle: "Annulé", pastille: "badge-gray"),
-    ]
+    static var statutsAnnonce: [EntreeStatut] {
+        [
+            EntreeStatut(code: "en_cours", libelle: Langue.texte("En cours"), pastille: "badge-green"),
+            EntreeStatut(code: "reserve", libelle: Langue.texte("Réservé"), pastille: "badge-orange"),
+            EntreeStatut(code: "vendu", libelle: Langue.texte("Vendu"), pastille: "badge-blue"),
+            EntreeStatut(code: "donne", libelle: Langue.texte("Donné"), pastille: "badge-blue"),
+            EntreeStatut(code: "annule", libelle: Langue.texte("Annulé"), pastille: "badge-gray"),
+        ]
+    }
     /// La note d'un avis et ses seuils — la règle du SERVEUR (`utils/avis.py`) :
     /// sous `noteRemarque`, ce qui a manqué ; à partir de `notePubliable`, l'accord de diffusion.
     static let noteMin = 1
@@ -53,10 +63,12 @@ enum TablesCommunaute {
     static let noteRemarque = 3
     static let notePubliable = 4
     /// Le descriptif de chaque onglet de la page `communaute` (texte du site, parfois HTML).
-    static let descriptifs: [String: String] = [
-        "sondages": "Participez aux votes et consultations de la copropriété.",
-        "idees": "Proposez et soutenez des idées pour améliorer la vie en résidence.",
-        "annonces": "Achetez, vendez ou donnez des objets entre résidents.",
-        "avis": "Votre avis sur l’application : ce qui vous aide, ce qui vous manque.",
-    ]
+    static var descriptifs: [String: String] {
+        [
+            "sondages": Langue.texte("Participez aux votes et consultations de la copropriété."),
+            "idees": Langue.texte("Proposez et soutenez des idées pour améliorer la vie en résidence."),
+            "annonces": Langue.texte("Achetez, vendez ou donnez des objets entre résidents."),
+            "avis": Langue.texte("Votre avis sur l’application : ce qui vous aide, ce qui vous manque."),
+        ]
+    }
 }

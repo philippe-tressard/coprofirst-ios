@@ -16,7 +16,7 @@ struct SectionArchives<Element: Identifiable, Ligne: View>: View {
                 DisclosureGroup(isExpanded: $ouverte.animation(.snappy)) {
                     ForEach(elements) { ligne($0) }
                 } label: {
-                    Text("📁 Archives (\(elements.count))")
+                    Text("📁 Archives (\(String(elements.count)))")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(palette.textMuted)
                 }

@@ -11,10 +11,15 @@ struct OngletSondages: View {
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
 
-    static let textes = TextesListe(
-        vide: "Aucun sondage", videDetail: "Les sondages du conseil syndical apparaîtront ici.",
-        erreur: "Impossible d'afficher les sondages", enCours: "Aucun sondage en cours",
-        enCoursDetail: "Les sondages clos sont rangés dans les Archives, ci-dessous.", symbole: "chart.bar")
+    static var textes: TextesListe {
+        TextesListe(
+            vide: Langue.texte("Aucun sondage"),
+            videDetail: Langue.texte("Les sondages du conseil syndical apparaîtront ici."),
+            erreur: Langue.texte("Impossible d'afficher les sondages"),
+            enCours: Langue.texte("Aucun sondage en cours"),
+            enCoursDetail: Langue.texte("Les sondages clos sont rangés dans les Archives, ci-dessous."),
+            symbole: "chart.bar")
+    }
 
     var body: some View {
         let liste = etat.sondages
@@ -82,7 +87,7 @@ private struct LigneSondage: View {
             }
             FlowEtiquettes {
                 PastilleTeinte(
-                    libelle: sondage.cloture ? "🔒 Clôturé" : "Ouvert",
+                    libelle: sondage.cloture ? Langue.texte("🔒 Clôturé") : Langue.texte("Ouvert"),
                     badge: sondage.cloture ? "badge-gray" : "badge-green")
                 if let fin = sondage.clotureLe, !sondage.cloture {
                     Text("Clôture le \(FormatsDuSite.dateCourte(fin))")

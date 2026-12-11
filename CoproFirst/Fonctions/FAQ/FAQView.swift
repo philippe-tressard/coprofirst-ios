@@ -5,17 +5,26 @@ import SwiftUI
 
 /// Les textes de l'écran, écrits une fois — ceux du site (`faq/+page.svelte`).
 enum TextesFAQ {
-    static let vide = "Aucune question pour l'instant"
-    static let pasTrouve = "Vous ne trouvez pas la réponse ?"
-    static let pasTrouveTexte =
-        "Créez une affaire via la rubrique Affaires et le conseil syndical vous répondra dans les meilleurs délais."
-    static let nouvelleAffaire = "Créer une affaire"
-    static let manuel = "Le Manuel utilisateur vous guide pas à pas."
-    static let ouvrirManuel = "Ouvrir le Manuel utilisateur"
-    static let copierLien = "Copier le lien"
+    static var vide: String { Langue.texte("Aucune question pour l'instant") }
+    static var pasTrouve: String { Langue.texte("Vous ne trouvez pas la réponse ?") }
+    static var pasTrouveTexte: String {
+        Langue.texte(
+            """
+            Créez une affaire via la rubrique Affaires et le conseil syndical vous répondra dans les \
+            meilleurs délais.
+            """)
+    }
+    static var nouvelleAffaire: String { Langue.texte("Créer une affaire") }
+    static var manuel: String {
+        Langue.texte("Le Manuel utilisateur vous guide pas à pas.")
+    }
+    static var ouvrirManuel: String { Langue.texte("Ouvrir le Manuel utilisateur") }
+    static var copierLien: String { Langue.texte("Copier le lien") }
     /// Divergence déclarée : la rédaction reste au site — dit à qui le serveur l'ouvre.
-    static let redactionAuSite = "Rédiger, masquer ou réorganiser les questions se fait sur le site."
-    static let ouvrirSite = "Ouvrir la FAQ sur le site"
+    static var redactionAuSite: String {
+        Langue.texte("Rédiger, masquer ou réorganiser les questions se fait sur le site.")
+    }
+    static var ouvrirSite: String { Langue.texte("Ouvrir la FAQ sur le site") }
 }
 
 /// La FAQ de la résidence : une section par catégorie, une question dépliée à la
@@ -52,9 +61,12 @@ struct FAQView: View {
 
     private static let squelette = [
         CategorieFAQ(
-            nom: "Une catégorie",
+            nom: "Une catégorie",  // langue : squelette masqué (redacted), jamais lu
             questions: (1...4).map {
-                QuestionFAQ(id: $0, categorie: "", question: "Une question fréquente de la résidence", reponse: "")
+                QuestionFAQ(
+                    id: $0, categorie: "",
+                    question: "Une question fréquente de la résidence",  // langue : squelette masqué (redacted)
+                    reponse: "")
             }),
     ]
 }

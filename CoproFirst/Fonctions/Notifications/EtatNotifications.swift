@@ -15,14 +15,15 @@ enum SuppressionDemandee: Equatable {
     /// « Cette notification », « Ces 3 notifications », « Les 138 notifications lues ».
     var quoi: String {
         switch self {
-        case .une: "Cette notification"
-        case .selection(let ids): ids.count > 1 ? "Ces \(ids.count) notifications" : "Cette notification"
-        case .lues(let nombre): nombre > 1 ? "Les \(nombre) notifications lues" : "La notification lue"
+        case .selection(let ids) where ids.count > 1: Langue.texte("Ces \(String(ids.count)) notifications")
+        case .une, .selection: Langue.texte("Cette notification")
+        case .lues(let nombre) where nombre > 1: Langue.texte("Les \(String(nombre)) notifications lues")
+        case .lues: Langue.texte("La notification lue")
         }
     }
 
     /// Le message du site (`SUPPRESSION(quoi)`) : ce qui part, puis l'avertissement.
-    var message: String { quoi + "\n\nCette action est irréversible." }
+    var message: String { Langue.texte("\(quoi)\n\nCette action est irréversible.") }
 
     /// Le bouton qui confirme : « Supprimer », « Supprimer (3) » pour une sélection.
     var libelle: String {

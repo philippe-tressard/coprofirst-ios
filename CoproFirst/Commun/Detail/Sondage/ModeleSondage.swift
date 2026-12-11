@@ -102,8 +102,10 @@ enum TextesSondage {
         return close ? Langue.texte("Clôturé le \(jour)") : Langue.texte("Clôture le \(jour)")
     }
 
-    /// « 1 vote », « 12 votes » — le nombre déjà formaté (`FormatsDuSite.nombre`).
+    /// « 1 vote », « 12 votes » — le nombre déjà formaté (`FormatsDuSite.nombre`). 0 a sa clé :
+    /// l'anglais y met le pluriel (« 0 votes »), le français garde « 0 vote » (#540).
     static func votes(_ nombre: Int) -> String {
+        if nombre == 0 { return Langue.texte("0 vote") }
         let compte = FormatsDuSite.nombre(nombre)
         return nombre > 1 ? Langue.texte("\(compte) votes") : Langue.texte("\(compte) vote")
     }

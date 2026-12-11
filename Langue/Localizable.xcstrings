@@ -30,6 +30,16 @@
     "%@" : {
       "shouldTranslate" : false
     },
+    "%@\n\nCette action est irréversible." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@\n\nThis action cannot be undone."
+          }
+        }
+      }
+    },
     "%@ %@" : {
       "shouldTranslate" : false
     },
@@ -252,6 +262,16 @@
         }
       }
     },
+    "%@ est distribué sous la %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is distributed under the %@."
+          }
+        }
+      }
+    },
     "%@ exécution(s) en échec ces %@ derniers jours." : {
       "localizations" : {
         "en" : {
@@ -319,6 +339,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ is not set up: anyone who knows this device's passcode can reopen your session. Set up %@ in Settings to protect it further."
+          }
+        }
+      }
+    },
+    "%@ non lue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ unread"
+          }
+        }
+      }
+    },
+    "%@ non lues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ unread"
+          }
+        }
+      }
+    },
+    "%@ notification sur %@ a été supprimée ; la dernière est toujours là." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@ notifications has been deleted; the last one is still there."
+          }
+        }
+      }
+    },
+    "%@ notification sur %@ a été supprimée ; les %@ autres sont toujours là." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@ notifications has been deleted; the other %@ are still there."
+          }
+        }
+      }
+    },
+    "%@ notifications sur %@ ont été supprimées ; la dernière est toujours là." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@ notifications have been deleted; the last one is still there."
+          }
+        }
+      }
+    },
+    "%@ notifications sur %@ ont été supprimées ; les %@ autres sont toujours là." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@ notifications have been deleted; the other %@ are still there."
           }
         }
       }
@@ -649,12 +729,66 @@
         }
       }
     },
-    "%lld réponses" : {},
-    "%lld sur 5" : {},
-    "%lld votants" : {},
-    "%lld votes" : {},
-    "%lld étoile sur 5" : {},
-    "%lld étoiles sur 5" : {},
+    "%lld réponses" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld replies"
+          }
+        }
+      }
+    },
+    "%lld sur 5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld out of 5"
+          }
+        }
+      }
+    },
+    "%lld votants" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld voters"
+          }
+        }
+      }
+    },
+    "%lld votes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld votes"
+          }
+        }
+      }
+    },
+    "%lld étoile sur 5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld star out of 5"
+          }
+        }
+      }
+    },
+    "%lld étoiles sur 5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld stars out of 5"
+          }
+        }
+      }
+    },
     "%lld, %lld affaire(s)" : {
       "localizations" : {
         "en" : {
@@ -727,6 +861,16 @@
     "+33 6 39 98 00 00" : {
       "shouldTranslate" : false
     },
+    "0 vote" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 votes"
+          }
+        }
+      }
+    },
     "01/01/2026" : {
       "shouldTranslate" : false
     },
@@ -760,7 +904,16 @@
         }
       }
     },
-    "1 réponse" : {},
+    "1 réponse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 reply"
+          }
+        }
+      }
+    },
     "1 suite" : {
       "localizations" : {
         "en" : {
@@ -781,7 +934,16 @@
         }
       }
     },
-    "1 votant" : {},
+    "1 votant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 voter"
+          }
+        }
+      }
+    },
     "112 (urgences)" : {
       "localizations" : {
         "en" : {
@@ -922,7 +1084,16 @@
         }
       }
     },
-    "Acceptez-vous que cet avis soit lu de tous et publié sur coprofirst.fr ?" : {},
+    "Acceptez-vous que cet avis soit lu de tous et publié sur coprofirst.fr ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you agree to this review being read by everyone and published on coprofirst.fr?"
+          }
+        }
+      }
+    },
     "Accueil" : {
       "localizations" : {
         "en" : {
@@ -979,6 +1150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Access devices taken back"
+          }
+        }
+      }
+    },
+    "Achetez, vendez ou donnez des objets entre résidents." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy, sell or give away items between residents."
           }
         }
       }
@@ -1233,7 +1414,16 @@
         }
       }
     },
-    "Afficher mes coordonnées aux autres résidents" : {},
+    "Afficher mes coordonnées aux autres résidents" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show my contact details to other residents"
+          }
+        }
+      }
+    },
     "Agrégation télémétrie" : {
       "localizations" : {
         "en" : {
@@ -1364,6 +1554,16 @@
         }
       }
     },
+    "Alerte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert"
+          }
+        }
+      }
+    },
     "Amélioration" : {
       "localizations" : {
         "en" : {
@@ -1394,7 +1594,16 @@
         }
       }
     },
-    "Annonce" : {},
+    "Annonce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
+          }
+        }
+      }
+    },
     "Annonce %@ créée et envoyée à %@ membre du CS" : {
       "localizations" : {
         "en" : {
@@ -1435,7 +1644,26 @@
         }
       }
     },
-    "Annonce introuvable" : {},
+    "Annonce introuvable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad not found"
+          }
+        }
+      }
+    },
+    "Annonce publiée !" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad posted!"
+          }
+        }
+      }
+    },
     "Annonce renvoyée au CS du périmètre" : {
       "localizations" : {
         "en" : {
@@ -1461,7 +1689,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notice deleted"
+            "value" : "Post deleted"
           }
         }
       }
@@ -1502,6 +1730,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Annulé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
           }
         }
       }
@@ -1646,6 +1884,16 @@
         }
       }
     },
+    "Archivé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived"
+          }
+        }
+      }
+    },
     "Archivée" : {
       "localizations" : {
         "en" : {
@@ -1692,6 +1940,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your landlord has not lent you any access device yet."
+          }
+        }
+      }
+    },
+    "Aucun avis en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No current reviews"
+          }
+        }
+      }
+    },
+    "Aucun avis pour l'instant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reviews yet"
           }
         }
       }
@@ -2096,7 +2364,36 @@
         }
       }
     },
-    "Aucune" : {},
+    "Aucun sondage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No polls"
+          }
+        }
+      }
+    },
+    "Aucun sondage en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open polls"
+          }
+        }
+      }
+    },
+    "Aucune" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
     "Aucune TV appairée pour le moment." : {
       "localizations" : {
         "en" : {
@@ -2152,7 +2449,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No notices"
+            "value" : "No posts"
+          }
+        }
+      }
+    },
+    "Aucune annonce en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No current ads"
           }
         }
       }
@@ -2197,12 +2504,42 @@
         }
       }
     },
+    "Aucune idée en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No current ideas"
+          }
+        }
+      }
+    },
+    "Aucune idée pour l'instant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ideas yet"
+          }
+        }
+      }
+    },
     "Aucune lecture pour le moment" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not read yet"
+          }
+        }
+      }
+    },
+    "Aucune notification" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notifications"
           }
         }
       }
@@ -2223,6 +2560,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No question asked"
+          }
+        }
+      }
+    },
+    "Aucune question pour l'instant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No questions yet"
           }
         }
       }
@@ -2313,6 +2660,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        }
+      }
+    },
+    "Auteur et conseil seulement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Author and council only"
           }
         }
       }
@@ -2447,6 +2804,16 @@
         }
       }
     },
+    "Avis mis à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review updated"
+          }
+        }
+      }
+    },
     "Avis modifié" : {
       "localizations" : {
         "en" : {
@@ -2483,6 +2850,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opinion on the rules"
+          }
+        }
+      }
+    },
+    "Badge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fob"
           }
         }
       }
@@ -2887,7 +3264,16 @@
         }
       }
     },
-    "Ce qui a manqué%@" : {},
+    "Ce qui a manqué%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was missing%@"
+          }
+        }
+      }
+    },
     "Ce qui attend un geste de l'administrateur : chaque demande en attente, rangée dans sa file." : {
       "localizations" : {
         "en" : {
@@ -2928,13 +3314,32 @@
         }
       }
     },
-    "Ce qui vous a manqué" : {},
+    "Ce qui vous a manqué" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was missing for you"
+          }
+        }
+      }
+    },
     "Ce serveur se présente comme « %@ »." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This server calls itself “%@”."
+          }
+        }
+      }
+    },
+    "Ce site et cette app reposent sur **%@**, distribué sous la [%@](%@) (%@) : chacun peut l'utiliser, l'étudier, le modifier et le redistribuer, à condition de publier ses modifications sous la même licence. Le code est sur [GitHub](%@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This site and this app run on **%@**, distributed under the [%@](%@) (%@): anyone may use, study, modify and redistribute it, provided they publish their changes under the same licence. The code is on [GitHub](%@)."
           }
         }
       }
@@ -2955,6 +3360,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Some residences did not respond: their sessions are erased from this device."
+          }
+        }
+      }
+    },
+    "Ces %@ notifications" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These %@ notifications"
           }
         }
       }
@@ -3105,6 +3520,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This installation: its role, its version, its entry in the registry and its lease."
+          }
+        }
+      }
+    },
+    "Cette notification" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This notification"
           }
         }
       }
@@ -3389,6 +3814,16 @@
         }
       }
     },
+    "Code source de l'app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App source code"
+          }
+        }
+      }
+    },
     "Codes, séparés par des virgules" : {
       "localizations" : {
         "en" : {
@@ -3539,7 +3974,16 @@
         }
       }
     },
-    "Composants tiers" : {},
+    "Composants tiers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Third-party components"
+          }
+        }
+      }
+    },
     "Composition" : {
       "localizations" : {
         "en" : {
@@ -3646,6 +4090,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meter"
+          }
+        }
+      }
+    },
+    "Confidentialité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
           }
         }
       }
@@ -4080,13 +4534,42 @@
         }
       }
     },
-    "Créer, modifier ou stopper un sondage se fait sur le site." : {},
+    "Créer une affaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a case"
+          }
+        }
+      }
+    },
+    "Créer, modifier ou stopper un sondage se fait sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating, editing or stopping a poll is done on the website."
+          }
+        }
+      }
+    },
     "Créez la première annonce depuis l'onglet « Nouvelle annonce »." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create the first notice from the “New notice” tab."
+          }
+        }
+      }
+    },
+    "Créez une affaire via la rubrique Affaires et le conseil syndical vous répondra dans les meilleurs délais." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a case from the Cases section and the co-owners' council will reply as soon as possible."
           }
         }
       }
@@ -4501,8 +4984,36 @@
         }
       }
     },
-    "Diffusion sur coprofirst.fr" : {},
-    "Dites-nous ce qui ne va pas : c'est ce qui fait progresser le site." : {},
+    "Diffusion sur coprofirst.fr" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publication on coprofirst.fr"
+          }
+        }
+      }
+    },
+    "Dites-nous ce que l'application vous apporte : votre avis nous aide à l'améliorer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell us what the app does for you: your review helps us improve it."
+          }
+        }
+      }
+    },
+    "Dites-nous ce qui ne va pas : c'est ce qui fait progresser le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell us what is wrong: that is what makes the site better."
+          }
+        }
+      }
+    },
     "Document" : {
       "localizations" : {
         "en" : {
@@ -4519,6 +5030,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Documents (%@)"
+          }
+        }
+      }
+    },
+    "Donner mon avis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave a review"
+          }
+        }
+      }
+    },
+    "Donné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Given away"
           }
         }
       }
@@ -4623,8 +5154,26 @@
         }
       }
     },
-    "Décrivez l'objet, son état, conditions de remise…" : {},
-    "Décrivez votre idée…" : {},
+    "Décrivez l'objet, son état, conditions de remise…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe the item, its condition, handover terms…"
+          }
+        }
+      }
+    },
+    "Décrivez votre idée…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe your idea…"
+          }
+        }
+      }
+    },
     "Décrivez votre réponse…" : {
       "localizations" : {
         "en" : {
@@ -4801,6 +5350,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic deployment"
+          }
+        }
+      }
+    },
+    "Déposer une annonce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post an ad"
+          }
+        }
+      }
+    },
+    "Déposez la première annonce en touchant « + »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post the first ad by tapping “+”."
           }
         }
       }
@@ -5275,9 +5844,36 @@
         }
       }
     },
-    "Ex. Enfin une résidence où l'on sait ce qui se passe" : {},
-    "Ex. Lave-linge presque neuf" : {},
-    "Ex. Vélos électriques en libre-service" : {},
+    "Ex. Enfin une résidence où l'on sait ce qui se passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E.g. At last a residence where you know what is going on"
+          }
+        }
+      }
+    },
+    "Ex. Lave-linge presque neuf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E.g. Nearly new washing machine"
+          }
+        }
+      }
+    },
+    "Ex. Vélos électriques en libre-service" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E.g. Shared electric bikes"
+          }
+        }
+      }
+    },
     "Ex: Bât. A, Apt. 12…" : {
       "localizations" : {
         "en" : {
@@ -5538,6 +6134,16 @@
         }
       }
     },
+    "GNU Affero General Public License, version 3 ou ultérieure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GNU Affero General Public License, version 3 or later"
+          }
+        }
+      }
+    },
     "Garder l'état : un commentaire seul." : {
       "localizations" : {
         "en" : {
@@ -5668,6 +6274,16 @@
         }
       }
     },
+    "Général" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        }
+      }
+    },
     "Heure de pointe" : {
       "localizations" : {
         "en" : {
@@ -5738,8 +6354,36 @@
         }
       }
     },
-    "Idée" : {},
-    "Idée introuvable" : {},
+    "Idée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idea"
+          }
+        }
+      }
+    },
+    "Idée introuvable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idea not found"
+          }
+        }
+      }
+    },
+    "Idée soumise !" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idea submitted!"
+          }
+        }
+      }
+    },
     "Ignoré" : {
       "localizations" : {
         "en" : {
@@ -5790,12 +6434,52 @@
         }
       }
     },
+    "Impossible d'afficher les annonces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ads could not be shown"
+          }
+        }
+      }
+    },
     "Impossible d'afficher les archives" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The archive could not be shown"
+          }
+        }
+      }
+    },
+    "Impossible d'afficher les avis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reviews could not be shown"
+          }
+        }
+      }
+    },
+    "Impossible d'afficher les idées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideas could not be shown"
+          }
+        }
+      }
+    },
+    "Impossible d'afficher les sondages" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polls could not be shown"
           }
         }
       }
@@ -5970,7 +6654,16 @@
         }
       }
     },
-    "Informations légales" : {},
+    "Informations légales" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal information"
+          }
+        }
+      }
+    },
     "Informations personnelles" : {
       "localizations" : {
         "en" : {
@@ -6181,7 +6874,16 @@
         }
       }
     },
-    "L'annonce « %@ »\n\nCette action est irréversible." : {},
+    "L'annonce « %@ »\n\nCette action est irréversible." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ad “%@”\n\nThis action cannot be undone."
+          }
+        }
+      }
+    },
     "L'aperçu de l'annonce arrive, sur deux lignes au plus." : {
       "localizations" : {
         "en" : {
@@ -6272,7 +6974,16 @@
         }
       }
     },
-    "L'objet" : {},
+    "L'objet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The item"
+          }
+        }
+      }
+    },
     "L'état d'avant l'entrée : elle reste un commentaire." : {
       "localizations" : {
         "en" : {
@@ -6303,6 +7014,16 @@
         }
       }
     },
+    "La file d'attente du transport." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transport's queue."
+          }
+        }
+      }
+    },
     "La langue n'a pas pu être enregistrée" : {
       "localizations" : {
         "en" : {
@@ -6319,6 +7040,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The residence's list of contractors could not be read."
+          }
+        }
+      }
+    },
+    "La notification lue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The read notification"
           }
         }
       }
@@ -6403,7 +7134,16 @@
         }
       }
     },
-    "La résidence n'a pas encore publié ce texte." : {},
+    "La résidence n'a pas encore publié ce texte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The residence has not published this text yet."
+          }
+        }
+      }
+    },
     "La résidence n'a pas pu répondre. Réessayez dans un instant." : {
       "localizations" : {
         "en" : {
@@ -6514,6 +7254,16 @@
         }
       }
     },
+    "Le Manuel utilisateur vous guide pas à pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The User manual guides you step by step."
+          }
+        }
+      }
+    },
     "Le bilan de l'exercice, réservé au conseil syndical, se consulte sur le site." : {
       "localizations" : {
         "en" : {
@@ -6530,6 +7280,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The residence's broadcast channel: group connection and message footer."
+          }
+        }
+      }
+    },
+    "Le code de cette app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The code of this app"
+          }
+        }
+      }
+    },
+    "Le code source de la version en service" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source code of the version in use"
           }
         }
       }
@@ -6584,7 +7354,16 @@
         }
       }
     },
-    "Le fil se remplira des affaires, actualités et documents de la résidence." : {},
+    "Le fil se remplira des affaires, actualités et documents de la résidence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The feed will fill up with the residence's cases, news and documents."
+          }
+        }
+      }
+    },
     "Le fournisseur, la clé et le réglage de chaque usage de l'assistant." : {
       "localizations" : {
         "en" : {
@@ -6610,7 +7389,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The “Hide what … posts” action is on a listing, a reply or a message."
+            "value" : "The “Hide what … posts” action is on a post, a reply or a message."
           }
         }
       }
@@ -6735,6 +7514,16 @@
         }
       }
     },
+    "Le site de présentation de CoproFirst, le logiciel qui fait tourner ce site" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CoproFirst website, the software that runs this site"
+          }
+        }
+      }
+    },
     "Le sous-titre de la page de connexion, et ce que dit le pied de chaque page." : {
       "localizations" : {
         "en" : {
@@ -6795,6 +7584,16 @@
         }
       }
     },
+    "Le transport des requêtes vers la résidence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transport of requests to the residence."
+          }
+        }
+      }
+    },
     "Lecture du règlement…" : {
       "localizations" : {
         "en" : {
@@ -6805,12 +7604,32 @@
         }
       }
     },
+    "Lendemain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next day"
+          }
+        }
+      }
+    },
     "Les %@ derniers messages reçus à l'adresse des affaires, du plus récent au plus ancien. Un message refusé n'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro d'affaire dans l'objet), puis transférez-le de nouveau." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The last %@ messages received at the cases address, newest first. A refused message is not lost: correct what the reason points out (most often the case number in the subject), then forward it again."
+          }
+        }
+      }
+    },
+    "Les %@ notifications lues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %@ read notifications"
           }
         }
       }
@@ -6845,6 +7664,16 @@
         }
       }
     },
+    "Les annonces conclues sont rangées dans les Archives, ci-dessous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluded ads are filed in the Archive, below."
+          }
+        }
+      }
+    },
     "Les assemblées générales" : {
       "localizations" : {
         "en" : {
@@ -6861,6 +7690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The links between accounts and units, to spot and remove wrong assignments."
+          }
+        }
+      }
+    },
+    "Les avis retirés sont rangés dans les Archives, ci-dessous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn reviews are filed in the Archive, below."
           }
         }
       }
@@ -6955,6 +7794,16 @@
         }
       }
     },
+    "Les idées décidées sont rangées dans les Archives, ci-dessous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decided ideas are filed in the Archive, below."
+          }
+        }
+      }
+    },
     "Les informations de la résidence ne sont pas encore disponibles." : {
       "localizations" : {
         "en" : {
@@ -7035,7 +7884,16 @@
         }
       }
     },
-    "Les photos s'ajoutent ensuite, depuis l'annonce sur le site." : {},
+    "Les photos s'ajoutent ensuite, depuis l'annonce sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos are added afterwards, from the ad on the website."
+          }
+        }
+      }
+    },
     "Les photos, l’assistant de rédaction, l’aperçu avant envoi, la reprise d’un élément du fil, le partage WhatsApp et le PDF de l’affiche se trouvent sur le site." : {
       "localizations" : {
         "en" : {
@@ -7046,12 +7904,32 @@
         }
       }
     },
+    "Les pictogrammes du fil d'activité." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The activity feed's icons."
+          }
+        }
+      }
+    },
     "Les questions sur votre location se répondent sur le site de la résidence." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questions about your tenancy are answered on the residence's website."
+          }
+        }
+      }
+    },
+    "Les requêtes et les réponses HTTP." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP requests and responses."
           }
         }
       }
@@ -7112,6 +7990,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The co-owned building's services on a single screen: what is turned on, what you lose by turning it off, and the link to its settings."
+          }
+        }
+      }
+    },
+    "Les sondages clos sont rangés dans les Archives, ci-dessous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed polls are filed in the Archive, below."
+          }
+        }
+      }
+    },
+    "Les sondages du conseil syndical apparaîtront ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The co-owners' council's polls will appear here."
+          }
+        }
+      }
+    },
+    "Les types du client de l'API de CoproFirst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The types of the CoproFirst API client."
           }
         }
       }
@@ -7192,6 +8100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tenant"
+          }
+        }
+      }
+    },
+    "Logiciel libre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free software"
           }
         }
       }
@@ -7366,6 +8284,16 @@
         }
       }
     },
+    "Marquer lu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as read"
+          }
+        }
+      }
+    },
     "Marquer urgente" : {
       "localizations" : {
         "en" : {
@@ -7446,6 +8374,16 @@
         }
       }
     },
+    "Mentions légales" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal notice"
+          }
+        }
+      }
+    },
     "Menu et pages" : {
       "localizations" : {
         "en" : {
@@ -7456,12 +8394,32 @@
         }
       }
     },
+    "Merci ! Votre témoignage nous aide à faire connaître CoproFirst. Il sera relu avant de paraître sur coprofirst.fr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you! Your testimonial helps us make CoproFirst known. It will be read over before it appears on coprofirst.fr."
+          }
+        }
+      }
+    },
     "Merci de préciser votre réponse dans le champ prévu" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Please specify your answer in the field provided"
+          }
+        }
+      }
+    },
+    "Merci pour votre avis : il nous aide à améliorer CoproFirst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you for your review: it helps us improve CoproFirst."
           }
         }
       }
@@ -7626,6 +8584,16 @@
         }
       }
     },
+    "Modifier l'avis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit the review"
+          }
+        }
+      }
+    },
     "Modifier la fiche et l'accueil d'un arrivant se font sur le site." : {
       "localizations" : {
         "en" : {
@@ -7696,6 +8664,16 @@
         }
       }
     },
+    "Modération" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderation"
+          }
+        }
+      }
+    },
     "Mois (30 j)" : {
       "localizations" : {
         "en" : {
@@ -7716,7 +8694,16 @@
         }
       }
     },
-    "Mon logement : %@" : {},
+    "Mon logement : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My home: %@"
+          }
+        }
+      }
+    },
     "Mon vote ✓" : {
       "localizations" : {
         "en" : {
@@ -8027,7 +9014,16 @@
         }
       }
     },
-    "Non" : {},
+    "Non" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
     "Non cochée" : {
       "localizations" : {
         "en" : {
@@ -8048,7 +9044,16 @@
         }
       }
     },
-    "Non lue" : {},
+    "Non lue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread"
+          }
+        }
+      }
+    },
     "Non précisé" : {
       "localizations" : {
         "en" : {
@@ -8089,7 +9094,16 @@
         }
       }
     },
-    "Note" : {},
+    "Note" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating"
+          }
+        }
+      }
+    },
     "Noter" : {
       "localizations" : {
         "en" : {
@@ -8100,12 +9114,42 @@
         }
       }
     },
+    "Notification" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        }
+      }
+    },
     "Notifications dans l'application" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In-app notifications"
+          }
+        }
+      }
+    },
+    "Notifications lues supprimées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read notifications deleted"
           }
         }
       }
@@ -8260,6 +9304,16 @@
         }
       }
     },
+    "Nouvelle idée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New idea"
+          }
+        }
+      }
+    },
     "Nouvelle suite depuis le dernier résumé" : {
       "localizations" : {
         "en" : {
@@ -8311,7 +9365,16 @@
         }
       }
     },
-    "Négociable" : {},
+    "Négociable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negotiable"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "en" : {
@@ -8412,7 +9475,16 @@
         }
       }
     },
-    "Oui" : {},
+    "Oui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        }
+      }
+    },
     "Oui, effacer" : {
       "localizations" : {
         "en" : {
@@ -8433,7 +9505,16 @@
         }
       }
     },
-    "Ouvre Mes lots & accès" : {},
+    "Ouvre Mes lots & accès" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens My units & access"
+          }
+        }
+      }
+    },
     "Ouvre l'annuaire du syndic" : {
       "localizations" : {
         "en" : {
@@ -8554,6 +9635,26 @@
         }
       }
     },
+    "Ouvrir la FAQ sur le site" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the FAQ on the website"
+          }
+        }
+      }
+    },
+    "Ouvrir le Manuel utilisateur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the User manual"
+          }
+        }
+      }
+    },
     "Ouvrir le document" : {
       "localizations" : {
         "en" : {
@@ -8594,7 +9695,16 @@
         }
       }
     },
-    "Où en est cette annonce ?" : {},
+    "Où en est cette annonce ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where does this ad stand?"
+          }
+        }
+      }
+    },
     "PLAN" : {
       "localizations" : {
         "en" : {
@@ -8765,6 +9875,16 @@
         }
       }
     },
+    "Participez aux votes et consultations de la copropriété." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take part in the votes and consultations of the co-owned building."
+          }
+        }
+      }
+    },
     "Pas actif à l’heure" : {
       "localizations" : {
         "en" : {
@@ -8915,7 +10035,26 @@
         }
       }
     },
-    "Plus d'actions" : {},
+    "Plus anciennes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older"
+          }
+        }
+      }
+    },
+    "Plus d'actions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More actions"
+          }
+        }
+      }
+    },
     "Plus de détails (%@ section)" : {
       "localizations" : {
         "en" : {
@@ -8932,6 +10071,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More details (%@ sections)"
+          }
+        }
+      }
+    },
+    "Plus récentes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most recent"
           }
         }
       }
@@ -9096,8 +10245,46 @@
         }
       }
     },
-    "Prix (€)" : {},
-    "Prix négociable" : {},
+    "Prix (€)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price (€)"
+          }
+        }
+      }
+    },
+    "Prix croissant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price: low to high"
+          }
+        }
+      }
+    },
+    "Prix décroissant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price: high to low"
+          }
+        }
+      }
+    },
+    "Prix négociable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price negotiable"
+          }
+        }
+      }
+    },
     "Prochaine visite" : {
       "localizations" : {
         "en" : {
@@ -9154,6 +10341,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profile updated"
+          }
+        }
+      }
+    },
+    "Proposez et soutenez des idées pour améliorer la vie en résidence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest and support ideas to improve life in the residence."
           }
         }
       }
@@ -9324,6 +10521,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qty %@"
+          }
+        }
+      }
+    },
+    "Quand le conseil syndical ou l'administrateur marque une actualité urgente, votre téléphone sonne. Le message ne dit rien de son contenu : vous le lisez ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the co-owners' council or the administrator marks a news item as urgent, your phone rings. The message says nothing about its content: you read it here."
           }
         }
       }
@@ -9858,6 +11065,26 @@
         }
       }
     },
+    "Restauré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restored"
+          }
+        }
+      }
+    },
+    "Retenu pour coprofirst.fr" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected for coprofirst.fr"
+          }
+        }
+      }
+    },
     "Retirer" : {
       "localizations" : {
         "en" : {
@@ -9978,7 +11205,16 @@
         }
       }
     },
-    "Retirer mon vote" : {},
+    "Retirer mon vote" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove my vote"
+          }
+        }
+      }
+    },
     "Retrouvé dans le texte" : {
       "localizations" : {
         "en" : {
@@ -10009,7 +11245,16 @@
         }
       }
     },
-    "Rien de neuf" : {},
+    "Rien de neuf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing new"
+          }
+        }
+      }
+    },
     "RÈGL." : {
       "localizations" : {
         "en" : {
@@ -10046,6 +11291,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take back all the access devices lent to this tenant?"
+          }
+        }
+      }
+    },
+    "Rédiger, masquer ou réorganiser les questions se fait sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing, hiding or reordering the questions is done on the website."
           }
         }
       }
@@ -10110,7 +11365,26 @@
         }
       }
     },
-    "Répondre aux avis et retenir ceux de coprofirst.fr se fait sur le site." : {},
+    "Répondre aux avis et retenir ceux de coprofirst.fr se fait sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replying to reviews and selecting those for coprofirst.fr is done on the website."
+          }
+        }
+      }
+    },
+    "Réponse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply"
+          }
+        }
+      }
+    },
     "Réponse envoyée" : {
       "localizations" : {
         "en" : {
@@ -10121,12 +11395,42 @@
         }
       }
     },
+    "Réponse publiée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply posted"
+          }
+        }
+      }
+    },
+    "Réponse supprimée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply deleted"
+          }
+        }
+      }
+    },
     "Réserves" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caveats"
+          }
+        }
+      }
+    },
+    "Réservé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserved"
           }
         }
       }
@@ -10721,7 +12025,16 @@
         }
       }
     },
-    "Signaler cette idée au conseil syndical" : {},
+    "Signaler cette idée au conseil syndical" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report this idea to the co-owners' council"
+          }
+        }
+      }
+    },
     "Signaler cette réponse" : {
       "localizations" : {
         "en" : {
@@ -10742,7 +12055,16 @@
         }
       }
     },
-    "Signaler l'annonce" : {},
+    "Signaler l'annonce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report the ad"
+          }
+        }
+      }
+    },
     "Signaler la réponse de l'assistant" : {
       "localizations" : {
         "en" : {
@@ -10909,6 +12231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actual move-out:"
+          }
+        }
+      }
+    },
+    "Soyez le premier à proposer une idée !" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Be the first to suggest an idea!"
           }
         }
       }
@@ -11113,6 +12445,16 @@
         }
       }
     },
+    "Supprimer les lues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete read notifications"
+          }
+        }
+      }
+    },
     "Supprimer mon compte" : {
       "localizations" : {
         "en" : {
@@ -11239,6 +12581,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Summaries and indicators for the co-owners' council, from the state of open cases to contract deadlines — to view or export."
+          }
+        }
+      }
+    },
+    "Système" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
           }
         }
       }
@@ -11463,12 +12815,42 @@
         }
       }
     },
+    "Tout désélectionner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deselect all"
+          }
+        }
+      }
+    },
+    "Tout marquer lu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark all as read"
+          }
+        }
+      }
+    },
     "Tout reste consultable, mais rien ne peut être ajouté ni modifié. L’administrateur de la copropriété peut en exporter les données ; l’opérateur de l’installation s’adresse à la référence pour la rétablir." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Everything can still be viewed, but nothing can be added or changed. The co-owned building’s administrator can export its data; the installation’s operator contacts the reference installation to restore it."
+          }
+        }
+      }
+    },
+    "Tout sélectionner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select all"
           }
         }
       }
@@ -11503,7 +12885,16 @@
         }
       }
     },
-    "Toutes catégories" : {},
+    "Toutes catégories" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All categories"
+          }
+        }
+      }
+    },
     "Toutes les natures" : {
       "localizations" : {
         "en" : {
@@ -11544,7 +12935,16 @@
         }
       }
     },
-    "Tri" : {},
+    "Tri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        }
+      }
+    },
     "Trop d'essais. Patientez quelques minutes avant de réessayer." : {
       "localizations" : {
         "en" : {
@@ -11725,7 +13125,16 @@
         }
       }
     },
-    "Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez une affaire, elle sera suivie jusqu'à sa résolution." : {},
+    "Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez une affaire, elle sera suivie jusqu'à sa résolution." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A problem, a bug? Reviews are not meant for that: open a case, it will be followed through to its resolution."
+          }
+        }
+      }
+    },
     "Un rapport est arrivé dans le délai attendu." : {
       "localizations" : {
         "en" : {
@@ -11782,6 +13191,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another residence"
+          }
+        }
+      }
+    },
+    "Une question sur cette annonce ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A question about this ad?"
           }
         }
       }
@@ -11882,6 +13301,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Approved on %@"
+          }
+        }
+      }
+    },
+    "Veille" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous day"
+          }
+        }
+      }
+    },
+    "Vendu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sold"
           }
         }
       }
@@ -12036,7 +13475,16 @@
         }
       }
     },
-    "Voter pour cette idée" : {},
+    "Voter pour cette idée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vote for this idea"
+          }
+        }
+      }
+    },
     "Votre Apple TV affiche vos alertes, le Fil et la Communauté, tels que vous les voyez dans CoproFirst. Elle ne peut rien modifier, et reste en service tant qu'elle s'allume au moins une fois par mois." : {
       "localizations" : {
         "en" : {
@@ -12047,8 +13495,36 @@
         }
       }
     },
-    "Votre avis se lit de vous et du conseil syndical. À partir de %lld étoiles, vous pourrez accepter qu'il se lise de tous." : {},
-    "Votre avis…" : {},
+    "Votre avis se lit de vous et du conseil syndical. À partir de %lld étoiles, vous pourrez accepter qu'il se lise de tous." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your review is read by you and the co-owners' council. From %lld stars, you can agree to let everyone read it."
+          }
+        }
+      }
+    },
+    "Votre avis sur l’application : ce qui vous aide, ce qui vous manque." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your review of the app: what helps you, what you miss."
+          }
+        }
+      }
+    },
+    "Votre avis…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your review…"
+          }
+        }
+      }
+    },
     "Votre commentaire sur ce sondage…" : {
       "localizations" : {
         "en" : {
@@ -12249,12 +13725,22 @@
         }
       }
     },
+    "Vous ne trouvez pas la réponse ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't find the answer?"
+          }
+        }
+      }
+    },
     "Vous ne verrez plus ses annonces, ses réponses ni ses messages dans les affaires. Rien n’est supprimé, et cette personne n’en est pas avertie. Vous pourrez revenir sur ce choix dans votre profil." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will no longer see their listings, replies or messages in cases. Nothing is deleted, and this person is not told. You can undo this choice in your profile."
+            "value" : "You will no longer see their posts, replies or messages in cases. Nothing is deleted, and this person is not told. You can undo this choice in your profile."
           }
         }
       }
@@ -12264,7 +13750,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You no longer see these people's listings, replies or messages in cases. They are not told, and nothing is deleted."
+            "value" : "You no longer see these people's posts, replies or messages in cases. They are not told, and nothing is deleted."
           }
         }
       }
@@ -12359,6 +13845,16 @@
         }
       }
     },
+    "Vous êtes à jour !" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're all caught up!"
+          }
+        }
+      }
+    },
     "Vues" : {
       "localizations" : {
         "en" : {
@@ -12399,7 +13895,16 @@
         }
       }
     },
-    "XXXXXXXX" : {},
+    "XXXXXXXX" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "XXXXXXXX"
+          }
+        }
+      }
+    },
     "Yahoo Agenda" : {
       "localizations" : {
         "en" : {
@@ -12963,7 +14468,26 @@
         }
       }
     },
-    "À propos" : {},
+    "À propos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        }
+      }
+    },
+    "À propos de CoproFirst" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About CoproFirst"
+          }
+        }
+      }
+    },
     "À savoir" : {
       "localizations" : {
         "en" : {
@@ -13144,6 +14668,16 @@
         }
       }
     },
+    "Être averti sur ce téléphone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get alerts on this phone"
+          }
+        }
+      }
+    },
     "échéance %@" : {
       "localizations" : {
         "en" : {
@@ -13260,6 +14794,16 @@
     "⛔ %@" : {
       "shouldTranslate" : false
     },
+    "✅ Retenue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "✅ Selected"
+          }
+        }
+      }
+    },
     "✉️ %@" : {
       "shouldTranslate" : false
     },
@@ -13282,6 +14826,16 @@
         }
       }
     },
+    "❌ Rejetée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "❌ Rejected"
+          }
+        }
+      }
+    },
     "⭐" : {
       "shouldTranslate" : false
     },
@@ -13291,6 +14845,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "⭐ Rate"
+          }
+        }
+      }
+    },
+    "🅿️ Parking / Cave" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🅿️ Parking / Cellar"
+          }
+        }
+      }
+    },
+    "🎁 Don" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🎁 Giveaway"
+          }
+        }
+      }
+    },
+    "🎉 Réalisée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🎉 Done"
           }
         }
       }
@@ -13311,6 +14895,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "🏠 Access devices lent by your landlord"
+          }
+        }
+      }
+    },
+    "🏠 Appartement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🏠 Flat"
           }
         }
       }
@@ -13395,12 +14989,32 @@
         }
       }
     },
+    "🏷️ Vente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🏷️ For sale"
+          }
+        }
+      }
+    },
     "🏷️ Vigik" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "🏷️ Vigik"
+          }
+        }
+      }
+    },
+    "👗 Vêtements" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "👗 Clothing"
           }
         }
       }
@@ -13424,6 +15038,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "👥 View by tenant"
+          }
+        }
+      }
+    },
+    "💡 Ouverte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💡 Open"
           }
         }
       }
@@ -13478,6 +15102,16 @@
         }
       }
     },
+    "💻 High-tech" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💻 Electronics"
+          }
+        }
+      }
+    },
     "📁 Archives" : {
       "localizations" : {
         "en" : {
@@ -13498,7 +15132,6 @@
         }
       }
     },
-    "📁 Archives (%lld)" : {},
     "📄 Sous contrat" : {
       "localizations" : {
         "en" : {
@@ -13609,6 +15242,16 @@
         }
       }
     },
+    "📦 Divers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📦 Miscellaneous"
+          }
+        }
+      }
+    },
     "🔁 Remplace %@" : {
       "localizations" : {
         "en" : {
@@ -13649,12 +15292,32 @@
         }
       }
     },
+    "🔍 Recherche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🔍 Wanted"
+          }
+        }
+      }
+    },
     "🔑 Clé" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "🔑 Key"
+          }
+        }
+      }
+    },
+    "🔒 Clôturé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🔒 Closed"
           }
         }
       }
@@ -13689,12 +15352,52 @@
         }
       }
     },
+    "🚗 Véhicule" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🚗 Vehicle"
+          }
+        }
+      }
+    },
+    "🛋️ Mobilier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🛋️ Furniture"
+          }
+        }
+      }
+    },
+    "🛠️ Services" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🛠️ Services"
+          }
+        }
+      }
+    },
     "🛡️ Assurance" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "🛡️ Insurance"
+          }
+        }
+      }
+    },
+    "🫙 Électroménager" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🫙 Appliances"
           }
         }
       }

@@ -12,10 +12,15 @@ struct OngletIdees: View {
     @Environment(\.palette) private var palette
     @State private var filtre: String?
 
-    static let textes = TextesListe(
-        vide: "Aucune idée pour l'instant", videDetail: "Soyez le premier à proposer une idée !",
-        erreur: "Impossible d'afficher les idées", enCours: "Aucune idée en cours",
-        enCoursDetail: "Les idées décidées sont rangées dans les Archives, ci-dessous.", symbole: "lightbulb")
+    static var textes: TextesListe {
+        TextesListe(
+            vide: Langue.texte("Aucune idée pour l'instant"),
+            videDetail: Langue.texte("Soyez le premier à proposer une idée !"),
+            erreur: Langue.texte("Impossible d'afficher les idées"),
+            enCours: Langue.texte("Aucune idée en cours"),
+            enCoursDetail: Langue.texte("Les idées décidées sont rangées dans les Archives, ci-dessous."),
+            symbole: "lightbulb")
+    }
 
     var body: some View {
         let liste = etat.idees
@@ -61,7 +66,7 @@ struct OngletIdees: View {
     private func filtres(compte: Int) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                Pastille(libelle: "Toutes", retenue: filtre == nil) { choisir(nil) }
+                Pastille(libelle: Langue.texte("Toutes"), retenue: filtre == nil) { choisir(nil) }
                 ForEach(RegleCommunaute.statutsIdee, id: \.code) { statut in
                     Pastille(libelle: statut.libelle, retenue: filtre == statut.code) { choisir(statut.code) }
                 }

@@ -262,7 +262,9 @@ struct NotificationsView: View {
     }
 
     private static let squelette = NotificationRecue(
-        id: 0, type: "", titre: "Une alerte de la résidence", corps: "Son texte se charge, sur deux lignes.",
+        id: 0, type: "",
+        titre: "Une alerte de la résidence",  // langue : squelette masqué (redacted), jamais lu
+        corps: "Son texte se charge, sur deux lignes.",  // langue : squelette masqué (redacted), jamais lu
         lue: true, urgente: false, creeLe: .now)
 }
 
