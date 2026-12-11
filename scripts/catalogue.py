@@ -173,11 +173,18 @@ def invites_sans_anglais(projet: str, invites: dict) -> list[str]:
     anglais dans `InfoPlist.xcstrings`, et celles qu'il traduit sans qu'elles existent. Les
     invites s'écrivent toutes dans project.yml (l'iPhone seul en demande) : une invite posée
     ailleurs échapperait à ce juge."""
-    declarees = set(re.findall(r"^\s*(NS\w+UsageDescription):", projet, re.M))
-    traduites = {c for c, e in invites.get("strings", {}).items() if anglais(e) is not None}
+    declarees = dict(re.findall(r'^\s*(NS\w+UsageDescription):\s*"(.*)"\s*$', projet, re.M))
+    entrees = invites.get("strings", {})
+    traduites = {c for c, e in entrees.items() if anglais(e) is not None}
+    # Une invite au catalogue SANS valeur française se lirait par sa clé (« NSCameraUsageDescription »)
+    # à un iPhone en français : le français s'y recopie, égal à celui de project.yml.
+    francais = {c: ((e.get("localizations") or {}).get("fr") or {}).get("stringUnit", {}).get("value")
+                for c, e in entrees.items()}
     return [f"❌ invite {c} sans anglais (CoproFirst/Ressources/InfoPlist.xcstrings)"
-            for c in sorted(declarees - traduites)] + [
-        f"❌ invite {c} traduite mais absente de project.yml" for c in sorted(traduites - declarees)]
+            for c in sorted(set(declarees) - traduites)] + [
+        f"❌ invite {c} traduite mais absente de project.yml" for c in sorted(traduites - set(declarees))] + [
+        f"❌ invite {c} : son français au catalogue n'est pas celui de project.yml (une clé brute s'afficherait)"
+        for c in sorted(set(declarees) & set(entrees)) if francais.get(c) != declarees[c]]
 
 
 def reporter(catalogue: dict, cles: set[str]) -> tuple[int, int]:
@@ -320,9 +327,12 @@ def autotest() -> None:
         assert cles_mortes(cat2, [a, b])[0] == 1 and "Morte" in cles_mortes(cat2, [a, b])[1]
         assert cles_mortes({"strings": {"A": {}, "T": {}}}, [a, b])[0] == 0
     projet = "  NSCameraUsageDescription: \"x\"\n  NSFaceIDUsageDescription: \"y\"\n"
-    invites = {"strings": {"NSCameraUsageDescription": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "c"}}}}}}
+    invites = {"strings": {"NSCameraUsageDescription": {"localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "c"}}, "fr": {"stringUnit": {"value": "x"}}}}}}
     assert invites_sans_anglais(projet, invites) == [
         "❌ invite NSFaceIDUsageDescription sans anglais (CoproFirst/Ressources/InfoPlist.xcstrings)"]
+    del invites["strings"]["NSCameraUsageDescription"]["localizations"]["fr"]
+    assert any("clé brute" in f for f in invites_sans_anglais(projet, invites)), "sans français : refusé"
     assert fautes(cat, glossaire, 0, {}) == [] and not a_traduire("%lld — %@") and a_traduire("%lld lots")
     traduire(cat, {"Mes lots": "My plots"})
     assert any("glossaire" in f for f in fautes(cat, glossaire, 0, {}))

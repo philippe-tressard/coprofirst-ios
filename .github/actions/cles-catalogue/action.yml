@@ -28,4 +28,6 @@ runs:
         name: cles-catalogue-${{ inputs.nom }}
         path: cles-catalogue-${{ inputs.nom }}.json
         retention-days: 3
+        # Un job relancé réécrit ses clés, comme les produits du build.
+        overwrite: true
         if-no-files-found: error
