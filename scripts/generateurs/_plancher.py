@@ -33,3 +33,17 @@ RAISON = (
     "glossaire de la copropriété (coprofirst#3296) : `GET /langue`, `GET /glossaire`, `langue` de "
     "`MeUpdate` et de `UserRead`, tous facultatifs. Montée demandée par l'app en anglais (#540)"
 )
+
+#: Les PIÈCES JOINTES lues au-dessus du plancher : pièce → (version publiée, raison). Seulement
+#: une donnée de BUILD, que l'app n'embarque ni ne décode — le glossaire juge le catalogue, rien
+#: de plus — jamais une route ni un schéma (ceux-là ont leur porte de version, #286). La pièce
+#: se lit à sa version quand elle dépasse celle qu'on génère ; une version au plancher ou
+#: au-dessous ne sert plus, et la génération s'arrête (`_commun.Contexte.piece`) : la retirer.
+PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
+    "glossaire.json": (
+        "v3.144.0",
+        "glossaire 1.1.0 (coprofirst#3344) : relecture terminologique du 11/12/2026, formes courtes "
+        "(`court`) et traductions retirées (`retirees`) que le catalogue doit refuser (#552) ; "
+        "demo.coprofirst.fr sert encore v3.135.0, le plancher n'a pas à monter pour un juge de build",
+    ),
+}

@@ -1,6 +1,6 @@
 {
-  "source": "philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
-  "version": "1.0.0",
+  "source": "philippe-tressard/coprofirst v3.144.0 (pièce au-dessus du plancher v3.135.0, _plancher.PIECES_AU_DESSUS), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
+  "version": "1.1.0",
   "termes": {
     "affaire": {
       "fr": "affaire",
@@ -8,15 +8,27 @@
     },
     "affiche_de_hall": {
       "fr": "affiche de hall",
-      "en": "lobby notice"
+      "en": "hall notice",
+      "retirees": [
+        "lobby"
+      ]
     },
     "ag": {
       "fr": "AG",
-      "en": "general meeting"
+      "en": "general meeting",
+      "court": "Meeting",
+      "retirees": [
+        "GM",
+        "AGM"
+      ]
     },
     "aidant": {
       "fr": "aidant",
       "en": "carer"
+    },
+    "appel_de_charges": {
+      "fr": "appel de charges",
+      "en": "service charge demand"
     },
     "appel_de_fonds": {
       "fr": "appel de fonds",
@@ -28,7 +40,10 @@
     },
     "badge": {
       "fr": "badge",
-      "en": "fob"
+      "en": "access fob",
+      "retirees": [
+        "fob"
+      ]
     },
     "bailleur": {
       "fr": "bailleur",
@@ -40,7 +55,10 @@
     },
     "budget_previsionnel": {
       "fr": "budget prévisionnel",
-      "en": "forecast budget"
+      "en": "annual budget",
+      "retirees": [
+        "forecast budget"
+      ]
     },
     "carnet_d_entretien": {
       "fr": "carnet d'entretien",
@@ -50,9 +68,29 @@
       "fr": "charges",
       "en": "service charges"
     },
+    "charges_generales": {
+      "fr": "charges générales",
+      "en": "general charges"
+    },
+    "charges_speciales": {
+      "fr": "charges spéciales",
+      "en": "specific charges"
+    },
+    "cle_de_repartition": {
+      "fr": "clé de répartition",
+      "en": "apportionment key"
+    },
     "compte_rendu": {
       "fr": "compte rendu",
       "en": "minutes"
+    },
+    "compte_rendu_d_execution": {
+      "fr": "compte rendu",
+      "en": "run report",
+      "court": "report",
+      "retirees": [
+        "minutes of its run"
+      ]
     },
     "conseil_syndical": {
       "fr": "conseil syndical",
@@ -76,15 +114,25 @@
     },
     "cs": {
       "fr": "CS",
-      "en": "council"
+      "en": "co-owners' council",
+      "retirees": [
+        "council"
+      ]
     },
     "diagnostics": {
       "fr": "diagnostics",
-      "en": "surveys"
+      "en": "property reports",
+      "retirees": [
+        "survey"
+      ]
     },
     "exercice": {
       "fr": "exercice",
       "en": "financial year"
+    },
+    "fonds_de_reserve": {
+      "fr": "fonds de réserve",
+      "en": "reserve fund"
     },
     "fonds_de_travaux": {
       "fr": "fonds de travaux",
@@ -98,9 +146,29 @@
       "fr": "lot",
       "en": "unit"
     },
+    "majorite_article_24": {
+      "fr": "majorité de l'article 24",
+      "en": "simple majority (Article 24)"
+    },
+    "majorite_article_25": {
+      "fr": "majorité de l'article 25",
+      "en": "absolute majority (Article 25)"
+    },
+    "majorite_article_26": {
+      "fr": "majorité de l'article 26",
+      "en": "double majority (Article 26)"
+    },
     "mandataire": {
       "fr": "mandataire",
       "en": "letting agent"
+    },
+    "mandataire_en_ag": {
+      "fr": "mandataire",
+      "en": "proxy holder"
+    },
+    "mise_en_concurrence": {
+      "fr": "mise en concurrence",
+      "en": "competitive tendering"
     },
     "ordre_du_jour": {
       "fr": "ordre du jour",
@@ -114,6 +182,10 @@
       "fr": "parties privatives",
       "en": "private parts"
     },
+    "pouvoir": {
+      "fr": "pouvoir",
+      "en": "proxy form"
+    },
     "prestataire": {
       "fr": "prestataire",
       "en": "contractor"
@@ -125,6 +197,10 @@
     "pv": {
       "fr": "PV",
       "en": "minutes"
+    },
+    "quote_part": {
+      "fr": "quote-part",
+      "en": "proportionate share"
     },
     "reglement_de_copropriete": {
       "fr": "règlement de copropriété",
@@ -146,9 +222,28 @@
       "fr": "syndic",
       "en": "managing agent"
     },
+    "syndicat_des_coproprietaires": {
+      "fr": "syndicat des copropriétaires",
+      "en": "co-owners' legal entity"
+    },
     "tantiemes": {
       "fr": "tantièmes",
-      "en": "unit entitlement"
+      "en": "co-ownership shares",
+      "court": "shares",
+      "retirees": [
+        "unit entitlement"
+      ]
+    },
+    "telecommande_de_parking": {
+      "fr": "télécommande de parking",
+      "en": "car park remote",
+      "retirees": [
+        "parking remote"
+      ]
+    },
+    "telecommande_de_portail": {
+      "fr": "télécommande de portail",
+      "en": "gate remote"
     }
   }
 }

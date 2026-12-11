@@ -19,8 +19,10 @@ que plus aucun code n'emploie s'en retire. Les traductions se versent par `tradu
 `verifier` (lancé par `verifier-depot.sh`) refuse : un catalogue illisible ou hors de sa
 forme ; une traduction dont les jetons de format (`%@`, `%lld`…) diffèrent de sa clé ; une
 traduction qui emploie un terme du glossaire du serveur sans sa traduction servie
-(`Langue/Glossaire.json`, la règle de `lint:catalogue` du site), hors des exceptions
-déclarées avec leur raison (`HORS_GLOSSAIRE`) ; plus de clés sans anglais
+(`Langue/Glossaire.json`, la règle de `lint:catalogue` du site, `regles_glossaire.py`), hors des
+exceptions déclarées avec leur raison (`HORS_GLOSSAIRE`) ; une traduction qui emploie une forme
+RETIRÉE du glossaire (« council » seul, « GM », #552), hors `RETIREES_HORS_NOTION` ; une exception
+qui ne sert plus ; plus de clés sans anglais
 que le plafond, qui ne fait que descendre ; une invite de permission d'`Info.plist`
 (`project.yml`) sans son anglais dans `InfoPlist.xcstrings`.
 
@@ -39,7 +41,10 @@ import pathlib
 import re
 import sys
 import tempfile
-import unicodedata
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # sous `python3 -I` aussi
+import regles_glossaire  # noqa: E402
+from regles_glossaire import admis, formes_retirees, termes_employes  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 CATALOGUE = RACINE / "CoproFirst" / "Commun" / "Texte" / "Localizable.xcstrings"
@@ -56,16 +61,16 @@ PLAFOND_SANS_ANGLAIS = 0
 #: raison. La traduction n'y doit pas la traduction servie du terme ; une exception dont la clé
 #: a disparu, ou qui n'emploie plus le terme, est une faute — elle masquerait un retour.
 HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
-    ("La tâche a signalé son démarrage et n’a pas encore rendu son compte rendu.", "compte_rendu"):
-        "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion ; le serveur en fait une entrée distincte, « run report » (coprofirst#3342) : l'exception se retire quand elle sera au glossaire servi",
-    ("La tâche a DÉMARRÉ — elle a écrit son battement de début — mais son compte rendu n'est jamais arrivé. "
-     "Le ménage a donc bien eu lieu ; c'est la chaîne de remontée qui est rompue. Chercher du côté du réseau, "
-     "de la clé de maintenance ou du format de la charge utile, pas du côté de la tâche.", "compte_rendu"):
-        "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion ; le serveur en fait une entrée distincte, « run report » (coprofirst#3342) : l'exception se retire quand elle sera au glossaire servi",
-    ("AG", "ag"):
-        "l'abrégé de la gouttière du carnet (Gouttiere.Nature.abrege) : « general meeting » ne tient pas dans la "
-        "colonne ; « GM », comme l'app Android (#470)",
+    ("Gestion des accès délégués pour les proches aidants : un proche peut consulter à votre place ce qui vous "
+     "est adressé, sans pouvoir agir en votre nom ni que cela constitue une procuration d'assemblée générale.",
+     "pouvoir"):
+        "le verbe « pouvoir », pas un pouvoir d'AG — la même clé, la même raison que GLOSSAIRE_HORS_NOTION du "
+        "site (front/scripts/check-catalogue.mjs de v3.144.0, 11/12/2026)",
 }
+
+#: Les clés dont la traduction emploie une forme RETIRÉE du glossaire hors de sa notion (« report »
+#: d'un rapport qui n'est pas une enquête…) : clé → raison. Vide : aucune n'est admise (#552).
+RETIREES_HORS_NOTION: dict[str, str] = {}
 
 JETON = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSpaA]")
 
@@ -224,34 +229,28 @@ def jetons(texte: str) -> list[str]:
     return sorted(re.sub(r"^%\d+\$", "%", j) for j in JETON.findall(texte.replace("%%", "")))
 
 
-def normal(texte: str) -> str:
-    return unicodedata.normalize("NFC", texte).replace("’", "'").replace("ʼ", "'").lower()
+def _formes(catalogue: dict, cle: str) -> list[str]:
+    """Les traductions d'une clé (ses formes du pluriel comprises) ; aucune si elle n'y est pas."""
+    valeur = anglais(catalogue.get("strings", {}).get(cle, {}))
+    return [] if valeur is None else list(valeur.values()) if isinstance(valeur, dict) else [valeur]
 
 
-def termes_employes(cle: str, glossaire: dict) -> list[dict]:
-    """Les termes du glossaire qu'une clé emploie — les plus longs d'abord, un terme trouvé
-    retire son passage ; un sigle (AG, CS) à la casse près ; le pluriel français est le même
-    terme. La règle de `termesEmployes` du site (`front/scripts/lib-catalogue.mjs`)."""
-    reste = unicodedata.normalize("NFC", cle).replace("’", "'")
-    trouves = []
-    for code, terme in sorted(glossaire.items(), key=lambda t: -len(t[1]["fr"])):
-        francais = terme["fr"]
-        corps = re.escape(francais).replace("'", "['’]")
-        drapeaux = 0 if francais == francais.upper() else re.IGNORECASE
-        m = re.search(rf"(?<![^\W_]){corps}[sx]?(?![^\W_])", reste, drapeaux)
-        if m:
-            trouves.append({"code": code, **terme})
-            reste = reste[: m.start()] + " " * (m.end() - m.start()) + reste[m.end():]
-    return trouves
+def _exception_sert(catalogue: dict, glossaire: dict, cle: str, code: str) -> bool:
+    """La clé emploie encore le terme, et une de ses traductions ne le dit pas comme le glossaire."""
+    termes = [t for t in termes_employes(cle, glossaire) if t["code"] == code]
+    return bool(termes) and any(not admis(texte, termes[0]) for texte in _formes(catalogue, cle))
 
 
 def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS,
-           exceptions: dict | None = None) -> list[str]:
+           exceptions: dict | None = None, retirees_admises: dict | None = None) -> list[str]:
     exceptions = HORS_GLOSSAIRE if exceptions is None else exceptions
+    retirees_admises = RETIREES_HORS_NOTION if retirees_admises is None else retirees_admises
     erreurs = [f"❌ « {cle} » : l'exception au glossaire ({code}) ne sert plus — la retirer de HORS_GLOSSAIRE"
                for cle, code in exceptions
-               if code not in [t["code"] for t in termes_employes(cle, glossaire)] or cle not in catalogue.get(
-                   "strings", {})]
+               if not _exception_sert(catalogue, glossaire, cle, code)]
+    erreurs += [f"❌ « {cle} » : l'exception aux formes retirées ne sert plus — la retirer de RETIREES_HORS_NOTION"
+                for cle in retirees_admises
+                if not any(formes_retirees(t, glossaire) for t in _formes(catalogue, cle))]
     if catalogue.get("sourceLanguage") != "fr" or not isinstance(catalogue.get("strings"), dict):
         return ["❌ catalogue : la langue source doit être le français, et `strings` une table"]
     sans_anglais = []
@@ -269,9 +268,12 @@ def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS
             if jetons(texte) != jetons(cle):
                 erreurs.append(f"❌ « {cle} » → « {texte} » : jetons de format différents")
             for terme in termes_employes(cle, glossaire):
-                if normal(terme["en"]) not in normal(texte) and (cle, terme["code"]) not in exceptions:
+                if not admis(texte, terme) and (cle, terme["code"]) not in exceptions:
                     erreurs.append(f"❌ « {cle} » → « {texte} » : « {terme['fr']} » se traduit "
-                                   f"« {terme['en']} » (glossaire du serveur, {terme['code']})")
+                                   f"« {' » ou « '.join(terme['admises'])} » (glossaire du serveur, {terme['code']})")
+            if cle not in retirees_admises:
+                erreurs += [f"❌ « {cle} » → « {texte} » : « {forme} » est une traduction retirée du glossaire"
+                            for forme in formes_retirees(texte, glossaire)]
     if len(sans_anglais) > plafond:
         exemples = ", ".join(f"« {c} »" for c in sorted(sans_anglais)[:5])
         erreurs.append(f"❌ {len(sans_anglais)} clés sans anglais (plafond {plafond}) : {exemples}…")
@@ -282,12 +284,11 @@ def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS
 
 
 def autotest() -> None:
+    regles_glossaire.autotest()
     glossaire = {"lot": {"fr": "lot", "en": "unit"}, "ag": {"fr": "AG", "en": "general meeting"},
                  "copropriete": {"fr": "copropriété", "en": "co-owned building"},
                  "reglement": {"fr": "règlement de copropriété", "en": "co-ownership rules"}}
-    assert [t["code"] for t in termes_employes("Mes lots", glossaire)] == ["lot"]
     assert [t["code"] for t in termes_employes("Le règlement de copropriété", glossaire)] == ["reglement"]
-    assert termes_employes("Une ag", glossaire) == [] and termes_employes("Pilotage", glossaire) == []
     assert jetons("%1$@ a %lld lots") == jetons("%lld units for %@")
     cat = {"sourceLanguage": "fr", "strings": {}}
     assert reporter(cat, {"Mes lots", "%lld lots"}) == (2, 0)
@@ -298,6 +299,18 @@ def autotest() -> None:
     assert fautes(cat, glossaire, 0, {}) == []
     traduire(cat, {"Mes lots": "My %@ units"})
     assert any("jetons" in f for f in fautes(cat, glossaire, 0, {})), "un jeton ajouté doit être refusé"
+    g2 = {**glossaire, "cs": {"fr": "CS", "en": "co-owners' council", "retirees": ["council"]}}
+    cs = {"sourceLanguage": "fr", "strings": {"Le conseil": {}}}
+    traduire(cs, {"Le conseil": "The council"})
+    assert any("retirée" in f for f in fautes(cs, g2, 0, {}, {})), "une forme retirée doit être refusée"
+    assert fautes(cs, g2, 0, {}, {"Le conseil": "x"}) == []
+    traduire(cs, {"Le conseil": "The co-owners' council"})
+    assert any("RETIREES_HORS_NOTION" in f for f in fautes(cs, g2, 0, {}, {"Le conseil": "x"})), "qui ne sert plus"
+    cs["strings"]["Le CS"] = {}
+    traduire(cs, {"Le CS": "The co-owners' council"})
+    assert any("HORS_GLOSSAIRE" in f for f in fautes(cs, g2, 0, {("Le CS", "cs"): "x"}, {})), "admise : ne sert plus"
+    traduire(cs, {"Le CS": "The board"})
+    assert fautes(cs, g2, 0, {("Le CS", "cs"): "x"}, {}) == [], "une exception qui sert"
     cat["strings"]["Neuve"] = {}
     traduire(cat, {"Mes lots": "My units"})
     assert any("sans anglais (plafond 0)" in f for f in fautes(cat, glossaire, 0, {}))
