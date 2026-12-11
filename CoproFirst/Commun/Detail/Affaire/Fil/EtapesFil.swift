@@ -6,33 +6,46 @@ import Foundation
 /// Les textes du fil d'une affaire (#178) — les titres sont ceux des rubriques du site
 /// (`CorpsCarteTicket`, `ComptesRendusAffaire`, `SyntheseFil`).
 enum TextesFil {
-    static let demande = "La demande"
-    static let suite = "La suite"
-    static let comptesRendus = "Comptes rendus"
-    static let synthese = "La synthèse"
-    static let aucuneSuite = "Aucune suite pour l'instant."
-    static let aucunCompteRendu = "Aucun pour l'instant."
-    static let aucunCompteRenduClos = "Aucun compte rendu."
-    static let comptesRendusIllisibles = "Comptes rendus indisponibles."
-    static let aVenir = "À venir"
-    static let brouillon = "Brouillon à relire, puis valider"
-    static let csEtPresents = "CS et présents"
-    static let partieSynthese = "Synthèse"
-    static let difficultes = "Difficultés"
-    static let amelioration = "Amélioration"
-    static let garderOuvert = "Garder ouvert"
-    static let nePlusGarderOuvert = "Ne plus garder ouvert"
-    static let copier = "Copier le texte"
+    static var demande: String { Langue.texte("La demande") }
+    static var suite: String { Langue.texte("La suite") }
+    static var comptesRendus: String { Langue.texte("Comptes rendus") }
+    static var synthese: String { Langue.texte("La synthèse") }
+    static var aucuneSuite: String { Langue.texte("Aucune suite pour l'instant.") }
+    static var aucunCompteRendu: String { Langue.texte("Aucun pour l'instant.") }
+    static var aucunCompteRenduClos: String { Langue.texte("Aucun compte rendu.") }
+    static var comptesRendusIllisibles: String { Langue.texte("Comptes rendus indisponibles.") }
+    static var aVenir: String { Langue.texte("À venir") }
+    static var brouillon: String { Langue.texte("Brouillon à relire, puis valider") }
+    static var csEtPresents: String { Langue.texte("CS et présents") }
+    static var partieSynthese: String { Langue.texte("Synthèse") }
+    static var difficultes: String { Langue.texte("Difficultés") }
+    static var amelioration: String { Langue.texte("Amélioration") }
+    static var garderOuvert: String { Langue.texte("Garder ouvert") }
+    static var nePlusGarderOuvert: String { Langue.texte("Ne plus garder ouvert") }
+    static var copier: String { Langue.texte("Copier le texte") }
 
-    static func suites(_ nombre: Int) -> String { nombre > 1 ? "\(nombre) suites" : "1 suite" }
+    /// Le nombre passe en `String` : un entier interpolé serait formaté par la langue.
+    static func suites(_ nombre: Int) -> String {
+        nombre > 1 ? Langue.texte("\(String(nombre)) suites") : Langue.texte("1 suite")
+    }
     static func points(_ nombre: Int) -> String {
-        nombre > 1 ? "\(nombre) points CS / Syndic" : "1 point CS / Syndic"
+        nombre > 1 ? Langue.texte("\(String(nombre)) points CS / Syndic") : Langue.texte("1 point CS / Syndic")
     }
     static func dernierPoint(_ debut: Date) -> String {
-        "Dernier point CS / Syndic le \(FormatsDuSite.date(debut))"
+        Langue.texte("Dernier point CS / Syndic le \(FormatsDuSite.date(debut))")
     }
-    static func point(_ debut: Date) -> String { "Point CS / Syndic du \(FormatsDuSite.dateHeure(debut))" }
-    static func validee(_ le: Date?) -> String { le.map { "Validée le \(FormatsDuSite.date($0))" } ?? "Validée" }
+    static func point(_ debut: Date) -> String {
+        Langue.texte("Point CS / Syndic du \(FormatsDuSite.dateHeure(debut))")
+    }
+    static func validee(_ le: Date?) -> String {
+        le.map { Langue.texte("Validée le \(FormatsDuSite.date($0))") } ?? Langue.texte("Validée")
+    }
+
+    /// « Chez le syndic le 9 nov. 2026 » : l'état d'une entrée, à sa date.
+    static func etatLe(_ etat: String, _ date: String) -> String { Langue.texte("\(etat) le \(date)") }
+
+    /// L'auteur d'une entrée qui n'en nomme pas.
+    static var laResidence: String { Langue.texte("La résidence") }
 }
 
 /// Un élément du fil sous une section : une entrée de la suite, un compte rendu, une
@@ -109,7 +122,8 @@ extension EtapeFil {
         let date = FormatsDuSite.date(suite.date)
         let tete =
             suite.nouveauStatut.map {
-                "\(StatutsAffaire.libelle($0, servi: suite.nouveauStatutLibelle, dans: referentiels)) le \(date)"
+                TextesFil.etatLe(
+                    StatutsAffaire.libelle($0, servi: suite.nouveauStatutLibelle, dans: referentiels), date)
             } ?? date
         guard let texte = suite.contenu.map(TexteDuSite.apercu), !texte.isEmpty else { return tete }
         return "\(tete)\(Separateur.tiret)\(texte)"
@@ -117,7 +131,7 @@ extension EtapeFil {
 
     static func element(_ suite: SuiteAffaire, referentiels: ReferentielsAffaires) -> ElementFil {
         let changement = suite.changementDEtat(referentiels)
-        let auteur = suite.auteur ?? "La résidence"
+        let auteur = suite.auteur ?? TextesFil.laResidence
         let ligne = [changement == nil ? nil : auteur, FormatsDuSite.dateHeure(suite.date)].compactMap(\.self)
         return ElementFil(
             id: "suite.\(suite.id)", titre: changement ?? auteur, ligne: ligne.joined(separator: Separateur.point),

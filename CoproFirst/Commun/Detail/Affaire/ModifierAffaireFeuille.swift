@@ -41,7 +41,7 @@ struct ModifierAffaireFeuille: View {
 
     var body: some View {
         // Le mot du bouton (« Modifier ») : « Modifier l'affaire » se tronquait entre les boutons.
-        FeuilleDeSaisie(titre: "Modifier", erreur: erreur) {
+        FeuilleDeSaisie(titre: Langue.texte("Modifier"), erreur: erreur) {
             if affaire.contenuFige {
                 Section {
                     Label(Self.contenuFige, systemImage: "lock")
@@ -70,18 +70,20 @@ struct ModifierAffaireFeuille: View {
 
     /// Le refus que le serveur opposerait (« Modification impossible : le ticket n'est
     /// plus ouvert »), dit avant l'envoi : le crayon reste, pour l'urgence.
-    static let contenuFige = "L'affaire n'est plus ouverte : son contenu ne se modifie plus. Son urgence, si."
+    nonisolated static var contenuFige: String {
+        Langue.texte("L'affaire n'est plus ouverte : son contenu ne se modifie plus. Son urgence, si.")
+    }
 
     private func envoyer() async {
         guard let service = parcours.service.gestesAffaire else {
-            erreur = "Ce geste n'est pas disponible ici."
+            erreur = AvisDuGeste.indisponible
             return
         }
         envoi = true
         defer { envoi = false }
         do {
             try await service.enregistrer(saisie.edition(depuis: affaire), de: affaire.id, dans: installation)
-            envoyee(affaire.estActualite ? "Actualité modifiée" : "Affaire modifiée")
+            envoyee(affaire.estActualite ? Langue.texte("Actualité modifiée") : Langue.texte("Affaire modifiée"))
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
         }

@@ -30,7 +30,7 @@ struct MessageAffaire: Identifiable, Hashable, Sendable {
     let pieces: PiecesJointes
 
     /// Ce que la bulle dit de son auteur : « Vous », le nom servi, la qualité servie, ou rien.
-    var auteur: String? { deMoi ? "Vous" : nom?.nulSiVide ?? qualite }
+    var auteur: String? { deMoi ? Langue.texte("Vous") : nom?.nulSiVide ?? qualite }
 }
 
 extension MessageAffaire {

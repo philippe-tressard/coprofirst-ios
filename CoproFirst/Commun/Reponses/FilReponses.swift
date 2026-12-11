@@ -39,7 +39,7 @@ final class RetraitDeReponse {
 extension View {
     /// « Supprimer définitivement » une réponse du fil — la boîte du site, en rouge.
     func confirmationDeRetrait(_ retrait: RetraitDeReponse, gestes: GestesReponses) -> some View {
-        confirmationDialog(
+        self.confirmationDialog(
             "Supprimer définitivement",
             isPresented: Binding(get: { retrait.aRetirer != nil }, set: { if !$0 { retrait.aRetirer = nil } }),
             titleVisibility: .visible, presenting: retrait.aRetirer
@@ -68,7 +68,7 @@ struct FilReponses: View {
     let gestes: GestesReponses
     /// Tenu par l'écran, qui pose `.confirmationDeRetrait` sur sa liste.
     let retrait: RetraitDeReponse
-    var invite = "Votre réponse…"
+    var invite = Langue.texte("Votre réponse…")
     /// L'en-tête de la section ; celui de la Communauté par défaut.
     var entete: (Int) -> String = FilReponses.enteteReponses
     @Environment(\.palette) private var palette
@@ -79,9 +79,9 @@ struct FilReponses: View {
     /// « 💬 Répondre », « 💬 1 réponse », « 💬 3 réponses » — le bouton du site.
     nonisolated static func enteteReponses(_ nombre: Int) -> String {
         switch nombre {
-        case 0: "💬 Répondre"
-        case 1: "💬 1 réponse"
-        default: "💬 \(nombre) réponses"
+        case 0: Langue.texte("💬 Répondre")
+        case 1: Langue.texte("💬 1 réponse")
+        default: Langue.texte("💬 \(String(nombre)) réponses")
         }
     }
 
@@ -185,7 +185,7 @@ private struct LigneReponse: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             FlowEtiquettes(espace: 6) {
-                Text(reponse.auteurNom ?? "Un résident")
+                Text(reponse.auteurNom ?? Langue.texte("Un résident"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(palette.text)
                 if let batiment = reponse.auteurBatiment { PastilleTeinte(libelle: batiment, badge: "badge-gray") }

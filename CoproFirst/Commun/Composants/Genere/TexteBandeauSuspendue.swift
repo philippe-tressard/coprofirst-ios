@@ -9,10 +9,10 @@
 /// Le bandeau d'une installation suspendue par la référence, en lecture seule (R6).
 enum TexteBandeauSuspendue {
     /// `BANDEAU_SUSPENDUE.titre`
-    static let titre = "Installation suspendue"
+    static var titre: String { Langue.texte("Installation suspendue") }
     /// `BANDEAU_SUSPENDUE.precision`
-    static let precision = "lecture seule"
+    static var precision: String { Langue.texte("lecture seule") }
     /// `BANDEAU_SUSPENDUE.texte`
-    static let texte = "Tout reste consultable, mais rien ne peut être ajouté ni modifié. L’administrateur de la copropriété peut en exporter les données ; l’opérateur de l’installation s’adresse à la référence pour la rétablir."
+    static var texte: String { Langue.texte("Tout reste consultable, mais rien ne peut être ajouté ni modifié. L’administrateur de la copropriété peut en exporter les données ; l’opérateur de l’installation s’adresse à la référence pour la rétablir.") }
 }
 // swiftlint:enable line_length

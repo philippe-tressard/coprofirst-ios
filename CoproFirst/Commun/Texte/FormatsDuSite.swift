@@ -256,12 +256,13 @@ enum FormatsDuSite {
     static func octets(_ valeur: Int?) -> String {
         guard let valeur else { return tiret }
         let octets = Double(valeur)
-        if octets < 1024 { return "\(nombre(octets.rounded())) o" }
+        // Les unités se traduisent (« Ko » → « KB ») ; le nombre est déjà formaté (#540).
+        if octets < 1024 { return Langue.texte("\(nombre(octets.rounded())) o") }
         let ko = octets / 1024
-        if ko < 1023.5 { return "\(nombre(ko.rounded())) Ko" }
+        if ko < 1023.5 { return Langue.texte("\(nombre(ko.rounded())) Ko") }
         let mo = ko / 1024
-        if mo < 1023.95 { return "\(fixe(mo, decimales: 1)) Mo" }
-        return "\(fixe(mo / 1024, decimales: 2)) Go"
+        if mo < 1023.95 { return Langue.texte("\(fixe(mo, decimales: 1)) Mo") }
+        return Langue.texte("\(fixe(mo / 1024, decimales: 2)) Go")
     }
 
     /// Un nombre à décimales FIXES (`minimumFractionDigits` = `maximumFractionDigits`).

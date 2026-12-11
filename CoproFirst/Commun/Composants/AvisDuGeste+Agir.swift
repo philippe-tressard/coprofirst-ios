@@ -5,7 +5,7 @@ import SwiftUI
 
 extension AvisDuGeste {
     /// Un service que la session ne réalise pas (l'aperçu, une session sans API).
-    static let indisponible = "Ce geste n'est pas disponible ici."
+    static var indisponible: String { Langue.texte("Ce geste n'est pas disponible ici.") }
 
     /// Un geste qui s'annonce par l'avis, écrit une fois (le bandeau et l'Historique d'une
     /// affaire, le Règlement, le Profil — #286) : sans service, la phrase « pas

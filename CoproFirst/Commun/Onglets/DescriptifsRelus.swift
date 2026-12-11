@@ -13,17 +13,25 @@
 /// une ligne qui ne sert plus. Un écran affiche ses descriptifs par `affiches(_:page:)`,
 /// jamais la table générée directement.
 enum DescriptifsRelus {
-    /// `page.onglet` → pourquoi l'app ne l'affiche pas.
+    /// `page.onglet` → pourquoi l'app ne l'affiche pas — une raison pour qui relit le code,
+    /// jamais affichée : elle ne se traduit pas (`// langue : interne`, #540).
     static let tus: [String: String] = [
-        "mon-lot.badges": "décrit la page web (« bouton … en haut à droite », un lien de la FAQ)",
-        "mon-lot.telecommandes": "décrit la page web (« bouton … en haut à droite », un lien de la FAQ)",
+        "mon-lot.badges":
+            "décrit la page web (« bouton … en haut à droite », un lien de la FAQ)",  // langue : interne
+        "mon-lot.telecommandes":
+            "décrit la page web (« bouton … en haut à droite », un lien de la FAQ)",  // langue : interne
 
-        "espace-cs.reporting": "promet l'export ; l'app le dit sous le suivi (TextesReporting.surLeSite, #358)",
-        "espace-cs.badges": "« à tenir à jour et à exporter » ; l'app n'en est que la consultation (#355)",
-        "espace-cs.annonces-hall": "promet le PDF à la charte, qui reste au site",
+        "espace-cs.reporting":
+            "promet l'export ; l'app le dit sous le suivi (TextesReporting.surLeSite, #358)",  // langue : interne
+        "espace-cs.badges":
+            "« à tenir à jour et à exporter » ; l'app n'en est que la consultation (#355)",  // langue : interne
+        "espace-cs.annonces-hall":
+            "promet le PDF à la charte, qui reste au site",  // langue : interne
 
-        "admin.utilisateurs": "promet la modification d'un compte, qui reste au site",
-        "admin.maintenance": "promet la garde des données (lancer, vérifier, exporter), qui reste au site",
+        "admin.utilisateurs":
+            "promet la modification d'un compte, qui reste au site",  // langue : interne
+        "admin.maintenance":
+            "promet la garde des données (lancer, vérifier, exporter), qui reste au site",  // langue : interne
     ]
 
     /// `page.onglet` → l'empreinte du texte relu : il ne promet rien de ce qui reste au site.

@@ -75,7 +75,9 @@ enum TexteDuSite {
 
     /// Ce qu'une feuille dit sous un texte qu'elle montre sans le modifier (`saisi(html:)`
     /// rend `nil`) : la description d'une affaire, le texte d'une suite.
-    static let miseEnFormeAuSite = "Sa mise en forme (gras, listes, liens) se modifie depuis le site."
+    static var miseEnFormeAuSite: String {
+        Langue.texte("Sa mise en forme (gras, listes, liens) se modifie depuis le site.")
+    }
 
     /// Un lien sûr : absolu, d'un schéma de la liste blanche, sans caractère de
     /// contrôle (`java\tscript:` ne passe pas) — sinon `nil`, et le texte reste inerte.

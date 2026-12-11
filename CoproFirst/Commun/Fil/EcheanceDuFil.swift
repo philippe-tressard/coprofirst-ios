@@ -61,14 +61,12 @@ struct EcheanceDuFil: Hashable, Sendable {
 
     /// Ce que VoiceOver lit, comme le titre de la vignette du site : « J-8, prévu le
     /// 17 novembre 2026 », « prévu du 17 novembre 2026 au 19 novembre 2026 ».
+    /// Une phrase entière par cas (#540).
     var enClair: String {
-        let quand =
-            fin.map { "du \(FormatsDuSite.dateLongue(debut)) au \(FormatsDuSite.dateLongue($0))" }
-            ?? "le \(FormatsDuSite.dateLongue(debut))"
-        return [libelle, "\(Textes.prevu) \(quand)"].compactMap { $0 }.joined(separator: ", ")
-    }
-
-    enum Textes {
-        static let prevu = "prévu"
+        let premier = FormatsDuSite.dateLongue(debut)
+        let prevu =
+            fin.map { Langue.texte("prévu du \(premier) au \(FormatsDuSite.dateLongue($0))") }
+            ?? Langue.texte("prévu le \(premier)")
+        return [libelle, prevu].compactMap { $0 }.joined(separator: ", ")
     }
 }

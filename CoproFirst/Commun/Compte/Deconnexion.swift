@@ -18,26 +18,29 @@ enum GesteDeSortie: Identifiable {
 
     var titre: String {
         switch self {
-        case .deconnecter(let installation): "Se déconnecter de \(installation.nom) ?"
-        case .oublierTout: "Oublier toutes les résidences ?"
+        case .deconnecter(let installation): Langue.texte("Se déconnecter de \(installation.nom) ?")
+        case .oublierTout: Langue.texte("Oublier toutes les résidences ?")
         }
     }
 
     var message: String {
         switch self {
+        // Une phrase entière par cas (Face ID, Touch ID… ou sans biométrie).
         case .deconnecter:
-            "Vous reviendrez à l'écran de connexion. "
-                + (Biometrie.materiel.nom.map { "\($0) vous sera de nouveau proposé." }
-                    ?? "Garder votre session vous sera de nouveau proposé.")
+            Biometrie.materiel.nom.map {
+                Langue.texte("Vous reviendrez à l'écran de connexion. \($0) vous sera de nouveau proposé.")
+            }
+                ?? Langue.texte(
+                    "Vous reviendrez à l'écran de connexion. Garder votre session vous sera de nouveau proposé.")
         case .oublierTout:
-            "Chaque session sera fermée et l'app reviendra à son accueil, comme neuve."
+            Langue.texte("Chaque session sera fermée et l'app reviendra à son accueil, comme neuve.")
         }
     }
 
     var bouton: String {
         switch self {
-        case .deconnecter: "Se déconnecter"
-        case .oublierTout: "Oublier toutes les résidences"
+        case .deconnecter: Langue.texte("Se déconnecter")
+        case .oublierTout: Langue.texte("Oublier toutes les résidences")
         }
     }
 }

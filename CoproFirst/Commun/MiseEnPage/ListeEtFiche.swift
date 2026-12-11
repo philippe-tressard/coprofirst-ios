@@ -114,7 +114,8 @@ struct ListeEtFiche<Element: Hashable, Liste: View, Fiche: View, Vide: View>: Vi
             \.choixDeFiche,
             ChoixDeFiche(enPile: disposition == .pile) { valeur in
                 guard let element = valeur.base as? Element else {
-                    return assertionFailure("LienDeFiche de \(type(of: valeur.base)) dans une liste de \(Element.self)")
+                    return assertionFailure(
+                        "LienDeFiche de \(type(of: valeur.base)) dans une liste de \(Element.self)")  // langue : debug
                 }
                 selection = element
             })
@@ -210,5 +211,5 @@ enum Partage: Equatable, Sendable {
 }
 
 enum ListeEtFicheTextes {
-    static let aucuneSelection = "Aucune sélection"
+    static var aucuneSelection: String { Langue.texte("Aucune sélection") }
 }

@@ -69,7 +69,7 @@ struct BandeauAffaire: ViewModifier {
             // Tous les champs de l'affaire : la feuille s'ouvre en grand.
             ModifierAffaireFeuille(affaire: affaire, installation: installation, envoyee: envoyee)
         default:
-            RepondreFeuille(affaire: affaire, installation: installation) { envoyee("Réponse envoyée") }
+            RepondreFeuille(affaire: affaire, installation: installation) { envoyee(Langue.texte("Réponse envoyée")) }
                 .feuilleACrans()
         }
     }
@@ -120,7 +120,7 @@ struct BandeauAffaire: ViewModifier {
             get: { option.active(dans: affaire) },
             set: { active in
                 Task {
-                    await geste(active ? option.etat : "\(option.etat) : retiré") { service in
+                    await geste(active ? option.etat : Langue.texte("\(option.etat) : retiré")) { service in
                         try await service.regler(option, active: active, de: affaire.id, dans: installation)
                     }
                 }
@@ -128,7 +128,7 @@ struct BandeauAffaire: ViewModifier {
     }
 
     private func archiver() async {
-        await geste("Affaire archivée — elle rejoint l'onglet Archives") { service in
+        await geste(Langue.texte("Affaire archivée — elle rejoint l'onglet Archives")) { service in
             try await service.archiverAffaire(affaire.id, dans: installation)
         }
     }

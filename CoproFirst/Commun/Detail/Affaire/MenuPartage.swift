@@ -39,7 +39,7 @@ struct MenuPartage<Icone: View>: View {
             if let adresse {
                 Button {
                     UIPasteboard.general.url = adresse
-                    avis.dire("Lien copié")
+                    avis.dire(Langue.texte("Lien copié"))
                 } label: {
                     Label("Copier le lien", systemImage: "link")
                 }
@@ -145,5 +145,5 @@ enum EtatRendezVous: Hashable, Sendable {
     case echec(String)
 
     /// La phrase du site quand le rendez-vous ne se lit pas (`MenuPartage.svelte`).
-    static let indisponibles = "Les agendas en ligne ne sont pas disponibles."
+    static var indisponibles: String { Langue.texte("Les agendas en ligne ne sont pas disponibles.") }
 }

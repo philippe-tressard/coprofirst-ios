@@ -56,9 +56,12 @@ struct BandeauInstallation: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    static let titre = "\(TexteBandeauSuspendue.titre)\(Separateur.tiret)\(TexteBandeauSuspendue.precision)."
+    /// Calculés : leurs morceaux se lisent dans la langue appliquée (#540).
+    nonisolated static var titre: String {
+        "\(TexteBandeauSuspendue.titre)\(Separateur.tiret)\(TexteBandeauSuspendue.precision)."
+    }
     /// Ce que VoiceOver lit, d'une traite.
-    static let phrase = "\(titre) \(TexteBandeauSuspendue.texte)"
+    nonisolated static var phrase: String { "\(titre) \(TexteBandeauSuspendue.texte)" }
 }
 
 extension View {

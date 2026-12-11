@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pathlib
 
-from generateurs._commun import chaine, ecrire_table
+from generateurs._commun import ecrire_table, texte
 
 SOURCES: list[str] = []  # bandeauSuspendue de tables-clients.json
 SORTIE = pathlib.Path("CoproFirst/Commun/Composants/Genere/TexteBandeauSuspendue.swift")
@@ -28,7 +28,9 @@ def generer(ctx) -> str:
             isinstance(publie[c], str) and publie[c].strip() for c in CLES):
         raise SystemExit(f"❌ bandeauSuspendue : forme inattendue (clés attendues : {', '.join(CLES)}) — "
                          "l'app doit l'apprendre")
-    corps = "".join(f"    /// `BANDEAU_SUSPENDUE.{cle}`\n    static let {cle} = {chaine(publie[cle])}\n" for cle in CLES)
+    # Des textes affichés (#540) : `static var` calculés, résolus dans la langue appliquée.
+    corps = "".join(f"    /// `BANDEAU_SUSPENDUE.{cle}`\n    static var {cle}: String {{ {texte(publie[cle])} }}\n"
+                    for cle in CLES)
     ecrire_table(ctx, SORTIE, ctx.provenance_tables("bandeauSuspendue"), "TexteBandeauSuspendue",
                  "Le bandeau d'une installation suspendue par la référence, en lecture seule (R6).", corps)
     return f"bandeau « {publie['titre']} »"

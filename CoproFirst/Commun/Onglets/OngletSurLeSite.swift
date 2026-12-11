@@ -7,8 +7,10 @@ extension OngletDuSite {
     /// La dernière pastille d'une page dont l'app ne porte qu'une partie : les autres
     /// onglets, chacun avec son lien vers le site. Ce n'est pas un onglet du site — il n'a
     /// ni réserve ni descriptif servi, et ne s'ouvre que là où il en reste (`CadreAOnglets`).
-    static let surLeSite = OngletDuSite(
-        id: "sur-le-site", libelle: "Sur le site", reserve: nil, ouvertOperateur: true)
+    /// Calculé : son libellé se lit dans la langue appliquée (#540).
+    static var surLeSite: OngletDuSite {
+        OngletDuSite(id: "sur-le-site", libelle: Langue.texte("Sur le site"), reserve: nil, ouvertOperateur: true)
+    }
 }
 
 /// « Sur le site » : les onglets que ce compte ouvre sur le site et que l'app ne porte
@@ -22,8 +24,9 @@ struct OngletSurLeSite: View {
     let adresse: URL
     @Environment(\.palette) private var palette
 
-    static let descriptifPropre =
-        "Ces onglets se règlent sur le site de la résidence : chacun s'y ouvre dans le navigateur."
+    nonisolated static var descriptifPropre: String {
+        Langue.texte("Ces onglets se règlent sur le site de la résidence : chacun s'y ouvre dans le navigateur.")
+    }
 
     /// Le descriptif de la pastille, sous la barre.
     static func descriptif(_ onglet: OngletDuSite) -> String? {

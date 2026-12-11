@@ -15,14 +15,14 @@ enum GesteAffaire: String, CaseIterable, Identifiable, Sendable {
 
     var libelle: String {
         switch self {
-        case .partager: "Partager"
+        case .partager: Langue.texte("Partager")
         case .signaler: TextesSignalement.titre
-        case .repondre: "Répondre"
-        case .suite: "Ajouter une suite"
+        case .repondre: Langue.texte("Répondre")
+        case .suite: Langue.texte("Ajouter une suite")
         // « Modifier » tout court, comme le site : on est sur l'affaire.
-        case .modifier: "Modifier"
-        case .options: "Options"
-        case .archiver: "Archiver"
+        case .modifier: Langue.texte("Modifier")
+        case .options: Langue.texte("Options")
+        case .archiver: Langue.texte("Archiver")
         }
     }
 

@@ -113,7 +113,7 @@ struct CarteDuFil: View {
 
     @ViewBuilder
     private func enTete(_ nature: NatureDuFil) -> some View {
-        Text(element.urgent ? "Urgent" : nature.libelle)
+        Text(element.urgent ? Langue.texte("Urgent") : nature.libelle)
             .font(.caption.weight(.bold))
             .foregroundStyle(element.urgent ? palette.danger : palette[keyPath: nature.couleur])
         Text(FormatsDuSite.heure(element.date))
@@ -123,7 +123,7 @@ struct CarteDuFil: View {
     }
 
     private func libelleVocal(_ nature: NatureDuFil) -> Text {
-        var morceaux = [element.urgent ? "Urgent" : nature.libelle, element.titre]
+        var morceaux = [element.urgent ? Langue.texte("Urgent") : nature.libelle, element.titre]
         if let classe = element.natureEnPastille { morceaux.append(classe.libelle) }
         morceaux.append(FormatsDuSite.heure(element.date))
         if let echeance = element.echeance { morceaux.append(echeance.enClair) }

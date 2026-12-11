@@ -76,7 +76,7 @@ struct FilAffaire: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("fil.etape.\(etape.cle.rawValue)")
-        .accessibilityValue(etape.pliable ? (pliee ? "Repliée" : "Dépliée") : "")
+        .accessibilityValue(etape.pliable ? (pliee ? Langue.texte("Repliée") : Langue.texte("Dépliée")) : "")
         .onTapGesture { if etape.pliable { depliage.basculerPli(etape.cle) } }
         .accessibilityAction { if etape.pliable { depliage.basculerPli(etape.cle) } }
     }

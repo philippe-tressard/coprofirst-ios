@@ -26,7 +26,7 @@ struct RaccourciClavier: View {
 }
 
 enum TextesClavier {
-    static let actualiser = "Actualiser"
-    static let nouvelleAffaire = "Nouvelle affaire"
-    static let rechercher = "Rechercher"
+    static var actualiser: String { Langue.texte("Actualiser") }
+    static var nouvelleAffaire: String { Langue.texte("Nouvelle affaire") }
+    static var rechercher: String { Langue.texte("Rechercher") }
 }
