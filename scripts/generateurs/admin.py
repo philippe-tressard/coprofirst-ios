@@ -12,12 +12,16 @@
   (`attributsRole`, `attributsStatut`) — les libellés eux-mêmes sont dans
   `Charte/RolesUtilisateur.swift`.
 
+Les descriptifs, les noms de tâches, les libellés et aides des statuts et les statuts
+abrégés sont des textes AFFICHÉS : des `static var` calculés par `Langue.texte` (#540) ;
+les adresses, teintes et codes ne se traduisent pas.
+
 → `CoproFirst/Fonctions/Admin/Genere/TablesAdmin.swift`.
 """
 
 from __future__ import annotations
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table
+from generateurs._commun import FONCTIONS, chaine, ecrire_table, marque_code, tableau_calcule, texte
 
 SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas dans les sources
 
@@ -25,11 +29,16 @@ SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas
 TABLES = ("pages", "libellesTache", "statutsTache", "attributsRole", "attributsStatut")
 
 
-def _dictionnaire(nom: str, valeurs: list[tuple[str, str]], doc: str) -> str:
+def _dictionnaire(nom: str, valeurs: list[tuple[str, str]], doc: str, traduits: bool = False) -> str:
+    """Un dictionnaire `[String: String]` par code servi ; `traduits` : ses valeurs sont des
+    textes AFFICHÉS, recalculés à chaque lecture dans la langue appliquée (#540)."""
+    if traduits:
+        return f"    /// {doc}\n" + tableau_calcule(nom, "[String: String]", [
+            f"            {chaine(c)}: {texte(v)},{marque_code(c)}\n" for c, v in valeurs])
     return (
         f"    /// {doc}\n"
         f"    static let {nom}: [String: String] = [\n"
-        + "".join(f"        {chaine(c)}: {chaine(v)},\n" for c, v in valeurs)
+        + "".join(f"        {chaine(c)}: {chaine(v)},{marque_code(c)}\n" for c, v in valeurs)
         + "    ]\n"
     )
 
@@ -55,15 +64,15 @@ def generer(ctx) -> str:
         raise SystemExit("❌ la table attributsRole ou attributsStatut change de forme")
     corps = (
         _dictionnaire("descriptifs", [(o["id"], o["descriptif"]) for o in onglets if o.get("descriptif")],
-                      "Le descriptif de chaque onglet de la page `admin` (texte du site).")
+                      "Le descriptif de chaque onglet de la page `admin` (texte du site).", traduits=True)
         + _dictionnaire("routes", [(o["id"], o["route"]) for o in onglets],
                         "L'adresse de chaque onglet sur le site, sous celle de la résidence.")
         + _dictionnaire("libellesTache", list(libelles.items()),
-                        "Le nom de chaque tâche planifiée (`LIBELLE_TACHE`), par son code servi.")
+                        "Le nom de chaque tâche planifiée (`LIBELLE_TACHE`), par son code servi.", traduits=True)
         + _dictionnaire("libellesStatut", [(c, s["libelle"]) for c, s in statuts.items()],
-                        "Le libellé de chaque statut de santé d'une tâche.")
+                        "Le libellé de chaque statut de santé d'une tâche.", traduits=True)
         + _dictionnaire("aidesStatut", [(c, s["aide"]) for c, s in statuts.items()],
-                        "Ce que chaque statut veut dire, en une phrase du site.")
+                        "Ce que chaque statut veut dire, en une phrase du site.", traduits=True)
         + _dictionnaire("teintesStatut", [(c, s["classe"]) for c, s in statuts.items()],
                         "La teinte de chaque statut : la classe `badge-*` du site (`PastilleTeinte`).")
         + _dictionnaire("teintesRole", [(c, r["badge"]) for c, r in roles.items()],
@@ -71,7 +80,7 @@ def generer(ctx) -> str:
         + _dictionnaire("teintesStatutCompte", [(c, r["badge"]) for c, r in statuts_compte.items()],
                         "La teinte d'un statut de compte (`BADGE_STATUT`) ; gris pour une clé inconnue.")
         + _dictionnaire("abregesStatutCompte", [(c, r["abrege"]) for c, r in statuts_compte.items()],
-                        "Un statut de compte abrégé, pour une liste dense (`LIBELLES_STATUT_ABREGE`).")
+                        "Un statut de compte abrégé, pour une liste dense (`LIBELLES_STATUT_ABREGE`).", traduits=True)
         + "    /// Les statuts de compte dans l'ordre du site : le filtre « Type » des utilisateurs.\n"
         + f"    static let ordreStatutsCompte: [String] = [{', '.join(chaine(c) for c in statuts_compte)}]\n"
     )

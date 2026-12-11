@@ -49,9 +49,11 @@ enum OngletsAdmin {
 
 /// Les mots du cadre et ce que les onglets partagent.
 enum TextesAdmin {
-    static let reserve = "Le paramétrage est réservé à l'administration et à l'opérateur de la plateforme."
-    static let serviceAbsent = "Cet onglet n'est pas disponible avec cette résidence."
-    static let surLeSite = "Sur le site"
+    static var reserve: String {
+        Langue.texte("Le paramétrage est réservé à l'administration et à l'opérateur de la plateforme.")
+    }
+    static var serviceAbsent: String { Langue.texte("Cet onglet n'est pas disponible avec cette résidence.") }
+    static var surLeSite: String { Langue.texte("Sur le site") }
 }
 
 /// Ce qu'un onglet du Paramétrage laisse au site : une phrase, et le lien vers l'onglet

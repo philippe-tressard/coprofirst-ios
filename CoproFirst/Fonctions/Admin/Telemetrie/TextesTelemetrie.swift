@@ -6,47 +6,66 @@ import Foundation
 /// Les mots de « Télémétrie », repris du site (`OngletTelemetrie.svelte`,
 /// `FrequentationTelemetrie.svelte`, `TopPages.svelte`, `CanauxAcces.svelte`).
 enum TextesTelemetrie {
-    static let chargement = "Chargement des statistiques…"
-    static let erreur = "Impossible d’afficher les statistiques"
-    static let vide = "Aucune donnée de télémétrie"
-    static let videMessage = "Les données apparaîtront après les premières visites."
-    static let sansGestionnaire = "Sans le gestionnaire du site"
-    static let aucunGestionnaire =
-        "Aucun gestionnaire du site n’est désigné (Copropriété › Fonctionnement) : le filtre « sans le "
-        + "gestionnaire du site » n’a donc rien à écarter."
+    static var chargement: String { Langue.texte("Chargement des statistiques…") }
+    static var erreur: String { Langue.texte("Impossible d’afficher les statistiques") }
+    static var vide: String { Langue.texte("Aucune donnée de télémétrie") }
+    static var videMessage: String { Langue.texte("Les données apparaîtront après les premières visites.") }
+    static var sansGestionnaire: String { Langue.texte("Sans le gestionnaire du site") }
+    static var aucunGestionnaire: String {
+        Langue.texte("""
+            Aucun gestionnaire du site n’est désigné (Copropriété › Fonctionnement) : le filtre « sans le \
+            gestionnaire du site » n’a donc rien à écarter.
+            """)
+    }
     /// `avecAcces` : la résidence sert la répartition par accès (contrat 1.31.0), que le
-    /// filtre écarte aussi.
+    /// filtre écarte aussi. Deux phrases entières, avec ou sans la répartition ; la date de
+    /// la bascule, une phrase de plus.
     static func filtreApplique(jusquAu: String?, avecAcces: Bool = false) -> String {
         let base =
-            "Les vues du gestionnaire du site sont écartées des indicateurs, du graphe, "
-            + (avecAcces ? "de la répartition par accès, " : "") + "des pages, des "
-            + "utilisateurs, de « Qui vient » et des arrivées par notification. Les erreurs, les gestes et "
-            + "les durées d’affichage, sans compte, ne changent pas."
+            avecAcces
+            ? Langue.texte("""
+                Les vues du gestionnaire du site sont écartées des indicateurs, du graphe, de la répartition par \
+                accès, des pages, des utilisateurs, de « Qui vient » et des arrivées par notification. Les erreurs, \
+                les gestes et les durées d’affichage, sans compte, ne changent pas.
+                """)
+            : Langue.texte("""
+                Les vues du gestionnaire du site sont écartées des indicateurs, du graphe, des pages, des \
+                utilisateurs, de « Qui vient » et des arrivées par notification. Les erreurs, les gestes et les \
+                durées d’affichage, sans compte, ne changent pas.
+                """)
         guard let jusquAu else { return base }
-        return base + " Jusqu’au \(FormatsDuSite.date(jusquAu)), les agrégats ne distinguaient pas le "
-            + "gestionnaire : ses vues y restent comptées."
+        let date = FormatsDuSite.date(jusquAu)
+        return base + " "
+            + Langue.texte(
+                "Jusqu’au \(date), les agrégats ne distinguaient pas le gestionnaire : ses vues y restent comptées.")
     }
-    static let pagesVues = "Pages les plus vues"
-    static let acces = "Accès : site ou application"
-    static let unSeulAcces = "L’application ne compte ses pages vues que depuis la version qui les envoie."
-    static let utilisateursParAcces =
-        "Un utilisateur qui passe par le site et par l’application compte dans les deux lignes : les "
-        + "utilisateurs ne s’additionnent pas."
+    static var pagesVues: String { Langue.texte("Pages les plus vues") }
+    static var acces: String { Langue.texte("Accès : site ou application") }
+    static var unSeulAcces: String {
+        Langue.texte("L’application ne compte ses pages vues que depuis la version qui les envoie.")
+    }
+    static var utilisateursParAcces: String {
+        Langue.texte("""
+            Un utilisateur qui passe par le site et par l’application compte dans les deux lignes : les \
+            utilisateurs ne s’additionnent pas.
+            """)
+    }
 
     /// « 37 vues · 25 % » : la part servie, jamais recalculée.
     static func vuesEtPart(_ canal: PartCanal) -> String {
-        "\(FormatsDuSite.nombre(canal.vues)) vues\(Separateur.point)\(FormatsDuSite.nombre(canal.part)) %"
+        let (vues, part) = (FormatsDuSite.nombre(canal.vues), FormatsDuSite.nombre(canal.part))
+        return Langue.texte("\(vues) vues\(Separateur.point)\(part) %")
     }
 
     /// Les comptes venus par ce canal ; « — » quand le serveur ne les connaît pas.
     static func utilisateurs(_ canal: PartCanal) -> String {
-        canal.visiteurs.map { "\(FormatsDuSite.nombre($0)) utilisateurs" } ?? "—"
+        canal.visiteurs.map { utilisateurs($0) } ?? "—"
     }
 
     /// Le pied du bloc : un seul canal, ou des utilisateurs qui ne s'additionnent pas.
     static func piedAcces(_ canaux: [PartCanal]) -> String? {
         if canaux.count == 1, let seul = canaux.first {
-            return "Toutes les vues de la période viennent de : \(seul.libelle). " + unSeulAcces
+            return Langue.texte("Toutes les vues de la période viennent de : \(seul.libelle).") + " " + unSeulAcces
         }
         return canaux.contains { $0.visiteurs != nil } ? utilisateursParAcces : nil
     }
@@ -55,31 +74,36 @@ enum TextesTelemetrie {
     static func accesDe(_ page: TableauTelemetrie.PageVue) -> String {
         page.canaux.map { "\($0.libelle)\u{00A0}\(FormatsDuSite.nombre($0.vues))" }.joined(separator: Separateur.point)
     }
-    static let utilisateursActifs = "Utilisateurs actifs"
-    static let periode = "Période"
-    static let vuesAxe = "Vues"
-    static let surLeSite =
-        "Les erreurs vues par les résidents, « Qui vient », le retour des comptes, les gestes aboutis, les "
-        + "arrivées par notification et les durées d’affichage se consultent sur le site."
+    static var utilisateursActifs: String { Langue.texte("Utilisateurs actifs") }
+    static var periode: String { Langue.texte("Période") }
+    static var vuesAxe: String { Langue.texte("Vues") }
+    static var surLeSite: String {
+        Langue.texte("""
+            Les erreurs vues par les résidents, « Qui vient », le retour des comptes, les gestes aboutis, les \
+            arrivées par notification et les durées d’affichage se consultent sur le site.
+            """)
+    }
 
     static func vue(_ portee: PorteeTelemetrie) -> String {
         switch portee {
-        case .jour: "Jour"
-        case .mois: "Mois (30 j)"
-        case .annee: "Année (12 mois)"
-        case .total: "Total (10 ans)"
+        case .jour: Langue.texte("Jour")
+        case .mois: Langue.texte("Mois (30 j)")
+        case .annee: Langue.texte("Année (12 mois)")
+        case .total: Langue.texte("Total (10 ans)")
         }
     }
 
     static func vuesEtUniques(_ total: Int, _ uniques: Int) -> String {
-        "\(FormatsDuSite.nombre(total)) vues\(Separateur.point)\(FormatsDuSite.nombre(uniques)) uniques"
+        let (total, uniques) = (FormatsDuSite.nombre(total), FormatsDuSite.nombre(uniques))
+        return Langue.texte("\(total) vues\(Separateur.point)\(uniques) uniques")
     }
 
     static func vuesEtPages(_ total: Int, _ pages: Int) -> String {
-        "\(FormatsDuSite.nombre(total)) vues\(Separateur.point)\(FormatsDuSite.nombre(pages)) pages"
+        let (total, pages) = (FormatsDuSite.nombre(total), FormatsDuSite.nombre(pages))
+        return Langue.texte("\(total) vues\(Separateur.point)\(pages) pages")
     }
 
-    static func derniereConnexion(_ date: String) -> String { "Dernière connexion : \(date)" }
+    static func derniereConnexion(_ date: String) -> String { Langue.texte("Dernière connexion : \(date)") }
 
     /// L'étiquette d'un bâton sous le graphe : l'heure servie (« 18h »), le numéro du
     /// jour (« MM-JJ » → « 4 »), le mois court (« AAAA-MM » → « nov. »), l'année.
@@ -103,8 +127,9 @@ enum TextesTelemetrie {
     }
 
     static func valeur(_ baton: TableauTelemetrie.Baton) -> String {
-        let vues = "\(FormatsDuSite.nombre(baton.total)) vues"
-        return baton.uniques.map { "\(vues), \(FormatsDuSite.nombre($0)) uniques" } ?? vues
+        let vues = FormatsDuSite.nombre(baton.total)
+        guard let uniques = baton.uniques.map({ FormatsDuSite.nombre($0) }) else { return Langue.texte("\(vues) vues") }
+        return Langue.texte("\(vues) vues, \(uniques) uniques")
     }
 
     /// Les nombres clés que la vue sert, dans l'ordre du site, chacun avec son libellé.
@@ -116,37 +141,44 @@ enum TextesTelemetrie {
             liste.append(
                 (
                     FormatsDuSite.nombre(utilisateurs),
-                    portee == .jour ? "Utilisateurs actifs aujourd'hui" : "Utilisateurs uniques (pic)"
+                    portee == .jour
+                        ? Langue.texte("Utilisateurs actifs aujourd'hui") : Langue.texte("Utilisateurs uniques (pic)")
                 ))
         }
-        liste.append((FormatsDuSite.nombre(kpi.pages ?? 0), "Pages distinctes visitées"))
-        if let heure = kpi.heurePointe { liste.append((heure, "Heure de pointe")) }
+        liste.append((FormatsDuSite.nombre(kpi.pages ?? 0), Langue.texte("Pages distinctes visitées")))
+        if let heure = kpi.heurePointe { liste.append((heure, Langue.texte("Heure de pointe"))) }
         let moyennes: [(Double?, String)] = [
-            (kpi.moyVuesUtilisateur, "Moy. vues / utilisateur"), (kpi.moyVuesJour, "Moy. vues / jour"),
-            (kpi.moyUtilisateursJour, "Moy. utilisateurs / jour"),
-            (kpi.moisActifs.map(Double.init), "Mois avec activité"), (kpi.moyVuesMois, "Moy. vues / mois"),
-            (kpi.anneesActives.map(Double.init), "Années avec activité"), (kpi.moyVuesAn, "Moy. vues / an"),
+            (kpi.moyVuesUtilisateur, Langue.texte("Moy. vues / utilisateur")),
+            (kpi.moyVuesJour, Langue.texte("Moy. vues / jour")),
+            (kpi.moyUtilisateursJour, Langue.texte("Moy. utilisateurs / jour")),
+            (kpi.moisActifs.map(Double.init), Langue.texte("Mois avec activité")),
+            (kpi.moyVuesMois, Langue.texte("Moy. vues / mois")),
+            (kpi.anneesActives.map(Double.init), Langue.texte("Années avec activité")),
+            (kpi.moyVuesAn, Langue.texte("Moy. vues / an")),
         ]
         liste += moyennes.compactMap { valeur, libelle in valeur.map { (FormatsDuSite.nombre($0), libelle) } }
         if let record = kpi.recordJour {
             let jour = FormatsDuSite.date(record.jour)
-            liste.append((utilisateurs(record.uniques), "Record jour\(Separateur.tiret)\(jour)"))
+            liste.append((utilisateurs(record.uniques), Langue.texte("Record jour\(Separateur.tiret)\(jour)")))
         }
         if let record = kpi.recordMois {
             let mois = FormatsDuSite.moisAnnee(record.mois)
-            liste.append((utilisateurs(record.uniques), "Record mois\(Separateur.tiret)\(mois)"))
+            liste.append((utilisateurs(record.uniques), Langue.texte("Record mois\(Separateur.tiret)\(mois)")))
         }
         return liste.map { (valeur: $0.0, libelle: $0.1) }
     }
 
-    private static func utilisateurs(_ nombre: Int) -> String { "\(FormatsDuSite.nombre(nombre)) utilisateurs" }
+    private static func utilisateurs(_ nombre: Int) -> String {
+        let nombre = FormatsDuSite.nombre(nombre)
+        return Langue.texte("\(nombre) utilisateurs")
+    }
 
     private static func vuesDe(_ portee: PorteeTelemetrie) -> String {
         switch portee {
-        case .jour: "Pages vues aujourd'hui"
-        case .mois: "Pages vues (30 j)"
-        case .annee: "Pages vues (12 mois)"
-        case .total: "Pages vues (total)"
+        case .jour: Langue.texte("Pages vues aujourd'hui")
+        case .mois: Langue.texte("Pages vues (30 j)")
+        case .annee: Langue.texte("Pages vues (12 mois)")
+        case .total: Langue.texte("Pages vues (total)")
         }
     }
 }

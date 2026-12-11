@@ -17,7 +17,8 @@ que plus aucun code n'emploie s'en retire. Les traductions se versent par `tradu
 `verifier` (lancé par `verifier-depot.sh`) refuse : un catalogue illisible ou hors de sa
 forme ; une traduction dont les jetons de format (`%@`, `%lld`…) diffèrent de sa clé ; une
 traduction qui emploie un terme du glossaire du serveur sans sa traduction servie
-(`Langue/Glossaire.json`, la règle de `lint:catalogue` du site) ; plus de clés sans anglais
+(`Langue/Glossaire.json`, la règle de `lint:catalogue` du site), hors des exceptions
+déclarées avec leur raison (`HORS_GLOSSAIRE`) ; plus de clés sans anglais
 que le plafond, qui ne fait que descendre.
 """
 
@@ -36,7 +37,19 @@ TABLE = "Localizable"
 
 #: Les clés sans anglais, au plus — un plafond qui ne fait que DESCENDRE, jusqu'à 0 : l'app
 #: ne s'ouvre à l'anglais qu'à zéro (#540).
-PLAFOND_SANS_ANGLAIS = 128
+PLAFOND_SANS_ANGLAIS = 124
+
+#: Les clés où un terme du glossaire n'est PAS employé dans son sens : (clé, code du terme) →
+#: raison. La traduction n'y doit pas la traduction servie du terme ; une exception dont la clé
+#: a disparu, ou qui n'emploie plus le terme, est une faute — elle masquerait un retour.
+HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
+    ("La tâche a signalé son démarrage et n’a pas encore rendu son compte rendu.", "compte_rendu"):
+        "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion ; le serveur en fait une entrée distincte, « run report » (coprofirst#3342) : l'exception se retire quand elle sera au glossaire servi",
+    ("La tâche a DÉMARRÉ — elle a écrit son battement de début — mais son compte rendu n'est jamais arrivé. "
+     "Le ménage a donc bien eu lieu ; c'est la chaîne de remontée qui est rompue. Chercher du côté du réseau, "
+     "de la clé de maintenance ou du format de la charge utile, pas du côté de la tâche.", "compte_rendu"):
+        "le rapport d'exécution d'une tâche planifiée (TablesAdmin.aidesStatut), pas celui d'une réunion ; le serveur en fait une entrée distincte, « run report » (coprofirst#3342) : l'exception se retire quand elle sera au glossaire servi",
+}
 
 JETON = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSpaA]")
 
@@ -166,8 +179,13 @@ def termes_employes(cle: str, glossaire: dict) -> list[dict]:
     return trouves
 
 
-def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS) -> list[str]:
-    erreurs = []
+def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS,
+           exceptions: dict | None = None) -> list[str]:
+    exceptions = HORS_GLOSSAIRE if exceptions is None else exceptions
+    erreurs = [f"❌ « {cle} » : l'exception au glossaire ({code}) ne sert plus — la retirer de HORS_GLOSSAIRE"
+               for cle, code in exceptions
+               if code not in [t["code"] for t in termes_employes(cle, glossaire)] or cle not in catalogue.get(
+                   "strings", {})]
     if catalogue.get("sourceLanguage") != "fr" or not isinstance(catalogue.get("strings"), dict):
         return ["❌ catalogue : la langue source doit être le français, et `strings` une table"]
     sans_anglais = []
@@ -185,7 +203,7 @@ def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS
             if jetons(texte) != jetons(cle):
                 erreurs.append(f"❌ « {cle} » → « {texte} » : jetons de format différents")
             for terme in termes_employes(cle, glossaire):
-                if normal(terme["en"]) not in normal(texte):
+                if normal(terme["en"]) not in normal(texte) and (cle, terme["code"]) not in exceptions:
                     erreurs.append(f"❌ « {cle} » → « {texte} » : « {terme['fr']} » se traduit "
                                    f"« {terme['en']} » (glossaire du serveur, {terme['code']})")
     if len(sans_anglais) > plafond:
@@ -209,21 +227,26 @@ def autotest() -> None:
     assert reporter(cat, {"Mes lots", "%lld lots"}) == (2, 0)
     assert traduire(cat, {"Inconnue": "x"}) == ["Inconnue"]
     assert traduire(cat, {"Mes lots": "My lots", "%lld lots": {"one": "%lld unit", "other": "%lld units"}}) == []
-    assert any("glossaire" in f for f in fautes(cat, glossaire, 0)), "un terme retraduit doit être refusé"
+    assert any("glossaire" in f for f in fautes(cat, glossaire, 0, {})), "un terme retraduit doit être refusé"
     traduire(cat, {"Mes lots": "My units"})
-    assert fautes(cat, glossaire, 0) == []
+    assert fautes(cat, glossaire, 0, {}) == []
     traduire(cat, {"Mes lots": "My %@ units"})
-    assert any("jetons" in f for f in fautes(cat, glossaire, 0)), "un jeton ajouté doit être refusé"
+    assert any("jetons" in f for f in fautes(cat, glossaire, 0, {})), "un jeton ajouté doit être refusé"
     cat["strings"]["Neuve"] = {}
     traduire(cat, {"Mes lots": "My units"})
-    assert any("sans anglais (plafond 0)" in f for f in fautes(cat, glossaire, 0))
-    assert any("descendre" in f for f in fautes(cat, glossaire, 2))
+    assert any("sans anglais (plafond 0)" in f for f in fautes(cat, glossaire, 0, {}))
+    assert any("descendre" in f for f in fautes(cat, glossaire, 2, {}))
     assert reporter(cat, {"Mes lots"}) == (0, 2)
     assert reporter(cat, {"Mes lots", "%@ %@"}) == (1, 0) and cat["strings"]["%@ %@"] == {"shouldTranslate": False}
     racine = pathlib.Path("/D/Build/Intermediates.noindex")
     assert de_cible(racine / "CoproFirst.build/Debug-iphonesimulator/CoproFirst.build/o/a.stringsdata")
     assert not de_cible(racine / "CoproFirst.build/Debug-iphonesimulator/CoproFirstUITests.build/o/a.stringsdata")
-    assert fautes(cat, glossaire, 0) == [] and not a_traduire("%lld — %@") and a_traduire("%lld lots")
+    assert fautes(cat, glossaire, 0, {}) == [] and not a_traduire("%lld — %@") and a_traduire("%lld lots")
+    traduire(cat, {"Mes lots": "My plots"})
+    assert any("glossaire" in f for f in fautes(cat, glossaire, 0, {}))
+    assert fautes(cat, glossaire, 0, {("Mes lots", "lot"): "raison"}) == [], "une exception déclarée vaut"
+    assert any("ne sert plus" in f for f in fautes(cat, glossaire, 0, {("Mes lots", "ag"): "raison"}))
+    assert any("ne sert plus" in f for f in fautes(cat, glossaire, 0, {("Disparue", "lot"): "raison"}))
 
 
 def main(arguments: list[str]) -> int:
