@@ -112,63 +112,71 @@ final class EtatUtilisateursAdmin {
 /// Les mots de « Utilisateurs », repris du site (`OngletUtilisateurs.svelte`,
 /// `FiltresUtilisateurs.svelte`, `#lib/comptes.ts`).
 enum TextesUtilisateursAdmin {
-    static let erreur = "Impossible d’afficher les utilisateurs"
-    static let recherche = "Rechercher un nom, un e-mail…"
-    static let aucunResultat = "Aucun résultat"
-    static let type = "Type"
-    static let tousTypes = "Tous types"
-    static let tousComptes = "Tous comptes"
-    static let actifs = "Actifs"
-    static let enAttente = "En attente"
-    static let actif = "Actif"
-    static let emailNonVerifie = "Email non vérifié"
+    static var erreur: String { Langue.texte("Impossible d’afficher les utilisateurs") }
+    static var recherche: String { Langue.texte("Rechercher un nom, un e-mail…") }
+    static var aucunResultat: String { Langue.texte("Aucun résultat") }
+    static var type: String { Langue.texte("Type") }
+    static var tousTypes: String { Langue.texte("Tous types") }
+    static var tousComptes: String { Langue.texte("Tous comptes") }
+    static var actifs: String { Langue.texte("Actifs") }
+    static var enAttente: String { Langue.texte("En attente") }
+    static var actif: String { Langue.texte("Actif") }
+    static var emailNonVerifie: String { Langue.texte("Email non vérifié") }
+    /// Deux phrases entières : tous les comptes affichés, ou une partie.
     static func compteur(_ affiches: Int, _ total: Int, _ conseil: Int) -> String {
-        let base =
-            affiches == total
-            ? "\(FormatsDuSite.nombre(total)) comptes"
-            : "\(FormatsDuSite.nombre(affiches)) sur \(FormatsDuSite.nombre(total))"
-        return "\(base)\(Separateur.point)\(FormatsDuSite.nombre(conseil)) au conseil syndical"
+        let (point, nombre, conseil) = (Separateur.point, FormatsDuSite.nombre(total), FormatsDuSite.nombre(conseil))
+        guard affiches != total else {
+            return Langue.texte("\(nombre) comptes\(point)\(conseil) au conseil syndical")
+        }
+        let retenus = FormatsDuSite.nombre(affiches)
+        return Langue.texte("\(retenus) sur \(nombre)\(point)\(conseil) au conseil syndical")
     }
-    static func bailleur(_ nom: String) -> String { "Bailleur : \(nom)" }
-    static func purgeAvertie(_ date: String) -> String { "Inactif, averti le \(date)" }
-    static let purgeAide = "Supprimé trente jours après cet avertissement s'il ne se reconnecte pas."
+    static func bailleur(_ nom: String) -> String { Langue.texte("Bailleur : \(nom)") }
+    static func purgeAvertie(_ date: String) -> String { Langue.texte("Inactif, averti le \(date)") }
+    static var purgeAide: String {
+        Langue.texte("Supprimé trente jours après cet avertissement s'il ne se reconnecte pas.")
+    }
 
     // La fiche
-    static let fermer = "Fermer"
-    static let identite = "Compte"
-    static let email = "E-mail"
-    static let statut = "Type"
-    static let batiment = "Bâtiment"
-    static let inscription = "Inscription"
-    static let derniereConnexion = "Dernière connexion"
-    static let roles = "Rôles actifs"
-    static let etiquettes = "Rattachements"
-    static let communaute = "Communauté"
-    static let autorisee = "Autorisée"
-    static let banniPourDeBon = "Banni définitivement"
-    static func banniJusquAu(_ date: String) -> String { "Banni jusqu'au \(date) (probatoire)" }
-    static let interdire = "Interdire la communauté"
-    static let autoriser = "Autoriser la communauté"
-    static let rapprochement = "Rejouer l'auto-match des lots"
-    static let supprimer = "Supprimer le compte"
+    static var fermer: String { Langue.texte("Fermer") }
+    static var identite: String { Langue.texte("Compte") }
+    static var email: String { Langue.texte("E-mail") }
+    static var statut: String { Langue.texte("Type") }
+    static var batiment: String { Langue.texte("Bâtiment") }
+    static var inscription: String { Langue.texte("Inscription") }
+    static var derniereConnexion: String { Langue.texte("Dernière connexion") }
+    static var roles: String { Langue.texte("Rôles actifs") }
+    static var etiquettes: String { Langue.texte("Rattachements") }
+    static var communaute: String { Langue.texte("Communauté") }
+    static var autorisee: String { Langue.texte("Autorisée") }
+    static var banniPourDeBon: String { Langue.texte("Banni définitivement") }
+    static func banniJusquAu(_ date: String) -> String { Langue.texte("Banni jusqu'au \(date) (probatoire)") }
+    static var interdire: String { Langue.texte("Interdire la communauté") }
+    static var autoriser: String { Langue.texte("Autoriser la communauté") }
+    static var rapprochement: String { Langue.texte("Rejouer l'auto-match des lots") }
+    static var supprimer: String { Langue.texte("Supprimer le compte") }
     static func confirmerSuppression(_ nom: String, _ email: String) -> String {
-        "Le compte de \(nom) (\(email)) sera supprimé définitivement."
+        Langue.texte("Le compte de \(nom) (\(email)) sera supprimé définitivement.")
     }
-    static let surLeSite =
-        "Modifier la fiche, ajouter ou retirer un rôle et l'accueil d'un arrivant se font sur le site."
+    static var surLeSite: String {
+        Langue.texte("Modifier la fiche, ajouter ou retirer un rôle et l'accueil d'un arrivant se font sur le site.")
+    }
     /// Quand l'installation sert les gestes de rôle (contrat 1.18.0) : ils sont ici.
-    static let surLeSiteSansRoles = "Modifier la fiche et l'accueil d'un arrivant se font sur le site."
+    static var surLeSiteSansRoles: String {
+        Langue.texte("Modifier la fiche et l'accueil d'un arrivant se font sur le site.")
+    }
 
     // Les gestes de rôle (`GestesRolesCompte.svelte`, `OngletUtilisateurs.svelte`)
-    static let gestesRoles = "Rôles"
+    static var gestesRoles: String { Langue.texte("Rôles") }
     /// Le nom d'un rôle sur son bouton : « CS » pour le conseil syndical, comme le site,
     /// son libellé (`RolesUtilisateur`, généré) pour les autres.
     static func roleCourt(_ role: String) -> String {
-        role == "conseil_syndical" ? "CS" : RolesUtilisateur.libelleRole(role)
+        role == "conseil_syndical" ? Langue.texte("CS") : RolesUtilisateur.libelleRole(role)
     }
     /// Un rôle dont le geste servi est inconnu de l'app (#450) : « Opérateur : À voir sur le site ».
     static func gesteInconnu(_ role: String) -> String {
-        "\(RolesUtilisateur.libelleRole(role)) : \(ReplisServis.valeur)"
+        let (libelle, repli) = (RolesUtilisateur.libelleRole(role), ReplisServis.valeur)
+        return Langue.texte("\(libelle) : \(repli)")
     }
     /// « + CS », « – Admin » : le tiret demi-cadratin du site.
     static func bouton(_ offert: GesteDeRole) -> String {
@@ -176,45 +184,63 @@ enum TextesUtilisateursAdmin {
     }
     /// « Ajouter le rôle Admin » — ce que VoiceOver lit du bouton, et le début de sa question.
     static func actionRole(_ offert: GesteDeRole) -> String {
-        "\(offert.geste == .ajouter ? "Ajouter" : "Retirer") le rôle \(RolesUtilisateur.libelleRole(offert.role))"
+        let role = RolesUtilisateur.libelleRole(offert.role)
+        return offert.geste == .ajouter
+            ? Langue.texte("Ajouter le rôle \(role)") : Langue.texte("Retirer le rôle \(role)")
     }
     /// La question de la confirmation : le nom servi du compte, ou « votre compte » (`ConfirmationRole`).
+    /// Deux phrases entières : « Ajouter le rôle Admin à … ? », « Retirer le rôle Admin de … ? ».
     static func confirmerRole(_ offert: GesteDeRole, _ destinataire: String) -> String {
-        "\(actionRole(offert)) \(offert.geste == .ajouter ? "à" : "de") \(destinataire) ?"
+        let role = RolesUtilisateur.libelleRole(offert.role)
+        return offert.geste == .ajouter
+            ? Langue.texte("Ajouter le rôle \(role) à \(destinataire) ?")
+            : Langue.texte("Retirer le rôle \(role) de \(destinataire) ?")
     }
-    static let notifie = "Cette personne recevra une notification."
+    static var notifie: String { Langue.texte("Cette personne recevra une notification.") }
     // Le compte du lecteur et l'instance commune (#94) — `OngletUtilisateurs.svelte` et
     // `GestesRolesCompte.svelte` de coprofirst, absents de `tables-clients.json`.
-    static let votreCompte = "votre compte"
-    static let perdraLAdministration = "Vous perdrez aussitôt l'accès à l'administration."
-    static let garderaLaSupervision = "Vous n'y garderez que la supervision de la plateforme."
-    static let operateurParExploitant = "Opérateur désigné par l’exploitant"
-    static let confirmer = "Confirmer"
+    static var votreCompte: String { Langue.texte("votre compte") }
+    static var perdraLAdministration: String { Langue.texte("Vous perdrez aussitôt l'accès à l'administration.") }
+    static var garderaLaSupervision: String { Langue.texte("Vous n'y garderez que la supervision de la plateforme.") }
+    static var operateurParExploitant: String { Langue.texte("Opérateur désigné par l’exploitant") }
+    static var confirmer: String { Langue.texte("Confirmer") }
 
     // Les annonces
-    static func banniDefinitivement(_ nom: String) -> String { "\(nom) banni définitivement de la communauté." }
-    static func banniUnMois(_ nom: String) -> String { "\(nom) banni de la communauté pour 1 mois (probatoire)." }
-    static func reautorise(_ nom: String) -> String { "\(nom) réautorisé à la communauté." }
-    static func supprime(_ nom: String) -> String { "\(nom) supprimé." }
+    static func banniDefinitivement(_ nom: String) -> String {
+        Langue.texte("\(nom) banni définitivement de la communauté.")
+    }
+    static func banniUnMois(_ nom: String) -> String {
+        Langue.texte("\(nom) banni de la communauté pour 1 mois (probatoire).")
+    }
+    static func reautorise(_ nom: String) -> String { Langue.texte("\(nom) réautorisé à la communauté.") }
+    static func supprime(_ nom: String) -> String { Langue.texte("\(nom) supprimé.") }
     static func roleChange(_ offert: GesteDeRole, _ nom: String) -> String {
         let role = RolesUtilisateur.libelleRole(offert.role)
-        return offert.geste == .ajouter ? "Rôle \(role) ajouté à \(nom)." : "Rôle \(role) retiré de \(nom)."
+        return offert.geste == .ajouter
+            ? Langue.texte("Rôle \(role) ajouté à \(nom).") : Langue.texte("Rôle \(role) retiré de \(nom).")
     }
 
-    /// Les rattachements d'un compte (`ETIQUETTES_COMPTE`), dans l'ordre du site.
-    static let etiquettesCompte: [EtiquetteCompte] = [
-        EtiquetteCompte(cle: "loti", libelle: "Loti", ok: "Rattaché à au moins un lot", manque: "Aucun lot rattaché"),
-        EtiquetteCompte(
-            cle: "tc", libelle: "TC", ok: "Porte une télécommande", manque: "Un parking, mais aucune télécommande",
-            sansObjet: "Sans objet : aucun parking"),
-        EtiquetteCompte(
-            cle: "vigik", libelle: "Vigik", ok: "Porte un badge Vigik", manque: "Un appartement, mais aucun Vigik",
-            sansObjet: "Sans objet : aucun appartement"),
-        EtiquetteCompte(
-            cle: "bail", libelle: "Bail", ok: "Un bail enregistré",
-            manque: "Bailleur ou locataire, mais aucun bail enregistré",
-            sansObjet: "Sans objet : ni bailleur, ni locataire"),
-    ]
+    /// Les rattachements d'un compte (`ETIQUETTES_COMPTE`), dans l'ordre du site — calculés :
+    /// leurs mots se lisent dans la langue appliquée (#540).
+    static var etiquettesCompte: [EtiquetteCompte] {
+        [
+            EtiquetteCompte(
+                cle: "loti", libelle: Langue.texte("Loti"), ok: Langue.texte("Rattaché à au moins un lot"),
+                manque: Langue.texte("Aucun lot rattaché")),
+            EtiquetteCompte(
+                cle: "tc", libelle: Langue.texte("TC"), ok: Langue.texte("Porte une télécommande"),
+                manque: Langue.texte("Un parking, mais aucune télécommande"),
+                sansObjet: Langue.texte("Sans objet : aucun parking")),
+            EtiquetteCompte(
+                cle: "vigik", libelle: "Vigik",  // langue : une marque, la même dans toutes les langues
+                ok: Langue.texte("Porte un badge Vigik"), manque: Langue.texte("Un appartement, mais aucun Vigik"),
+                sansObjet: Langue.texte("Sans objet : aucun appartement")),
+            EtiquetteCompte(
+                cle: "bail", libelle: Langue.texte("Bail"), ok: Langue.texte("Un bail enregistré"),
+                manque: Langue.texte("Bailleur ou locataire, mais aucun bail enregistré"),
+                sansObjet: Langue.texte("Sans objet : ni bailleur, ni locataire")),
+        ]
+    }
 }
 
 /// Un rattachement d'un compte (`ETIQUETTES_COMPTE`) : son libellé, et ce que dit chacun

@@ -49,14 +49,19 @@ def empreinte(texte: str) -> str:
 
 
 def bloc(texte: str, nom: str) -> str:
-    """Le corps du dictionnaire `static let <nom>` jusqu'à sa fermeture."""
-    m = re.search(rf"static let {nom}: \[String: String\] = \[(.*?)^\s*\]", texte, re.S | re.M)
+    """Le corps du dictionnaire `static let <nom>: [String: String] = [ … ]` jusqu'à sa
+    fermeture — ou du `static var <nom>: [String: String] { [ … ] }` calculé, quand ses
+    valeurs sont des textes traduits (`tableau_calcule`, #540)."""
+    m = re.search(rf"static (?:let {nom}: \[String: String\] = |var {nom}: \[String: String\] \{{\s*)\[(.*?)^\s*\]",
+                  texte, re.S | re.M)
     return m.group(1) if m else ""
 
 
 def descriptifs(table: str) -> dict[str, str]:
-    """Les descriptifs d'une table générée : id → littéral (tel qu'écrit, échappements compris)."""
-    return dict(re.findall(r'^\s*"([\w-]+)":\s*' + CHAINE + ",", bloc(table, "descriptifs"), re.M))
+    """Les descriptifs d'une table générée : id → littéral (tel qu'écrit, échappements compris),
+    nu ou dans sa porte de traduction (`Langue.texte("…")`, #540)."""
+    return dict(re.findall(r'^\s*"([\w-]+)":\s*(?:Langue\.texte\()?' + CHAINE + r"\)?,", bloc(table, "descriptifs"),
+                           re.M))
 
 
 def partiels(parite: str) -> set[tuple[str, str]]:
@@ -142,6 +147,12 @@ def autotest() -> int:
         if len(refus) != attendus:
             print(f"❌ autotest « {nom} » : {len(refus)} refus au lieu de {attendus} — {refus}")
             ok = False
+    calculee = 'enum TablesX {\n    static var descriptifs: [String: String] {\n        [\n' \
+        '            "a": Langue.texte("Exporter tout."),\n            "b": Langue.texte("Lire."),\n' \
+        '            "c": Langue.texte("Voir."),\n        ]\n    }\n}\n'
+    if juger(bon, {"E.swift": ecran}, {"TablesX": calculee}, parite):
+        print("❌ autotest « table calculée » : ses descriptifs (Langue.texte) ne se lisent pas")
+        ok = False
     if ok:
         print("✅ verifier-descriptifs.py : autotest")
     return 0 if ok else 1

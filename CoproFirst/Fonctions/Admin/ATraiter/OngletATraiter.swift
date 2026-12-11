@@ -22,14 +22,14 @@ struct OngletATraiter: OngletDePage {
 
 /// Les mots d'« À traiter », repris du site (`OngletATraiter.svelte`).
 enum TextesATraiter {
-    static let titre = "Demandes de profil"
-    static let aucune = "Aucune demande en attente."
-    static let erreur = "Impossible d’afficher les demandes de profil"
-    static let statutSouhaite = "Type"
-    static let batimentSouhaite = "Bât."
-    static func rejeter(_ nom: String) -> String { "Rejeter la demande de \(nom) ?" }
-    static let motif = "Motif du refus (facultatif)"
-    static let motifIndication = "Motif…"
+    static var titre: String { Langue.texte("Demandes de profil") }
+    static var aucune: String { Langue.texte("Aucune demande en attente.") }
+    static var erreur: String { Langue.texte("Impossible d’afficher les demandes de profil") }
+    static var statutSouhaite: String { Langue.texte("Type") }
+    static var batimentSouhaite: String { Langue.texte("Bât.") }
+    static func rejeter(_ nom: String) -> String { Langue.texte("Rejeter la demande de \(nom) ?") }
+    static var motif: String { Langue.texte("Motif du refus (facultatif)") }
+    static var motifIndication: String { Langue.texte("Motif…") }
 }
 
 /// La file des demandes de profil : chargée, puis approuvée ou rejetée ligne à ligne.
