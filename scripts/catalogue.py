@@ -37,7 +37,7 @@ TABLE = "Localizable"
 
 #: Les clés sans anglais, au plus — un plafond qui ne fait que DESCENDRE, jusqu'à 0 : l'app
 #: ne s'ouvre à l'anglais qu'à zéro (#540).
-PLAFOND_SANS_ANGLAIS = 124
+PLAFOND_SANS_ANGLAIS = 116
 
 #: Les clés où un terme du glossaire n'est PAS employé dans son sens : (clé, code du terme) →
 #: raison. La traduction n'y doit pas la traduction servie du terme ; une exception dont la clé

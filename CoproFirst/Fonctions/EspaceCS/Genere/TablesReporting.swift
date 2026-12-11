@@ -16,29 +16,35 @@ enum TablesReporting {
         "recente": "badge-gray",
     ]
     /// Les modes du Suivi des affaires, dans l'ordre du site (`MODES_SUIVI`).
-    static let modes: [(code: String, libelle: String)] = [
-        ("suivi", "Suivi affaires"),
-        ("entretien", "Suivi entretiens périodiques"),
-        ("relance", "Relancer le syndic"),
-    ]
+    static var modes: [(code: String, libelle: String)] {
+        [
+            ("suivi", Langue.texte("Suivi affaires")),
+            ("entretien", Langue.texte("Suivi entretiens périodiques")),
+            ("relance", Langue.texte("Relancer le syndic")),
+        ]
+    }
     /// L'état d'une visite d'entretien, calculé au serveur (`ETATS_VISITE`).
-    static let etatsVisite: [String: LibelleTeinte] = [
-        "realisee": LibelleTeinte("Réalisée", "badge-green"),
-        "non_realisee": LibelleTeinte("Non réalisée", "badge-red"),
-        "a_venir": LibelleTeinte("À venir", "badge-blue"),
-        "a_planifier": LibelleTeinte("À planifier", "badge-orange"),
-        "annulee": LibelleTeinte("Annulée", "badge-gray"),
-    ]
+    static var etatsVisite: [String: LibelleTeinte] {
+        [
+            "realisee": LibelleTeinte(Langue.texte("Réalisée"), "badge-green"),
+            "non_realisee": LibelleTeinte(Langue.texte("Non réalisée"), "badge-red"),
+            "a_venir": LibelleTeinte(Langue.texte("À venir"), "badge-blue"),
+            "a_planifier": LibelleTeinte(Langue.texte("À planifier"), "badge-orange"),
+            "annulee": LibelleTeinte(Langue.texte("Annulée"), "badge-gray"),
+        ]
+    }
     /// Ce que le signal « a évolué » dit d'une affaire, selon le motif servi (`MOTIFS_EVOLUTION`).
-    static let motifsEvolution: [String: String] = [
-        "nouvelle": "Nouvelle affaire, jamais résumée",
-        "commentaire": "Nouvelle suite depuis le dernier résumé",
-        "etat": "Changement d’état depuis le dernier résumé",
-        "reponse": "Nouveau message depuis le dernier résumé",
-        "relance": "Relance envoyée depuis le dernier résumé",
-    ]
+    static var motifsEvolution: [String: String] {
+        [
+            "nouvelle": Langue.texte("Nouvelle affaire, jamais résumée"),
+            "commentaire": Langue.texte("Nouvelle suite depuis le dernier résumé"),
+            "etat": Langue.texte("Changement d’état depuis le dernier résumé"),
+            "reponse": Langue.texte("Nouveau message depuis le dernier résumé"),
+            "relance": Langue.texte("Relance envoyée depuis le dernier résumé"),
+        ]
+    }
     /// Un motif inconnu ou absent (`motifEvolution`).
-    static let motifEvolutionParDefaut = "Du nouveau depuis le dernier résumé"
+    static var motifEvolutionParDefaut: String { Langue.texte("Du nouveau depuis le dernier résumé") }
     /// La couleur de chaque tranche d'une répartition, selon la teinte que le serveur
     /// lui choisit (`BarresCroisees.svelte`) : une couleur, un aplat ; deux, des hachures.
     static let tranches: [String: [CouleurDeTranche]] = [

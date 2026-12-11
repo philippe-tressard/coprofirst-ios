@@ -56,7 +56,7 @@ LOCALES_ADMISES: dict[str, str] = {
 }
 
 #: Les littéraux affichés hors d'une position traduite, au plus — il ne fait que DESCENDRE.
-PLAFOND_LITTERAUX = 840
+PLAFOND_LITTERAUX = 589
 
 #: Les fichiers de données simulées et d'aperçus : ce qu'une copropriété aurait saisi.
 SIMULATION = re.compile(r"(Fixtures|Simule|Simulee|Apercus?|LancementSimule|ApercusDeSaisie)[^/]*\.swift$")

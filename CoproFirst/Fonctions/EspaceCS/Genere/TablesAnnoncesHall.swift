@@ -8,11 +8,13 @@
 /// Ce que le site écrit des Annonces Hall de l'Espace CS et que le contrat ne sert pas.
 enum TablesAnnoncesHall {
     /// Les formats qu'on peut demander pour une affiche (`AH_FORMATS`).
-    static let formats: [(code: String, libelle: String)] = [
-        ("auto", "Auto"),
-        ("a4", "A4"),
-        ("a5", "A5"),
-        ("a6", "A6"),
-        ("a7", "A7"),
-    ]
+    static var formats: [(code: String, libelle: String)] {
+        [
+            ("auto", Langue.texte("Auto")),
+            ("a4", "A4"),
+            ("a5", "A5"),
+            ("a6", "A6"),
+            ("a7", "A7"),
+        ]
+    }
 }

@@ -22,30 +22,45 @@ les publie dans `tables-clients.json` de chaque release (#128) :
 
 → `CoproFirst/Fonctions/Delegations/Genere/` et, pour les onglets du cadre CS,
 `CoproFirst/Fonctions/EspaceCS/Genere/`.
+
+Les libellés (état, mode, motif, format, verdict) et le descriptif sont des textes AFFICHÉS :
+des `static var` calculés par `Langue.texte` (#540) ; codes, teintes et couleurs ne se
+traduisent pas, ni un libellé sans mot (« A4 »).
 """
 
 from __future__ import annotations
 
 import re
 
-from generateurs._commun import FONCTIONS, chaine, ecrire_table, propriete, sans_pictogramme
+from generateurs._commun import FONCTIONS, chaine, ecrire_table, propriete, sans_pictogramme, tableau_calcule, texte
 from generateurs.palettes import EXPOSES
 
 SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas dans les sources
 
 
 
+def libelle(valeur: str) -> str:
+    """Un libellé AFFICHÉ (`texte`), sauf s'il ne porte aucun mot (« A4 ») : rien à traduire."""
+    return texte(valeur) if re.search(r"[^\W\d_]{2}", valeur) else chaine(valeur)
+
+
 def teintes(nom: str, doc: str, entrees: list[tuple[str, str, str]]) -> str:
-    lignes = "".join(f"        {chaine(c)}: LibelleTeinte({chaine(l)}, {chaine(b)}),\n" for c, l, b in entrees)
-    return f"    /// {doc}\n    static let {nom}: [String: LibelleTeinte] = [\n{lignes}    ]\n"
+    """Un libellé teinté par code servi ; le libellé est affiché, recalculé à chaque lecture."""
+    return f"    /// {doc}\n" + tableau_calcule(nom, "[String: LibelleTeinte]", [
+        f"            {chaine(c)}: LibelleTeinte({libelle(l)}, {chaine(b)}),\n" for c, l, b in entrees])
 
 
 def couples(nom: str, doc: str, entrees: list[tuple[str, str]]) -> str:
-    lignes = "".join(f"        ({chaine(c)}, {chaine(l)}),\n" for c, l in entrees)
-    return f"    /// {doc}\n    static let {nom}: [(code: String, libelle: String)] = [\n{lignes}    ]\n"
+    """Des (code, libellé affiché), dans l'ordre du site, recalculés à chaque lecture."""
+    return f"    /// {doc}\n" + tableau_calcule(nom, "[(code: String, libelle: String)]", [
+        f"            ({chaine(c)}, {libelle(l)}),\n" for c, l in entrees])
 
 
-def dictionnaire(nom: str, doc: str, entrees: dict) -> str:
+def dictionnaire(nom: str, doc: str, entrees: dict, traduits: bool = False) -> str:
+    """Une valeur par code servi ; `traduits` : des textes affichés, recalculés à chaque lecture."""
+    if traduits:
+        return f"    /// {doc}\n" + tableau_calcule(nom, "[String: String]", [
+            f"            {chaine(c)}: {texte(v)},\n" for c, v in entrees.items()])
     lignes = "".join(f"        {chaine(c)}: {chaine(v)},\n" for c, v in entrees.items())
     return f"    /// {doc}\n    static let {nom}: [String: String] = [\n{lignes}    ]\n"
 
@@ -55,7 +70,7 @@ def delegations(ctx) -> str:
     statuts = ctx.table("statutsDelegation")
     return (
         "    /// Le descriptif de la page (`pages-roles.ts`) : ce qu'une délégation permet.\n"
-        f"    static let descriptif = {chaine(page['descriptif'])}\n"
+        f"    static var descriptif: String {{ {texte(page['descriptif'])} }}\n"
         + teintes("statuts", "L'état d'une délégation (`STATUTS_DELEGATION`).",
                   [(c, v["libelle"], v["badge"]) for c, v in statuts.items()])
     )
@@ -97,9 +112,9 @@ def reporting(ctx) -> str:
                   [(c, sans_pictogramme(v["libelle"]), v["teinte"]) for c, v in visites.items()])
         + dictionnaire("motifsEvolution",
                        "Ce que le signal « a évolué » dit d'une affaire, selon le motif servi (`MOTIFS_EVOLUTION`).",
-                       motifs)
+                       motifs, traduits=True)
         + "    /// Un motif inconnu ou absent (`motifEvolution`).\n"
-        f"    static let motifEvolutionParDefaut = {chaine(defaut)}\n"
+        f"    static var motifEvolutionParDefaut: String {{ {texte(defaut)} }}\n"
         "    /// La couleur de chaque tranche d'une répartition, selon la teinte que le serveur\n"
         "    /// lui choisit (`BarresCroisees.svelte`) : une couleur, un aplat ; deux, des hachures.\n"
         "    static let tranches: [String: [CouleurDeTranche]] = [\n" + tranches(ctx) + "    ]\n"

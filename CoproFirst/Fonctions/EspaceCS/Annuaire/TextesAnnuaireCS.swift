@@ -7,61 +7,69 @@ import Foundation
 /// `AnnuaireSyndic.svelte`, `EnteteSyndic.svelte`, `CarteMembre.svelte`, `AideSource`).
 /// Ceux qu'il partage avec l'Annuaire des résidents vivent dans `TextesAnnuaire`.
 enum TextesAnnuaireCS {
-    static let erreurChargement = "Erreur chargement annuaire"
-    static let squelette = "AG 2026\(Separateur.point)12/06/2026\(Separateur.point)Groupe WhatsApp"
-    static let nouveauMembreCS = "Nouveau membre CS"
-    static let nouveauMembreSyndic = "Nouveau membre Syndic"
-    static let ficheMembre = "Fiche"
-    static let inscritLie = "Inscrit lié"
-    static let monter = "Monter"
-    static let descendre = "Descendre"
-    static let aucun = "Aucun"
-    static let conseilEnregistre = "Conseil Syndical enregistré"
-    static let syndicEnregistre = "Syndic enregistré"
-    static let retirerTitre = "Retirer cette fiche de l'annuaire ?"
-    static let retirerMessage = "Elle disparaît de l'annuaire des résidents dès l'enregistrement."
+    static var erreurChargement: String { Langue.texte("Erreur chargement annuaire") }
+    /// L'en-tête du conseil pendant le chargement : masqué (redacted), jamais lu.
+    static let squelette =
+        "AG 2026\(Separateur.point)12/06/2026\(Separateur.point)Groupe WhatsApp"  // langue : squelette, jamais lu
+    static var nouveauMembreCS: String { Langue.texte("Nouveau membre CS") }
+    static var nouveauMembreSyndic: String { Langue.texte("Nouveau membre Syndic") }
+    static var ficheMembre: String { Langue.texte("Fiche") }
+    static var inscritLie: String { Langue.texte("Inscrit lié") }
+    static var monter: String { Langue.texte("Monter") }
+    static var descendre: String { Langue.texte("Descendre") }
+    static var aucun: String { Langue.texte("Aucun") }
+    static var conseilEnregistre: String { Langue.texte("Conseil Syndical enregistré") }
+    static var syndicEnregistre: String { Langue.texte("Syndic enregistré") }
+    static var retirerTitre: String { Langue.texte("Retirer cette fiche de l'annuaire ?") }
+    static var retirerMessage: String {
+        Langue.texte("Elle disparaît de l'annuaire des résidents dès l'enregistrement.")
+    }
 
     /// `nom` : le nom affiché que le serveur sert avec la fiche enregistrée.
-    static func enregistre(_ nom: String) -> String { "\(nom) enregistré" }
+    static func enregistre(_ nom: String) -> String { Langue.texte("\(nom) enregistré") }
 
-    static func gestes(_ nom: String) -> String { "Gestes pour \(nom)" }
+    static func gestes(_ nom: String) -> String { Langue.texte("Gestes pour \(nom)") }
 
-    static func batiment(_ nom: String) -> String { "Bât. \(nom)" }
+    static func batiment(_ nom: String) -> String { Langue.texte("Bât. \(nom)") }
 
     /// « AG 2026 · 12/06/2026 », ou ce qui manque.
     static func ag(_ annee: Int?, le date: String?) -> String {
-        let debut = annee.map { "AG \(String($0))" } ?? "Année AG non renseignée"
+        let debut = annee.map { Langue.texte("AG \(String($0))") } ?? Langue.texte("Année AG non renseignée")
         return FormatsDuSite.lire(date).map { "\(debut)\(Separateur.point)\(FormatsDuSite.dateCourte($0))" } ?? debut
     }
 
     // En-tête du conseil
-    static let voteEnAG = "Voté en AG"
-    static let anneeIndication = "ex. 2024"
-    static let dateAG = "Date de l'AG"
-    static let whatsapp = "URL communauté WhatsApp"
+    static var voteEnAG: String { Langue.texte("Voté en AG") }
+    static var anneeIndication: String { Langue.texte("ex. 2024") }
+    static var dateAG: String { Langue.texte("Date de l'AG") }
+    static var whatsapp: String { Langue.texte("URL communauté WhatsApp") }
     static let whatsappIndication = "https://chat.whatsapp.com/..."
 
     // En-tête du syndic
-    static let nomSyndic = "Nom du syndic"
-    static let nomSyndicIndication = "ex. Cabinet Bertrand"
-    static let nomSyndicAbsent = "Nom du syndic non renseigné"
-    static let nomDuContrat = "Vient du contrat de syndic — se change dans Prestataires\(Separateur.fleche)Contrats."
-    static let nomSaisi = "Aucun contrat désigné : cette saisie s'affiche."
+    static var nomSyndic: String { Langue.texte("Nom du syndic") }
+    static var nomSyndicIndication: String { Langue.texte("ex. Cabinet Bertrand") }
+    static var nomSyndicAbsent: String { Langue.texte("Nom du syndic non renseigné") }
+    static var nomDuContrat: String {
+        Langue.texte("Vient du contrat de syndic — se change dans Prestataires\(Separateur.fleche)Contrats.")
+    }
+    static var nomSaisi: String { Langue.texte("Aucun contrat désigné : cette saisie s'affiche.") }
     /// Une source du nom que l'app ne connaît pas (#450) : rien d'affirmé, rien de saisi ici.
-    static let nomSourceInconnue = "Origine du nom à voir sur le site : il ne se change pas ici."
-    static let adresse = "Adresse"
-    static let adresseIndication = "ex. 12 rue des Lilas, 75015 Paris"
-    static let siteWeb = "Espace client (site web)"
+    static var nomSourceInconnue: String {
+        Langue.texte("Origine du nom à voir sur le site : il ne se change pas ici.")
+    }
+    static var adresse: String { Langue.texte("Adresse") }
+    static var adresseIndication: String { Langue.texte("ex. 12 rue des Lilas, 75015 Paris") }
+    static var siteWeb: String { Langue.texte("Espace client (site web)") }
 
     // Fiche
-    static let civilite = "Civilité"
-    static let prenom = "Prénom"
-    static let nom = "Nom"
-    static let fonction = "Fonction"
-    static let fonctionIndication = "Fonction — ex. Directeur de gérance"
-    static let email = "Email"
-    static let telephoneIndication = "ex. 01 99 00 12 34"
-    static let ajouterTelephone = "N° de téléphone"
+    static var civilite: String { Langue.texte("Civilité") }
+    static var prenom: String { Langue.texte("Prénom") }
+    static var nom: String { Langue.texte("Nom") }
+    static var fonction: String { Langue.texte("Fonction") }
+    static var fonctionIndication: String { Langue.texte("Fonction — ex. Directeur de gérance") }
+    static var email: String { Langue.texte("Email") }
+    static var telephoneIndication: String { Langue.texte("ex. 01 99 00 12 34") }
+    static var ajouterTelephone: String { Langue.texte("N° de téléphone") }
 
-    static func telephones(_ n: Int) -> String { n > 1 ? "Téléphones" : "Téléphone" }
+    static func telephones(_ n: Int) -> String { n > 1 ? Langue.texte("Téléphones") : Langue.texte("Téléphone") }
 }

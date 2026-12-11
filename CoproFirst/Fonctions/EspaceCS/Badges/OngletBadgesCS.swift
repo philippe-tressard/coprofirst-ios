@@ -164,23 +164,28 @@ private struct CarteAccesDuParc: View {
 
 /// Les mots de l'onglet, repris du site (`BadgesCopropriete.svelte`).
 enum TextesBadgesCS {
-    static let recherche = "4521, Dupont, appartement 12…"
-    static let type = "Type"
-    static let tous = "Tous"
-    static let erreurTitre = "Impossible d’afficher les badges"
-    static let videTitre = "Aucun badge enregistré"
-    static let videMessage =
-        "Les badges apparaissent ici une fois l’import Excel résolu, ou déclarés par leurs porteurs."
-    static let aucunResultat = "Aucun badge ne correspond à cette recherche."
-    static let chezLocataire = "Confié au locataire"
+    static var recherche: String { Langue.texte("4521, Dupont, appartement 12…") }
+    static var type: String { Langue.texte("Type") }
+    static var tous: String { Langue.texte("Tous") }
+    static var erreurTitre: String { Langue.texte("Impossible d’afficher les badges") }
+    static var videTitre: String { Langue.texte("Aucun badge enregistré") }
+    static var videMessage: String {
+        Langue.texte("Les badges apparaissent ici une fois l’import Excel résolu, ou déclarés par leurs porteurs.")
+    }
+    static var aucunResultat: String { Langue.texte("Aucun badge ne correspond à cette recherche.") }
+    static var chezLocataire: String { Langue.texte("Confié au locataire") }
 
     static func compte(_ n: Int, sur total: Int) -> String {
-        let badges = "\(FormatsDuSite.nombre(n)) badge\(n > 1 ? "s" : "")"
-        return n == total ? badges : "\(badges) sur \(FormatsDuSite.nombre(total))"
+        let nombre = FormatsDuSite.nombre(n)
+        guard n != total else { return n > 1 ? Langue.texte("\(nombre) badges") : Langue.texte("\(nombre) badge") }
+        let sur = FormatsDuSite.nombre(total)
+        return n > 1 ? Langue.texte("\(nombre) badges sur \(sur)") : Langue.texte("\(nombre) badge sur \(sur)")
     }
 
     static let exempleSquelette = AccesDuParc(
-        type: .vigik, numero: 0, code: "0000", porteurNom: "Prénom Nom", porteurRang: 0, porteurId: nil,
-        lotLibelle: "Lot 00 — appartement",
+        type: .vigik, numero: 0, code: "0000",
+        porteurNom: "Prénom Nom",  // langue : squelette masqué (redacted), jamais lu
+        porteurRang: 0, porteurId: nil,
+        lotLibelle: "Lot 00 — appartement",  // langue : squelette masqué (redacted), jamais lu
         statut: "actif", chezLocataire: false)
 }

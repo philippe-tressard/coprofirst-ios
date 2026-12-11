@@ -31,8 +31,10 @@ struct OngletCourriels: OngletDePage {
         limite: 50,
         messages: (0..<4).map {
             CourrielReleve(
-                id: -$0 - 1, releveLe: .now, envoyeLe: nil, expediteur: "Un expéditeur",
-                objet: "L'objet d'un message relevé", decision: "ignore", motif: "", ticketId: nil, affaire: nil)
+                id: -$0 - 1, releveLe: .now, envoyeLe: nil,
+                expediteur: "Un expéditeur",  // langue : squelette masqué (redacted), jamais lu
+                objet: "L'objet d'un message relevé",  // langue : squelette masqué (redacted), jamais lu
+                decision: "ignore", motif: "", ticketId: nil, affaire: nil)
         })
 }
 

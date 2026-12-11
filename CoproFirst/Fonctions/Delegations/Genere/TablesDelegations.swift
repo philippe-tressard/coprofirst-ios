@@ -9,13 +9,15 @@
 /// Ce que le site écrit des « Délégations aidant » et que le contrat ne sert pas.
 enum TablesDelegations {
     /// Le descriptif de la page (`pages-roles.ts`) : ce qu'une délégation permet.
-    static let descriptif = "Gestion des accès délégués pour les proches aidants : un proche peut consulter à votre place ce qui vous est adressé, sans pouvoir agir en votre nom ni que cela constitue une procuration d'assemblée générale."
+    static var descriptif: String { Langue.texte("Gestion des accès délégués pour les proches aidants : un proche peut consulter à votre place ce qui vous est adressé, sans pouvoir agir en votre nom ni que cela constitue une procuration d'assemblée générale.") }
     /// L'état d'une délégation (`STATUTS_DELEGATION`).
-    static let statuts: [String: LibelleTeinte] = [
-        "en_attente": LibelleTeinte("En attente", "badge-orange"),
-        "active": LibelleTeinte("Active", "badge-green"),
-        "revoquee": LibelleTeinte("Révoquée", "badge-red"),
-        "expiree": LibelleTeinte("Expirée", "badge-gray"),
-    ]
+    static var statuts: [String: LibelleTeinte] {
+        [
+            "en_attente": LibelleTeinte(Langue.texte("En attente"), "badge-orange"),
+            "active": LibelleTeinte(Langue.texte("Active"), "badge-green"),
+            "revoquee": LibelleTeinte(Langue.texte("Révoquée"), "badge-red"),
+            "expiree": LibelleTeinte(Langue.texte("Expirée"), "badge-gray"),
+        ]
+    }
 }
 // swiftlint:enable line_length
