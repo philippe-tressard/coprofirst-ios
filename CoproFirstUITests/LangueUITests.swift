@@ -16,26 +16,31 @@ final class LangueUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["Plus"].firstMatch.exists)
     }
 
-    /// Profil › Langue : un segment par langue embarquée, lu sans son drapeau (décoratif,
-    /// décision du 10/12/2026) ; l'anglais choisi s'applique sans relancer, le français revient.
+    /// Profil › Langue (#546) : 🌐 Automatique, 🇫🇷 Français, 🇬🇧 English, trois segments lus sans
+    /// leur signe (décoratif, décision du 10/12/2026). Un compte qui n'a rien choisi a
+    /// « Automatique » coché, et la note dit la langue de l'appareil ; l'anglais choisi s'applique
+    /// sans relancer, puis « Automatique » rend l'appareil — le français, forcé par le schéma.
     @MainActor
     func testLeProfilChangeDeLangueSansRelancer() throws {
         let app = LancementCaptures.lancer()
         app.ouvrirLeProfil()
         XCTAssertTrue(app.navigationBars["Profil"].apparait(), "le français, forcé par le schéma")
+        // Les segments se cherchent DANS la section : le thème a aussi son « Automatique ».
         let choix = app.segmentedControls["profil.langue"]
         XCTAssertTrue(app.amener(choix), "deux langues embarquées : la section Langue paraît")
-        let francais = choix.buttons["Français"]
-        let anglais = choix.buttons["English"]
-        XCTAssertTrue(francais.exists && anglais.exists, "les segments se lisent sans le drapeau")
-        XCTAssertTrue(francais.isSelected)
+        XCTAssertTrue(choix.buttons["Automatique"].isSelected, "rien choisi : « Automatique », lu sans le globe")
+        XCTAssertTrue(choix.buttons["Français"].exists, "lu sans le drapeau")
+        XCTAssertTrue(app.libelleAcces("« Automatique » suit la langue de votre appareil").exists, "la note")
 
-        app.toucher(anglais)
+        app.toucher(choix.buttons["English"])
         XCTAssertTrue(app.navigationBars["Profile"].apparait(), "l'anglais s'applique sans relancer")
         // La langue s'applique en reconstruisant l'app depuis sa racine (`langueAppliquee`) : la
         // page reprend en haut, la section revient sous le pli.
         XCTAssertTrue(app.amener(choix), "la section Langue, en anglais")
-        app.toucher(choix.buttons["Français"])
-        XCTAssertTrue(app.navigationBars["Profil"].apparait(), "le français revient")
+        let auto = choix.buttons["Automatic"]
+        XCTAssertTrue(choix.buttons["English"].isSelected && auto.exists)
+        XCTAssertFalse(app.libelleAcces("“Automatic” follows").exists, "pas de note : l'anglais est choisi")
+        app.toucher(auto)
+        XCTAssertTrue(app.navigationBars["Profil"].apparait(), "« Automatique » rend l'appareil : le français")
     }
 }

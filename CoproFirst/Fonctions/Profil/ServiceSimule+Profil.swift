@@ -48,9 +48,9 @@ extension ServiceSimule: ServiceProfil {
         profilSimule.saisieAffaire = mode
     }
 
-    func choisirLangue(_ langue: Langue, dans installation: Installation) async throws {
+    func choisirLangue(_ langue: Langue?, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(250))
-        profilSimule.langue = langue.rawValue
+        profilSimule.langue = langue?.rawValue ?? ""
     }
 
     func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws {

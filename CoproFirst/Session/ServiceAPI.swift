@@ -108,6 +108,7 @@ final class ServiceAPI: ServiceCoproFirst {
     func clientPublic(_ adresse: URL) -> Client { client(adresse, middlewares: []) }
 
     private func client(_ adresse: URL, middlewares: [any ClientMiddleware]) -> Client {
+        let middlewares = middlewares + [PoserLaLangue()]
         if let transport {
             return ClientCoproFirst.client(
                 installation: adresse, transport: transport(adresse), middlewares: middlewares)

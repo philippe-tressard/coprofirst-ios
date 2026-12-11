@@ -3,42 +3,43 @@
 
 import SwiftUI
 
-/// « Langue », 🇫🇷 Français ou 🇬🇧 English (#540) — entre la saisie d'une affaire et le thème,
-/// comme le Profil du site (`ChoixLangue.svelte`, coprofirst#3299).
+/// « Langue » : 🌐 Automatique, 🇫🇷 Français ou 🇬🇧 English (#540, #546) — entre la saisie
+/// d'une affaire et le thème, comme le Profil du site (`ChoixLangue.svelte`, coprofirst#3301).
 ///
 /// Le choix vit sur le COMPTE (`langue`, PATCH /auth/me) : il suit l'utilisateur sur tous
-/// ses appareils, et le serveur rend ses messages dans cette langue. Ce qui est coché est
-/// le choix servi, sinon la langue appliquée — celle de l'appareil tant que le compte n'a
-/// rien choisi. Le choix enregistré, le profil se relit et l'app entière se redessine dans
-/// la nouvelle langue (`langueAppliquee`) : un geste rare, sans animation. Un refus remet
-/// la pastille où elle était, et le dit. L'app sans catalogue anglais : la section se tait.
+/// ses appareils, et le serveur rend ses messages dans cette langue. « Automatique » n'est
+/// AUCUN choix (`""`, l'état de qui n'a rien choisi) : l'appareil décide, ici et au serveur
+/// (`Accept-Language`). Ce qui est retenu est le choix du compte, pas la langue appliquée.
+/// Trois segments, comme le thème juste en dessous (« Automatique », Clair, Sombre). Le choix
+/// enregistré, le profil se relit et l'app entière se redessine dans la nouvelle langue
+/// (`langueAppliquee`) : un geste rare, sans animation. Un refus remet le segment où il
+/// était, et le dit. L'app sans catalogue anglais : la section se tait.
 struct SectionLangue: View {
     let installation: Installation
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     /// Le choix en cours d'envoi ; `nil` : celui que le compte a.
-    @State private var demande: Langue?
+    @State private var demande: ChoixLangue?
     @State private var refus: String?
 
-    private var coche: Langue {
-        demande ?? Langue.effective(choix: parcours.ouverteAJour?.profil?.langue)
+    /// Le choix du compte : une langue embarquée, sinon « Automatique ».
+    private var coche: ChoixLangue {
+        demande ?? ChoixLangue(servi: parcours.ouverteAJour?.profil?.langue)
     }
 
     var body: some View {
         if Langue.embarquees.count > 1 {
             Section {
                 Picker("Langue de l'interface", selection: Binding(get: { coche }, set: { choisir($0) })) {
-                    ForEach(Langue.embarquees, id: \.self) { langue in
-                        // Le drapeau décore, le nom se lit : VoiceOver dit « Français », pas
-                        // « drapeau : France, Français ».
-                        Text(verbatim: "\(langue.drapeau) \(langue.nom)")
-                            .accessibilityLabel(Text(verbatim: langue.nom))
-                            .tag(langue)
+                    ForEach(ChoixLangue.offerts, id: \.self) { choix in
+                        // Le drapeau (le globe) décore, le nom se lit : VoiceOver dit
+                        // « Français », pas « drapeau : France, Français ».
+                        Text(verbatim: "\(choix.signe) \(choix.nom)")
+                            .accessibilityLabel(Text(verbatim: choix.nom))
+                            .tag(choix)
                     }
                 }
                 .pickerStyle(.segmented)
-                .labelsHidden()
-                .gesteEnLigne()
                 .disabled(demande != nil)
                 .listRowBackground(palette.surface)
                 .accessibilityIdentifier("profil.langue")
@@ -46,6 +47,13 @@ struct SectionLangue: View {
                 Text("Langue").styleLibelle()
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
+                    if coche == .automatique {
+                        Text(
+                            """
+                            « Automatique » suit la langue de votre appareil \
+                            (actuellement : \(Langue.deLAppareil.nom)).
+                            """)
+                    }
                     Text(
                         """
                         Ce choix vaut pour votre compte, sur tous vos appareils. Les textes rédigés par la \
@@ -60,18 +68,18 @@ struct SectionLangue: View {
         }
     }
 
-    private func choisir(_ langue: Langue) {
-        guard langue != coche, demande == nil else { return }
-        demande = langue
+    private func choisir(_ choix: ChoixLangue) {
+        guard choix != coche, demande == nil else { return }
+        demande = choix
         refus = nil
         Task {
             do {
-                try await parcours.serviceProfil.choisirLangue(langue, dans: installation)
+                try await parcours.serviceProfil.choisirLangue(choix.langue, dans: installation)
                 // Le choix enregistré s'applique AUSSITÔT, au profil gardé : une relecture qui
                 // échouerait (`rafraichirProfil` se tait) ne laisse pas le compte en anglais et
                 // l'app en français. La relecture suit, pour le reste du profil.
                 if let ouverte = parcours.ouverteAJour, var profil = ouverte.profil {
-                    profil.langue = langue.rawValue
+                    profil.langue = choix.langue?.rawValue ?? ""
                     parcours.connues.noter(profil, pour: ouverte)
                 }
                 await parcours.rafraichirProfil()
@@ -81,4 +89,37 @@ struct SectionLangue: View {
             demande = nil
         }
     }
+}
+
+/// Un choix de Profil › Langue : « Automatique » (aucun choix, l'appareil décide) ou une langue
+/// embarquée. Le code `auto` est celui du site (`AUTOMATIQUE` de `ChoixLangue.svelte`) ; il ne
+/// part jamais au serveur, qui reçoit `""`.
+enum ChoixLangue: Hashable {
+    case automatique
+    case langue(Langue)
+
+    /// Les choix offerts : « Automatique » d'abord, puis chaque langue embarquée.
+    static var offerts: [ChoixLangue] { [.automatique] + Langue.embarquees.map(ChoixLangue.langue) }
+
+    /// Le choix que dit `langue` du profil servi : une langue embarquée, sinon « Automatique ».
+    init(servi: String?) {
+        if let servi, let langue = Langue(rawValue: servi), Langue.embarquees.contains(langue) {
+            self = .langue(langue)
+        } else {
+            self = .automatique
+        }
+    }
+
+    var langue: Langue? {
+        if case .langue(let langue) = self { return langue }
+        return nil
+    }
+
+    var code: String { langue?.rawValue ?? "auto" }  // langue : un code, pas un texte
+
+    /// Le nom affiché : celui de la langue dans sa langue, « Automatique » dans la langue appliquée.
+    var nom: String { langue?.nom ?? Langue.texte("Automatique") }
+
+    /// Le signe qui précède le nom : le drapeau de la langue, le globe pour « Automatique ».
+    var signe: String { langue?.drapeau ?? "🌐" }  // langue : un pictogramme, rien à traduire
 }
