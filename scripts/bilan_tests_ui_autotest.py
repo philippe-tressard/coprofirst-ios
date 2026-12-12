@@ -48,6 +48,14 @@ MESURES = {
     # #474, run 47359916364, jobs 145140111850 et 145185089879 (main, Échantillon iPad, ⌘N)
     "Failed to synthesize event: Timed out while synthesizing event":
         "Failed to synthesize event: Timed out while synthesizing event.",
+    # #580, run 48997981014, job 150711838234 (PR #578, Échantillon iPad)
+    "Failed to get list of active applications: Timed out while fetching attributes "
+    "'XC_kAXXCAttributeFocusedApplications'":
+        "Failed to get list of active applications: Timed out while fetching attributes "
+        "'XC_kAXXCAttributeFocusedApplications' for AX element pid: 1641, elementOrHash.elementID: 0.",
+    # #557, run 48788724897 (PR #551, Interface 3/6)
+    "Failed to get screenshot: Timed out while requesting screenshot":
+        "Failed to get screenshot: Timed out while requesting screenshot.",
 }
 #: Ce qui ressemble à une cause sans en être une : un vrai échec, ou une variante jamais mesurée.
 #: Aucun ne relance — le run reste rouge.
@@ -60,6 +68,9 @@ VRAIS_ECHECS = {
     "kAXErrorIPCTimeout ailleurs que la liste des apps (non mesuré)":
         "Failed to get matching snapshots: Accessibility error kAXErrorIPCTimeout",
     "un événement refusé, pas expiré (non mesuré)": "Failed to synthesize event: Couldn't synthesize event",
+    "un autre attribut expiré que celui des apps au premier plan (non mesuré)":
+        "Failed to get list of active applications: Timed out while fetching attributes 'XC_kAXXCAttributeWindows'",
+    "une capture refusée, pas expirée (non mesuré)": "Failed to get screenshot: Couldn't capture screenshot",
 }
 
 
