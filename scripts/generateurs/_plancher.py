@@ -41,10 +41,11 @@ RAISON = (
 #: au-dessous ne sert plus, et la génération s'arrête (`_commun.Contexte.piece`) : la retirer.
 PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
     "glossaire.json": (
-        "v3.144.0",
-        "glossaire 1.1.0 (coprofirst#3344) : relecture terminologique du 11/12/2026, formes courtes "
-        "(`court`) et traductions retirées (`retirees`) que le catalogue doit refuser (#552) ; "
-        "demo.coprofirst.fr sert encore v3.135.0, le plancher n'a pas à monter pour un juge de build",
+        "v3.149.0",
+        "glossaire 1.2.0 (coprofirst#3368) : une traduction par notion — website administrator, fault, "
+        "issue, handover item, heading, position, legal review, update (#558, #559), après les formes "
+        "courtes et les traductions retirées de 1.1.0 (#552) ; demo.coprofirst.fr sert encore un contrat "
+        "plus ancien, le plancher n'a pas à monter pour un juge de build",
     ),
 }
 

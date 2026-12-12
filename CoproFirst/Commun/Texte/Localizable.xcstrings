@@ -2299,7 +2299,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No site manager is designated (Co-owned building › Operation): the “without the site manager” filter therefore has nothing to exclude."
+            "value" : "No website administrator is designated (Co-owned building › Operation): the “without the website administrator” filter therefore has nothing to exclude."
           }
         }
       }
@@ -2349,7 +2349,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No item recorded."
+            "value" : "No handover item recorded."
           }
         }
       }
@@ -7029,7 +7029,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inventory (%@ items)"
+            "value" : "Inventory (%@ handover items)"
           }
         }
       }
@@ -7039,7 +7039,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inventory (1 item)"
+            "value" : "Inventory (1 handover item)"
           }
         }
       }
@@ -7209,7 +7209,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The icon, menu label, title, description and tabs of each page, and their order in the menu."
+            "value" : "The icon, menu label, title, description and tabs of each page, and their position in the menu."
           }
         }
       }
@@ -8049,7 +8049,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archiving and reminder delays, the site manager and the alerts they receive."
+            "value" : "Archiving and reminder delays, the website administrator and the alerts they receive."
           }
         }
       }
@@ -8309,7 +8309,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The site manager's views are excluded from the indicators, the graph, the breakdown by access, the pages, the users, “Who comes” and arrivals by notification. Errors, actions and display durations, which have no account, do not change."
+            "value" : "The website administrator's views are excluded from the indicators, the graph, the breakdown by access, the pages, the users, “Who comes” and arrivals by notification. Errors, actions and display durations, which have no account, do not change."
           }
         }
       }
@@ -8319,7 +8319,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The site manager's views are excluded from the indicators, the graph, the pages, the users, “Who comes” and arrivals by notification. Errors, actions and display durations, which have no account, do not change."
+            "value" : "The website administrator's views are excluded from the indicators, the graph, the pages, the users, “Who comes” and arrivals by notification. Errors, actions and display durations, which have no account, do not change."
           }
         }
       }
@@ -12140,7 +12140,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without the site manager"
+            "value" : "Without the website administrator"
           }
         }
       }
@@ -12340,7 +12340,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If your account has just been approved, the link is made automatically. If no unit appears, contact the site manager or make a new request."
+            "value" : "If your account has just been approved, the link is made automatically. If no unit appears, contact the website administrator or make a new request."
           }
         }
       }
@@ -12370,7 +12370,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report sent to the co-owners' council"
+            "value" : "Issue passed on to the co-owners' council"
           }
         }
       }
@@ -12380,7 +12380,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report"
+            "value" : "Report an issue"
           }
         }
       }
@@ -12390,7 +12390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report to the co-owners' council"
+            "value" : "Report an issue to the co-owners' council"
           }
         }
       }
@@ -12410,7 +12410,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report this idea to the co-owners' council"
+            "value" : "Report an issue with this idea to the co-owners' council"
           }
         }
       }
@@ -12420,7 +12420,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report this reply"
+            "value" : "Report an issue with this reply"
           }
         }
       }
@@ -12430,7 +12430,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report this follow-up to the co-owners' council"
+            "value" : "Report an issue with this follow-up to the co-owners' council"
           }
         }
       }
@@ -12440,7 +12440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report the ad"
+            "value" : "Report an issue with the ad"
           }
         }
       }
@@ -12450,7 +12450,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report the assistant's answer"
+            "value" : "Report an issue with the assistant's answer"
           }
         }
       }
@@ -13095,6 +13095,22 @@
         }
       }
     },
+    "Titre (rubrique)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heading"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titre"
+          }
+        }
+      }
+    },
     "Total" : {
       "localizations" : {
         "en" : {
@@ -13560,7 +13576,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An urgent case keeps a record of your report; it does not alert the emergency services. In case of danger: %@."
+            "value" : "An urgent case keeps a record of the issue you raise; it does not alert the emergency services. In case of danger: %@."
           }
         }
       }
