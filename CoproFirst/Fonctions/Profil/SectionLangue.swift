@@ -56,10 +56,12 @@ struct SectionLangue: View {
                             (actuellement : \(Langue.deLAppareil.nom)).
                             """)
                     }
+                    // L'exception des consignes de l'arrivant, que le conseil traduit (#555, coprofirst#3338).
                     Text(
                         """
                         Ce choix vaut pour votre compte, sur tous vos appareils. Les textes rédigés par la \
-                        copropriété restent dans leur langue.
+                        copropriété restent dans leur langue, sauf les consignes de l'arrivant quand le \
+                        conseil syndical les a traduites.
                         """)
                     if let refus {
                         Text(refus).foregroundStyle(palette.danger).transition(.opacity)
