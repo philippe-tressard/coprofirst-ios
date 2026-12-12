@@ -45,21 +45,22 @@ D'où deux textes, chacun sous le plafond : `scripts/fiche_magasin.py` le mesure
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a
 co-owned building (French "copropriété") installs on its own server. Each residence
-has its own address; there is no central directory of residences, so the app opens
-one of three ways: typing the residence's address, scanning the QR code printed on
+has its own address and there is no central directory, so the app opens one of
+three ways: typing the residence's address, scanning the QR code printed on
 the arrival sheet, or the built-in demo.
 
 LANGUAGE
-The app is in French and English. It follows the device's language; More > Profile >
-Language switches it at once. The labels below are the English ones. What residents
-post is shown as they wrote it (in French in the demo).
+The app is in French and English. It follows the device's language unless the account
+chose one: if a demo persona shows French, More > Profil > Langue > English switches
+it at once. Labels below are the English ones. Residents' posts stay as written
+(French in the demo).
 
 HOW TO REVIEW
-1. On the welcome screen, tap the demo entry and pick any of the personas.
+1. On the welcome screen, tap the demo entry and pick any persona.
 2. The sign-in screen opens on the demo residence (demo.coprofirst.fr) with the
    persona's e-mail pre-filled. Enter the password given in the Sign-In Information
-   section (it is also published at https://coprofirst.fr/demo.html).
-3. The demo residence contains fictitious data only.
+   section (also published at https://coprofirst.fr/demo.html).
+3. The demo holds fictitious data only.
 
 ACCOUNTS
 Accounts are opened by each residence's administrators, who check that the person
@@ -69,7 +70,7 @@ account" (below "Your rights (GDPR)"). The user reads what will be erased, confi
 with their password and may give a reason; the request goes to the residence's
 administrators, who process it within the delay shown on screen (30 days at most).
 The user can withdraw it until then. The demo accounts accept the request but are
-never erased, so you can try the whole flow with them.
+never erased: the whole flow can be tried.
 
 USER-GENERATED CONTENT
 Residents can post cases, community ads, comments and replies, visible only to the
@@ -106,8 +107,8 @@ APPLE WATCH
 The Apple Watch app is read-only: it shows the notices (the bell) of the last
 residence opened on the paired iPhone. To try it, sign in to the demo on the iPhone
 and open the residence: the iPhone gives the watch a token that can only read the
-notices (30 days, revocable), and the watch lists them, unread first. Nothing can be
-changed from the watch. Signing out on the iPhone revokes the watch's access.
+notices (30 days, revocable), and the watch lists them, unread first. Signing out
+on the iPhone revokes the watch's access.
 
 SOURCE CODE
 The app is free software (AGPL-3.0 with an additional permission for App Store

@@ -69,7 +69,7 @@ NON_MESURE = (
 NEGATIONS = {
     "ProductInteraction": re.compile(
         r"\b(aucune?|sans|pas de|ni)\s+(mesure d'audience|statistiques?|analyse d'usage|suivi de l'usage)"
-        r"|\bno (analytics|usage data)", re.I),
+        r"|\b(no|without)\s+(analytics|usage data|statistics|audience measurement)", re.I),
 }
 #: Le texte à coller d'une plateforme qui a sa cible se juge sur LE manifeste de celle-ci
 #: (« no analytics » de l'Apple TV, faux dès ses pages vues, #456) ; les autres, sur celui de l'app.

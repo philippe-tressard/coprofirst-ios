@@ -56,7 +56,7 @@ Les seuls fichiers qui ouvrent une connexion (`URLSession`, `URLRequest`) :
 | Fichier | Vers qui | Ce qui part |
 |---|---|---|
 | `Paquets/ClientAPI/Sources/ClientAPI/ClientCoproFirst.swift` | l'installation choisie | le client généré : toutes les routes de l'API, sous `/api` |
-| `CoproFirst/Session/ServiceAPI.swift` | l'installation choisie | une session HTTP par hôte, éphémère, cookies en mémoire |
+| `CoproFirst/Session/ServiceAPI.swift` | l'installation choisie | une session HTTP par hôte, éphémère, cookies en mémoire ; depuis la 1.4, chaque requête dit la langue appliquée (`Accept-Language`, `Session/LangueDesReponses.swift`, #546), et la langue choisie au Profil part avec le compte (`patchAuthMe`, `OtherDataTypes`, déjà déclaré) |
 | `CoproFirst/Session/ServiceAPI+Detail.swift` | l'installation choisie | les photos et pièces jointes de `/uploads/`, hors du contrat, par la même session (le logo et les documents passent par le client généré, #345) |
 | `CoproFirst/Session/PreuveAASA.swift` | l'installation choisie | lecture de `/.well-known/apple-app-site-association`, sans cookie |
 | `CoproFirstWatch/Liaison/ClientDeLaMontre.swift` | la résidence reliée à l'Apple Watch (#226) | `GET /notifications`, et ses pages vues (`POST /telemetry/collect`, #456) si l'iPhone le permet, par le client généré, le jeton de montre en porteur ; session éphémère, sans cookie |

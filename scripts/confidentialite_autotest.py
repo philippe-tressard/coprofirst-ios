@@ -126,6 +126,10 @@ def autotest(v) -> bool:
         ("la description iPhone (anglais) du magasin n'est pas versionnée", lambda e: anglais(e, lambda t: None)),
         ("la description Apple TV (anglais) du magasin n'est pas versionnée", lambda e: anglais(
             e, lambda t: t.replace("<!-- description:tvos:en -->", ""))),
+        ("description Apple TV (anglais) : « without statistics »", lambda e: (anglais(
+            e, lambda t: t.replace("no trackers.\n<!-- /description:tvos:en", "without statistics.\n<!-- /description:tvos:en")),
+            e.manifeste["NSPrivacyCollectedDataTypes"].append(
+            {**e.manifeste["NSPrivacyCollectedDataTypes"][0], v.TYPE: v.TYPE + "ProductInteraction"}))),
         ("description iPhone (anglais) : « no analytics »", lambda e: (anglais(
             e, lambda t: t.replace("no trackers. This", "no analytics. This")), e.manifeste["NSPrivacyCollectedDataTypes"].append(
             {**e.manifeste["NSPrivacyCollectedDataTypes"][0], v.TYPE: v.TYPE + "ProductInteraction"}))),
