@@ -10,4 +10,7 @@ extension VersionContrat {
     /// Une installation qui sert un contrat plus ancien ne se décode plus : la découverte
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(3, 1, 0)
+
+    /// Au-dessus du plancher : le manuel utilisateur en anglais (`/manuel-utilisateur.en.html`) — servi depuis v3.148.0 (contrat 3.5.0).
+    static let manuelAnglais = VersionContrat(3, 5, 0)
 }
