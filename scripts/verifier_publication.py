@@ -14,7 +14,7 @@ Ce qu'il juge, sur la fiche publique (`itunes.apple.com/lookup`, sans compte, ma
 3. l'Apple TV (depuis `PLATEFORMES["tv"]`, aucune version tant qu'elle vaut None) : la fiche tvOS (`entity=tvSoftware`) sert au moins
    la version voulue — elle a sa propre version, ses appareils `AppleTV…` (témoins du
    28/11/2026 : Infuse et Netflix y rendent leur version tvOS ; CoproFirst, zéro résultat).
-4. la fiche en anglais (depuis `ANGLAIS_DEPUIS`, #540) : un magasin anglophone (`MAGASINS_ANGLAIS`)
+4. la fiche en anglais (depuis `ANGLAIS_DEPUIS`, #540) : CHAQUE magasin de `MAGASINS_ANGLAIS`
    sert la version voulue avec la description de `fiche-anglaise.md`.
 Une fiche iPhone illisible, absente ou d'une autre app : INCONNU, jamais vert ; une fiche tvOS
 vide quand la fiche iPhone se lit : l'Apple TV n'est pas publiée (rouge).
@@ -58,9 +58,9 @@ PLATEFORMES: dict[str, str | None] = {"montre": "1.2.0", "tv": "1.3.0"}
 #: version d'avant (la 1.2). Sans cette liste, l'étiquette v1.3.0 resterait rouge chaque jour
 #: au passage « Publication constatée », et ouvrirait un ticket au bout de DELAI_REVUE_JOURS.
 TV_SEULE: frozenset[str] = frozenset({"1.3.0"})
-#: Depuis quelle version la fiche est AUSSI en anglais (#540), et les magasins où le lire. La
-#: langue ajoutée (R.-U. ou É.-U.) et le repli d'Apple d'un magasin à l'autre ne sont pas
-#: établis : un seul des deux qui sert la description anglaise suffit, et la ligne dit lequel.
+#: Depuis quelle version la fiche est AUSSI en anglais (#540), et les magasins où le lire. Les
+#: deux anglais s'ajoutent à la fiche, R.-U. et É.-U. (décision de Philippe du 12/12/2026, #571) :
+#: CHACUN des deux magasins sert la description anglaise, le repli d'Apple n'est pas supposé.
 ANGLAIS_DEPUIS, MAGASINS_ANGLAIS = "1.4.0", ("gb", "us")
 #: Au-delà, une étiquette non servie n'attend plus la revue d'Apple : quelque chose manque.
 DELAI_REVUE_JOURS = 7
@@ -164,7 +164,7 @@ def amorce_anglaise() -> str | None:
 
 def juger_anglais(voulue: str, fiches: dict[str, dict | None], amorce: str | None,
                   depuis: str = ANGLAIS_DEPUIS) -> list[tuple[str, str, str]]:
-    """La fiche en anglais (fonction pure) : un magasin anglophone sert la description versionnée."""
+    """La fiche en anglais (fonction pure) : chaque magasin lu sert la description versionnée."""
     if not au_moins(depuis, voulue):
         return []
     if not amorce:
@@ -172,12 +172,13 @@ def juger_anglais(voulue: str, fiches: dict[str, dict | None], amorce: str | Non
     lues = {pays: _servie(fiche)[0] for pays, fiche in fiches.items()}
     servent = [pays for pays, servie in lues.items() if servie and au_moins(voulue, str(servie.get("version", "")))
                and str(servie.get("description", "")).startswith(amorce)]
-    if servent:
-        return [("Fiche en anglais", OK, f"description anglaise servie : {', '.join(servent)}")]
     illisibles = [pays for pays, servie in lues.items() if servie is None]
+    manquent = [pays for pays in lues if pays not in servent and pays not in illisibles]
+    if manquent:
+        return [("Fiche en anglais", ROUGE, f"la {normaliser(voulue)} n'est pas servie en anglais : {', '.join(manquent)}")]
     if illisibles or not lues:
         return [("Fiche en anglais", INCONNU, f"fiche illisible : {', '.join(illisibles) or 'aucun magasin lu'}")]
-    return [("Fiche en anglais", ROUGE, f"aucun magasin ({', '.join(lues)}) ne sert la {normaliser(voulue)} en anglais")]
+    return [("Fiche en anglais", OK, f"description anglaise servie : {', '.join(servent)}")]
 
 
 def verdict(lignes: list[tuple[str, str, str]]) -> int:
@@ -238,11 +239,12 @@ def autotest() -> int:
             rate.append(f"TV seule : {v} / {f} / tv={ft} : {a} attendu")
     if verdict(juger("1.3.0", fiche("1.2"), tv13, avec_tv, frozenset())) != 1:
         rate.append("hors TV_SEULE, une 1.3 non servie sur iPhone doit rougir")
-    # La fiche en anglais (1.4, #540) : un magasin suffit ; avant la 1.4, aucune ligne.
+    # La fiche en anglais (1.4, #540) : chaque magasin la sert ; avant la 1.4, aucune ligne.
     en, fr = fiche("1.4", description="CoproFirst is the app. More."), fiche("1.4", description="CoproFirst est l'application.")
     for v, fiches, amorce, a in [
-            ("1.3.0", {"gb": fr}, "CoproFirst is the app", None), ("1.4.0", {"gb": en, "us": fr}, "CoproFirst is the app", OK),
-            ("1.4.0", {"gb": fr, "us": fr}, "CoproFirst is the app", ROUGE), ("1.4.0", {"gb": fr, "us": None}, "CoproFirst is the app", INCONNU),
+            ("1.3.0", {"gb": fr}, "CoproFirst is the app", None), ("1.4.0", {"gb": en, "us": en}, "CoproFirst is the app", OK),
+            ("1.4.0", {"gb": en, "us": fr}, "CoproFirst is the app", ROUGE), ("1.4.0", {"gb": en, "us": None}, "CoproFirst is the app", INCONNU),
+            ("1.4.0", {"gb": fr, "us": fr}, "CoproFirst is the app", ROUGE), ("1.4.0", {"gb": fr, "us": None}, "CoproFirst is the app", ROUGE),
             ("1.4.0", {"gb": fiche("1.2", description="CoproFirst is the app."), "us": fr}, "CoproFirst is the app", ROUGE),
             ("1.4.0", {"gb": en}, None, INCONNU), ("1.4.0", {}, "CoproFirst is the app", INCONNU)]:
         lignes = juger_anglais(v, fiches, amorce)
