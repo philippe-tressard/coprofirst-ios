@@ -65,6 +65,8 @@
 #      (scripts/controles-distants.sh) — et ce script est la seule étape du job
 #      « Dépôt » de la CI (scripts/verifier-ci.py, #241), qui tient aussi chaque job
 #      macOS plafonné et exigé par l'agrégat (#288). INCONNU (sortie 2) ≠ vert.
+#  22. le job qui désarme une PR rougie par `main` garde les droits de son jeton et
+#      passe par le geste testé (scripts/depot_a_jour.py --verifier, #574).
 #
 # Il juge les fichiers que git connaît (index compris) : un fichier ignoré n'est
 # pas livré, il n'a pas à passer.
@@ -311,6 +313,8 @@ DEPENDANCES=$(python3 -I scripts/verifier-dependances.py) || { echo "$DEPENDANCE
 # Le job « Dépôt » de la CI n'a qu'une étape, ce script (#241) : poste, hook et CI jouent
 # la même chose, réseau et REUSE compris. Sans réseau ni reuse : INCONNU, jamais vert.
 JOBS_CI=$(python3 -I scripts/verifier-ci.py) || { echo "$JOBS_CI"; echec "CI : job « Dépôt » à plus d'une étape, job macOS hors de l'agrégat, classe de l'iPad seul hors de l'échantillon iPad, ou Apple TV hors de son job (#420)"; }
+# « Dépôt à jour » : le job qui désarme garde ses droits et passe par le geste testé (#574).
+DESARME=$(python3 -I scripts/depot_a_jour.py --verifier) || { echo "$DESARME"; echec "« Dépôt à jour » : le job qui désarme a perdu un droit du jeton, ou son geste (#574)"; }
 DISTANTS=$(bash scripts/controles-distants.sh)
 DISTANTS_CODE=$?
 [ "$DISTANTS_CODE" -eq 0 ] || echo "$DISTANTS"

@@ -8,7 +8,8 @@
 #   1. juger (lecture seule) : main, puis chaque PR armée (fusion automatique, base main,
 #      même dépôt) réunie à main — `bash scripts/verifier-depot.sh`, le même qu'au poste ;
 #   2. agir (scripts/depot_a_jour.py, décision pure et testée) : main verte, la PR qui rougirait
-#      voit sa fusion automatique DÉSARMÉE, avec un commentaire. Main rouge ne désarme rien (la
+#      voit sa fusion automatique DÉSARMÉE, avec un commentaire — qui dit « toujours armée » si
+#      le geste échoue, le job alors rouge (#574). Main rouge ne désarme rien (la
 #      réparation doit passer) : son ticket s'ouvre par l'alerte de chaque job (#362). Un
 #      INCONNU ou un conflit ne désarme rien.
 # Le code d'une PR ne tourne que dans le job 1, au jeton en lecture seule ; le job 2 n'exécute
@@ -77,8 +78,12 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # `contents: write` : sans lui, GitHub refuse au jeton de désarmer (« Resource not accessible
+    # by integration », 12/12/2026, #574). Ce job n'exécute que les scripts de `main`, ne garde pas
+    # le jeton dans le clone, et ne passe à `gh` que des numéros entiers ; `depot_a_jour.py
+    # --verifier` (au job « Dépôt ») refuse que ce droit, ou le geste, change sans lui.
     permissions:
-      contents: read
+      contents: write
       issues: write
       pull-requests: write
     env:
@@ -89,16 +94,12 @@ jobs:
           persist-credentials: false
       - name: Autotest (main verte et une PR rouge une fois réunie, désarmer ; sinon rien)
         run: python3 -I scripts/depot_a_jour.py --autotest
-      - name: Décision et gestes (scripts/depot_a_jour.py)
+      - name: Décision et gestes (scripts/depot_a_jour.py agir — chaque PR prévenue, même si le jeton refuse)
         env:
           VERDICTS: ${{ needs.juger.outputs.verdicts }}
         run: |
-          RUN="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           echo "${VERDICTS:-{\}}"
-          for n in $(printf '%s' "${VERDICTS:-{\}}" | python3 -I scripts/depot_a_jour.py decider | sed -n 's/^desarmer //p'); do
-            gh pr merge "$n" --repo "$GITHUB_REPOSITORY" --disable-auto
-            gh pr comment "$n" --repo "$GITHUB_REPOSITORY" --body "⛔ Réunie à \`main\` ($GITHUB_SHA), cette PR rend le job « Dépôt » rouge ($RUN) : fusion automatique désarmée. Réunir \`main\`, corriger, puis réarmer (#353)."
-          done
+          printf '%s' "${VERDICTS:-{\}}" | python3 -I scripts/depot_a_jour.py agir
       - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
         if: failure() || needs.juger.result != 'success'
         env:
