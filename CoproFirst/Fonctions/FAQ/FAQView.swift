@@ -120,7 +120,7 @@ private struct ListeFAQ: View {
                 }
                 .listRowBackground(palette.surface)
             }
-            Link(destination: installation.adresse.appending(path: "manuel-utilisateur.html")) {
+            Link(destination: ManuelUtilisateur.adresse(de: installation)) {
                 Label(TextesFAQ.ouvrirManuel, systemImage: "book")
             }
             .listRowBackground(palette.surface)
