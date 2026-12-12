@@ -8,7 +8,7 @@ import Foundation
 enum TextesAnnoncesHall {
     static var nouvelle: String { Langue.texte("Nouvelle annonce") }
     static var archives: String { Langue.texte("Archives") }
-    static var aucune: String { Langue.texte("Aucune annonce") }
+    static var aucune: String { Langue.texte("Aucune annonce de hall") }
     static var aucuneDetail: String { Langue.texte("Créez la première annonce depuis l'onglet « Nouvelle annonce ».") }
     static var archivee: String { Langue.texte("Archivée") }
     static var actualite: String { Langue.texte("Actualité") }
@@ -71,7 +71,7 @@ enum TextesAnnoncesHall {
         case .renvoyer: Langue.texte("Annonce renvoyée au CS du périmètre")
         case .archiver where annonce.archivee: Langue.texte("Annonce restaurée")
         case .archiver: Langue.texte("Annonce archivée")
-        case .supprimer: Langue.texte("Annonce supprimée")
+        case .supprimer: Langue.texte("Annonce de hall supprimée")
         }
     }
 

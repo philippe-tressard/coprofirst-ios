@@ -97,7 +97,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ device lent"
+            "value" : "%@ access item entrusted"
           }
         }
       }
@@ -107,7 +107,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ devices lent"
+            "value" : "%@ access items entrusted"
           }
         }
       }
@@ -489,7 +489,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ with no deadline"
+            "value" : "%@ with no due date"
           }
         }
       }
@@ -1189,7 +1189,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Do you agree to this review being read by everyone and published on coprofirst.fr?"
+            "value" : "Do you agree to this feedback being read by everyone and published on coprofirst.fr?"
           }
         }
       }
@@ -1229,7 +1229,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access device recorded"
+            "value" : "Access recorded"
           }
         }
       }
@@ -1239,7 +1239,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access device recorded (import updated)"
+            "value" : "Access recorded (import updated)"
           }
         }
       }
@@ -1249,7 +1249,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access devices taken back"
+            "value" : "Access taken back"
           }
         }
       }
@@ -1289,7 +1289,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome actions sent (welcome, guidelines, managing agent/co-owners' council requests)."
+            "value" : "Welcome actions sent (welcome, instructions, managing agent/co-owners' council requests)."
           }
         }
       }
@@ -1489,7 +1489,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Case resolved"
+            "value" : "Resolved case"
           }
         }
       }
@@ -1579,7 +1579,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add %@ as a contractor on “%@” (their review will be linked to it)"
+            "value" : "Add %@ as a contractor on “%@” (the review will be attached to it)"
           }
         }
       }
@@ -1659,7 +1659,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Added to the timeline"
+            "value" : "Added to the thread"
           }
         }
       }
@@ -1699,7 +1699,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Former resident"
+            "value" : "Previous resident"
           }
         }
       }
@@ -1749,7 +1749,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ notice created — no co-owners' council member to notify in this area"
+            "value" : "%@ notice created — no co-owners' council member to notify for this scope"
           }
         }
       }
@@ -1760,6 +1760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notice archived"
+          }
+        }
+      }
+    },
+    "Annonce de hall supprimée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice deleted"
           }
         }
       }
@@ -1779,7 +1789,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad posted!"
+            "value" : "Ad published!"
           }
         }
       }
@@ -1789,7 +1799,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notice resent to the co-owners' council of the area"
+            "value" : "Notice resent to the co-owners' council of the scope"
           }
         }
       }
@@ -1809,7 +1819,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Post deleted"
+            "value" : "Ad deleted"
           }
         }
       }
@@ -2049,7 +2059,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No device lent"
+            "value" : "No access entrusted"
           }
         }
       }
@@ -2059,7 +2069,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your landlord has not lent you any access device yet."
+            "value" : "Your landlord has not entrusted any access to you yet."
           }
         }
       }
@@ -2069,7 +2079,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No current reviews"
+            "value" : "No current feedback"
           }
         }
       }
@@ -2079,7 +2089,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No reviews yet"
+            "value" : "No feedback yet"
           }
         }
       }
@@ -2089,7 +2099,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No access fobs recorded"
+            "value" : "No access fob recorded"
           }
         }
       }
@@ -2149,7 +2159,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pending accounts."
+            "value" : "No pending account."
           }
         }
       }
@@ -2179,7 +2189,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No managing agent contact recorded."
+            "value" : "No managing agent contacts registered."
           }
         }
       }
@@ -2209,7 +2219,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No contract designated: this entry is shown."
+            "value" : "No contract designated: this entry is displayed."
           }
         }
       }
@@ -2219,7 +2229,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No contract, no completed job and no resolved case for this area."
+            "value" : "No contract, completed service visit or resolved case for this scope."
           }
         }
       }
@@ -2299,7 +2309,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No website administrator is designated (Co-owned building › Operation): the “without the website administrator” filter therefore has nothing to exclude."
+            "value" : "No website administrator is designated (Co-owned building › General): the “without the website administrator” filter therefore has nothing to exclude."
           }
         }
       }
@@ -2309,7 +2319,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No unit linked"
+            "value" : "No linked unit"
           }
         }
       }
@@ -2329,7 +2339,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No co-owners' council member recorded."
+            "value" : "No co-owners' council members registered."
           }
         }
       }
@@ -2339,7 +2349,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No messages collected yet."
+            "value" : "No message collected yet."
           }
         }
       }
@@ -2359,7 +2369,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No plan added."
+            "value" : "No plans added."
           }
         }
       }
@@ -2439,7 +2449,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No report in the database for this task. That does not prove it has not run: a report may have failed to come through, or been purged. Check the node's log before concluding."
+            "value" : "No report in the database for this task. That does not prove it has not run: a report may have failed to come back, or been purged. Check the node’s log before concluding."
           }
         }
       }
@@ -2499,7 +2509,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No open polls"
+            "value" : "No current polls"
           }
         }
       }
@@ -2559,7 +2569,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No cases found"
+            "value" : "No case found"
           }
         }
       }
@@ -2579,7 +2589,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No posts"
+            "value" : "No ads"
+          }
+        }
+      }
+    },
+    "Aucune annonce de hall" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notices"
           }
         }
       }
@@ -2599,7 +2619,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing archived"
+            "value" : "No archives"
           }
         }
       }
@@ -2609,7 +2629,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pending requests."
+            "value" : "No pending request."
           }
         }
       }
@@ -2629,7 +2649,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No delegations."
+            "value" : "No delegation."
           }
         }
       }
@@ -2659,7 +2679,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not read yet"
+            "value" : "Not viewed yet"
           }
         }
       }
@@ -2689,7 +2709,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No question asked"
+            "value" : "No questions asked"
           }
         }
       }
@@ -2709,7 +2729,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No rule added."
+            "value" : "No rules added."
           }
         }
       }
@@ -2739,7 +2759,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No remote recorded."
+            "value" : "No remote control recorded."
           }
         }
       }
@@ -2839,7 +2859,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow community access"
+            "value" : "Allow the community"
           }
         }
       }
@@ -2909,7 +2929,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reviews"
+            "value" : "Feedback"
           }
         }
       }
@@ -2939,7 +2959,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review updated"
+            "value" : "Feedback updated"
           }
         }
       }
@@ -2999,7 +3019,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access fobs & remotes"
+            "value" : "Access fobs & remote controls"
           }
         }
       }
@@ -3039,7 +3059,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Landlord or tenant, but no lease recorded"
+            "value" : "Landlord or tenant, but no lease on record"
           }
         }
       }
@@ -3189,7 +3209,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Block / flat"
+            "value" : "Block / home"
           }
         }
       }
@@ -3369,7 +3389,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What I show"
+            "value" : "What I see"
           }
         }
       }
@@ -3389,7 +3409,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What the website did with each message received at the cases address — replies from the managing agent, threads forwarded by the co-owners' council: added to a case, refused or ignored, and why. A refused message is corrected, then forwarded again."
+            "value" : "What the site did with each message received at the cases address — replies from the managing agent, threads forwarded by the co-owners' council: added to a case, rejected or ignored, and why. A rejected message can be corrected and then forwarded again."
           }
         }
       }
@@ -3399,7 +3419,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What %@ posts is hidden from you"
+            "value" : "What %@ posts is now hidden for you"
           }
         }
       }
@@ -3419,7 +3439,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What awaits the administrator's action: each pending request, sorted into its queue."
+            "value" : "What awaits an action from the administrator: each pending request, sorted into its queue."
           }
         }
       }
@@ -3439,7 +3459,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What the opinion rests on"
+            "value" : "What the opinion is based on"
           }
         }
       }
@@ -3459,7 +3479,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What was missing for you"
+            "value" : "What you missed"
           }
         }
       }
@@ -3489,7 +3509,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What gets worked on — lift, heating, plumbing…: their name, their icon, and the areas where they are found."
+            "value" : "What work is done on — lift, heating, plumbing…: their name, their icon, and the scopes where they are."
           }
         }
       }
@@ -3519,7 +3539,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These access devices were lent to you by your landlord for the length of your lease."
+            "value" : "Your landlord has entrusted this access to you for the term of your lease."
           }
         }
       }
@@ -3679,7 +3699,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This installation: its role, its version, its entry in the registry and its lease."
+            "value" : "This installation: its role, its version, its registration in the registry and its lease."
           }
         }
       }
@@ -3719,7 +3739,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This answer includes a field to specify"
+            "value" : "This answer includes a details field"
           }
         }
       }
@@ -3749,7 +3769,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Field to specify"
+            "value" : "Details field"
           }
         }
       }
@@ -3839,7 +3859,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Load a spreadsheet from the managing agent or from the co-ownership rules, and match it to the units."
+            "value" : "Upload a spreadsheet from the managing agent or of the co-ownership rules, and match it to the units."
           }
         }
       }
@@ -3879,7 +3899,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the outcome: Poor, Neutral or Excellent"
+            "value" : "Choose the rating: Poor, Neutral or Excellent"
           }
         }
       }
@@ -4099,7 +4119,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free-text comment"
+            "value" : "Free comment"
           }
         }
       }
@@ -4139,7 +4159,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shared"
+            "value" : "Common areas"
           }
         }
       }
@@ -4299,7 +4319,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmation"
+            "value" : "Confirm new password"
           }
         }
       }
@@ -4379,7 +4399,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co-owners' council"
+            "value" : "Co-owners' Council"
           }
         }
       }
@@ -4389,7 +4409,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co-owners' council saved"
+            "value" : "Co-owners' Council saved"
           }
         }
       }
@@ -4479,7 +4499,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Current maintenance contracts, their deadlines and their documents."
+            "value" : "Current maintenance contracts, their end dates and their documents."
           }
         }
       }
@@ -4559,7 +4579,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contact details of the co-owners' council members and the managing agent. In an emergency, call the managing agent directly. Otherwise, make a request through the platform."
+            "value" : "Contact details of the co-owners' council members and the managing agent. In an emergency, phone the managing agent directly. Otherwise, make a request from the platform."
           }
         }
       }
@@ -4579,7 +4599,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy link"
+            "value" : "Copy the link"
           }
         }
       }
@@ -4779,7 +4799,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create a notice to display in the blocks' halls: a PDF in the residence's style, emailed to the co-owners' council members concerned, then kept in the history."
+            "value" : "Create a notice to display in the hall of the blocks: a PDF in the residence's house style, emailed to the co-owners' council members concerned, then kept in the history."
           }
         }
       }
@@ -4829,7 +4849,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "General meeting date"
+            "value" : "Date of the general meeting"
           }
         }
       }
@@ -4899,7 +4919,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deletion request sent. An acknowledgement is on its way to you."
+            "value" : "Deletion request sent. An acknowledgement of receipt is on its way to you."
           }
         }
       }
@@ -4919,7 +4939,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Request pending"
+            "value" : "Pending request"
           }
         }
       }
@@ -5089,7 +5109,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last read: %@"
+            "value" : "Last viewed: %@"
           }
         }
       }
@@ -5149,7 +5169,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Property reports and regulatory inspections"
+            "value" : "Property reports and Regulatory Inspections"
           }
         }
       }
@@ -5159,7 +5179,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Property reports with permanent validity (unless a review is needed)."
+            "value" : "Property reports with permanent validity (unless a revision is needed)."
           }
         }
       }
@@ -5209,7 +5229,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tell us what the app does for you: your review helps us improve it."
+            "value" : "Tell us what the application gives you: your feedback helps us improve it."
           }
         }
       }
@@ -5219,7 +5239,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tell us what is wrong: that is what makes the site better."
+            "value" : "Tell us what is wrong: that is what makes the website better."
           }
         }
       }
@@ -5249,7 +5269,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leave a review"
+            "value" : "Give my feedback"
           }
         }
       }
@@ -5329,7 +5349,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Declare an access device"
+            "value" : "Declare access"
           }
         }
       }
@@ -5339,7 +5359,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Declare an existing access device"
+            "value" : "Declare existing access"
           }
         }
       }
@@ -5349,7 +5369,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unticked, you see the news of the whole co-owned building, except items marked confidential; ticked, you only see those of your block."
+            "value" : "Unticked, you see the news of the whole co-owned building, except news marked confidential; ticked, you only see news from your block."
           }
         }
       }
@@ -5369,7 +5389,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Describe the item, its condition, handover terms…"
+            "value" : "Describe the item, its condition, handover arrangements…"
           }
         }
       }
@@ -5869,7 +5889,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send to the co-owners' council members of the area"
+            "value" : "Send to the co-owners' council members of the scope"
           }
         }
       }
@@ -5929,7 +5949,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error during the export."
+            "value" : "Error during export."
           }
         }
       }
@@ -5939,7 +5959,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error during the update."
+            "value" : "Error while updating."
           }
         }
       }
@@ -5949,7 +5969,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error during the deletion."
+            "value" : "Error while deleting."
           }
         }
       }
@@ -5979,7 +5999,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Client area"
+            "value" : "Client portal"
           }
         }
       }
@@ -5989,7 +6009,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Client area (website)"
+            "value" : "Client portal (website)"
           }
         }
       }
@@ -6009,7 +6029,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Try another word, or include the Archive."
+            "value" : "Try another word, or include the Archives."
           }
         }
       }
@@ -6039,7 +6059,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e.g. 1234567890"
+            "value" : "E.g. 1234567890"
           }
         }
       }
@@ -6049,7 +6069,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e.g. Smith Agency, ABC Partners…"
+            "value" : "E.g. Dupont Agency, ABC Firm…"
           }
         }
       }
@@ -6059,7 +6079,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e.g. Help for an elderly person"
+            "value" : "E.g. Help for an elderly person"
           }
         }
       }
@@ -6079,7 +6099,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e.g. Property manager, Letting agent…"
+            "value" : "E.g. Property manager, letting agent…"
           }
         }
       }
@@ -6089,7 +6109,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e.g. Can a co-owner install air conditioning on their balcony?"
+            "value" : "E.g. Can a co-owner install air conditioning on their balcony?"
           }
         }
       }
@@ -6099,7 +6119,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E.g. At last a residence where you know what is going on"
+            "value" : "e.g. At last a residence where you know what is going on"
           }
         }
       }
@@ -6119,7 +6139,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E.g. Shared electric bikes"
+            "value" : "e.g. Shared electric bikes"
           }
         }
       }
@@ -6349,7 +6369,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Operation"
+            "value" : "General"
           }
         }
       }
@@ -6359,7 +6379,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format"
+            "value" : "Size"
           }
         }
       }
@@ -6369,7 +6389,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format %@"
+            "value" : "Size %@"
           }
         }
       }
@@ -6469,7 +6489,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delegated access for family carers: a relative can view what is addressed to you in your place, without being able to act on your behalf, and without this being a general meeting proxy."
+            "value" : "Management of delegated access for carers: a relative can view what is addressed to you in your place, without being able to act on your behalf, and without this being a proxy for the general meeting."
           }
         }
       }
@@ -6479,7 +6499,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lettings"
+            "value" : "Letting management"
           }
         }
       }
@@ -6489,7 +6509,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ manager"
+            "value" : "%@ website administrator"
           }
         }
       }
@@ -6499,7 +6519,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Main property manager"
+            "value" : "Principal manager"
           }
         }
       }
@@ -6689,7 +6709,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ads could not be shown"
+            "value" : "Unable to display the ads"
           }
         }
       }
@@ -6699,7 +6719,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The archive could not be shown"
+            "value" : "Unable to display the archives"
           }
         }
       }
@@ -6709,7 +6729,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reviews could not be shown"
+            "value" : "Unable to display the feedback"
           }
         }
       }
@@ -6719,7 +6739,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ideas could not be shown"
+            "value" : "Unable to display the ideas"
           }
         }
       }
@@ -6729,7 +6749,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Polls could not be shown"
+            "value" : "Unable to display the polls"
           }
         }
       }
@@ -6749,7 +6769,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your request's status could not be read: %@"
+            "value" : "Unable to read the status of your request: %@"
           }
         }
       }
@@ -6769,7 +6789,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access fobs could not be shown"
+            "value" : "Unable to display the access fobs"
           }
         }
       }
@@ -6779,7 +6799,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profile requests could not be shown"
+            "value" : "Unable to display profile requests"
           }
         }
       }
@@ -6789,7 +6809,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Statistics could not be shown"
+            "value" : "Unable to display the statistics"
           }
         }
       }
@@ -6799,7 +6819,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Users could not be shown"
+            "value" : "Unable to display users"
           }
         }
       }
@@ -6809,7 +6829,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your units could not be displayed"
+            "value" : "Could not display your units"
           }
         }
       }
@@ -6819,7 +6839,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Printed on the notice: it says where it should be put up."
+            "value" : "Printed on the notice: it says where it must be put up."
           }
         }
       }
@@ -6859,7 +6879,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Include the archive (%@)"
+            "value" : "Include the archives (%@)"
           }
         }
       }
@@ -6879,7 +6899,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Index %@"
+            "value" : "Meter index %@"
           }
         }
       }
@@ -6919,7 +6939,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personal details"
+            "value" : "Personal information"
           }
         }
       }
@@ -6929,7 +6949,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signed up"
+            "value" : "Registration"
           }
         }
       }
@@ -6939,7 +6959,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linked user"
+            "value" : "Linked account"
           }
         }
       }
@@ -7019,7 +7039,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Major jobs"
+            "value" : "Major works"
           }
         }
       }
@@ -7059,7 +7079,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I undertake to remain respectful towards all members of the residence. Any disrespectful remark may lead to the removal of the comment and the suspension of my account."
+            "value" : "I undertake to remain respectful towards all members of the residence. Any disrespectful remark may lead to the comment being deleted and my account being suspended."
           }
         }
       }
@@ -7079,7 +7099,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Until %@, the aggregates did not single out the manager: their views are still counted there."
+            "value" : "Until %@, the aggregates did not single out the website administrator: their views remain counted there."
           }
         }
       }
@@ -7119,7 +7139,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The carer will have to accept the delegation. They will be able to view what is addressed to the person cared for, in their place, without acting on their behalf. Carer access is not a general meeting proxy."
+            "value" : "The carer will have to accept the delegation. They will be able to view, on behalf of the person helped, what is addressed to that person, without acting in their name. Carer access is not a general meeting proxy."
           }
         }
       }
@@ -7169,7 +7189,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The assistant is not enabled for this use: Admin › AI assistant › “Question about the co-ownership rules”."
+            "value" : "The assistant is not enabled for this use: Admin › AI assistant › ‘Question about the co-ownership rules’."
           }
         }
       }
@@ -7179,7 +7199,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The assistant is not responding at the moment: try again later."
+            "value" : "The assistant is not answering at the moment: try again later."
           }
         }
       }
@@ -7219,7 +7239,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The co-owned building's identity and references: name, address, logo, managing agent."
+            "value" : "The identity and references of the co-owned building: name, address, logo, managing agent."
           }
         }
       }
@@ -7419,7 +7439,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Follow-up"
+            "value" : "The follow-up"
           }
         }
       }
@@ -7439,7 +7459,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deletion is permanent, and the contractor's average will be recalculated."
+            "value" : "The deletion is permanent, and the contractor’s average will be recalculated."
           }
         }
       }
@@ -7459,7 +7479,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The task STARTED — it wrote its start heartbeat — but its report never arrived. So the housekeeping did take place; it is the reporting chain that is broken. Look at the network, the maintenance key or the payload format, not at the task."
+            "value" : "The task STARTED — it wrote its start heartbeat — but its run report never arrived. The clean-up did take place; it is the reporting chain that is broken. Look at the network, the maintenance key or the payload format, not at the task."
           }
         }
       }
@@ -7469,7 +7489,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The task has reported its start and has not yet returned its report."
+            "value" : "The task has signalled its start and has not yet sent its run report."
           }
         }
       }
@@ -7589,7 +7609,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The last report notes points to watch, with no failure. They are listed under “Reliability checks”, further down."
+            "value" : "The last report notes points to watch, without failure. Their list is in “Reliability checks”, further down."
           }
         }
       }
@@ -7599,7 +7619,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The last report shows a failure."
+            "value" : "The last report signals a failure."
           }
         }
       }
@@ -7629,7 +7649,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The provider, the key and the setting for each use of the assistant."
+            "value" : "The provider, the key and the setting of each use of the assistant."
           }
         }
       }
@@ -7649,7 +7669,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The “Hide what … posts” action is on a post, a reply or a message."
+            "value" : "The “Hide what … posts” action is on an ad, a reply or a message."
           }
         }
       }
@@ -7679,7 +7699,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The reason will be sent to the co-owners' council, with the content concerned."
+            "value" : "The reason will be passed on to the co-owners' council, with the content concerned."
           }
         }
       }
@@ -7759,7 +7779,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The co-ownership rules are available on the website, in Details."
+            "value" : "The co-ownership rules are available on the site, in the Details tab."
           }
         }
       }
@@ -7809,7 +7829,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Technical monitoring of the installation and safekeeping of its data — everyone sees what their role opens to them."
+            "value" : "Technical monitoring of the installation and safekeeping of its data — everyone sees what their role gives them access to."
           }
         }
       }
@@ -7849,7 +7869,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The text and layout of each email sent by the website, with the sending history."
+            "value" : "The text and layout of each email sent by the site, with the sending history."
           }
         }
       }
@@ -7899,7 +7919,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The last %@ messages received at the cases address, newest first. A refused message is not lost: correct what the reason points out (most often the case number in the subject), then forward it again."
+            "value" : "The last %@ messages received at the cases address, newest first. A rejected message is not lost: correct what the reason points out (most often the case number in the subject), then forward it again."
           }
         }
       }
@@ -7919,7 +7939,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Closed cases and past news move to this tab."
+            "value" : "Closed cases and past news items move to this tab."
           }
         }
       }
@@ -7949,7 +7969,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concluded ads are filed in the Archive, below."
+            "value" : "Concluded ads are filed in the Archives, below."
           }
         }
       }
@@ -7979,7 +7999,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Withdrawn reviews are filed in the Archive, below."
+            "value" : "Withdrawn feedback is filed in the Archives, below."
           }
         }
       }
@@ -7989,7 +8009,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access fobs appear here once the Excel import is resolved, or when their holders declare them."
+            "value" : "Access fobs appear here once the Excel import is resolved, or when declared by their holders."
           }
         }
       }
@@ -8009,7 +8029,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The codes of the access fobs handed over will be recorded on the unit they were ordered for. Leave blank if you do not know them yet."
+            "value" : "The codes of the access fobs handed over will be set on the ordered unit. Leave empty if you don't know them yet."
           }
         }
       }
@@ -8019,7 +8039,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archived contracts are kept in the Archive, below."
+            "value" : "Archived contracts are kept in the Archives, below."
           }
         }
       }
@@ -8069,7 +8089,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archived entries are kept in the Archive, below."
+            "value" : "Archived records are kept in the Archives, below."
           }
         }
       }
@@ -8079,7 +8099,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decided ideas are filed in the Archive, below."
+            "value" : "Decided ideas are filed in the Archives, below."
           }
         }
       }
@@ -8089,7 +8109,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The residence's information is not available yet."
+            "value" : "The residence information is not yet available."
           }
         }
       }
@@ -8099,7 +8119,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The CoproFirst installations in the reference installation's registry: their status, their contract, their services."
+            "value" : "The CoproFirst installations registered with the reference installation: their status, their contract, their services."
           }
         }
       }
@@ -8109,7 +8129,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The units according to the rules — what serves them, their areas, and what does not add up."
+            "value" : "The units according to the rules — what serves them, their scopes, and what does not add up."
           }
         }
       }
@@ -8139,7 +8159,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changes to the user profile and the block are subject to the co-owners' council's approval."
+            "value" : "Changes to the user profile and block must be approved by the co-owners' council."
           }
         }
       }
@@ -8259,7 +8279,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The results of this poll will only be visible once it has closed."
+            "value" : "The results of this poll will only be visible once it is closed."
           }
         }
       }
@@ -8269,7 +8289,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The co-owned building's services on a single screen: what is turned on, what you lose by turning it off, and the link to its settings."
+            "value" : "The co-owned building's services on a single screen: what is switched on, what you lose by switching it off, and the link to its settings."
           }
         }
       }
@@ -8279,7 +8299,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Closed polls are filed in the Archive, below."
+            "value" : "Closed polls are filed in the Archives, below."
           }
         }
       }
@@ -8309,7 +8329,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The website administrator's views are excluded from the indicators, the graph, the breakdown by access, the pages, the users, “Who comes” and arrivals by notification. Errors, actions and display durations, which have no account, do not change."
+            "value" : "The website administrator’s views are excluded from the indicators, the chart, the breakdown by access, the pages, the users, “Who comes” and arrivals by notification. Errors, actions and display times, which have no account, do not change."
           }
         }
       }
@@ -8379,7 +8399,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commercial units"
+            "value" : "Comm. premises"
           }
         }
       }
@@ -8449,7 +8469,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unit"
+            "value" : "Units"
           }
         }
       }
@@ -8469,7 +8489,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Units in total"
+            "value" : "Total units"
           }
         }
       }
@@ -8479,7 +8499,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Residential, retail and office units"
+            "value" : "Residential, commercial and office units"
           }
         }
       }
@@ -8499,7 +8519,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The entry of %@ disappears from the timeline. The status of the case does not change."
+            "value" : "The entry of %@ disappears from the thread. The case status does not change."
           }
         }
       }
@@ -8699,7 +8719,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please specify your answer in the field provided"
+            "value" : "Please give details of your answer in the field provided"
           }
         }
       }
@@ -8709,7 +8729,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thank you for your review: it helps us improve CoproFirst."
+            "value" : "Thank you for your feedback: it helps us improve CoproFirst."
           }
         }
       }
@@ -8849,7 +8869,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updating…"
+            "value" : "Changing…"
           }
         }
       }
@@ -8879,7 +8899,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit the review"
+            "value" : "Edit the feedback"
           }
         }
       }
@@ -8919,7 +8939,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change the password"
+            "value" : "Change password"
           }
         }
       }
@@ -9249,7 +9269,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Surname"
+            "value" : "Name"
           }
         }
       }
@@ -9259,7 +9279,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name of the former occupant…"
+            "value" : "Name of the previous occupant…"
           }
         }
       }
@@ -9279,7 +9299,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Managing agent's name"
+            "value" : "Managing agent name"
           }
         }
       }
@@ -9289,7 +9309,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Managing agent's name not set"
+            "value" : "Managing agent name not set"
           }
         }
       }
@@ -9509,7 +9529,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New arrival"
+            "value" : "Newcomer"
           }
         }
       }
@@ -9619,7 +9639,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Number, title, equipment, a word from the progress notes…"
+            "value" : "Number, title, equipment, word from the follow-up…"
           }
         }
       }
@@ -9730,7 +9750,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Operator appointed by the service provider"
+            "value" : "Operator appointed by the server provider"
           }
         }
       }
@@ -10240,7 +10260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Person cared for"
+            "value" : "Person helped"
           }
         }
       }
@@ -10250,7 +10270,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Person cared for (principal)"
+            "value" : "Person helped (principal)"
           }
         }
       }
@@ -10280,7 +10300,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Small ad"
+            "value" : "Classified ad"
           }
         }
       }
@@ -10420,7 +10440,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co-owners' council / managing agent update"
+            "value" : "Co-owners' council / managing agent meeting"
           }
         }
       }
@@ -10520,7 +10540,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holds a remote"
+            "value" : "Holds a remote control"
           }
         }
       }
@@ -10540,7 +10560,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asked on %@. Indicative opinion, which does not replace the authentic deeds."
+            "value" : "Asked on %@. An indicative opinion, which does not replace the authentic deeds."
           }
         }
       }
@@ -10600,7 +10620,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Price: low to high"
+            "value" : "Price ascending"
           }
         }
       }
@@ -10610,7 +10630,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Price: high to low"
+            "value" : "Price descending"
           }
         }
       }
@@ -10750,7 +10770,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Specify your answer"
+            "value" : "Give details of your answer"
           }
         }
       }
@@ -10820,7 +10840,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chair of the co-owners' council"
+            "value" : "Chair of the Co-owners' Council"
           }
         }
       }
@@ -10830,7 +10850,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Area"
+            "value" : "Scope"
           }
         }
       }
@@ -10840,7 +10860,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Areas"
+            "value" : "Scopes"
           }
         }
       }
@@ -10890,7 +10910,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Question about the rules"
+            "value" : "Rules question"
           }
         }
       }
@@ -10970,7 +10990,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refresh the list of emails"
+            "value" : "Refresh the email list"
           }
         }
       }
@@ -11020,7 +11040,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Searching the progress notes, messages and attachments…"
+            "value" : "Searching the follow-up, messages and attachments…"
           }
         }
       }
@@ -11100,7 +11120,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refused"
+            "value" : "Rejected"
           }
         }
       }
@@ -11170,7 +11190,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send the managing agent a reminder"
+            "value" : "Remind the managing agent"
           }
         }
       }
@@ -11290,7 +11310,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resend to the co-owners' council of the area"
+            "value" : "Resend to the co-owners' council of the scope"
           }
         }
       }
@@ -11560,7 +11580,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove my vote"
+            "value" : "Withdraw my vote"
           }
         }
       }
@@ -11620,7 +11640,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RULES"
+            "value" : "RULE"
           }
         }
       }
@@ -11630,7 +11650,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rules"
+            "value" : "Co-ownership rules"
           }
         }
       }
@@ -11650,7 +11670,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take back all the access devices lent to this tenant?"
+            "value" : "Take back all the access entrusted to this tenant?"
           }
         }
       }
@@ -11670,7 +11690,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Written based on %@."
+            "value" : "Based on %@."
           }
         }
       }
@@ -11740,7 +11760,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replying to reviews and selecting those for coprofirst.fr is done on the website."
+            "value" : "Replying to feedback and selecting what goes on coprofirst.fr is done on the website."
           }
         }
       }
@@ -11750,7 +11770,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reply"
+            "value" : "Answer"
           }
         }
       }
@@ -11870,7 +11890,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminated as of %@"
+            "value" : "Terminating on %@"
           }
         }
       }
@@ -11920,7 +11940,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summary of the access devices (Vigik / remotes) lent to your tenants."
+            "value" : "Summary of the access (Vigik / remote controls) entrusted to your tenants."
           }
         }
       }
@@ -11960,7 +11980,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ role added to %@."
+            "value" : "Role %@ added to %@."
           }
         }
       }
@@ -11970,7 +11990,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ role removed from %@."
+            "value" : "Role %@ removed from %@."
           }
         }
       }
@@ -12100,7 +12120,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without a case, the review is about the contractor in general."
+            "value" : "Without a case, the review concerns the contractor in general."
           }
         }
       }
@@ -12130,7 +12150,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without a date, the delegation stays valid with no time limit."
+            "value" : "Without a date, the delegation remains valid indefinitely."
           }
         }
       }
@@ -12160,7 +12180,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not applicable: no car park space"
+            "value" : "Not applicable: no parking space"
           }
         }
       }
@@ -12180,7 +12200,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No deadline"
+            "value" : "No due date"
           }
         }
       }
@@ -12330,7 +12350,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If this code is in our imports, the entry will be linked to your account automatically."
+            "value" : "If this code appears in our imports, the entry will be linked to your account automatically."
           }
         }
       }
@@ -12400,7 +12420,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report this access device as lost?"
+            "value" : "Report this access item as lost?"
           }
         }
       }
@@ -12470,7 +12490,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Report a problem or ask the co-owners' council a question."
+            "value" : "Report an issue or ask the co-owners' council a question."
           }
         }
       }
@@ -12480,7 +12500,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flagged by a red edge on the card."
+            "value" : "Marked by a red edge on the card."
           }
         }
       }
@@ -12490,7 +12510,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where your units are in the residence: flats, cellars and car park spaces."
+            "value" : "Your units in the residence: flats, cellars and parking spaces."
           }
         }
       }
@@ -12560,7 +12580,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poll closed"
+            "value" : "Closed poll"
           }
         }
       }
@@ -12640,7 +12660,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usage statistics: who uses what, and when — by day, over 30 days, over 12 months or by year."
+            "value" : "Usage statistics: who uses what, and when — per day, over 30 days, over 12 months or per year."
           }
         }
       }
@@ -12720,7 +12740,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Progress"
+            "value" : "Follow-up"
           }
         }
       }
@@ -12730,7 +12750,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Case progress"
+            "value" : "Case tracking"
           }
         }
       }
@@ -12740,7 +12760,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your leases, tenants and lettings documents."
+            "value" : "Follow-up of your leases, tenants and letting documents."
           }
         }
       }
@@ -12750,7 +12770,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tracking of the residence's meter readings and subscriptions."
+            "value" : "Meter readings and subscriptions of the residence."
           }
         }
       }
@@ -12760,7 +12780,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Periodic maintenance progress"
+            "value" : "Periodic maintenance tracking"
           }
         }
       }
@@ -12780,7 +12800,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not delete"
+            "value" : "Deletion failed"
           }
         }
       }
@@ -12840,7 +12860,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete read notifications"
+            "value" : "Delete read ones"
           }
         }
       }
@@ -12910,7 +12930,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Website monitoring"
+            "value" : "Site monitoring"
           }
         }
       }
@@ -12970,7 +12990,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summaries and indicators for the co-owners' council, from the state of open cases to contract deadlines — to view or export."
+            "value" : "Summaries and indicators for the co-owners' council, from the status of open cases to contract end dates — to view or export."
           }
         }
       }
@@ -13050,7 +13070,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ended"
+            "value" : "Done"
           }
         }
       }
@@ -13176,7 +13196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All the co-owned building's Vigik access fobs and remotes, with their holder and their unit, to keep up to date and export. The managing agent's file is imported from the administration (Admin › Imports)."
+            "value" : "All Vigik access fobs and remotes of the co-owned building, with their holder and their unit, to keep up to date and export. The managing agent's file is imported from the administration (Admin › Imports)."
           }
         }
       }
@@ -13276,7 +13296,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anyone in front of the screen will see what you see. Only pair the TV right in front of you: a code passed on by someone else would open your account to them for reading."
+            "value" : "Anyone in front of the screen will see what you see. Only pair the TV in front of you: a code passed on by someone else would give them read access to your account."
           }
         }
       }
@@ -13316,7 +13336,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every section, to qualify and follow up"
+            "value" : "All sections, to qualify and follow up"
           }
         }
       }
@@ -13336,7 +13356,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passed to the co-owners' council"
+            "value" : "Forwarded to the co-owners' council"
           }
         }
       }
@@ -13396,7 +13416,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Car park remotes"
+            "value" : "Car park remote controls"
           }
         }
       }
@@ -13446,7 +13466,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A flat, but no Vigik"
+            "value" : "A flat, but no Vigik access fob"
           }
         }
       }
@@ -13466,7 +13486,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A lease recorded"
+            "value" : "A lease on record"
           }
         }
       }
@@ -13486,7 +13506,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A confirmation link has been sent to %@. Your current address remains the account's until you click it."
+            "value" : "A confirmation link has been sent to %@. Your current address remains the account’s address until you click it."
           }
         }
       }
@@ -13516,7 +13536,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A car park space, but no remote"
+            "value" : "A parking space, but no remote control"
           }
         }
       }
@@ -13536,7 +13556,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A problem, a bug? Reviews are not meant for that: open a case, it will be followed through to its resolution."
+            "value" : "A problem, a bug? Feedback is not meant for that: open a case, it will be followed through to its resolution."
           }
         }
       }
@@ -13836,7 +13856,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Vigik access fobs: those you hold (table below), your requests (“+ New access” button, top right, to get an extra access fob) and your declarations (“+ Declare an access device” button, to report an access fob you already hold). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">How much does an access fob or a remote cost?</a>"
+            "value" : "Your Vigik access fobs: those you hold (table below), your requests (“+ New access” button, top right, to obtain an extra access fob) and your declarations (“+ Declare an access” button, to report an access fob you already hold). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">How much does an access fob or a remote cost?</a>"
           }
         }
       }
@@ -13866,7 +13886,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your car park remotes: those you hold (table below), your requests (“+ New access” button, top right, to get an extra remote) and your declarations (“+ Declare an access device” button, to report a remote you already hold). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">How much does an access fob or a remote cost?</a>"
+            "value" : "Your car park remotes: those you hold (table below), your requests (“+ New access” button, top right, to obtain an extra remote) and your declarations (“+ Declare an access” button, to report a remote you already hold). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">How much does an access fob or a remote cost?</a>"
           }
         }
       }
@@ -13916,7 +13936,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Apple TV shows your alerts, the Feed and the Community, just as you see them in CoproFirst. It cannot change anything, and stays in service as long as it is switched on at least once a month."
+            "value" : "Your Apple TV shows your alerts, the Feed and the Community, as you see them in CoproFirst. It cannot change anything, and stays active as long as it is switched on at least once a month."
           }
         }
       }
@@ -13926,7 +13946,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your review is read by you and the co-owners' council. From %lld stars, you can agree to let everyone read it."
+            "value" : "Your feedback is read by you and the co-owners' council. From %lld stars, you can agree to let everyone read it."
           }
         }
       }
@@ -13936,7 +13956,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your review of the app: what helps you, what you miss."
+            "value" : "Your feedback on the app: what helps you, what you miss."
           }
         }
       }
@@ -13946,7 +13966,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your review…"
+            "value" : "Your feedback…"
           }
         }
       }
@@ -14096,7 +14116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elected at general meeting"
+            "value" : "Voted at the general meeting"
           }
         }
       }
@@ -14146,7 +14166,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will keep only platform supervision there."
+            "value" : "You will keep only the supervision of the platform."
           }
         }
       }
@@ -14166,7 +14186,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will no longer see their posts, replies or messages in cases. Nothing is deleted, and this person is not told. You can undo this choice in your profile."
+            "value" : "You will no longer see their ads, replies or messages in cases. Nothing is deleted, and this person is not told. You can undo this choice in your profile."
           }
         }
       }
@@ -14176,7 +14196,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You no longer see these people's posts, replies or messages in cases. They are not told, and nothing is deleted."
+            "value" : "You no longer see these people’s ads, replies or messages in cases. They are not told, and nothing is deleted."
           }
         }
       }
@@ -14186,7 +14206,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will immediately lose access to the administration."
+            "value" : "You will lose access to the administration at once."
           }
         }
       }
@@ -14236,7 +14256,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You see what %@ posts again"
+            "value" : "You can see what %@ posts again"
           }
         }
       }
@@ -14416,7 +14436,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "type change to “%@”"
+            "value" : "change of type to “%@”"
           }
         }
       }
@@ -14466,7 +14486,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "now overdue:"
+            "value" : "past their due date:"
           }
         }
       }
@@ -14516,7 +14536,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "maintenance job not closed"
+            "value" : "maintenance item not closed"
           }
         }
       }
@@ -14526,7 +14546,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "maintenance jobs not closed"
+            "value" : "maintenance items not closed"
           }
         }
       }
@@ -14576,7 +14596,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e.g. Bertrand Partners"
+            "value" : "e.g. Bertrand Agency"
           }
         }
       }
@@ -14849,7 +14869,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” will immediately stop showing your alerts, the Feed and the Community. To bring it back into service, you will have to pair it again."
+            "value" : "“%@” will immediately stop showing your alerts, the Feed and the Community. To use it again, you will need to pair it again."
           }
         }
       }
@@ -14859,7 +14879,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” is paired: the TV receives its access within a few seconds."
+            "value" : "“%@” is paired: the TV will receive its access in a few seconds."
           }
         }
       }
@@ -14889,7 +14909,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To be filed"
+            "value" : "To sort"
           }
         }
       }
@@ -14969,7 +14989,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To do"
+            "value" : "To handle"
           }
         }
       }
@@ -15109,7 +15129,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outcome of the job"
+            "value" : "Rating of the work"
           }
         }
       }
@@ -15119,7 +15139,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outcome “%@” from %@"
+            "value" : "Rating “%@” by %@"
           }
         }
       }
@@ -15285,7 +15305,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✅ Selected"
+            "value" : "✅ Adopted"
           }
         }
       }
@@ -15380,7 +15400,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "🏠 Access devices lent by your landlord"
+            "value" : "🏠 Access entrusted by your landlord"
           }
         }
       }
@@ -15430,7 +15450,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "🏢 Units you own"
+            "value" : "🏢 Units owned"
           }
         }
       }
@@ -15490,7 +15510,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "🏷️ Vigik"
+            "value" : "🏷️ Vigik access fob"
           }
         }
       }
@@ -15593,7 +15613,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "💻 Electronics"
+            "value" : "💻 Tech"
           }
         }
       }
@@ -15603,7 +15623,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "📁 Archive"
+            "value" : "📁 Archives"
           }
         }
       }
@@ -15613,7 +15633,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "📁 Archive (%@)"
+            "value" : "📁 Archives (%@)"
           }
         }
       }
@@ -15703,7 +15723,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "📡 Remote"
+            "value" : "📡 Remote control"
           }
         }
       }
@@ -15713,7 +15733,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "📡 Car park remote"
+            "value" : "📡 Car park remote control"
           }
         }
       }

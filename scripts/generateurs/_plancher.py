@@ -60,4 +60,10 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
         "langue du lecteur (#553) ; le commentaire reste enregistré en français, à la même forme qu'au "
         "plancher — un serveur plus ancien n'en voit aucune différence",
     ),
+    "catalogueAnglais": (
+        "v3.149.0",
+        "tables 1.21.0 (coprofirst#3367, #3375) : l'anglais du site, auquel scripts/traductions_site.py "
+        "confronte le catalogue de l'app (#568) ; une donnée de build que l'app n'embarque pas, absente "
+        "au plancher",
+    ),
 }
