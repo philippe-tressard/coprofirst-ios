@@ -67,6 +67,22 @@ private let lectureCS = Apercu.lecturesServies["cs"] ?? "null"
         #expect(cs.enClair(masculin: true).hasPrefix("Qui le lit : "))
     }
 
+    /// Un compte en anglais reçoit la pastille en anglais (serveur v3.148.0, coprofirst#3349) :
+    /// l'introduction suit, « Who reads it: » comme au site, au féminin comme au masculin (#556).
+    @Test func enAnglaisLIntroductionSuitLaPastilleServie() throws {
+        let cs = try #require(Apercu.lecture("cs"))
+        let servieEnAnglais = Lecture(
+            cle: cs.cle, icones: cs.icones, court: "Co-owners' council", titre: "Co-owners' council only",
+            perimetreReserve: cs.perimetreReserve,
+            phrase: "No one but the co-owners' council reads it, apart from its author.",
+            exclus: cs.exclus, parDefaut: cs.parDefaut)
+        let attendu = "Who reads it: Co-owners' council only. "
+            + "No one but the co-owners' council reads it, apart from its author."
+        #expect(servieEnAnglais.enClair(dans: .en) == attendu)
+        #expect(servieEnAnglais.enClair(masculin: true, dans: .en) == attendu, "un sondage : la même phrase")
+        #expect(cs.enClair(dans: .fr) == "Qui la lit : \(cs.titre). \(cs.phrase)", "le français, à l'octet d'avant")
+    }
+
     @Test func chaquePictogrammeDesPastillesServiesASonSymbole() {
         let icones = Apercu.lecturesServies.keys.compactMap(Apercu.lecture).flatMap(\.icones) + ["lock"]
         #expect(!icones.isEmpty)
