@@ -34,9 +34,13 @@ struct Lecture: Codable, Hashable, Sendable {
     var avertissement: String?
 
     /// Ce que dit la bulle du site, et ce que VoiceOver lit : « Qui la lit : CS. Lue par
-    /// le conseil syndical seul. » — « Qui le lit » pour un sondage.
-    func enClair(masculin: Bool = false) -> String {
-        masculin ? Langue.texte("Qui le lit : \(titre). \(phrase)") : Langue.texte("Qui la lit : \(titre). \(phrase)")
+    /// le conseil syndical seul. » — « Qui le lit » pour un sondage. Le titre et la phrase
+    /// arrivent dans la langue du compte (coprofirst#3349) ; l'introduction est celle de
+    /// l'interface, « Who reads it: » en anglais (#556).
+    func enClair(masculin: Bool = false, dans langue: Langue? = nil) -> String {
+        masculin
+            ? Langue.texte("Qui le lit : \(titre). \(phrase)", dans: langue)
+            : Langue.texte("Qui la lit : \(titre). \(phrase)", dans: langue)
     }
 
     /// La phrase entière d'un détail : la bulle, puis ceux qui ne lisent pas.
