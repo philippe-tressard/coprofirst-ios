@@ -184,7 +184,8 @@ struct RecapitulatifAvis: View {
                     .joined(separator: Separateur.point))
                     .font(.caption).foregroundStyle(palette.textMuted)
                 if let commentaire = avis.commentaire {
-                    Text(commentaire).font(.subheadline).foregroundStyle(palette.text)
+                    // La phrase générée dans la langue du lecteur, le texte libre tel qu'écrit (#553).
+                    Text(AvisSaisi.rendu(commentaire)).font(.subheadline).foregroundStyle(palette.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

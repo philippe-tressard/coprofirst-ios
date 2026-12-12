@@ -26,6 +26,12 @@ Le libellé d'un état est un texte AFFICHÉ : un `static var` calculé par `Lan
 que soit la langue de qui note. Seule la case qui porte un motif se traduit
 (`libellesMotifs`, la clé est le motif enregistré).
 
+Depuis v3.145.0 (tables 1.16.0, coprofirst#3343), `rendu` (`RENDU_COMMENTAIRE`) dit comment la
+phrase générée se REND dans la langue du lecteur : ce qui s'en traduit (`traduits`), le début
+de groupe traduit sans son espace finale (`prefixeSansEspaceFinale`), le texte libre rendu tel
+qu'enregistré (`libreTelQuel`). La table se lit à cette version (`_plancher.TABLES_AU_DESSUS`,
+#553) ; sans `rendu`, rien ne se traduit — le commentaire se lit tel qu'enregistré.
+
 → `CoproFirst/Fonctions/Prestataires/Genere/TablesNotations.swift`.
 """
 
@@ -60,6 +66,39 @@ def _notations(ctx) -> tuple[list[str], dict, list[tuple[int | float, str]], str
 
 def _des_motifs(liste) -> bool:
     return isinstance(liste, list) and bool(liste) and all(isinstance(m, str) and m for m in liste)
+
+
+#: Ce que `rendu.traduits` peut nommer : les débuts de groupe et les motifs.
+TRADUISIBLES = {"prefixeForts", "prefixeFaibles", "pointsForts", "pointsFaibles"}
+
+
+def _rendu(rendu) -> tuple[list[str], bool]:
+    """`rendu` publié → (ce qui se traduit, préfixe sans espace finale). Absent : rien."""
+    if rendu is None:
+        return [], True
+    traduits = rendu.get("traduits") if isinstance(rendu, dict) else None
+    if (not isinstance(traduits, list) or not set(traduits) <= TRADUISIBLES or set(rendu) != {
+            "traduits", "prefixeSansEspaceFinale", "libreTelQuel"} or rendu["libreTelQuel"] is not True
+            or not isinstance(rendu["prefixeSansEspaceFinale"], bool)):
+        raise SystemExit(f"❌ commentaireAvis.rendu : forme inattendue ({rendu!r}) — l'app doit l'apprendre")
+    return sorted(traduits), rendu["prefixeSansEspaceFinale"]
+
+
+def _rendu_genere(rendu, forme: dict[str, str]) -> str:
+    traduits, sans_espace = _rendu(rendu)
+    prefixes = [forme[c] for c in ("prefixeForts", "prefixeFaibles") if c in traduits]
+    return (
+        "    /// `RENDU_COMMENTAIRE` (#553) : ce que le rendu d'un avis traduit — la phrase reste\n"
+        "    /// enregistrée en français ; le texte libre se rend tel qu'il est écrit.\n"
+        f"    static let renduTraduits: Set<String> = [{', '.join(chaine(c) for c in traduits)}]"
+        "  // langue : les champs de la règle, pas des textes\n"
+        "    /// Le début de chaque groupe rendu dans la langue appliquée"
+        + (" (sa clé : sans son espace finale)" if sans_espace else "") + ".\n"
+        + (tableau_calcule("prefixesRendus", "[String: String]", [
+            f"            {chaine(p)}: {texte(p.rstrip() if sans_espace else p)},  // langue : la clé est le début "
+            "enregistré\n" for p in prefixes])
+           if prefixes else "    static var prefixesRendus: [String: String] { [:] }\n")
+    )
 
 
 def _commentaire(ctx) -> tuple[list[str], list[str], dict[str, str], str]:
@@ -103,8 +142,54 @@ def generer(ctx) -> str:
         "    /// les groupes, joints par `entreGroupes` ; le texte libre suit après `avantLibre`.\n"
         + "".join(f"    static let {nom} = {chaine(forme[cle])}{COMPOSE if nom.startswith('phrase') else chr(10)}"
                   for cle, nom in FORME.items())
+        + _rendu_genere(ctx.table("commentaireAvis").get("rendu"), forme)
     )
     ecrire_table(ctx, FONCTIONS / "Prestataires" / "Genere" / "TablesNotations.swift",
                  f"{ctx.provenance_tables('notations')}, {provenance}", "TablesNotations",
                  "La notation d'un prestataire, telle que le site l'écrit.", corps)
     return f"{len(etats)} états d'un avis, {len(seuils)} seuils de moyenne, {len(forts) + len(faibles)} motifs"
+
+
+def autotest() -> None:
+    publie = {"traduits": ["prefixeForts", "pointsForts"], "prefixeSansEspaceFinale": True, "libreTelQuel": True}
+    assert _rendu(publie) == (["pointsForts", "prefixeForts"], True)
+    assert _rendu(None) == ([], True), "sans règle : rien ne se traduit"
+    for mauvais in ({**publie, "libreTelQuel": False}, {**publie, "traduits": ["entreMotifs"]},
+                    {**publie, "nouveau": 1}, {"traduits": "prefixeForts"}):
+        try:
+            _rendu(mauvais)
+        except SystemExit:
+            continue
+        raise AssertionError(f"notations : règle de rendu acceptée à tort — {mauvais}")
+    forme = {"prefixeForts": "Points forts : ", "prefixeFaibles": "Points faibles : "}
+    assert 'Langue.texte("Points forts :")' in _rendu_genere(publie, forme)
+    assert "prefixesRendus: [String: String] { [:] }" in _rendu_genere(None, forme)
+    _autotest_table_au_dessus()
+
+
+def _autotest_table_au_dessus() -> None:
+    """Une table déclarée au-dessus du plancher : lue à sa version si elle n'y fait qu'ajouter."""
+    import pathlib
+    import types
+
+    from generateurs import _commun, _plancher
+
+    def tables(valeur):
+        return {"commentaireAvis": {"valeur": valeur, "source": "s"}}
+    bas = types.SimpleNamespace(etiquette=_plancher.VERSION)
+    etiquette = _plancher.TABLES_AU_DESSUS["commentaireAvis"][0]
+    ctx = _commun.Contexte(racine=pathlib.Path("."), sortie=pathlib.Path("."), version=bas, commit="0" * 40)
+    lues = {_plancher.VERSION: tables({"forme": 1}), etiquette: tables({"forme": 1, "rendu": 2})}
+    reel, _commun._tables_clients = _commun._tables_clients, lambda v: lues[v.etiquette]
+    reelle, _commun._version = _commun._version, lambda e: types.SimpleNamespace(etiquette=e)
+    try:
+        assert ctx.table("commentaireAvis") == {"forme": 1, "rendu": 2}, "un ajout : lu au-dessus"
+        assert "au-dessus du plancher" in ctx.source_table("commentaireAvis")
+        lues[etiquette] = tables({"forme": 9, "rendu": 2})
+        try:
+            ctx.table("commentaireAvis")
+            raise AssertionError("une table qui change une valeur du plancher doit être refusée")
+        except SystemExit:
+            pass
+    finally:
+        _commun._tables_clients, _commun._version = reel, reelle

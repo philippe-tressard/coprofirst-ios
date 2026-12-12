@@ -369,7 +369,9 @@ compris. La langue est celle que le compte a choisie dans Profil › Langue (�
 🇫🇷 Français, 🇬🇧 English, enregistrée dans le compte et appliquée sans relancer) ;
 « Automatique », l'état de qui n'a rien choisi, suit l'appareil (#546). Chaque requête dit au
 serveur la langue appliquée (`Accept-Language`), pour ses refus. Le vocabulaire de copropriété est celui du glossaire du serveur ; ce que la
-copropriété rédige reste dans sa langue. Les tests jouent en français, forcé par leurs
+copropriété rédige reste dans sa langue — l'avis sur un prestataire excepté : sa phrase générée
+par les cases (« Points forts : … ») se lit dans la langue du lecteur, comme sur le site, et son
+texte libre tel qu'écrit (#553). Les tests jouent en français, forcé par leurs
 schémas.
 
 ## Charte

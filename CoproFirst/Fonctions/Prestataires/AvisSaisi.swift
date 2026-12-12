@@ -101,6 +101,42 @@ extension AvisSaisi {
     }
 }
 
+extension AvisSaisi {
+    /// `RENDU_COMMENTAIRE` (#553) : le commentaire enregistré, dans la langue appliquée. Seule la
+    /// phrase générée se traduit — ses débuts de groupe, ses motifs, ce que `renduTraduits`
+    /// nomme ; le texte libre se rend à l'octet. Un commentaire non reconnu, ou que rien ne
+    /// traduit (un lecteur en français), se rend tel qu'il est enregistré.
+    static func rendu(_ commentaire: String) -> String {
+        rendu(commentaire, prefixes: TablesNotations.prefixesRendus, motifs: TablesNotations.libellesMotifs)
+    }
+
+    /// La règle, ses traductions données : `prefixes` (début enregistré → rendu), `motifs`.
+    static func rendu(_ commentaire: String, prefixes: [String: String], motifs: [String: String]) -> String {
+        let lu = decomposer(commentaire)
+        guard !(lu.forts.isEmpty && lu.faibles.isEmpty) else { return commentaire }
+        let traduits = TablesNotations.renduTraduits
+        func groupe(_ debut: String, _ champDebut: String, _ liste: [String], _ champMotifs: String) -> String? {
+            guard !liste.isEmpty else { return nil }
+            var rendu = debut
+            if traduits.contains(champDebut), let traduit = prefixes[debut] {
+                // La clé est le début sans son espace finale : l'espace se remet après.
+                rendu = traduit + String(debut.reversed().prefix(while: \.isWhitespace).reversed())
+            }
+            // Un motif reconnu est dans les listes, donc dans `motifs` : le repli ne sert pas (comme `ChampsAvis`).
+            let noms = traduits.contains(champMotifs)
+                ? liste.map { ReplisServis.libelle($0, dans: motifs, repli: ReplisServis.valeur) } : liste
+            return rendu + noms.joined(separator: TablesNotations.entreMotifs) + TablesNotations.finDeGroupe
+        }
+        let rendue = [
+            groupe(TablesNotations.phraseForts, "prefixeForts", lu.forts, "pointsForts"),
+            groupe(TablesNotations.phraseFaibles, "prefixeFaibles", lu.faibles, "pointsFaibles"),
+        ].compactMap { $0 }.joined(separator: TablesNotations.entreGroupes)
+        guard rendue != phrase(forts: lu.forts, faibles: lu.faibles) else { return commentaire }
+        guard let saut = commentaire.range(of: TablesNotations.avantLibre) else { return rendue }
+        return rendue + commentaire[saut.lowerBound...]
+    }
+}
+
 /// Un commentaire relu (`CommentaireDecompose` du site) : les cases qu'il cochait, et le
 /// texte libre qui suit.
 struct CommentaireDecompose: Hashable, Sendable {
