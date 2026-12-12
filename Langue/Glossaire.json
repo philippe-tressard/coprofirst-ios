@@ -1,6 +1,6 @@
 {
-  "source": "philippe-tressard/coprofirst v3.144.0 (pièce au-dessus du plancher v3.135.0, _plancher.PIECES_AU_DESSUS), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
-  "version": "1.1.0",
+  "source": "philippe-tressard/coprofirst v3.149.0 (pièce au-dessus du plancher v3.135.0, _plancher.PIECES_AU_DESSUS), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
+  "version": "1.2.0",
   "termes": {
     "affaire": {
       "fr": "affaire",
@@ -76,6 +76,10 @@
       "fr": "charges spéciales",
       "en": "specific charges"
     },
+    "chef_de_chantier": {
+      "fr": "chef de chantier",
+      "en": "site manager"
+    },
     "cle_de_repartition": {
       "fr": "clé de répartition",
       "en": "apportionment key"
@@ -126,6 +130,10 @@
         "survey"
       ]
     },
+    "evolution": {
+      "fr": "évolution",
+      "en": "update"
+    },
     "exercice": {
       "fr": "exercice",
       "en": "financial year"
@@ -137,6 +145,10 @@
     "fonds_de_travaux": {
       "fr": "fonds de travaux",
       "en": "works fund"
+    },
+    "gestionnaire_du_site": {
+      "fr": "gestionnaire du site",
+      "en": "website administrator"
     },
     "locataire": {
       "fr": "locataire",
@@ -170,9 +182,21 @@
       "fr": "mise en concurrence",
       "en": "competitive tendering"
     },
+    "objet_remis": {
+      "fr": "objet",
+      "en": "handover item"
+    },
+    "ordre_d_affichage": {
+      "fr": "ordre",
+      "en": "position"
+    },
     "ordre_du_jour": {
       "fr": "ordre du jour",
       "en": "agenda"
+    },
+    "panne": {
+      "fr": "panne",
+      "en": "fault"
     },
     "parties_communes": {
       "fr": "parties communes",
@@ -206,6 +230,14 @@
       "fr": "règlement de copropriété",
       "en": "co-ownership rules"
     },
+    "relecture": {
+      "fr": "relecture",
+      "en": "review"
+    },
+    "relecture_juridique": {
+      "fr": "relecture",
+      "en": "legal review"
+    },
     "residence": {
       "fr": "résidence",
       "en": "residence"
@@ -217,6 +249,18 @@
     "resolution": {
       "fr": "résolution",
       "en": "resolution"
+    },
+    "sans_objet": {
+      "fr": "sans objet",
+      "en": "not applicable"
+    },
+    "signalement": {
+      "fr": "signalement",
+      "en": "issue"
+    },
+    "signaler": {
+      "fr": "signaler",
+      "en": "report an issue"
     },
     "syndic": {
       "fr": "syndic",
@@ -244,6 +288,14 @@
     "telecommande_de_portail": {
       "fr": "télécommande de portail",
       "en": "gate remote"
+    },
+    "titre": {
+      "fr": "titre",
+      "en": "title"
+    },
+    "titre_de_rubrique": {
+      "fr": "titre",
+      "en": "heading"
     }
   }
 }
