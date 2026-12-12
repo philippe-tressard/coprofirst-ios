@@ -21,10 +21,13 @@ des libellés que le contrôle ne retrouve plus : une faute (INCONNU), jamais un
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 
 NOTES = ".claude/skills/publication-app-store/notes-revue.md"
+#: La fiche en anglais (depuis la 1.4, #540) : ses descriptions se jugent comme les françaises.
+ANGLAIS = ".claude/skills/publication-app-store/fiche-anglaise.md"
 RELAIS = "CoproFirst/Fonctions/Notifications/Push/RelaisPush.swift"
 DESCRIPTION = re.compile(r"<!-- description -->(.*?)<!-- /description -->", re.S)
 #: Chaque plateforme a sa description dans App Store Connect (#320) : toutes se versionnent
@@ -32,6 +35,8 @@ DESCRIPTION = re.compile(r"<!-- description -->(.*?)<!-- /description -->", re.S
 DESCRIPTIONS = {
     "iPhone": DESCRIPTION,
     "Apple TV": re.compile(r"<!-- description:tvos -->(.*?)<!-- /description:tvos -->", re.S),
+    "iPhone (anglais)": re.compile(r"<!-- description:en -->(.*?)<!-- /description:en -->", re.S),
+    "Apple TV (anglais)": re.compile(r"<!-- description:tvos:en -->(.*?)<!-- /description:tvos:en -->", re.S),
 }
 
 #: Le champ « Remarques » d'App Store Connect plafonne à 4000 caractères (refus constaté
@@ -44,20 +49,39 @@ def textes_a_coller(notes: str) -> dict[str, str]:
     """Chaque texte à coller des notes de revue, par le titre de sa section (« Apple TV »…)."""
     return {titre.strip(): texte.rstrip("\n") for titre, texte in TEXTE_A_COLLER.findall(notes)}
 
+#: Depuis la 1.4 (#540), les notes de revue citent les libellés ANGLAIS de l'app : chaque
+#: texte entre guillemets droits est une valeur anglaise du catalogue (« … » y vaut `%@`),
+#: sinon le réviseur cherche un bouton qui ne porte plus ce nom.
+CATALOGUE = "CoproFirst/Commun/Texte/Localizable.xcstrings"
+CITE = re.compile(r'"([^"]+)"')
+HORS_CATALOGUE = {"copropriété", "conseil syndical"}  # le mot français, dit au réviseur
+
+
+def libelles_inconnus(texte: str, catalogue: str | None) -> list[str] | None:
+    """Les libellés cités qu'aucune valeur anglaise du catalogue ne porte ; `None` : illisible."""
+    try:
+        chaines = json.loads(catalogue or "")["strings"].values()
+        anglais = {c["localizations"]["en"]["stringUnit"]["value"] for c in chaines if "en" in c.get("localizations", {})}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    cites = {" ".join(c.split()).replace("…", "%@") for c in CITE.findall(texte)}
+    return sorted(c for c in cites - HORS_CATALOGUE if c not in anglais) if anglais else None
+
 #: « Les photos et les documents s'ajoutent depuis le site. » → {photos, documents}
 AJOUT_AU_SITE = re.compile(r"\b(?:Les?|La|L')\s*(\w+)(?: et (?:les?|la|l')\s*(\w+))? s'ajoutent?\b[^\"\n]*\bsite\b")
-LECTURE = re.compile(r"\b(consultez|voyez|retrouvez|lisez|regardez|ouvrez)\b", re.I)
+LECTURE = re.compile(r"\b(consultez|voyez|retrouvez|lisez|regardez|ouvrez|view|see|read|browse)\b", re.I)
 ATTENDUS = {"photos", "documents"}  # ce que l'app dit aujourd'hui ; plus lu = le contrôle ne voit plus rien
 
 ALLUME = re.compile(r"static let courant = RelaisPush\(allume: (true|false)\b")
 #: Ce qu'un texte dit d'un relais ALLUMÉ (offre, charge, niveau urgent)…
 OFFRE = {
-    "description": re.compile(r"nouvelle notification\.|mode Concentration|signalé comme urgent", re.I),
+    "description": re.compile(r"nouvelle notification\.|mode Concentration|signalé comme urgent"
+                              r"|new notification\.|Focus mode|flagged as urgent", re.I),
     "notes de revue": re.compile(r"requested after the user|notification carries|use the time-sensitive level", re.I),
 }
 #: … et ce qu'il dit d'un relais ÉTEINT.
 AUCUNE = {
-    "description": re.compile(r"n'en envoie aucune", re.I),
+    "description": re.compile(r"n'en envoie aucune|sends none", re.I),
     "notes de revue": re.compile(r"sends no push notification", re.I),
 }
 
@@ -75,6 +99,7 @@ def promesses(description: str, noms: set[str]) -> list[str]:
 
 def juger(fiche: str, code: dict[str, str], lire) -> list[str]:
     bloc = DESCRIPTION.search(fiche)
+    fiche += "\n" + (lire(ANGLAIS) or "")  # un bloc anglais absent : la faute de verifier-confidentialite.py
     notes, relais = lire(NOTES), lire(RELAIS)
     if bloc is None or notes is None or relais is None:
         return [f"fiche du magasin : INCONNU — description, {NOTES} ou {RELAIS} illisible (#343)"]
@@ -84,6 +109,13 @@ def juger(fiche: str, code: dict[str, str], lire) -> list[str]:
         fautes.append(f"notes de revue : INCONNU — aucun bloc « ## Texte à coller » lisible dans {NOTES} (#320)")
     fautes += [f"notes de revue : un texte à coller fait {len(t)} caractères, au-delà des {PLAFOND_NOTES}"
                f" du champ « Remarques » (« {t[:40]}… », #320)" for t in a_coller if len(t) > PLAFOND_NOTES]
+    for titre, texte in textes_a_coller(notes).items():
+        inconnus = libelles_inconnus(texte, lire(CATALOGUE))
+        if inconnus is None:
+            fautes.append(f"notes de revue : INCONNU — catalogue {CATALOGUE} illisible ou sans anglais (#540)")
+            break
+        fautes += [f"notes de revue « {titre} » : le libellé \"{i}\" n'est pas une valeur anglaise du catalogue (#540)"
+                   for i in inconnus]
     noms = ajouts_au_site(code)
     if not ATTENDUS <= noms:
         fautes.append(
@@ -105,6 +137,12 @@ def juger(fiche: str, code: dict[str, str], lire) -> list[str]:
         # elle n'en décrit aucune tant que le relais est éteint.
         fautes += [f"{quoi} : « {m.group(0)} » décrit une notification poussée, le relais est éteint (#343)"
                    for quoi, texte in autres.items() if (m := OFFRE["description"].search(texte))]
+    # La description de l'iPhone dit l'état du relais dans CHAQUE langue de la fiche.
+    for quoi, texte in autres.items():
+        if "iPhone" in quoi and not allume and not AUCUNE["description"].search(texte):
+            fautes.append(f"{quoi} : ne dit pas qu'aucune notification ne part (« sends none »), le relais est éteint (#343)")
+        if "iPhone" in quoi and allume and (m := AUCUNE["description"].search(texte)):
+            fautes.append(f"{quoi} : « {m.group(0)} », alors que le relais est allumé (#318)")
     textes = {"description": bloc.group(1), "notes de revue": notes}
     for quoi, texte in textes.items():
         if not allume and (m := OFFRE[quoi].search(texte)):
@@ -122,10 +160,17 @@ def autotest() -> bool:
     juste = ("<!-- description -->\n• Affaires : signalez une panne et suivez-la ; consultez ses photos et ses documents.\n"
              "Les notifications se lisent sous la cloche : cette version n'en envoie aucune.\n<!-- /description -->\n"
              "<!-- description:tvos -->\n• Fil : consultez les affaires et leurs photos.\n<!-- /description:tvos -->")
-    notes = "## Texte à coller : iPhone\n\n```text\n- Notifications: this version sends no push notification.\n```\n"
+    notes = ('## Texte à coller : iPhone\n\n```text\n- Notifications: this version sends no push notification.\n'
+             '- Blocking: "Hide what … posts", then More > "Hidden\npeople".\n```\n')
+    catalogue = json.dumps({"strings": {k: {"localizations": {"en": {"stringUnit": {"value": en}}}} for k, en in {
+        "Masquer ce que publie %@": "Hide what %@ posts", "Personnes masquées": "Hidden people"}.items()}})
 
-    def fautes(fiche=juste, code=code, notes=notes, relais=eteint):
-        fichiers = {NOTES: notes, RELAIS: relais}
+    anglaise = ("<!-- description:en -->\n• Cases: report a fault; view its photos and documents.\n"
+                "Notifications are read under the bell: this version sends none.\n<!-- /description:en -->\n"
+                "<!-- description:tvos:en -->\n• Feed: view the cases and their photos.\n<!-- /description:tvos:en -->")
+
+    def fautes(fiche=juste, code=code, notes=notes, relais=eteint, anglais=anglaise, catalogue=catalogue):
+        fichiers = {NOTES: notes, RELAIS: relais, ANGLAIS: anglais, CATALOGUE: catalogue}
         return juger(fiche, code, fichiers.get)
 
     ruptures = {
@@ -133,6 +178,15 @@ def autotest() -> bool:
         "description Apple TV : « avec photos": dict(fiche=juste.replace("consultez les affaires et leurs photos", "les affaires, avec photos")),
         "description Apple TV : « nouvelle notification.": dict(
             fiche=juste.replace("leurs photos.\n<!-- /description:tvos", "leurs photos. Vous avez une nouvelle notification.\n<!-- /description:tvos")),
+        "description iPhone (anglais) : « with photos and documents": dict(
+            anglais=anglaise.replace("; view its photos and documents", ", with photos and documents")),
+        "description Apple TV (anglais) : « with photos": dict(anglais=anglaise.replace("view the cases and their photos", "the cases, with photos")),
+        "description iPhone (anglais) : ne dit pas": dict(anglais=anglaise.replace(": this version sends none", "")),
+        "description iPhone (anglais) : « new notification.": dict(anglais=anglaise.replace("sends none.", "sends none. You have a new notification.")),
+        "description iPhone (anglais) : « sends none », alors": dict(relais=eteint.replace("false", "true")),
+        'le libellé "Personnes masquées"': dict(notes=notes.replace("Hidden\npeople", "Personnes masquées")),
+        "catalogue CoproFirst/Commun/Texte/Localizable.xcstrings illisible": dict(catalogue=None),
+        "illisible ou sans anglais": dict(catalogue='{"strings": {"A": {}}}'),
         "ne dit plus": dict(code={"CoproFirst/A.swift": "let p = 1\n"}),
         "décrit une notification poussée": dict(fiche=juste.replace("n'en envoie aucune.", "n'en envoie aucune. Le message est toujours « Vous avez une nouvelle notification. »")),
         "notes de revue : « requested after the user": dict(notes=notes + "- Notifications: requested after the user taps the bell.\n"),
@@ -143,7 +197,7 @@ def autotest() -> bool:
         "`RelaisPush.courant` illisible": dict(relais="struct RelaisPush {}\n"),
         "illisible": dict(notes=None),
     }
-    ok = fautes() == []
+    ok = fautes() == [] and fautes(anglais=None) == []
     for attendu, changement in ruptures.items():
         ok &= any(attendu in f for f in fautes(**changement))
     return ok and promesses("avec photos et documents", ATTENDUS) == ["avec photos et documents"]

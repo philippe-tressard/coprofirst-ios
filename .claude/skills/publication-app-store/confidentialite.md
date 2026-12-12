@@ -396,6 +396,7 @@ changé.
 | même page › *Publish* | publier les réponses ; relire l'étiquette affichée : « Data Linked to You », aucune ligne « Data Used to Track You » |
 | la version › *App Information* / fiche › *Description* | remplacer la description entière par le bloc « Description » ci-dessous |
 | la version › *App Review Information* › *Notes* | coller le bloc « Texte à coller » de [`notes-revue.md`](notes-revue.md) |
+| chaque page, langue **anglaise** (depuis la 1.4, #540) | la fiche en anglais, bloc par bloc : [`fiche-anglaise.md`](fiche-anglaise.md) |
 | *Confidentialité de l'app* › *Politique de confidentialité* › *Politique de confidentialité Apple TV* | coller le bloc « Politique de confidentialité Apple TV » ci-dessous (exigé pour soumettre une page tvOS, constaté le 30/11/2026, #320) |
 
 L'adresse de la politique est celle que l'app affiche déjà :
@@ -428,6 +429,8 @@ CoproFirst est l'application de votre résidence. Elle se connecte au site de vo
 • Annuaire, prestataires, FAQ et notifications, si votre résidence les active.
 • Conseil syndical : les outils de suivi et de validation réservés à ses membres.
 
+En français ou en anglais : l'application suit la langue de votre appareil, et vous la changez dans votre profil. Ce que publient votre résidence et vos voisins reste dans la langue où ils l'ont écrit.
+
 Pour entrer : saisissez l'adresse de votre résidence, scannez le QR code de votre fiche d'arrivée, ou essayez la démonstration. Face ID peut protéger votre session.
 
 CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos données restent chez votre résidence.
@@ -459,6 +462,8 @@ CoproFirst sur Apple TV affiche sur votre téléviseur ce qui se passe dans votr
 
 L'Apple TV ne fait que lire : vous répondez, votez et signalez depuis l'app iPhone ou le site.
 
+En français ou en anglais : l'Apple TV suit la langue de l'appareil.
+
 Pour l'appairer : saisissez l'adresse de votre résidence sur l'Apple TV, puis entrez le code affiché depuis l'app CoproFirst sur votre iPhone (Profil, puis « Mes TV ») ou depuis votre profil sur le site. Vous la retirez au même endroit.
 
 Un compte dans une résidence équipée de CoproFirst est nécessaire. CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos données restent chez votre résidence. Aucune publicité, aucun traceur.
@@ -466,10 +471,7 @@ Un compte dans une résidence équipée de CoproFirst est nécessaire. CoproFirs
 <!-- /description:tvos -->
 
 **Note pour la revue (*App Review Information*)** : le texte entier, en anglais, est
-[`notes-revue.md`](notes-revue.md) — un seul texte, relu contre le code de la version
-soumise. Il y avait ici une seconde note, en français, qui décrivait encore la
-notification générique et le niveau *time-sensitive* après l'extinction du relais
-(#343) : elle est retirée.
+[`notes-revue.md`](notes-revue.md) — un seul texte, relu contre le code de la version soumise.
 
 ### Politique de confidentialité Apple TV
 

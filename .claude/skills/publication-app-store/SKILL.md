@@ -1,6 +1,6 @@
 ---
 name: publication-app-store
-description: "Signer, envoyer sur TestFlight et publier CoproFirst-iOS sur l'App Store — prérequis du compte Apple Developer, fiche, confidentialité déclarée, compte de démonstration pour la revue, exception App Store de la licence. À charger avant toute étape de signature, de TestFlight ou de soumission."
+description: "Signer, envoyer sur TestFlight et publier CoproFirst-iOS sur l'App Store — prérequis du compte Apple Developer, fiche en français et en anglais, confidentialité déclarée, compte de démonstration pour la revue, exception App Store de la licence. À charger avant toute étape de signature, de TestFlight ou de soumission."
 ---
 
 <!--
@@ -78,7 +78,7 @@ le disait : la procédure s'arrêtait à « Philippe la soumet ».
 | 2 | Archives Release depuis un worktree épinglé sur `origin/main` : iPhone avec `ARCHIVE_AVEC_MONTRE=true` ; Apple TV à part, quand la version l'embarque (`PLATEFORMES` de `verifier_publication.py`, tableau plus bas) ; « Validate App » | moi | `scripts/verifier-archive-montre.sh` vert sur l'archive ; l'Organizer valide |
 | 3 | Envoyer chaque archive (Organizer › Distribute App › App Store Connect) | Philippe | `Distributions › uploadEvent › state = success` dans le plist de l'archive |
 | 4 | Attendre le traitement d'Apple (un courriel ITMS dit un refus) ; installer par TestFlight **interne** pour juger le rendu | Philippe | App Store Connect › TestFlight : le build X « Prêt à tester » |
-| 5 | Dans App Store Connect › Distribution, créer la version X.Y **iOS** et, si la version embarque l'Apple TV, la version X.Y **tvOS** ; y rattacher le build ; Nouveautés, description, notes de revue ; captures iPhone, iPad 13 pouces, **Apple Watch** (iOS, depuis la 1.2) et, le cas échéant, **Apple TV** (tvOS) ; App Privacy ; **choisir la publication** (manuelle ou automatique : le bouton radio, voir « Publication ») | Philippe | ce qu'il voit, confirmé au pas 6 par `--confirme` |
+| 5 | Dans App Store Connect › Distribution, créer la version X.Y **iOS** et, si la version embarque l'Apple TV, la version X.Y **tvOS** ; y rattacher le build ; Nouveautés, description, notes de revue, **en français et en anglais** depuis la 1.4 ([`fiche-anglaise.md`](fiche-anglaise.md)) ; captures iPhone, iPad 13 pouces, **Apple Watch** (iOS, depuis la 1.2) et, le cas échéant, **Apple TV** (tvOS) ; App Privacy ; **choisir la publication** (manuelle ou automatique : le bouton radio, voir « Publication ») | Philippe | ce qu'il voit, confirmé au pas 6 par `--confirme` |
 | 6 | `python3 scripts/avant_soumission.py --confirme …` vert sur le commit des archives, puis `--etiqueter` (pose `vX.Y.Z`) — **après** le « oui » écrit de Philippe pour CETTE version. Au plus tôt, `HEAD` = `origin/main` ; si `main` a avancé depuis l'archive, dans un worktree détaché au commit de l'archive, avec `--commit-archive <sha> --archive <chemin.xcarchive>` : le commit doit être un ancêtre de `origin/main`, et l'archive porter sa version et son build (#482) | moi | sortie 0, étiquette poussée |
 | 7 | Déclarer la version dans coprofirst (contrat figé, `EN_CIRCULATION`) — la ligne que dit le compte rendu du pas 6 | moi | le ticket ou la PR de coprofirst |
 | 8 | « Ajouter pour vérification », puis soumettre (iOS, et tvOS s'il y a lieu) | Philippe | état « En attente de vérification », puis « Prêt à la distribution » |
@@ -151,6 +151,36 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
 
 ```text
 Première version pour Apple TV : vos alertes, le Fil et la Communauté de votre résidence sur grand écran, appairée depuis votre iPhone.
+```
+
+- **1.4** (build 5, #571) — **en préparation**, la première **bilingue** (#540) : l'app parle
+  français et anglais, la fiche aussi, iOS **et** tvOS. Demande de Philippe du 12/12/2026 :
+  la sortir quand le chantier anglais de l'app est fusionné. Ce n'est pas le « oui » de la
+  soumission : il vient après les captures **en anglais** (rendu jamais vu par lui à ce jour).
+  L'anglais s'**ajoute** à la fiche (« Ajouter une langue » sur chaque page de version, une
+  langue ne se gère que sur une version modifiable) : textes, mots-clés, politique Apple TV et
+  pas à pas dans [`fiche-anglaise.md`](fiche-anglaise.md) ; la description française dit
+  désormais les deux langues ; les notes de revue citent les libellés **anglais** de l'app,
+  retrouvés au catalogue par `scripts/fiche_magasin.py`. Captures : un jeu **par langue**
+  (iPhone, iPad 13 pouces, Apple Watch, Apple TV). Le pas 9 lit aussi un magasin anglophone
+  (`verifier_publication.py`, « Fiche en anglais »).
+
+Nouveautés de la 1.4, en français (l'anglais : `fiche-anglaise.md`) — iPhone, iPad, Apple Watch :
+
+```text
+• CoproFirst parle aussi anglais : l'application suit la langue de votre appareil, et vous la changez dans Profil › Langue.
+• Apple TV : appairez la TV de votre compte depuis Profil › Mes TV.
+• Affaire datée : « Ajouter à mon agenda » depuis le menu Partager.
+• Communauté : chaque rubrique s'ouvre sur un court descriptif.
+• Fil et consommations : les jours et les années sont ceux de Paris, où que vous soyez.
+• Renouvellements : plus aucun contrat ne disparaît du relevé.
+• De nombreuses corrections.
+```
+
+Apple TV :
+
+```text
+CoproFirst sur Apple TV parle aussi anglais : elle suit la langue de votre appareil.
 ```
 
 `main` avance ensuite sous le dernier numéro : la version suivante monte

@@ -290,8 +290,9 @@ def juger(etat: Etat) -> list[str]:
     premiers = {n: {(jetons(l[0]) or [l[0]])[0] for l in lues[n]} for n in TABLES}
     types = types_de(etat.manifeste)
     fautes = juger_manifeste(etat.manifeste) + juger_api(etat.manifeste, etat.code, sans_objet=True)
+    fiches = etat.fiche + "\n" + (etat.lire(FICHE_MAGASIN.ANGLAIS) or "")  # la fiche anglaise (1.4, #540)
     for plateforme, motif_bloc in FICHE_MAGASIN.DESCRIPTIONS.items():
-        bloc = motif_bloc.search(etat.fiche)
+        bloc = motif_bloc.search(fiches)
         if bloc is None:
             balise = motif_bloc.pattern.split("(")[0]
             fautes.append(f"fiche : aucun bloc {balise} — la description {plateforme} du magasin n'est pas versionnée (#238, #320)")
