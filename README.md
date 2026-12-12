@@ -371,7 +371,9 @@ compris. La langue est celle que le compte a choisie dans Profil › Langue (�
 🇫🇷 Français, 🇬🇧 English, enregistrée dans le compte et appliquée sans relancer) ;
 « Automatique », l'état de qui n'a rien choisi, suit l'appareil (#546). Chaque requête dit au
 serveur la langue appliquée (`Accept-Language`), pour ses refus. Le vocabulaire de copropriété est celui du glossaire du serveur, une traduction par notion
-(« website administrator », « Report an issue », « handover item » : glossaire 1.2.0, #558, #559) ; ce que la
+(« website administrator », « Report an issue », « handover item » : glossaire 1.2.0, #558, #559),
+et un texte que le site traduit se dit en anglais comme le site le dit (`catalogueAnglais`, deux
+divergences déclarées : #568) ; ce que la
 copropriété rédige reste dans sa langue. La FAQ ouvre le Manuel utilisateur de la langue
 appliquée, l'anglais dès que la résidence le sert (contrat 3.5.0, #554) — l'avis sur un prestataire excepté : sa phrase générée
 par les cases (« Points forts : … ») se lit dans la langue du lecteur, comme sur le site, et son

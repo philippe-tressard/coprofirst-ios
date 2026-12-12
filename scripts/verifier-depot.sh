@@ -106,8 +106,9 @@ PORTEE=$(python3 -I scripts/portee.py) || { echo "$PORTEE"; echec "portée des c
 # Les seuls fichiers dispensés de la limite de longueur — produits par un outil,
 # jamais écrits à la main. Toute autre exception se discute, elle ne s'ajoute pas.
 # Le catalogue de traduction (#540) : une seule table, que le compilateur nomme `Localizable`
-# (un `Text("…")` ne choisit pas sa table) — écrit par scripts/catalogue.py.
-DISPENSES_LONGUEUR='^(LICENSE|LICENSES/.*|Paquets/ClientAPI/Sources/ClientAPI/openapi\.json|.*Package\.resolved|CoproFirst/Commun/Texte/Localizable\.xcstrings)$'
+# (un `Text("…")` ne choisit pas sa table) — écrit par scripts/catalogue.py. L'anglais du site
+# (#568) : la table catalogueAnglais recopiée par scripts/generer.py, une ligne par texte.
+DISPENSES_LONGUEUR='^(LICENSE|LICENSES/.*|Paquets/ClientAPI/Sources/ClientAPI/openapi\.json|.*Package\.resolved|CoproFirst/Commun/Texte/Localizable\.xcstrings|Langue/CatalogueDuSite\.json)$'
 
 while IFS= read -r f; do
   [ -f "$f" ] || continue
@@ -284,6 +285,8 @@ SEPARATEURS=$(python3 -I scripts/verifier-separateurs.py) || { echo "$SEPARATEUR
 # La langue passe par une porte, et le catalogue suit le glossaire du serveur (#540).
 LANGUE=$(python3 -I scripts/verifier-langue.py) || { echo "$LANGUE"; echec "langue : locale en dur, String(localized:), texte résolu figé ou littéraux affichés non traduits (#540)"; }
 CATALOGUE=$(python3 -I scripts/catalogue.py verifier) || { echo "$CATALOGUE"; echec "catalogue de traduction : glossaire du serveur, jetons de format ou traductions manquantes (#540)"; }
+# L'anglais dit ce que dit le site pour la même source française, divergences déclarées (#568).
+SITE=$(python3 -I scripts/traductions_site.py 2>&1) || { echo "$SITE"; echec "anglais divergent du site (catalogueAnglais), ou divergence déclarée qui ne sert plus (#568)"; }
 # Un code servi inconnu se dit par une phrase de repli, jamais tel quel (#449, #444).
 REPLIS=$(python3 -I scripts/verifier-replis.py --autotest && python3 -I scripts/verifier-replis.py) || { echo "$REPLIS"; echec "code servi rendu tel quel"; }
 # Formats, mesures, lectures et recopies par leur point commun, exceptions comptées (#345 à #348).
@@ -329,4 +332,4 @@ if [ "$ECHECS" -gt 0 ]; then
   exit 1
 fi
 [ "$DISTANTS_CODE" -eq 0 ] || { echo "❓ INCONNU : le reste est conforme, les contrôles distants n'ont pas joué"; exit 2; }
-echo "✅ dépôt conforme : longueur, encodage, modes, syntaxe, LICENSE, aucune soumission automatisée, ${PORTEE#✅ }, aucune couleur à la main, coprofirst lu à une version publiée, aucun moteur web, ce qu'une session laisse effacé à une porte, aperçus d'une saisie à une porte, aucun worktree suivi, relance des tests bornée, passage vide refusé, un passage à la fois, simulateur choisi sans hasard, attentes par le point commun, tickets de la concordance, simulation sous #if DEBUG, règles servies lues, séparateurs générés, langue à une porte, catalogue au glossaire du serveur, aucun code servi rendu tel quel, Label identifiés lus en un élément, mise en page sur la classe de taille, actualiser par .actualisable (⌘R), rechercher par le point commun (⌘F), hôtes fictifs réservés, ${IDENTITES#✅ }, jetons masqués, renvois de la documentation existants, détection « documentation seule », job « Dépôt » à une étape, jobs macOS plafonnés et exigés par l’agrégat, classes de l’iPad seul jouées sur iPad, ${DISTANTS#✅ }, ${TOUCHERS#✅ } ; ${PARITE#✅ } ; ${FIXTURES#✅ } ; $(grep '^✅' <<< "$CONFIDENTIALITE" | sed 's/^✅ //') ; ${DEPENDANCES#✅ } ($(wc -l <<< "$FICHIERS" | tr -d ' ') fichiers)"
+echo "✅ dépôt conforme : longueur, encodage, modes, syntaxe, LICENSE, aucune soumission automatisée, ${PORTEE#✅ }, aucune couleur à la main, coprofirst lu à une version publiée, aucun moteur web, ce qu'une session laisse effacé à une porte, aperçus d'une saisie à une porte, aucun worktree suivi, relance des tests bornée, passage vide refusé, un passage à la fois, simulateur choisi sans hasard, attentes par le point commun, tickets de la concordance, simulation sous #if DEBUG, règles servies lues, séparateurs générés, langue à une porte, catalogue au glossaire du serveur, anglais dit comme le site, aucun code servi rendu tel quel, Label identifiés lus en un élément, mise en page sur la classe de taille, actualiser par .actualisable (⌘R), rechercher par le point commun (⌘F), hôtes fictifs réservés, ${IDENTITES#✅ }, jetons masqués, renvois de la documentation existants, détection « documentation seule », job « Dépôt » à une étape, jobs macOS plafonnés et exigés par l’agrégat, classes de l’iPad seul jouées sur iPad, ${DISTANTS#✅ }, ${TOUCHERS#✅ } ; ${PARITE#✅ } ; ${FIXTURES#✅ } ; $(grep '^✅' <<< "$CONFIDENTIALITE" | sed 's/^✅ //') ; ${DEPENDANCES#✅ } ($(wc -l <<< "$FICHIERS" | tr -d ' ') fichiers)"
