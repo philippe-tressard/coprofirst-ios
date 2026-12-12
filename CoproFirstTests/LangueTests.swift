@@ -39,3 +39,13 @@ import Testing
     #expect(Langue.texte(LocalizedStringResource(stringLiteral: jamaisTraduite), dans: .en) == jamaisTraduite,
             "une clé absente se lit en français, jamais en clé brute vide")
 }
+
+/// Un mot français, deux notions (#559) : le titre d'une affaire, d'une idée, d'une annonce ou d'un
+/// sondage reste « Title » ; celui d'une affiche de hall, un titre de rubrique, se dit « Heading » comme
+/// au site. Deux clés, et le français de la seconde reste « Titre » — jamais sa clé brute.
+@Test func unTitreDeRubriqueSeDitHeadingSansChangerLeFrancais() {
+    #expect(Langue.texte(TextesAnnoncesHall.titreDeRubrique, dans: .en) == "Heading")
+    #expect(Langue.texte(TextesAnnoncesHall.titreDeRubrique, dans: .fr) == "Titre")
+    #expect(Langue.texte("Titre", dans: .en) == "Title")
+    #expect(Langue.texte("Titre", dans: .fr) == "Titre")
+}

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import Foundation
+
 /// Les textes des Annonces Hall, écrits une fois : ceux de `OngletAnnoncesHall`,
 /// `HistoriqueAnnoncesHall` et `FormulaireAnnonceHall` (coprofirst v3.61.0).
 enum TextesAnnoncesHall {
@@ -16,7 +18,13 @@ enum TextesAnnoncesHall {
     static var restaurer: String { Langue.texte("Restaurer") }
     static var supprimer: String { Langue.texte("Supprimer définitivement") }
     static var gestes: String { Langue.texte("Gestes sur l'annonce") }
-    static var titre: String { Langue.texte("Titre") }
+    /// « Titre » d'une affiche : un titre de RUBRIQUE, « Heading » comme au site (glossaire
+    /// `titre_de_rubrique`, décision de coprofirst#3362), quand le titre d'une affaire, d'une idée,
+    /// d'une annonce ou d'un sondage reste « Title » (clé « Titre »). Une clé française n'a qu'une
+    /// traduction : celle-ci a la sienne, et son français reste « Titre » (`defaultValue`, #559).
+    static let titreDeRubrique = LocalizedStringResource(
+        "Titre (rubrique)", defaultValue: "Titre")  // langue : le français de la clé, traduit par elle
+    static var titre: String { Langue.texte(titreDeRubrique) }
     static var titreExemple: String { Langue.texte("Ex : Coupure d'eau jeudi matin") }
     static var message: String { Langue.texte("Message") }
     static var messageExemple: String { Langue.texte("Le texte de l'affiche…") }
