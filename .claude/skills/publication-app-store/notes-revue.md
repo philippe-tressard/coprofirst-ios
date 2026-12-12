@@ -86,8 +86,8 @@ people".
 AI-GENERATED CONTENT
 Residence > Rules lets a resident ask a question about the co-ownership rules; the
 answer is written by an AI model, labelled as an indicative opinion, with the model
-named. Each answer has "Report the assistant's answer" right below that label, with
-a mandatory reason, sent to the council.
+named. Each answer has "Report an issue with the assistant's answer" right below that
+label, with a mandatory reason, sent to the council.
 
 PERMISSIONS
 - Camera: only to scan the QR code of the residence's arrival sheet.
