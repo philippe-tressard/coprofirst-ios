@@ -9,6 +9,7 @@ import pathlib
 import re
 from dataclasses import dataclass, field
 
+from generateurs import _plancher
 from generateurs._source import DEPOT, DEPOT_SITE, Version, fichier_du_site
 
 CHARTE = pathlib.Path("CoproFirst/Charte")
@@ -19,6 +20,11 @@ FONCTIONS = pathlib.Path("CoproFirst/Fonctions")
 SIGNATURE = "GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN."
 # Ce que l'en-tête dit de la source ; la concordance l'ignore face à une autre version.
 PROVENANCE = re.compile(r"philippe-tressard/coprofirst (v\d+\.\d+\.\d+) \(commit ([0-9a-f]{40})\)")
+
+
+def _cle(etiquette: str) -> tuple[int, ...]:
+    """`v3.144.0` → (3, 144, 0) : l'ordre des versions publiées."""
+    return tuple(int(n) for n in etiquette.lstrip("v").split("."))
 
 
 @dataclass(frozen=True)
@@ -38,6 +44,20 @@ class Contexte:
     @property
     def provenance(self) -> str:
         return f"{DEPOT} {self.version.etiquette} (commit {self.commit})"
+
+    def piece(self, nom: str) -> tuple[bytes, str]:
+        """Une pièce jointe et sa provenance : celle de la version générée, ou celle que
+        `_plancher.PIECES_AU_DESSUS` déclare quand elle la dépasse. Une déclaration au plancher
+        ou au-dessous arrête la génération : elle ne sert plus."""
+        declaree = _plancher.PIECES_AU_DESSUS.get(nom)
+        if declaree is None or _cle(declaree[0]) <= _cle(self.version.etiquette):
+            if declaree is not None and _cle(declaree[0]) <= _cle(_plancher.VERSION):
+                raise SystemExit(f"❌ {nom} : déclarée à {declaree[0]}, au plancher ou au-dessous — "
+                                 "la retirer de _plancher.PIECES_AU_DESSUS")
+            return self.version.piece_jointe(nom), self.provenance
+        return Version(declaree[0]).piece_jointe(nom), (
+            f"{DEPOT} {declaree[0]} (pièce au-dessus du plancher {self.version.etiquette}, "
+            "_plancher.PIECES_AU_DESSUS)")
 
     # L'en-tête que le script ÉCRIT dans chaque fichier généré : une chaîne, pas la
     # déclaration de ce module — REUSE ne doit pas la lire.

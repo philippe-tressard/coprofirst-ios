@@ -137,7 +137,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fob"
+            "value" : "%@ access fob"
           }
         }
       }
@@ -147,7 +147,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fob of %@"
+            "value" : "%@ access fob of %@"
           }
         }
       }
@@ -157,7 +157,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fobs"
+            "value" : "%@ access fobs"
           }
         }
       }
@@ -167,7 +167,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ fobs of %@"
+            "value" : "%@ access fobs of %@"
           }
         }
       }
@@ -469,7 +469,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ council / managing agent meetings"
+            "value" : "%@ co-owners' council / managing agent meetings"
           }
         }
       }
@@ -999,7 +999,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 council / managing agent meeting"
+            "value" : "1 co-owners' council / managing agent meeting"
           }
         }
       }
@@ -1119,7 +1119,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GM"
+            "value" : "MEETING"
           }
         }
       }
@@ -1289,7 +1289,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome actions sent (welcome, guidelines, managing agent/council requests)."
+            "value" : "Welcome actions sent (welcome, guidelines, managing agent/co-owners' council requests)."
           }
         }
       }
@@ -1729,7 +1729,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ notice created and sent to %@ council member"
+            "value" : "%@ notice created and sent to %@ co-owners' council member"
           }
         }
       }
@@ -1739,7 +1739,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ notice created and sent to %@ council members"
+            "value" : "%@ notice created and sent to %@ co-owners' council members"
           }
         }
       }
@@ -1749,7 +1749,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ notice created — no council member to notify in this area"
+            "value" : "%@ notice created — no co-owners' council member to notify in this area"
           }
         }
       }
@@ -1789,7 +1789,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notice resent to the area's council"
+            "value" : "Notice resent to the co-owners' council of the area"
           }
         }
       }
@@ -1819,7 +1819,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lobby notices"
+            "value" : "Hall notices"
           }
         }
       }
@@ -1839,7 +1839,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Council & managing agent directory"
+            "value" : "Co-owners' council & managing agent directory"
           }
         }
       }
@@ -2089,7 +2089,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No fobs recorded"
+            "value" : "No access fobs recorded"
           }
         }
       }
@@ -2099,7 +2099,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No fob recorded."
+            "value" : "No access fob recorded."
           }
         }
       }
@@ -2109,7 +2109,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No fob matches this search."
+            "value" : "No access fob matches this search."
           }
         }
       }
@@ -2229,7 +2229,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No applicable survey"
+            "value" : "No applicable property report"
           }
         }
       }
@@ -2239,7 +2239,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No regulatory survey available."
+            "value" : "No regulatory property report available."
           }
         }
       }
@@ -2329,7 +2329,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No council member recorded."
+            "value" : "No co-owners' council member recorded."
           }
         }
       }
@@ -2799,7 +2799,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Author and council only"
+            "value" : "Author and co-owners' council only"
           }
         }
       }
@@ -2989,7 +2989,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fob"
+            "value" : "Access fob"
           }
         }
       }
@@ -2999,7 +2999,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fobs & remotes"
+            "value" : "Access fobs & remotes"
           }
         }
       }
@@ -3219,7 +3219,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Council"
+            "value" : "Co-owners' council"
           }
         }
       }
@@ -3229,7 +3229,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Council and attendees"
+            "value" : "Co-owners' council and attendees"
           }
         }
       }
@@ -3389,7 +3389,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What the website did with each message received at the cases address — replies from the managing agent, threads forwarded by the council: added to a case, refused or ignored, and why. A refused message is corrected, then forwarded again."
+            "value" : "What the website did with each message received at the cases address — replies from the managing agent, threads forwarded by the co-owners' council: added to a case, refused or ignored, and why. A refused message is corrected, then forwarded again."
           }
         }
       }
@@ -4549,7 +4549,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contact details of the council members and the managing agent."
+            "value" : "Contact details of the co-owners' council members and the managing agent."
           }
         }
       }
@@ -4779,7 +4779,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create a notice to display in the blocks' lobbies: a PDF in the residence's style, emailed to the council members concerned, then kept in the history."
+            "value" : "Create a notice to display in the blocks' halls: a PDF in the residence's style, emailed to the co-owners' council members concerned, then kept in the history."
           }
         }
       }
@@ -4809,7 +4809,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SURVEY"
+            "value" : "REPORT"
           }
         }
       }
@@ -4979,7 +4979,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access requests (fobs / remotes)"
+            "value" : "Access requests (access fobs / remotes)"
           }
         }
       }
@@ -5049,7 +5049,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last council / managing agent meeting on %@"
+            "value" : "Last co-owners' council / managing agent meeting on %@"
           }
         }
       }
@@ -5139,7 +5139,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Survey"
+            "value" : "Property report"
           }
         }
       }
@@ -5149,7 +5149,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Surveys and regulatory inspections"
+            "value" : "Property reports and regulatory inspections"
           }
         }
       }
@@ -5159,7 +5159,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Surveys with permanent validity (unless a review is needed)."
+            "value" : "Property reports with permanent validity (unless a review is needed)."
           }
         }
       }
@@ -5169,7 +5169,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Surveys, project management"
+            "value" : "Property reports, project management"
           }
         }
       }
@@ -5869,7 +5869,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send to the area's council members"
+            "value" : "Send to the co-owners' council members of the area"
           }
         }
       }
@@ -5959,7 +5959,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Council area"
+            "value" : "Co-owners' council area"
           }
         }
       }
@@ -6769,7 +6769,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fobs could not be shown"
+            "value" : "Access fobs could not be shown"
           }
         }
       }
@@ -7359,7 +7359,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reminders to the managing agent, council / managing agent meetings and their minutes, the assistant's summaries, merging linked cases, PDF export and the contractors' overview are done on the website."
+            "value" : "Reminders to the managing agent, co-owners' council / managing agent meetings and their minutes, the assistant's summaries, merging linked cases, PDF export and the contractors' overview are done on the website."
           }
         }
       }
@@ -7989,7 +7989,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fobs appear here once the Excel import is resolved, or when their holders declare them."
+            "value" : "Access fobs appear here once the Excel import is resolved, or when their holders declare them."
           }
         }
       }
@@ -8009,7 +8009,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The codes of the fobs handed over will be recorded on the unit they were ordered for. Leave blank if you do not know them yet."
+            "value" : "The codes of the access fobs handed over will be recorded on the unit they were ordered for. Leave blank if you do not know them yet."
           }
         }
       }
@@ -9459,7 +9459,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New council member"
+            "value" : "New co-owners' council member"
           }
         }
       }
@@ -10420,7 +10420,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Council / managing agent update"
+            "value" : "Co-owners' council / managing agent update"
           }
         }
       }
@@ -10430,7 +10430,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Council / managing agent meeting of %@"
+            "value" : "Co-owners' council / managing agent meeting of %@"
           }
         }
       }
@@ -10490,7 +10490,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holds a Vigik fob"
+            "value" : "Holds a Vigik access fob"
           }
         }
       }
@@ -11270,7 +11270,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resend to the area's council"
+            "value" : "Resend to the co-owners' council of the area"
           }
         }
       }
@@ -13140,7 +13140,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All the co-owned building's Vigik fobs and remotes, with their holder and their unit, to keep up to date and export. The managing agent's file is imported from the administration (Admin › Imports)."
+            "value" : "All the co-owned building's Vigik access fobs and remotes, with their holder and their unit, to keep up to date and export. The managing agent's file is imported from the administration (Admin › Imports)."
           }
         }
       }
@@ -13160,7 +13160,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "None of the surveys apply."
+            "value" : "None of the property reports apply."
           }
         }
       }
@@ -13300,7 +13300,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passed to the council"
+            "value" : "Passed to the co-owners' council"
           }
         }
       }
@@ -13550,7 +13550,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A lobby notice"
+            "value" : "A hall notice"
           }
         }
       }
@@ -13800,7 +13800,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Vigik fobs: those you hold (table below), your requests (“+ New access” button, top right, to get an extra fob) and your declarations (“+ Declare an access device” button, to report a fob you already hold). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">How much does a fob or a remote cost?</a>"
+            "value" : "Your Vigik access fobs: those you hold (table below), your requests (“+ New access” button, top right, to get an extra access fob) and your declarations (“+ Declare an access device” button, to report an access fob you already hold). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">How much does an access fob or a remote cost?</a>"
           }
         }
       }
@@ -13830,7 +13830,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your car park remotes: those you hold (table below), your requests (“+ New access” button, top right, to get an extra remote) and your declarations (“+ Declare an access device” button, to report a remote you already hold). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">How much does a fob or a remote cost?</a>"
+            "value" : "Your car park remotes: those you hold (table below), your requests (“+ New access” button, top right, to get an extra remote) and your declarations (“+ Declare an access device” button, to report a remote you already hold). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">How much does an access fob or a remote cost?</a>"
           }
         }
       }
@@ -14983,7 +14983,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deadlines taken from Residence / Surveys and regulatory inspections, calculated from the last report + legal frequency."
+            "value" : "Deadlines taken from Residence / Property reports and regulatory inspections, calculated from the last report + legal frequency."
           }
         }
       }
@@ -15093,7 +15093,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outcome “%@” from a council member"
+            "value" : "Outcome “%@” from a co-owners' council member"
           }
         }
       }
@@ -15434,7 +15434,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "🏷️ Vigik fob"
+            "value" : "🏷️ Vigik access fob"
           }
         }
       }
@@ -15737,7 +15737,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "🔍 Surveys and regulatory inspections"
+            "value" : "🔍 Property reports and regulatory inspections"
           }
         }
       }
