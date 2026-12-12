@@ -30,22 +30,25 @@ ci-dessous se relisent contre ce que Philippe y a saisi.
 
 | Où | Quoi |
 |---|---|
-| Distribution › la version **1.4 iOS** (« Préparer la soumission ») › le menu des langues, en haut à droite › *Ajouter une langue* | **Anglais** — (R.-U.) ou (É.-U.) : voir « Quel anglais » plus bas |
-| même page, langue anglaise | *Promotional Text*, *Description*, *Keywords*, *What's New in This Version* : les blocs « iPhone » ci-dessous ; *Support URL* et *Marketing URL* : `https://coprofirst.fr/en/` |
-| même page, langue anglaise › captures | les captures **en anglais** : iPhone, iPad 13 pouces, Apple Watch (SKILL.md, « Captures ») |
-| *Informations sur l'app* › langue anglaise | *Name* : `CoproFirst` ; *Subtitle* : le bloc ci-dessous ; *Privacy Policy URL* : la même adresse que le français tant que le site n'a pas sa page anglaise |
-| Distribution › la version **1.4 tvOS** › *Ajouter une langue* | la même langue ; les blocs « Apple TV » ci-dessous, et les captures tvOS en anglais |
-| *Confidentialité de l'app* › *Politique de confidentialité* › langue anglaise › *Politique de confidentialité Apple TV* | le bloc « Apple TV privacy policy » ci-dessous |
+| Distribution › la version **1.4 iOS** (« Préparer la soumission ») › le menu des langues, en haut à droite › *Ajouter une langue* | **Anglais (R.-U.)**, puis **Anglais (É.-U.)** : les deux, avec le même texte (« Quel anglais » plus bas) |
+| même page, chacune des deux langues anglaises | *Promotional Text*, *Description*, *Keywords*, *What's New in This Version* : les blocs « iPhone » ci-dessous ; *Support URL* et *Marketing URL* : `https://coprofirst.fr/en/` |
+| même page, chacune des deux › captures | les mêmes captures **en anglais** : iPhone, iPad 13 pouces, Apple Watch (SKILL.md, « Captures ») |
+| *Informations sur l'app* › chacune des deux | *Name* : `CoproFirst` ; *Subtitle* : le bloc ci-dessous ; *Privacy Policy URL* : la même adresse que le français tant que le site n'a pas sa page anglaise |
+| Distribution › la version **1.4 tvOS** › *Ajouter une langue* | les deux mêmes langues ; les blocs « Apple TV » ci-dessous, et les captures tvOS en anglais |
+| *Confidentialité de l'app* › *Politique de confidentialité* › chacune des deux › *Politique de confidentialité Apple TV* | le bloc « Apple TV privacy policy » ci-dessous |
 | chaque page, langue **française** | la description française de `confidentialite.md` §9 (elle dit désormais les deux langues) et les Nouveautés de SKILL.md |
 
 Les notes de revue ([`notes-revue.md`](notes-revue.md)) n'ont qu'une langue, l'anglais, et
 ne dépendent pas de la langue de la fiche.
 
-**Quel anglais.** L'app écrit ses dates et ses nombres à la britannique (`en-GB`) et son
-réglage montre 🇬🇧 ; ses textes n'emploient aucune orthographe propre à un pays, sauf
-*neighbours*. Ce qu'un magasin affiche quand sa langue n'a pas de fiche n'est **pas établi**
-(la page « App Store localizations » d'Apple, lue le 12/12/2026, ne donne pas la règle de
-repli) : à constater sur la fiche publique après la sortie, jamais à supposer.
+**Quel anglais : les deux** (décision de Philippe du 12/12/2026) — Anglais (R.-U.) **et**
+Anglais (É.-U.), le même texte et les mêmes captures dans les deux. Ce qu'un magasin affiche
+quand sa langue n'a pas de fiche n'est pas établi (la page « App Store localizations »
+d'Apple, lue le 12/12/2026, ne donne pas la règle de repli) : avec les deux, le magasin
+britannique et l'américain ont chacun la leur, sans rien supposer. L'app écrit ses dates et
+ses nombres à la britannique (`en-GB`) ; ses textes n'emploient aucune orthographe propre à
+un pays, sauf *neighbours*, gardé tel quel — seuls les mots-clés (É.-U.) prennent *neighbors*.
+`verifier_publication.py` exige la description anglaise dans **chacun** des deux magasins.
 
 ## iPhone, iPad et Apple Watch
 

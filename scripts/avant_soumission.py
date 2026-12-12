@@ -59,7 +59,7 @@ LABEL = "bloque-soumission"
 CONFIRMATIONS = {
     "captures": "captures déposées dans App Store Connect (iPhone ; iPad 13 pouces ; Apple Watch depuis "
                 "la 1.2 ; Apple TV sur la version tvOS quand la version l'embarque, #426), dans CHAQUE "
-                "langue de la fiche (français, et anglais depuis la 1.4)",
+                "langue de la fiche (français ; anglais R.-U. et É.-U. depuis la 1.4)",
     "rattachement": "build de CETTE version rattaché à la version iOS (et tvOS quand elle l'embarque) "
                     "d'App Store Connect, et la publication choisie, manuelle ou automatique (#426)",
     "notes": "notes de version saisies, et description à jour, en français et en anglais (fiche de la "

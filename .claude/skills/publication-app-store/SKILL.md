@@ -157,12 +157,12 @@ Première version pour Apple TV : vos alertes, le Fil et la Communauté de votre
   français et anglais, la fiche aussi, iOS **et** tvOS. Demande de Philippe du 12/12/2026 :
   la sortir quand le chantier anglais de l'app est fusionné. Ce n'est pas le « oui » de la
   soumission : il vient après les captures **en anglais** (rendu jamais vu par lui à ce jour).
-  L'anglais s'**ajoute** à la fiche (« Ajouter une langue » sur chaque page de version, une
+  L'anglais s'**ajoute** à la fiche, **R.-U. et É.-U.**, même texte (son choix du 12/12 ; « Ajouter une langue » sur chaque page de version, une
   langue ne se gère que sur une version modifiable) : textes, mots-clés, politique Apple TV et
   pas à pas dans [`fiche-anglaise.md`](fiche-anglaise.md) ; la description française dit
   désormais les deux langues ; les notes de revue citent les libellés **anglais** de l'app,
   retrouvés au catalogue par `scripts/fiche_magasin.py`. Captures : un jeu **par langue**
-  (iPhone, iPad 13 pouces, Apple Watch, Apple TV). Le pas 9 lit aussi un magasin anglophone
+  (iPhone, iPad 13 pouces, Apple Watch, Apple TV). Le pas 9 lit aussi les magasins britannique et américain
   (`verifier_publication.py`, « Fiche en anglais »).
 
 Nouveautés de la 1.4, en français (l'anglais : `fiche-anglaise.md`) — iPhone, iPad, Apple Watch :
