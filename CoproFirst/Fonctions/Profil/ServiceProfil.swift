@@ -71,8 +71,9 @@ protocol ServiceProfil: Sendable {
     func enregistrerPreferences(_ json: String, restreindre: Bool, dans installation: Installation) async throws
     /// PATCH /auth/me `saisie_affaire` : `essentielle` ou `complete`, pour le COMPTE (#69).
     func choisirSaisie(_ mode: String, dans installation: Installation) async throws
-    /// PATCH /auth/me `langue` : la langue de l'interface, pour le COMPTE (contrat 3.1.0, #540).
-    func choisirLangue(_ langue: Langue, dans installation: Installation) async throws
+    /// PATCH /auth/me `langue` : la langue de l'interface, pour le COMPTE (contrat 3.1.0, #540) ;
+    /// `nil`, « Automatique », envoie `""` — aucun choix, l'appareil décide (#546).
+    func choisirLangue(_ langue: Langue?, dans installation: Installation) async throws
     /// PATCH /auth/me/opt-out-telemetrie ; GET (export) et DELETE /auth/me/telemetrie.
     func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws
     func exporterTelemetrie(_ installation: Installation) async throws -> URL

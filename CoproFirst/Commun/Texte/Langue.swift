@@ -58,7 +58,7 @@ enum Langue: String, CaseIterable, Sendable {
 
     /// Le drapeau qui précède le nom au Profil (décision de Philippe, 10/12/2026) : décoratif,
     /// VoiceOver ne lit que le nom. L'anglais prend celui du Royaume-Uni, la variante servie
-    /// (`locale` en-GB). « Automatique », au lot 6, aura un globe.
+    /// (`locale` en-GB). « Automatique » a le globe (`ChoixLangue.signe`, #546).
     var drapeau: String {
         switch self {
         case .fr: "🇫🇷"  // langue : un drapeau, rien à traduire
@@ -74,6 +74,9 @@ enum Langue: String, CaseIterable, Sendable {
         case .en: Locale(identifier: "en_GB")
         }
     }
+
+    /// L'étiquette de la langue pour `Accept-Language` (« fr-FR », « en-GB ») : celle de sa locale.
+    var enTete: String { locale.identifier.replacingOccurrences(of: "_", with: "-") }
 
     /// Le texte d'une ressource du catalogue dans la langue appliquée. La seule porte d'un
     /// texte qui ne passe pas par une vue (`Text`, `Button`… le lisent dans l'environnement) :

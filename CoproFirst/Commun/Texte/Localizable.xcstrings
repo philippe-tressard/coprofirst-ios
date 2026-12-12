@@ -14828,6 +14828,16 @@
         }
       }
     },
+    "« Automatique » suit la langue de votre appareil (actuellement : %@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Automatic” follows your device’s language (currently: %@)."
+          }
+        }
+      }
+    },
     "« Désappairer » : la TV oublie son accès et affiche un nouveau code. Pour couper l'accès lui-même, retirez la TV dans votre profil, rubrique « Mes TV », dans l'app CoproFirst ou sur le site." : {
       "localizations" : {
         "en" : {

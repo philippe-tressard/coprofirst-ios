@@ -50,8 +50,8 @@ extension ServiceAPI: ServiceProfil {
         try await modifier(.init(saisieAffaire: mode), installation)
     }
 
-    func choisirLangue(_ langue: Langue, dans installation: Installation) async throws {
-        try await modifier(.init(langue: langue.rawValue), installation)
+    func choisirLangue(_ langue: Langue?, dans installation: Installation) async throws {
+        try await modifier(.init(langue: langue?.rawValue ?? ""), installation)
     }
 
     func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws {

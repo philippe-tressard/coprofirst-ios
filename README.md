@@ -365,9 +365,10 @@ résidence (adresse, nom, présentation). La dernière lecture d'une résidence 
 ligne, #101) va dans `Application Support`, chiffrée et exclue des sauvegardes.
 
 **Langue (#540).** L'app parle français et anglais, l'iPhone, l'Apple TV et l'Apple Watch
-compris. La langue est celle que le compte a choisie dans Profil › Langue (🇫🇷 Français,
-🇬🇧 English, enregistrée dans le compte et appliquée sans relancer), sinon celle de
-l'appareil. Le vocabulaire de copropriété est celui du glossaire du serveur ; ce que la
+compris. La langue est celle que le compte a choisie dans Profil › Langue (🌐 Automatique,
+🇫🇷 Français, 🇬🇧 English, enregistrée dans le compte et appliquée sans relancer) ;
+« Automatique », l'état de qui n'a rien choisi, suit l'appareil (#546). Chaque requête dit au
+serveur la langue appliquée (`Accept-Language`), pour ses refus. Le vocabulaire de copropriété est celui du glossaire du serveur ; ce que la
 copropriété rédige reste dans sa langue. Les tests jouent en français, forcé par leurs
 schémas.
 
