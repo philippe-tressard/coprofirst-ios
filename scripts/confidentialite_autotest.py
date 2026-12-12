@@ -50,6 +50,12 @@ def _jeu(v) -> object:
     fichiers[v.FICHE_MAGASIN.NOTES] = "\n".join([
         "## Texte à coller : iPhone", "", "```text", "No tracking, no third-party analytics.", "```", "",
         "## Texte à coller : Apple TV", "", "```text", "No tracking, no analytics.", "```", ""])
+    # Le catalogue : les notes de revue du jeu ne citent aucun libellé, il suffit qu'il se lise.
+    fichiers[v.FICHE_MAGASIN.CATALOGUE] = '{"strings": {"Plus": {"localizations": {"en": {"stringUnit": {"value": "More"}}}}}}'
+    # La fiche en anglais (1.4, #540) : un bloc par plateforme, jugé comme le français.
+    fichiers[v.FICHE_MAGASIN.ANGLAIS] = "\n".join([
+        "<!-- description:en -->", "No advertising, no trackers. This version sends none.", "<!-- /description:en -->", "",
+        "<!-- description:tvos:en -->", "No advertising, no trackers.", "<!-- /description:tvos:en -->", ""])
     vide = {"NSPrivacyTracking": False, "NSPrivacyTrackingDomains": [], "NSPrivacyCollectedDataTypes": [],
             "NSPrivacyAccessedAPITypes": []}
     # La montre compile A.swift : elle déclare ce qu'il appelle et ce qu'il envoie.
@@ -65,6 +71,10 @@ def autotest(v) -> bool:
     def code(e, texte): e.code["CoproFirst/A.swift"] += texte
     def fiche(e, avant, apres): e.fiche = e.fiche.replace(avant, apres)
     def manifeste(e, cle, valeur): e.manifeste[cle] = valeur
+
+    def anglais(e, change, lu=None):
+        lu = e.lire
+        e.lire = lambda c: change(lu(c)) if c == v.FICHE_MAGASIN.ANGLAIS else lu(c)
     ruptures: list[tuple[str, Callable[[object], object]]] = [
         ("FileTimestamp est appelée", lambda e: code(e, "let d = valeurs.creationDate\n")),
         ("UserDefaults est appelée", lambda e: manifeste(e, "NSPrivacyAccessedAPITypes", [])),
@@ -111,6 +121,13 @@ def autotest(v) -> bool:
         # … et ne nie pas davantage un type déclaré.
         ("description Apple TV : « aucune mesure d'audience »", lambda e: (fiche(
             e, "aucun traceur.", "aucune mesure d'audience."), e.manifeste["NSPrivacyCollectedDataTypes"].append(
+            {**e.manifeste["NSPrivacyCollectedDataTypes"][0], v.TYPE: v.TYPE + "ProductInteraction"}))),
+        # La fiche anglaise (1.4, #540) : chaque bloc se versionne, et ne nie pas davantage un type déclaré.
+        ("la description iPhone (anglais) du magasin n'est pas versionnée", lambda e: anglais(e, lambda t: None)),
+        ("la description Apple TV (anglais) du magasin n'est pas versionnée", lambda e: anglais(
+            e, lambda t: t.replace("<!-- description:tvos:en -->", ""))),
+        ("description iPhone (anglais) : « no analytics »", lambda e: (anglais(
+            e, lambda t: t.replace("no trackers. This", "no analytics. This")), e.manifeste["NSPrivacyCollectedDataTypes"].append(
             {**e.manifeste["NSPrivacyCollectedDataTypes"][0], v.TYPE: v.TYPE + "ProductInteraction"}))),
         # Les notes de revue de l'Apple TV se jugent sur SON manifeste (#456) : elle mesure, « no analytics » ment.
         ("notes de revue « Apple TV » : « no analytics » nie NSPrivacyCollectedDataTypeProductInteraction, que le manifeste"

@@ -14,6 +14,8 @@ Ce qu'il juge, sur la fiche publique (`itunes.apple.com/lookup`, sans compte, ma
 3. l'Apple TV (depuis `PLATEFORMES["tv"]`, aucune version tant qu'elle vaut None) : la fiche tvOS (`entity=tvSoftware`) sert au moins
    la version voulue — elle a sa propre version, ses appareils `AppleTV…` (témoins du
    28/11/2026 : Infuse et Netflix y rendent leur version tvOS ; CoproFirst, zéro résultat).
+4. la fiche en anglais (depuis `ANGLAIS_DEPUIS`, #540) : un magasin anglophone (`MAGASINS_ANGLAIS`)
+   sert la version voulue avec la description de `fiche-anglaise.md`.
 Une fiche iPhone illisible, absente ou d'une autre app : INCONNU, jamais vert ; une fiche tvOS
 vide quand la fiche iPhone se lit : l'Apple TV n'est pas publiée (rouge).
 Une version sortie sur l'Apple TV SEULE (`TV_SEULE`, la 1.3 du 30/11/2026, #320) n'exige de
@@ -41,6 +43,7 @@ import urllib.request
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 from avant_soumission import INCONNU, OK, ROUGE, version  # noqa: E402  (une lecture de project.yml)
+from fiche_magasin import ANGLAIS, DESCRIPTIONS  # noqa: E402  (la description anglaise versionnée)
 from version_au_moins import comparer  # noqa: E402  (nombre par nombre : 1.10 > 1.9)
 
 #: L'app sur le magasin : l'identifiant d'Apple et l'identifiant de paquet, comparés TOUS
@@ -55,6 +58,10 @@ PLATEFORMES: dict[str, str | None] = {"montre": "1.2.0", "tv": "1.3.0"}
 #: version d'avant (la 1.2). Sans cette liste, l'étiquette v1.3.0 resterait rouge chaque jour
 #: au passage « Publication constatée », et ouvrirait un ticket au bout de DELAI_REVUE_JOURS.
 TV_SEULE: frozenset[str] = frozenset({"1.3.0"})
+#: Depuis quelle version la fiche est AUSSI en anglais (#540), et les magasins où le lire. La
+#: langue ajoutée (R.-U. ou É.-U.) et le repli d'Apple d'un magasin à l'autre ne sont pas
+#: établis : un seul des deux qui sert la description anglaise suffit, et la ligne dit lequel.
+ANGLAIS_DEPUIS, MAGASINS_ANGLAIS = "1.4.0", ("gb", "us")
 #: Au-delà, une étiquette non servie n'attend plus la revue d'Apple : quelque chose manque.
 DELAI_REVUE_JOURS = 7
 
@@ -70,10 +77,10 @@ def au_moins(minimum: str, lue: str) -> bool | None:
     return None if code == 2 else code == 0
 
 
-def lire_fiche(entite: str = "software") -> tuple[dict | None, str]:
+def lire_fiche(entite: str = "software", pays: str = PAYS) -> tuple[dict | None, str]:
     """La fiche servie (`software` : iPhone et iPad ; `tvSoftware` : Apple TV), ou (None, la
     raison). Un paramètre neuf contourne le cache d'un jour (`max-age=86400`)."""
-    adresse = (f"https://itunes.apple.com/lookup?id={APP_ID}&country={PAYS}&entity={entite}"
+    adresse = (f"https://itunes.apple.com/lookup?id={APP_ID}&country={pays}&entity={entite}"
                f"&_={int(time.time())}")
     try:
         with urllib.request.urlopen(adresse, timeout=20) as reponse:  # noqa: S310 (adresse fixe, https)
@@ -145,6 +152,34 @@ def juger_tv(voulue: str, fiche_tv: dict | None) -> tuple[str, str]:
     return (OK, f"{lue} servie") if publiee else (ROUGE, f"{lue} servie, {normaliser(voulue)} voulue")
 
 
+def amorce_anglaise() -> str | None:
+    """La première phrase de la description anglaise versionnée (fiche-anglaise.md), ou None."""
+    try:
+        bloc = DESCRIPTIONS["iPhone (anglais)"].search((RACINE / ANGLAIS).read_text(encoding="utf-8"))
+    except OSError:
+        return None
+    lignes = [l for l in (bloc.group(1) if bloc else "").splitlines() if l.strip() and not l.startswith("```")]
+    return lignes[0].split(". ")[0] if lignes else None
+
+
+def juger_anglais(voulue: str, fiches: dict[str, dict | None], amorce: str | None,
+                  depuis: str = ANGLAIS_DEPUIS) -> list[tuple[str, str, str]]:
+    """La fiche en anglais (fonction pure) : un magasin anglophone sert la description versionnée."""
+    if not au_moins(depuis, voulue):
+        return []
+    if not amorce:
+        return [("Fiche en anglais", INCONNU, f"description anglaise illisible dans {ANGLAIS}")]
+    lues = {pays: _servie(fiche)[0] for pays, fiche in fiches.items()}
+    servent = [pays for pays, servie in lues.items() if servie and au_moins(voulue, str(servie.get("version", "")))
+               and str(servie.get("description", "")).startswith(amorce)]
+    if servent:
+        return [("Fiche en anglais", OK, f"description anglaise servie : {', '.join(servent)}")]
+    illisibles = [pays for pays, servie in lues.items() if servie is None]
+    if illisibles or not lues:
+        return [("Fiche en anglais", INCONNU, f"fiche illisible : {', '.join(illisibles) or 'aucun magasin lu'}")]
+    return [("Fiche en anglais", ROUGE, f"aucun magasin ({', '.join(lues)}) ne sert la {normaliser(voulue)} en anglais")]
+
+
 def verdict(lignes: list[tuple[str, str, str]]) -> int:
     etats = [e for _, e, _ in lignes]
     return 1 if ROUGE in etats else 2 if INCONNU in etats or not etats else 0
@@ -203,6 +238,18 @@ def autotest() -> int:
             rate.append(f"TV seule : {v} / {f} / tv={ft} : {a} attendu")
     if verdict(juger("1.3.0", fiche("1.2"), tv13, avec_tv, frozenset())) != 1:
         rate.append("hors TV_SEULE, une 1.3 non servie sur iPhone doit rougir")
+    # La fiche en anglais (1.4, #540) : un magasin suffit ; avant la 1.4, aucune ligne.
+    en, fr = fiche("1.4", description="CoproFirst is the app. More."), fiche("1.4", description="CoproFirst est l'application.")
+    for v, fiches, amorce, a in [
+            ("1.3.0", {"gb": fr}, "CoproFirst is the app", None), ("1.4.0", {"gb": en, "us": fr}, "CoproFirst is the app", OK),
+            ("1.4.0", {"gb": fr, "us": fr}, "CoproFirst is the app", ROUGE), ("1.4.0", {"gb": fr, "us": None}, "CoproFirst is the app", INCONNU),
+            ("1.4.0", {"gb": fiche("1.2", description="CoproFirst is the app."), "us": fr}, "CoproFirst is the app", ROUGE),
+            ("1.4.0", {"gb": en}, None, INCONNU), ("1.4.0", {}, "CoproFirst is the app", INCONNU)]:
+        lignes = juger_anglais(v, fiches, amorce)
+        if (lignes[0][1] if lignes else None) != a:
+            rate.append(f"anglais : {v} / {list(fiches)} / {amorce} : {a} attendu, {lignes}")
+    if not (amorce_anglaise() or "").startswith("CoproFirst is"):
+        rate.append(f"amorce anglaise illisible dans {ANGLAIS}")
     if normaliser("v1.2") != "1.2.0" or normaliser("1.2.3") != "1.2.3":
         rate.append("normaliser")
     for r in rate:
@@ -238,6 +285,8 @@ def main() -> int:
     fiche, source = lire_fiche()
     fiche_tv, source_tv = lire_fiche("tvSoftware")
     lignes = juger(voulue, fiche, fiche_tv)
+    if au_moins(ANGLAIS_DEPUIS, voulue):
+        lignes += juger_anglais(voulue, {pays: lire_fiche(pays=pays)[0] for pays in MAGASINS_ANGLAIS}, amorce_anglaise())
     sortie = verdict(lignes)
     print(f"## Publication de CoproFirst {normaliser(voulue)} sur l'App Store ({PAYS})\n")
     print("| Plateforme | État | Détail |\n|---|---|---|")

@@ -8,7 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 Texte à coller par Philippe dans App Store Connect, à chaque soumission, **après
 relecture** : chaque ligne se vérifie contre le code de la version soumise. Il est en
 anglais parce que l'équipe de revue d'Apple lit l'anglais ; le reste du dossier est en
-français.
+français. Depuis la 1.4 (#540), l'app a son anglais : les libellés cités sont ceux du
+catalogue (`Localizable.xcstrings`), que `scripts/fiche_magasin.py` y retrouve un par un.
 
 Ce fichier ne contient **aucun mot de passe** : celui de la démo est publié sur
 <https://coprofirst.fr/demo.html> (`ContenuVitrine.pageIdentifiantsDemo`), et Philippe le
@@ -30,6 +31,7 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 | Ni suivi, ni publicité, ni achat intégré | `PrivacyInfo.xcprivacy` (`NSPrivacyTracking` faux), `scripts/verifier-confidentialite.py` |
 | Les écrans vus, comptés par la résidence, refusables au Profil (depuis la 1.1) | #199 ; `ProfilView.swift` (« Refuser la collecte de statistiques de navigation ») ; `ProductInteraction` du manifeste |
 | Sur iPad, Profil et À propos sont dans la barre latérale, pas sous « Plus » | `BarreLateraleUITests` (#221) |
+| L'app est en français et en anglais (depuis la 1.4) : la langue de l'appareil par défaut, changée dans Profil › Langue, appliquée aussitôt | `Commun/Texte/Langue.swift`, `Fonctions/Profil/SectionLangue.swift` (#540, #546) ; `CFBundleLocalizations` de `project.yml` |
 | Code source ouvert, lien dans l'app | Plus › À propos › « Code source de l'app » (AGPL §13) |
 | Apple Watch (depuis la 1.2) : la cloche de la dernière résidence ouverte, en lecture seule ; un jeton de montre (cloche seule, 30 jours, révocable) remis par l'iPhone, retiré à la déconnexion | `CoproFirst/Fonctions/Notifications/Montre/` (`LiaisonMontre.active`, allumée le 26/11/2026) ; `CoproFirstWatch/` ; route `/montres` (coprofirst#2771) |
 | Apple TV (première publication tvOS, #320, #443) : la TV d'un compte, appairée par un code de huit lettres (dix minutes) saisi depuis le Profil de l'iPhone (« Mes TV » › « Appairer une TV »), par tout profil ; lecture seule des alertes, du Fil et de la Communauté du compte ; ses pages vues comptées par la résidence, à partir du contrat 2.19.0, le refus du compte appliqué par le serveur (#456) | `CoproFirstTV/` ; `CoproFirstTV/Audience/MesureDeLaTV.swift` ; `CoproFirst/Fonctions/Profil/Televisions/TextesTelevisions.swift` — la démo sert le contrat du plancher (2.19.0 depuis #473), qui porte la TV du compte : une démo qui ne dirait pas son contrat n'offrirait aucun appairage, et la revue ne pourrait pas appairer la TV |
@@ -42,10 +44,15 @@ D'où deux textes, chacun sous le plafond : `scripts/fiche_magasin.py` le mesure
 
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a
-residential co-ownership (French "copropriété") installs on its own server. Each
-residence has its own address; there is no central directory of residences, so the
-app opens one of three ways: typing the residence's address, scanning the QR code
-printed on the welcome sheet, or the built-in demo.
+co-owned building (French "copropriété") installs on its own server. Each residence
+has its own address; there is no central directory of residences, so the app opens
+one of three ways: typing the residence's address, scanning the QR code printed on
+the arrival sheet, or the built-in demo.
+
+LANGUAGE
+The app is in French and English. It follows the device's language; More > Profile >
+Language switches it at once. The labels below are the English ones. What residents
+post is shown as they wrote it (in French in the demo).
 
 HOW TO REVIEW
 1. On the welcome screen, tap the demo entry and pick any of the personas.
@@ -57,34 +64,32 @@ HOW TO REVIEW
 ACCOUNTS
 Accounts are opened by each residence's administrators, who check that the person
 lives there; the app itself only links to the residence's web sign-up form.
-Account deletion: in the app, More > Profile (on iPad: Profile in the sidebar) > "Supprimer mon compte" (below "Vos droits
-(RGPD)"). The user reads what will be erased, confirms with their password and may give
-a reason; the request is sent to the residence's administrators, who process it within
-the delay shown on screen (30 days at most). The user can withdraw the request until it is
-processed. The demo accounts accept the request but are never erased, so you can try the
-whole flow with them.
+Account deletion: More > Profile (on iPad: Profile in the sidebar) > "Delete my
+account" (below "Your rights (GDPR)"). The user reads what will be erased, confirms
+with their password and may give a reason; the request goes to the residence's
+administrators, who process it within the delay shown on screen (30 days at most).
+The user can withdraw it until then. The demo accounts accept the request but are
+never erased, so you can try the whole flow with them.
 
 USER-GENERATED CONTENT
-Residents can post requests, community announcements, comments and replies, visible
-only to the members of their own residence (a closed community of verified
-residents). Any content can be reported to the residence's elected council
-("conseil syndical") from the content itself, with a mandatory reason; the council
-moderates it. This covers requests and their follow-ups, announcements, ideas,
-replies and comments.
-Blocking: on an announcement, a reply or a follow-up, "Masquer ce que publie…" (hide
-what this person posts) hides everything that resident posts, for the user only; the
-other resident is not notified and nothing is deleted. The list, with "Ne plus
-masquer" (unhide), is in More > Profile > "Personnes masquées".
+Residents can post cases, community ads, comments and replies, visible only to the
+members of their own residence (a closed community of verified residents). Any
+content can be reported to the residence's co-owners' council (French "conseil
+syndical") from the content itself, with a mandatory reason; the council moderates
+it. This covers cases and their follow-ups, ads, ideas, replies and comments.
+Blocking: on an ad, a reply or a follow-up, "Hide what … posts" hides everything
+that resident posts, for the user only; the other resident is not notified and
+nothing is deleted. The list, with "Stop hiding", is in More > Profile > "Hidden
+people".
 
 AI-GENERATED CONTENT
-Residence > Rules ("Règlement") lets a resident ask a question about the co-ownership
-rules; the answer is written by an AI model, labelled as an indicative opinion, with
-the model named. Each answer has "Signaler la réponse de l'assistant" (report the
-assistant's answer) right below that label, with a mandatory reason, sent to the
-council.
+Residence > Rules lets a resident ask a question about the co-ownership rules; the
+answer is written by an AI model, labelled as an indicative opinion, with the model
+named. Each answer has "Report the assistant's answer" right below that label, with
+a mandatory reason, sent to the council.
 
 PERMISSIONS
-- Camera: only to scan the QR code of the residence's welcome sheet.
+- Camera: only to scan the QR code of the residence's arrival sheet.
 - Face ID: only to reopen the session without typing the password again.
 - Notifications: this version sends no push notification and never asks for the
   permission; notices are read in the app, under the bell. The push and time-sensitive
@@ -95,14 +100,14 @@ No tracking, no advertising, no third-party analytics, no in-app purchase. Data 
 sent only to the residence the user chose, never to the developer. Like its website,
 the residence counts the screens viewed for its own visit statistics (declared as
 Usage Data > Product Interaction, Analytics); the user can opt out in Profile >
-"Vos droits (RGPD)" > "Refuser la collecte de statistiques de navigation".
+"Your rights (GDPR)" > "Refuse the collection of browsing statistics".
 
 APPLE WATCH
 The Apple Watch app is read-only: it shows the notices (the bell) of the last
-residence opened on the paired iPhone. To try it, sign in to the demo on the iPhone and
-open the residence: the iPhone gives the watch a token that can only read the notices
-(30 days, revocable), and the watch lists them, unread first. Nothing can be changed
-from the watch. Signing out on the iPhone revokes the watch's access.
+residence opened on the paired iPhone. To try it, sign in to the demo on the iPhone
+and open the residence: the iPhone gives the watch a token that can only read the
+notices (30 days, revocable), and the watch lists them, unread first. Nothing can be
+changed from the watch. Signing out on the iPhone revokes the watch's access.
 
 SOURCE CODE
 The app is free software (AGPL-3.0 with an additional permission for App Store
@@ -116,33 +121,34 @@ la démo : celle-ci sert le contrat du plancher (3.0.0 depuis #464), qui porte l
 
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a
-residential co-ownership (French "copropriété") installs on its own server. There is
-no central directory of residences: the Apple TV app opens a residence by its address,
-or the built-in demo.
+co-owned building (French "copropriété") installs on its own server. There is no
+central directory of residences: the Apple TV app opens a residence by its address,
+or the built-in demo. The app is in French and English and follows the device's
+language; the labels below are the English ones.
 
 WHAT THE APPLE TV APP DOES
 It is the TV of a resident's account: once paired from the iPhone app, it shows,
 read-only, what that account sees in the residence — its unread notifications, the
-residence feed and the community (poll, idea, classified ad). Nothing can be posted or
+residence feed and the community (poll, idea, small ad). Nothing can be posted or
 changed from the TV, and no account can be created on it.
 
 HOW TO REVIEW
-1. On the Apple TV, choose "Essayer la démo" (or type a residence's address, then
-   "Continuer"): the TV shows an eight-letter pairing code, valid ten minutes.
+1. On the Apple TV, choose "Try the demo" (or type a residence's address, then
+   "Continue"): the TV shows an eight-letter pairing code, valid ten minutes.
 2. On an iPhone, open CoproFirst and sign in to the demo with any persona (the
    password is in the Sign-In Information section, and published at
-   https://coprofirst.fr/demo.html), then More > Profil > "Mes TV" > "Appairer une TV";
-   type the code and a name (e.g. "Salon").
+   https://coprofirst.fr/demo.html), then More > Profile > "My TVs" > "Pair a TV";
+   type the code and a name (e.g. "Living room").
 3. The TV then shows the account's notices, feed and community as tiles; one tile
-   grows every 30 seconds. "Retirer" in "Mes TV" unpairs it; on the TV, a click of the
-   remote offers "Désappairer". Signing out on the iPhone does not unpair the TV.
+   grows every 30 seconds. "Remove" in "My TVs" unpairs it; on the TV, a click of the
+   remote offers "Unpair". Signing out on the iPhone does not unpair the TV.
 The demo residence contains fictitious data only.
 
 USER-GENERATED CONTENT
 The TV shows what residents of the same residence post (a closed community of verified
 residents). From the iPhone app or the website, any of it can be reported to the
-residence's elected council ("conseil syndical"), which moderates it, and any author
-can be hidden ("Masquer ce que publie…"). Each tile carries a QR code that opens the
+residence's co-owners' council (French "conseil syndical"), which moderates it, and
+any author can be hidden ("Hide what … posts"). Each tile carries a QR code that opens the
 item there.
 
 PRIVACY
@@ -152,12 +158,12 @@ Keychain; it talks only to the residence the user chose and sends nothing to the
 developer. Like the iPhone app, it lets the residence count the screens viewed for its
 own visit statistics (declared as Usage Data > Product Interaction, Analytics), linked to
 the paired account; the residence's server applies the account's opt-out, set on the
-iPhone in Profile > "Vos droits (RGPD)" > "Refuser la collecte de statistiques de
-navigation".
+iPhone in Profile > "Your rights (GDPR)" > "Refuse the collection of browsing
+statistics".
 
 SOURCE CODE
 The app is free software (AGPL-3.0 with an additional permission for App Store
-distribution). The TV's "À propos" (on the pairing screen, or a click of the remote
+distribution). The TV's "About" (on the pairing screen, or a click of the remote
 while the feed plays) shows the source code address, its licence and the third-party
 components.
 ```
