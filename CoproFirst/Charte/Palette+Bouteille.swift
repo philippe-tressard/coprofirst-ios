@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), dérivée de jetonsCharte, jetonsCharteSombre, palettesClaires, palettesSombres (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), dérivée de jetonsCharte, jetonsCharteSombre, palettesClaires, palettesSombres (tables-clients.json).
 
 import SwiftUI
 
@@ -19,6 +19,11 @@ extension Palette {
         dangerBordure: Color(clair: RVBA(0xE6, 0xB0, 0xAA, 1), sombre: RVBA(0x6E, 0x4C, 0x54, 1)),
         dangerFond: Color(clair: RVBA(0xFD, 0xED, 0xEC, 1), sombre: RVBA(0x3B, 0x34, 0x43, 1)),
         dangerPlein: Color(clair: RVBA(0xC0, 0x39, 0x2B, 1), sombre: RVBA(0xC0, 0x39, 0x2B, 1)),
+        drapeauBlanc: Color(clair: RVBA(0xFF, 0xFF, 0xFF, 1), sombre: RVBA(0xFF, 0xFF, 0xFF, 1)),
+        drapeauBleuFr: Color(clair: RVBA(0x00, 0x55, 0xA4, 1), sombre: RVBA(0x00, 0x55, 0xA4, 1)),
+        drapeauBleuGb: Color(clair: RVBA(0x01, 0x21, 0x69, 1), sombre: RVBA(0x01, 0x21, 0x69, 1)),
+        drapeauRougeFr: Color(clair: RVBA(0xEF, 0x41, 0x35, 1), sombre: RVBA(0xEF, 0x41, 0x35, 1)),
+        drapeauRougeGb: Color(clair: RVBA(0xC8, 0x10, 0x2E, 1), sombre: RVBA(0xC8, 0x10, 0x2E, 1)),
         fondLogo: Color(clair: RVBA(0x00, 0x00, 0x00, 0), sombre: RVBA(0xFF, 0xFF, 0xFF, 1)),
         hachureSurPlein: Color(clair: RVBA(0xFF, 0xFF, 0xFF, 0.28), sombre: RVBA(0xFF, 0xFF, 0xFF, 0.28)),
         importLie: Color(clair: RVBA(0x25, 0x63, 0xEB, 1), sombre: RVBA(0x65, 0x91, 0xF1, 1)),

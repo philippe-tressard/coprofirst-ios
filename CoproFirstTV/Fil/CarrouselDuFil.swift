@@ -86,6 +86,8 @@ struct BoutonDeTuile: View {
     let tuile: TuileDuHall
     let diffusion: DiffusionDuFil
     let focus: FocusState<String?>.Binding
+    /// Le début de son identifiant : une même carte est à l'Accueil et dans le menu Fil.
+    var prefixe = "hall.tuile"
     let ouvrir: () -> Void
 
     var body: some View {
@@ -94,7 +96,7 @@ struct BoutonDeTuile: View {
         }
         .buttonStyle(.card)
         .focused(focus, equals: tuile.id)
-        .accessibilityIdentifier("hall.tuile.\(tuile.id)")
+        .accessibilityIdentifier("\(prefixe).\(tuile.id)")
     }
 }
 

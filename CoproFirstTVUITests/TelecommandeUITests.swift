@@ -6,25 +6,22 @@ import XCTest
 /// La TV à la télécommande (#582), au simulateur Apple TV, sur le serveur simulé : le focus passe
 /// de tuile en tuile dans les quatre sens, un clic ouvre la tuile en plein écran, Retour la
 /// referme, le carrousel avance au bord, Réglages porte « Désappairer » et « À propos ». Le défilement et l'inactivité se
-/// prouvent sans horloge (`LectureTVTests`).
+/// prouvent sans horloge (`LectureTVTests`) ; les menus Alertes, Fil et Communauté : `MenusUITests`.
 final class TelecommandeUITests: XCTestCase {
     @MainActor
     private func lancer(_ arguments: [String] = []) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-api-simulee", "-hall", "fil", "-sans-cadence"] + arguments
-        app.launch()
-        return app
+        .tvSimulee(["-sans-cadence"] + arguments)
     }
 
     @MainActor
     private func element(_ app: XCUIApplication, _ identifiant: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: identifiant).firstMatch
+        app.parIdentifiant(identifiant)
     }
 
-    /// La tuile qui a le focus, attendue par son identifiant.
+    /// La tuile de l'Accueil qui a le focus, attendue par son identifiant.
     @MainActor
     private func focalisee(_ app: XCUIApplication, _ tuile: String) -> Bool {
-        element(app, "hall.tuile.\(tuile)").attendre("hasFocus == true")
+        app.focalise("hall.tuile.\(tuile)")
     }
 
     /// Le focus suit les flèches : à droite dans la rangée du haut, en bas vers la communauté, puis
@@ -40,10 +37,7 @@ final class TelecommandeUITests: XCTestCase {
         XCUIRemote.shared.press(.down)
         XCTAssertTrue(focalisee(app, "sondage.12"), "la rangée de la communauté")
         XCUIRemote.shared.press(.down)
-        let carte = app.descendants(matching: .any).matching(
-            NSPredicate(format: "identifier BEGINSWITH %@ AND hasFocus == true", "hall.tuile.carte.")
-        ).firstMatch
-        XCTAssertTrue(carte.apparait(), "une carte du carrousel")
+        XCTAssertTrue(app.focaliseSous("hall.tuile.carte.").apparait(), "une carte du carrousel")
         XCUIRemote.shared.press(.up)
         XCTAssertTrue(focalisee(app, "sondage.12"))
     }
@@ -97,10 +91,7 @@ final class TelecommandeUITests: XCTestCase {
     func testReglagesPorteAProposEtDesappairer() {
         let app = lancer()
         XCTAssertTrue(focalisee(app, "alertes"))
-        XCUIRemote.shared.press(.up)
-        XCUIRemote.shared.press(.right)
-        XCUIRemote.shared.press(.select)
-        XCTAssertTrue(element(app, "hall.reglages").apparait())
+        XCTAssertTrue(app.allerAuMenu("Réglages", page: "hall.reglages"))
         XCTAssertTrue(element(app, "hall.a-propos").apparait())
         let desappairer = element(app, "hall.desappairer")
         XCTAssertTrue(desappairer.apparait())
