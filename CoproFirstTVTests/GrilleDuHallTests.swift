@@ -19,10 +19,13 @@ func elementDuHall(
 }
 
 let communauteComplete = CommunauteDuHall(
-    sondage: SondageALaUne(id: 12, question: "Quel jour ?", votants: 29, lien: "/sondages/12"),
-    idee: IdeeALaUne(id: 3, titre: "Un composteur", soutiens: 18, lien: "/sondages#idees"),
-    annonce: AnnonceALaUne(
-        id: 21, titre: "Lave-linge", prixCentimes: 18_000, negociable: true, photos: [], lien: "/sondages#annonces"))
+    sondages: [SondageALaUne(id: 12, question: "Quel jour ?", votants: 29, lien: "/sondages/12")],
+    idees: [IdeeALaUne(id: 3, titre: "Un composteur", soutiens: 18, lien: "/sondages#idees")],
+    annonces: [
+        AnnonceALaUne(
+            id: 21, titre: "Lave-linge", prixCentimes: 18_000, negociable: true, photos: [],
+            lien: "/sondages#annonces"),
+    ])
 
 /// Le registre servi décide seul : un `ticket_ouvert` servi en `fil` reste au carrousel, et
 /// l'ordre servi est gardé dans chaque registre.
@@ -57,7 +60,7 @@ let communauteComplete = CommunauteDuHall(
 /// Une tuile de la communauté sans contenu est absente : ses voisines se partagent la rangée.
 @Test func uneTuileDeLaCommunauteSansContenuEstAbsente() {
     var communaute = communauteComplete
-    communaute.idee = nil
+    communaute.idees = []
     let grille = GrilleDuHall(FilDuHall(communaute: communaute))
     #expect(grille.milieu.map(\.id) == ["sondage.12", "annonce.21"])
     #expect(grille.milieu.map(\.poids) == [1, 2], "la petite annonce, avec sa photo, en prend deux parts")

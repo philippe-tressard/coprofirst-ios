@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import Foundation
+
 /// Les textes de l'Apple TV, écrits une fois : les vues et les tests les lisent ici — la TV du
 /// compte (#443), la seule que l'app serve depuis la coupure des écrans de hall (#464). Elle est
 /// PERSONNELLE : ses textes suivent la langue de l'appareil (`Langue.texte`, #540).
@@ -54,9 +56,6 @@ enum EcranDeHall {
     static func autresAlertes(_ nombre: Int) -> String {
         nombre > 1 ? Langue.texte("+\(String(nombre)) autres alertes") : Langue.texte("+1 autre alerte")
     }
-    static func nonLues(_ nombre: Int) -> String {
-        nombre > 1 ? Langue.texte("\(String(nombre)) non lues") : Langue.texte("1 non lue")
-    }
     static var lireDansLApp: String { Langue.texte("Lisez-les dans l'app") }
     static func parAuteur(_ auteur: String) -> String { Langue.texte("Par \(auteur)") }
     // 0 a sa clé : l'anglais y met le pluriel (« 0 votes »), le français garde « 0 vote ».
@@ -89,6 +88,34 @@ enum EcranDeHall {
     static var pourReprendre: String { Langue.texte("Lecture/Pause pour reprendre") }
     static var pourRelire: String { Langue.texte("Lecture/Pause pour relire") }
     static var glisserPourDefiler: String { Langue.texte("Glissez vers le haut ou le bas pour faire défiler") }
+
+    // Les menus de la barre (#582) : Alertes, Fil, Communauté.
+    static var fil: String { Langue.texte("Fil") }
+    static var communaute: String { Langue.texte("Communauté") }
+    static var tout: String { Langue.texte("Tout") }
+    static var nonLue: String { Langue.texte("Non lue") }
+    static var lireEnEntier: String { Langue.texte("Cliquez pour lire en entier") }
+    static var aucuneAlerte: String { Langue.texte("Aucune alerte") }
+    static var aucuneAlerteMessage: String { Langue.texte("Les alertes de votre cloche s'afficheront ici.") }
+    static var filVideMenu: String { Langue.texte("Le Fil est vide") }
+    static var communauteVide: String { Langue.texte("Rien dans la Communauté pour l'instant") }
+    static var sondages: String { Langue.texte("Sondages") }
+    static var idees: String { Langue.texte("Idées") }
+    static var petitesAnnonces: String { Langue.texte("Petites annonces") }
+    static func sondagesOuverts(_ nombre: Int) -> String {
+        nombre > 1 ? Langue.texte("\(String(nombre)) ouverts") : Langue.texte("\(String(nombre)) ouvert")
+    }
+    static func enCours(_ nombre: Int) -> String { Langue.texte("\(String(nombre)) en cours") }
+    /// Le compteur d'un sondage, puis sa clôture, avec le mot de l'iPhone (`ModeleSondage`) :
+    /// « 29 votes · Clôture le 20/12/2026 ».
+    static func compteur(_ sondage: SondageALaUne) -> String {
+        [votants(sondage.votants), cloture(sondage)].compactMap { $0 }.joined(separator: Separateur.point)
+    }
+
+    /// « Clôture le 20/11/2026 », le mot de l'iPhone ; rien sans date servie.
+    static func cloture(_ sondage: SondageALaUne) -> String? {
+        sondage.clotureLe.map { Langue.texte("Clôture le \(FormatsDuSite.dateCourte($0))") }
+    }
 
     // « Désappairer » (lot 5) : un geste local ; couper l'accès se fait là où il a été donné,
     // le profil du compte (#443). Il vit dans Réglages, avec « À propos » (#320, #582).

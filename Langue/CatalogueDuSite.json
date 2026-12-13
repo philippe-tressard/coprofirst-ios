@@ -1,5 +1,5 @@
 {
- "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN (de v3.149.0, au-dessus du plancher), tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
+ "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN, tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
  "catalogue": {
   " :": ":",
   " : actualités, affaires résolues, petites annonces vendues ou données, idées décidées, sondages clôturés, événements passés et affiches de hall envoyées. Un contenu": ": news, resolved cases, classified ads sold or given away, ideas decided, closed polls, past events and hall notices sent. Content that is",
