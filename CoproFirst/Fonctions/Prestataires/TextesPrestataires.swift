@@ -27,6 +27,9 @@ enum TextesPrestataires {
     static var adresse: String { Langue.texte("Adresse") }
     static var contrats: String { Langue.texte("Contrats") }
     static var prochaineVisite: String { Langue.texte("Prochaine visite") }
+    /// L'indication de l'en-tête d'une fiche prestataire ou d'un contrat (`EnTeteDepliable`, #601).
+    static var deplierFiche: String { Langue.texte("Déplie la fiche") }
+    static var replierFiche: String { Langue.texte("Replie la fiche") }
     static func avisDuConseil(_ n: Int) -> String { Langue.texte("Avis du conseil syndical (\(String(n)))") }
 
     // Contrats

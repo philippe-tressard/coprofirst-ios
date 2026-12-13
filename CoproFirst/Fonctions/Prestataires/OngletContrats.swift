@@ -100,22 +100,9 @@ private struct CarteContrat: View {
     var body: some View {
         Carte {
             VStack(alignment: .leading, spacing: 10) {
-                Button {
-                    deplie.toggle()
-                } label: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(contrat.libelle).font(.headline).foregroundStyle(palette.text)
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.down")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(palette.textMuted)
-                            .rotationEffect(.degrees(deplie ? 180 : 0))
-                            .accessibilityHidden(true)
-                    }
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
+                EnTeteDepliable(
+                    titre: contrat.libelle, deplie: $deplie,
+                    deplier: TextesPrestataires.deplierFiche, replier: TextesPrestataires.replierFiche)
                 .accessibilityIdentifier("contrat.\(contrat.id)")
                 capsules
                 if deplie { detail.transition(.opacity) }
