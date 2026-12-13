@@ -51,3 +51,16 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
     # commentaireAvis (v3.145.0) et catalogueAnglais (v3.149.0) : au plancher depuis v3.149.3 (#569),
     # retirées.
 }
+
+#: Les TABLES DE BUILD lues au-dessus du plancher : comme `TABLES_AU_DESSUS`, mais l'app n'en embarque
+#: rien — un juge de build les lit, comme une pièce de `PIECES_AU_DESSUS`. Aucun serveur ne lit ce
+#: qu'elles disent : une valeur qui change (une traduction relue) se prend, sans la condition d'ajout.
+#: Même retrait au plancher.
+TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
+    "catalogueAnglais": (
+        "v3.150.1",
+        "tables 1.23.0 (coprofirst#3382, #3333) : « Titre » → Title, et la notion minoritaire d'un mot à sa "
+        "clé à contexte (`Titre|rubrique` → Heading, six homonymes) ; l'anglais du site, auquel "
+        "scripts/traductions_site.py confronte le catalogue de l'app (#584, #585)",
+    ),
+}

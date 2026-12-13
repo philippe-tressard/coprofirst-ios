@@ -16,6 +16,14 @@ guillemets droits, espaces insécables ordinaires. Les paramètres se comparent 
 le français : `{nom}` au site, `%@` / `%lld` / `%2$@` ici — une anglaise qui en inverse deux est une
 faute. Un pluriel (`variations`) n'est pas jugé : l'app le traduit à la main, sans garde-fou.
 
+Un mot français à deux notions a, au site, une CLÉ À CONTEXTE pour la notion minoritaire
+(`Titre|rubrique` → Heading, la clé nue « Titre » → Title ; coprofirst#3382, #3333, tables 1.22.0) :
+`|mot` en minuscules collé à la fin, jamais affiché (`CONTEXTE`, le `MOTIF` de
+`front/src/lib/i18n/contexte.ts`). Un texte de l'app qui porte cette notion se déclare dans
+`CONTEXTES` (clé du catalogue → contexte) et se confronte à la clé `français|contexte`. Refusés : une
+clé à contexte absente du site, une déclaration qui ne sert plus, et un contexte dans le catalogue
+de l'app (clé, français ou anglais) — il s'afficherait tel quel.
+
 Une divergence VOULUE se déclare dans `DIVERGENCES` (clé du catalogue → raison) : la même source
 française qui porte ici une autre notion, une place comptée, une décision datée. Une déclaration
 qui ne sert plus est refusée. Catalogue illisible ou aucun texte confronté : INCONNU (sortie 2).
@@ -39,10 +47,15 @@ DIVERGENCES: dict[str, str] = {
     "AG": "l'abrégé d'une gouttière du fil (« MEETING », la forme courte du glossaire en capitales) : "
           "le site traduit « AG » en entier (« General meeting »), qui n'y tient pas — comme "
           "coprofirst-android#495",
-    "Titre": "le titre d'une affaire, d'une idée, d'une annonce ou d'un sondage reste « Title » "
-             "(décision du coordinateur, 12/12/2026 ; coprofirst#3362, #3382) ; la clé « Titre » du site "
-             "est celle d'une rubrique (« Heading »), que l'app dit par « Titre (rubrique) »",
 }
+
+#: Clé du catalogue de l'app → contexte de la clé du site (`Titre|rubrique`) : la notion minoritaire.
+CONTEXTES: dict[str, str] = {
+    "Titre (rubrique)": "rubrique",  # le titre d'une affiche de hall, comme FormulaireAnnonceHall.svelte
+}
+
+#: Un contexte de clé : `|mot` en minuscules, collé à la fin (`MOTIF` de front/src/lib/i18n/contexte.ts).
+CONTEXTE = re.compile(r"\|[a-zà-ÿ]+$")
 
 NOMME = re.compile(r"\{[^{}]+\}")
 _FORMES = str.maketrans({"’": "'", "ʼ": "'", "‘": "'", "“": '"', "”": '"', " ": " ", " ": " "})
@@ -90,20 +103,38 @@ def francais(cle: str, entree: dict) -> str:
     return unite.get("value") or cle
 
 
-def confrontes(catalogue: dict, du_site: dict[str, str]):
-    """(clé, anglais de l'app, {anglais rangé : anglais servi}) de chaque texte simple que le site traduit."""
-    idx = index(du_site)
+def confrontes(catalogue: dict, du_site: dict[str, str], contextes: dict[str, str] | None = None):
+    """(clé, anglais de l'app, {anglais rangé : anglais servi}) de chaque texte simple que le site traduit ;
+    un texte de `contextes` se confronte à la clé `français|contexte`."""
+    idx, contextes = index(du_site), CONTEXTES if contextes is None else contextes
     for cle, entree in sorted(catalogue.get("strings", {}).items()):
         en = cat.anglais(entree)
-        admises = idx.get(rangs_app(francais(cle, entree)))
+        suffixe = f"|{contextes[cle]}" if cle in contextes else ""
+        admises = idx.get(rangs_app(francais(cle, entree)) + suffixe)
         if isinstance(en, str) and admises:
             yield cle, en, admises
 
 
-def fautes(catalogue: dict, du_site: dict[str, str], divergences: dict[str, str]) -> tuple[int, list[str]]:
+def fautes_de_contexte(catalogue: dict, du_site: dict[str, str], contextes: dict[str, str]) -> list[str]:
+    """Une clé à contexte absente du site, une déclaration morte, un contexte qui s'afficherait. PURE."""
+    sortie, textes = [], catalogue.get("strings", {})
+    for cle, contexte in contextes.items():
+        if cle not in textes:
+            sortie.append(f"CONTEXTES : « {cle} » ne sert plus — absent du catalogue de l'app")
+        elif f"{francais(cle, textes[cle])}|{contexte}" not in du_site:
+            sortie.append(f"CONTEXTES : « {francais(cle, textes[cle])}|{contexte} » absente du catalogue du site")
+    for cle, entree in textes.items():
+        if any(isinstance(t, str) and CONTEXTE.search(t) for t in (cle, francais(cle, entree), cat.anglais(entree))):
+            sortie.append(f"« {cle} » porte un contexte de clé (`|mot`) : il s'afficherait tel quel")
+    return sortie
+
+
+def fautes(catalogue: dict, du_site: dict[str, str], divergences: dict[str, str],
+           contextes: dict[str, str] | None = None) -> tuple[int, list[str]]:
     """→ (textes confrontés au site, fautes). PURE."""
-    sortie, servies, nombre = [], set(), 0
-    for cle, en, admises in confrontes(catalogue, du_site):
+    contextes = CONTEXTES if contextes is None else contextes
+    sortie, servies, nombre = fautes_de_contexte(catalogue, du_site, contextes), set(), 0
+    for cle, en, admises in confrontes(catalogue, du_site, contextes):
         nombre += 1
         if rangs_app(en) in admises:
             if cle in divergences:
@@ -173,11 +204,11 @@ def _entree(fr_valeur: str | None, en: str) -> dict:
 
 
 def autotest() -> None:
-    site = {"Aucune annonce": "No ads", "L’accès": "Access", "Titre": "Heading",
+    site = {"Aucune annonce": "No ads", "L’accès": "Access", "Titre": "Heading", "Objet|courriel": "Subject",
             "Rôle {role} ajouté à {nom}.": "Role {role} added to {nom}.",
             "De {a} à {b}": "To {b} from {a}"}
     def un(cle, en, fr=None, div=None):
-        return len(fautes({"strings": {cle: _entree(fr, en)}}, site, div or {})[1])
+        return len(fautes({"strings": {cle: _entree(fr, en)}}, site, div or {}, {})[1])
     assert un("Aucune annonce", "No ads") == 0, "aligné"
     assert un("Aucune annonce", "No listings") == 1, "divergent"
     assert un("L'accès", "Access") == 0, "apostrophe"
@@ -195,7 +226,16 @@ def autotest() -> None:
     assert vers_app("Rôle %@ ajouté à %@.", "Role {role} added to {nom}.", "Rôle {role} ajouté à {nom}.") \
         == "Role %@ added to %@."
     catalogue = {"strings": {"Aucune annonce": _entree(None, "No posts"), "De %@ à %@": _entree(None, "x")}}
-    assert len(aligner(catalogue, site, {})) == 2 and not fautes(catalogue, site, {})[1], "aligner aligne"
+    assert len(aligner(catalogue, site, {})) == 2 and not fautes(catalogue, site, {}, {})[1], "aligner aligne"
+    def ctx(cle, en, fr=None, contextes=None):
+        return len(fautes({"strings": {cle: _entree(fr, en)}}, site, {}, contextes or {})[1])
+    assert ctx("Objet (courriel)", "Subject", fr="Objet", contextes={"Objet (courriel)": "courriel"}) == 0, "contexte"
+    assert ctx("Objet (courriel)", "Object", fr="Objet", contextes={"Objet (courriel)": "courriel"}) == 1, "faux"
+    assert ctx("Titre (r)", "Title", fr="Titre", contextes={"Titre (r)": "rubrique"}) == 1, "contexte absent du site"
+    assert ctx("Bonjour", "Hello", contextes={"Objet (courriel)": "courriel"}) == 1, "déclaration de contexte morte"
+    assert ctx("Objet|courriel", "Subject") == 1, "une clé à contexte s'afficherait"
+    assert ctx("Objet (courriel)", "Subject|courriel", fr="Objet") == 1, "un contexte dans l'anglais"
+    assert ctx("Copropriétaire | Locataire", "Co-owner | Tenant") == 0, "une barre entre deux mots n'est pas un contexte"
     assert juger({"strings": {}}, site)[0] == 2, "un juge qui ne lit rien ne prouve rien"
     assert juger({"strings": {}}, None)[0] == 2, "un catalogue du site illisible ne prouve rien"
 
@@ -203,7 +243,8 @@ def autotest() -> None:
 def main(arguments: list[str]) -> int:
     autotest()
     if "--autotest" in arguments:
-        print("✅ traductions_site --autotest : divergence au site, paramètres inversés et déclaration morte refusés")
+        print("✅ traductions_site --autotest : divergence au site, paramètres inversés, déclaration morte et "
+              "contexte de clé refusés")
         return 0
     catalogue, du_site = cat.lire(), lire_du_site()
     if "--aligner" in arguments and du_site:
@@ -215,7 +256,7 @@ def main(arguments: list[str]) -> int:
         print(("❌ " if code == 1 else "") + message, file=sys.stderr)
     if code == 0:
         print(f"✅ traductions du site : le catalogue dit ce que dit le site ({messages[-1]}), "
-              f"{len(DIVERGENCES)} divergences déclarées")
+              f"{len(DIVERGENCES)} divergences et {len(CONTEXTES)} clé(s) à contexte déclarées")
     return code
 
 
