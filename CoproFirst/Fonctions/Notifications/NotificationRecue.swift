@@ -22,4 +22,20 @@ extension NotificationRecue {
             id: notification.id, type: notification._type, titre: notification.titre, corps: notification.corps,
             lue: notification.lue, urgente: notification.urgente, creeLe: notification.creeLe)
     }
+
+    /// Les deux sections du site : « Aujourd'hui », ce sont les 24 DERNIÈRES HEURES
+    /// (`notifications/+page.svelte`, fenêtre glissante), pas le jour du calendrier. La cloche de
+    /// l'iPhone et le menu Alertes de l'Apple TV (#582) les lisent ici.
+    static func sections(
+        _ liste: [NotificationRecue], maintenant: Date = .now
+    ) -> (aujourdhui: [NotificationRecue], anciennes: [NotificationRecue]) {
+        let seuil = maintenant.addingTimeInterval(-24 * 3600)
+        return (liste.filter { $0.creeLe >= seuil }, liste.filter { $0.creeLe < seuil })
+    }
+
+    /// Dans les 24 heures, l'heure seule ; au-delà, la date courte — comme le site.
+    func quand(maintenant: Date = .now) -> String {
+        creeLe > maintenant.addingTimeInterval(-24 * 3600)
+            ? FormatsDuSite.heure(creeLe) : FormatsDuSite.dateCourte(creeLe)
+    }
 }

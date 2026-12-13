@@ -28,20 +28,27 @@ enum MiseTV {
     static let rayon: CGFloat = 24
     /// Les cartes du carrousel visibles à la fois : quatre, lisibles à trois mètres.
     static let placesCarrousel = 4
-    /// La hauteur d'une carte du carrousel : sa rubrique, deux lignes de titre, ses vignettes.
-    static let carrousel: CGFloat = 230
-    /// La vignette d'une photo sur une tuile, et le nombre qu'une tuile en montre avant « +N ».
-    static let vignette: CGFloat = 64
-    static let vignettesMax = 3
-    /// Le QR code d'une tuile, puis celui de la mise en avant : plus gros, lu de plus loin.
+    /// La hauteur d'une carte du carrousel : sa rubrique et sa date, son titre et deux lignes de
+    /// texte (#582).
+    static let carrousel: CGFloat = 250
+    /// Le QR code d'une tuile, puis celui de la lecture : plus gros, lu de plus loin.
     static let codeQR: CGFloat = 80
-    /// Celui d'une ligne d'épinglé, et celui d'une carte du carrousel.
-    static let codeQRPetit: CGFloat = 64
     static let codeQRAgrandi: CGFloat = 260
-    /// La mise en avant : la part de l'écran qu'elle couvre, et la hauteur de sa mosaïque.
-    static let miseEnAvantLargeur: CGFloat = 1_440
-    static let miseEnAvantHauteur: CGFloat = 820
-    static let mosaique: CGFloat = 420
+    /// La lecture d'une tuile (#582) : la colonne du QR code à droite du texte, et la hauteur
+    /// d'une photo, qui défile sous le texte.
+    static let colonneLecture: CGFloat = 340
+    static let photoLue: CGFloat = 620
+    /// L'en-tête de l'Accueil (#582) se pose À LA HAUTEUR de la barre des menus de tvOS, de part et
+    /// d'autre : la grille garde la hauteur qu'elle avait sans barre. Le haut de l'en-tête, depuis
+    /// le bord de l'écran (la barre se centre vers 80 points), et la place laissée au nom.
+    static let hautDeLEnTete: CGFloat = 50
+    static let largeurDuNom: CGFloat = 620
+    /// Les menus de la barre (#582) : la colonne des alertes, à gauche de celle qui a le focus ; la
+    /// hauteur d'une tuile de la Communauté, son titre, deux lignes et son compteur.
+    static let listeDesAlertes: CGFloat = 640
+    static let tuileDeCommunaute: CGFloat = 300
+    /// Le focus d'une tuile : son agrandissement, celui des cartes de tvOS.
+    static let focus: CGFloat = 1.04
 }
 
 /// Le rythme de la TV (#218, lot 3, 18/11/2026 ; #429) : ce que le serveur n'impose pas.
@@ -54,9 +61,14 @@ enum RythmeTV {
     // CS pourra venir (« à arbitrer » de #429).
     /// Le carrousel avance d'une carte, par cran (12 à 15 s), jamais en continu.
     static let cran: Duration = .seconds(13)
-    /// Une mise en avant environ toutes les 30 s, ouverte 10 s.
-    static let miseEnAvant: Duration = .seconds(30)
-    static let ouverture: Duration = .seconds(10)
+    /// La lecture d'une tuile (#582) : le temps de lire le titre avant que le texte défile, sa
+    /// vitesse (en points par seconde, une ligne de `.body` toutes les 1,5 s environ), et, sous
+    /// le mouvement réduit, une page entière à la fois, toutes les `pageReduite`.
+    static let avantDefilement: Duration = .seconds(4)
+    static let vitesseDefilement: Double = 30
+    static let pageReduite: Duration = .seconds(10)
+    /// Sans un geste de la télécommande, l'écran revient à l'Accueil, et le carrousel repart.
+    static let inactivite: Duration = .seconds(120)
     /// Entre deux lectures du Fil : un vote compte à l'écran dans la minute.
     static let relectureDuFil: Duration = .seconds(60)
 }

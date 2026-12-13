@@ -27,6 +27,13 @@ def _cle(etiquette: str) -> tuple[int, ...]:
     return tuple(int(n) for n in etiquette.lstrip("v").split("."))
 
 
+def refuser_au_plancher(quoi: str, etiquette: str, registre: str) -> None:
+    """Une déclaration AU-DESSUS du plancher (pièce, table, porte) que le plancher atteint ne sert
+    plus : la génération s'arrête, et dit où la retirer. Une porte sans route y échappait (#569)."""
+    if _cle(etiquette) <= _cle(_plancher.VERSION):
+        raise SystemExit(f"❌ {quoi} : déclarée à {etiquette}, au plancher ou au-dessous — la retirer de {registre}")
+
+
 @dataclass(frozen=True)
 class Contexte:
     """Une génération : l'arbre de coprofirst extrait de la version, la racine écrite."""
@@ -50,10 +57,9 @@ class Contexte:
         `_plancher.PIECES_AU_DESSUS` déclare quand elle la dépasse. Une déclaration au plancher
         ou au-dessous arrête la génération : elle ne sert plus."""
         declaree = _plancher.PIECES_AU_DESSUS.get(nom)
+        if declaree is not None:
+            refuser_au_plancher(nom, declaree[0], "_plancher.PIECES_AU_DESSUS")
         if declaree is None or _cle(declaree[0]) <= _cle(self.version.etiquette):
-            if declaree is not None and _cle(declaree[0]) <= _cle(_plancher.VERSION):
-                raise SystemExit(f"❌ {nom} : déclarée à {declaree[0]}, au plancher ou au-dessous — "
-                                 "la retirer de _plancher.PIECES_AU_DESSUS")
             return self.version.piece_jointe(nom), self.provenance
         return _version(declaree[0]).piece_jointe(nom), (
             f"{DEPOT} {declaree[0]} (pièce au-dessus du plancher {self.version.etiquette}, "
@@ -117,9 +123,8 @@ class Contexte:
         """Les tables où lire `nom`, et leur version : celle que `_plancher.TABLES_AU_DESSUS`
         déclare quand elle dépasse la version générée — si la table n'y fait qu'ajouter."""
         declaree = _plancher.TABLES_AU_DESSUS.get(nom)
-        if declaree is not None and _cle(declaree[0]) <= _cle(_plancher.VERSION):
-            raise SystemExit(f"❌ table {nom} : déclarée à {declaree[0]}, au plancher ou au-dessous — "
-                             "la retirer de _plancher.TABLES_AU_DESSUS")
+        if declaree is not None:
+            refuser_au_plancher(f"table {nom}", declaree[0], "_plancher.TABLES_AU_DESSUS")
         bas = _tables_clients(self.version)
         if declaree is None or _cle(declaree[0]) <= _cle(self.version.etiquette):
             return bas, self.version.etiquette

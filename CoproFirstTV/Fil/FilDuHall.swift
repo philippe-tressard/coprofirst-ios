@@ -24,7 +24,7 @@ struct ElementDuHall: Identifiable, Hashable, Sendable {
     let registre: RegistreDuFil
     let titre: String
     /// Le détail servi, en HTML assaini ou en texte : `TexteDuSite.apercu` sur la tuile,
-    /// `TexteRiche` dans la mise en avant.
+    /// `TexteRiche` à la lecture d'une tuile ouverte (#582).
     let detail: String?
     let date: Date
     /// Le délai servi (`meta.affaire.echeance.libelle` : « J-2 », « Jour J »), tel quel.
@@ -45,8 +45,10 @@ struct SondageALaUne: Hashable, Sendable {
     let question: String
     let votants: Int
     let lien: String
-    /// Sa description servie (HTML assaini), lue dans la mise en avant.
+    /// Sa description servie (HTML assaini), lue à l'ouverture de la tuile (#582).
     var detail: String?
+    /// Sa clôture servie, dite dans le menu Communauté (#582) ; `nil`, il reste ouvert.
+    var clotureLe: Date?
 }
 
 /// L'idée à la une (la plus soutenue, choisie par le serveur).
@@ -71,37 +73,49 @@ struct AnnonceALaUne: Hashable, Sendable {
     var detail: String?
 }
 
-/// La communauté à la une : chaque tuile est absente quand le serveur n'a rien à y mettre.
+/// La communauté que le compte voit : les sondages ouverts, les idées à soutenir, les petites
+/// annonces en cours, chacun dans son ordre (`CompositionDuCompte`) — le menu Communauté les liste
+/// (#582). La tête de chaque liste est à la une de l'Accueil : une tuile est absente quand sa
+/// liste est vide.
 struct CommunauteDuHall: Hashable, Sendable {
-    var sondage: SondageALaUne?
-    var idee: IdeeALaUne?
-    var annonce: AnnonceALaUne?
+    var sondages: [SondageALaUne] = []
+    var idees: [IdeeALaUne] = []
+    var annonces: [AnnonceALaUne] = []
+
+    var sondage: SondageALaUne? { sondages.first }
+    var idee: IdeeALaUne? { idees.first }
+    var annonce: AnnonceALaUne? { annonces.first }
+
+    var estVide: Bool { sondages.isEmpty && idees.isEmpty && annonces.isEmpty }
 
     static let vide = CommunauteDuHall()
 }
 
-/// D'où vient une photo : un élément du Fil, ou la petite annonce à la une.
+/// D'où vient une photo : un élément du Fil, ou une petite annonce.
 enum SourcePhoto: Hashable, Sendable {
     case element(String)
     case annonce(Int)
 }
 
-/// Une lecture : les alertes non lues, les éléments dans l'ordre servi, et la communauté.
+/// Une lecture : la cloche, les éléments dans l'ordre servi, et la communauté.
 struct FilDuHall: Hashable, Sendable {
-    /// Les alertes de la cloche qui attendent d'être lues, dans l'ordre servi (`NotificationRecue`,
-    /// le modèle de l'iPhone et de la montre). La TV les montre sans pouvoir les marquer lues — la
-    /// portée « tv » refuse toute écriture : elles partent quand on les lit sur l'iPhone ou le site.
-    var alertes: [NotificationRecue] = []
+    /// Les alertes de la cloche, lues ou non, dans l'ordre servi (`NotificationRecue`, le modèle de
+    /// l'iPhone et de la montre) : le menu Alertes les liste toutes (#582). La TV les montre sans
+    /// pouvoir les marquer lues — la portée « tv » refuse toute écriture : elles le sont quand on
+    /// les lit sur l'iPhone ou le site.
+    var cloche: [NotificationRecue] = []
     var elements: [ElementDuHall] = []
     var communaute: CommunauteDuHall = .vide
 
     static let vide = FilDuHall()
 
+    /// Celles qui attendent d'être lues : la tuile de l'Accueil.
+    var alertes: [NotificationRecue] { cloche.filter { !$0.lue } }
+
     /// Les éléments d'un registre, dans l'ordre servi.
     func du(_ registre: RegistreDuFil) -> [ElementDuHall] { elements.filter { $0.registre == registre } }
 
     var estVide: Bool {
-        alertes.isEmpty && elements.isEmpty
-            && communaute.sondage == nil && communaute.idee == nil && communaute.annonce == nil
+        cloche.isEmpty && elements.isEmpty && communaute.estVide
     }
 }
