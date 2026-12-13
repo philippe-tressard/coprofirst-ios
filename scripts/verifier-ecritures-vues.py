@@ -29,7 +29,7 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
   que les tests d'interface lisent (`deplier(_:)`) ;
 - **surfaces** (#605) : le fond `surface` au rayon de la charte, et son filet, se posent par
   `.surface(contour:)` (`Commun/Composants/Surface.swift`) — jamais
-  `.background(palette.surface, in: .rect(cornerRadius: …))` recopié (neuf vues le recopiaient) ;
+  `.background(palette.surface, in: .rect(cornerRadius: …))` recopié (dix vues le recopiaient) ;
 - **états** (#601) : un chevron qui TOURNE avec un état (`rotationEffect(.degrees(ouvert ? …`) est
   un en-tête qui déplie : son fichier pose autant de `.depliage(` que de chevrons tournés — la
   carte d'un contrat, recopiée de la fiche prestataire, avait perdu l'état et l'indication.
@@ -144,10 +144,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Commun/Detail/Affaire/Fil/FilAffaire.swift", "etats"): (
         1, "le fil d'une affaire dit son état par sa propre valeur d'accessibilité (garder ouvert, "
            "regard de 4 s : `DepliageDuFil`), pas un dépliage à deux états (13/12/2026, #601)"),
-    ("CoproFirst/Fonctions/Notifications/NotificationsView.swift", "surfaces"): (
-        1, "le fond seul, sans filet, d'une notification (StyleCarte l'enfonce) ; fichier tenu par "
-           "la PR 612 au moment du lot : à passer par .surface(contour: nil) après sa fusion "
-           "(13/12/2026, #605)"),
     ("CoproFirst/Session/ServiceAPI+Detail.swift", "lectures"): (
         1, "les photos et pièces jointes de `/uploads/`, servies hors du contrat, derrière la "
            "session (forward_auth)"),
