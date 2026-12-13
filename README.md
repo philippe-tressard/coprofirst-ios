@@ -395,7 +395,7 @@ Une seule règle de provenance : les générateurs lisent une **version publiée
 CoproFirst (l'archive de son étiquette et les pièces jointes de sa release), nommée
 dans l'en-tête « GÉNÉRÉ » de chaque fichier — jamais un clone ni une branche. Seule
 exception, déclarée : le contenu de la vitrine se lit dans `coprofirst-site` à un commit
-épinglé (`scripts/generateurs/vitrine.py`, #51). Il y
+épinglé, une copie par langue de l'interface (`scripts/generateurs/vitrine.py`, #51, #592). Il y
 en a un par domaine dans `scripts/generateurs/`, que `generer.py` découvre et lance
 tous ; `--sources` liste les fichiers de CoproFirst qu'ils lisent.
 

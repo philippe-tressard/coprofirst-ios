@@ -79,7 +79,8 @@ private struct ApercuDuFil: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(Apercu.fil.prefix(3)) { element in
+            // Dans la langue de l'interface, comme la vitrine qu'il illustre (#592).
+            ForEach(Apercu.filDeLaVitrine()) { element in
                 CarteDuFil(element: element)
             }
         }

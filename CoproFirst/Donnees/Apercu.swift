@@ -29,25 +29,36 @@ enum Apercu {
         }
     }
 
-    /// Le fil inventé, daté par cette horloge.
-    static func filInvente(_ horloge: Horloge) -> [ElementDuFil] {
+    /// L'aperçu d'« En savoir plus » (#592) : les trois premières cartes du fil inventé, dans la
+    /// langue de l'interface, comme la vitrine qu'il illustre (`TextesApercu`).
+    static func filDeLaVitrine(_ langue: Langue = Langue.courante, horloge: Horloge = .appareil) -> [ElementDuFil] {
+        premieres(horloge, TextesApercu.de(langue))
+    }
+
+    /// Les trois premières cartes, dans les textes `t` : une seule écriture pour le fil inventé
+    /// (en français) et l'aperçu de la vitrine (dans sa langue).
+    private static func premieres(_ horloge: Horloge, _ t: TextesApercu) -> [ElementDuFil] {
         func le(_ jours: Int, _ heure: Int) -> Date { horloge.le(-jours, a: heure) }
         return [
             element(
-                "41", "ticket_ouvert", le(0, 9), "Fuite d'eau au plafond du parking",
-                "<p>Niveau -1, place 12. Le plombier passe dans la <em>matinée</em>.</p>", badges: ["urgent"],
+                "41", "ticket_ouvert", le(0, 9), t.fuite, t.fuiteDetail, badges: ["urgent"],
                 meConcerne: true, registre: .urgent,
-                cible: .affaire(id: 41), meta: piecesDe41),
+                cible: .affaire(id: 41), meta: piecesDe41(t.parking)),
             element(
-                "12", "publication", le(0, 8), "Coupure d'eau jeudi de 9 h à 12 h",
-                "Remplacement d'une vanne dans la cave du bâtiment A.", registre: .epingle, cible: .affaire(id: 12),
+                "12", "publication", le(0, 8), t.coupure, t.coupureDetail, registre: .epingle, cible: .affaire(id: 12),
                 meta: metaAffaire(
-                    horloge, dans: 2, etat: "a_venir", libelle: "J-2", natures: ["actualite", "calendrier"])),
+                    horloge, dans: 2, etat: "a_venir", libelle: t.dans2Jours, natures: ["actualite", "calendrier"])),
             element(
-                "44", "ticket_mis_a_jour", le(0, 7), "Ramonage des conduits de cheminée",
-                "Le ramoneur passe dans les caves du bâtiment B.", cible: .affaire(id: 44),
+                "44", "ticket_mis_a_jour", le(0, 7), t.ramonage, t.ramonageDetail, cible: .affaire(id: 44),
                 meta: metaAffaire(
-                    horloge, dans: 0, etat: "jour_j", libelle: "Jour J", lecture: "copros", lieu: "Bâtiment B")),
+                    horloge, dans: 0, etat: "jour_j", libelle: t.jourJ, lecture: t.lectureCopros, lieu: t.batimentB)),
+        ]
+    }
+
+    /// Le fil inventé, daté par cette horloge.
+    static func filInvente(_ horloge: Horloge) -> [ElementDuFil] {
+        func le(_ jours: Int, _ heure: Int) -> Date { horloge.le(-jours, a: heure) }
+        return premieres(horloge, .francais) + [
             element(
                 "3", "sondage_ouvert", le(1, 18), "Quel jour pour la fête des voisins ?",
                 "Trois dates proposées, réponses jusqu'à vendredi.", cible: .sondage(id: 3)),
@@ -109,11 +120,12 @@ enum Apercu {
 
     /// `meta` de l'affaire 41 : sa nature, ses quatre photos et son devis (`meta.photos_urls`,
     /// `meta.fichiers_urls`), comme le serveur les sert.
-    private static let piecesDe41 =
-        #"{"affaire": {"natures": ["activite"], \#(servi("reserve", lieu: "Parking"))}, "#
-        + #""photos_urls": ["/uploads/tickets/41-1.jpg", "#
-        + #""/uploads/tickets/41-2.jpg", "/uploads/tickets/41-3.jpg", "/uploads/tickets/41-4.jpg"], "#
-        + #""fichiers_urls": ["/uploads/tickets/0123456789abcdef0123456789abcdef_Devis%20plombier.pdf"]}"#
+    private static func piecesDe41(_ parking: String) -> String {
+        #"{"affaire": {"natures": ["activite"], \#(servi("reserve", lieu: parking))}, "#
+            + #""photos_urls": ["/uploads/tickets/41-1.jpg", "#
+            + #""/uploads/tickets/41-2.jpg", "/uploads/tickets/41-3.jpg", "/uploads/tickets/41-4.jpg"], "#
+            + #""fichiers_urls": ["/uploads/tickets/0123456789abcdef0123456789abcdef_Devis%20plombier.pdf"]}"#
+    }
 
     /// `meta` d'une affaire datée, à la forme que sert coprofirst v3.79.0 (`meta.affaire`,
     /// `flux/commun.pastilles_affaire`) : début à 9 h, à `dans` jours d'aujourd'hui, et

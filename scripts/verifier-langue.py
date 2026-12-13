@@ -35,6 +35,7 @@ suivante par un opérateur. Le point 4 ne lit un ternaire que sur une ligne.
 from __future__ import annotations
 
 import pathlib
+import json
 import re
 import sys
 
@@ -56,7 +57,7 @@ LOCALES_ADMISES: dict[str, str] = {
 }
 
 #: Les littéraux affichés hors d'une position traduite, au plus — il ne fait que DESCENDRE.
-PLAFOND_LITTERAUX = 7
+PLAFOND_LITTERAUX = 6
 
 #: Les fichiers de données simulées et d'aperçus : ce qu'une copropriété aurait saisi.
 SIMULATION = re.compile(r"(Fixtures|Simule|Simulee|Apercus?|LancementSimule|ApercusDeSaisie)[^/]*\.swift$")
@@ -149,10 +150,25 @@ def squelette(source: str) -> str:
     return "".join(chr(m) if m and c != "\n" else c for c, m in zip(source, masque))
 
 
+def document_json(texte: str) -> bool:
+    """Un document JSON entier (`{…}`, `[…]`) : une donnée que l'app LIT — la copie embarquée de la
+    vitrine (#592) —, jamais un texte qu'elle affiche tel quel."""
+    propre = texte.strip()
+    if not propre[:1] in "{[":
+        return False
+    try:
+        json.loads(propre)
+    except ValueError:
+        return False
+    return True
+
+
 def affiche(texte: str) -> bool:
     """Une phrase, un mot accentué ou un mot capitalisé pour un lecteur — pas un code, une
-    clé, un chemin (`essentielle`, `profil.langue`, `bell.badge`)."""
+    clé, un chemin (`essentielle`, `profil.langue`, `bell.badge`), ni un document JSON."""
     propre = texte.strip()
+    if document_json(propre):
+        return False
     if not re.search(r"[A-Za-zÀ-ÿ]{2}", propre) or re.fullmatch(r"[^\s]*_[^\s]*", propre):
         return False  # sans lettres, ou un code servi (`copropriétaire_résident`)
     return bool(re.search(r"\s|[À-ÿ]", propre) or re.fullmatch(r"[A-ZÀ-Ý][a-zà-ÿ]+[.!?…]?", propre))
@@ -301,9 +317,11 @@ def autotest() -> None:
         '// Text("Commentaire ignoré")\n'
         'let s = "\\(a ? "Oui" : "Non")"\n'
         'Text(envoi ? "Envoi…" : "Envoyer")\n'
+        'static let json = #"""\n{"titre": "Une phrase lue, pas affichée"}\n"""#\n'
+        'let faux = "{ Une accolade, puis une phrase"\n'
     )
     trouves = [t for _, t in hors_position(source, "x.swift")]
-    assert trouves == ["Mes lots", "Oui", "Non"], trouves
+    assert trouves == ["Mes lots", "Oui", "Non", "{ Une accolade, puis une phrase"], trouves
     # un ternaire MIXTE n'est pas une clé : `Text(String)` affiche tel quel (#540)
     ternaires = (
         'Text(urgent ? "Urgent" : nature.libelle)\n'

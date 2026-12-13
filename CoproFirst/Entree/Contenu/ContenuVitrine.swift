@@ -21,8 +21,14 @@ enum ContenuVitrine {
     /// L'installation de démonstration, à laquelle l'app se connecte : elle reste ici,
     /// jamais lue du réseau — l'app ne contacte que des adresses qu'elle porte.
     static let adresseDemo = "demo.coprofirst.fr"
-    /// La page publique où le site publie les identifiants de la démo.
-    static let pageIdentifiantsDemo = "https://coprofirst.fr/demo.html"
+    /// La page publique où le site publie les identifiants de la démo, dans la langue de
+    /// l'interface (#592) : une adresse que l'app porte, jamais lue du contenu servi.
+    static func pageIdentifiantsDemo(_ langue: Langue = Langue.courante) -> URL? {
+        switch langue {
+        case .fr: URL(string: "https://coprofirst.fr/demo.html")
+        case .en: URL(string: "https://coprofirst.fr/en/demo.html")
+        }
+    }
 
     // MARK: Le contrat avec coprofirst-site (#51)
 
