@@ -69,7 +69,8 @@ DECLAREE = re.compile(r'Reponse\(nom: "(\w+)", schema: "(\w+)", json: (\w+)\)')
 NON_TYPEE = re.compile(r'ReponseNonTypee\(nom: "(\w+)", route: "((?:GET|POST|PUT|PATCH|DELETE) /[^"]*)", json: (\w+)\)')
 AU_DESSUS_DECLARE = re.compile(r'AuDessusDuPlancher\(\s*schema: "(\w+)",\s*champs: \[([^\]]*)\]')
 ROUTE = "route:"
-#: Un horodatage sans fuseau : le serveur n'en sert aucun, il ajoute `Z` (#603).
+#: Un horodatage sans fuseau : le serveur n'en sert aucun, il ajoute `Z` (#603). Plus large que son
+#: motif (`_NAIVE_DT_RE` exige les secondes) : une heure sans secondes est refusée aussi, volontairement.
 NAIF = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$")
 AU_DESSUS = "au-dessus:"
 TYPES = {
