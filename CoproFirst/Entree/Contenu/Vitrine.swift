@@ -21,7 +21,7 @@ final class Vitrine {
     typealias Lecteur = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
     /// L'adresse du contenu dans `langue` : une adresse que l'app porte, jamais lue du réseau.
-    static func adresse(_ langue: Langue) -> URL? {
+    nonisolated static func adresse(_ langue: Langue) -> URL? {
         switch langue {
         case .fr: URL(string: "https://coprofirst.fr/contenu.json")
         case .en: URL(string: "https://coprofirst.fr/en/contenu.json")
@@ -29,7 +29,7 @@ final class Vitrine {
     }
 
     /// Le nom du cache de `langue` : le français garde celui d'avant (#592), déjà sur les appareils.
-    static func nomDuCache(_ langue: Langue) -> String {
+    nonisolated static func nomDuCache(_ langue: Langue) -> String {
         switch langue {
         case .fr: "contenu-vitrine.json"
         case .en: "contenu-vitrine-en.json"
@@ -37,7 +37,7 @@ final class Vitrine {
     }
 
     /// Au-delà, ce n'est pas le contenu de l'accueil (16 Ko le 08/11/2026).
-    static let tailleMax = 1_000_000
+    nonisolated static let tailleMax = 1_000_000
 
     /// Les pages lues (cache, puis site), par langue ; à défaut, la copie embarquée.
     private(set) var lues: [Langue: PagesVitrine]
@@ -72,7 +72,7 @@ final class Vitrine {
     func pages(_ langue: Langue) -> PagesVitrine { lues[langue] ?? Self.embarquee(langue) }
 
     /// Ce que `ContenuVitrineTests` garantit lisible et complet, dans chaque langue.
-    static func embarquee(_ langue: Langue) -> PagesVitrine {
+    nonisolated static func embarquee(_ langue: Langue) -> PagesVitrine {
         guard let pages = embarquees[langue] else {
             preconditionFailure(
                 "copie embarquée de contenu.json illisible — ContenuVitrineTests la refuse")  // langue : développeur
@@ -80,7 +80,7 @@ final class Vitrine {
         return pages
     }
 
-    private static let embarquees: [Langue: PagesVitrine] = {
+    nonisolated private static let embarquees: [Langue: PagesVitrine] = {
         var pages: [Langue: PagesVitrine] = [:]
         for langue in Langue.allCases {
             pages[langue] = PagesVitrine.lire(Data(ContenuEmbarque.json(langue).utf8), langue: langue)
