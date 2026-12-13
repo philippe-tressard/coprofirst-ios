@@ -209,7 +209,6 @@ targets:
       - path: CoproFirst/Commun/Session/Relecture.swift
       - path: CoproFirst/Commun/Session/Fichiers.swift
       - path: CoproFirst/Commun/PiecesJointes/PiecesJointes.swift
-      - path: CoproFirst/Commun/PiecesJointes/DispositionMosaique.swift
       # La TV du compte (#443) lit ce que l'iPhone lit, par SES lectures des types générés : le
       # Fil (`ElementDuFil(item:)`), la cloche (`NotificationRecue`, son type et son pictogramme),
       # la Communauté (sondage, idée, annonce et leurs réponses) — les fichiers de l'iPhone,
