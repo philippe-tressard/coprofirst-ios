@@ -159,11 +159,13 @@ final class PrestatairesUITests: XCTestCase {
         XCTAssertFalse(app.elementAcces("prestataire.1").exists, "la recherche filtre, sans accents ni ordre")
         recherche.typeText(XCUIKeyboardKey.delete.rawValue)
 
-        // Changer d'onglet, ouvrir le contrat : un toucher perdu sous charge se reprend, déclaré
-        // (#183, #299).
+        // Changer d'onglet, déplier le contrat : un toucher perdu sous charge se reprend, déclaré
+        // (#183, #299) ; le contrat dit son état, comme la fiche (#601).
         let contrat = app.elementAcces("contrat.1")
         app.toucher(app.elementAcces("onglet.contrats"), jusqua: contrat)
-        app.toucher(contrat, jusqua: app.libelleAcces("Le contrat"))
+        XCTAssertEqual(contrat.value as? String, "replié", "l'état de la carte, dit à VoiceOver (#601)")
+        app.deplier(contrat)
+        XCTAssertTrue(app.libelleAcces("Le contrat").apparait(), "le contrat déplié")
         XCTAssertTrue(app.libelleAcces("↺ Mensuel").exists, "la fréquence servie (`frequence_libelle`, #125)")
         XCTAssertTrue(app.elementAcces("contrat.1.noter").exists, "noter depuis le contrat : le conseil")
         app.capturerAcces("prestataires-3-contrats", dans: self)
