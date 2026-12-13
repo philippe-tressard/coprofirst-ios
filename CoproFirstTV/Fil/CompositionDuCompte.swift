@@ -21,9 +21,10 @@ struct LectureDuCompte: Sendable {
 /// - **Alertes** : celles de la cloche qui attendent d'être lues, en tête de la rangée du haut.
 /// - **Fil** : le registre SERVI range chaque élément (urgent, épinglé, fil), lu comme l'iPhone
 ///   le lit (`ElementDuFil.registre`, #442) ; l'écran ne le recompose pas.
-/// - **Communauté** : une tuile de chaque, choisie ici dans ce que le compte voit (choix à
-///   arbitrer, #443) — le sondage ouvert le plus récent, l'idée la plus soutenue encore ouverte ou retenue, la petite
-///   annonce en cours la plus récente ; archivés, clos et annonces conclues n'y vont jamais.
+/// - **Communauté** : ce que le compte voit, rangé ici (choix à arbitrer, #443) — les sondages
+///   ouverts, du plus récent ; les idées encore ouvertes ou retenues, de la plus soutenue ; les
+///   petites annonces en cours, de la plus récente. Archivés, clos et annonces conclues n'y vont
+///   jamais. Le menu Communauté les liste (#582) ; la tête de chaque liste est à la une.
 enum CompositionDuCompte {
     /// Les urgences que tient la rangée du haut : le bandeau du site (3, « la taille d'un
     /// bandeau », `utils/registre_fil` du serveur). Les suivantes passent au carrousel, à leur
@@ -48,10 +49,10 @@ enum CompositionDuCompte {
                 lieu: element.lieu, photos: element.pieces.photos, lien: lien(element))
         }
         return FilDuHall(
-            alertes: lu.alertes.filter { !$0.lue },
+            cloche: lu.alertes,
             elements: elements,
             communaute: CommunauteDuHall(
-                sondage: sondage(lu.sondages), idee: idee(lu.idees), annonce: annonce(lu.annonces)))
+                sondages: sondages(lu.sondages), idees: idees(lu.idees), annonces: annonces(lu.annonces)))
     }
 
     /// Le chemin de l'élément sur le site, servi ; sinon celui de sa cible, depuis les routes
@@ -69,17 +70,17 @@ enum CompositionDuCompte {
     /// La route d'une page, celle de l'iPhone (`CheminDuSite.page`, #454) ; `/` si elle manque.
     static func route(_ page: String) -> String { CheminDuSite.page(page) ?? "/" }
 
-    private static func sondage(_ sondages: [SondageResume]) -> SondageALaUne? {
-        sondages.filter { !$0.cloture && !$0.archivee }.max { $0.creeLe < $1.creeLe }.map {
+    private static func sondages(_ sondages: [SondageResume]) -> [SondageALaUne] {
+        sondages.filter { !$0.cloture && !$0.archivee }.sorted { $0.creeLe > $1.creeLe }.map {
             SondageALaUne(
                 id: $0.id, question: $0.question, votants: $0.nbVotants, lien: CheminDuSite.sondage($0.id) ?? "/",
-                detail: $0.description)
+                detail: $0.description, clotureLe: $0.clotureLe)
         }
     }
 
-    private static func idee(_ idees: [Idee]) -> IdeeALaUne? {
+    private static func idees(_ idees: [Idee]) -> [IdeeALaUne] {
         let vivantes = idees.filter { $0.archivee != true && ideeVivante.contains($0.statut) }
-        return vivantes.max { ($0.nbVotes, $0.creeLe) < ($1.nbVotes, $1.creeLe) }.map {
+        return vivantes.sorted { ($0.nbVotes, $0.creeLe) > ($1.nbVotes, $1.creeLe) }.map {
             IdeeALaUne(
                 id: $0.id, titre: $0.titre, soutiens: $0.nbVotes,
                 lien: CheminDuSite.onglet("idees", de: route(CheminDuSite.pageCommunaute)),
@@ -87,8 +88,9 @@ enum CompositionDuCompte {
         }
     }
 
-    private static func annonce(_ annonces: [Annonce]) -> AnnonceALaUne? {
-        annonces.filter { $0.statut == annonceEnCours && $0.archivee != true }.max { $0.creeLe < $1.creeLe }.map {
+    private static func annonces(_ annonces: [Annonce]) -> [AnnonceALaUne] {
+        let enCours = annonces.filter { $0.statut == annonceEnCours && $0.archivee != true }
+        return enCours.sorted { $0.creeLe > $1.creeLe }.map {
             AnnonceALaUne(
                 id: $0.id, titre: $0.titre, prixCentimes: $0.prixCentimes, negociable: $0.negotiable ?? false,
                 photos: ($0.photos ?? []).filter(Fichiers.estImage),

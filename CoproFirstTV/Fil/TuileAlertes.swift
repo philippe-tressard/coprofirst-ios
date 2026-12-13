@@ -19,7 +19,7 @@ struct TuileAlertes: View {
             HStack(alignment: .firstTextBaseline) {
                 EnTeteDeTuile(libelle: EcranDeHall.alertes, icone: "bell")
                 Spacer(minLength: 8)
-                Text(EcranDeHall.nonLues(alertes.count)).font(.caption.weight(.bold).monospacedDigit())
+                Text(TextesNotifications.nonLues(alertes.count)).font(.caption.weight(.bold).monospacedDigit())
             }
             .foregroundStyle(palette.info)
             if agrandie {

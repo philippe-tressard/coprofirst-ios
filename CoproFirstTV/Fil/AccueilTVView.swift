@@ -15,12 +15,10 @@ struct AccueilTVView: View {
     /// Le focus a-t-il été posé sur la première tuile ? Une fois : au retour de Réglages, tvOS le
     /// rend où il était.
     @State private var focusPose = false
-    @Environment(\.palette) private var palette
 
     var body: some View {
         let grille = diffusion.grille
-        VStack(alignment: .leading, spacing: MiseTV.joint) {
-            EnTeteDuHall(residence: diffusion.residence.nom)
+        PageDuHall(residence: diffusion.residence.nom, identifiant: "hall.fil") {
             if !diffusion.lue {
                 ProgressView(EcranDeHall.lectureDuFil).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if diffusion.fil.estVide {
@@ -36,11 +34,6 @@ struct AccueilTVView: View {
                 }
             }
         }
-        .padding(.top, MiseTV.hautDeLEnTete)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        // Sous la barre des menus, la grille perdait 140 points : l'en-tête la rejoint en haut.
-        .ignoresSafeArea(edges: .top)
-        .background(palette.bg.ignoresSafeArea())
         .animation(reduit ? .easeInOut(duration: RythmeTV.fondu) : .smooth(duration: 0.9), value: diffusion.premiere)
         .animation(.smooth(duration: RythmeTV.fondu), value: diffusion.fil)
         // Le focus part de la première tuile, pas de la barre des menus : la grille se lit d'abord.
@@ -53,11 +46,8 @@ struct AccueilTVView: View {
         .onChange(of: navigation.retours) { focus = premiere }
         .onChange(of: focus) { _, focus in
             navigation.focusDansLeCarrousel = focus?.hasPrefix(TuileDuHall.prefixeCarte) ?? false
-            navigation.geste()
         }
-        // Un conteneur : posé seul, l'identifiant écraserait celui de chaque tuile.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("hall.fil")
+        .focusEstUnGeste(focus, navigation)
     }
 
     /// La première tuile de la grille, où le focus se pose.
@@ -78,33 +68,6 @@ struct AccueilTVView: View {
             // Une rangée est une section du focus : un glissé vers le bas va à la rangée du dessous,
             // même si aucune tuile n'est juste sous le pouce.
             .focusSection()
-        }
-    }
-}
-
-/// Le nom de la résidence, puis la date et l'heure de l'Apple TV, relues chaque minute.
-private struct EnTeteDuHall: View {
-    let residence: String
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(residence)
-                .font(.titre(.title3))
-                .foregroundStyle(palette.text)
-                .lineLimit(1)
-                .frame(maxWidth: MiseTV.largeurDuNom, alignment: .leading)
-                .accessibilityIdentifier("hall.residence")
-            Spacer(minLength: MiseTV.joint)
-            TimelineView(.everyMinute) { contexte in
-                HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    Text(FormatsDuSite.jourCourt(contexte.date)).font(.headline)
-                    Text(FormatsDuSite.heure(contexte.date)).font(.title3.weight(.semibold).monospacedDigit())
-                }
-                .foregroundStyle(palette.textMuted)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("hall.heure")
-            }
         }
     }
 }

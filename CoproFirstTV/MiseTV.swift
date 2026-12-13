@@ -43,6 +43,10 @@ enum MiseTV {
     /// le bord de l'écran (la barre se centre vers 80 points), et la place laissée au nom.
     static let hautDeLEnTete: CGFloat = 50
     static let largeurDuNom: CGFloat = 620
+    /// Les menus de la barre (#582) : la colonne des alertes, à gauche de celle qui a le focus ; la
+    /// hauteur d'une tuile de la Communauté, son titre, deux lignes et son compteur.
+    static let listeDesAlertes: CGFloat = 640
+    static let tuileDeCommunaute: CGFloat = 300
     /// Le focus d'une tuile : son agrandissement, celui des cartes de tvOS.
     static let focus: CGFloat = 1.04
 }
