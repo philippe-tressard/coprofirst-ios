@@ -20,13 +20,16 @@ struct TuileView: View {
             case .sondage(let sondage):
                 communaute(
                     "sondage_ouvert", texte: (sondage.question, sondage.detail),
-                    compteur: EcranDeHall.votants(sondage.votants), appel: EcranDeHall.voterDansLApp)
+                    // Sur la tuile, la clôture prend la place de l'appel : la ligne ne tient pas les trois.
+                    compteur: EcranDeHall.votants(sondage.votants),
+                    appel: EcranDeHall.cloture(sondage) ?? EcranDeHall.voterDansLApp)
             case .idee(let idee):
                 communaute(
                     "idee", texte: (idee.titre, idee.detail), compteur: EcranDeHall.soutiens(idee.soutiens),
                     appel: EcranDeHall.soutenirDansLApp)
             case .annonce(let annonce): AnnonceView(annonce: annonce)
             case .carte(let element): CarteDuHallView(element: element)
+            case .alerte(let alerte): LigneDAlerte(alerte: alerte)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), openapi.json de la release (énumérations des schémas servis).
+// Source : philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), openapi.json de la release (énumérations des schémas servis).
 
 /// Chaque énumération ouverte du contrat (#444) : `brute` et `connue(_:)` (`EnumerationOuverte`).
+extension Components.Schemas.Anglais.EtatPayload: EnumerationOuverte {}
 extension Components.Schemas.Annonce.TonPayload: EnumerationOuverte {}
 extension Components.Schemas.CategorieAnnonce: EnumerationOuverte {}
 extension Components.Schemas.DiagnosticAEcheance.UrgenceEcheancePayload: EnumerationOuverte {}

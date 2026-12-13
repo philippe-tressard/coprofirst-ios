@@ -10,9 +10,9 @@ import Observation
 /// un seul lieu (`geste()`).
 @MainActor @Observable
 final class NavigationTV {
-    /// Les menus de la barre du haut, dans leur ordre.
+    /// Les menus de la barre du haut, dans leur ordre (la maquette de #582).
     enum Onglet: String, CaseIterable, Hashable, Sendable {
-        case accueil, reglages
+        case accueil, alertes, fil, communaute, reglages
     }
 
     var onglet: Onglet = .accueil {
