@@ -24,7 +24,7 @@ Appelé par `scripts/tests-simulateur.sh` (#50). Deux lectures :
   Imprime alors un `-only-testing:` par test (sortie 0) ; sinon le motif du refus
   (sortie 1) ; un résumé illisible rend INCONNU (sortie 2), jamais une relance.
 - `relance-verte <résumé.json> <n>` — la relance ne compte verte que si son résumé
-  dit les n tests rejoués et passés.
+  dit les n tests rejoués et passés — un `XCTExpectFailure` passé compris (#616).
 - `joues <résumé.json>` — un passage sorti en 0 n'est vert que s'il a joué des tests :
   le compte s'imprime (sortie 0) ; zéro test joué, ou un résumé qui se contredit ou ne
   se lit pas, rend INCONNU (sortie 2), jamais vert (#96).
@@ -133,14 +133,22 @@ def decider(resume: dict) -> tuple[int, str, list[str]]:
     return 0, f"{cause} — {', '.join(i for _, i in tests)}", seuls
 
 
+def _echecs_attendus(resume: dict) -> int:
+    """Les tests passés « en échec attendu » (`XCTExpectFailure`) : xcresulttool les compte
+    à part de `passedTests`, et un résumé d'avant ce champ en a zéro (#616)."""
+    return int(resume.get("expectedFailures", 0))
+
+
 def relance_verte(resume: dict, attendus: int) -> tuple[bool, str]:
     """La relance est verte si son résumé compte exactement les tests relancés, tous passés.
 
     Un `-only-testing:` qui ne vise rien sort en 0 sans avoir rien joué : la sortie
-    de xcodebuild ne suffit pas à dire vert.
+    de xcodebuild ne suffit pas à dire vert. Un test à `XCTExpectFailure` passé se compte
+    dans `expectedFailures`, pas dans `passedTests` (#616).
     """
     try:
         passes, rates, resultat = int(resume["passedTests"]), int(resume["failedTests"]), resume["result"]
+        passes += _echecs_attendus(resume)
     except (KeyError, TypeError, ValueError) as erreur:
         return False, f"INCONNU : résumé de la relance illisible ({erreur!r})"
     if resultat == "Passed" and rates == 0 and passes == attendus:
@@ -158,6 +166,7 @@ def joues(resume: dict) -> tuple[int, str]:
     """
     try:
         passes, rates, resultat = int(resume["passedTests"]), int(resume["failedTests"]), resume["result"]
+        passes += _echecs_attendus(resume)
         sautes = int(resume.get("skippedTests", 0))
     except (KeyError, TypeError, ValueError, AttributeError) as erreur:
         return 2, f"INCONNU : résumé de xcresult illisible ({erreur!r})"
