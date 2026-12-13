@@ -25,13 +25,13 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.135.0"
+VERSION = "v3.149.3"
 RAISON = (
-    "contrat 3.1.0 : la plus ancienne version que servent demo.coprofirst.fr (v3.135.0) et 5hostachy.fr "
-    "(v3.138.0, contrat 3.2.0), mesurée par la concordance quotidienne (#83, #541 ; `version_logicielle` "
-    "de GET /config, constaté le 10/12/2026). Le contrat 3.1.0 ajoute la langue de chacun et le "
-    "glossaire de la copropriété (coprofirst#3296) : `GET /langue`, `GET /glossaire`, `langue` de "
-    "`MeUpdate` et de `UserRead`, tous facultatifs. Montée demandée par l'app en anglais (#540)"
+    "contrat 3.5.0 : la plus ancienne version que servent demo.coprofirst.fr (v3.149.3, contrat 3.5.0) et "
+    "5hostachy.fr (v3.150.4, contrat 3.6.0), mesurée par la concordance quotidienne (#83, #541 ; "
+    "`version_logicielle` de GET /config, constaté le 13/12/2026). Elle porte le glossaire 1.2.0, les tables "
+    "1.21.0 et la constante `cheminsDuManuel` (coprofirst#3355, #3367, #3368, #3375), et sert le manuel en "
+    "anglais (contrat 3.5.0, #554) : suivi du serveur v3.149.0 (#569)"
 )
 
 #: Les PIÈCES JOINTES lues au-dessus du plancher : pièce → (version publiée, raison). Seulement
@@ -40,13 +40,7 @@ RAISON = (
 #: se lit à sa version quand elle dépasse celle qu'on génère ; une version au plancher ou
 #: au-dessous ne sert plus, et la génération s'arrête (`_commun.Contexte.piece`) : la retirer.
 PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "glossaire.json": (
-        "v3.149.0",
-        "glossaire 1.2.0 (coprofirst#3368) : une traduction par notion — website administrator, fault, "
-        "issue, handover item, heading, position, legal review, update (#558, #559), après les formes "
-        "courtes et les traductions retirées de 1.1.0 (#552) ; demo.coprofirst.fr sert encore un contrat "
-        "plus ancien, le plancher n'a pas à monter pour un juge de build",
-    ),
+    # glossaire.json (v3.149.0, 1.2.0) : au plancher depuis v3.149.3 (#569), retiré.
 }
 
 #: Les TABLES publiées (`tables-clients.json`) lues au-dessus du plancher : table → (version
@@ -54,16 +48,6 @@ PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: à une condition que la génération vérifie : elle n'y fait qu'AJOUTER (chaque clé de la table
 #: au plancher y garde sa valeur). Même retrait que les pièces : au plancher, la génération s'arrête.
 TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "commentaireAvis": (
-        "v3.145.0",
-        "tables 1.16.0 (coprofirst#3343) : `rendu`, la règle qui rend la phrase générée d'un avis dans la "
-        "langue du lecteur (#553) ; le commentaire reste enregistré en français, à la même forme qu'au "
-        "plancher — un serveur plus ancien n'en voit aucune différence",
-    ),
-    "catalogueAnglais": (
-        "v3.149.0",
-        "tables 1.21.0 (coprofirst#3367, #3375) : l'anglais du site, auquel scripts/traductions_site.py "
-        "confronte le catalogue de l'app (#568) ; une donnée de build que l'app n'embarque pas, absente "
-        "au plancher",
-    ),
+    # commentaireAvis (v3.145.0) et catalogueAnglais (v3.149.0) : au plancher depuis v3.149.3 (#569),
+    # retirées.
 }
