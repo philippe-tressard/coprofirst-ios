@@ -204,11 +204,15 @@ def autotest(b) -> int:
         if obtenu != sortie or (seuls is not None and liste != seuls):
             print(f"❌ {nom} : sortie {obtenu} ({motif}), {liste}")
             rate += 1
-    for passes, rates, resultat, attendu in [(1, 0, "Passed", True), (0, 0, "Passed", False),
-                                             (1, 1, "Failed", False), (2, 0, "Passed", False)]:
-        verte, motif = b.relance_verte({"passedTests": passes, "failedTests": rates, "result": resultat}, 1)
+    # #616, run 49118623165 : un test à XCTExpectFailure compte dans expectedFailures, pas passedTests.
+    for passes, attendus_echec, rates, resultat, n, attendu in [
+            (1, 0, 0, "Passed", 1, True), (0, 0, 0, "Passed", 1, False), (1, 0, 1, "Failed", 1, False),
+            (2, 0, 0, "Passed", 1, False), (1, 1, 0, "Passed", 2, True), (0, 1, 0, "Passed", 1, True),
+            (1, 1, 0, "Passed", 1, False)]:
+        verte, motif = b.relance_verte({"passedTests": passes, "expectedFailures": attendus_echec,
+                                        "failedTests": rates, "result": resultat}, n)
         if verte != attendu:
-            print(f"❌ relance_verte({passes}, {rates}, {resultat}) : {verte} ({motif})")
+            print(f"❌ relance_verte({passes}+{attendus_echec} attendu(s), {rates}, {resultat}, {n}) : {verte} ({motif})")
             rate += 1
     for nom, resume, sortie in [
             ("457 passés, 2 sautés : vert",
@@ -221,6 +225,8 @@ def autotest(b) -> int:
              {"passedTests": 0, "failedTests": 0, "skippedTests": 3, "result": "Passed"}, 2),
             ("sortie 0 et un échec au résumé : INCONNU", {"passedTests": 3, "failedTests": 1, "result": "Failed"}, 2),
             ("résumé illisible : INCONNU", {"result": "Passed"}, 2),
+            ("que des échecs attendus (#616) : vert",
+             {"passedTests": 0, "failedTests": 0, "expectedFailures": 1, "result": "Passed"}, 0),
             ("résumé qui n'est pas un objet : INCONNU", [], 2)]:
         obtenu, motif = b.joues(resume)
         if obtenu != sortie or not motif:
