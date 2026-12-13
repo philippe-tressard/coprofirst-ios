@@ -85,17 +85,25 @@ def _autotest_piece() -> None:
 
     from generateurs import _commun, _plancher
 
-    lue = types.SimpleNamespace(etiquette="v3.150.0", piece_jointe=lambda nom: b"de la version generee")
+    # Une déclaration FICTIVE, juste au-dessus du plancher : l'autotest ne dépend pas de ce que
+    # `PIECES_AU_DESSUS` déclare aujourd'hui (vide quand le plancher atteint la pièce, #569).
+    plancher, declarees = _plancher.VERSION, dict(_plancher.PIECES_AU_DESSUS)
+    majeure, mineure, _ = _commun._cle(plancher)
+    au_dessus = f"v{majeure}.{mineure + 1}.0"
+    _plancher.PIECES_AU_DESSUS["glossaire.json"] = (au_dessus, "autotest")
+    lue = types.SimpleNamespace(etiquette=f"v{majeure}.{mineure + 2}.0", piece_jointe=lambda nom: b"generee")
     ctx = _commun.Contexte(racine=pathlib.Path("."), sortie=pathlib.Path("."), version=lue, commit="0" * 40)
-    assert ctx.piece("glossaire.json")[0] == b"de la version generee", "une version au-dessus se lit elle-même"
-    assert ctx.piece("openapi.json")[0] == b"de la version generee", "une pièce non déclarée : la version générée"
-    plancher = _plancher.VERSION
-    _plancher.VERSION = _plancher.PIECES_AU_DESSUS["glossaire.json"][0]
     try:
-        ctx.piece("glossaire.json")
-    except SystemExit:
-        pass
-    else:
-        raise AssertionError("glossaire : une déclaration au plancher doit arrêter la génération")
+        assert ctx.piece("glossaire.json")[0] == b"generee", "une version au-dessus se lit elle-même"
+        assert ctx.piece("openapi.json")[0] == b"generee", "une pièce non déclarée : la version générée"
+        _plancher.VERSION = au_dessus
+        try:
+            ctx.piece("glossaire.json")
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError("glossaire : une déclaration au plancher doit arrêter la génération")
     finally:
         _plancher.VERSION = plancher
+        _plancher.PIECES_AU_DESSUS.clear()
+        _plancher.PIECES_AU_DESSUS.update(declarees)

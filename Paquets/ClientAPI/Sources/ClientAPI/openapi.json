@@ -1130,6 +1130,66 @@
         "title": "AlerteLue",
         "type": "object"
       },
+      "Anglais": {
+        "description": "L'écran du conseil : où en est l'anglais, et de quoi partir pour le relire.",
+        "properties": {
+          "accueil": {
+            "title": "Accueil",
+            "type": "string"
+          },
+          "consignes": {
+            "items": {
+              "$ref": "#/components/schemas/RubriqueBrouillon"
+            },
+            "title": "Consignes",
+            "type": "array"
+          },
+          "etat": {
+            "anyOf": [
+              {
+                "enum": [
+                  "modele",
+                  "aucune",
+                  "proposee",
+                  "validee"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Etat"
+          },
+          "francais": {
+            "$ref": "#/components/schemas/Consignes"
+          },
+          "perimee": {
+            "default": false,
+            "title": "Perimee",
+            "type": "boolean"
+          },
+          "rendu": {
+            "$ref": "#/components/schemas/Rendu",
+            "description": "L'anglais tel que l'écran le montre : la règle de la fiche (#3357).",
+            "readOnly": true
+          },
+          "servie": {
+            "default": false,
+            "title": "Servie",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "etat",
+          "francais",
+          "consignes",
+          "accueil",
+          "rendu"
+        ],
+        "title": "Anglais",
+        "type": "object"
+      },
       "Annonce": {
         "description": "Un message à afficher, et le ton sur lequel le dire.",
         "properties": {
@@ -5105,10 +5165,16 @@
             "default": false,
             "title": "Personnalisees",
             "type": "boolean"
+          },
+          "rendu": {
+            "$ref": "#/components/schemas/Rendu",
+            "description": "Servi, jamais lu en entrée ni enregistré (seules les rubriques le sont).",
+            "readOnly": true
           }
         },
         "required": [
-          "consignes"
+          "consignes",
+          "rendu"
         ],
         "title": "Consignes",
         "type": "object"
@@ -15733,6 +15799,28 @@
         "title": "RendezVous",
         "type": "object"
       },
+      "Rendu": {
+        "description": "Le texte des consignes tel que l'écran du conseil le MONTRE (#3357) : échappé, son\ngras en `<strong>` — la règle de la fiche (`gras_en_html`). Les marqueurs `{syndic}` et\n`{site}` y restent écrits : c'est ce que le conseil saisit, la fiche les remplace.",
+        "properties": {
+          "accueil": {
+            "title": "Accueil",
+            "type": "string"
+          },
+          "consignes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Consignes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "accueil",
+          "consignes"
+        ],
+        "title": "Rendu",
+        "type": "object"
+      },
       "RenvoiVerificationRequest": {
         "properties": {
           "email": {
@@ -16442,6 +16530,23 @@
           }
         ],
         "title": "RoleUtilisateur"
+      },
+      "RubriqueBrouillon": {
+        "description": "Une rubrique à relire : vide là où le produit n'a rien à proposer.",
+        "properties": {
+          "contenu": {
+            "default": "",
+            "title": "Contenu",
+            "type": "string"
+          },
+          "titre": {
+            "default": "",
+            "title": "Titre",
+            "type": "string"
+          }
+        },
+        "title": "RubriqueBrouillon",
+        "type": "object"
       },
       "SanteMaintenance": {
         "properties": {
@@ -17974,6 +18079,13 @@
       },
       "TermeServi": {
         "properties": {
+          "court": {
+            "title": "Court",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "en": {
             "title": "En",
             "type": "string"
@@ -17982,9 +18094,26 @@
             "title": "Fr",
             "type": "string"
           },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "quoi": {
             "title": "Quoi",
             "type": "string"
+          },
+          "retirees": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Retirees",
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [
@@ -17993,6 +18122,53 @@
           "quoi"
         ],
         "title": "TermeServi",
+        "type": "object"
+      },
+      "TexteLegalServi": {
+        "properties": {
+          "avis": {
+            "title": "Avis",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cle": {
+            "title": "Cle",
+            "type": "string"
+          },
+          "fait_foi": {
+            "default": "fr",
+            "title": "Fait Foi",
+            "type": "string"
+          },
+          "html": {
+            "title": "Html",
+            "type": "string"
+          },
+          "langue": {
+            "title": "Langue",
+            "type": "string"
+          },
+          "langue_interface": {
+            "title": "Langue Interface",
+            "type": "string"
+          },
+          "lien_version_qui_fait_foi": {
+            "title": "Lien Version Qui Fait Foi",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "cle",
+          "langue",
+          "langue_interface",
+          "html"
+        ],
+        "title": "TexteLegalServi",
         "type": "object"
       },
       "TicketCreate": {
@@ -21135,6 +21311,37 @@
         "title": "WhatsAppTestPayload",
         "type": "object"
       },
+      "_AnglaisSaisi": {
+        "description": "La version anglaise, rubrique par rubrique comme la française, et le geste.",
+        "properties": {
+          "accueil": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Accueil",
+            "type": "string"
+          },
+          "consignes": {
+            "items": {
+              "$ref": "#/components/schemas/Consigne"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Consignes",
+            "type": "array"
+          },
+          "valider": {
+            "default": false,
+            "title": "Valider",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "consignes",
+          "accueil"
+        ],
+        "title": "_AnglaisSaisi",
+        "type": "object"
+      },
       "_ConsignesSaisies": {
         "description": "Le corps de l'enregistrement : les rubriques, rien d'autre.",
         "properties": {
@@ -21329,7 +21536,7 @@
   "info": {
     "description": "API de gestion de copropriétés",
     "title": "CoproFirst API",
-    "version": "3.1.0"
+    "version": "3.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -23567,6 +23774,78 @@
         ]
       }
     },
+    "/admin/consignes-arrivant/anglais": {
+      "get": {
+        "description": "Où en est l'anglais, le français en regard, et de quoi partir pour le relire.",
+        "operationId": "get_admin_consignes_arrivant_anglais",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Anglais"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Consignes Anglais",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "description": "Enregistre la version anglaise du français d'aujourd'hui : proposée, ou validée.",
+        "operationId": "put_admin_consignes_arrivant_anglais",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_AnglaisSaisi"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Anglais"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Consignes Anglais",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/controle-sante": {
       "post": {
         "description": "Rejoue MAINTENANT les contrôles du job de 06:00, et rend leurs verdicts.\n\n## Pourquoi cet endpoint existe (#852)\n\nLe 09/09/2026, le contrôle quotidien a émis une alerte dont la cause était\nfausse. Le correctif est parti le matin même — et **rien ne permettait de le\nvérifier avant le lendemain 06:00**. Un contrôle qu'on ne peut pas rejouer ne\npeut pas servir à constater sa propre correction : on livre, et on attend de\nvoir si l'alerte revient.\n\nC'est aussi ce qui rend le job **observable**. Son seul signe de vie est un\ne-mail envoyé *quand il y a un problème* : le silence d'un ordonnanceur mort\net celui d'une installation saine sont le même silence.\n\n## Ce qu'il ne fait PAS\n\nIl n'envoie **aucun** e-mail. L'alerte est le geste du job quotidien, qui\ns'adresse au gestionnaire du site ; ici quelqu'un regarde déjà l'écran, et lui\nposter un message pour lui dire ce qu'il vient de lire serait du bruit — celui\nqui fait qu'on cesse de lire les alertes.\n\n⚠️ La liste des contrôles n'est pas reconstituée ici : `collecter_problemes`\nest la seule, et `test_alerte_systeme` refuse qu'un contrôle du module n'y\nsoit pas branché. Une seconde liste aurait laissé ce bouton se taire sur un\nproblème que le job de 06:00 signale.",
@@ -23975,8 +24254,40 @@
     },
     "/admin/fiche-arrivant": {
       "get": {
-        "description": "Génère la fiche arrivant HTML à partir des données annuaire actuelles.",
+        "description": "Génère la fiche arrivant à partir des données annuaire actuelles.\n\n`langue` se choisit à l'impression (#3338) ; sans elle, celle du lecteur — son choix,\nsinon son appareil (`langue_de_la_requete`).\n\n`format=pdf` la rend en PDF A4, une feuille quel que soit le navigateur qui\nl'imprime (`fiche_arrivant_css.CSS_PDF`) : c'est elle que le site ouvre. Le HTML\nreste servi par défaut, au contrat des apps.",
         "operationId": "get_admin_fiche_arrivant",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "langue",
+            "required": false,
+            "schema": {
+              "enum": [
+                "fr",
+                "en"
+              ],
+              "title": "Langue",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "html",
+              "enum": [
+                "html",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -28963,7 +29274,7 @@
     },
     "/config/legal": {
       "get": {
-        "description": "Les deux pages légales, telles que le public les lit. Un texte absent de la base\nest le gabarit du produit : ses champs se remplissent tout autant.",
+        "description": "Les deux pages légales en français, la version qui fait foi — telles que les\napps les lisent. Un texte absent de la base est le gabarit du produit : ses champs\nse remplissent tout autant.",
         "operationId": "get_config_legal",
         "responses": {
           "200": {
@@ -28982,6 +29293,61 @@
           }
         },
         "summary": "Textes Publics",
+        "tags": [
+          "config"
+        ]
+      }
+    },
+    "/config/legal/{cle}": {
+      "get": {
+        "description": "Une page légale dans la langue de son lecteur — si sa traduction est publiée — et\nce que l'interface en dit. `?langue=` porte la langue de l'interface, que le client\nconnaît (`GET /langue`) ; sans elle, celle du navigateur. `?langue=fr` demande donc\nla version qui fait foi. Une langue non admise est ignorée, jamais refusée : un lien\nmal formé ne doit pas vider une page légale. Aucun compte n'est lu.",
+        "operationId": "get_config_legal_cle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cle",
+            "required": true,
+            "schema": {
+              "title": "Cle",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "langue",
+            "required": false,
+            "schema": {
+              "title": "Langue",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TexteLegalServi"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Texte Public",
         "tags": [
           "config"
         ]
@@ -33441,8 +33807,22 @@
     },
     "/manuel/pdf": {
       "get": {
-        "description": "Le manuel complet, avec page de garde, sommaire et mentions.",
+        "description": "Le manuel complet, avec page de garde, sommaire et mentions, dans sa langue.",
         "operationId": "get_manuel_pdf",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "langue",
+            "required": false,
+            "schema": {
+              "title": "Langue",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -33451,6 +33831,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Manuel Pdf",
