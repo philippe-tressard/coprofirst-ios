@@ -184,7 +184,7 @@ struct NotificationsView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: Mise.cible)
-            .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
+            .surface(contour: nil)
         }
         .buttonStyle(StyleCarte())
         .disabled(enEdition)
