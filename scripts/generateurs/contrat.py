@@ -29,6 +29,7 @@ import pathlib
 import re
 
 from generateurs import _plancher
+from generateurs._commun import refuser_au_plancher
 from generateurs._source import Version
 
 SOURCES: list[str] = []  # tout vient du contrat publié (#237)
@@ -53,10 +54,8 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # « televisions » (v3.131.0, /televisions, la TV du compte, #443) et « mesureParJeton »
     # (v3.132.0, la mesure d'audience par jeton d'appareil, #456) : au plancher depuis v3.133.14
     # (#473), retirées ; `portee` du jeton d'appareil se lit par le type généré.
-    # Le manuel en anglais (coprofirst#3339) est servi depuis v3.147.0, mais son contrat y reste
-    # 3.4.0, comme celui de v3.146.0 qui ne l'a pas : la porte prend v3.148.0, premier contrat
-    # (3.5.0) qui le garantit. Un serveur v3.147.x garde le manuel français (#554).
-    "manuelAnglais": ("v3.148.0", "le manuel utilisateur en anglais (`/manuel-utilisateur.en.html`)", ()),
+    # « manuelAnglais » (v3.148.0, contrat 3.5.0, le manuel en anglais, #554) : au plancher depuis
+    # v3.149.3 (#569), retirée ; son chemin se lit dans `cheminsDuManuel` (generateurs/manuel.py).
 }
 
 
@@ -382,6 +381,7 @@ def generer(ctx) -> str:
     version = version_du_contrat(ctx, schema)
     portes, ajouts = {}, []
     for porte, (etiquette, ouvre, chemins) in AU_DESSUS_DU_PLANCHER.items():
+        refuser_au_plancher(f"porte {porte}", etiquette, "contrat.AU_DESSUS_DU_PLANCHER")
         publiee = Version(etiquette)
         publie = json.loads(publiee.piece_jointe("openapi.json"))
         contrat = publiee.contrat()

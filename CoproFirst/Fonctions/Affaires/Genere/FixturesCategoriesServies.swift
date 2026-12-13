@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), api/app/utils/saisie_affaire.py#SECTIONS_DE_BASE, api/app/utils/saisie_affaire.py#SECTIONS_ESSENTIELLES_PAR_CATEGORIE (constantes-clients.json) ; front/src/lib/tickets-categories.ts (CATEGORIES_TICKET).
+// Source : philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), api/app/utils/saisie_affaire.py#SECTIONS_DE_BASE, api/app/utils/saisie_affaire.py#SECTIONS_ESSENTIELLES_PAR_CATEGORIE (constantes-clients.json) ; front/src/lib/tickets-categories.ts (CATEGORIES_TICKET).
 // swiftlint:disable line_length
 
 #if DEBUG
