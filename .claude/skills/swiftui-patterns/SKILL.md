@@ -143,6 +143,9 @@ extension, dans ce même dossier — modèle d'exemple : `Fonctions/Affaires/Don
   (`permise`, `reservee` : `ReferentielsAffaires.permises`, `.poseLesReservees` — jamais
   « est du conseil » déduit du profil, #105 ; `verifier-regles-servies.py` le refuse).
   Un geste que le serveur n'ouvre pas ne s'affiche pas ; un champ absent vaut « non ».
+  Un LIBELLÉ servi (`statut_libelle`, `echeance.libelle`…) arrive dans la langue du lecteur
+  (coprofirst#3389) : il s'affiche tel quel, et toute décision se prend sur le CODE servi —
+  jamais un libellé comparé à un texte (#583, `verifier-regles-servies.py` le refuse).
 - **Les tables que le contrat ne sert pas** (libellés, ordre du front du site) se
   génèrent dans `Fonctions/<Menu>/Genere/`, par un module de `scripts/generateurs/`
   (`ecrire_table`). La 1re ligne dit « GÉNÉRÉ par scripts/generer.py — NE PAS

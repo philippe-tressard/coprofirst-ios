@@ -120,6 +120,14 @@ RETIREES: list[tuple[re.Pattern[str], str]] = [
      "la part servie (`OptionSondage.part`, `options[].part` de GET /sondages/{id})"),
     (re.compile(r"\blue\.prix\b(?!Centimes)"),
      "le prix servi en centimes (`lue.prixCentimes`), rendu par `FormatsDuSite.montant(centimes:)`"),
+    # #583 : un libellé servi arrive dans la langue du lecteur (coprofirst#3389, v3.150.0 : « D-8 »,
+    # « Resolved ») — le comparer à un texte décide sur un mot qui change de langue. On décide sur le
+    # CODE servi (`etat`, `statut`), le libellé ne fait que s'afficher.
+    (re.compile(r'\b\w*[Ll]ibelle\w*\??\s*[!=]=\s*"|"(?:[^"\\]|\\.)*"\s*[!=]=\s*[\w.?]*[Ll]ibelle\w*\b'
+                r'|\b\w*[Ll]ibelle\w*\??\.(?:hasPrefix|hasSuffix|contains|starts|range|compare'
+                r'|caseInsensitiveCompare|localizedCaseInsensitiveContains)\((?:with: |of: )?"'
+                r'|\bswitch\s+[\w.?]*[Ll]ibelle\w*\s*\{'),
+     "le code servi (`etat`, `statut`, `code`) ; un libellé s'affiche tel quel, jamais comparé à un texte"),
 ]
 
 #: chemin → raison. Une dispense dit pourquoi le motif n'y est pas une règle recopiée.
@@ -225,6 +233,11 @@ def autotest() -> int:
         "    private var pourcentage: Int { TextesSondage.pourcentage(votes, sur: total) }",
         "        total == 0 ? 0 : Int((Double(votes) / Double(total) * 100).rounded())",
         "            categorie: lue.categorie.rawValue, prix: lue.prix, negotiable: lue.negotiable,",
+        '        self.passee = echeance.libelle == "Passé"',
+        '        if affaire.statutLibelle.hasPrefix("J-") {',
+        '        let resolue = "Résolu" == detail.statutLibelle',
+        "        switch echeance.libelle {",
+        '        guard libelle?.contains("Jour J") == false else { return }',
         "    corps += f\"    static let rolesAdminSeul: Set<String> = {_ensemble(_liste(ctx, 'rolesDuDroit', 'adminSeul'))}\\n\"",
     ]
     sains = [
@@ -256,6 +269,11 @@ def autotest() -> int:
         "    private var pourcentage: Int { option.part ?? 0 }",
         "            categorie: lue.categorie.rawValue, prixCentimes: lue.prixCentimes, negotiable: lue.negotiable,",
         '        case "admin": return palette.orange',
+        "        self.passee = echeance.etat == \"passee\"",
+        "        let dejaDit = nature.libelle.range(",
+        "            of: classe.libelle, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil",
+        "        guard let suivi = suiviActualite, !suiviActualiteLibelle.isEmpty else { return nil }",
+        '        let titre = libelle ?? "Sans titre"',
     ]
     # Les portes : celle sous le plancher refusée, celle au-dessus gardée, le plancher exclu.
     import tempfile

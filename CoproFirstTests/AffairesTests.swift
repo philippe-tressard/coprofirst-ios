@@ -198,6 +198,9 @@ import Testing
     #expect(StatutsAffaire.libelle("en_cours", servi: "En cours (servi)", dans: servis) == "En cours (servi)")
     #expect(StatutsAffaire.libelle("en_cours", servi: nil, dans: servis) == "Chez le syndic")
     #expect(StatutsAffaire.libelle("en_cours", servi: "", dans: servis) == "Chez le syndic", "vide : pas servi")
+    // Servi dans la langue du lecteur (coprofirst#3389, #583) : l'anglais de l'objet passe devant des
+    // référentiels restés en français (un serveur v3.150.0, avant coprofirst#3392).
+    #expect(StatutsAffaire.libelle("résolu", servi: "Resolved", dans: servis) == "Resolved")
     // Jamais vide, jamais le code : la phrase de repli (#449).
     #expect(StatutsAffaire.libelle("inconnu", servi: nil, dans: servis) == ReplisServis.etat)
     #expect(StatutsAffaire.libelle("en_cours", servi: nil, dans: .vides) == ReplisServis.etat, "rien de servi")
