@@ -30,7 +30,8 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
 - **adresses** (#606) : une page du site s'adresse par sa route — `CheminDuSite.adresse(page:sur:)`
   pour une page du menu (la route générée), `adresse(chemin:sur:)` pour une route du site hors
   menu, déclarée dans `CheminDuSite` — jamais `adresse.appending(path: "faq")` écrit dans un
-  écran (la FAQ et la politique de confidentialité l'écrivaient) ;
+  écran (la FAQ et la politique de confidentialité l'écrivaient). Le motif lit une URL nommée
+  `adresse` ou `installation`, les noms de tout le code : une autre se relit à la revue ;
 - **surfaces** (#605) : le fond `surface` au rayon de la charte, et son filet, se posent par
   `.surface(contour:)` (`Commun/Composants/Surface.swift`) — jamais
   `.background(palette.surface, in: .rect(cornerRadius: …))` recopié (neuf vues le recopiaient) ;
