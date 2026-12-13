@@ -104,7 +104,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   simulateur — requêtes d'accessibilité expirées au résumé du run (un nouvel essai à
   15 s au moins du pas d'avant, #321), et une relance
   au plus, déclarée, sur les seules causes de `scripts/bilan_tests_ui.py`, ou du passage
-  entier si le runner n'a pas démarré (`scripts/demarrage_runner.py`) (#50) ;
+  entier, simulateur redémarré, si le runner n'a pas démarré ou si l'app ne s'est jamais lancée,
+  même coupé au silence (`scripts/demarrage_runner.py`) (#50, #591) ;
   un seul passage à la fois sur le poste : le verrou commun du poste d'abord
   (`verrou_poste.py`, qui exclut aussi Gradle, #255), puis celui du script (#108) ;
   le poste gardé éveillé (`caffeinate`), sa veille dite au résumé, un rouge sous veille
