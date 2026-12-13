@@ -206,6 +206,22 @@ import Testing
     #expect(StatutsAffaire.libelle("en_cours", servi: nil, dans: .vides) == ReplisServis.etat, "rien de servi")
 }
 
+/// Les référentiels arrivent dans la langue du lecteur depuis coprofirst v3.150.2 (coprofirst#3392,
+/// #586) : colonnes du Kanban (libellé et forme courte) et états s'affichent tels que servis, les
+/// codes ne changent pas. Aucune table de l'app ne double ces libellés.
+@Test func lesReferentielsServisEnAnglaisSAffichentTelsQuels() throws {
+    let anglais = [
+        ("\"CS (en cours)\", \"libelle_court\": \"CS\"", "\"Board (ongoing)\", \"libelle_court\": \"Board\""),
+        ("\"libelle\": \"Résolu\"", "\"libelle\": \"Resolved\""),
+    ].reduce(FixturesReferentielsAffaires.referentiels) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
+    #expect(anglais != FixturesReferentielsAffaires.referentiels, "la fixture a bien changé")
+    let lu = try Relecture.generee(Components.Schemas.ReferentielsAffaires.self, json: anglais)
+    let lus = ReferentielsAffaires(lu: lu)
+    let conseil = try #require(lus.colonnes.first { $0.id == "cs" })
+    #expect((conseil.libelle, conseil.libelleCourt) == ("Board (ongoing)", "Board"))
+    #expect(StatutsAffaire.libelle("résolu", servi: nil, dans: lus) == "Resolved", "l'ancien état d'une Suite")
+}
+
 /// Glisser une carte au Kanban pose l'état ET son libellé servi : la pastille de la liste
 /// ne garde pas l'ancien (le défaut de la mise à jour immédiate, #105).
 @MainActor

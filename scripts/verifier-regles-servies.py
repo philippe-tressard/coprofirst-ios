@@ -38,6 +38,10 @@ RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 import portee  # noqa: E402  (la liste des dossiers, #341)
 
+#: Le nom d'un TEXTE servi : un libellé (`statutLibelle`, `echeance.libelle`), les badges du fil, la
+#: phrase d'un refus. Un badge seul (`badge`) est une teinte, un code : il n'en est pas.
+_TEXTE_SERVI = r"\w*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie)\w*"
+
 #: (motif, ce qu'on lit à la place). Un motif vise la COPIE, jamais le champ servi :
 #: `lu.colonnesKanban` (le type généré du contrat) reste permis.
 RETIREES: list[tuple[re.Pattern[str], str]] = [
@@ -120,14 +124,15 @@ RETIREES: list[tuple[re.Pattern[str], str]] = [
      "la part servie (`OptionSondage.part`, `options[].part` de GET /sondages/{id})"),
     (re.compile(r"\blue\.prix\b(?!Centimes)"),
      "le prix servi en centimes (`lue.prixCentimes`), rendu par `FormatsDuSite.montant(centimes:)`"),
-    # #583 : un libellé servi arrive dans la langue du lecteur (coprofirst#3389, v3.150.0 : « D-8 »,
-    # « Resolved ») — le comparer à un texte décide sur un mot qui change de langue. On décide sur le
-    # CODE servi (`etat`, `statut`), le libellé ne fait que s'afficher.
-    (re.compile(r'\b\w*[Ll]ibelle\w*\??\s*[!=]=\s*"|"(?:[^"\\]|\\.)*"\s*[!=]=\s*[\w.?]*[Ll]ibelle\w*\b'
-                r'|\b\w*[Ll]ibelle\w*\??\.(?:hasPrefix|hasSuffix|contains|starts|range|compare'
-                r'|caseInsensitiveCompare|localizedCaseInsensitiveContains)\((?:with: |of: )?"'
-                r'|\bswitch\s+[\w.?]*[Ll]ibelle\w*\s*\{'),
-     "le code servi (`etat`, `statut`, `code`) ; un libellé s'affiche tel quel, jamais comparé à un texte"),
+    # #583 : un texte servi arrive dans la langue du lecteur (coprofirst#3389 et #3392, v3.150.0 à
+    # v3.150.4 : « D-8 », « Resolved », les référentiels, un lot ; #3325 : les badges du fil ; #3307 :
+    # la phrase d'un refus) — le comparer à un texte décide sur un mot qui change de langue. On décide
+    # sur le CODE servi (`etat`, `statut`, `type`, `teinte`) ; le texte ne fait que s'afficher.
+    (re.compile(_TEXTE_SERVI.join((r'\b', r'\??\s*[!=]=\s*"|"(?:[^"\\]|\\.)*"\s*[!=]=\s*[\w.?]*', r'\b'
+                                   r'|\b', r'\??\.(?:hasPrefix|hasSuffix|contains|starts|range|compare'
+                                   r'|caseInsensitiveCompare|localizedCaseInsensitiveContains)\((?:with: |of: )?"'
+                                   r'|\bswitch\s+[\w.?]*', r'\s*\{'))),
+     "le code servi (`etat`, `statut`, `type`, `teinte`) ; un texte servi s’affiche tel quel, jamais comparé à un texte"),
 ]
 
 #: chemin → raison. Une dispense dit pourquoi le motif n'y est pas une règle recopiée.
@@ -238,6 +243,8 @@ def autotest() -> int:
         '        let resolue = "Résolu" == detail.statutLibelle',
         "        switch echeance.libelle {",
         '        guard libelle?.contains("Jour J") == false else { return }',
+        '        let urgente = element.badges.contains("Urgent")',
+        '        if erreur.phraseServie == "Le titre est obligatoire." {',
         "    corps += f\"    static let rolesAdminSeul: Set<String> = {_ensemble(_liste(ctx, 'rolesDuDroit', 'adminSeul'))}\\n\"",
     ]
     sains = [
@@ -274,6 +281,8 @@ def autotest() -> int:
         "            of: classe.libelle, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil",
         "        guard let suivi = suiviActualite, !suiviActualiteLibelle.isEmpty else { return nil }",
         '        let titre = libelle ?? "Sans titre"',
+        "        switch badge {",
+        '            badges: item.badges ?? [],',
     ]
     # Les portes : celle sous le plancher refusée, celle au-dessus gardée, le plancher exclu.
     import tempfile
