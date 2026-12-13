@@ -163,7 +163,7 @@ final class PrestatairesUITests: XCTestCase {
         // (#183, #299) ; le contrat dit son état, comme la fiche (#601).
         let contrat = app.elementAcces("contrat.1")
         app.toucher(app.elementAcces("onglet.contrats"), jusqua: contrat)
-        XCTAssertEqual(contrat.value as? String, "replié", "l'état de la carte, dit à VoiceOver (#601)")
+        XCTAssertTrue(contrat.attendre("value == 'replié'"), "l'état de la carte, dit à VoiceOver (#601)")
         app.deplier(contrat)
         XCTAssertTrue(app.libelleAcces("Le contrat").apparait(), "le contrat déplié")
         XCTAssertTrue(app.libelleAcces("↺ Mensuel").exists, "la fréquence servie (`frequence_libelle`, #125)")
