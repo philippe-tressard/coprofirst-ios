@@ -55,7 +55,8 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: Les TABLES DE BUILD lues au-dessus du plancher : comme `TABLES_AU_DESSUS`, mais l'app n'en embarque
 #: rien — un juge de build les lit, comme une pièce de `PIECES_AU_DESSUS`. Aucun serveur ne lit ce
 #: qu'elles disent : une valeur qui change (une traduction relue) se prend, sans la condition d'ajout.
-#: Même retrait au plancher.
+#: Même retrait au plancher. Une table qu'un générateur ÉCRIT dans `CoproFirst/` n'a pas sa place ici :
+#: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
     "catalogueAnglais": (
         "v3.150.1",

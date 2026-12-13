@@ -117,11 +117,11 @@ def confrontes(catalogue: dict, du_site: dict[str, str], contextes: dict[str, st
 
 def fautes_de_contexte(catalogue: dict, du_site: dict[str, str], contextes: dict[str, str]) -> list[str]:
     """Une clé à contexte absente du site, une déclaration morte, un contexte qui s'afficherait. PURE."""
-    sortie, textes = [], catalogue.get("strings", {})
+    sortie, textes, idx = [], catalogue.get("strings", {}), index(du_site)
     for cle, contexte in contextes.items():
         if cle not in textes:
             sortie.append(f"CONTEXTES : « {cle} » ne sert plus — absent du catalogue de l'app")
-        elif f"{francais(cle, textes[cle])}|{contexte}" not in du_site:
+        elif rangs_app(francais(cle, textes[cle])) + f"|{contexte}" not in idx:  # rangée, comme `confrontes`
             sortie.append(f"CONTEXTES : « {francais(cle, textes[cle])}|{contexte} » absente du catalogue du site")
     for cle, entree in textes.items():
         if any(isinstance(t, str) and CONTEXTE.search(t) for t in (cle, francais(cle, entree), cat.anglais(entree))):
@@ -230,6 +230,9 @@ def autotest() -> None:
     def ctx(cle, en, fr=None, contextes=None):
         return len(fautes({"strings": {cle: _entree(fr, en)}}, site, {}, contextes or {})[1])
     assert ctx("Objet (courriel)", "Subject", fr="Objet", contextes={"Objet (courriel)": "courriel"}) == 0, "contexte"
+    site["L’objet|courriel"] = "The subject"
+    assert ctx("L'objet (c)", "The subject", fr="L'objet", contextes={"L'objet (c)": "courriel"}) == 0, "rangée"
+    del site["L’objet|courriel"]
     assert ctx("Objet (courriel)", "Object", fr="Objet", contextes={"Objet (courriel)": "courriel"}) == 1, "faux"
     assert ctx("Titre (r)", "Title", fr="Titre", contextes={"Titre (r)": "rubrique"}) == 1, "contexte absent du site"
     assert ctx("Bonjour", "Hello", contextes={"Objet (courriel)": "courriel"}) == 1, "déclaration de contexte morte"

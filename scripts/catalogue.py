@@ -482,8 +482,9 @@ def main(arguments: list[str]) -> int:
     if commande == "verifier":
         glossaire = json.loads(GLOSSAIRE.read_text(encoding="utf-8"))["termes"]
         erreurs = fautes(catalogue, glossaire) + [
-            f"❌ « {cle} » : clé nommée par le serveur (CLES_DU_SERVEUR) absente du catalogue — l'y ajouter, traduite"
-            for cle in CLES_DU_SERVEUR if cle not in catalogue["strings"]] + invites_sans_anglais(
+            f"❌ « {cle} » : clé nommée par le serveur (CLES_DU_SERVEUR) absente du catalogue, ou sans anglais — "
+            "l'y ajouter, traduite : sinon la bannière reste en français"
+            for cle in CLES_DU_SERVEUR if anglais(catalogue["strings"].get(cle, {})) is None] + invites_sans_anglais(
             PROJET.read_text(encoding="utf-8"), lire(INVITES))
         traduites = sum(anglais(e) is not None for e in catalogue["strings"].values())
         print("\n".join(erreurs) or f"✅ catalogue : {len(catalogue['strings'])} clés, {traduites} traduites, "
