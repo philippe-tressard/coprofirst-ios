@@ -534,6 +534,16 @@
         }
       }
     },
+    "%@ sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
     "%@ sur %@%@%@ au conseil syndical" : {
       "localizations" : {
         "en" : {
@@ -5414,6 +5424,16 @@
         }
       }
     },
+    "Défilement automatique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrolling automatically"
+          }
+        }
+      }
+    },
     "Déjà lues" : {
       "localizations" : {
         "en" : {
@@ -5720,6 +5740,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moving out"
+          }
+        }
+      }
+    },
+    "En pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
           }
         }
       }
@@ -6520,6 +6550,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Principal manager"
+          }
+        }
+      }
+    },
+    "Glissez vers le haut ou le bas pour faire défiler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe up or down to scroll"
           }
         }
       }
@@ -7900,6 +7940,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reading the rules…"
+          }
+        }
+      }
+    },
+    "Lecture/Pause pour l'arrêter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play/Pause to stop it"
+          }
+        }
+      }
+    },
+    "Lecture/Pause pour relire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play/Pause to read again"
+          }
+        }
+      }
+    },
+    "Lecture/Pause pour reprendre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play/Pause to resume"
           }
         }
       }
@@ -11735,6 +11805,16 @@
         }
       }
     },
+    "Réglages" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
     "Répondez dans l'app" : {
       "localizations" : {
         "en" : {
@@ -13247,6 +13327,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deselect all"
+          }
+        }
+      }
+    },
+    "Tout est lu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All read"
           }
         }
       }

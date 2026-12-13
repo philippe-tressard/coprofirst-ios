@@ -24,7 +24,7 @@ struct ElementDuHall: Identifiable, Hashable, Sendable {
     let registre: RegistreDuFil
     let titre: String
     /// Le détail servi, en HTML assaini ou en texte : `TexteDuSite.apercu` sur la tuile,
-    /// `TexteRiche` dans la mise en avant.
+    /// `TexteRiche` à la lecture d'une tuile ouverte (#582).
     let detail: String?
     let date: Date
     /// Le délai servi (`meta.affaire.echeance.libelle` : « J-2 », « Jour J »), tel quel.
@@ -45,7 +45,7 @@ struct SondageALaUne: Hashable, Sendable {
     let question: String
     let votants: Int
     let lien: String
-    /// Sa description servie (HTML assaini), lue dans la mise en avant.
+    /// Sa description servie (HTML assaini), lue à l'ouverture de la tuile (#582).
     var detail: String?
 }
 

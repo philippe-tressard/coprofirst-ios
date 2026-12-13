@@ -71,10 +71,27 @@ enum EcranDeHall {
         return nombre > 1 ? Langue.texte("\(affiche) soutiens") : Langue.texte("\(affiche) soutien")
     }
     static func codeQR(_ titre: String) -> String { Langue.texte("Code QR : ouvrir « \(titre) » dans l'app") }
+    static func photos(_ nombre: Int) -> String {
+        nombre > 1 ? Langue.texte("\(String(nombre)) photos") : Langue.texte("1 photo")
+    }
+    /// La place de la première carte du carrousel dans le reste du Fil : « 5 sur 12 ».
+    static func position(_ premiere: Int, sur total: Int) -> String {
+        Langue.texte("\(String(premiere + 1)) sur \(String(total))")
+    }
+
+    // La télécommande (#582) : la barre des menus, et la lecture d'une tuile ouverte.
+    static var accueil: String { Langue.texte("Accueil") }
+    static var reglages: String { Langue.texte("Réglages") }
+    static var lectureAutomatique: String { Langue.texte("Défilement automatique") }
+    static var lectureEnPause: String { Langue.texte("En pause") }
+    static var lectureFinie: String { Langue.texte("Tout est lu") }
+    static var pourArreter: String { Langue.texte("Lecture/Pause pour l'arrêter") }
+    static var pourReprendre: String { Langue.texte("Lecture/Pause pour reprendre") }
+    static var pourRelire: String { Langue.texte("Lecture/Pause pour relire") }
+    static var glisserPourDefiler: String { Langue.texte("Glissez vers le haut ou le bas pour faire défiler") }
 
     // « Désappairer » (lot 5) : un geste local ; couper l'accès se fait là où il a été donné,
-    // le profil du compte (#443). Le même dialogue offre « À propos » (#320) : aucun bouton à
-    // l'écran pendant la diffusion.
+    // le profil du compte (#443). Il vit dans Réglages, avec « À propos » (#320, #582).
     static var desappairer: String { Langue.texte("Désappairer") }
     static var gestesTitre: String { Langue.texte("Cette TV") }
     static var desappairerMessage: String {
