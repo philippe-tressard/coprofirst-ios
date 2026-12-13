@@ -139,6 +139,11 @@ def _echecs_attendus(resume: dict) -> int:
     return int(resume.get("expectedFailures", 0))
 
 
+def _dont_prevus(prevus: int) -> str:
+    """Les échecs attendus dits à part, pour que le compte se compare au xcresult."""
+    return f" et {prevus} en échec attendu" if prevus else ""
+
+
 def relance_verte(resume: dict, attendus: int) -> tuple[bool, str]:
     """La relance est verte si son résumé compte exactement les tests relancés, tous passés.
 
@@ -148,11 +153,11 @@ def relance_verte(resume: dict, attendus: int) -> tuple[bool, str]:
     """
     try:
         passes, rates, resultat = int(resume["passedTests"]), int(resume["failedTests"]), resume["result"]
-        passes += _echecs_attendus(resume)
+        prevus = _echecs_attendus(resume)
     except (KeyError, TypeError, ValueError) as erreur:
         return False, f"INCONNU : résumé de la relance illisible ({erreur!r})"
-    if resultat == "Passed" and rates == 0 and passes == attendus:
-        return True, f"{passes} test(s) rejoué(s), tous verts"
+    if resultat == "Passed" and rates == 0 and passes + prevus == attendus:
+        return True, f"{passes + prevus} test(s) rejoué(s), tous verts{_dont_prevus(prevus)}"
     return False, f"relance : {resultat}, {passes} passé(s) et {rates} en échec pour {attendus} relancé(s)"
 
 
@@ -166,16 +171,16 @@ def joues(resume: dict) -> tuple[int, str]:
     """
     try:
         passes, rates, resultat = int(resume["passedTests"]), int(resume["failedTests"]), resume["result"]
-        passes += _echecs_attendus(resume)
+        prevus = _echecs_attendus(resume)
         sautes = int(resume.get("skippedTests", 0))
     except (KeyError, TypeError, ValueError, AttributeError) as erreur:
         return 2, f"INCONNU : résumé de xcresult illisible ({erreur!r})"
-    if passes + rates == 0:
+    if passes + prevus + rates == 0:
         return 2, (f"INCONNU : aucun test joué ({sautes} sauté(s)) — un filtre -only-testing qui ne vise aucun "
                    "test sort en 0 sans rien jouer. Un filtre par argument, à la forme Cible/Classe[/méthode].")
     if rates or resultat != "Passed":
         return 2, f"INCONNU : xcodebuild sort en 0, son résumé dit {resultat} et {rates} test(s) en échec"
-    return 0, f"{passes} passé(s), {sautes} sauté(s)"
+    return 0, f"{passes} passé(s){_dont_prevus(prevus)}, {sautes} sauté(s)"
 
 
 #: Un test JOUÉ : passé, tombé, ou tombé comme prévu — pas sauté.
