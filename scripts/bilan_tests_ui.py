@@ -69,6 +69,15 @@ CAUSES_RELANCE = {
     # vivante. Au poste, c'est aussi l'effet de la veille (#322) : le résumé la dit à part.
     "Failed to synthesize event: Timed out while synthesizing event":
         "synthèse d'un événement expirée (simulateur du runner)",
+    # #580, run 48997981014 (job 150711838234, Échantillon iPad) : le même blocage que #474 dans
+    # « Check for interrupting elements », dit par une autre phrase — l'attribut nommé, mesuré tel quel.
+    "Failed to get list of active applications: Timed out while fetching attributes "
+    "'XC_kAXXCAttributeFocusedApplications'":
+        "liste des apps actives expirée (attribut des apps au premier plan, canal d'accessibilité du runner)",
+    # #557, run 48788724897 (Interface 3/6) : la capture d'écran expire juste après une attente
+    # réussie, l'app vivante ; le même test est vert au poste, à la même tête, sous le système de la CI.
+    "Failed to get screenshot: Timed out while requesting screenshot":
+        "capture d'écran expirée (runner saturé)",
 }
 #: Au-delà, ce n'est plus un accroc du runner : le run reste rouge.
 PLAFOND_TESTS = 2
