@@ -208,10 +208,7 @@ private struct LienExterne: View {
             .foregroundStyle(palette.primary)
             .padding(.horizontal, 14)
             .frame(minHeight: Mise.cible)
-            .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous).strokeBorder(palette.border)
-            }
+            .surface(contour: palette.border)
         }
         .accessibilityHint("Ouvre un lien hors de l'app")
     }

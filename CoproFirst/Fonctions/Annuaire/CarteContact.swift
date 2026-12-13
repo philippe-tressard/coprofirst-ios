@@ -61,12 +61,8 @@ struct CarteContact<Detail: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
-        .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
-        .overlay {
-            // Le gestionnaire principal : un liseré de la couleur d'accent, comme sur le site.
-            RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
-                .strokeBorder(principal ? palette.accent : palette.border, lineWidth: principal ? 2 : 1)
-        }
+        // Le gestionnaire principal : un liseré de la couleur d'accent, comme sur le site.
+        .surface(contour: principal ? palette.accent : palette.border, epaisseur: principal ? 2 : 1)
     }
 }
 

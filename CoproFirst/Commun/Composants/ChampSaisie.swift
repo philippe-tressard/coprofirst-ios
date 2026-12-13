@@ -20,11 +20,7 @@ struct ChampSaisie<Champ: View>: View {
                 .foregroundStyle(palette.text)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 50)
-                .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
-                        .strokeBorder(enErreur ? palette.danger : palette.borderChamp, lineWidth: 1)
-                }
+                .surface(contour: enErreur ? palette.danger : palette.borderChamp)
                 .accessibilityLabel(Text(libelle.capitalized(with: Langue.courante.locale)))
         }
     }
