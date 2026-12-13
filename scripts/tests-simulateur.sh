@@ -20,8 +20,9 @@
 #     test d'interface tombé sur une cause déclarée — la liste et le plafond font
 #     foi dans scripts/bilan_tests_ui.py (CAUSES_RELANCE, PLAFOND_TESTS). La
 #     relance se déclare au résumé et en annotation ; jamais une relance muette ;
-#     un runner jamais initialisé, AUCUN test joué (scripts/demarrage_runner.py, #50) :
-#     c'est le passage entier qui se rejoue, sans rebuild — cette relance est alors la seule ;
+#     un runner jamais initialisé, AUCUN test joué (scripts/demarrage_runner.py, #50), ou
+#     l'app jamais lancée, même coupé au silence (#591) : c'est le passage entier qui se
+#     rejoue, sans rebuild, simulateur redémarré — cette relance est alors la seule ;
 #   - un passage sorti en 0 n'est vert que s'il a JOUÉ des tests : le compte se lit au
 #     résumé de xcresult et se dit au résumé du run ; zéro test, ou un résumé qui ne
 #     se lit pas, c'est INCONNU, sortie 2 (#96). Et CHAQUE filtre `-only-testing:` doit
@@ -147,6 +148,16 @@ demarrer_simulateur() {
     return 1
   fi
   echo "Simulateur $udid démarré avant le build ($(date -u +%H:%M:%S) UTC)."
+}
+
+# Le simulateur éteint puis redémarré, avant la relance d'un passage qui n'a jamais lancé l'app
+# (#591) : la relance retrouverait sinon le même simulateur bloqué. L'extinction de fin suit
+# l'état d'AVANT le passage, pas ce redémarrage.
+redemarrer_simulateur() {
+  local a_eteindre=$A_ETEINDRE
+  "$XCRUN" simctl shutdown "${DESTINATION##*id=}" > /dev/null 2>&1
+  demarrer_simulateur || return 1
+  A_ETEINDRE=$a_eteindre
 }
 
 # Les apps du projet installées sur ce simulateur (identifiants `fr.coprofirst.app…`). Sortie 2
@@ -367,19 +378,24 @@ jouer_passage() {
   local debut=$SECONDS code seuls decision
   lancer "$RESULTATS/tests.log" "$premier" "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
   code=$?
-  [ ! -e "$RESULTATS/coupe" ] || return 2
-  # Le runner n'a pas démarré, aucun test joué (#50, « AX loaded notification ») : le
-  # passage se rejoue UNE fois, sans rebuild, déclaré — et c'est la seule relance permise.
+  # Le runner n'a pas démarré (#50, « AX loaded notification »), ou le simulateur n'a jamais lancé
+  # l'app (#591) : aucun test n'a joué l'app. Le passage se rejoue UNE fois, sans rebuild,
+  # simulateur redémarré, déclaré — même coupé au silence, jamais à l'échéance du job — et c'est la
+  # seule relance permise.
   local relance_faite=""
-  if [ "$code" -ne 0 ] && motif=$(python3 -I scripts/demarrage_runner.py "$RESULTATS/tests.log"); then
-    echo "::warning title=Relance déclarée (#50)::$motif — le passage rejoué une fois, sans rebuild."
-    echo "**Relance déclarée (#50)** : $motif — le passage rejoué une fois, sans rebuild." >> "$RESUME"
-    mv "$RESULTATS/tests.log" "$RESULTATS/demarrage.log" && rm -rf "$RESULTATS/tests.xcresult"
+  if [ "$code" -ne 0 ] && { [ ! -e "$RESULTATS/coupe" ] || grep -qF "xcodebuild — muet depuis" "$RESULTATS/tests.log"; } \
+      && motif=$(python3 -I scripts/demarrage_runner.py "$RESULTATS/tests.log"); then
+    echo "::warning title=Relance déclarée (#50, #591)::$motif — le passage rejoué une fois, sans rebuild, simulateur redémarré."
+    echo "**Relance déclarée (#50, #591)** : $motif — le passage rejoué une fois, sans rebuild, simulateur redémarré." >> "$RESUME"
+    mv "$RESULTATS/tests.log" "$RESULTATS/demarrage.log" && rm -rf "$RESULTATS/tests.xcresult" "$RESULTATS/coupe"
+    redemarrer_simulateur || return 1
+    desinstaller | tee -a "$RESUME"
+    [ "${PIPESTATUS[0]}" -eq 0 ] || return 2
     lancer "$RESULTATS/tests.log" test-without-building "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
     code=$?
-    [ ! -e "$RESULTATS/coupe" ] || return 2
     relance_faite=oui
   fi
+  [ ! -e "$RESULTATS/coupe" ] || return 2
   python3 -I scripts/bilan_tests_ui.py lenteurs "$RESULTATS/tests.log" "$RESUME"
   # Un ROUGE ne prouve pas plus qu'un vert : sur un binaire périmé, il juge un autre code, et
   # sa relance (sans rebuild) rejouerait le même (#328 : au poste, le 23/11, un mutant rouge a
