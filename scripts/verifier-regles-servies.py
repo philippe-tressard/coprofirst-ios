@@ -128,11 +128,15 @@ RETIREES: list[tuple[re.Pattern[str], str]] = [
     # v3.150.4 : « D-8 », « Resolved », les référentiels, un lot ; #3325 : les badges du fil ; #3307 :
     # la phrase d'un refus) — le comparer à un texte décide sur un mot qui change de langue. On décide
     # sur le CODE servi (`etat`, `statut`, `type`, `teinte`) ; le texte ne fait que s'afficher.
-    (re.compile(_TEXTE_SERVI.join((r'\b', r'\??\s*[!=]=\s*"|"(?:[^"\\]|\\.)*"\s*[!=]=\s*[\w.?]*', r'\b'
+    # Un appel sans argument peut s'intercaler (`.lowercased()`) ; l'autre côté est un littéral NON
+    # vide (`== ""` teste le vide) ou un texte de l'app (`Langue.texte(`). Hors portée, dit ici : un
+    # `switch` sur un tuple ou un appel, une comparaison à une constante nommée.
+    (re.compile(_TEXTE_SERVI.join((r'\b', r'(?:\??\.\w+\(\))*\??\s*[!=]=\s*(?:"(?!")|Langue\.texte\()'
+                                   r'|"(?:[^"\\]|\\.)+"\s*[!=]=\s*[\w.?]*', r'\b'
                                    r'|\b', r'\??\.(?:hasPrefix|hasSuffix|contains|starts|range|compare'
                                    r'|caseInsensitiveCompare|localizedCaseInsensitiveContains)\((?:with: |of: )?"'
                                    r'|\bswitch\s+[\w.?]*', r'\s*\{'))),
-     "le code servi (`etat`, `statut`, `type`, `teinte`) ; un texte servi s’affiche tel quel, jamais comparé à un texte"),
+     "le code servi (`etat`, `statut`, `type`, `teinte`) ; un texte servi s'affiche tel quel, jamais comparé à un texte"),
 ]
 
 #: chemin → raison. Une dispense dit pourquoi le motif n'y est pas une règle recopiée.
@@ -245,6 +249,8 @@ def autotest() -> int:
         '        guard libelle?.contains("Jour J") == false else { return }',
         '        let urgente = element.badges.contains("Urgent")',
         '        if erreur.phraseServie == "Le titre est obligatoire." {',
+        '        if lue.statutLibelle.lowercased() == "résolu" {',
+        '        let passee = echeance.libelle == Langue.texte("Passé")',
         "    corps += f\"    static let rolesAdminSeul: Set<String> = {_ensemble(_liste(ctx, 'rolesDuDroit', 'adminSeul'))}\\n\"",
     ]
     sains = [
@@ -283,6 +289,7 @@ def autotest() -> int:
         '        let titre = libelle ?? "Sans titre"',
         "        switch badge {",
         '            badges: item.badges ?? [],',
+        '        guard lue.statutLibelle != "" else { return nil }',
     ]
     # Les portes : celle sous le plancher refusée, celle au-dessus gardée, le plancher exclu.
     import tempfile

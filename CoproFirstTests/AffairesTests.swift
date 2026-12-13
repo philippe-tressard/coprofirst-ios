@@ -210,11 +210,16 @@ import Testing
 /// #586) : colonnes du Kanban (libellé et forme courte) et états s'affichent tels que servis, les
 /// codes ne changent pas. Aucune table de l'app ne double ces libellés.
 @Test func lesReferentielsServisEnAnglaisSAffichentTelsQuels() throws {
-    let anglais = [
+    let remplacements = [
         ("\"CS (en cours)\", \"libelle_court\": \"CS\"", "\"Board (ongoing)\", \"libelle_court\": \"Board\""),
         ("\"libelle\": \"Résolu\"", "\"libelle\": \"Resolved\""),
-    ].reduce(FixturesReferentielsAffaires.referentiels) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
-    #expect(anglais != FixturesReferentielsAffaires.referentiels, "la fixture a bien changé")
+    ]
+    for (francais, _) in remplacements {
+        #expect(FixturesReferentielsAffaires.referentiels.contains(francais), "la fixture porte \(francais)")
+    }
+    let anglais = remplacements.reduce(FixturesReferentielsAffaires.referentiels) {
+        $0.replacingOccurrences(of: $1.0, with: $1.1)
+    }
     let lu = try Relecture.generee(Components.Schemas.ReferentielsAffaires.self, json: anglais)
     let lus = ReferentielsAffaires(lu: lu)
     let conseil = try #require(lus.colonnes.first { $0.id == "cs" })
