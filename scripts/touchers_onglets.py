@@ -103,11 +103,11 @@ POINTS_COMMUNS = {
 OUVRIR_AFFAIRE = "app.ouvrirAffaire(carte, numero:) (AttenteDetailAffaire.swift, #458)"
 #: L'attente du détail chargé d'une affaire.
 ATTENTE_DETAIL = re.compile(r"(?<![\w])attendreDetailAffaire\s*\(")
-#: Un `tap()` direct qui finit le texte lu.
 #: Une touche du clavier matériel (#589), et le seul fichier où elle s'écrit nue : son point commun.
 TOUCHE = re.compile(r"(?<![\w])typeKey\s*\(")
 TOUCHE_CHEZ = "CoproFirstUITests/AttenteClavier.swift"
 TOUCHE_JUSQUA = "app.toucheClavier(touche, modificateurs, jusqua: effet) (AttenteClavier.swift, #589)"
+#: Un `tap()` direct qui finit le texte lu.
 TAP_FINAL = re.compile(r"\.tap\(\)\s*$")
 #: Le conseil à une aide `ouvrir…` qui finit par un geste nu (#532).
 OUVRIR_JUSQUA = "app.toucher(élément, jusqua: ce que montre la page ouverte) (#532)"
