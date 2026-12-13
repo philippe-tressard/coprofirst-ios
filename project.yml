@@ -219,6 +219,8 @@ targets:
       - path: CoproFirst/Fonctions/Notifications/NotificationRecue.swift
       - path: CoproFirst/Fonctions/Notifications/TypeNotification.swift
       - path: CoproFirst/Fonctions/Notifications/Genere/TypesNotification.swift
+      # Les mots de la cloche, que le menu Alertes reprend (#582) : « Aujourd'hui », « Plus anciennes ».
+      - path: CoproFirst/Fonctions/Notifications/TextesNotifications.swift
       # Ses données simulées (Debug) : les jeux de démo du Fil, de la cloche et de la
       # Communauté, et la photo dessinée de l'API simulée — ceux de l'iPhone, jamais une copie.
       - path: CoproFirst/Donnees/Apercu.swift

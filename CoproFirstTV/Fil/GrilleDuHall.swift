@@ -13,8 +13,10 @@ enum TuileDuHall: Identifiable, Hashable, Sendable {
     case sondage(SondageALaUne)
     case idee(IdeeALaUne)
     case annonce(AnnonceALaUne)
-    /// Une carte du reste du Fil, dans le carrousel.
+    /// Une carte du reste du Fil, dans le carrousel — et chaque élément du menu Fil (#582).
     case carte(ElementDuHall)
+    /// Une alerte de la cloche, seule : une ligne du menu Alertes (#582).
+    case alerte(NotificationRecue)
 
     var id: String {
         switch self {
@@ -25,6 +27,7 @@ enum TuileDuHall: Identifiable, Hashable, Sendable {
         case .idee(let idee): "idee.\(idee.id)"
         case .annonce(let annonce): "annonce.\(annonce.id)"
         case .carte(let element): "\(Self.prefixeCarte)\(element.id)"
+        case .alerte(let alerte): "alerte.\(alerte.id)"
         }
     }
 

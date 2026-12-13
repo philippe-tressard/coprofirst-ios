@@ -242,6 +242,16 @@
         }
       }
     },
+    "%@ en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ active"
+          }
+        }
+      }
+    },
     "%@ en retard" : {
       "localizations" : {
         "en" : {
@@ -443,6 +453,26 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "%@ ouvert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ open"
+          }
+        }
+      }
+    },
+    "%@ ouverts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ open"
+          }
+        }
+      }
     },
     "%@ photos" : {
       "localizations" : {
@@ -963,16 +993,6 @@
     },
     "01/01/2026" : {
       "shouldTranslate" : false
-    },
-    "1 non lue" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 unread"
-          }
-        }
-      }
     },
     "1 nouvelle alerte" : {
       "localizations" : {
@@ -3934,6 +3954,16 @@
         }
       }
     },
+    "Cliquez pour lire en entier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to read in full"
+          }
+        }
+      }
+    },
     "Clore cette affaire ?" : {
       "localizations" : {
         "en" : {
@@ -6344,6 +6374,16 @@
         }
       }
     },
+    "Fil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feed"
+          }
+        }
+      }
+    },
     "Fil d'activité" : {
       "localizations" : {
         "en" : {
@@ -6690,6 +6730,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idea submitted!"
+          }
+        }
+      }
+    },
+    "Idées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideas"
           }
         }
       }
@@ -7574,6 +7624,16 @@
         }
       }
     },
+    "Le Fil est vide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The feed is empty"
+          }
+        }
+      }
+    },
     "Le Manuel utilisateur vous guide pas à pas." : {
       "localizations" : {
         "en" : {
@@ -8030,6 +8090,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Online calendars are not available."
+          }
+        }
+      }
+    },
+    "Les alertes de votre cloche s'afficheront ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts from your bell will appear here."
           }
         }
       }
@@ -11675,6 +11745,16 @@
         }
       }
     },
+    "Rien dans la Communauté pour l'instant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in the Community yet"
+          }
+        }
+      }
+    },
     "Rien de coché pour l’instant." : {
       "localizations" : {
         "en" : {
@@ -13317,6 +13397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All types"
+          }
+        }
+      }
+    },
+    "Tout" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
           }
         }
       }

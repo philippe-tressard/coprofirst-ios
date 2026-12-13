@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.135.0 (commit b5acee75545bc897cfed675ffe2ed1a434282c14), front/src/lib/plateforme.ts, piedDePage.ts.
+// Source : philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), front/src/lib/plateforme.ts, piedDePage.ts.
 // swiftlint:disable line_length
 
 /// Ce que le pied de page du site dit sur chaque page : le logiciel, sa licence, ses liens.

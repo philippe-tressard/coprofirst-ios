@@ -26,10 +26,11 @@ struct EcranDeHallView: View {
                 .id(residence.adresse)
             case .diffusion(let appairage):
                 // Le Fil du compte, avec le jeton « tv » (#443, maquette 5.2 de #429).
-                DiffusionDuFilView(appairage: appairage, service: hall.service, reglages: reglages) { hall.retirer() }
+                // Chaque menu vu, sous le chemin de sa page du site (#456, #582).
+                DiffusionDuFilView(
+                    appairage: appairage, service: hall.service, reglages: reglages, audience: hall.audience
+                ) { hall.retirer() }
                     .id(appairage.jeton)
-                    // Le Fil vu, sous son chemin du site (#456).
-                    .pageVueDeLAppareil(CheminDuSite.fil, mesure: hall.audience)
                     .task(id: appairage.jeton) { await hall.relireLaVersion() }
             }
         }
