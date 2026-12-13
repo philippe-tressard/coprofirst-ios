@@ -383,7 +383,7 @@ jouer_passage() {
   # simulateur redémarré, déclaré — même coupé au silence, jamais à l'échéance du job — et c'est la
   # seule relance permise.
   local relance_faite=""
-  if [ "$code" -ne 0 ] && { [ ! -e "$RESULTATS/coupe" ] || grep -qF "xcodebuild — muet depuis" "$RESULTATS/tests.log"; } \
+  if [ "$code" -ne 0 ] && { [ ! -e "$RESULTATS/coupe" ] || [ "$(cat "$RESULTATS/coupe")" = silence ]; } \
       && motif=$(python3 -I scripts/demarrage_runner.py "$RESULTATS/tests.log"); then
     echo "::warning title=Relance déclarée (#50, #591)::$motif — le passage rejoué une fois, sans rebuild, simulateur redémarré."
     echo "**Relance déclarée (#50, #591)** : $motif — le passage rejoué une fois, sans rebuild, simulateur redémarré." >> "$RESUME"
