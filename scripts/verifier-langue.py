@@ -154,7 +154,7 @@ def document_json(texte: str) -> bool:
     """Un document JSON entier (`{…}`, `[…]`) : une donnée que l'app LIT — la copie embarquée de la
     vitrine (#592) —, jamais un texte qu'elle affiche tel quel."""
     propre = texte.strip()
-    if not propre[:1] in "{[":
+    if propre[:1] not in ("{", "["):
         return False
     try:
         json.loads(propre)
