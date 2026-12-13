@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
 
 /// Les formats du site, à la MÊME règle que lui (#37) — la locale de la langue appliquée
@@ -172,20 +173,17 @@ enum FormatsDuSite {
         Date.FormatStyle(date: .omitted, time: .omitted, locale: locale, timeZone: paris)
     }
 
-    /// Une chaîne ISO lue comme le navigateur la lit (`new Date(d)`) :
-    /// - un JOUR seul (« 2026-04-10 ») est minuit UTC ;
-    /// - un horodatage avec `Z` ou un décalage est absolu ;
-    /// - un horodatage SANS fuseau est l'heure locale du navigateur — celle de Paris
-    ///   pour le site : c'est elle qui est retenue ici.
+    /// Une chaîne ISO servie, lue à UNE règle, celle du serveur et du client généré (#603) :
+    /// - un JOUR seul (« 2026-04-10 ») est minuit UTC, comme `new Date(d)` du site ;
+    /// - un horodatage passe par `TranscodeurDates`, la lecture des champs `date-time` : avec
+    ///   `Z` ou un décalage, absolu ; SANS fuseau, UTC — l'heure de la base, à laquelle le
+    ///   serveur ajoute `Z` dans toute réponse (`reponse_utc.py`, coprofirst v3.149.3), comme
+    ///   l'Android lit le client. Jamais l'heure de Paris : une chaîne nue lue ici et par le
+    ///   client donnerait deux instants.
     static func lire(_ iso: String?) -> Date? {
         guard let iso, !iso.isEmpty else { return nil }
         if iso.count == 10 { return analyser(iso, motif: "yyyy-MM-dd", fuseau: .gmt) }
-        if let absolu = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(iso) { return absolu }
-        if let absolu = try? Date.ISO8601FormatStyle().parse(iso) { return absolu }
-        for motif in ["yyyy-MM-dd'T'HH:mm:ss.SSSSSS", "yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss"] {
-            if let local = analyser(iso, motif: motif, fuseau: paris) { return local }
-        }
-        return nil
+        return try? TranscodeurDates().decode(iso)
     }
 
     private static func analyser(_ texte: String, motif: String, fuseau: TimeZone) -> Date? {

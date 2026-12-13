@@ -17,7 +17,7 @@ enum FixturesCorrectionSuite {
     /// Suite plus récente a passé l'affaire à « Résolu » : l'affaire reste où elle est, la
     /// réponse le dit et propose l'état.
     static let nonSuivie = #"""
-        {"id": 1, "ticket_id": 41, "type": "etat", "cree_le": "2026-11-09T10:00:00",
+        {"id": 1, "ticket_id": 41, "type": "etat", "cree_le": "2026-11-09T10:00:00Z",
          "auteur_nom": "Le conseil syndical", "ancien_statut": "ouvert", "nouveau_statut": "chez_prestataire",
          "statut_avant": "ouvert", "nouveau_statut_libelle": "Chez le prestataire",
          "perimetre_precise_libelle": "", "peut_modifier": true, "peut_supprimer": false,
