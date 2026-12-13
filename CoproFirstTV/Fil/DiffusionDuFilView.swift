@@ -14,6 +14,8 @@ struct ReglagesDuHall: Equatable {
     var grandTexte = false
     /// Une tuile ouverte dès le lancement (`-ouvrir <tuile>`), pour les captures de la lecture.
     var ouverte: String?
+    /// Le menu choisi au lancement (`-onglet alertes|fil|communaute|reglages`), pour les captures.
+    var onglet: NavigationTV.Onglet?
 }
 
 extension EnvironmentValues {
@@ -21,23 +23,26 @@ extension EnvironmentValues {
 }
 
 /// La TV du compte (#429, #443), maniée à la télécommande (#582) : la barre des menus de tvOS
-/// en haut — Accueil, Réglages —, le Fil en tuiles à l'Accueil, et la tuile ouverte d'un clic,
-/// en plein écran. Deux minutes sans geste : retour à l'Accueil (`NavigationTV`).
+/// en haut — Accueil, Alertes, Fil, Communauté, Réglages —, le Fil en tuiles à l'Accueil, chaque
+/// zone en entier dans son menu, et la tuile ouverte d'un clic, en plein écran. Deux minutes sans
+/// geste : retour à l'Accueil (`NavigationTV`).
 struct DiffusionDuFilView: View {
     @State private var diffusion: DiffusionDuFil
     @State private var navigation = NavigationTV()
+    let audience: MesureAudience<MemoireEcran.Appairage>
     let retire: () -> Void
     @Environment(\.accessibilityReduceMotion) private var mouvementReduitDuSysteme
     @Environment(\.reglagesDuHall) private var reglages
 
     init(
         appairage: MemoireEcran.Appairage, service: any ServiceFilDuHall, reglages: ReglagesDuHall,
-        retire: @escaping () -> Void
+        audience: MesureAudience<MemoireEcran.Appairage>, retire: @escaping () -> Void
     ) {
         _diffusion = State(
             initialValue: DiffusionDuFil(
                 residence: appairage.residence, jeton: appairage.jeton, service: service,
                 sansCadence: reglages.sansCadence))
+        self.audience = audience
         self.retire = retire
     }
 
@@ -47,8 +52,13 @@ struct DiffusionDuFilView: View {
         @Bindable var navigation = navigation
         TabView(selection: $navigation.onglet) {
             AccueilTVView(diffusion: diffusion, navigation: navigation, reduit: reduit)
-                .tabItem { Text(EcranDeHall.accueil) }
-                .tag(NavigationTV.Onglet.accueil)
+                .menu(.accueil, EcranDeHall.accueil, vu: CheminDuSite.fil, audience)
+            MenuAlertesView(diffusion: diffusion, navigation: navigation)
+                .menu(.alertes, EcranDeHall.alertes, vu: CheminDuSite.notifications, audience)
+            MenuFilView(diffusion: diffusion, navigation: navigation)
+                .menu(.fil, EcranDeHall.fil, vu: CheminDuSite.fil, audience)
+            MenuCommunauteView(diffusion: diffusion, navigation: navigation)
+                .menu(.communaute, EcranDeHall.communaute, vu: CheminDuSite.page(CheminDuSite.pageCommunaute), audience)
             ReglagesTVView(residence: diffusion.residence.nom, retire: retire)
                 .tabItem { Text(EcranDeHall.reglages) }
                 .tag(NavigationTV.Onglet.reglages)
@@ -71,6 +81,7 @@ struct DiffusionDuFilView: View {
             navigation.inactif()
         }
         .task(id: diffusion.lue) { ouvrirAuLancement() }
+        .onAppear { if let onglet = reglages.onglet { navigation.onglet = onglet } }
     }
 
     /// La tuile ouverte, que Retour referme (la présentation plein écran le fait d'elle-même).
@@ -83,9 +94,23 @@ struct DiffusionDuFilView: View {
         guard let id = reglages.ouverte, diffusion.lue else { return }
         let grille = diffusion.grille
         let tuiles = grille.haut + grille.milieu + grille.reste.map(TuileDuHall.carte)
+            + diffusion.fil.cloche.map(TuileDuHall.alerte)
         if let tuile = tuiles.first(where: { $0.id == id }) {
             navigation.ouvrir(tuile)
         }
+    }
+}
+
+private extension View {
+    /// Un menu de la barre : son libellé, sa place, et sa page vue sous le chemin de son
+    /// équivalent du site (#456) — une par visite du menu.
+    func menu(
+        _ onglet: NavigationTV.Onglet, _ libelle: String, vu chemin: String?,
+        _ audience: MesureAudience<MemoireEcran.Appairage>
+    ) -> some View {
+        tabItem { Text(libelle) }
+            .tag(onglet)
+            .pageVueDeLAppareil(chemin, mesure: audience)
     }
 }
 

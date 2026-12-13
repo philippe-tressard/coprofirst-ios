@@ -118,6 +118,15 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   dit l'empreinte des sources (`scripts/empreinte_tests.py`, INCONNU sinon, #328) — et l'app
   JOUÉE aussi, l'app et le runner désinstallés avant chaque passage (skill `swiftui-patterns` §8) ; le résumé
   nomme le système joué et celui de la CI, que `OS_SIMULATEUR=ci` joue au poste (#287).
+- **Rejeu avant push : l'exception de `~/.claude/standards/05` §11** (décision de Philippe, 13/12/2026),
+  déclarée ici. **Seuil** : la suite complète au simulateur dépasse 30 min au poste (65 min mesurées
+  le 13/12/2026, 902 tests), tout ce temps sous le verrou commun. **En local**, avant chaque push :
+  `verifier-depot.sh` (le hook), `swift test` du client d'API si le lot y touche, puis
+  `bash scripts/tests-simulateur.sh -only-testing:CoproFirstTests` suivi des classes de
+  `CoproFirstUITests` touchées par le lot (`-only-testing:CoproFirstUITests/<Classe>`), ce qui compile
+  l'app ; si le lot touche la montre ou la TV, les tests de leur cible (`APPAREIL=…`). **Le juge** : le job
+  `ios` de `.github/workflows/ci.yml`, check requis « Build, tests, SwiftLint », qui juge la suite
+  complète (job `interface`). Aucune fusion sans lui vert sur une tête à jour.
 - **Confidentialité** : le manifeste embarqué (`CoproFirst/PrivacyInfo.xcprivacy`), la
   fiche à saisir dans App Store Connect (skill `publication-app-store`,
   `confidentialite.md`) et le code disent la même chose — un envoi, un module, un droit

@@ -328,17 +328,11 @@ private struct LigneNotification: View {
         }
     }
 
-    /// Dans les 24 heures, l'heure seule ; au-delà, la date courte — comme le site.
     private var date: some View {
-        let recente = notification.creeLe > Date.now.addingTimeInterval(-24 * 3600)
-        return Text(
-            recente
-                ? FormatsDuSite.heure(notification.creeLe)
-                : FormatsDuSite.dateCourte(notification.creeLe)
-        )
-        .font(.caption)
-        .monospacedDigit()
-        .foregroundStyle(palette.textMuted)
+        Text(notification.quand())
+            .font(.caption)
+            .monospacedDigit()
+            .foregroundStyle(palette.textMuted)
     }
 }
 

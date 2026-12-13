@@ -177,7 +177,11 @@ def _autotest_table_au_dessus() -> None:
     def tables(valeur):
         return {"commentaireAvis": {"valeur": valeur, "source": "s"}}
     bas = types.SimpleNamespace(etiquette=_plancher.VERSION)
-    etiquette = _plancher.TABLES_AU_DESSUS["commentaireAvis"][0]
+    # Une déclaration FICTIVE au-dessus du plancher : la table réelle y est arrivée (#569).
+    majeure, mineure, _ = _commun._cle(_plancher.VERSION)
+    etiquette = f"v{majeure}.{mineure + 1}.0"
+    declarees = dict(_plancher.TABLES_AU_DESSUS)
+    _plancher.TABLES_AU_DESSUS["commentaireAvis"] = (etiquette, "autotest")
     ctx = _commun.Contexte(racine=pathlib.Path("."), sortie=pathlib.Path("."), version=bas, commit="0" * 40)
     lues = {_plancher.VERSION: tables({"forme": 1}), etiquette: tables({"forme": 1, "rendu": 2})}
     reel, _commun._tables_clients = _commun._tables_clients, lambda v: lues[v.etiquette]
@@ -193,3 +197,5 @@ def _autotest_table_au_dessus() -> None:
             pass
     finally:
         _commun._tables_clients, _commun._version = reel, reelle
+        _plancher.TABLES_AU_DESSUS.clear()
+        _plancher.TABLES_AU_DESSUS.update(declarees)

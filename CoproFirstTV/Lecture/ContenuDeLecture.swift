@@ -20,12 +20,13 @@ struct ContenuDeLecture: View {
             case .epingles(let elements): epingles(elements)
             case .sondage(let sondage):
                 communaute(
-                    "sondage_ouvert", titre: sondage.question, compteur: EcranDeHall.votants(sondage.votants),
+                    "sondage_ouvert", titre: sondage.question, compteur: EcranDeHall.compteur(sondage),
                     detail: sondage.detail)
             case .idee(let idee):
                 communaute(
                     "idee", titre: idee.titre, compteur: EcranDeHall.soutiens(idee.soutiens), detail: idee.detail)
             case .annonce(let annonce): pourAnnonce(annonce)
+            case .alerte(let alerte): AlerteLueView(alerte: alerte)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -114,7 +115,7 @@ extension TuileDuHall {
         case .sondage(let sondage): (sondage.lien, sondage.question)
         case .idee(let idee): (idee.lien, idee.titre)
         case .annonce(let annonce): (annonce.lien, annonce.titre)
-        case .alertes, .epingles: nil
+        case .alertes, .epingles, .alerte: nil
         }
     }
 }
@@ -126,7 +127,7 @@ extension Palette {
         case .alertes: infoFond
         case .urgence: dangerPlein
         case .epingles: jauneFond
-        case .carte: surface
+        case .carte, .alerte: surface
         case .sondage: self[keyPath: (NaturesDuFil.parType["sondage_ouvert"] ?? .inconnue).fond]
         case .idee: self[keyPath: (NaturesDuFil.parType["idee"] ?? .inconnue).fond]
         case .annonce: self[keyPath: (NaturesDuFil.parType["annonce"] ?? .inconnue).fond]
