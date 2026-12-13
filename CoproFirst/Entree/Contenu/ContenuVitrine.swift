@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import Foundation
+
 /// Ce qui est PROPRE à l'app dans la vitrine : la devise et les boutons (absents du
 /// site), les symboles et l'ordre de ce qu'elle montre, et les `id` du site auxquels
 /// elle les accroche. Les textes viennent de coprofirst.fr (`contenu.json`, #51) :
