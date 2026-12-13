@@ -54,6 +54,10 @@ app.tabBars.firstMatch`, puis `barre.buttons["Accès"]`). Nu, celui de « Accès
 un simulateur froid, premier test du lot, et la page d'avant est restée (main 2934e91, run
 46680666897).
 
+Il refuse enfin (#589) une touche du clavier matériel NUE, `typeKey(…)` : envoyée une fois,
+⌘N s'est perdu sous charge sur l'échantillon iPad, quatre fois, et rien ne la rejouait. Le point
+commun est `app.toucheClavier(_:jusqua:)` (AttenteClavier.swift), seul fichier où `typeKey` s'écrit.
+
 Exceptions DÉCLARÉES (`EXCEPTIONS`) : un toucher qui n'est pas idempotent — ouvrir un menu,
 qu'une reprise refermerait — reste nu, avec sa raison ; une exception qui ne sert plus
 est refusée.
@@ -100,6 +104,10 @@ OUVRIR_AFFAIRE = "app.ouvrirAffaire(carte, numero:) (AttenteDetailAffaire.swift,
 #: L'attente du détail chargé d'une affaire.
 ATTENTE_DETAIL = re.compile(r"(?<![\w])attendreDetailAffaire\s*\(")
 #: Un `tap()` direct qui finit le texte lu.
+#: Une touche du clavier matériel (#589), et le seul fichier où elle s'écrit nue : son point commun.
+TOUCHE = re.compile(r"(?<![\w])typeKey\s*\(")
+TOUCHE_CHEZ = "CoproFirstUITests/AttenteClavier.swift"
+TOUCHE_JUSQUA = "app.toucheClavier(touche, modificateurs, jusqua: effet) (AttenteClavier.swift, #589)"
 TAP_FINAL = re.compile(r"\.tap\(\)\s*$")
 #: Le conseil à une aide `ouvrir…` qui finit par un geste nu (#532).
 OUVRIR_JUSQUA = "app.toucher(élément, jusqua: ce que montre la page ouverte) (#532)"
@@ -250,6 +258,8 @@ def nus(chemin: str, texte: str) -> list[tuple[int, str, str | None]]:
         receveur = m.group(1)
         if designe_un_onglet(receveur, liees, barres):
             trouves.append((propre.count("\n", 0, m.start(1)) + 1, f"{receveur}.tap()", point_commun(receveur, liees)))
+    if chemin != TOUCHE_CHEZ:
+        trouves += [(propre.count("\n", 0, m.start()) + 1, "typeKey(…)", TOUCHE_JUSQUA) for m in TOUCHE.finditer(propre)]
     trouves += ouvertures_nues(propre) + aides_ouvrir_nues(propre)
     return sorted(trouves)
 
@@ -361,6 +371,8 @@ def autotest() -> int:
         "sans objet": "toucher(onglet)",
         "appel illisible": "app.toucher(carte",
         "tap direct": "onglet.tap()",
+        "touche nue (#589)": 'app.typeKey("n", modifierFlags: .command)',
+        "touche nue sur plusieurs lignes": "app.typeKey(\n    XCUIKeyboardKey.return, modifierFlags: [])",
         "tap direct, identifiant": '        app.elementAcces("onglet.badges").tap()',
         "tap direct, autre outil": '    el(app, "communaute.onglet.idees").tap()',
         "tap direct, variable": "ongletReporting.tap()",
@@ -437,6 +449,9 @@ def autotest() -> int:
         if len(nus("a", code)) != 1:
             print(f"❌ autotest : « {nom} » n'est pas refusé")
             ok = False
+    if nus(TOUCHE_CHEZ, 'typeKey(touche, modifierFlags: modificateurs)'):
+        print("❌ autotest : la touche de son point commun (AttenteClavier.swift) est refusée à tort")
+        ok = False
     for nom, code in admis.items():
         if nus("a", code):
             print(f"❌ autotest : « {nom} » est refusé à tort")
