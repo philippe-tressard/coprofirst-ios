@@ -114,7 +114,7 @@ final class DiffusionDuFil {
     private func sert(_ source: SourcePhoto) -> Bool {
         switch source {
         case .element(let id): fil.elements.contains { $0.id == id }
-        case .annonce(let id): fil.communaute.annonce?.id == id
+        case .annonce(let id): fil.communaute.annonces.contains { $0.id == id }
         }
     }
 
@@ -122,7 +122,7 @@ final class DiffusionDuFil {
     private func chemins(_ source: SourcePhoto) -> [String] {
         switch source {
         case .element(let id): fil.elements.first { $0.id == id }?.photos ?? []
-        case .annonce(let id): fil.communaute.annonce.flatMap { $0.id == id ? $0.photos : nil } ?? []
+        case .annonce(let id): fil.communaute.annonces.first { $0.id == id }?.photos ?? []
         }
     }
 }
