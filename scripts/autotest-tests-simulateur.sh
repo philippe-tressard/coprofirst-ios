@@ -7,7 +7,7 @@
 # aussi de faux xcrun, et deux familles de cas.
 #
 #   - la décision d'un passage, rejouée dans ce processus (`scenario`) : relance
-#     permise, refusée, ratée, INCONNU (#50) ; simulateur démarré avant le build
+#     permise, refusée, ratée, INCONNU (#50) ; l'app jamais lancée, simulateur redémarré (#591) ; simulateur démarré avant le build
 #     (#48) ; passage qui ne joue rien (#96) ; filtre qui ne joue rien quand un autre
 #     joue, fichier de test absent du projet Xcode (#170) ; système joué et celui de la
 #     CI nommés au résumé (#287) ; poste gardé éveillé, et sa veille dite au résumé — un
@@ -294,7 +294,7 @@ FAUX
   journal_essai='CoproFirstUITests-Runner (21345) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))'
   scenario "runner jamais initialisé : passage rejoué, vert" 65 "$vert" 0 0 oui
   if [ "$(grep -c '^test-without-building' "$d/appels")" != 1 ] \
-      || ! grep -q 'Relance déclarée (#50).*runner de tests jamais initialisé (Timed out waiting for AX' "$d/resume.md"; then
+      || ! grep -q 'Relance déclarée (#50, #591).*runner de tests jamais initialisé (Timed out waiting for AX' "$d/resume.md"; then
     echo "❌ le runner jamais initialisé ne rejoue pas le passage une fois, déclaré"; rate=$((rate + 1))
   fi
   scenario "runner jamais initialisé, puis une perte : pas de seconde relance" 65 \
@@ -302,6 +302,21 @@ FAUX
   if [ "$(grep -c '^test-without-building' "$d/appels")" != 1 ] || ! grep -q '^Relance : aucune de plus' "$d/resume.md"; then
     echo "❌ une seconde relance suit celle du démarrage"; rate=$((rate + 1))
   fi
+  # L'app jamais lancée, le dernier test muet et coupé au silence (#591, 12/12/2026) : rejoué une
+  # fois, simulateur éteint puis redémarré avant la relance — jamais coupé à l'échéance du job.
+  journal_essai=$(python3 -I scripts/demarrage_runner.py --extrait-591)
+  scenario "app jamais lancée, coupé au silence : passage rejoué, vert" 65 "$vert" 0 0 oui
+  if ! grep -A3 '^simctl shutdown X' "$d/appels" | grep -q '^simctl bootstatus X -b' \
+      || [ "$(grep -n '^simctl shutdown X' "$d/appels" | cut -d: -f1)" -gt "$(grep -n '^test-without-building' "$d/appels" | cut -d: -f1)" ] \
+      || ! grep -q "Relance déclarée (#50, #591).*l'app ne s'est jamais lancée" "$d/resume.md"; then
+    echo "❌ l'app jamais lancée ne rejoue pas le passage, simulateur redémarré, déclaré (#591)"; rate=$((rate + 1))
+  fi
+  # Coupé à l'échéance du job, le même passage n'est pas rejoué : le budget est épuisé.
+  journal_essai=${journal_essai%%'** BUILD INTERRUPTED **'*}
+  touch "$d/geler"; (sleep 20; rm -f "$d/geler") > /dev/null 2>&1 & gardien=$!
+  ECHEANCE_JOB=$(( $(date +%s) + 1 )) MARGE_JOB=0 SILENCE_MAX=86400 \
+    scenario "app jamais lancée, coupé à l'échéance du job : INCONNU, sans relance" 65 "$vert" 0 2 non
+  pkill -P "$gardien" 2>/dev/null; kill "$gardien" 2>/dev/null; rm -f "$d/geler"
   journal_essai=""
   # Le simulateur se démarre AVANT le build et les tests (#48) ; non confirmé, rien ne joue.
   # Avant de le démarrer, son état se lit : un passage n'éteint que ce qu'il a démarré.
