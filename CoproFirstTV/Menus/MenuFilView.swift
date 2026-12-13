@@ -15,12 +15,18 @@ struct FilDuMenu: Equatable, Sendable {
 
     /// Les libellés des rubriques présentes, dans l'ordre où le Fil les sert la première fois.
     let rubriques: [String]
+    /// La rubrique retenue, si le Fil la porte encore : relu sans elle, il revient à « Tout »
+    /// plutôt qu'à une page vide sans pastille cochée.
+    let rubrique: String?
     let jours: [Jour]
 
     /// `rubrique` : le libellé retenu (`NatureDuFil.libelle`) ; `nil`, tout le Fil.
-    init(_ elements: [ElementDuHall], rubrique: String?) {
+    init(_ elements: [ElementDuHall], rubrique demandee: String?) {
         var vues = Set<String>()
-        rubriques = elements.map(\.nature.libelle).filter { vues.insert($0).inserted }
+        let presentes = elements.map(\.nature.libelle).filter { vues.insert($0).inserted }
+        let rubrique = demandee.flatMap { presentes.contains($0) ? $0 : nil }
+        rubriques = presentes
+        self.rubrique = rubrique
         let retenus = elements.filter { rubrique == nil || $0.nature.libelle == rubrique }
         let calendrier = Chronologie.calendrier
         var ordre: [Date] = []
@@ -51,7 +57,7 @@ struct MenuFilView: View {
                 ContentUnavailableView(EcranDeHall.filVideMenu, systemImage: "newspaper")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                filtre(menu.rubriques)
+                filtre(menu.rubriques, retenue: menu.rubrique)
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: MiseTV.joint) {
                         ForEach(menu.jours, id: \.jour) { jour in
@@ -77,12 +83,12 @@ struct MenuFilView: View {
 
     /// « Tout », puis une pastille par rubrique présente, sur une ligne qui défile au focus ; la
     /// retenue porte la coche et la teinte de la résidence.
-    private func filtre(_ rubriques: [String]) -> some View {
+    private func filtre(_ rubriques: [String], retenue: String?) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 16) {
-                pastille(EcranDeHall.tout, retenue: rubrique == nil) { rubrique = nil }
+                pastille(EcranDeHall.tout, retenue: retenue == nil) { rubrique = nil }
                 ForEach(rubriques, id: \.self) { libelle in
-                    pastille(libelle, retenue: rubrique == libelle) { rubrique = libelle }
+                    pastille(libelle, retenue: retenue == libelle) { rubrique = libelle }
                 }
             }
             // La place du soulèvement de la pastille qui a le focus.

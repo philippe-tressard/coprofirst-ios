@@ -12,7 +12,7 @@ import SwiftUI
 /// La résidence sert le contrat du plancher, qui porte la TV du compte (#473). Le Fil se règle : `-fil-sans urgence,annonce…`
 /// (`FilSimule.Manque`), `-fil-plein` (une alerte, trois urgences, six épinglés),
 /// `-ouvrir <tuile>` (une tuile ouverte dès le lancement : `urgence.ticket_ouvert:41`, `epingles`…, #582),
-/// `-onglet alertes|fil|communaute|reglages` (le menu ouvert au lancement, #582), `-inactivite <s>`,
+/// `-onglet alertes|fil|communaute|reglages` (le menu ouvert au lancement, #582),
 /// `-sans-cadence` (la grille immobile, pour la mesurer), `-mouvement-reduit`, `-grand-texte`. `-a-propos` ouvre « À propos » à l'entrée et à
 /// l'appairage (`BoutonAProposTV`), `-composant <nom>` y ouvre les textes d'un paquet ;
 /// `-theme clair|sombre` impose le thème. Debug seul (#84) ; hors de ces arguments, l'app
@@ -54,8 +54,7 @@ enum LancementTVSimule {
         ReglagesDuHall(
             sansCadence: arguments.contains("-sans-cadence"), mouvementReduit: arguments.contains("-mouvement-reduit"),
             grandTexte: arguments.contains("-grand-texte"), ouverte: valeur("-ouvrir", arguments),
-            onglet: valeur("-onglet", arguments).flatMap(NavigationTV.Onglet.init(rawValue:)),
-            inactivite: valeur("-inactivite", arguments).flatMap(Int.init).map { .seconds($0) } ?? RythmeTV.inactivite)
+            onglet: valeur("-onglet", arguments).flatMap(NavigationTV.Onglet.init(rawValue:)))
     }
 
     private static func manques(_ arguments: [String]) -> Set<FilSimule.Manque> {

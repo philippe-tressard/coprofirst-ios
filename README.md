@@ -169,7 +169,7 @@ l'iPhone, compilées par la cible (`ElementDuFil(item:)`, `NotificationRecue`, `
 `Annonce`, `SondageResume`), composées par `CompositionDuCompte`. En Debug, `-hall fil|fil-vide`
 le montre sans serveur, réglé par `-fil-sans alertes,urgence,epingles,sondage,idee,annonce`,
 `-ouvrir <tuile>` (une tuile ouverte au lancement), `-onglet alertes|fil|communaute|reglages`
-(le menu ouvert au lancement), `-inactivite <s>` (l'attente avant le retour à l'Accueil),
+(le menu ouvert au lancement),
 `-sans-cadence` (la grille immobile, pour la mesurer),
 `-mouvement-reduit` et `-grand-texte` (`LancementTVSimule`, `FilSimule` : les jeux de démo de
 l'iPhone). Elle embarque son propre manifeste de confidentialité

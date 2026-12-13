@@ -5,7 +5,8 @@ import XCTest
 
 /// Les menus Alertes, Fil et Communauté de la barre (#582), au simulateur Apple TV, sur le serveur
 /// simulé : chacun s'atteint depuis l'Accueil, se parcourt à la télécommande, et ouvre en plein
-/// écran ce qui a le focus. Parcourir un menu est un geste : l'inactivité attend qu'on s'arrête.
+/// écran ce qui a le focus. Parcourir un menu est un geste : le compte des gestes avance (le retour à
+/// l'Accueil après l'inactivité se prouve sans horloge, `MenusTVTests`).
 final class MenusUITests: XCTestCase {
     @MainActor
     private func lancer(_ arguments: [String] = []) -> XCUIApplication {
@@ -23,6 +24,15 @@ final class MenusUITests: XCTestCase {
             glisses += 1
         }
         return cible.attendre("hasFocus == true")
+    }
+
+    /// Un glissé dans la page est-il compté comme un geste ? Le compte (`focusEstUnGeste`, dit à
+    /// l'accessibilité en Debug) change : l'inactivité repart, sans horloge à attendre.
+    @MainActor
+    private func glisserCompteUnGeste(_ page: XCUIElement, _ direction: XCUIRemote.Button) -> Bool {
+        let avant = page.value as? String ?? ""
+        XCUIRemote.shared.press(direction)
+        return page.attendre("value != '\(avant)'")
     }
 
     /// La pastille d'une rubrique — pas « Tout » — qui a le focus.
@@ -45,7 +55,7 @@ final class MenusUITests: XCTestCase {
         }
         XCTAssertTrue(descendreJusqua(app.parIdentifiant("hall.alertes.alerte.5")))
         XCTAssertTrue(app.parIdentifiant("hall.alertes.apercu").exists)
-        XCUIRemote.shared.press(.down)
+        XCTAssertTrue(glisserCompteUnGeste(app.parIdentifiant("hall.menu.alertes"), .down), "parcourir est un geste")
         XCTAssertTrue(app.focalise("hall.alertes.alerte.4"))
         XCUIRemote.shared.press(.select)
         let lecture = app.parIdentifiant("hall.lecture")
@@ -64,7 +74,7 @@ final class MenusUITests: XCTestCase {
         let tout = app.parIdentifiant("hall.menu.fil.rubrique.Tout")
         XCTAssertTrue(descendreJusqua(tout))
         XCTAssertTrue(tout.attendre("isSelected == true"), "« Tout » est retenu d'abord")
-        XCUIRemote.shared.press(.right)
+        XCTAssertTrue(glisserCompteUnGeste(app.parIdentifiant("hall.menu.fil"), .right), "parcourir est un geste")
         let rubrique = rubriqueFocalisee(app)
         XCTAssertTrue(rubrique.apparait())
         XCUIRemote.shared.press(.select)
@@ -89,31 +99,12 @@ final class MenusUITests: XCTestCase {
             XCTAssertTrue(app.parIdentifiant("hall.menu.communaute.\(colonne)").apparait(), colonne)
         }
         XCTAssertTrue(descendreJusqua(app.parIdentifiant("hall.menu.communaute.sondage.12")))
-        XCUIRemote.shared.press(.right)
+        XCTAssertTrue(
+            glisserCompteUnGeste(app.parIdentifiant("hall.menu.communaute"), .right), "parcourir est un geste")
         XCTAssertTrue(app.focalise("hall.menu.communaute.idee.3"), "l'idée la plus soutenue, en tête")
         XCUIRemote.shared.press(.select)
         let lecture = app.parIdentifiant("hall.lecture")
         XCTAssertTrue(lecture.apparait())
         XCTAssertEqual(lecture.value as? String, "idee.3")
-    }
-
-    /// Parcourir un menu est un geste : tant qu'on y bouge, il reste ; arrêté, l'Accueil revient.
-    @MainActor
-    func testParcourirUnMenuRetientLInactivite() {
-        let inactivite: TimeInterval = 6
-        let app = lancer(["-inactivite", "\(Int(inactivite))"])
-        XCTAssertTrue(app.allerAuMenu("Fil", page: "hall.menu.fil"))
-        let tout = app.parIdentifiant("hall.menu.fil.rubrique.Tout")
-        XCTAssertTrue(descendreJusqua(tout))
-        // Deux fois l'attente, à glisser d'une pastille à l'autre : le menu reste.
-        let debut = Date()
-        while Date().timeIntervalSince(debut) < inactivite * 2 {
-            XCUIRemote.shared.press(.right)
-            XCTAssertTrue(rubriqueFocalisee(app).apparait(), "parcouru, le menu ne cède pas à l'inactivité")
-            XCUIRemote.shared.press(.left)
-            XCTAssertTrue(tout.attendre("hasFocus == true"))
-        }
-        // L'Accueil revenu rend le focus à sa première tuile.
-        XCTAssertTrue(app.focalise("hall.tuile.alertes"), "arrêté, l'Accueil revient")
     }
 }

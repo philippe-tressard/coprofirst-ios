@@ -34,6 +34,10 @@ extension View {
     /// page de la barre — sans lui, deux minutes à parcourir un menu ramenaient à l'Accueil.
     func focusEstUnGeste<Valeur: Hashable>(_ focus: Valeur?, _ navigation: NavigationTV) -> some View {
         onChange(of: focus) { navigation.geste() }
+        #if DEBUG
+            // Le compte des gestes, lu par les tests : un geste se prouve sans horloge (`MenusUITests`).
+            .accessibilityValue(String(navigation.gestes))
+        #endif
     }
 }
 

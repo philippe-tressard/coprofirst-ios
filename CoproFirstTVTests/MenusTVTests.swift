@@ -67,6 +67,10 @@ private func element(_ numero: Int, type: String, il heures: Double, maintenant:
     let filtre = FilDuMenu(servis, rubrique: rubriques[1])
     #expect(filtre.jours.flatMap(\.elements).map(\.id) == ["publication:2", "publication:4"])
     #expect(filtre.rubriques == tout.rubriques, "le filtre garde toutes les pastilles")
+
+    let disparue = FilDuMenu(servis.filter { $0.type != "publication" }, rubrique: rubriques[1])
+    #expect(disparue.rubrique == nil, "une rubrique que le Fil ne porte plus revient à « Tout »")
+    #expect(disparue.jours.flatMap(\.elements).count == 2)
 }
 
 // MARK: - Le menu Alertes

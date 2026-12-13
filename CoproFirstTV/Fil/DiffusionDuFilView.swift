@@ -16,8 +16,6 @@ struct ReglagesDuHall: Equatable {
     var ouverte: String?
     /// Le menu choisi au lancement (`-onglet alertes|fil|communaute|reglages`), pour les captures.
     var onglet: NavigationTV.Onglet?
-    /// L'attente avant le retour à l'Accueil (`-inactivite <secondes>`) : les tests la raccourcissent.
-    var inactivite = RythmeTV.inactivite
 }
 
 extension EnvironmentValues {
@@ -79,7 +77,7 @@ struct DiffusionDuFilView: View {
         .onChange(of: navigation.carrouselRetenu, initial: true) { _, retenu in diffusion.carrouselRetenu = retenu }
         .task { await diffusion.diffuser() }
         .task(id: navigation.gestes) {
-            do { try await Task.sleep(for: reglages.inactivite) } catch { return }
+            do { try await Task.sleep(for: RythmeTV.inactivite) } catch { return }
             navigation.inactif()
         }
         .task(id: diffusion.lue) { ouvrirAuLancement() }
