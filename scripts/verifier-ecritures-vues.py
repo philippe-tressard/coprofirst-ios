@@ -29,7 +29,7 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
   que les tests d'interface lisent (`deplier(_:)`) ;
 - **surfaces** (#605) : le fond `surface` au rayon de la charte, et son filet, se posent par
   `.surface(contour:)` (`Commun/Composants/Surface.swift`) — jamais
-  `.background(palette.surface, in: .rect(cornerRadius: …))` recopié (dix vues le recopiaient) ;
+  `.background(palette.surface, in: .rect(cornerRadius: …))` recopié (onze vues le recopiaient) ;
 - **états** (#601) : un chevron qui TOURNE avec un état (`rotationEffect(.degrees(ouvert ? …`) est
   un en-tête qui déplie : son fichier pose autant de `.depliage(` que de chevrons tournés — la
   carte d'un contrat, recopiée de la fiche prestataire, avait perdu l'état et l'indication.
