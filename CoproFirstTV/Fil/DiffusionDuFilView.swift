@@ -6,155 +6,119 @@ import SwiftUI
 /// Ce que la diffusion du Fil accepte de l'extérieur, pour les captures et les tests au
 /// simulateur (Debug : `LancementTVSimule`) ; rien en Release.
 struct ReglagesDuHall: Equatable {
-    /// Une tuile tenue agrandie (`-mise-en-avant <id>`), sans cadence.
-    var tenue: String?
-    /// La grille immobile (`-sans-cadence`) : ni cran du carrousel ni mise en avant, pour la mesurer.
+    /// La grille immobile (`-sans-cadence`) : aucun cran du carrousel, pour la mesurer.
     var sansCadence = false
     /// Le mouvement réduit, en plus du réglage du système (`-mouvement-reduit`).
     var mouvementReduit = false
     /// Une taille de texte imposée (`-grand-texte`) : la plus grande que tient la grille.
     var grandTexte = false
+    /// Une tuile ouverte dès le lancement (`-ouvrir <tuile>`), pour les captures de la lecture.
+    var ouverte: String?
+    /// Le menu choisi au lancement (`-onglet alertes|fil|communaute|reglages`), pour les captures.
+    var onglet: NavigationTV.Onglet?
 }
 
 extension EnvironmentValues {
     @Entry var reglagesDuHall = ReglagesDuHall()
 }
 
-/// Le Fil du compte en tuiles (#429, maquette 5.2 ; #443), sur fond clair quel que soit le thème :
-/// le nom et l'heure de l'Apple TV en tête ; en haut, les alertes non lues, l'urgence et les
-/// épinglés ; au milieu, la communauté ; en bas, le reste du Fil qui avance par crans. Environ
-/// toutes les 30 s, une tuile grandit depuis sa place, 10 s.
+/// La TV du compte (#429, #443), maniée à la télécommande (#582) : la barre des menus de tvOS
+/// en haut — Accueil, Alertes, Fil, Communauté, Réglages —, le Fil en tuiles à l'Accueil, chaque
+/// zone en entier dans son menu, et la tuile ouverte d'un clic, en plein écran. Deux minutes sans
+/// geste : retour à l'Accueil (`NavigationTV`).
 struct DiffusionDuFilView: View {
     @State private var diffusion: DiffusionDuFil
+    @State private var navigation = NavigationTV()
+    let audience: MesureAudience<MemoireEcran.Appairage>
     let retire: () -> Void
-    @Namespace private var espace
     @Environment(\.accessibilityReduceMotion) private var mouvementReduitDuSysteme
     @Environment(\.reglagesDuHall) private var reglages
 
     init(
         appairage: MemoireEcran.Appairage, service: any ServiceFilDuHall, reglages: ReglagesDuHall,
-        retire: @escaping () -> Void
+        audience: MesureAudience<MemoireEcran.Appairage>, retire: @escaping () -> Void
     ) {
         _diffusion = State(
             initialValue: DiffusionDuFil(
-                residence: appairage.residence, jeton: appairage.jeton, service: service, tenue: reglages.tenue,
+                residence: appairage.residence, jeton: appairage.jeton, service: service,
                 sansCadence: reglages.sansCadence))
+        self.audience = audience
         self.retire = retire
     }
 
     private var reduit: Bool { mouvementReduitDuSysteme || reglages.mouvementReduit }
 
     var body: some View {
-        GrilleDuHallView(diffusion: diffusion, reduit: reduit, espace: espace)
-            .environment(\.colorScheme, .light)
-            .modifier(GrandTexteImpose(actif: reglages.grandTexte))
-            .gestesDuHall(retiree: diffusion.retire, retire: retire)
-            .task { await diffusion.diffuser() }
+        @Bindable var navigation = navigation
+        TabView(selection: $navigation.onglet) {
+            AccueilTVView(diffusion: diffusion, navigation: navigation, reduit: reduit)
+                .menu(.accueil, EcranDeHall.accueil, vu: CheminDuSite.fil, audience)
+            MenuAlertesView(diffusion: diffusion, navigation: navigation)
+                .menu(.alertes, EcranDeHall.alertes, vu: CheminDuSite.notifications, audience)
+            MenuFilView(diffusion: diffusion, navigation: navigation)
+                .menu(.fil, EcranDeHall.fil, vu: CheminDuSite.fil, audience)
+            MenuCommunauteView(diffusion: diffusion, navigation: navigation)
+                .menu(.communaute, EcranDeHall.communaute, vu: CheminDuSite.page(CheminDuSite.pageCommunaute), audience)
+            ReglagesTVView(residence: diffusion.residence.nom, retire: retire)
+                .tabItem { Text(EcranDeHall.reglages) }
+                .tag(NavigationTV.Onglet.reglages)
+        }
+        // Sur fond clair quel que soit le thème de l'Apple TV, comme le panneau de la résidence.
+        .environment(\.colorScheme, .light)
+        .modifier(GrandTexteImpose(actif: reglages.grandTexte))
+        .fullScreenCover(item: tuileOuverte) { tuile in
+            LectureDeTuileView(
+                tuile: tuile, diffusion: diffusion, reduit: reduit, geste: navigation.geste,
+                lectureEnCours: { navigation.lectureEnCours = $0 })
+                .environment(\.colorScheme, .light)
+                .modifier(GrandTexteImpose(actif: reglages.grandTexte))
+        }
+        .gestesDuHall(retiree: diffusion.retire, retire: retire)
+        .onChange(of: navigation.carrouselRetenu, initial: true) { _, retenu in diffusion.carrouselRetenu = retenu }
+        .task { await diffusion.diffuser() }
+        .task(id: navigation.gestes) {
+            do { try await Task.sleep(for: RythmeTV.inactivite) } catch { return }
+            navigation.inactif()
+        }
+        .task(id: diffusion.lue) { ouvrirAuLancement() }
+        .onAppear { if let onglet = reglages.onglet { navigation.onglet = onglet } }
+    }
+
+    /// La tuile ouverte, que Retour referme (la présentation plein écran le fait d'elle-même).
+    private var tuileOuverte: Binding<TuileDuHall?> {
+        Binding { navigation.tuileOuverte } set: { if $0 == nil { navigation.fermer() } }
+    }
+
+    /// `-ouvrir <tuile>` (Debug) : la lecture d'une tuile dès que le Fil est lu.
+    private func ouvrirAuLancement() {
+        guard let id = reglages.ouverte, diffusion.lue else { return }
+        let grille = diffusion.grille
+        let tuiles = grille.haut + grille.milieu + grille.reste.map(TuileDuHall.carte)
+            + diffusion.fil.cloche.map(TuileDuHall.alerte)
+        if let tuile = tuiles.first(where: { $0.id == id }) {
+            navigation.ouvrir(tuile)
+        }
+    }
+}
+
+private extension View {
+    /// Un menu de la barre : son libellé, sa place, et sa page vue sous le chemin de son
+    /// équivalent du site (#456) — une par visite du menu.
+    func menu(
+        _ onglet: NavigationTV.Onglet, _ libelle: String, vu chemin: String?,
+        _ audience: MesureAudience<MemoireEcran.Appairage>
+    ) -> some View {
+        tabItem { Text(libelle) }
+            .tag(onglet)
+            .pageVueDeLAppareil(chemin, mesure: audience)
     }
 }
 
 /// Le grand texte des captures (`-grand-texte`) ; sinon, la taille que règle l'Apple TV.
-private struct GrandTexteImpose: ViewModifier {
+struct GrandTexteImpose: ViewModifier {
     let actif: Bool
 
     func body(content: Content) -> some View {
         if actif { content.dynamicTypeSize(.xxxLarge) } else { content }
-    }
-}
-
-/// La grille elle-même, sous le thème clair que la racine lui impose : la palette se résout ici.
-private struct GrilleDuHallView: View {
-    let diffusion: DiffusionDuFil
-    let reduit: Bool
-    let espace: Namespace.ID
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        let grille = diffusion.grille
-        ZStack {
-            VStack(alignment: .leading, spacing: MiseTV.joint) {
-                EnTeteDuHall(residence: diffusion.residence.nom)
-                if !diffusion.lue {
-                    ProgressView(EcranDeHall.lectureDuFil).frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if diffusion.fil.estVide {
-                    ContentUnavailableView(
-                        EcranDeHall.filVide, systemImage: "newspaper", description: Text(EcranDeHall.filVideMessage)
-                    )
-                    .accessibilityIdentifier("hall.filVide")
-                } else {
-                    rangee(grille.haut)
-                    rangee(grille.milieu)
-                    if !grille.reste.isEmpty { CarrouselDuFil(diffusion: diffusion, reduit: reduit, espace: espace) }
-                }
-            }
-            if let tuile = diffusion.tuileEnAvant { miseEnAvant(tuile) }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(palette.bg.ignoresSafeArea())
-        .animation(reduit ? .easeInOut(duration: RythmeTV.fondu) : .smooth(duration: 0.7), value: diffusion.enAvant)
-        .animation(reduit ? .easeInOut(duration: RythmeTV.fondu) : .smooth(duration: 0.9), value: diffusion.premiere)
-        .animation(.smooth(duration: RythmeTV.fondu), value: diffusion.fil)
-        // Un conteneur : posé seul, l'identifiant écraserait celui de chaque tuile.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("hall.fil")
-    }
-
-    @ViewBuilder
-    private func rangee(_ tuiles: [TuileDuHall]) -> some View {
-        if !tuiles.isEmpty {
-            RangeeParPoids(ecart: MiseTV.joint) {
-                ForEach(tuiles) { tuile in
-                    TuileView(tuile: tuile, diffusion: diffusion)
-                        .grandit(tuile.id, dans: espace, enAvant: diffusion.enAvant, reduit: reduit)
-                        .layoutValue(key: PoidsDansLaRangee.self, value: tuile.poids)
-                }
-            }
-            .frame(maxHeight: .infinity)
-        }
-    }
-
-    /// La tuile agrandie au centre, sur un voile : elle grandit depuis sa place et y retourne ;
-    /// avec le mouvement réduit, elle paraît et s'efface en fondu.
-    private func miseEnAvant(_ tuile: TuileDuHall) -> some View {
-        ZStack {
-            Rectangle().fill(palette.voileModale).ignoresSafeArea().transition(.opacity)
-            Group {
-                if reduit {
-                    MiseEnAvantView(tuile: tuile, diffusion: diffusion)
-                        .transition(.opacity)
-                } else {
-                    MiseEnAvantView(tuile: tuile, diffusion: diffusion)
-                        .matchedGeometryEffect(id: tuile.id, in: espace)
-                        .transition(.opacity)
-                }
-            }
-            .id(tuile.id)
-        }
-    }
-}
-
-/// Le nom de la résidence, puis la date et l'heure de l'Apple TV, relues chaque minute.
-private struct EnTeteDuHall: View {
-    let residence: String
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(residence)
-                .font(.titre(.title3))
-                .foregroundStyle(palette.text)
-                .lineLimit(1)
-                .accessibilityIdentifier("hall.residence")
-            Spacer(minLength: MiseTV.joint)
-            TimelineView(.everyMinute) { contexte in
-                HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    Text(FormatsDuSite.jourCourt(contexte.date)).font(.headline)
-                    Text(FormatsDuSite.heure(contexte.date)).font(.title3.weight(.semibold).monospacedDigit())
-                }
-                .foregroundStyle(palette.textMuted)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("hall.heure")
-            }
-        }
     }
 }

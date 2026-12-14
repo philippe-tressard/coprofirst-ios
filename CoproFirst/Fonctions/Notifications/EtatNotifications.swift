@@ -72,11 +72,9 @@ final class EtatNotifications {
     var nonLues: Int { liste.filter { !$0.lue }.count }
     var lues: Int { liste.count - nonLues }
 
-    /// Les deux sections du site : « Aujourd'hui », ce sont les 24 DERNIÈRES HEURES
-    /// (`notifications/+page.svelte`, fenêtre glissante), pas le jour du calendrier.
+    /// Les deux sections du site (`NotificationRecue.sections`).
     func sections(maintenant: Date = .now) -> (aujourdhui: [NotificationRecue], anciennes: [NotificationRecue]) {
-        let seuil = maintenant.addingTimeInterval(-24 * 3600)
-        return (liste.filter { $0.creeLe >= seuil }, liste.filter { $0.creeLe < seuil })
+        NotificationRecue.sections(liste, maintenant: maintenant)
     }
 
     func charger(_ installation: Installation, avec service: any ServiceNotifications) async {

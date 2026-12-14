@@ -4,44 +4,28 @@
 /// Le rythme du Fil en tuiles (#429), sans horloge : à chaque appel, le prochain geste et
 /// l'attente avant lui. La diffusion attend, fait le geste, redemande.
 ///
-/// - Le carrousel avance d'un cran toutes les `RythmeTV.cran`, mais pas pendant une mise en
-///   avant : la carte agrandie retournera à sa place, qui n'a pas bougé.
-/// - Une mise en avant s'ouvre toutes les `RythmeTV.miseEnAvant` (la première aux deux tiers),
-///   et se referme `RythmeTV.ouverture` plus tard — si elle s'est ouverte (`ouverte()`).
+/// - Le carrousel avance d'un cran toutes les `RythmeTV.cran` ; la diffusion saute le cran
+///   tant que la télécommande le retient (`DiffusionDuFil.carrouselRetenu`).
 /// - Le Fil se relit toutes les `RythmeTV.relectureDuFil`.
+///
+/// Plus aucune tuile ne grandit seule (#582) : on ouvre une tuile d'un clic.
 struct CadenceDuHall: Equatable {
-    enum Geste: Equatable { case relire, fermer, ouvrir, cran }
+    enum Geste: Equatable { case relire, cran }
 
     private var cran = RythmeTV.cran
-    private var ouverture = RythmeTV.miseEnAvant - RythmeTV.ouverture
     private var relecture = RythmeTV.relectureDuFil
-    /// Armée par `ouverte()`, le temps d'une mise en avant.
-    private var fermeture: Duration?
-
-    var miseEnAvantOuverte: Bool { fermeture != nil }
 
     /// Le prochain geste et l'attente avant lui ; les échéances qui courent avancent d'autant.
-    /// À égalité, la relecture passe d'abord, puis la fermeture, l'ouverture, le cran.
+    /// À égalité, la relecture passe d'abord.
     mutating func prochain() -> (Geste, Duration) {
-        var candidats: [(Geste, Duration)] = [(.relire, relecture)]
-        if let fermeture { candidats.append((.fermer, fermeture)) }
-        candidats.append((.ouvrir, ouverture))
-        if fermeture == nil { candidats.append((.cran, cran)) }
-        // `min` rend le premier des minimums : l'ordre ci-dessus départage.
-        let (geste, attente) = candidats.min { $0.1 < $1.1 } ?? (.relire, relecture)
+        let geste: Geste = relecture <= cran ? .relire : .cran
+        let attente = min(relecture, cran)
         relecture -= attente
-        ouverture -= attente
-        if fermeture == nil { cran -= attente } else { fermeture? -= attente }
+        cran -= attente
         switch geste {
         case .relire: relecture = RythmeTV.relectureDuFil
-        case .fermer: fermeture = nil
-        case .ouvrir: ouverture = RythmeTV.miseEnAvant
         case .cran: cran = RythmeTV.cran
         }
         return (geste, attente)
     }
-
-    /// Une tuile s'est agrandie : sa fermeture est due dans `RythmeTV.ouverture`. Sans tuile à
-    /// montrer, l'ouverture ne s'arme pas, et le carrousel continue.
-    mutating func ouverte() { fermeture = RythmeTV.ouverture }
 }
