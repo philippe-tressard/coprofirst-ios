@@ -34,7 +34,9 @@ Ce que la lecture, sans build, ne suit pas (point 3) : une propriété d'INSTANC
 (`static let x = Nature.avis.libelle`, `Role.allCases.map(\\.libelle)`), une variable globale,
 un homonyme de type imbriqué lu par son dernier composant (`A.Textes` et `B.Textes` se
 confondent — vers le refus, jamais vers le silence), une expression continuée à la ligne
-suivante par un opérateur. Le point 4 ne lit un ternaire que sur une ligne.
+suivante par un opérateur. Le point 4 ne lit un ternaire que sur une ligne. Le point 5 lit une
+ligne : ni un littéral multiligne (à triples guillemets), ni une interpolation qui porte elle-même un littéral
+(`\\(a ? "x" : "y")`) ; un séparateur interpolé avant un gras s'y lirait comme un morceau.
 """
 
 from __future__ import annotations
