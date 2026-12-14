@@ -35,7 +35,7 @@ enum LancementSimule {
     /// Sous `-api-simulee`, la vitrine est la copie embarquée, sans réseau ni cache.
     @MainActor
     static func vitrine(_ arguments: [String]) -> Vitrine? {
-        arguments.contains("-api-simulee") ? Vitrine(lecteur: nil, cache: nil) : nil
+        arguments.contains("-api-simulee") ? Vitrine(lecteur: nil, caches: [:]) : nil
     }
 
     /// `-hors-ligne` : un réseau figé, absent — l'observateur du système n'est pas lancé.
