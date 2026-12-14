@@ -98,3 +98,21 @@ private let maintenant = FormatsDuSite.lire("2026-11-10T12:00:00Z") ?? .now
     #expect(affaires.contains { $0.echeance == nil }, "une affaire sans date")
     #expect(affaires.contains { $0.echeance?.passee == true })
 }
+
+/// Le délai arrive dans la langue du lecteur depuis coprofirst v3.150.0 (coprofirst#3389, #583) :
+/// « D-8 », « Today », « In progress », « Past » s'affichent tels quels. La teinte « passée »
+/// suit `etat`, jamais le mot : un « Passé » servi en cours ne la prend pas, un « Past » passé si.
+@Test func leDelaiServiEnAnglaisSAfficheTelQuelEtLaTeinteSuitLEtat() throws {
+    func echeance(_ etat: String, _ libelle: String) throws -> EcheanceDuFil {
+        let servie = #"{"etat": "\#(etat)", "jours": 8, "libelle": "\#(libelle)"}"#
+        return try #require(try lu(#"{"debut": "2026-11-18T08:00:00", "echeance": \#(servie)}"#).echeance)
+    }
+    for (etat, libelle) in [("a_venir", "D-8"), ("jour_j", "Today"), ("en_cours", "In progress")] {
+        let lue = try echeance(etat, libelle)
+        #expect(lue.libelle == libelle, "servi tel quel")
+        #expect(!lue.passee, "\(libelle) : pas passée")
+    }
+    #expect(try echeance("passee", "Past").passee, "la teinte suit l'état servi")
+    #expect(try !echeance("en_cours", "Passé").passee, "jamais le mot")
+    #expect(try echeance("a_venir", "D-8").enClair.hasPrefix("D-8, "), "VoiceOver lit le délai servi")
+}

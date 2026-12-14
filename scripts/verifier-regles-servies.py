@@ -38,6 +38,10 @@ RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 import portee  # noqa: E402  (la liste des dossiers, #341)
 
+#: Le nom d'un TEXTE servi : un libellé (`statutLibelle`, `echeance.libelle`), les badges du fil, la
+#: phrase d'un refus. Un badge seul (`badge`) est une teinte, un code : il n'en est pas.
+_TEXTE_SERVI = r"\w*(?:[Ll]ibelle|[Bb]adges|[Pp]hraseServie)\w*"
+
 #: (motif, ce qu'on lit à la place). Un motif vise la COPIE, jamais le champ servi :
 #: `lu.colonnesKanban` (le type généré du contrat) reste permis.
 RETIREES: list[tuple[re.Pattern[str], str]] = [
@@ -120,6 +124,19 @@ RETIREES: list[tuple[re.Pattern[str], str]] = [
      "la part servie (`OptionSondage.part`, `options[].part` de GET /sondages/{id})"),
     (re.compile(r"\blue\.prix\b(?!Centimes)"),
      "le prix servi en centimes (`lue.prixCentimes`), rendu par `FormatsDuSite.montant(centimes:)`"),
+    # #583 : un texte servi arrive dans la langue du lecteur (coprofirst#3389 et #3392, v3.150.0 à
+    # v3.150.4 : « D-8 », « Resolved », les référentiels, un lot ; #3325 : les badges du fil ; #3307 :
+    # la phrase d'un refus) — le comparer à un texte décide sur un mot qui change de langue. On décide
+    # sur le CODE servi (`etat`, `statut`, `type`, `teinte`) ; le texte ne fait que s'afficher.
+    # Un appel sans argument peut s'intercaler (`.lowercased()`) ; l'autre côté est un littéral NON
+    # vide (`== ""` teste le vide) ou un texte de l'app (`Langue.texte(`). Hors portée, dit ici : un
+    # `switch` sur un tuple ou un appel, une comparaison à une constante nommée.
+    (re.compile(_TEXTE_SERVI.join((r'\b', r'(?:\??\.\w+\(\))*\??\s*[!=]=\s*(?:"(?!")|Langue\.texte\()'
+                                   r'|"(?:[^"\\]|\\.)+"\s*[!=]=\s*[\w.?]*', r'\b'
+                                   r'|\b', r'\??\.(?:hasPrefix|hasSuffix|contains|starts|range|compare'
+                                   r'|caseInsensitiveCompare|localizedCaseInsensitiveContains)\((?:with: |of: )?"'
+                                   r'|\bswitch\s+[\w.?]*', r'\s*\{'))),
+     "le code servi (`etat`, `statut`, `type`, `teinte`) ; un texte servi s'affiche tel quel, jamais comparé à un texte"),
 ]
 
 #: chemin → raison. Une dispense dit pourquoi le motif n'y est pas une règle recopiée.
@@ -225,6 +242,15 @@ def autotest() -> int:
         "    private var pourcentage: Int { TextesSondage.pourcentage(votes, sur: total) }",
         "        total == 0 ? 0 : Int((Double(votes) / Double(total) * 100).rounded())",
         "            categorie: lue.categorie.rawValue, prix: lue.prix, negotiable: lue.negotiable,",
+        '        self.passee = echeance.libelle == "Passé"',
+        '        if affaire.statutLibelle.hasPrefix("J-") {',
+        '        let resolue = "Résolu" == detail.statutLibelle',
+        "        switch echeance.libelle {",
+        '        guard libelle?.contains("Jour J") == false else { return }',
+        '        let urgente = element.badges.contains("Urgent")',
+        '        if erreur.phraseServie == "Le titre est obligatoire." {',
+        '        if lue.statutLibelle.lowercased() == "résolu" {',
+        '        let passee = echeance.libelle == Langue.texte("Passé")',
         "    corps += f\"    static let rolesAdminSeul: Set<String> = {_ensemble(_liste(ctx, 'rolesDuDroit', 'adminSeul'))}\\n\"",
     ]
     sains = [
@@ -256,6 +282,14 @@ def autotest() -> int:
         "    private var pourcentage: Int { option.part ?? 0 }",
         "            categorie: lue.categorie.rawValue, prixCentimes: lue.prixCentimes, negotiable: lue.negotiable,",
         '        case "admin": return palette.orange',
+        "        self.passee = echeance.etat == \"passee\"",
+        "        let dejaDit = nature.libelle.range(",
+        "            of: classe.libelle, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil",
+        "        guard let suivi = suiviActualite, !suiviActualiteLibelle.isEmpty else { return nil }",
+        '        let titre = libelle ?? "Sans titre"',
+        "        switch badge {",
+        '            badges: item.badges ?? [],',
+        '        guard lue.statutLibelle != "" else { return nil }',
     ]
     # Les portes : celle sous le plancher refusée, celle au-dessus gardée, le plancher exclu.
     import tempfile
