@@ -10,7 +10,8 @@ import SwiftUI
 /// Une même demande faite deux fois pendant sa lecture ne part qu'une fois ; un échec ne se
 /// garde pas, la prochaine apparition réessaie. `oublier(si:)` efface ce qui doit partir avec
 /// une session (la porte `oublierCeQuiEstGarde`) : une lecture encore en route quand on
-/// oublie ne se range pas.
+/// oublie ne se range pas. Un plafond d'octets décodés borne la mémoire : au-delà, la plus
+/// anciennement lue part la première, la dernière reste toujours.
 @MainActor
 @Observable
 final class ImagesEnMemoire<Cle: Hashable & Sendable> {
@@ -18,8 +19,14 @@ final class ImagesEnMemoire<Cle: Hashable & Sendable> {
     @ObservationIgnored private var enCours: [Cle: Task<UIImage?, Never>] = [:]
     /// Change à chaque oubli : une lecture partie avant ne range pas son image.
     @ObservationIgnored private var generation = 0
+    /// L'ordre des lectures, de la plus ancienne à la plus récente, et leur poids décodé.
+    @ObservationIgnored private var ordre: [Cle] = []
+    @ObservationIgnored private var octets = 0
+    private let plafondOctets: Int?
 
-    init() {}
+    init(plafondOctets: Int? = nil) {
+        self.plafondOctets = plafondOctets
+    }
 
     /// L'image déjà lue pour cette demande, sans rien lire.
     func image(_ demande: Cle) -> UIImage? {
@@ -41,13 +48,27 @@ final class ImagesEnMemoire<Cle: Hashable & Sendable> {
         let image = await tache.value
         guard partie == generation else { return image }
         enCours[demande] = nil
-        if let image { images[demande] = image }
+        if let image { ranger(image, pour: demande) }
         return image
+    }
+
+    private func ranger(_ image: UIImage, pour demande: Cle) {
+        images[demande] = image
+        ordre.removeAll { $0 == demande }
+        ordre.append(demande)
+        octets = ordre.reduce(0) { $0 + (images[$1]?.octetsDecodes ?? 0) }
+        guard let plafondOctets else { return }
+        while octets > plafondOctets, ordre.count > 1 {
+            let ancienne = ordre.removeFirst()
+            octets -= images.removeValue(forKey: ancienne)?.octetsDecodes ?? 0
+        }
     }
 
     /// Efface les images dont la demande répond à `condition`, et ce qui est en route.
     func oublier(si condition: (Cle) -> Bool) {
         images = images.filter { !condition($0.key) }
+        ordre.removeAll(where: condition)
+        octets = ordre.reduce(0) { $0 + (images[$1]?.octetsDecodes ?? 0) }
         enCours.removeAll()
         generation += 1
     }
@@ -58,8 +79,9 @@ final class ImagesEnMemoire<Cle: Hashable & Sendable> {
 enum ImagesGardees {
     /// Les logos : la pastille, la feuille et la connexion les partagent.
     static let logos = ImagesEnMemoire<LogoDemande>()
-    /// Les photos de `/uploads/`, par hôte et chemin ; oubliées avec la session de l'hôte.
-    static let photos = ImagesEnMemoire<PhotoDemande>()
+    /// Les photos de `/uploads/`, par hôte et chemin ; oubliées avec la session de l'hôte, et
+    /// bornées à 96 Mo décodés (une photo d'appareil en pèse jusqu'à 48 : #619).
+    static let photos = ImagesEnMemoire<PhotoDemande>(plafondOctets: 96 << 20)
 
     /// Les photos d'un hôte partent avec sa session : appelé par la porte de l'effacement
     /// (`ServiceAPI.oublierCeQuiEstGarde`) et sa réplique simulée, de n'importe quel fil.
@@ -72,4 +94,11 @@ enum ImagesGardees {
 struct PhotoDemande: Hashable, Sendable {
     let hote: String
     let chemin: String
+}
+
+extension UIImage {
+    /// Ce que l'image pèse décodée en mémoire : ses pixels, quatre octets chacun.
+    var octetsDecodes: Int {
+        Int(size.width * scale) * Int(size.height * scale) * 4
+    }
 }

@@ -78,6 +78,25 @@ private func photo(_ hote: String, _ chemin: String = "/uploads/annuaire/7.jpg")
     #expect(photos.image(demande) == nil, "la session est partie : sa photo ne revient pas")
 }
 
+/// La mémoire a un plafond (revue de #607) : une session qui fait défiler des centaines de
+/// photos ne les garde pas toutes — la plus ancienne part la première, la dernière lue reste.
+@MainActor
+@Test func auDelaDuPlafondLaPlusAnciennePart() async throws {
+    let lecteur = LecteurDePhotos()
+    let lire: @Sendable (PhotoDemande) async throws -> Data = { await lecteur.lire($0) }
+    let cout = try #require(UIImage(data: ServiceSimule.logoDessine(sombre: false))).octetsDecodes
+    let photos = ImagesEnMemoire<PhotoDemande>(plafondOctets: cout * 2)
+    let (a, b, c) = (photo("p.test", "/a.jpg"), photo("p.test", "/b.jpg"), photo("p.test", "/c.jpg"))
+    await photos.charger(a, lire: lire)
+    await photos.charger(b, lire: lire)
+    await photos.charger(c, lire: lire)
+    #expect(photos.image(a) == nil, "la plus ancienne est partie")
+    #expect(photos.image(b) != nil && photos.image(c) != nil)
+    // Relue, une photo redevient la plus récente : c'est b qui part ensuite.
+    await photos.charger(a, lire: lire)
+    #expect(photos.image(b) == nil && photos.image(c) != nil && photos.image(a) != nil)
+}
+
 @MainActor
 @Test func laPorteDeLEffacementOublieLesPhotosDeLHote() async throws {
     let lecteur = LecteurDePhotos()
