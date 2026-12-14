@@ -24,7 +24,7 @@ struct ChampsAvis: View {
         motifs(TextesSaisieAvis.pointsForts, TablesNotations.pointsForts, coches: $saisie.forts, cle: "fort")
         motifs(TextesSaisieAvis.pointsFaibles, TablesNotations.pointsFaibles, coches: $saisie.faibles, cle: "faible")
         Section(TextesSaisieAvis.commentaireGenere) {
-            let genere = saisie.genere
+            let genere = saisie.apercu()
             Text(genere.isEmpty ? TextesSaisieAvis.rienDeCoche : genere)
                 .font(.subheadline)
                 .foregroundStyle(genere.isEmpty ? palette.textMuted : palette.text)
