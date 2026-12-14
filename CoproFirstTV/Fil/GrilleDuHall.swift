@@ -13,8 +13,10 @@ enum TuileDuHall: Identifiable, Hashable, Sendable {
     case sondage(SondageALaUne)
     case idee(IdeeALaUne)
     case annonce(AnnonceALaUne)
-    /// Une carte du reste du Fil, dans le carrousel.
+    /// Une carte du reste du Fil, dans le carrousel — et chaque élément du menu Fil (#582).
     case carte(ElementDuHall)
+    /// Une alerte de la cloche, seule : une ligne du menu Alertes (#582).
+    case alerte(NotificationRecue)
 
     var id: String {
         switch self {
@@ -24,9 +26,13 @@ enum TuileDuHall: Identifiable, Hashable, Sendable {
         case .sondage(let sondage): "sondage.\(sondage.id)"
         case .idee(let idee): "idee.\(idee.id)"
         case .annonce(let annonce): "annonce.\(annonce.id)"
-        case .carte(let element): "carte.\(element.id)"
+        case .carte(let element): "\(Self.prefixeCarte)\(element.id)"
+        case .alerte(let alerte): "alerte.\(alerte.id)"
         }
     }
+
+    /// Le début de l'identifiant d'une carte du carrousel : le focus y est-il ?
+    static let prefixeCarte = "carte."
 
     /// Sa part de la largeur de sa rangée : la petite annonce, avec sa photo, en prend deux.
     var poids: Double {
@@ -71,10 +77,4 @@ struct GrilleDuHall: Equatable, Sendable {
 
     /// Le carrousel défile-t-il ? Seulement s'il a plus de cartes que de places.
     func defile(places: Int) -> Bool { reste.count > places }
-
-    /// Les tuiles qui se mettent en avant, chacune à son tour : le haut, la communauté, puis
-    /// la première carte du carrousel à l'écran.
-    func tour(premiere: Int, places: Int) -> [TuileDuHall] {
-        haut + milieu + carrousel(depuis: premiere, places: places).prefix(1).map(TuileDuHall.carte)
-    }
 }

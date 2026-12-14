@@ -7,8 +7,8 @@ import Testing
 
 @testable import CoproFirst
 
-/// La diffusion du Fil (#429) : la relecture, le réseau qui manque, le retrait, le cycle de la
-/// mise en avant, les photos, le QR code — sur le serveur simulé de l'écran.
+/// La diffusion du Fil (#429) : la relecture, le réseau qui manque, le retrait, le carrousel qui
+/// avance seul ou à la télécommande (#582), les photos, le QR code — sur le serveur simulé de l'écran.
 
 @MainActor
 private func diffusion(
@@ -28,8 +28,8 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
     let modele = diffusion(serveur)
     await modele.relire()
     #expect(await serveur.jetonsPresentes == ["jeton-1"], "la lecture présente le jeton de l'écran")
-    modele.cran()
-    modele.cran()
+    modele.avancer()
+    modele.avancer()
     #expect(modele.carrousel.first?.titre == "Élément 3")
     await serveur.regler(lecture: .success(reste([9, 3, 4, 5, 6, 7])))
     await modele.relire()
@@ -59,72 +59,61 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
 @Test func unCarrouselCourtNeDefilePas() async {
     let modele = diffusion(ServeurFilSimule(lecture: .success(reste([1, 2]))))
     await modele.relire()
-    modele.cran()
+    modele.avancer()
+    modele.avancer(-1)
     #expect(modele.premiere == 0 && modele.carrousel.map(\.titre) == ["Élément 1", "Élément 2"])
 }
 
-/// Le cycle : la boucle suit la cadence — chaque tuile du tour s'agrandit à son tour puis se
-/// referme, le carrousel avance entre deux, le Fil se relit — et s'arrête au retrait.
+/// Au glissé (#582), le carrousel avance dans les deux sens, en boucle : vers la gauche depuis la
+/// première carte, la dernière du Fil revient en tête.
 @MainActor
-@Test func laMiseEnAvantPasseDeTuileEnTuileEtSeReferme() async throws {
-    let serveur = ServeurFilSimule(lecture: .success(try FilSimule.fil()))
-    let horloge = HorlogeSimulee()
-    let ouvertes = TuilesVues()
-    let temoin = Temoin()
-    let modele = DiffusionDuFil(
-        residence: residenceDuHall(), jeton: "j", service: serveur,
-        attendre: { duree in
-            horloge.attendre(duree)
-            await MainActor.run { ouvertes.noter(temoin.modele?.enAvant) }
-            if horloge.attentes.count == 50 { await serveur.regler(lecture: .failure(.sessionExpiree)) }
-        })
-    temoin.modele = modele
-    await modele.diffuser()
-    #expect(modele.retire)
-    let vues = ouvertes.distinctes
-    #expect(
-        Array(vues.prefix(6))
-            == ["alertes", "urgence.ticket_ouvert:41", "epingles", "sondage.12", "idee.3", "annonce.21"],
-        "le haut (les alertes d'abord), puis la communauté")
-    #expect(vues.count > 6 && vues[6].hasPrefix("carte."), "puis la carte en tête du carrousel")
-    #expect(ouvertes.fermetures > 0, "chaque mise en avant se referme")
-    #expect(await serveur.lectures >= 3, "le Fil se relit toutes les \(RythmeTV.relectureDuFil)")
+@Test func leCarrouselAvanceDansLesDeuxSensEnBoucle() async {
+    let modele = diffusion(ServeurFilSimule(lecture: .success(reste([1, 2, 3, 4, 5, 6]))))
+    await modele.relire()
+    modele.avancer(-1)
+    #expect(modele.carrousel.map(\.titre) == ["Élément 6", "Élément 1", "Élément 2", "Élément 3"])
+    modele.avancer(1)
+    modele.avancer(1)
+    #expect(modele.carrousel.first?.titre == "Élément 2")
 }
 
-/// La grille immobile (`-sans-cadence`, pour la mesurer au simulateur) : ni cran ni mise en
-/// avant, et le Fil se relit quand même.
+/// La boucle suit la cadence : le carrousel avance d'un cran toutes les 13 s, le Fil se relit —
+/// et plus rien ne grandit seul (#582). Tant que la télécommande le retient, il ne bouge pas.
+@MainActor
+@Test func leCarrouselAvanceSeulSaufQuandIlEstRetenu() async throws {
+    for retenu in [false, true] {
+        let serveur = ServeurFilSimule(lecture: .success(reste([1, 2, 3, 4, 5, 6])))
+        let horloge = HorlogeSimulee()
+        let modele = DiffusionDuFil(
+            residence: residenceDuHall(), jeton: "j", service: serveur,
+            attendre: { duree in
+                horloge.attendre(duree)
+                if horloge.attentes.count == 4 { await serveur.regler(lecture: .failure(.sessionExpiree)) }
+            })
+        modele.carrouselRetenu = retenu
+        await modele.diffuser()
+        #expect(modele.retire)
+        #expect((modele.premiere == 0) == retenu, retenu ? "retenu, il ne bouge pas" : "il avance seul")
+        #expect(await serveur.lectures >= 2, "le Fil se relit toutes les \(RythmeTV.relectureDuFil)")
+    }
+}
+
+/// La grille immobile (`-sans-cadence`, pour la mesurer au simulateur) : aucun cran, et le Fil se
+/// relit quand même.
 @MainActor
 @Test func sansCadenceLaGrilleNeBougePasEtLeFilSeRelit() async throws {
     let serveur = ServeurFilSimule(lecture: .success(try FilSimule.fil()))
     let horloge = HorlogeSimulee()
-    let ouvertes = TuilesVues()
-    let temoin = Temoin()
     let modele = DiffusionDuFil(
         residence: residenceDuHall(), jeton: "j", service: serveur, sansCadence: true,
         attendre: { duree in
             horloge.attendre(duree)
-            await MainActor.run { ouvertes.noter(temoin.modele?.enAvant) }
             if horloge.attentes.count == 5 { await serveur.regler(lecture: .failure(.sessionExpiree)) }
         })
-    temoin.modele = modele
     await modele.diffuser()
     #expect(modele.retire)
-    #expect(ouvertes.distinctes.isEmpty, "aucune mise en avant")
     #expect(modele.premiere == 0, "aucun cran du carrousel")
     #expect(await serveur.lectures >= 3, "le Fil se relit")
-}
-
-/// Une tuile qui n'est plus servie se referme à la relecture.
-@MainActor
-@Test func uneTuileQuiNEstPlusServieSeReferme() async {
-    let serveur = ServeurFilSimule(lecture: .success(FilDuHall(elements: [elementDuHall(2, .urgent)])))
-    let modele = diffusion(serveur)
-    await modele.relire()
-    modele.ouvrir()
-    #expect(modele.enAvant == "urgence.ticket_ouvert:2")
-    await serveur.regler(lecture: .success(reste([1])))
-    await modele.relire()
-    #expect(modele.enAvant == nil && modele.tuileEnAvant == nil)
 }
 
 /// Les photos se lisent une fois avec le jeton ; celles d'un élément qui n'est plus servi
@@ -177,29 +166,4 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
     let sans = try FilSimule.fil(sans: [.urgence, .idee, .alertes])
     #expect(sans.du(.urgent).isEmpty && sans.communaute.idee == nil && sans.communaute.sondage != nil)
     #expect(sans.alertes.isEmpty)
-}
-
-/// La diffusion, lue depuis son attente.
-@MainActor
-private final class Temoin {
-    var modele: DiffusionDuFil?
-}
-
-/// Les tuiles vues agrandies pendant la boucle, dans l'ordre.
-private final class TuilesVues: @unchecked Sendable {
-    private let verrou = NSLock()
-    private var vues: [String?] = []
-
-    func noter(_ tuile: String?) { verrou.withLock { vues.append(tuile) } }
-
-    /// Chaque mise en avant une fois, dans l'ordre où elle s'est ouverte.
-    var distinctes: [String] {
-        verrou.withLock {
-            zip([nil] + vues, vues).compactMap { avant, apres in apres != avant ? apres : nil }
-        }
-    }
-
-    var fermetures: Int {
-        verrou.withLock { zip(vues, vues.dropFirst()).filter { $0 != nil && $1 == nil }.count }
-    }
 }

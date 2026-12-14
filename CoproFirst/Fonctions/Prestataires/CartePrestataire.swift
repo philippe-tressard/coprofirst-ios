@@ -22,26 +22,9 @@ struct CartePrestataire: View {
         let contrats = donnees.contrats(de: prestataire)
         Carte {
             VStack(alignment: .leading, spacing: 10) {
-                Button {
-                    deplie.toggle()
-                } label: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(prestataire.nom)
-                            .font(.headline)
-                            .foregroundStyle(palette.text)
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.down")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(palette.textMuted)
-                            .rotationEffect(.degrees(deplie ? 180 : 0))
-                            .accessibilityHidden(true)
-                    }
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .depliage(
-                    ouvert: deplie, deplier: Langue.texte("Déplie la fiche"), replier: Langue.texte("Replie la fiche"))
+                EnTeteDepliable(
+                    titre: prestataire.nom, deplie: $deplie,
+                    deplier: TextesPrestataires.deplierFiche, replier: TextesPrestataires.replierFiche)
                 .accessibilityIdentifier("prestataire.\(prestataire.id)")
                 capsules(contrats: contrats)
                 if !compact || deplie { apercuContacts }

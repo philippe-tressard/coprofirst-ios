@@ -4,8 +4,8 @@
 import XCTest
 
 /// Le Fil du compte en tuiles (#429, #443), au simulateur Apple TV, sur le serveur simulé :
-/// les trois zones (Alertes, Fil, Communauté), la grille, la mise en avant tenue, le mouvement réduit, le clic de la télécommande, le fond
-/// clair sous le thème sombre, le grand texte. Aucun test n'attend la cadence (20 s, puis 10 s) :
+/// les trois zones (Alertes, Fil, Communauté), la grille, le fond clair sous le thème sombre, le
+/// grand texte. La télécommande (#582) : `TelecommandeUITests`. Aucun test n'attend la cadence :
 /// un état passager ne s'attend pas contre la montre (skill `swiftui-patterns`, tests §4).
 final class FilDuHallUITests: XCTestCase {
     /// Les tuiles de la démo ; puis celles qui ne paraissent qu'au pire cas (`-fil-plein`).
@@ -53,42 +53,6 @@ final class FilDuHallUITests: XCTestCase {
         tuilesDansLEcranSansChevauchement(app)
     }
 
-    /// Une tuile tenue agrandie (les captures) : elle couvre l'écran, avec tout son contenu.
-    @MainActor
-    func testUneMiseEnAvantMontreLaTuileAgrandie() {
-        let app = lancer(["-mise-en-avant", "urgence.ticket_ouvert:41"])
-        let avant = element(app, "hall.miseEnAvant")
-        XCTAssertTrue(avant.apparait())
-        XCTAssertEqual(avant.value as? String, "urgence.ticket_ouvert:41")
-        XCTAssertGreaterThan(avant.frame.width, element(app, "hall.tuile.epingles").frame.width)
-    }
-
-    /// Avec le mouvement réduit, la mise en avant paraît encore — en fondu, sans agrandissement.
-    /// Son cycle (s'ouvrir seule, se refermer) se prouve sans horloge : `DiffusionDuFilTests`.
-    @MainActor
-    func testLeMouvementReduitGardeLaMiseEnAvant() {
-        let app = lancer(["-mise-en-avant", "epingles", "-mouvement-reduit"])
-        let avant = element(app, "hall.miseEnAvant")
-        XCTAssertTrue(avant.apparait())
-        XCTAssertEqual(avant.value as? String, "epingles")
-    }
-
-    /// Un clic de la télécommande propose « Désappairer » (`GestesDuHall`) : c'est la seule sortie
-    /// de l'écran.
-    @MainActor
-    func testUnClicProposeDeDesappairer() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-api-simulee", "-hall", "fil"]
-        app.launch()
-        XCTAssertTrue(element(app, "hall.residence").apparait())
-        XCUIRemote.shared.press(.select)
-        // Le dialogue est du système : son bouton se trouve par son identifiant, ou son libellé.
-        let desappairer = app.descendants(matching: .any).matching(
-            NSPredicate(format: "identifier == %@ OR label == %@", "hall.desappairer", "Désappairer")
-        ).firstMatch
-        XCTAssertTrue(desappairer.apparait(), "le clic, sur le Fil")
-    }
-
     /// Le fond reste clair quand l'Apple TV est en sombre : on le lit sur l'écran capturé.
     @MainActor
     func testLeFondResteClairSousLeThemeSombre() throws {
@@ -123,7 +87,7 @@ final class FilDuHallUITests: XCTestCase {
 
     @MainActor
     /// Sur une grille IMMOBILE (`-sans-cadence`) : mesurée pendant un cran du carrousel (toutes les
-    /// 13 s) ou une mise en avant, une carte en mouvement sort de l'écran — rouge sur un runner
+    /// 13 s), une carte en mouvement sort de l'écran — rouge sur un runner
     /// lent, où la mesure tombait après le premier cran (#455, job 141405606742).
     private func tuilesDansLEcranSansChevauchement(
         _ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line

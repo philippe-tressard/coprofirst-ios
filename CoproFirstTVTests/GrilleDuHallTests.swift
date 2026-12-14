@@ -19,10 +19,13 @@ func elementDuHall(
 }
 
 let communauteComplete = CommunauteDuHall(
-    sondage: SondageALaUne(id: 12, question: "Quel jour ?", votants: 29, lien: "/sondages/12"),
-    idee: IdeeALaUne(id: 3, titre: "Un composteur", soutiens: 18, lien: "/sondages#idees"),
-    annonce: AnnonceALaUne(
-        id: 21, titre: "Lave-linge", prixCentimes: 18_000, negociable: true, photos: [], lien: "/sondages#annonces"))
+    sondages: [SondageALaUne(id: 12, question: "Quel jour ?", votants: 29, lien: "/sondages/12")],
+    idees: [IdeeALaUne(id: 3, titre: "Un composteur", soutiens: 18, lien: "/sondages#idees")],
+    annonces: [
+        AnnonceALaUne(
+            id: 21, titre: "Lave-linge", prixCentimes: 18_000, negociable: true, photos: [],
+            lien: "/sondages#annonces"),
+    ])
 
 /// Le registre servi décide seul : un `ticket_ouvert` servi en `fil` reste au carrousel, et
 /// l'ordre servi est gardé dans chaque registre.
@@ -57,7 +60,7 @@ let communauteComplete = CommunauteDuHall(
 /// Une tuile de la communauté sans contenu est absente : ses voisines se partagent la rangée.
 @Test func uneTuileDeLaCommunauteSansContenuEstAbsente() {
     var communaute = communauteComplete
-    communaute.idee = nil
+    communaute.idees = []
     let grille = GrilleDuHall(FilDuHall(communaute: communaute))
     #expect(grille.milieu.map(\.id) == ["sondage.12", "annonce.21"])
     #expect(grille.milieu.map(\.poids) == [1, 2], "la petite annonce, avec sa photo, en prend deux parts")
@@ -78,48 +81,17 @@ let communauteComplete = CommunauteDuHall(
     #expect(GrilleDuHall(FilDuHall()).carrousel(depuis: 0, places: 4).isEmpty)
 }
 
-/// Le tour de la mise en avant : le haut, la communauté, puis la carte en tête du carrousel.
-@Test func leTourPasseParChaqueRangee() {
-    let fil = FilDuHall(
-        elements: [elementDuHall(2, .urgent), elementDuHall(1, .fil), elementDuHall(4, .fil)],
-        communaute: CommunauteDuHall(sondage: communauteComplete.sondage))
-    #expect(
-        GrilleDuHall(fil).tour(premiere: 1, places: 4).map(\.id)
-            == ["urgence.ticket_ouvert:2", "sondage.12", "carte.ticket_ouvert:4"])
-}
-
-/// Le rythme : un cran à 13 s, une mise en avant à 20 s ouverte 10 s — le carrousel attend
-/// qu'elle se referme —, une relecture à 60 s.
-@Test func laCadenceOuvreFermeEtSuspendLeCarrousel() {
+/// Le rythme (#582) : un cran toutes les 13 s, une relecture toutes les 60 s — à égalité, la
+/// relecture d'abord. Plus aucune mise en avant.
+@Test func laCadenceFaitAvancerLeCarrouselEtRelitLeFil() {
     var cadence = CadenceDuHall()
-    var gestes: [(CadenceDuHall.Geste, Duration)] = []
     var instant = Duration.zero
-    var ouvertures: [Duration] = []
-    while instant < .seconds(75) {
+    var lus: [String] = []
+    while instant < .seconds(130) {
         let (geste, attente) = cadence.prochain()
         instant += attente
-        gestes.append((geste, instant))
-        if geste == .ouvrir {
-            cadence.ouverte()
-            ouvertures.append(instant)
-        }
+        lus.append("\(geste)@\(instant.components.seconds)")
     }
-    let lus = gestes.map { "\($0.0)@\($0.1.components.seconds)" }
-    #expect(Array(lus.prefix(6)) == ["cran@13", "ouvrir@20", "fermer@30", "cran@36", "cran@49", "ouvrir@50"])
-    #expect(ouvertures.first == .seconds(20))
-    #expect(zip(ouvertures, ouvertures.dropFirst()).allSatisfy { $1 - $0 == RythmeTV.miseEnAvant }, "toutes les 30 s")
-    #expect(lus.contains("relire@60"))
-    for (rang, ouverture) in ouvertures.enumerated() {
-        let pendant = gestes.filter { $0.1 > ouverture && $0.1 < ouverture + RythmeTV.ouverture }
-        #expect(!pendant.contains { $0.0 == .cran }, "aucun cran pendant la mise en avant \(rang + 1)")
-    }
-}
-
-/// Sans tuile à montrer, l'ouverture ne s'arme pas : le carrousel continue.
-@Test func uneOuvertureSansTuileNeSuspendRien() {
-    var cadence = CadenceDuHall()
-    _ = cadence.prochain()
-    #expect(cadence.prochain().0 == .ouvrir)
-    #expect(!cadence.miseEnAvantOuverte)
-    #expect(cadence.prochain().0 == .cran)
+    #expect(Array(lus.prefix(6)) == ["cran@13", "cran@26", "cran@39", "cran@52", "relire@60", "cran@65"])
+    #expect(lus.contains("relire@120"))
 }
