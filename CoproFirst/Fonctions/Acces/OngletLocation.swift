@@ -26,7 +26,10 @@ struct OngletLocation: View {
                 NoteAcces(texte: archives ? TextesAcces.aucunBailTermine : TextesAcces.aucunBailActifPoint)
             } else {
                 ForEach(groupes, id: \.cle) { groupe in
-                    CarteBaux(groupe: groupe, lots: etat.lots)
+                    CarteDeLocataire(groupe: groupe, rendu: .location) { bail in
+                        UnBail(
+                            bail: bail, lot: etat.lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1)
+                    }
                 }
             }
             Text(TextesAcces.gestesLocationSurLeSite)
@@ -37,35 +40,7 @@ struct OngletLocation: View {
     }
 }
 
-/// Un locataire et ses baux : coordonnées, statut, dates, notes, inventaire.
-private struct CarteBaux: View {
-    let groupe: GroupesDeBaux.Groupe
-    let lots: [LotDuCompte]
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        let premier = groupe.baux[0]
-        let statut = LibellesAcces.statutBail(premier.statut)
-        Carte {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(premier.nomLocataire)
-                        .font(.headline)
-                        .foregroundStyle(palette.text)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    PastilleTeinte(libelle: statut.libelle, badge: statut.badge)
-                }
-                CoordonneesView(email: premier.locataireEmail, telephone: premier.locataireTelephone)
-                ForEach(groupe.baux) { bail in
-                    Divider()
-                    UnBail(bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1)
-                }
-            }
-        }
-    }
-}
-
+/// Un bail en entier, dans la carte de son locataire : statut, dates, notes, inventaire.
 private struct UnBail: View {
     let bail: Bail
     let lot: LotDuCompte?
