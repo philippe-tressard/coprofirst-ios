@@ -29,7 +29,6 @@ enum OngletsResidence {
 /// Les textes de la Fiche — écrits une fois, comme le site les écrit, résolus dans la langue
 /// appliquée à chaque lecture (#540).
 enum TextesResidence {
-    static var titre: String { Langue.texte("Ma résidence") }
     static var copropriete: String { Langue.texte("Copropriété") }
     static var aucunePhoto: String { Langue.texte("Aucune photo") }
     static var nonConfiguree: String { Langue.texte("Résidence non configurée") }

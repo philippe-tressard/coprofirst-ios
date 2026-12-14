@@ -6524,16 +6524,6 @@
         }
       }
     },
-    "Gestes de l'avis" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Review actions"
-          }
-        }
-      }
-    },
     "Gestes pour %@" : {
       "localizations" : {
         "en" : {
@@ -7630,16 +7620,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The feed is empty"
-          }
-        }
-      }
-    },
-    "Le Manuel utilisateur vous guide pas à pas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The User manual guides you step by step."
           }
         }
       }
@@ -11185,16 +11165,6 @@
         }
       }
     },
-    "Rechercher" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
-          }
-        }
-      }
-    },
     "Rechercher un nom, un e-mail…" : {
       "localizations" : {
         "en" : {
@@ -12185,16 +12155,6 @@
         }
       }
     },
-    "Rôles actifs" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active roles"
-          }
-        }
-      }
-    },
     "Sa mise en forme (gras, listes, liens) se modifie depuis le site." : {
       "localizations" : {
         "en" : {
@@ -12951,16 +12911,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Floor area"
-          }
-        }
-      }
-    },
-    "Suppression impossible" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deletion failed"
           }
         }
       }
