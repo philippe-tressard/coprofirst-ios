@@ -113,7 +113,7 @@ final class AffairesUITests: XCTestCase {
     func testCommandeNOuvreUneNouvelleAffaire() throws {
         let app = lancer()
         XCTAssertTrue(element("affaires.nouvelle", dans: app).apparait())
-        app.typeKey("n", modifierFlags: .command)
-        XCTAssertTrue(element("nouvelle.categorie.panne", dans: app).apparait(), "la saisie s'ouvre au clavier")
+        // Jusqu'à la saisie (#589) : sous charge, ⌘N envoyé une fois se perdait.
+        app.toucheClavier("n", .command, jusqua: element("nouvelle.categorie.panne", dans: app))
     }
 }

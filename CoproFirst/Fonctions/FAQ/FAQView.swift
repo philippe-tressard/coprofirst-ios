@@ -128,7 +128,9 @@ private struct ListeFAQ: View {
             if lue.peutRediger {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(TextesFAQ.redactionAuSite)
-                    Link(TextesFAQ.ouvrirSite, destination: installation.adresse.appending(path: "faq"))
+                    Link(
+                        TextesFAQ.ouvrirSite,
+                        destination: CheminDuSite.adresse(page: CheminDuSite.pageFAQ, sur: installation.adresse))
                         .fontWeight(.semibold)
                 }
                 .font(.footnote)
@@ -178,7 +180,8 @@ private struct LigneQuestion: View {
 
     /// Le lien du site vers cette question (`#faq-<id>`).
     private var lien: URL {
-        var composants = URLComponents(url: installation.adresse.appending(path: "faq"), resolvingAgainstBaseURL: false)
+        let page = CheminDuSite.adresse(page: CheminDuSite.pageFAQ, sur: installation.adresse)
+        var composants = URLComponents(url: page, resolvingAgainstBaseURL: false)
         composants?.fragment = "faq-\(question.id)"
         return composants?.url ?? installation.adresse
     }
