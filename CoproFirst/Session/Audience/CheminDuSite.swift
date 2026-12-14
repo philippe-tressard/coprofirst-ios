@@ -22,4 +22,8 @@ enum CheminDuSite {
     /// `routes/(app)/notifications` — celle que note la montre (#456), comme celle de Wear OS
     /// (coprofirst-android#434).
     static let notifications = "/notifications"
+
+    /// La politique de confidentialité, hors du menu : la route du site,
+    /// `routes/politique-de-confidentialite` — le lien du Profil (#606).
+    static let politiqueDeConfidentialite = "/politique-de-confidentialite"
 }

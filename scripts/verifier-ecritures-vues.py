@@ -27,6 +27,14 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
 - **dépliages** (#384) : un en-tête qui déplie dit son état et son indication par
   `.depliage(…)` — jamais une indication « Déplie… / Replie… » écrite sur place, sans l'état
   que les tests d'interface lisent (`deplier(_:)`) ;
+- **adresses** (#606) : une page du site s'adresse par sa route — `CheminDuSite.adresse(page:sur:)`
+  pour une page du menu (la route générée), `adresse(chemin:sur:)` pour une route du site hors
+  menu, déclarée dans `CheminDuSite` — jamais `adresse.appending(path: "faq")` écrit dans un
+  écran (la FAQ et la politique de confidentialité l'écrivaient). Le motif lit une URL nommée
+  `adresse` ou `installation`, les noms de tout le code : une autre se relit à la revue ;
+- **surfaces** (#605) : le fond `surface` au rayon de la charte, et son filet, se posent par
+  `.surface(contour:)` (`Commun/Composants/Surface.swift`) — jamais
+  `.background(palette.surface, in: .rect(cornerRadius: …))` recopié (onze vues le recopiaient) ;
 - **états** (#601) : un chevron qui TOURNE avec un état (`rotationEffect(.degrees(ouvert ? …`) est
   un en-tête qui déplie : son fichier pose autant de `.depliage(` que de chevrons tournés — la
   carte d'un contrat, recopiée de la fiche prestataire, avait perdu l'état et l'indication.
@@ -90,12 +98,25 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
         "CoproFirst/Commun/Composants/FeuilleDeSaisie.swift",
         "par FeuilleDeSaisie(titre:erreur:) { … } barre: { BoutonsFeuille(…) }",
     ),
+    "adresses": (
+        re.compile(r"\b(?:adresse|installation)\.appending\(path:\s*\""),
+        "CoproFirst/Session/Audience/",
+        "par CheminDuSite.adresse(page:sur:) — la route générée — ou adresse(chemin:sur:) d'une route déclarée",
+    ),
+    "surfaces": (
+        re.compile(r"\.background\(palette\.surface,\s*in:\s*\.rect\(cornerRadius:"),
+        "CoproFirst/Commun/Composants/Surface.swift",
+        "par .surface(contour:) — le fond, le rayon de la charte et le filet, écrits une fois",
+    ),
     "depliages": (
         re.compile(r"accessibilityHint\([^)]*(?:\"(?:Déplie|Replie)|\.(?:deplier|replier)\b)"),
         "CoproFirst/Commun/Composants/Depliage.swift",
         "par .depliage(ouvert:deplier:replier:) — l'état en valeur, que deplier(_:) lit",
     ),
 }
+
+#: Une règle qui ne vaut que pour une cible : l'Apple TV a sa surface, `surfaceDeTuile` (#605).
+PORTEES = {"surfaces": "CoproFirst/"}
 
 #: Règle de FICHIER (#601) : chaque chevron tourné par un état a son `.depliage(`.
 CHEVRON_TOURNE = re.compile(r"rotationEffect\(\.degrees\(\s*!?[\w.]+\s*\?")
@@ -127,6 +148,11 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
         2, "des entrées SIMULÉES du carnet, à la forme que sert le serveur (`lien`) (24/11/2026)"),
     ("CoproFirst/Entree/Contenu/Vitrine.swift", "lectures"): (
         1, "`contenu.json` du SITE coprofirst.fr, pas l'API d'une installation (#51)"),
+    ("CoproFirst/Session/PreuveAASA.swift", "adresses"): (
+        1, "`/.well-known/apple-app-site-association` : un chemin de protocole, pas une page du "
+           "site (13/12/2026, #606)"),
+    ("Paquets/ClientAPI/Sources/ClientAPI/ClientCoproFirst.swift", "adresses"): (
+        1, "le préfixe `/api` du client, écrit là seulement (13/12/2026, #606)"),
     ("CoproFirst/Session/PreuveAASA.swift", "lectures"): (
         1, "`/.well-known/apple-app-site-association`, la preuve d'un hôte : pas une route du "
            "contrat (#82)"),
@@ -153,7 +179,7 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
             continue
         code = ligne.split(" // ")[0]
         for nom, (motif, permis, _) in REGLES.items():
-            if motif.search(code) and not chemin.startswith(permis):
+            if motif.search(code) and not chemin.startswith(permis) and chemin.startswith(PORTEES.get(nom, "")):
                 fautes.setdefault(nom, []).append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
         if CHEVRON_TOURNE.search(code):
             chevrons.append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
@@ -206,13 +232,13 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", ".clipShape(.rect(cornerRadius: Mise.rayon))"): set(),
         ("CoproFirst/V.swift", ".frame(width: 144)"): set(),
         ("CoproFirst/Charte/Charte.swift", ".frame(width: 44)"): set(),
-        ("CoproFirst/V.swift", 'let a = adresse.appending(path: "api/config/logo.png")'): {"lectures"},
+        ("CoproFirst/V.swift", 'let a = adresse.appending(path: "api/config/logo.png")'): {"lectures", "adresses"},
         ("CoproFirst/V.swift", "let (d, r) = try await session.data(from: url)"): {"lectures"},
         ("CoproFirst/V.swift", "try await session.data(for: requete)"): {"lectures"},
         ("Paquets/ClientAPI/Sources/ClientAPI/ClientCoproFirst.swift", 'appending(path: "api")'): set(),
         ("CoproFirst/V.swift", 'URL(string: "mailto:\\(email)")'): {"contacts"},
         ("CoproFirst/V.swift", 'URL(string: "tel:\\(chiffres)")'): {"contacts"},
-        ("CoproFirst/V.swift", 'adresse.appending(path: "tickets/\\(id)")'): {"chemins"},
+        ("CoproFirst/V.swift", 'adresse.appending(path: "tickets/\\(id)")'): {"chemins", "adresses"},
         ("CoproFirst/V.swift", 'lien.hasPrefix("/tickets/")'): {"chemins"},
         ("CoproFirst/V.swift", 'static let routeAffaires = "/tickets"'): {"chemins"},
         ("CoproFirst/V.swift", 'Text("Mes tickets")'): set(),
@@ -220,6 +246,18 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", '.accessibilityHint(ouvert ? "Replie l\'exercice" : "Déplie l\'exercice")'): {"depliages"},
         ("CoproFirst/V.swift", ".accessibilityHint(ouvert ? Textes.replier : Textes.deplier)"): {"depliages"},
         ("CoproFirst/V.swift", '.accessibilityHint("Ouvre la fiche")'): set(),
+        # Le lien de la FAQ avant #606.
+        ("CoproFirst/V.swift", 'Link(t, destination: installation.adresse.appending(path: "faq"))'): {"adresses"},
+        ("CoproFirst/V.swift", 'let u = installation.appending(path: "politique-de-confidentialite")'): {"adresses"},
+        ("CoproFirst/V.swift", 'let f = FileManager.default.temporaryDirectory.appending(path: "export.json")'): set(),
+        ("CoproFirst/V.swift", "Link(t, destination: CheminDuSite.adresse(page: CheminDuSite.pageFAQ, sur: a))"): set(),
+        ("CoproFirst/Session/Audience/PageVue.swift", 'installation.appending(path: String(chemin.dropFirst()))'): set(),
+        ("CoproFirst/V.swift", ".background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))"): {"surfaces"},
+        ("CoproFirst/V.swift", ".background(palette.surface, in: .rect(cornerRadius: Mise.rayon - 4))"): {"surfaces"},
+        ("CoproFirst/Commun/Composants/Surface.swift", ".background(palette.surface, in: .rect(cornerRadius: rayon))"): set(),
+        ("CoproFirst/V.swift", ".background(palette.surface)"): set(),
+        ("CoproFirstTV/V.swift", ".background(palette.surface, in: .rect(cornerRadius: MiseTV.rayon))"): set(),
+        ("CoproFirst/V.swift", ".surface(contour: palette.border)"): set(),
         # La carte d'un contrat avant #601 : le chevron tourne, aucun `.depliage(`.
         ("CoproFirst/V.swift", "Image(systemName: \"chevron.down\")\n    .rotationEffect(.degrees(deplie ? 180 : 0))"): {"etats"},
         ("CoproFirst/V.swift", ".rotationEffect(.degrees(ouvert ? 90 : 0))\n}\n.depliage(ouvert: ouvert, deplier: d, replier: r)"): set(),
@@ -254,7 +292,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, feuilles, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 

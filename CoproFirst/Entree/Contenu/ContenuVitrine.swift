@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import Foundation
+
 /// Ce qui est PROPRE à l'app dans la vitrine : la devise et les boutons (absents du
 /// site), les symboles et l'ordre de ce qu'elle montre, et les `id` du site auxquels
 /// elle les accroche. Les textes viennent de coprofirst.fr (`contenu.json`, #51) :
@@ -21,8 +23,14 @@ enum ContenuVitrine {
     /// L'installation de démonstration, à laquelle l'app se connecte : elle reste ici,
     /// jamais lue du réseau — l'app ne contacte que des adresses qu'elle porte.
     static let adresseDemo = "demo.coprofirst.fr"
-    /// La page publique où le site publie les identifiants de la démo.
-    static let pageIdentifiantsDemo = "https://coprofirst.fr/demo.html"
+    /// La page publique où le site publie les identifiants de la démo, dans la langue de
+    /// l'interface (#592) : une adresse que l'app porte, jamais lue du contenu servi.
+    static func pageIdentifiantsDemo(_ langue: Langue = Langue.courante) -> URL? {
+        switch langue {
+        case .fr: URL(string: "https://coprofirst.fr/demo.html")
+        case .en: URL(string: "https://coprofirst.fr/en/demo.html")
+        }
+    }
 
     // MARK: Le contrat avec coprofirst-site (#51)
 

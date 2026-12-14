@@ -19,6 +19,7 @@ extension CheminDuSite {
     static let pageAffaires = "mes-demandes"
     static let pageCommunaute = "communaute"
     static let pageResidence = "residence"
+    static let pageFAQ = "faq"
 
     /// La vue Affaires : `/tickets`, la route générée de sa page — jamais écrite à la main (#348).
     static var affaires: String? { page(pageAffaires) }

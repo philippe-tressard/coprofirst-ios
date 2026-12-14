@@ -24,6 +24,15 @@ extension Apercu {
              "phrase": "Lue par les copropriétaires (occupants et bailleurs), dans toute la copropriété.",
              "exclus": "Pas les bailleurs (mandataires), ni les locataires.", "par_defaut": false, "avertissement": ""}
             """#,
+        // La même, servie en anglais (coprofirst v3.150.3, `lectures`) : l'aperçu de la vitrine (#592).
+        "copros.en": #"""
+            {"cle": "coproprietaires", "icones": ["key-round"], "court": "Co-owners",
+             "long": "Co-owners (owner-occupiers and landlords)", "titre": "Co-owners (owner-occupiers and landlords)",
+             "profils": ["occupants", "copro_bailleurs"], "perimetre_reserve": false,
+             "hors_perimetre": ["occupants", "copro_bailleurs"], "du_perimetre": "",
+             "phrase": "Read by co-owners (owner-occupiers and landlords), throughout the co-owned building.",
+             "exclus": "Not letting agents, nor tenants.", "par_defaut": false, "avertissement": ""}
+            """#,
         "concerne": #"""
             {"cle": "concerne", "icones": ["lock"], "court": "Concerné", "long": "Résident concerné",
              "titre": "Résident concerné", "profils": [], "perimetre_reserve": false, "hors_perimetre": [],
