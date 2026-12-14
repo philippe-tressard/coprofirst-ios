@@ -163,7 +163,7 @@ struct FeuilleMembreSyndic: View {
     @State var membre: MembreSyndic
     let rapprocher: (String) async throws -> Rapprochement
     let enregistrer: (MembreSyndic) async throws -> Void
-    @State private var telephones: [String] = []
+    @State private var telephones: [AnnuaireCS.ChampTelephone] = []
 
     var body: some View {
         FeuilleAnnuaire(
@@ -184,18 +184,18 @@ struct FeuilleMembreSyndic: View {
                     .autocorrectionDisabled()
             }
             Section(TextesAnnuaireCS.telephones(telephones.count)) {
-                ForEach(telephones.indices, id: \.self) { rang in
-                    TextField(TextesAnnuaireCS.telephoneIndication, text: $telephones[rang])
+                ForEach($telephones) { $champ in
+                    TextField(TextesAnnuaireCS.telephoneIndication, text: $champ.numero)
                         .keyboardType(.phonePad)
                         .textContentType(.telephoneNumber)
                 }
                 .onDelete { telephones.remove(atOffsets: $0) }
-                Button { telephones.append("") } label: {
+                Button { telephones.append(.init(numero: "")) } label: {
                     Label(TextesAnnuaireCS.ajouterTelephone, systemImage: "plus")
                 }
             }
         }
-        .onAppear { telephones = AnnuaireCS.champsTelephone(membre.telephones) }
+        .onAppear { telephones = AnnuaireCS.champsTelephone(membre.telephones).map { .init(numero: $0) } }
         // Un interlocuteur se lie à un inscrit, sans logement (`localiser=false`).
         .rapprochement(
             du: membre.nom, avec: rapprocher, saisi: { membre.userId = nil },
@@ -207,7 +207,7 @@ struct FeuilleMembreSyndic: View {
     }
 
     private func envoyer() async throws {
-        membre.telephone = AnnuaireCS.champTelephone(telephones)
+        membre.telephone = AnnuaireCS.champTelephone(telephones.map(\.numero))
         try await enregistrer(membre)
     }
 }

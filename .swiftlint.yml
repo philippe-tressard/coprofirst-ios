@@ -67,3 +67,12 @@ custom_rules:
     match_kinds: [identifier, keyword]
     message: "Binding($etat) se déballe de force quand l'état redevient nil : Binding(get: { etat ?? dernière }, set: …)"
     severity: error
+  # Une liste ÉDITABLE identifiée par le rang : retirer la première rangée retire, pour
+  # SwiftUI, la dernière — le champ en cours de saisie change de contenu, et un lien
+  # `$liste[rang]` relu sur un rang retiré sort du tableau (les téléphones d'un
+  # interlocuteur, #609). Une liste en lecture seule par `.indices` n'est pas visée.
+  liste_editable_par_rang:
+    name: "Liste éditable identifiée par le rang"
+    regex: 'ForEach\(\s*(\w+)\.indices,\s*id:\s*\\\.self\)\s*\{[^}]*\$\1\['
+    message: "Une rangée éditable garde son identité : des éléments Identifiable, puis ForEach($liste) { $element in … }"
+    severity: error

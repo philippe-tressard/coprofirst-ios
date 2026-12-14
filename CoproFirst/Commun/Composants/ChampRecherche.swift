@@ -30,11 +30,7 @@ struct ChampRecherche: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: Mise.cible)
-        .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
-                .strokeBorder(palette.borderChamp, lineWidth: 1)
-        }
+        .surface(contour: palette.borderChamp)
         .rechercheAuClavier { actif = true }
     }
 }

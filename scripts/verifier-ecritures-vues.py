@@ -27,6 +27,9 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
 - **dépliages** (#384) : un en-tête qui déplie dit son état et son indication par
   `.depliage(…)` — jamais une indication « Déplie… / Replie… » écrite sur place, sans l'état
   que les tests d'interface lisent (`deplier(_:)`) ;
+- **surfaces** (#605) : le fond `surface` au rayon de la charte, et son filet, se posent par
+  `.surface(contour:)` (`Commun/Composants/Surface.swift`) — jamais
+  `.background(palette.surface, in: .rect(cornerRadius: …))` recopié (onze vues le recopiaient) ;
 - **états** (#601) : un chevron qui TOURNE avec un état (`rotationEffect(.degrees(ouvert ? …`) est
   un en-tête qui déplie : son fichier pose autant de `.depliage(` que de chevrons tournés — la
   carte d'un contrat, recopiée de la fiche prestataire, avait perdu l'état et l'indication.
@@ -90,12 +93,20 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
         "CoproFirst/Commun/Composants/FeuilleDeSaisie.swift",
         "par FeuilleDeSaisie(titre:erreur:) { … } barre: { BoutonsFeuille(…) }",
     ),
+    "surfaces": (
+        re.compile(r"\.background\(palette\.surface,\s*in:\s*\.rect\(cornerRadius:"),
+        "CoproFirst/Commun/Composants/Surface.swift",
+        "par .surface(contour:) — le fond, le rayon de la charte et le filet, écrits une fois",
+    ),
     "depliages": (
         re.compile(r"accessibilityHint\([^)]*(?:\"(?:Déplie|Replie)|\.(?:deplier|replier)\b)"),
         "CoproFirst/Commun/Composants/Depliage.swift",
         "par .depliage(ouvert:deplier:replier:) — l'état en valeur, que deplier(_:) lit",
     ),
 }
+
+#: Une règle qui ne vaut que pour une cible : l'Apple TV a sa surface, `surfaceDeTuile` (#605).
+PORTEES = {"surfaces": "CoproFirst/"}
 
 #: Règle de FICHIER (#601) : chaque chevron tourné par un état a son `.depliage(`.
 CHEVRON_TOURNE = re.compile(r"rotationEffect\(\.degrees\(\s*!?[\w.]+\s*\?")
@@ -153,7 +164,7 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
             continue
         code = ligne.split(" // ")[0]
         for nom, (motif, permis, _) in REGLES.items():
-            if motif.search(code) and not chemin.startswith(permis):
+            if motif.search(code) and not chemin.startswith(permis) and chemin.startswith(PORTEES.get(nom, "")):
                 fautes.setdefault(nom, []).append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
         if CHEVRON_TOURNE.search(code):
             chevrons.append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
@@ -220,6 +231,12 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", '.accessibilityHint(ouvert ? "Replie l\'exercice" : "Déplie l\'exercice")'): {"depliages"},
         ("CoproFirst/V.swift", ".accessibilityHint(ouvert ? Textes.replier : Textes.deplier)"): {"depliages"},
         ("CoproFirst/V.swift", '.accessibilityHint("Ouvre la fiche")'): set(),
+        ("CoproFirst/V.swift", ".background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))"): {"surfaces"},
+        ("CoproFirst/V.swift", ".background(palette.surface, in: .rect(cornerRadius: Mise.rayon - 4))"): {"surfaces"},
+        ("CoproFirst/Commun/Composants/Surface.swift", ".background(palette.surface, in: .rect(cornerRadius: rayon))"): set(),
+        ("CoproFirst/V.swift", ".background(palette.surface)"): set(),
+        ("CoproFirstTV/V.swift", ".background(palette.surface, in: .rect(cornerRadius: MiseTV.rayon))"): set(),
+        ("CoproFirst/V.swift", ".surface(contour: palette.border)"): set(),
         # La carte d'un contrat avant #601 : le chevron tourne, aucun `.depliage(`.
         ("CoproFirst/V.swift", "Image(systemName: \"chevron.down\")\n    .rotationEffect(.degrees(deplie ? 180 : 0))"): {"etats"},
         ("CoproFirst/V.swift", ".rotationEffect(.degrees(ouvert ? 90 : 0))\n}\n.depliage(ouvert: ouvert, deplier: d, replier: r)"): set(),
@@ -254,7 +271,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, feuilles, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, surfaces, feuilles, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 

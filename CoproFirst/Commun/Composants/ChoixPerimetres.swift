@@ -54,11 +54,7 @@ struct ChoixPerimetres: View {
                     }
                 }
                 .padding(12)
-                .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
-                        .strokeBorder(palette.border, lineWidth: 1)
-                }
+                .surface(contour: palette.border)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
             if choix.codes.count == 1, let seul = choix.codes.first,

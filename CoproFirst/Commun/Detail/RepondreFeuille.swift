@@ -31,11 +31,7 @@ struct RepondreFeuille: View {
                     .scrollContentBackground(.hidden)
                     .padding(10)
                     .frame(minHeight: 140)
-                    .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
-                            .strokeBorder(palette.borderChamp, lineWidth: 1)
-                    }
+                    .surface(contour: palette.borderChamp)
                     .accessibilityLabel("Votre réponse")
                     .accessibilityIdentifier("repondre.texte")
                 if let erreur { MessageErreur(texte: erreur.phrase) }
