@@ -31,11 +31,7 @@ struct CarteKanban: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(palette.surface, in: .rect(cornerRadius: Mise.rayon - 4, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Mise.rayon - 4, style: .continuous)
-                .strokeBorder(palette.border, lineWidth: 1)
-        }
+        .surface(contour: palette.border, rayon: Mise.rayon - 4)
         .overlay(alignment: .leading) {
             if affaire.urgente {
                 UnevenRoundedRectangle(

@@ -160,11 +160,7 @@ private struct FormulaireQuestion: View {
                 .lineLimit(3...8)
                 .focused($focus)
                 .padding(12)
-                .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
-                        .strokeBorder(focus ? palette.primary : palette.borderChamp, lineWidth: focus ? 2 : 1)
-                }
+                .surface(contour: focus ? palette.primary : palette.borderChamp, epaisseur: focus ? 2 : 1)
                 .disabled(enCours || empechement != nil)
                 .onChange(of: question) { _, texte in
                     if texte.count > TextesReglement.longueurMaximale {

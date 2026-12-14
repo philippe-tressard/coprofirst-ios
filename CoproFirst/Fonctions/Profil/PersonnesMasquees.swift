@@ -52,17 +52,9 @@ struct PersonnesMasqueesView: View {
         }
     }
 
-    /// Le nom, depuis quand, puis « Ne plus masquer » — en colonne au très grand texte.
+    /// Le nom, depuis quand, puis « Ne plus masquer ».
     private func ligne(_ masque: Masquage) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { identite(masque); Spacer(minLength: 8); bouton(masque) }
-            VStack(alignment: .leading, spacing: 8) { identite(masque); bouton(masque) }
-        }
-        .padding(.vertical, 4)
-        .listRowBackground(palette.surface)
-        // Un conteneur : l'identifiant de la rangée ne recouvre pas celui de son bouton.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("masque.\(masque.auteurId)")
+        RangeeAGeste(identifiant: "masque.\(masque.auteurId)") { identite(masque) } bouton: { bouton(masque) }
     }
 
     private func identite(_ masque: Masquage) -> some View {
