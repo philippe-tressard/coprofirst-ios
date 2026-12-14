@@ -3,20 +3,24 @@
 
 import SwiftUI
 
-/// Une photo de `/uploads/`, chargée par le service (session de l'installation).
+/// Une photo de `/uploads/`, chargée par le service (session de l'installation), puis gardée
+/// en mémoire le temps du lancement (`ImagesGardees.photos`, #607) : servie `no-store`, elle
+/// était relue à chaque apparition (une liste qui défile, un retour à l'écran). Elle part avec
+/// la session de l'hôte (`oublierCeQuiEstGarde`).
 struct PhotoProtegee: View {
     let chemin: String
     let installation: Installation
     var remplir = true
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
-    @State private var image: UIImage?
     @State private var echec = false
+
+    private var demande: PhotoDemande { PhotoDemande(hote: installation.hote, chemin: chemin) }
 
     var body: some View {
         ZStack {
             palette.neutreFond
-            if let image {
+            if let image = ImagesGardees.photos.image(demande) {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: remplir ? .fill : .fit)
@@ -30,15 +34,13 @@ struct PhotoProtegee: View {
                 ProgressView()
             }
         }
-        .animation(.smooth(duration: 0.2), value: image != nil)
-        .task(id: chemin) {
-            do {
-                let donnees = try await parcours.service.fichierConsultable(chemin, dans: installation)
-                image = UIImage(data: donnees)
-                echec = image == nil
-            } catch {
-                echec = true
+        .animation(.smooth(duration: 0.2), value: ImagesGardees.photos.image(demande) != nil)
+        .task(id: demande) {
+            let (service, installation) = (parcours.service, installation)
+            let image = await ImagesGardees.photos.charger(demande) {
+                try await service.fichierConsultable($0.chemin, dans: installation)
             }
+            echec = image == nil
         }
     }
 }

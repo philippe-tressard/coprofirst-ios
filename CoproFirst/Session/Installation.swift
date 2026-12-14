@@ -84,7 +84,7 @@ struct Installation: Codable, Hashable, Sendable, Identifiable {
     /// le logo lui-même, à la même adresse qu'au clair — aucune requête de plus. Le
     /// plancher sert la variante (contrat 1.15.0) : aucune porte de version (#254).
     ///
-    /// La demande est la CLÉ du cache (`LogosEnMemoire`) et ce que lit
+    /// La demande est la CLÉ du cache (`ImagesGardees.logos`) et ce que lit
     /// `ServiceCoproFirst.logo`, par le client généré (#345) : la règle s'écrit ici seulement.
     func logo(sombre: Bool) -> LogoDemande? {
         guard aUnLogo else { return nil }
