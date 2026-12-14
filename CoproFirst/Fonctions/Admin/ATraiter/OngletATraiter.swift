@@ -23,11 +23,9 @@ struct OngletATraiter: OngletDePage {
 /// Les mots d'« À traiter », repris du site (`OngletATraiter.svelte`).
 enum TextesATraiter {
     static var titre: String { Langue.texte("Demandes de profil") }
-    static var aucune: String { Langue.texte("Aucune demande en attente.") }
     static var erreur: String { Langue.texte("Impossible d’afficher les demandes de profil") }
     static var statutSouhaite: String { Langue.texte("Type") }
     static var batimentSouhaite: String { Langue.texte("Bât.") }
-    static func rejeter(_ nom: String) -> String { Langue.texte("Rejeter la demande de \(nom) ?") }
     static var motif: String { Langue.texte("Motif du refus (facultatif)") }
     static var motifIndication: String { Langue.texte("Motif…") }
 }
@@ -87,7 +85,7 @@ private struct FileDemandesProfil: View {
                 contenu(service)
                     .task(id: contexte.actualisation) { await etat.charger(service, contexte.installation) }
             } else {
-                MessageErreur(texte: TextesAdmin.serviceAbsent)
+                MessageErreur(texte: TextesOnglets.serviceAbsent)
             }
         }
     }
@@ -108,7 +106,7 @@ private struct FileDemandesProfil: View {
         VStack(alignment: .leading, spacing: 12) {
             if let echec { MessageErreur(texte: echec).transition(.opacity) }
             if etat.demandes.isEmpty {
-                Text(TextesATraiter.aucune).font(.subheadline).foregroundStyle(palette.textMuted)
+                Text(TextesComptesCS.aucuneDemande).font(.subheadline).foregroundStyle(palette.textMuted)
             }
             ForEach(etat.demandes) { demande in
                 CarteDeFile(
@@ -128,7 +126,7 @@ private struct FileDemandesProfil: View {
         }
         .animation(.snappy(duration: 0.25), value: etat.demandes)
         .alert(
-            aRejeter.map { TextesATraiter.rejeter($0.utilisateurNom) } ?? "",
+            aRejeter.map { TextesComptesCS.rejeterDemande($0.utilisateurNom) } ?? "",
             isPresented: Binding { aRejeter != nil } set: { if !$0 { aRejeter = nil } },
             presenting: aRejeter
         ) { demande in

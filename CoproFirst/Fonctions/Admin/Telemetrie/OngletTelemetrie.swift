@@ -24,7 +24,7 @@ struct OngletTelemetrie: OngletDePage {
             }
             .task(id: contexte.actualisation) { await etat.charger(service, contexte.installation) }
         } else {
-            MessageErreur(texte: TextesAdmin.serviceAbsent)
+            MessageErreur(texte: TextesOnglets.serviceAbsent)
         }
     }
 
