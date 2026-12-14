@@ -361,7 +361,7 @@ extension XCUIApplication {
     /// rouge. L'échec écrit l'arbre : il dit lequel des deux, geste perdu ou page jamais parue
     /// (main 413580b, deux gestes de navigation sans effet et sans trace, #183).
     @MainActor
-    private func jusqua(
+    func jusqua(
         _ effet: XCUIElement, _ quoi: (nom: String, element: XCUIElement), file: StaticString, line: UInt,
         geste: () -> Void
     ) {
