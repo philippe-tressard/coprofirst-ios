@@ -12,7 +12,7 @@ français. Depuis la 1.4 (#540), l'app a son anglais : les libellés cités sont
 catalogue (`Localizable.xcstrings`), que `scripts/fiche_magasin.py` y retrouve un par un.
 
 Ce fichier ne contient **aucun mot de passe** : celui de la démo est publié sur
-<https://coprofirst.fr/demo.html> (`ContenuVitrine.pageIdentifiantsDemo`), et Philippe le
+<https://coprofirst.fr/demo.html> (`ContenuVitrine.pageIdentifiantsDemo`, `/en/demo.html` dans l'interface anglaise, #592), et Philippe le
 recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 
 ## Ce que chaque ligne affirme, et où le vérifier

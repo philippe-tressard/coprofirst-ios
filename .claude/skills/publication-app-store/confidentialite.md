@@ -69,7 +69,8 @@ Preuves : `CoproFirst/Session/ServiceAPI.swift` › `let configuration = URLSess
 `CoproFirstTV/Entree/DecouverteAPI.swift` › `URLSession(configuration: .ephemeral)` ;
 `CoproFirstWatch/Liaison/ClientDeLaMontre.swift` › `session: URLSession(configuration: .ephemeral)` ;
 `CoproFirstTV/Appairage/ServiceEcranTV+API.swift` › `session: URLSession(configuration: .ephemeral)` ;
-`CoproFirst/Entree/Contenu/Vitrine.swift` › `static let adresse = URL(string: "https://coprofirst.fr/contenu.json")`.
+`CoproFirst/Entree/Contenu/Vitrine.swift` › `case .fr: URL(string: "https://coprofirst.fr/contenu.json")` ;
+`CoproFirst/Entree/Contenu/Vitrine.swift` › `case .en: URL(string: "https://coprofirst.fr/en/contenu.json")` (#592).
 
 La lecture de `contenu.json` ne porte rien de l'utilisateur, mais c'est une requête : le
 site de l'éditeur et son intermédiaire (Cloudflare) voient l'adresse IP, comme pour toute
@@ -94,7 +95,7 @@ relais de l'éditeur, puis par Apple (§4).
 | l'abonnement push, par résidence | réglages | `CoproFirst/Fonctions/Notifications/Push/AbonnementsPush.swift` › `private static let cle = "push-abonnements"` |
 | la date du report de l'offre de notifications | réglages | `CoproFirst/Fonctions/Notifications/Push/NotificationsPush.swift` › `private static let cleReport = "push-offre-reportee"` |
 | le thème choisi | réglages | `CoproFirst/Fonctions/Profil/ThemeChoisi.swift` › `@AppStorage(ThemeChoisi.cle)` |
-| la dernière lecture de la vitrine | cache de l'app | `CoproFirst/Entree/Contenu/Vitrine.swift` › `appendingPathComponent("contenu-vitrine.json")` |
+| la dernière lecture de la vitrine, une par langue de l'interface (#592) | cache de l'app | `CoproFirst/Entree/Contenu/Vitrine.swift` › `dossier?.appendingPathComponent(nomDuCache(langue))` ; `CoproFirst/Entree/Contenu/Vitrine.swift` › `case .en: "contenu-vitrine-en.json"` |
 | un document ou une pièce jointe ouverts | dossier temporaire, chiffré | `CoproFirst/Commun/Session/Fichiers.swift` › `static let protection: Data.WritingOptions = [.atomic, .completeFileProtection]` |
 | la dernière lecture de la résidence, **si** Face ID est activé (#101) : fil, affaires (liste et détail, messages, Historique), profil, annuaire, documents et photos déjà ouverts — rien de l'administration ni de l'Espace CS, aucun jeton ni cookie | `Application Support`, un dossier par résidence, chiffré (`.complete`), **exclu des sauvegardes** iCloud et Finder ; effacée au-delà de 7 jours sans lecture fraîche | `CoproFirst/Session/LectureGardee/LecturesGardees.swift` › `exclue.isExcludedFromBackup = true` ; `CoproFirst/Session/LectureGardee/HorsLigne.swift` › `static let joursMax = 7` ; `CoproFirst/Session/LectureGardee/GarderLesLectures.swift` › `static let operations: Set<String> = [` |
 

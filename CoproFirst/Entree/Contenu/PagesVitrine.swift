@@ -11,10 +11,11 @@ struct PagesVitrine: Equatable, Sendable {
     let enSavoirPlus: PageEnSavoirPlus
     let demo: PageDemo
 
-    /// Les pages d'un `contenu.json`, ou rien s'il est illisible, d'un format inconnu ou
-    /// incomplet pour l'app.
-    static func lire(_ donnees: Data) -> PagesVitrine? {
-        guard let contenu = try? ContenuDuSite.lire(donnees) else { return nil }
+    /// Les pages d'un `contenu.json` dans `langue`, ou rien s'il est illisible, d'un format inconnu,
+    /// incomplet pour l'app ou d'une AUTRE langue (#592) — la vitrine anglaise ne se remplit jamais
+    /// de français, ni à l'écran ni dans son cache ; un contenu qui ne dit pas sa langue non plus.
+    static func lire(_ donnees: Data, langue: Langue) -> PagesVitrine? {
+        guard let contenu = try? ContenuDuSite.lire(donnees), contenu.langue == langue.rawValue else { return nil }
         return PagesVitrine(contenu)
     }
 
