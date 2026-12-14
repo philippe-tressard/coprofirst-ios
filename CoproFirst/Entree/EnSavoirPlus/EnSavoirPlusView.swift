@@ -76,10 +76,13 @@ struct EnSavoirPlusView: View {
 /// du site n'entre dans le dépôt (les captures portent le logo, hors licence).
 private struct ApercuDuFil: View {
     @Environment(\.palette) private var palette
+    /// Lu une fois par apparition, dans la langue de l'interface, comme la vitrine qu'il illustre
+    /// (#592) : la racine se reconstruit quand la langue change.
+    @State private var elements = Apercu.filDeLaVitrine()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(Apercu.fil.prefix(3)) { element in
+            ForEach(elements) { element in
                 CarteDuFil(element: element)
             }
         }

@@ -275,7 +275,7 @@ private struct AideDemo: View {
             Label(texte, systemImage: "info.circle.fill")
                 .font(.subheadline)
                 .foregroundStyle(palette.text)
-            if let page = URL(string: ContenuVitrine.pageIdentifiantsDemo) {
+            if let page = ContenuVitrine.pageIdentifiantsDemo() {
                 Button("Voir les identifiants publics") { ouvrirLien(page) }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(palette.primary)

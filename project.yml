@@ -225,6 +225,7 @@ targets:
       # Communauté, et la photo dessinée de l'API simulée — ceux de l'iPhone, jamais une copie.
       - path: CoproFirst/Donnees/Apercu.swift
       - path: CoproFirst/Donnees/Apercu+Lecture.swift
+      - path: CoproFirst/Donnees/Apercu+Textes.swift
       - path: CoproFirst/Donnees/ReponseSimulee.swift
       - path: CoproFirst/Donnees/PhotoDessinee.swift
       - path: CoproFirst/Fonctions/Notifications/BoiteSimulee.swift
