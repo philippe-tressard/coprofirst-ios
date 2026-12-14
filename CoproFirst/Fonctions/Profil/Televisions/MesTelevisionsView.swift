@@ -106,18 +106,9 @@ struct MesTelevisionsView: View {
         .animation(.snappy, value: televisions)
     }
 
-    /// Le nom, sa dernière lecture et sa date d'appairage, puis « Retirer » — en colonne au très
-    /// grand texte.
+    /// Le nom, sa dernière lecture et sa date d'appairage, puis « Retirer ».
     private func ligne(_ tv: TelevisionDuCompte) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { identite(tv); Spacer(minLength: 8); bouton(tv) }
-            VStack(alignment: .leading, spacing: 8) { identite(tv); bouton(tv) }
-        }
-        .padding(.vertical, 4)
-        .listRowBackground(palette.surface)
-        // Un conteneur : l'identifiant de la rangée ne recouvre pas celui de son bouton.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("television.\(tv.id)")
+        RangeeAGeste(identifiant: "television.\(tv.id)") { identite(tv) } bouton: { bouton(tv) }
     }
 
     private func identite(_ tv: TelevisionDuCompte) -> some View {
