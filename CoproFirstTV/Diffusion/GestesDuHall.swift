@@ -4,33 +4,20 @@
 import SwiftUI
 import UIKit
 
-/// Ce que la diffusion du Fil en tuiles (`DiffusionDuFilView`, #429) porte, écrit à part :
+/// Ce que la diffusion du Fil porte, écrit à part :
 ///
 /// - l'écran reste allumé tant qu'il diffuse (`isIdleTimerDisabled`, rendu en quittant) : une
-///   Apple TV en veille ne montrerait rien au hall ;
-/// - un clic de la télécommande propose « Désappairer » (#218, lot 5), confirmé, et « À propos »
-///   (#320) : rien à l'écran ne l'annonce, l'écran est fait pour être lu, pas manié ;
+///   Apple TV en veille ne montrerait rien ;
 /// - le serveur ne reconnaît plus le jeton (`retiree`) : l'écran revient à l'appairage.
+///
+/// « Désappairer » et « À propos », qu'un clic sur l'écran proposait, sont dans Réglages depuis
+/// que la télécommande navigue (#582, `ReglagesTVView`).
 struct GestesDuHall: ViewModifier {
     let retiree: Bool
     let retire: () -> Void
-    @State private var gestes = false
-    @State private var aPropos = false
 
     func body(content: Content) -> some View {
         content
-            .focusable()
-            .focusEffectDisabled()
-            .onTapGesture { gestes = true }
-            .confirmationDialog(EcranDeHall.gestesTitre, isPresented: $gestes, titleVisibility: .visible) {
-                Button(EcranDeHall.desappairer, role: .destructive, action: retire)
-                    .accessibilityIdentifier("hall.desappairer")
-                Button(EcranDeHall.aPropos) { aPropos = true }
-                    .accessibilityIdentifier("hall.a-propos")
-            } message: {
-                Text(EcranDeHall.desappairerMessage)
-            }
-            .modifier(AProposTVPresente(ouvert: $aPropos))
             .onChange(of: retiree) { _, retiree in if retiree { retire() } }
             .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }

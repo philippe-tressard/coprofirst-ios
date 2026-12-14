@@ -10,7 +10,7 @@ import SwiftUI
 /// La TV ne peut pas les marquer lues (portée « tv », lecture seule) : on les lit dans l'app.
 struct TuileAlertes: View {
     let alertes: [NotificationRecue]
-    /// Agrandie (`MiseEnAvantView`) : chaque alerte avec son texte.
+    /// Ouverte (`ContenuDeLecture`, #582) : chaque alerte avec son texte.
     var agrandie = false
     @Environment(\.palette) private var palette
 
@@ -19,7 +19,7 @@ struct TuileAlertes: View {
             HStack(alignment: .firstTextBaseline) {
                 EnTeteDeTuile(libelle: EcranDeHall.alertes, icone: "bell")
                 Spacer(minLength: 8)
-                Text(EcranDeHall.nonLues(alertes.count)).font(.caption.weight(.bold).monospacedDigit())
+                Text(TextesNotifications.nonLues(alertes.count)).font(.caption.weight(.bold).monospacedDigit())
             }
             .foregroundStyle(palette.info)
             if agrandie {
@@ -27,7 +27,7 @@ struct TuileAlertes: View {
                 Spacer(minLength: 0)
             } else {
                 // Avec leur texte quand la tuile le tient, leurs titres sinon, puis les premières
-                // et « +N » — tout se lit dans la mise en avant, comme les épinglés.
+                // et « +N » — tout se lit à l'ouverture, comme les épinglés.
                 ViewThatFits(in: .vertical) {
                     lignes(alertes, details: true)
                     lignes(alertes, details: false)
@@ -53,12 +53,12 @@ struct TuileAlertes: View {
                         Text(alerte.titre)
                             .font(agrandie ? .titre(.title3) : .headline)
                             .foregroundStyle(alerte.urgente ? palette.danger : palette.text)
-                            .lineLimit(agrandie ? 2 : 1)
+                            .lineLimit(agrandie ? nil : 1)
                         if details {
                             Text(TexteDuSite.apercu(alerte.corps))
                                 .font(agrandie ? .body : .subheadline)
                                 .foregroundStyle(palette.textMuted)
-                                .lineLimit(agrandie ? 3 : 1)
+                                .lineLimit(agrandie ? nil : 2)
                         }
                     }
                 }

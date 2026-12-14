@@ -26,7 +26,10 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
   (la phrase d'erreur en tête de formulaire en est la signature) ;
 - **dépliages** (#384) : un en-tête qui déplie dit son état et son indication par
   `.depliage(…)` — jamais une indication « Déplie… / Replie… » écrite sur place, sans l'état
-  que les tests d'interface lisent (`deplier(_:)`).
+  que les tests d'interface lisent (`deplier(_:)`) ;
+- **états** (#601) : un chevron qui TOURNE avec un état (`rotationEffect(.degrees(ouvert ? …`) est
+  un en-tête qui déplie : son fichier pose autant de `.depliage(` que de chevrons tournés — la
+  carte d'un contrat, recopiée de la fiche prestataire, avait perdu l'état et l'indication.
 
 Une divergence légitime se déclare dans `EXCEPTIONS` : le fichier, la règle, le NOMBRE de lignes
 qu'elle couvre et sa raison. Une ligne de plus est refusée ; une de moins aussi — l'exception
@@ -94,6 +97,11 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
     ),
 }
 
+#: Règle de FICHIER (#601) : chaque chevron tourné par un état a son `.depliage(`.
+CHEVRON_TOURNE = re.compile(r"rotationEffect\(\.degrees\(\s*!?[\w.]+\s*\?")
+DEPLIAGE = re.compile(r"\.depliage\(")
+ETATS = "par .depliage(ouvert:deplier:replier:) sur l'en-tête qui tourne son chevron — ou EnTeteDepliable"
+
 #: (fichier, règle) → (nombre de lignes, raison). Une raison dit pourquoi, et depuis quand.
 EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Donnees/Apercu.swift", "formats"): (
@@ -122,6 +130,9 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Session/PreuveAASA.swift", "lectures"): (
         1, "`/.well-known/apple-app-site-association`, la preuve d'un hôte : pas une route du "
            "contrat (#82)"),
+    ("CoproFirst/Commun/Detail/Affaire/Fil/FilAffaire.swift", "etats"): (
+        1, "le fil d'une affaire dit son état par sa propre valeur d'accessibilité (garder ouvert, "
+           "regard de 4 s : `DepliageDuFil`), pas un dépliage à deux états (13/12/2026, #601)"),
     ("CoproFirst/Session/ServiceAPI+Detail.swift", "lectures"): (
         1, "les photos et pièces jointes de `/uploads/`, servies hors du contrat, derrière la "
            "session (forward_auth)"),
@@ -135,6 +146,8 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
     fautes: dict[str, list[str]] = {}
     if "/Genere/" in chemin:
         return fautes
+    chevrons: list[str] = []
+    depliages = 0
     for numero, ligne in enumerate(texte.splitlines(), 1):
         if COMMENTAIRE.match(ligne):
             continue
@@ -142,6 +155,11 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
         for nom, (motif, permis, _) in REGLES.items():
             if motif.search(code) and not chemin.startswith(permis):
                 fautes.setdefault(nom, []).append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
+        if CHEVRON_TOURNE.search(code):
+            chevrons.append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
+        depliages += len(DEPLIAGE.findall(code))
+    if len(chevrons) > depliages:
+        fautes["etats"] = chevrons
     return fautes
 
 
@@ -158,7 +176,7 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
     for cle, lignes in sorted(trouvees.items()):
         declare = EXCEPTIONS.get(cle, (0, ""))[0]
         if len(lignes) > declare:
-            consigne = REGLES[cle[1]][2]
+            consigne = REGLES[cle[1]][2] if cle[1] in REGLES else ETATS
             refus += [f"❌ {cle[1]} : {ligne} → {consigne}" for ligne in lignes]
     for cle, (nombre, _) in sorted(EXCEPTIONS.items()):
         lues = len(trouvees.get(cle, []))
@@ -202,6 +220,11 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", '.accessibilityHint(ouvert ? "Replie l\'exercice" : "Déplie l\'exercice")'): {"depliages"},
         ("CoproFirst/V.swift", ".accessibilityHint(ouvert ? Textes.replier : Textes.deplier)"): {"depliages"},
         ("CoproFirst/V.swift", '.accessibilityHint("Ouvre la fiche")'): set(),
+        # La carte d'un contrat avant #601 : le chevron tourne, aucun `.depliage(`.
+        ("CoproFirst/V.swift", "Image(systemName: \"chevron.down\")\n    .rotationEffect(.degrees(deplie ? 180 : 0))"): {"etats"},
+        ("CoproFirst/V.swift", ".rotationEffect(.degrees(ouvert ? 90 : 0))\n}\n.depliage(ouvert: ouvert, deplier: d, replier: r)"): set(),
+        ("CoproFirst/V.swift", ".rotationEffect(.degrees(a ? 180 : 0))\n.rotationEffect(.degrees(b ? 180 : 0))\n.depliage(ouvert: a, deplier: d, replier: r)"): {"etats"},
+        ("CoproFirst/V.swift", ".rotationEffect(.degrees(45))"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }
@@ -231,7 +254,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, feuilles et dépliages par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, feuilles, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 
