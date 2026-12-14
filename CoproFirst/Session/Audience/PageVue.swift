@@ -16,7 +16,19 @@ extension CheminDuSite {
     /// L'adresse de la page d'une affaire sur son installation — celle de `lien_ticket()`
     /// côté serveur : le lien qui se copie et se partage.
     static func adresse(affaire id: Int, sur installation: URL) -> URL? {
-        affaire(id).map { installation.appending(path: String($0.dropFirst())) }
+        affaire(id).map { adresse(chemin: $0, sur: installation) }
+    }
+
+    /// L'adresse d'une page du menu sur son installation, par sa route GÉNÉRÉE (`faq` →
+    /// `…/faq`) ; la racine de l'installation si la table ne la porte pas (#606).
+    static func adresse(page id: String, sur installation: URL) -> URL {
+        page(id).map { adresse(chemin: $0, sur: installation) } ?? installation
+    }
+
+    /// L'adresse d'un chemin du site (`/politique-de-confidentialite`) sur son installation —
+    /// le seul endroit où une route devient une adresse (#606).
+    static func adresse(chemin: String, sur installation: URL) -> URL {
+        installation.appending(path: String(chemin.drop { $0 == "/" }))
     }
 }
 
