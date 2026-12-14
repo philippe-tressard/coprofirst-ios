@@ -201,6 +201,13 @@ enum AnnuaireCS {
     /// La civilité d'une fiche neuve : la première du site (`CIVILITES`, généré).
     static var civiliteParDefaut: String { TablesEspaceCS.civilites.first ?? "" }
 
+    /// Un numéro en saisie, avec son identité : retirer le premier ne change ni le contenu ni le
+    /// focus des suivants (#609) — identifiés par leur rang, SwiftUI retirait le dernier.
+    struct ChampTelephone: Identifiable, Equatable {
+        let id = UUID()
+        var numero: String
+    }
+
     /// Les champs de saisie des numéros : ceux que le serveur sert, un champ vide au moins.
     static func champsTelephone(_ servis: [String]) -> [String] { servis.isEmpty ? [""] : servis }
 

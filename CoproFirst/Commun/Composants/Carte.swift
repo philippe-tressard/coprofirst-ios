@@ -13,10 +13,6 @@ struct Carte<Contenu: View>: View {
         contenu()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(palette.surface, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
-                    .strokeBorder(palette.border, lineWidth: 1)
-            }
+            .surface(contour: palette.border)
     }
 }

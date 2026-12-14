@@ -180,7 +180,9 @@ struct LotsDuBailleur: View {
             if !groupes.isEmpty {
                 Intertitre(titre: TextesAcces.locataires, compte: groupes.count)
                 ForEach(groupes, id: \.cle) { groupe in
-                    CarteLocataire(groupe: groupe, lots: lots)
+                    CarteDeLocataire(groupe: groupe, rendu: .bailleur) { bail in
+                        PeriodeDuBail(bail: bail, lot: lots.first { $0.id == bail.lotId })
+                    }
                 }
             }
             if !vacants.isEmpty {
@@ -193,33 +195,19 @@ struct LotsDuBailleur: View {
     private func bail(du lot: LotDuCompte) -> Bail? { bauxActifs.first { $0.lotId == lot.id } }
 }
 
-/// Un locataire et ses baux, dans la vue du bailleur.
-private struct CarteLocataire: View {
-    let groupe: GroupesDeBaux.Groupe
-    let lots: [LotDuCompte]
+/// Un bail dans la carte de son locataire, vu du bailleur : le lot, puis la période.
+private struct PeriodeDuBail: View {
+    let bail: Bail
+    let lot: LotDuCompte?
     @Environment(\.palette) private var palette
 
     var body: some View {
-        let premier = groupe.baux[0]
-        let statut = LibellesAcces.statutBail(premier.statut)
-        Carte {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("👤 \(premier.nomLocataire)").font(.headline).foregroundStyle(palette.text)
-                    Spacer(minLength: 8)
-                    PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
-                }
-                CoordonneesView(email: premier.locataireEmail, telephone: premier.locataireTelephone)
-                ForEach(groupe.baux) { bail in
-                    VStack(alignment: .leading, spacing: 2) {
-                        if let lot = lots.first(where: { $0.id == bail.lotId }) {
-                            Text("\(lot.intitule)\(Separateur.point)\(lot.typeLu)")
-                                .font(.subheadline.weight(.medium))
-                        }
-                        Text(periode(bail)).font(.subheadline).foregroundStyle(palette.textMuted)
-                    }
-                }
+        VStack(alignment: .leading, spacing: 2) {
+            if let lot {
+                Text("\(lot.intitule)\(Separateur.point)\(lot.typeLu)")
+                    .font(.subheadline.weight(.medium))
             }
+            Text(periode(bail)).font(.subheadline).foregroundStyle(palette.textMuted)
         }
     }
 
