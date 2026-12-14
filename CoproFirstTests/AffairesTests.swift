@@ -198,9 +198,33 @@ import Testing
     #expect(StatutsAffaire.libelle("en_cours", servi: "En cours (servi)", dans: servis) == "En cours (servi)")
     #expect(StatutsAffaire.libelle("en_cours", servi: nil, dans: servis) == "Chez le syndic")
     #expect(StatutsAffaire.libelle("en_cours", servi: "", dans: servis) == "Chez le syndic", "vide : pas servi")
+    // Servi dans la langue du lecteur (coprofirst#3389, #583) : l'anglais de l'objet passe devant des
+    // référentiels restés en français (un serveur v3.150.0, avant coprofirst#3392).
+    #expect(StatutsAffaire.libelle("résolu", servi: "Resolved", dans: servis) == "Resolved")
     // Jamais vide, jamais le code : la phrase de repli (#449).
     #expect(StatutsAffaire.libelle("inconnu", servi: nil, dans: servis) == ReplisServis.etat)
     #expect(StatutsAffaire.libelle("en_cours", servi: nil, dans: .vides) == ReplisServis.etat, "rien de servi")
+}
+
+/// Les référentiels arrivent dans la langue du lecteur depuis coprofirst v3.150.2 (coprofirst#3392,
+/// #586) : colonnes du Kanban (libellé et forme courte) et états s'affichent tels que servis, les
+/// codes ne changent pas. Aucune table de l'app ne double ces libellés.
+@Test func lesReferentielsServisEnAnglaisSAffichentTelsQuels() throws {
+    let remplacements = [
+        ("\"CS (en cours)\", \"libelle_court\": \"CS\"", "\"Board (ongoing)\", \"libelle_court\": \"Board\""),
+        ("\"libelle\": \"Résolu\"", "\"libelle\": \"Resolved\""),
+    ]
+    for (francais, _) in remplacements {
+        #expect(FixturesReferentielsAffaires.referentiels.contains(francais), "la fixture porte \(francais)")
+    }
+    let anglais = remplacements.reduce(FixturesReferentielsAffaires.referentiels) {
+        $0.replacingOccurrences(of: $1.0, with: $1.1)
+    }
+    let lu = try Relecture.generee(Components.Schemas.ReferentielsAffaires.self, json: anglais)
+    let lus = ReferentielsAffaires(lu: lu)
+    let conseil = try #require(lus.colonnes.first { $0.id == "cs" })
+    #expect((conseil.libelle, conseil.libelleCourt) == ("Board (ongoing)", "Board"))
+    #expect(StatutsAffaire.libelle("résolu", servi: nil, dans: lus) == "Resolved", "l'ancien état d'une Suite")
 }
 
 /// Glisser une carte au Kanban pose l'état ET son libellé servi : la pastille de la liste
