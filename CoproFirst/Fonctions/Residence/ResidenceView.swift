@@ -34,14 +34,14 @@ struct ResidenceView: View {
                         self.page = $0
                     }
                 }
-                .barreDuHaut { BandeauHorsLigne() }
+                .barreSousLeTitre { BandeauHorsLigne() }
             } else {
                 ListeEtFiche(selection: $choisie) {
                     onglets
                 } fiche: { destination in
                     destination.ecran(installation)
                 }
-                .barreDuHaut {
+                .barreSousLeTitre {
                     VStack(spacing: 0) {
                         BandeauHorsLigne()
                         if ouverts.count > 1 { choixOnglet }
@@ -102,20 +102,6 @@ struct ResidenceView: View {
         .padding(.vertical, 8)
         .sensoryFeedback(.selection, trigger: onglet)
         .accessibilityIdentifier("residence.onglets")
-    }
-}
-
-private extension View {
-    /// Une barre posée sous le titre : le contenu défile dessous, avec l'effet de bord
-    /// du système (iOS 26) ; avant, un matériau qui s'arrête à la barre de navigation
-    /// — sans quoi il recouvrirait le grand titre.
-    @ViewBuilder
-    func barreDuHaut(@ViewBuilder _ contenu: () -> some View) -> some View {
-        if #available(iOS 26, *) {
-            safeAreaBar(edge: .top, spacing: 0, content: contenu)
-        } else {
-            safeAreaInset(edge: .top, spacing: 0) { contenu().background(.bar, ignoresSafeAreaEdges: []) }
-        }
     }
 }
 
