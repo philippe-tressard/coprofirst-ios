@@ -117,6 +117,8 @@ while IFS= read -r f; do
   if ! [[ "$f" =~ $DISPENSES_LONGUEUR ]]; then
     n=$(wc -l < "$f" | tr -d ' ')
     [ "$n" -le 500 ] || echec "$f : $n lignes (> 500) — découper (standards/02 §6)"
+    # Le jumeau d'Android, à l'identique (coprofirst-android#579) : « #535 » y est coprofirst-android#535.
+    [ "$n" -gt 500 ] || [ "$n" -lt 470 ] || echo "⚠️  $f : $n lignes — à découper avant 500 (#535), par la structure"
   fi
   [ "$(head -c 3 "$f" | od -An -tx1 | tr -d " \n")" != "efbbbf" ] || echec "$f : BOM UTF-8"
   ! grep -q $'\r' "$f" || echec "$f : fins de ligne CRLF"
