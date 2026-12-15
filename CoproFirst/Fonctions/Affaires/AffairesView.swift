@@ -33,10 +33,7 @@ struct AffairesView: View {
 
     var body: some View {
         let service = parcours.service.menuAffaires
-        // L'en-tête au-dessus du contenu, pas en marge de la liste : posé en marge, il
-        // couvrait le grand titre des onglets qui défilent (Liste, Archives).
-        VStack(spacing: 0) {
-            enTete
+        Group {
             if onglet == "kanban" {
                 contenu(service).frame(maxHeight: .infinity)
             } else {
@@ -47,7 +44,7 @@ struct AffairesView: View {
                 }
             }
         }
-        .background(palette.bg)
+        .barreSousLeTitre { enTete }
         .navigationTitle(titre)
         // Aux tailles d'accessibilité, un grand titre fixe prendrait la moitié de l'écran.
         .titreDeMenu()
