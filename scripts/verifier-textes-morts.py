@@ -41,20 +41,38 @@ def sans_commentaire(ligne: str) -> str:
     return re.sub(r'"(?:[^"\\]|\\.)*"', '""', ligne).split("//")[0]
 
 
-def sans_remarque(ligne: str) -> str:
-    """La ligne sans son commentaire `//`, chaînes et interpolations gardées."""
-    dans, i = False, 0
-    while i < len(ligne):
+def code_seul(ligne: str) -> str:
+    """La ligne sans son commentaire `//` ni le texte de ses chaînes ; les interpolations `\\( … )`
+    restent, elles sont du code. Une phrase qui dit « titre » ne lit pas `titre`."""
+    sortie, dans, i, n = [], False, 0, len(ligne)
+    while i < n:
         c = ligne[i]
-        if c == "\\" and dans:
-            i += 2
+        if dans:
+            if ligne.startswith("\\(", i):
+                profondeur, j = 1, i + 2
+                while j < n and profondeur:
+                    profondeur += {"(": 1, ")": -1}.get(ligne[j], 0)
+                    j += 1
+                sortie.append(" " + ligne[i + 2:j - 1] + " ")
+                i = j
+                continue
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                dans = False
+                sortie.append('"')
+            i += 1
             continue
         if c == '"':
-            dans = not dans
-        elif not dans and ligne.startswith("//", i):
-            return ligne[:i]
+            dans = True
+            sortie.append('"')
+        elif ligne.startswith("//", i):
+            break
+        else:
+            sortie.append(c)
         i += 1
-    return ligne
+    return "".join(sortie)
 
 
 def corps(lignes: list[str], debut: int) -> range:
@@ -89,7 +107,7 @@ def morts(fichiers: dict[str, str]) -> list[str]:
                 if d:
                     declares.append((chemin, j, o.group(2), d.group(1)))
     lus: list[str] = []
-    code = {c: [sans_remarque(l) for l in t.splitlines()] for c, t in fichiers.items()}
+    code = {c: [code_seul(l) for l in t.splitlines()] for c, t in fichiers.items()}
     for chemin, ligne, enum, membre in declares:
         noms = "|".join(re.escape(n) for n in {enum, *alias.get(enum, set())})
         qualifie = re.compile(rf"\b(?:{noms})\s*\.\s*{re.escape(membre)}\b")
@@ -118,6 +136,12 @@ def autotest() -> bool:
         ({"A.swift": decl, "B.swift": "typealias T = TextesA\nText(T.phrase(2))"}, []),
         ({"A.swift": decl, "B.swift": "// TextesA.phrase(2)\nlet phrase = 1"}, ["A.swift:3 TextesA.phrase"]),
         ({"A.swift": decl.replace("\\(titre)", "x"), "B.swift": "Text(TextesA.phrase(2))"}, ["A.swift:2 TextesA.titre"]),
+        # titre lu par l'interpolation de phrase, même si sa propre phrase dit « titre »
+        ({"A.swift": decl.replace('Langue.texte("Titre")', 'Langue.texte("Le titre")'),
+          "B.swift": "Text(TextesA.phrase(2))"}, []),
+        # « titre » écrit dans une phrase n'est pas une lecture de `titre`
+        ({"A.swift": decl.replace("\\(titre)", "titre"), "B.swift": "Text(TextesA.phrase(2))"},
+         ["A.swift:2 TextesA.titre"]),
         ({"A.swift": decl, "B.swift": "extension TextesA {\n    static var b: String { phrase(1) }\n}\nText(TextesA.b)"}, []),
     ]
     bon = True
