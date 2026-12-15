@@ -30,7 +30,7 @@ enum FixturesUtilisateursAdmin {
            "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
            "communaute_banni": false,
            "gestes_roles": {"conseil_syndical": "retirer", "admin": null, "operateur": "ajouter"},
-           "derniere_connexion": "2026-11-09T18:20:00", "cree_le": "2025-03-02T10:00:00"},
+           "derniere_connexion": "2026-11-09T18:20:00Z", "cree_le": "2025-03-02T10:00:00Z"},
           {"id": 12, "prenom": "Dominique", "nom": "Fictif", "nom_affiche": "Dominique FICTIF",
            "nom_aide_affiche": "", "est_moderateur": false, "email": "dominique@example.com",
            "statut": "locataire", "role": "résident", "roles": ["résident"], "nom_proprietaire": "Sacha Exemple",
@@ -38,9 +38,9 @@ enum FixturesUtilisateursAdmin {
            "has_vigik": true, "has_bail": true, "etiquettes": {"loti": "ok", "tc": "manque", "vigik": "ok",
            "bail": "ok"},
            "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
-           "communaute_ban_jusqu_au": "2026-12-05T10:00:00", "communaute_ban_count": 1, "communaute_banni": true,
+           "communaute_ban_jusqu_au": "2026-12-05T10:00:00Z", "communaute_ban_count": 1, "communaute_banni": true,
            "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null},
-           "derniere_connexion": "2026-11-02T08:00:00", "cree_le": "2025-09-14T10:00:00"},
+           "derniere_connexion": "2026-11-02T08:00:00Z", "cree_le": "2025-09-14T10:00:00Z"},
           {"id": 13, "prenom": "Alix", "nom": "Modèle", "nom_affiche": "Alix MODÈLE",
            "nom_aide_affiche": "", "est_moderateur": false, "email": "alix@example.com",
            "statut": "copropriétaire_bailleur", "role": "propriétaire", "roles": ["propriétaire"],
@@ -50,7 +50,7 @@ enum FixturesUtilisateursAdmin {
            "onboarding_complete": false, "onboarding_etape": 2, "preferences_notifications": "{}",
            "communaute_banni": false,
            "gestes_roles": {"conseil_syndical": "ajouter", "admin": "ajouter", "operateur": null},
-           "purge_avertie_le": "2026-10-28T06:00:00", "derniere_connexion": null, "cree_le": "2026-04-30T10:00:00"},
+           "purge_avertie_le": "2026-10-28T06:00:00Z", "derniere_connexion": null, "cree_le": "2026-04-30T10:00:00Z"},
           {"id": 14, "prenom": "Morgan", "nom": "Fictif", "nom_affiche": "Morgan FICTIF",
            "nom_aide_affiche": "", "est_moderateur": false, "email": "morgan@example.com",
            "statut": "copropriétaire_résident", "role": "propriétaire", "roles": ["propriétaire", "résident"],
@@ -60,7 +60,7 @@ enum FixturesUtilisateursAdmin {
            "onboarding_complete": false, "onboarding_etape": 0, "preferences_notifications": "{}",
            "communaute_banni": false,
            "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null},
-           "derniere_connexion": null, "cree_le": "2026-11-08T21:00:00"},
+           "derniere_connexion": null, "cree_le": "2026-11-08T21:00:00Z"},
           {"id": 15, "prenom": "Sacha", "nom": "Plateforme", "nom_affiche": "Sacha PLATEFORME",
            "nom_aide_affiche": "", "est_moderateur": false, "email": "operateur@example.com",
            "statut": "admin_technique", "role": "externe", "roles": ["operateur"],
@@ -70,7 +70,7 @@ enum FixturesUtilisateursAdmin {
            "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
            "communaute_banni": false,
            "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null},
-           "derniere_connexion": "2026-11-10T07:30:00", "cree_le": "2025-01-15T10:00:00"}
+           "derniere_connexion": "2026-11-10T07:30:00Z", "cree_le": "2025-01-15T10:00:00Z"}
         ]
         """#
 

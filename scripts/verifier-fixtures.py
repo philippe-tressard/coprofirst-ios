@@ -69,6 +69,9 @@ DECLAREE = re.compile(r'Reponse\(nom: "(\w+)", schema: "(\w+)", json: (\w+)\)')
 NON_TYPEE = re.compile(r'ReponseNonTypee\(nom: "(\w+)", route: "((?:GET|POST|PUT|PATCH|DELETE) /[^"]*)", json: (\w+)\)')
 AU_DESSUS_DECLARE = re.compile(r'AuDessusDuPlancher\(\s*schema: "(\w+)",\s*champs: \[([^\]]*)\]')
 ROUTE = "route:"
+#: Un horodatage sans fuseau : le serveur n'en sert aucun, il ajoute `Z` (#603). Plus large que son
+#: motif (`_NAIVE_DT_RE` exige les secondes) : une heure sans secondes est refusée aussi, volontairement.
+NAIF = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$")
 AU_DESSUS = "au-dessus:"
 TYPES = {
     "string": lambda v: isinstance(v, str),
@@ -212,6 +215,8 @@ def juger(juge: Juge, trouvees: list) -> tuple[list[str], list[str]]:
         if schema == "PerimetreRead":
             codes |= {n.get("code") for n in (reponse if isinstance(reponse, list) else [reponse])}
         cites += [(fichier, nom, chemin, code) for chemin, code in perimetres_cites(reponse, nom)]
+        ecarts += [f"{fichier} : {chemin} : horodatage sans fuseau — le serveur sert `Z` (#603)"
+                   for chemin in horodatages_naifs(reponse, nom)]
     if cites and not codes:
         illisibles.append("perimetre_cible : aucun arbre simulé (`PerimetreRead`) pour juger ses codes")
     ecarts += [
@@ -239,6 +244,20 @@ def ecarts_au_dessus(juge: Juge, declarations: list) -> list[str]:
                 ecarts.append(f"{fichier} : {nom} — {schema}.{champ} : déclaré au-dessus du plancher, servi par "
                               "aucune réponse simulée — retirer la déclaration")
     return ecarts
+
+
+def horodatages_naifs(valeur, chemin: str):
+    """Chemin de chaque chaîne horodatée sans fuseau, à tous les niveaux (#603) : le serveur
+    ajoute `Z` à toute date naïve (`reponse_utc.py`, coprofirst v3.149.3) ; une réponse simulée
+    qui en sert une exerce une lecture que la production n'emprunte pas."""
+    if isinstance(valeur, str) and NAIF.match(valeur):
+        yield chemin
+    elif isinstance(valeur, dict):
+        for cle, sous in valeur.items():
+            yield from horodatages_naifs(sous, f"{chemin}.{cle}")
+    elif isinstance(valeur, list):
+        for i, sous in enumerate(valeur):
+            yield from horodatages_naifs(sous, f"{chemin}[{i}]")
 
 
 def perimetres_cites(valeur, chemin: str):
@@ -307,6 +326,10 @@ def autotest() -> None:
     ecarts, illisibles = juger(vide, arbre)
     if illisibles or ecarts != ["F : parc[0].perimetre_cible[1] : « Copropriété » n'est pas un code de l'arbre simulé (PerimetreRead)"]:
         raise SystemExit(f"❌ autotest : un libellé à la place d'un code doit être vu ({ecarts}, {illisibles})")
+    ecarts, _ = juger(vide, [("F", "d", "Objet", [{"le": "2026-10-20T08:05:00", "z": "2026-10-20T08:05:00Z",
+                                                    "jour": "2026-10-20", "o": "2026-10-20T08:05:00+02:00"}])])
+    if ecarts != ["F : d[0].le : horodatage sans fuseau — le serveur sert `Z` (#603)"]:
+        raise SystemExit(f"❌ autotest : un horodatage sans fuseau doit être vu, lui seul ({ecarts})")
     _, illisibles = juger(vide, arbre[1:])
     if not illisibles:
         raise SystemExit("❌ autotest : sans arbre simulé, les codes cités sont INCONNU")
@@ -326,7 +349,7 @@ def autotest() -> None:
         if ecarts != attendu or illisibles:
             raise SystemExit(f"❌ autotest : champ au-dessus du plancher → {ecarts} {illisibles}, attendu {attendu}")
     print("✅ autotest : champ de trop, requis absent, énumération, type, imbriqué, réponse non déclarée, "
-          "code de périmètre, route non typée, champ au-dessus du plancher")
+          "code de périmètre, horodatage sans fuseau, route non typée, champ au-dessus du plancher")
 
 
 def main() -> int:
