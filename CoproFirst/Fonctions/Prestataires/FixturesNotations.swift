@@ -22,27 +22,27 @@ enum FixturesNotations {
            "compte": {"excellent": 2},
            "interventions": [
              {"ticket_id": 45, "numero": "A-0045", "titre": "Contrôle annuel de l'ascenseur",
-              "date": "2026-11-10T13:00:00",
+              "date": "2026-11-10T13:00:00Z",
               "avis": [{"id": 11, "prestataire_id": 1, "note": 5, "etat": "excellent",
                         "commentaire": "Points forts : délai respecté, travail soigné.",
-                        "auteur_nom": "Conseil syndical", "cree_le": "2026-11-12T09:00:00",
+                        "auteur_nom": "Conseil syndical", "cree_le": "2026-11-12T09:00:00Z",
                         "ticket_id": 45, "ticket_titre": "Contrôle annuel de l'ascenseur",
                         "exercice_annee": 2026, "exercice_libelle": "2026", "peut_modifier": false}]},
              {"ticket_id": 38, "numero": "A-0038", "titre": "Cabine bloquée au 3e étage",
-              "date": "2026-03-02T08:30:00", "avis": []}
+              "date": "2026-03-02T08:30:00Z", "avis": []}
            ],
            "avis_generaux": [{"id": 12, "prestataire_id": 1, "note": 5, "etat": "excellent",
                               "commentaire": "Astreinte joignable de nuit.",
-                              "auteur_nom": "Conseil syndical", "cree_le": "2026-06-20T18:00:00",
+                              "auteur_nom": "Conseil syndical", "cree_le": "2026-06-20T18:00:00Z",
                               "exercice_annee": 2026, "exercice_libelle": "2026", "peut_modifier": false}]},
           {"annee": 2025, "libelle": "2025", "nb_interventions": 1, "nb_notees": 1,
            "compte": {"neutre": 1},
            "interventions": [
              {"ticket_id": 21, "numero": "A-0021", "titre": "Porte palière qui grince",
-              "date": "2025-09-14T10:00:00",
+              "date": "2025-09-14T10:00:00Z",
               "avis": [{"id": 9, "prestataire_id": 1, "note": 3, "etat": "neutre",
                         "commentaire": "Points faibles : retard.\nRéparé au second passage.",
-                        "auteur_nom": "Conseil syndical", "cree_le": "2025-09-30T11:00:00",
+                        "auteur_nom": "Conseil syndical", "cree_le": "2025-09-30T11:00:00Z",
                         "ticket_id": 21, "ticket_titre": "Porte palière qui grince",
                         "exercice_annee": 2025, "exercice_libelle": "2025", "peut_modifier": true}]}
            ],
