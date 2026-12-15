@@ -122,15 +122,20 @@ class Contexte:
     def _tables_de(self, nom: str) -> tuple[dict, str]:
         """Les tables où lire `nom`, et leur version : celle que `_plancher.TABLES_AU_DESSUS`
         déclare quand elle dépasse la version générée — si la table n'y fait qu'ajouter."""
-        declaree = _plancher.TABLES_AU_DESSUS.get(nom)
+        de_build = nom in _plancher.TABLES_DE_BUILD_AU_DESSUS
+        if de_build and nom in _plancher.TABLES_AU_DESSUS:
+            raise SystemExit(f"❌ table {nom} : déclarée deux fois — TABLES_AU_DESSUS ou TABLES_DE_BUILD_AU_DESSUS")
+        registre = "TABLES_DE_BUILD_AU_DESSUS" if de_build else "TABLES_AU_DESSUS"
+        declaree = getattr(_plancher, registre).get(nom)
         if declaree is not None:
-            refuser_au_plancher(f"table {nom}", declaree[0], "_plancher.TABLES_AU_DESSUS")
+            refuser_au_plancher(f"table {nom}", declaree[0], f"_plancher.{registre}")
         bas = _tables_clients(self.version)
         if declaree is None or _cle(declaree[0]) <= _cle(self.version.etiquette):
             return bas, self.version.etiquette
         haut = _tables_clients(_version(declaree[0]))
         avant, apres = (bas.get(nom) or {}).get("valeur"), (haut.get(nom) or {}).get("valeur")
-        if avant is not None and not (isinstance(avant, dict) and isinstance(apres, dict)
+        # Une table de build n'est lue que par un juge : sa valeur peut changer (#584).
+        if not de_build and avant is not None and not (isinstance(avant, dict) and isinstance(apres, dict)
                                       and all(apres.get(cle) == valeur for cle, valeur in avant.items())):
             raise SystemExit(f"❌ table {nom} : à {declaree[0]}, elle ne fait pas qu'ajouter à celle de "
                              f"{self.version.etiquette} — l'app ne peut la lire au-dessus du plancher")
