@@ -426,6 +426,10 @@ targets:
           - OngletsDuSite.swift
           - CouleurDuTheme.swift
       - path: CoproFirst/Commun/Texte
+        excludes:
+          # Les dates servies se lisent par le client généré (#603), que le widget n'a pas ;
+          # il n'en lit aucune.
+          - FormatsDuSite+Lecture.swift
       # Le logo de CoproFirst (sa licence, REUSE.toml), dans le catalogue de l'iPhone.
       - path: CoproFirst/Ressources/Assets.xcassets
     entitlements:

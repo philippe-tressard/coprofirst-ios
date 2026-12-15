@@ -182,3 +182,16 @@ func leDetailSeRendEnTresGrandTexte() throws {
     #expect(image.size.height > 100, "plusieurs lignes, rendues ensemble")
     #expect(TexteRiche(html: html).blocs.count == 1, "un seul bloc : le marqueur et tout le texte")
 }
+
+/// Le jeton de masquage d'un nom protégé (coprofirst v3.152.0, #641) s'affiche tel que servi, dans
+/// les deux langues : ni lien, ni renvoi, ni balise. Les crochets d'un texte servi ne sont jamais lus.
+@Test(arguments: ["[nom masqué]", "[name withheld]"])
+func leJetonDeMasquageSAfficheTelQuel(_ jeton: String) {
+    let html = "<p>Selon <strong>\(jeton)</strong>, le lot 12 [R2] relève de \(jeton).</p>"
+    let attendu = "Selon \(jeton), le lot 12 [R2] relève de \(jeton)."
+    #expect(TexteDuSite.apercu(html) == attendu)
+    let riche = TexteDuSite.riche(html)
+    #expect(String(riche.characters) == attendu)
+    #expect(riche.runs.allSatisfy { $0.link == nil }, "un jeton entre crochets ne devient pas un lien")
+    #expect(TexteDuSite.apercu(jeton) == jeton)
+}

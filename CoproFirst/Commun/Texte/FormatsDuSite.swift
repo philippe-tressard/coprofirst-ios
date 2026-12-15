@@ -34,7 +34,7 @@ enum FormatsDuSite {
     /// La locale de la langue appliquée (#540) : les mots et l'ordre suivent la langue, le
     /// fuseau reste celui de Paris — la règle du site (`localeCourante`, coprofirst#3299).
     private static var locale: Locale { Langue.courante.locale }
-    private static let posix = Locale(identifier: "en_US_POSIX")
+    static let posix = Locale(identifier: "en_US_POSIX")
     static let paris = TimeZone(identifier: "Europe/Paris") ?? .gmt
 
     // MARK: Dates
@@ -109,14 +109,6 @@ enum FormatsDuSite {
         return formateur.localizedString(for: valeur, relativeTo: maintenant)
     }
 
-    /// Une date telle que l'API la sert (chaîne ISO), lue comme `new Date()` la lit.
-    static func date(_ iso: String?) -> String { date(lire(iso)) }
-    static func dateCourte(_ iso: String?) -> String { dateCourte(lire(iso)) }
-    static func dateLongue(_ iso: String?) -> String { dateLongue(lire(iso)) }
-    static func dateHeure(_ iso: String?) -> String { dateHeure(lire(iso)) }
-    static func dateHeureCourte(_ iso: String?) -> String { dateHeureCourte(lire(iso)) }
-    static func heure(_ iso: String?) -> String { heure(lire(iso)) }
-
     /// `fmtJourCourt` (coprofirst v3.79.0) : « mar. 17 nov. » — le jour d'un rendez-vous
     /// en peu de place, la vignette d'échéance du fil (#75). L'année ne s'ajoute que si
     /// elle n'est pas celle de `maintenant`, à Paris : « ven. 15 janv. 2027 ».
@@ -127,10 +119,6 @@ enum FormatsDuSite {
         if semaine { format = format.weekday(.abbreviated) }
         if annee(valeur) != annee(maintenant) { format = format.year() }
         return valeur.formatted(format)
-    }
-
-    static func jourCourt(_ iso: String?, semaine: Bool = true, maintenant: Date = .now) -> String {
-        jourCourt(lire(iso), semaine: semaine, maintenant: maintenant)
     }
 
     /// `anneeDe` : l'année d'un instant à Paris (le 31 décembre à 23 h 30 UTC est déjà l'an
@@ -161,39 +149,8 @@ enum FormatsDuSite {
         return valeur.formatted(style.month(.wide).year())
     }
 
-    static func moisAnnee(_ mois: String?) -> String { moisAnnee(lire(mois.map { "\($0)-15" })) }
-
-    /// `fmtMoisCourt` : « nov. » — le nom court d'un mois, de 1 à 12.
-    static func moisCourt(_ mois: Int) -> String {
-        lire(String(format: "2000-%02d-15", mois))?.formatted(style.month(.abbreviated)) ?? tiret
-    }
-
-    private static var style: Date.FormatStyle {
+    static var style: Date.FormatStyle {
         Date.FormatStyle(date: .omitted, time: .omitted, locale: locale, timeZone: paris)
-    }
-
-    /// Une chaîne ISO lue comme le navigateur la lit (`new Date(d)`) :
-    /// - un JOUR seul (« 2026-04-10 ») est minuit UTC ;
-    /// - un horodatage avec `Z` ou un décalage est absolu ;
-    /// - un horodatage SANS fuseau est l'heure locale du navigateur — celle de Paris
-    ///   pour le site : c'est elle qui est retenue ici.
-    static func lire(_ iso: String?) -> Date? {
-        guard let iso, !iso.isEmpty else { return nil }
-        if iso.count == 10 { return analyser(iso, motif: "yyyy-MM-dd", fuseau: .gmt) }
-        if let absolu = try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(iso) { return absolu }
-        if let absolu = try? Date.ISO8601FormatStyle().parse(iso) { return absolu }
-        for motif in ["yyyy-MM-dd'T'HH:mm:ss.SSSSSS", "yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss"] {
-            if let local = analyser(iso, motif: motif, fuseau: paris) { return local }
-        }
-        return nil
-    }
-
-    private static func analyser(_ texte: String, motif: String, fuseau: TimeZone) -> Date? {
-        let formateur = DateFormatter()
-        formateur.locale = posix
-        formateur.timeZone = fuseau
-        formateur.dateFormat = motif
-        return formateur.date(from: texte)
     }
 
     // MARK: Personnes

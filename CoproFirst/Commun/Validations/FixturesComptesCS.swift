@@ -20,17 +20,17 @@ enum FixturesComptesCS {
           {"id": 501, "prenom": "Camille", "nom": "Exemple", "email": "camille.exemple@example.com", "actif": false,
            "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "", "est_moderateur": false,
            "role": "propriétaire", "statut": "copropriétaire_résident", "batiment_nom": "Bâtiment A",
-           "cree_le": "2026-11-06T08:00:00", "onboarding_complete": false, "onboarding_etape": 1,
+           "cree_le": "2026-11-06T08:00:00Z", "onboarding_complete": false, "onboarding_etape": 1,
            "preferences_notifications": "{}"},
           {"id": 502, "prenom": "Dominique", "nom": "Fictif", "email": "dominique@example.com", "actif": false,
            "nom_affiche": "Dominique FICTIF", "nom_aide_affiche": "", "est_moderateur": false,
            "role": "résident", "statut": "locataire", "batiment_nom": "Bâtiment B",
-           "cree_le": "2026-11-07T08:00:00", "onboarding_complete": false, "onboarding_etape": 1,
+           "cree_le": "2026-11-07T08:00:00Z", "onboarding_complete": false, "onboarding_etape": 1,
            "preferences_notifications": "{}"},
           {"id": 503, "prenom": "Alix", "nom": "Modèle", "email": "alix@example.com", "actif": false,
            "nom_affiche": "Alix MODÈLE", "nom_aide_affiche": "Claude FICTIF", "est_moderateur": false,
            "role": "externe", "statut": "aidant", "prenom_aide": "Claude", "nom_aide": "Fictif",
-           "cree_le": "2026-11-08T07:00:00", "onboarding_complete": false, "onboarding_etape": 1,
+           "cree_le": "2026-11-08T07:00:00Z", "onboarding_complete": false, "onboarding_etape": 1,
            "preferences_notifications": "{}"}
         ]
         """#
@@ -40,10 +40,10 @@ enum FixturesComptesCS {
         [
           {"id": 71, "user_id": 31, "lot_id": 12, "type": "vigik", "quantite": 2, "statut": "en_attente",
            "demandeur_nom": "Sacha Exemple", "lot": "Lot 12 — appartement", "batiment": "Bâtiment A",
-           "cree_le": "2026-11-03T10:00:00"},
+           "cree_le": "2026-11-03T10:00:00Z"},
           {"id": 72, "user_id": 32, "lot_id": 104, "type": "telecommande", "quantite": 1, "statut": "en_attente",
            "demandeur_nom": "Morgan Fictif", "lot": "Lot 104 — parking", "batiment": null,
-           "cree_le": "2026-11-07T15:00:00"}
+           "cree_le": "2026-11-07T15:00:00Z"}
         ]
         """#
 
@@ -52,7 +52,7 @@ enum FixturesComptesCS {
         {"user": {"id": 501, "prenom": "Camille", "nom": "Exemple", "email": "camille.exemple@example.com",
                   "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "", "est_moderateur": false,
                   "actif": true, "role": "propriétaire", "statut": "copropriétaire_résident",
-                  "cree_le": "2026-11-06T08:00:00", "onboarding_complete": false, "onboarding_etape": 1,
+                  "cree_le": "2026-11-06T08:00:00Z", "onboarding_complete": false, "onboarding_etape": 1,
                   "preferences_notifications": "{}"},
          "annonce": {"ton": "success", "texte": "Compte activé — 1 lot rattaché."}}
         """#
@@ -61,7 +61,7 @@ enum FixturesComptesCS {
     static let validationSansLot = #"""
         {"user": {"id": 502, "prenom": "Dominique", "nom": "Fictif", "email": "dominique@example.com",
                   "nom_affiche": "Dominique FICTIF", "nom_aide_affiche": "", "est_moderateur": false,
-                  "actif": true, "role": "résident", "statut": "locataire", "cree_le": "2026-11-07T08:00:00",
+                  "actif": true, "role": "résident", "statut": "locataire", "cree_le": "2026-11-07T08:00:00Z",
                   "onboarding_complete": false, "onboarding_etape": 1, "preferences_notifications": "{}"},
          "annonce": {"ton": "warning", "texte": "Compte activé. ⚠️ Aucun lot trouvé dans l'import."}}
         """#
