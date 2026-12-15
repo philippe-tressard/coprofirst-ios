@@ -5,11 +5,13 @@ import Foundation
 
 /// Le contenu de l'accueil de coprofirst.fr, tel que le site le publie (`contenu.json`,
 /// coprofirst-site#42 ; règles : docstring de `scripts/contenu-accueil.py` du site).
-/// Un champ inconnu s'ignore ; un `format` plus récent que `formatConnu` se refuse.
+/// Un champ inconnu s'ignore ; un `format` plus récent que `formatConnu` se refuse. `langue` :
+/// celle du contenu (« fr », « en »), que `PagesVitrine.lire` confronte à celle demandée (#592).
 struct ContenuDuSite: Decodable, Equatable, Sendable {
     static let formatConnu = 1
 
     let format: Int
+    let langue: String?
     let sections: [BlocDeContenu]
 
     enum Refus: Error, Equatable {

@@ -12,7 +12,7 @@ français. Depuis la 1.4 (#540), l'app a son anglais : les libellés cités sont
 catalogue (`Localizable.xcstrings`), que `scripts/fiche_magasin.py` y retrouve un par un.
 
 Ce fichier ne contient **aucun mot de passe** : celui de la démo est publié sur
-<https://coprofirst.fr/demo.html> (`ContenuVitrine.pageIdentifiantsDemo`), et Philippe le
+<https://coprofirst.fr/demo.html> (`ContenuVitrine.pageIdentifiantsDemo`, `/en/demo.html` dans l'interface anglaise, #592), et Philippe le
 recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 
 ## Ce que chaque ligne affirme, et où le vérifier
@@ -51,8 +51,9 @@ the arrival sheet, or the built-in demo.
 
 LANGUAGE
 The app is in French and English. It follows the device's language unless the account
-chose one: if a demo persona shows French, More > Profil > Langue > English switches
-it at once. Labels below are the English ones. Residents' posts stay as written
+chose one: if a demo persona shows French, Plus > Profil > Langue > English (the
+French names of More > Profile > Language) switches it at once. Labels below are the
+English ones. Residents' posts stay as written
 (French in the demo).
 
 HOW TO REVIEW
@@ -140,9 +141,10 @@ HOW TO REVIEW
    password is in the Sign-In Information section, and published at
    https://coprofirst.fr/demo.html), then More > Profile > "My TVs" > "Pair a TV";
    type the code and a name (e.g. "Living room").
-3. The TV then shows the account's notices, feed and community as tiles; one tile
-   grows every 30 seconds. "Remove" in "My TVs" unpairs it; on the TV, a click of the
-   remote offers "Unpair". Signing out on the iPhone does not unpair the TV.
+3. The TV then shows the account's notices, feed and community as tiles. Swipe on
+   the remote to move the focus; a click opens a tile in full, text then photos. Swipe
+   up for the bar: Home, Alerts, Feed, Community, Settings. "Remove" in "My TVs" unpairs
+   it; on the TV, Settings > "Unpair". Signing out on the iPhone does not unpair the TV.
 The demo residence contains fictitious data only.
 
 USER-GENERATED CONTENT
@@ -164,7 +166,6 @@ statistics".
 
 SOURCE CODE
 The app is free software (AGPL-3.0 with an additional permission for App Store
-distribution). The TV's "About" (on the pairing screen, or a click of the remote
-while the feed plays) shows the source code address, its licence and the third-party
+distribution). The TV's "About" (on the pairing screen, or in Settings) shows the source code address, its licence and the third-party
 components.
 ```

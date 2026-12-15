@@ -12,7 +12,7 @@ enum FixturesMasquages {
 
     static let masquages = #"""
         [
-          {"auteur_id": 31, "auteur": "Dominique EXEMPLE", "cree_le": "2026-11-12T18:30:00"}
+          {"auteur_id": 31, "auteur": "Dominique EXEMPLE", "cree_le": "2026-11-12T18:30:00Z"}
         ]
         """#
 

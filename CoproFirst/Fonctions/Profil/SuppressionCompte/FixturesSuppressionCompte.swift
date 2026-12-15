@@ -37,7 +37,7 @@ enum FixturesSuppressionCompte {
 
     /// POST /auth/demande-suppression → `DemandeSuppressionRead`.
     static let demande = #"""
-        {"id": 1, "statut": "ouverte", "cree_le": "2026-11-12T09:00:00", "traitee_le": null, "delai_annonce_jours": 30}
+        {"id": 1, "statut": "ouverte", "cree_le": "2026-11-12T09:00:00Z", "traitee_le": null, "delai_annonce_jours": 30}
         """#
 
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).

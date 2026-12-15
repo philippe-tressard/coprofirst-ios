@@ -119,6 +119,20 @@ HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
 #: d'un rapport qui n'est pas une enquête…) : clé → raison. Vide : aucune n'est admise (#552).
 RETIREES_HORS_NOTION: dict[str, str] = {}
 
+#: Les clés que le SERVEUR nomme, qu'aucun code de l'app n'emploie : clé → raison. iOS les cherche au
+#: catalogue de l'app embarquée (la `loc-key` d'une bannière APNs) ; `extraire` les garde, `perimees`
+#: ne les compte pas mortes. Une déclaration absente du catalogue est refusée.
+CLES_DU_SERVEUR: dict[str, str] = {
+    "Vous avez une nouvelle notification.":
+        "`loc-key` de `aps.alert` (coprofirst#3320, v3.150.0, #584) : iOS traduit la bannière par elle ; "
+        "sans elle, il affiche la clé, le français",
+}
+
+
+def employees(cles: set[str]) -> set[str]:
+    """Les clés qu'emploie l'app : celles du code, et celles que nomme le serveur (`CLES_DU_SERVEUR`)."""
+    return set(cles) | set(CLES_DU_SERVEUR)
+
 JETON = re.compile(r"%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSpaA]")
 
 
@@ -200,7 +214,7 @@ def ecart(catalogue: dict, par_cible: dict[str, set[str]], jugees: tuple[str, ..
     chaines = set(catalogue["strings"])
     neuves = sorted(set().union(*(par_cible[c] for c in jugees)) - chaines)
     if set(CIBLES) <= set(par_cible):
-        return neuves, sorted(chaines - set().union(*par_cible.values())), ""
+        return neuves, sorted(chaines - employees(set().union(*par_cible.values()))), ""
     return neuves, [], " — clés à retirer non jugées ici (les quatre apps ne sont pas construites)"
 
 
@@ -213,7 +227,7 @@ def cles_mortes(catalogue: dict, fichiers: list[pathlib.Path]) -> tuple[int, str
             par_cible.setdefault(cible, set()).update(cles)
     if absentes := [c for c in CIBLES if c not in par_cible]:
         return 2, f"❓ INCONNU : clés à retirer non jugées — clés absentes pour {', '.join(absentes)} (job sauté ?)"
-    mortes = sorted(set(catalogue["strings"]) - set().union(*par_cible.values()))
+    mortes = sorted(set(catalogue["strings"]) - employees(set().union(*par_cible.values())))
     if mortes:
         return 1, (f"❌ {len(mortes)} clé(s) que plus aucune app n'emploie ({mortes[:5]}) — "
                    "`catalogue.py extraire` après le build des trois schémas")
@@ -242,8 +256,8 @@ def invites_sans_anglais(projet: str, invites: dict) -> list[str]:
 def reporter(catalogue: dict, cles: set[str]) -> tuple[int, int]:
     """Ajoute les clés neuves, retire celles que plus rien n'emploie ; rend (ajoutées, retirées)."""
     chaines = catalogue.setdefault("strings", {})
-    neuves = cles - set(chaines)
-    perimees = set(chaines) - cles
+    neuves = employees(cles) - set(chaines)
+    perimees = set(chaines) - employees(cles)
     for cle in neuves:
         # Une clé sans mot (« %@ %@ », « — ») ne se traduit pas : Xcode la marque ainsi.
         chaines[cle] = {} if a_traduire(cle) else {"shouldTranslate": False}
@@ -331,6 +345,22 @@ def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS
 
 
 def autotest() -> None:
+    """Les cas, sans les clés que nomme le serveur aujourd'hui, puis celles-ci sur une clé fictive."""
+    reelles = dict(CLES_DU_SERVEUR)
+    CLES_DU_SERVEUR.clear()
+    try:
+        _autotest_cas()
+        CLES_DU_SERVEUR["Bannière"] = "autotest"
+        cat3 = {"strings": {"A": {}}}
+        assert reporter(cat3, {"A"}) == (1, 0) and "Bannière" in cat3["strings"], "une clé du serveur s'ajoute"
+        assert reporter(cat3, {"A"}) == (0, 0), "et ne se retire pas, sans code qui l'emploie"
+        assert ecart(cat3, {c: {"A"} for c in CIBLES}, CIBLES)[:2] == ([], []), "ni morte"
+    finally:
+        CLES_DU_SERVEUR.clear()
+        CLES_DU_SERVEUR.update(reelles)
+
+
+def _autotest_cas() -> None:
     regles_glossaire.autotest()
     glossaire = {"lot": {"fr": "lot", "en": "unit"}, "ag": {"fr": "AG", "en": "general meeting"},
                  "copropriete": {"fr": "copropriété", "en": "co-owned building"},
@@ -451,7 +481,10 @@ def main(arguments: list[str]) -> int:
         return 0
     if commande == "verifier":
         glossaire = json.loads(GLOSSAIRE.read_text(encoding="utf-8"))["termes"]
-        erreurs = fautes(catalogue, glossaire) + invites_sans_anglais(
+        erreurs = fautes(catalogue, glossaire) + [
+            f"❌ « {cle} » : clé nommée par le serveur (CLES_DU_SERVEUR) absente du catalogue, ou sans anglais — "
+            "l'y ajouter, traduite : sinon la bannière reste en français"
+            for cle in CLES_DU_SERVEUR if anglais(catalogue["strings"].get(cle, {})) is None] + invites_sans_anglais(
             PROJET.read_text(encoding="utf-8"), lire(INVITES))
         traduites = sum(anglais(e) is not None for e in catalogue["strings"].values())
         print("\n".join(erreurs) or f"✅ catalogue : {len(catalogue['strings'])} clés, {traduites} traduites, "
