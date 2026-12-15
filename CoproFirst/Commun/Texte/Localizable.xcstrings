@@ -14331,6 +14331,16 @@
         }
       }
     },
+    "Vous avez une nouvelle notification." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have a new notification."
+          }
+        }
+      }
+    },
     "Vous devez accepter la charte de respect" : {
       "localizations" : {
         "en" : {

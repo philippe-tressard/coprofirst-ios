@@ -188,6 +188,19 @@ struct CheminsEtCorpsAudienceTests {
         #expect(CheminDuSite.page("inconnue") == nil)
     }
 
+    /// Une page du site s'adresse par sa route, à un seul endroit (#606) : la FAQ par la route
+    /// générée, la politique de confidentialité par celle que déclare `CheminDuSite`.
+    @Test func lesAdressesSontComposeesParLaRoute() throws {
+        let site = try #require(URL(string: "https://residence.example.com"))
+        #expect(CheminDuSite.adresse(page: CheminDuSite.pageFAQ, sur: site).absoluteString
+            == "https://residence.example.com/faq")
+        #expect(CheminDuSite.adresse(chemin: CheminDuSite.politiqueDeConfidentialite, sur: site).absoluteString
+            == "https://residence.example.com/politique-de-confidentialite")
+        #expect(
+            CheminDuSite.adresse(affaire: 12, sur: site)?.absoluteString == "https://residence.example.com/tickets/12")
+        #expect(CheminDuSite.adresse(page: "inconnue", sur: site) == site, "une page absente : la racine")
+    }
+
     @Test func leLotPorteLeCanalDeLAppEtRienDAutre() async throws {
         let serveur = ServeurDeLaMesure()
         let service = ServiceAPI(transport: { _ in serveur })

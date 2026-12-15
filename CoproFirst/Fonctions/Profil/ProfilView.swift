@@ -249,7 +249,8 @@ private struct SectionDroits: View {
                 .foregroundStyle(palette.textMuted)
             Link(
                 "Politique de confidentialité",
-                destination: installation.adresse.appending(path: "politique-de-confidentialite"))
+                destination: CheminDuSite.adresse(
+                    chemin: CheminDuSite.politiqueDeConfidentialite, sur: installation.adresse))
             Toggle("Refuser la collecte de statistiques de navigation", isOn: refus)
                 .gesteEnLigne()
             if let export {

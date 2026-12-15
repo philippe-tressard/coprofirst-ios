@@ -118,7 +118,7 @@ Your residence's feed on the big screen: your alerts, the news and the community
 
 <!-- description:tvos:en -->
 ```text
-CoproFirst on Apple TV shows on your television what is happening in your residence, as you see it in the app.
+CoproFirst on Apple TV shows on your television what is happening in your residence, as you see it in the app, and you browse it with the remote: a click opens an item in full.
 
 • Alerts: your unread notifications, the urgent ones in red.
 • Feed: emergencies and pinned announcements first, then the cases and the news in a carousel; view the documents too.
@@ -138,7 +138,8 @@ An account in a residence equipped with CoproFirst is required. CoproFirst is fr
 *What's New in This Version* (1.4) :
 
 ```text
-CoproFirst on Apple TV now speaks English: it follows the language of your device.
+• CoproFirst on Apple TV now speaks English: it follows the language of your device.
+• Browse it with the remote: a click opens an item in full; the bar at the top leads to Alerts, Feed, Community and Settings.
 ```
 
 ### Apple TV privacy policy
