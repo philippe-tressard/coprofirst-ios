@@ -16,10 +16,10 @@ enum FixturesFilAffaire {
     /// GET /points-conseil/affaires/41 → `[CrPublieRead]` : deux points où la fuite a été abordée.
     static let comptesRendus = #"""
         [
-          {"cr_id": 7, "point_id": 3, "debut": "2026-11-10T18:00:00", "a_distance": false,
+          {"cr_id": 7, "point_id": 3, "debut": "2026-11-10T18:00:00Z", "a_distance": false,
            "ou": "En salle", "lieu": "Local du conseil", "conseil_seul": false, "pdf_disponible": false,
            "contenu": "<p>Le syndic relance le plombier ; un second devis est demandé pour la reprise de l'étanchéité.</p>"},
-          {"cr_id": 5, "point_id": 2, "debut": "2026-11-09T18:00:00", "a_distance": true,
+          {"cr_id": 5, "point_id": 2, "debut": "2026-11-09T18:00:00Z", "a_distance": true,
            "ou": "À distance", "conseil_seul": false, "pdf_disponible": false,
            "contenu": "<p>Fuite signalée ; le seau reste en place jusqu'à l'intervention.</p>"}
         ]
@@ -33,7 +33,7 @@ enum FixturesFilAffaire {
                       "synthese": "La carte électronique du portail a été remplacée sous garantie.",
                       "difficultes": "Deux jours d'attente de la pièce.",
                       "amelioration": "Garder une télécommande de secours au local du conseil.",
-                      "validee_le": "2026-11-08T10:00:00"}}
+                      "validee_le": "2026-11-08T10:00:00Z"}}
         """#
 
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).

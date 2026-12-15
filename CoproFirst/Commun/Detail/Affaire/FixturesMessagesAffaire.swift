@@ -22,15 +22,15 @@ enum FixturesMessagesAffaire {
           {"id": 501, "ticket_id": 41, "auteur_id": 7, "auteur_qualite": null,
            "auteur_nom": "Camille ESSAI", "est_auteur": true,
            "contenu": "<p>Ça goutte encore ce soir, le seau est presque plein.</p>", "interne": false,
-           "cree_le": "2026-11-09T19:40:00", "fichiers_urls": ["/uploads/tickets/41-seau.jpg"]},
+           "cree_le": "2026-11-09T19:40:00Z", "fichiers_urls": ["/uploads/tickets/41-seau.jpg"]},
           {"id": 502, "ticket_id": 41, "auteur_id": 1, "auteur_qualite": "Le conseil syndical",
            "auteur_nom": "Le conseil syndical", "est_auteur": false,
            "contenu": "<p>Merci, nous le vidons ce soir. Le plombier passe <strong>demain matin</strong>.</p>",
-           "interne": false, "cree_le": "2026-11-09T20:05:00", "fichiers_urls": []},
+           "interne": false, "cree_le": "2026-11-09T20:05:00Z", "fichiers_urls": []},
           {"id": 503, "ticket_id": 41, "auteur_id": 1, "auteur_qualite": "Le conseil syndical",
            "auteur_nom": "Le conseil syndical", "est_auteur": false,
            "contenu": "<p>Demander au syndic le devis de la colonne d'eau.</p>", "interne": true,
-           "cree_le": "2026-11-09T20:10:00", "fichiers_urls": []}
+           "cree_le": "2026-11-09T20:10:00Z", "fichiers_urls": []}
         ]
         """#
 

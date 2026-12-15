@@ -14,10 +14,10 @@ enum FixturesTelevisions {
     /// GET /televisions → `[TelevisionLue]`, la plus récente d'abord comme le serveur les sert.
     static let televisions = #"""
         [
-          {"id": 7, "nom": "Chambre", "cree_le": "2026-11-28T20:10:00", "vu_le": null,
-           "expire_le": "2026-12-28T20:10:00"},
-          {"id": 3, "nom": "Salon", "cree_le": "2026-11-02T10:15:00", "vu_le": "2026-11-29T08:42:00",
-           "expire_le": "2026-12-29T08:42:00"}
+          {"id": 7, "nom": "Chambre", "cree_le": "2026-11-28T20:10:00Z", "vu_le": null,
+           "expire_le": "2026-12-28T20:10:00Z"},
+          {"id": 3, "nom": "Salon", "cree_le": "2026-11-02T10:15:00Z", "vu_le": "2026-11-29T08:42:00Z",
+           "expire_le": "2026-12-29T08:42:00Z"}
         ]
         """#
 
