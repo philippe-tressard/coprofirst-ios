@@ -111,7 +111,7 @@ extension Apercu {
             + "de la façade, ce qui demande une autorisation de l'assemblée générale. L'assemblée de 2024 l'a "
             + "accordée pour les balcons sur cour. Le bruit reste encadré.</p>",
         verdictLibelle: "Sous conditions", verdictTon: "alerte",
-        poseeLe: FormatsDuSite.lire("2026-10-20T08:05:00") ?? .now, texteEnVigueur: true,
+        poseeLe: FormatsDuSite.lire("2026-10-20T06:05:00Z") ?? .now, texteEnVigueur: true,
         selonReglement: "<ul><li>L'aspect extérieur ne se modifie pas sans l'accord de l'assemblée [R1].</li>"
             + "<li>Le balcon reste à l'usage exclusif du lot [R2].</li></ul>",
         selonAG: "<ul><li>La résolution 12 autorise les unités extérieures sur les balcons sur cour [AG1].</li></ul>",
@@ -140,7 +140,7 @@ extension Apercu {
         reponseSansRenvois: "<p><strong>Non</strong> : le règlement interdit tout objet en surplomb de la "
             + "façade.</p>",
         verdictLibelle: "Non", verdictTon: "danger",
-        poseeLe: FormatsDuSite.lire("2026-06-02T18:40:00") ?? .now, texteEnVigueur: true,
+        poseeLe: FormatsDuSite.lire("2026-06-02T16:40:00Z") ?? .now, texteEnVigueur: true,
         selonReglement: "<p>L'article 11 interdit les objets suspendus aux garde-corps.</p>",
         selonAG: nil, synthese: nil, reserves: nil, provenance: "le règlement de copropriété de 2019",
         modele: "l'assistant", auteur: nil, dansLaFAQ: true,

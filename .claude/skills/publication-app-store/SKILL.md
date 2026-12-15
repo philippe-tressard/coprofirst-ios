@@ -180,7 +180,8 @@ Nouveautés de la 1.4, en français (l'anglais : `fiche-anglaise.md`) — iPhone
 Apple TV :
 
 ```text
-CoproFirst sur Apple TV parle aussi anglais : elle suit la langue de votre appareil.
+• CoproFirst sur Apple TV parle aussi anglais : elle suit la langue de votre appareil.
+• Elle se parcourt à la télécommande : un clic ouvre un élément en entier ; la barre du haut mène aux Alertes, au Fil, à la Communauté et aux Réglages.
 ```
 
 `main` avance ensuite sous le dernier numéro : la version suivante monte
