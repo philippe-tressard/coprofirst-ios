@@ -210,12 +210,12 @@ struct ProfilView: View {
             Button(role: .destructive) {
                 geste = .deconnecter(ouverte)
             } label: {
-                Text("Se déconnecter").frame(maxWidth: .infinity, minHeight: Mise.cible)
+                Text(GesteDeSortie.deconnecter(ouverte).bouton).frame(maxWidth: .infinity, minHeight: Mise.cible)
             }
             .accessibilityIdentifier("profil.deconnecter")
             .listRowBackground(palette.surface)
         } footer: {
-            Button("Oublier toutes les résidences") { geste = .oublierTout }
+            Button(GesteDeSortie.oublierTout.bouton) { geste = .oublierTout }
                 .font(.footnote)
                 .foregroundStyle(palette.textMuted)
                 .frame(maxWidth: .infinity, minHeight: Mise.cible)

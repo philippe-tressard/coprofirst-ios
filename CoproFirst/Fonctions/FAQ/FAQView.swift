@@ -15,9 +15,6 @@ enum TextesFAQ {
             """)
     }
     static var nouvelleAffaire: String { Langue.texte("Créer une affaire") }
-    static var manuel: String {
-        Langue.texte("Le Manuel utilisateur vous guide pas à pas.")
-    }
     static var ouvrirManuel: String { Langue.texte("Ouvrir le Manuel utilisateur") }
     static var copierLien: String { Langue.texte("Copier le lien") }
     /// Divergence déclarée : la rédaction reste au site — dit à qui le serveur l'ouvre.

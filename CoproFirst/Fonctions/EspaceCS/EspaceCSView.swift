@@ -38,7 +38,6 @@ extension EspaceCSView: EcranDeMenu {}
 /// Les mots du cadre et ce que les onglets partagent.
 enum TextesEspaceCS {
     static var reserve: String { Langue.texte("Cet espace est réservé au conseil syndical.") }
-    static var serviceAbsent: String { Langue.texte("Cet onglet n'est pas disponible avec cette résidence.") }
     static var approuver: String { Langue.texte("Approuver") }
     static var rejeter: String { Langue.texte("Rejeter") }
     static var modifier: String { Langue.texte("Modifier") }

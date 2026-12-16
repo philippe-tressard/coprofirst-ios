@@ -249,7 +249,7 @@ struct DemandeModificationView: View {
         do {
             try await parcours.serviceProfil.demanderModification(
                 statut: statut, batiment: batiment, motif: motif, dans: installation)
-            phrase = (Langue.texte("Demande envoyée au conseil syndical"), true)
+            phrase = (TextesAcces.demandeEnvoyee, true)
             await charger()
         } catch {
             phrase = (ErreurService.depuis(error).phrase, false)

@@ -76,7 +76,7 @@ struct Bientot: View {
     var body: some View {
         ContentUnavailableView(
             "Bientôt", systemImage: Pictogrammes.symbole(page.icone),
-            description: Text("« \(page.titre) » arrive dans une prochaine version de l'app.")
+            description: Text(TextesOnglets.bientot(page.titre))
         )
         .background(palette.bg)
         .navigationTitle(page.titre)

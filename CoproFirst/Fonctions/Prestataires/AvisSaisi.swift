@@ -37,6 +37,11 @@ struct AvisSaisi: Hashable, Sendable {
             faibles: TablesNotations.pointsFaibles.filter(faibles.contains))
     }
 
+    /// L'aperçu « Commentaire généré » (#593, coprofirst#3416) : la phrase dans la langue de
+    /// l'auteur, par la règle de lecture de l'historique (`rendu`) ; `genere`, en français, reste
+    /// ce qui part.
+    var apercu: String { Self.rendu(genere) }
+
     /// Le commentaire enregistré : la phrase générée, puis le texte libre.
     var commentaire: String {
         [genere, libre.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }
@@ -182,7 +187,6 @@ enum TextesSaisieAvis {
     static var titreNoter: String { Langue.texte("Noter") }
     static var modifier: String { Langue.texte("Modifier cet avis") }
     static var retirer: String { Langue.texte("Retirer cet avis") }
-    static var gestes: String { Langue.texte("Gestes de l'avis") }
     static var etatGroupe: String { Langue.texte("État de l'intervention") }
     static var pointsForts: String { Langue.texte("Points forts") }
     static var pointsFaibles: String { Langue.texte("Points faibles") }
@@ -200,7 +204,6 @@ enum TextesSaisieAvis {
     static var enregistree: String { Langue.texte("Notation enregistrée") }
     static var modifie: String { Langue.texte("Avis modifié") }
     static var retire: String { Langue.texte("Avis retiré.") }
-    static var suppressionImpossible: String { Langue.texte("Suppression impossible") }
 
     // Le choix de l'affaire (`ChoixAffaireAvis.svelte`)
     static var affaireConcernee: String { Langue.texte("Affaire concernée") }
