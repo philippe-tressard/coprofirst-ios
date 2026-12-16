@@ -5,13 +5,15 @@
 
 Socle `standards/07` §1 bis : le courriel de GitHub n'est pas un destinataire — il n'avait rien
 fait voir en sept jours de rouge sur le site (23 au 30/10/2026) ; ici, `main` est restée rouge
-neuf heures le 19/11 (#353). Le pas est le DERNIER de chaque job, `if: failure() || cancelled()` :
+neuf heures le 19/11 (#353). Le pas est le DERNIER de chaque job, `if: failure() || cancelled()`,
+et il passe par l'action du dépôt, écrite une fois (`.github/actions/alerte-rouge`, #611) :
 
-    - name: Alerte d'un rouge (scripts/signaler_rouge.py)
-      if: failure() || cancelled()
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: python3 -I scripts/signaler_rouge.py --signaler
+    - if: failure() || cancelled()
+      uses: ./.github/actions/alerte-rouge
+
+L'action porte le jeton et la commande ; un `env:` du pas (`JUGE_ANNULE`) lui parvient. Le pas
+recopié en ligne (`run: python3 -I scripts/signaler_rouge.py --signaler`) est refusé : quatorze
+copies en cinq workflows jusqu'au 16/12/2026.
 
 Quand : un passage planifié, ou une poussée ou un lancement à la main sur `main` — jamais une
 PR ni une autre branche : son auteur voit le rouge là où il travaille. Un ticket ouvert par
@@ -60,6 +62,9 @@ from datetime import datetime, timedelta, timezone
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 WORKFLOWS = RACINE / ".github" / "workflows"
 PAS = "python3 -I scripts/signaler_rouge.py --signaler"
+#: Le pas d'alerte de chaque job, et l'action qui le porte, écrite une fois (#611).
+ACTION = "uses: ./.github/actions/alerte-rouge"
+FICHIER_ACTION = RACINE / ".github" / "actions" / "alerte-rouge" / "action.yml"
 #: Un workflow qui annule ses exécutions en cours, `main` comprise : l'annulation y est la règle.
 ANNULE_EN_COURS = re.compile(r"^  cancel-in-progress: true\s*$", re.M)
 #: La condition qui tait l'alerte quand le job a ouvert son propre ticket.
@@ -181,10 +186,22 @@ def jobs(texte: str) -> dict[str, str]:
     return dict(zip(morceaux[1::2], morceaux[2::2]))
 
 
-def ecarts(fichiers: dict[str, str]) -> list[str]:
+def ecarts_action(action: str | None) -> list[str]:
+    """L'action d'alerte : son jeton, et la commande en dernier de ses pas."""
+    if action is None:
+        return [f"❌ {FICHIER_ACTION.relative_to(RACINE)} absente : aucune alerte ne partirait"]
+    fautes = [] if "using: composite" in action else ["❌ l'action d'alerte n'est pas composite"]
+    if not action.rstrip().endswith(f"run: {PAS}") or "GH_TOKEN: ${{ github.token }}" not in action:
+        fautes.append(f"❌ l'action d'alerte ne finit pas par `{PAS}` sous `GH_TOKEN: ${{{{ github.token }}}}`")
+    return fautes
+
+
+def ecarts(fichiers: dict[str, str], action: str | None = "") -> list[str]:
     if not fichiers:
         return ["❓ INCONNU : aucun workflow lu"]
-    fautes, servies = [], set()
+    if action == "":
+        action = FICHIER_ACTION.read_text(encoding="utf-8") if FICHIER_ACTION.is_file() else None
+    fautes, servies = ecarts_action(action), set()
     for nom, texte in sorted(fichiers.items()):
         lus = jobs(texte)
         if not lus:
@@ -198,9 +215,11 @@ def ecarts(fichiers: dict[str, str]) -> list[str]:
                 continue
             etapes = re.split(r"^      - ", corps_job, flags=re.M)[1:]
             dernier = etapes[-1] if etapes else ""
-            if PAS not in dernier or not re.search(r"^\s+if: \(?failure\(\)", dernier, re.M):
-                fautes.append(f"❌ {nom}, job « {job} » : son dernier pas n'est pas l'alerte `if: failure()` → {PAS}")
-            elif coupure and not re.search(r"^\s+if: .*\bcancelled\(\)", dernier, re.M):
+            if PAS in corps_job:
+                fautes.append(f"❌ {nom}, job « {job} » : l'alerte recopiée en ligne — `{ACTION}` (#611)")
+            elif ACTION not in dernier or not re.search(r"^\s*if: \(?failure\(\)", dernier, re.M):
+                fautes.append(f"❌ {nom}, job « {job} » : son dernier pas n'est pas l'alerte `if: failure()` → {ACTION}")
+            elif coupure and not re.search(r"^\s*if: .*\bcancelled\(\)", dernier, re.M):
                 fautes.append(f"❌ {nom}, job « {job} » : une coupure par `timeout-minutes` finit `cancelled` et "
                               "tairait l'alerte — `if: failure() || cancelled()` (#406)")
             elif "gh issue create" in corps_job:
@@ -222,25 +241,33 @@ def autotest() -> bool:
     ok &= decider("schedule", "refs/heads/main", "CI", recent, t)[0] == "rien"
     ok &= decider("pull_request", "refs/pull/3/merge", "CI", [], t)[0] == "rien"
     ok &= decider("push", "refs/heads/claude/x", "CI", [], t)[0] == "rien"
-    alerte = f"      - name: Alerte\n        if: failure() || cancelled()\n        run: {PAS}\n"
+    alerte = f"      - name: Alerte\n        if: failure() || cancelled()\n        {ACTION}\n"
     sain = "permissions:\n  issues: write\njobs:\n  a:\n    steps:\n      - run: x\n" + alerte
-    ok &= ecarts({"w.yml": sain}) == []
-    ok &= len(ecarts({"w.yml": sain + "  b:\n    steps:\n      - run: y\n"})) == 1          # un job muet
-    ok &= len(ecarts({"w.yml": sain.replace("        if: failure() || cancelled()\n", "")})) == 1  # sans condition
+    action = f"runs:\n  using: composite\n  steps:\n    - env:\n        GH_TOKEN: ${{{{ github.token }}}}\n      run: {PAS}\n"
+    ok &= ecarts({"w.yml": sain}, action) == []
+    ok &= len(ecarts({"w.yml": sain.replace(ACTION, f"run: {PAS}")}, action)) == 1             # recopiée en ligne
+    ok &= ecarts({"w.yml": sain.replace("- name: Alerte\n        if:", "- if:")}, action) == []  # le pas sans nom
+    ok &= len(ecarts({"w.yml": sain.replace("- name: Alerte\n        if: failure() || ", "- if: ")}, action)) == 1
+    ok &= len(ecarts({"w.yml": sain}, None)) == 1                                              # action absente
+    ok &= len(ecarts({"w.yml": sain}, action.replace("GH_TOKEN", "JETON"))) == 1              # sans le jeton
+    ok &= len(ecarts({"w.yml": sain}, action + "    - run: apres\n")) == 1                    # pas en dernier
+    ok &= len(ecarts({"w.yml": sain}, action.replace("composite", "node20"))) == 1           # pas composite
+    ok &= len(ecarts({"w.yml": sain + "  b:\n    steps:\n      - run: y\n"}, action)) == 1          # un job muet
+    ok &= len(ecarts({"w.yml": sain.replace("        if: failure() || cancelled()\n", "")}, action)) == 1  # sans condition
     muet = sain.replace(" || cancelled()", "")
-    ok &= len(ecarts({"w.yml": muet})) == 1                                                    # coupure muette
+    ok &= len(ecarts({"w.yml": muet}, action)) == 1                                                    # coupure muette
     annule = muet.replace("jobs:\n", "concurrency:\n  group: g\n  cancel-in-progress: true\njobs:\n")
-    ok &= ecarts({"w.yml": annule}) == []                                                      # annuler est la règle
-    ok &= ecarts({"w.yml": sain.replace("|| cancelled()", "|| cancelled() || needs.a.result != 'success'")}) == []
-    ok &= len(ecarts({"w.yml": sain + "      - run: apres\n"})) == 1                         # pas le dernier
-    ok &= len(ecarts({"w.yml": sain.replace("  issues: write\n", "")})) == 1                # sans le droit
-    ok &= len(ecarts({"depot-a-jour.yml": sain})) == 1                                         # dispense sans objet
-    ok &= ecarts({}) != []
+    ok &= ecarts({"w.yml": annule}, action) == []                                                      # annuler est la règle
+    ok &= ecarts({"w.yml": sain.replace("|| cancelled()", "|| cancelled() || needs.a.result != 'success'")}, action) == []
+    ok &= len(ecarts({"w.yml": sain + "      - run: apres\n"}, action)) == 1                         # pas le dernier
+    ok &= len(ecarts({"w.yml": sain.replace("  issues: write\n", "")}, action)) == 1                # sans le droit
+    ok &= len(ecarts({"depot-a-jour.yml": sain}, action)) == 1                                         # dispense sans objet
+    ok &= ecarts({}, action) != []
     propre = sain.replace("      - run: x\n", "      - name: Ticket\n        id: t\n        run: gh issue create\n")
-    ok &= len(ecarts({"w.yml": propre})) == 1                                                  # deux tickets
+    ok &= len(ecarts({"w.yml": propre}, action)) == 1                                                  # deux tickets
     taire = "if: (failure() || cancelled()) && steps.%s.outcome != 'success'"
-    ok &= ecarts({"w.yml": propre.replace("if: failure() || cancelled()", taire % "t")}) == []
-    ok &= len(ecarts({"w.yml": propre.replace("if: failure() || cancelled()", taire % "u")})) == 1
+    ok &= ecarts({"w.yml": propre.replace("if: failure() || cancelled()", taire % "t")}, action) == []
+    ok &= len(ecarts({"w.yml": propre.replace("if: failure() || cancelled()", taire % "u")}, action)) == 1
     sortie: list[list[str]] = []
 
     def gh(args: list[str]) -> str:

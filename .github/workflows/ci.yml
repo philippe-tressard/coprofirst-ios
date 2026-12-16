@@ -45,11 +45,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/verifier-depot.sh
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   # Quels jobs macOS la PR joue : la portée PAR CIBLE, dérivée de project.yml (scripts/portee_cibles.py,
   # #459), composée avec la documentation et l'outillage hors build (#204, #486), qui n'en jouent aucun.
@@ -80,11 +77,8 @@ jobs:
           fi
           cat "$RUNNER_TEMP/changes.txt"
           python3 -I scripts/portee_cibles.py < "$RUNNER_TEMP/changes.txt" | tee -a "$GITHUB_OUTPUT"
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   # Les tests au simulateur en jobs parallèles, chacun sous son plafond (décision du
   # 12/11/2026, #139) : un job unique dépassait 85 min — 14 de build, plus de 70 de tests
@@ -154,11 +148,8 @@ jobs:
           done
           [ ${#filtres[@]} -gt 0 ] || { echo "::error::REVUE_APPLE est vide"; exit 2; }
           bash scripts/tests-simulateur.sh "${filtres[@]}"
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   montre:
     # Un job à part, en parallèle des autres (#226) : la montre a son propre build, comme les
@@ -187,12 +178,12 @@ jobs:
           APPAREIL: montre
           RESULTATS: .build/ResultatsMontre
         run: bash scripts/tests-simulateur.sh
-      - {uses: ./.github/actions/cles-catalogue, with: {cibles: CoproFirstWatch CoproFirstWatchWidget, nom: montre}}
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - uses: ./.github/actions/cles-catalogue
+        with:
+          cibles: CoproFirstWatch CoproFirstWatchWidget
+          nom: montre
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   archive-montre:
     # L'archive de l'app iPhone avec l'app montre embarquée (#324) : le seul chemin qui mène la
@@ -218,11 +209,8 @@ jobs:
           projet: "false"
       - name: Archive Release sans signature, montre embarquée et dépendante
         run: bash scripts/verifier-archive-montre.sh
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   construire:
     # Un build pour les six lots d'interface (#408, option A de #397) : chacun construisait l'app
@@ -249,7 +237,10 @@ jobs:
         run: |
           bash scripts/tests-simulateur.sh
           tar -czf produits-tests.tar.gz -C .build/DerivedData/Build Products
-      - {uses: ./.github/actions/cles-catalogue, with: {cibles: CoproFirst, nom: iphone}}
+      - uses: ./.github/actions/cles-catalogue
+        with:
+          cibles: CoproFirst
+          nom: iphone
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: produits-tests.tar.gz
@@ -257,11 +248,8 @@ jobs:
           overwrite: true
           retention-days: 3
           if-no-files-found: error
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   interface:
     name: Interface (${{ matrix.lot }}/${{ strategy.job-total }})
@@ -365,11 +353,8 @@ jobs:
           path: .build/Resultats/tests.xcresult
           retention-days: 7
           if-no-files-found: warn
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   echantillons:
     # Hors du job Unitaires depuis #288 : l'iPad construisait pour sa destination, sans rien
@@ -434,11 +419,8 @@ jobs:
           -only-testing:CoproFirstUITests/CartesDuFilUITests/testLeConseilModifieLAffaireDepuisLeBandeau
           -only-testing:CoproFirstUITests/SondageUITests
           -only-testing:CoproFirstUITests/ModerationUITests/testLeProfilListeLesPersonnesMasqueesEtLesDemasque
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   ecran-de-hall:
     # L'Apple TV hors du job de l'iPad (#420) : derrière lui, elle était sautée quand il
@@ -466,12 +448,12 @@ jobs:
           APPAREIL: tv
           RESULTATS: .build/ResultatsTV
         run: bash scripts/tests-simulateur.sh
-      - {uses: ./.github/actions/cles-catalogue, with: {cibles: CoproFirstTV, nom: tv}}
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - uses: ./.github/actions/cles-catalogue
+        with:
+          cibles: CoproFirstTV
+          nom: tv
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge
 
   ios:
     # Le nom que la protection de main exige : il ne change pas. Vert seulement si CHAQUE job
