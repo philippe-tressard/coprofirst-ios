@@ -30,9 +30,8 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 OUVERTURE = re.compile(r"^\s*(?:(?:public|internal|private|fileprivate|nonisolated)\s+)*(enum|extension)\s+(Textes\w*)\b")
 MEMBRE = re.compile(r"^\s*(?:@\w+\s+)*(?:(?:private|fileprivate|internal|public|nonisolated)\s+)*static\s+(?:var|let|func)\s+(\w+)")
 #: Textes déclarés dont l'ÉCRAN manque, pas le texte qui est en trop : `Enum.membre` → raison.
-EN_ATTENTE = {
-    "TextesResidence.nonConfiguree": "#645 (14/12/2026) : l'état vide d'une fiche jamais saisie (404)",
-    "TextesResidence.nonConfigureeDetail": "#645 (14/12/2026) : l'état vide d'une fiche jamais saisie (404)",
+EN_ATTENTE: dict[str, str] = {
+    # TextesResidence.nonConfiguree et .nonConfigureeDetail : lus par FicheView depuis #645, retirés.
 }
 ALIAS = re.compile(r"\btypealias\s+(\w+)\s*=\s*(Textes\w*)\b")
 

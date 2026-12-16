@@ -15,7 +15,7 @@ l'appel ENTIER — swift-format le coupe parfois sur plusieurs lignes — et ref
 
 Il refuse aussi (#340) un `tap()` DIRECT sur un onglet — ni attente qu'il soit immobile, ni
 reprise —, et un `toucherAuDessin(…)` sur un onglet : le point commun d'un onglet est
-`app.toucherLOnglet(_:jusqua:)` (Attente.swift), ou `app.toucher(_:jusqua:)`.
+`app.toucherLOnglet(_:jusqua:)` (Gestes.swift), ou `app.toucher(_:jusqua:)`.
 
 Hors de sa vue, et dit : un onglet trouvé par son libellé en ligne
 (`app.buttons["Carnet d’entretien"]`) ou rangé dans une variable nommée autrement. Un texte ne
@@ -79,7 +79,7 @@ import tempfile
 EXCEPTIONS = {
     ("CoproFirstUITests/AvisReglementUITests.swift", "app.toucher(onglets)"): (
         "aux tailles d'accessibilité, les onglets de la Résidence sont un MENU : une reprise "
-        "le refermerait (toucher non idempotent, Attente.swift) — 23/11/2026, #334"
+        "le refermerait (toucher non idempotent, Gestes.swift) — 23/11/2026, #334"
     ),
     ("CoproFirstUITests/HistoriqueUITests.swift", "ouvrirLesGestes() finit par un geste nu"): (
         "le « ⋯ » d'une entrée est un MENU (`BoutonDesGestes`) : une reprise le refermerait ; "

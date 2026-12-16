@@ -110,6 +110,8 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     var lectureSimulee = LectureDisponible.aucune
     /// Au retour du réseau, le serveur refuse la session (un compte révoqué).
     var repriseRefusee = false
+    /// La fiche de la copropriété jamais saisie (`-fiche-absente`) : le 404 de `GET /copropriete` (#645).
+    var ficheAbsente = false
 
     func reprendre(_ installation: Installation) async throws {
         guard aUneSessionGardee(installation), !refuserFaceID else { throw ErreurService.sessionExpiree }
