@@ -30,6 +30,16 @@ enum Attente {
         return 0
     }
 
+    /// La barre du BAS qui couvre `cadre` (le clavier, la barre d'onglets) PORTE-t-elle
+    /// l'élément — une de ses touches, un de ses onglets ? Alors elle ne retranche rien de la
+    /// zone utile ; sinon l'élément est caché derrière elle. L'appartenance se LIT (`membre`) :
+    /// le cadre ne suffit pas, un bouton passé entier derrière la barre d'onglets flottante y
+    /// tenait aussi, et le toucher ouvrait l'onglet du dessus (#590). Le cadre d'abord : hors de
+    /// la barre, aucune requête de plus.
+    static func porte(_ cadre: CGRect, barre: CGRect, membre: () -> Bool) -> Bool {
+        barre.contains(cadre) && membre()
+    }
+
     /// Le délai d'une SONDE : l'élément est-il déjà là ? Pour ce qui peut légitimement
     /// manquer — une boucle qui fait défiler jusqu'à lui, un chemin facultatif, une
     /// absence à prouver une fois l'écran posé. Jamais pour affirmer une présence :

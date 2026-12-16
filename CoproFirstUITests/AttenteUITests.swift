@@ -45,6 +45,21 @@ final class AttenteUITests: XCTestCase {
         XCTAssertEqual(Attente.glisse(dedans, dans: rangee, fenetre: fenetre), 0, "entier : rien à glisser")
     }
 
+    /// Un bouton passé ENTIER derrière la barre d'onglets flottante n'en est pas un onglet (#590).
+    /// La géométrie est celle du rouge de main 21651bf (run 48924691630) : `avis.9.retirer` de
+    /// y 813,3 à 847, la barre de 791 à 874. Contenu dans son cadre, il passait pour l'un de ses
+    /// boutons : rien n'était retranché, et le toucher ouvrait l'onglet Résidence.
+    func testUnBoutonCacheDerriereLaBarreDOngletsNEnEstPasUnOnglet() {
+        let barre = CGRect(x: 0, y: 791, width: 402, height: 83)
+        let retirer = CGRect(x: 64, y: 813.3, width: 155.7, height: 33.7)
+        XCTAssertTrue(barre.contains(retirer), "dans le cadre de la barre…")
+        XCTAssertFalse(Attente.porte(retirer, barre: barre) { false }, "…mais pas l'un de ses boutons")
+        let onglet = CGRect(x: 106.2, y: 795, width: 83.3, height: 54)
+        XCTAssertTrue(Attente.porte(onglet, barre: barre) { true }, "un onglet de la barre")
+        let auDessus = CGRect(x: 64, y: 762, width: 166.3, height: 32)
+        XCTAssertFalse(Attente.porte(auDessus, barre: barre) { true }, "à demi dessus : jamais porté")
+    }
+
     /// Loin ou absent : le geste d'avant, une demi-fenêtre, dans le sens du bord dépassé.
     func testUnOngletLoinOuAbsentGardeLeGlisseDUneDemiFenetre() {
         let fenetre = CGRect(x: 0, y: 0, width: 402, height: 874)

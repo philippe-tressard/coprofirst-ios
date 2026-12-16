@@ -172,7 +172,7 @@ extension XCUIApplication {
     @MainActor
     func toucherUneFois(_ element: XCUIElement, essais: Int, file: StaticString, line: UInt) {
         XCTAssertTrue(element.apparait(), "à toucher : \(element) absent", file: file, line: line)
-        if element.elementType != .key, let couvert = couvertParLeClavier(), !couvert.contains(element.frame),
+        if let couvert = couvertParLeClavier(), !dansLeClavier(element, couvert),
            element.frame.intersects(couvert), navigationBars.firstMatch.exists {
             // Le titre de la barre de navigation : une zone neutre, hors du clavier, qui ne valide rien.
             // Il ne le ferme pas partout (l'Espace CS, #379) : l'attente est bornée, et un clavier
@@ -353,9 +353,11 @@ extension XCUIApplication {
     }
 
     /// La zone utile : l'écran de l'app (son cadre : `windows.firstMatch` peut être une autre
-    /// fenêtre), moins les barres du BAS, sauf pour leurs propres boutons. Une ligne passée
-    /// DERRIÈRE l'une d'elles n'est pas à l'écran : le toucher partait sur la barre.
-    /// - la barre d'onglets (DelegationsCSUITests, très grand texte) ;
+    /// fenêtre), moins les barres du BAS, sauf pour leurs propres boutons — leur appartenance
+    /// (`Attente.porte`), jamais leur cadre (#590). Une ligne passée DERRIÈRE l'une d'elles
+    /// n'est pas à l'écran : le toucher partait sur la barre.
+    /// - la barre d'onglets (DelegationsCSUITests, très grand texte ; « Retirer l'avis » ENTIER
+    ///   derrière la barre flottante, dans son cadre, ouvrait l'onglet Résidence, #590) ;
     /// - la barre de gestes d'un écran (`.bottomBar`, le bandeau d'une affaire) : le « ⋯ » d'un
     ///   message passait sous elle, et le toucher archivait l'affaire (#211). XCUITest lui donne
     ///   TOUT l'écran pour cadre (iOS 26 et 27) : son bord se lit sur ses boutons du bas ;
@@ -363,11 +365,11 @@ extension XCUIApplication {
     ///   qui est DANS le clavier (ses touches, son retour).
     private func zoneUtile(pour element: XCUIElement) -> CGRect {
         var zone = frame
-        if let couvert = couvertParLeClavier(), !couvert.contains(element.frame) {
+        if let couvert = couvertParLeClavier(), !dansLeClavier(element, couvert) {
             zone.size.height = max(0, min(zone.maxY, couvert.minY) - zone.minY)
         }
         let onglets = tabBars.firstMatch
-        if onglets.exists, !onglets.frame.contains(element.frame) {
+        if onglets.exists, !Attente.porte(element.frame, barre: onglets.frame, membre: { porte(onglets, element) }) {
             zone.size.height = max(0, min(zone.maxY, onglets.frame.minY) - zone.minY)
         }
         let gestes = toolbars.firstMatch
@@ -376,6 +378,22 @@ extension XCUIApplication {
             if let haut = hauts.min() { zone.size.height = max(0, min(zone.maxY, haut) - zone.minY) }
         }
         return zone
+    }
+
+    /// `element` est-il porté par le clavier ouvert — une touche, son retour (`Attente.porte`, #590) ?
+    private func dansLeClavier(_ element: XCUIElement, _ couvert: CGRect) -> Bool {
+        Attente.porte(element.frame, barre: couvert) {
+            element.elementType == .key || porte(keyboards.firstMatch, element)
+        }
+    }
+
+    /// `element` est-il l'un des éléments de `barre` ? Par son identifiant, sinon par son
+    /// libellé : les onglets de la barre n'ont que le leur.
+    private func porte(_ barre: XCUIElement, _ element: XCUIElement) -> Bool {
+        let identifiant = element.identifier
+        let critere = identifiant.isEmpty
+            ? NSPredicate(format: "label == %@", element.label) : NSPredicate(format: "identifier == %@", identifiant)
+        return barre.descendants(matching: .any).matching(critere).firstMatch.exists
     }
 
     /// Ce que le clavier ouvert couvre, `nil` s'il est fermé : de la barre des prédictions de
