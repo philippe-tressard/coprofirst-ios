@@ -123,6 +123,19 @@ private func ids(_ onglets: [OngletDuSite]) -> [String] { onglets.map(\.id) }
     #expect(TextesCarnet.visitesAttendues(3) == "3 visites attendues")
 }
 
+/// L'alerte du carnet est UNE phrase, le compte en gras par sa variable (#624) : l'anglais garde
+/// son ordre (« 3 expected visits past their due date: », la phrase entière du site).
+@Test(arguments: [
+    (Langue.fr, "⚠️ 3 visites attendues dont l'échéance est dépassée :", "3 visites attendues"),
+    (Langue.en, "⚠️ 3 expected visits past their due date:", "3 expected visits"),
+])
+func lAlerteDuCarnetEstUnePhraseEntiere(langue: Langue, phrase: String, enGras: String) {
+    let alerte = TextesCarnet.echeanceDepassee(3, dans: langue)
+    #expect(String(alerte.characters) == phrase)
+    let grasses = alerte.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
+    #expect(grasses.map { String(alerte[$0.range].characters) } == [enGras])
+}
+
 /// Le carnet est typé par le contrat 1.5.0 (`CarnetLu`) : décodé comme le client,
 /// branché par `EntreeCarnet(_:)` — un champ inconnu ne le casse pas, un champ absent
 /// reste vide.

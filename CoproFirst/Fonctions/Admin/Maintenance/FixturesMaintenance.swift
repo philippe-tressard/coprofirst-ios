@@ -18,36 +18,36 @@ enum FixturesMaintenance {
         {
          "taches": [
           {"tache": "maintenance", "noeud": "nœud-a", "noeuds": [], "noeud_enregistre": true, "portee": "applicative",
-           "statut": "ok", "derniere": "2026-11-09T03:12:00", "retard_heures": 27.0, "periodicite_heures": 192,
+           "statut": "ok", "derniere": "2026-11-09T03:12:00Z", "retard_heures": 27.0, "periodicite_heures": 192,
            "noeud_en_retard": null, "statut_en_retard": null},
           {"tache": "reliability", "noeud": "nœud-a", "noeuds": [], "noeud_enregistre": true, "portee": "applicative",
-           "statut": "vigilance", "derniere": "2026-11-10T05:00:00", "retard_heures": 1.5, "periodicite_heures": 24,
+           "statut": "vigilance", "derniere": "2026-11-10T05:00:00Z", "retard_heures": 1.5, "periodicite_heures": 24,
            "noeud_en_retard": null, "statut_en_retard": null},
           {"tache": "bascule", "noeud": "nœud-a", "noeuds": [], "noeud_enregistre": true, "portee": "applicative",
-           "statut": "ok", "derniere": "2026-11-10T02:30:00", "retard_heures": 4.0, "periodicite_heures": 30,
+           "statut": "ok", "derniere": "2026-11-10T02:30:00Z", "retard_heures": 4.0, "periodicite_heures": 30,
            "noeud_en_retard": "nœud-b", "statut_en_retard": "pas_actif"},
           {"tache": "export_hors_site", "noeud": null, "noeuds": [], "noeud_enregistre": false,
-           "statut": "manquante", "derniere": "2026-09-30T19:00:00", "retard_heures": 984.0, "periodicite_heures": 744,
+           "statut": "manquante", "derniere": "2026-09-30T19:00:00Z", "retard_heures": 984.0, "periodicite_heures": 744,
            "noeud_en_retard": null, "statut_en_retard": null},
           {"tache": "backup", "noeud": "nœud-a", "noeuds": [], "noeud_enregistre": true, "portee": "applicative",
-           "statut": "ok", "derniere": "2026-11-10T01:00:00", "retard_heures": 5.5, "periodicite_heures": 30,
+           "statut": "ok", "derniere": "2026-11-10T01:00:00Z", "retard_heures": 5.5, "periodicite_heures": 30,
            "noeud_en_retard": null, "statut_en_retard": null},
           {"tache": "telemetrie", "noeud": "nœud-a", "noeuds": [], "noeud_enregistre": true, "portee": "applicative",
-           "statut": "erreur", "derniere": "2026-11-10T00:15:00", "retard_heures": 6.2, "periodicite_heures": 30,
+           "statut": "erreur", "derniere": "2026-11-10T00:15:00Z", "retard_heures": 6.2, "periodicite_heures": 30,
            "noeud_en_retard": null, "statut_en_retard": null}
          ],
          "anomalies_recentes": [
-          {"tache": "telemetrie", "noeud": "nœud-a", "cree_le": "2026-11-10T00:15:00",
+          {"tache": "telemetrie", "noeud": "nœud-a", "cree_le": "2026-11-10T00:15:00Z",
            "erreur": "Agrégation interrompue : la table des évènements est verrouillée."}
          ],
          "anomalies_fenetre_jours": 7,
-         "genere_le": "2026-11-10T06:30:00"
+         "genere_le": "2026-11-10T06:30:00Z"
         }
         """#
 
     /// GET /admin/export-copropriete/dernier → `DernierExport`.
     static let dernier = #"""
-        {"archive": "export-copropriete-2026-11-09.tar.gz", "cree_le": "2026-11-09T02:40:00",
+        {"archive": "export-copropriete-2026-11-09.tar.gz", "cree_le": "2026-11-09T01:40:00Z",
          "octets": 48234496, "tables": 64, "lignes": 152340, "fichiers": 318}
         """#
 

@@ -29,7 +29,7 @@ struct OngletMaintenance: OngletDePage {
                     SectionDernierExport(contexte: contexte, service: service)
                 }
             } else {
-                MessageErreur(texte: TextesAdmin.serviceAbsent)
+                MessageErreur(texte: TextesOnglets.serviceAbsent)
             }
             RenvoiAuSite(
                 texte: TextesMaintenance.surLeSite, onglet: "maintenance", adresse: contexte.installation.adresse)

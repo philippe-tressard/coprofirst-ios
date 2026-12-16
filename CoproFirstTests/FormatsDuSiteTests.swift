@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import SwiftUI
 import Testing
 
@@ -21,8 +22,8 @@ import Testing
     // Fin de mois en hiver (UTC+1) : le 1er du mois suivant à Paris.
     ("2026-01-31T23:30:00Z", "1 févr. 2026", "01/02/2026"),
     ("2026-03-31T22:30:00+00:00", "1 avr. 2026", "01/04/2026"),
-    // Sans fuseau : l'heure locale du navigateur, celle de Paris.
-    ("2026-07-25T23:30:00.123456", "25 juil. 2026", "25/07/2026"),
+    // Sans fuseau : UTC, comme le client et le serveur (#603) — déjà le 26 à Paris.
+    ("2026-07-25T23:30:00.123456", "26 juil. 2026", "26/07/2026"),
 ])
 func lesDatesSontCellesDuSite(iso: String, date: String, courte: String) {
     #expect(FormatsDuSite.date(iso) == date)
@@ -48,9 +49,9 @@ func lesDatesSontCellesDuSite(iso: String, date: String, courte: String) {
     // Passage à l'heure d'été (29/03, 2 h → 3 h) : 2 h n'existe pas.
     ("2026-03-29T00:59:00Z", "29 mars 2026", "29 mars 2026, 01:59"),
     ("2026-03-29T01:00:00Z", "29 mars 2026", "29 mars 2026, 03:00"),
-    // Sans fuseau : l'heure locale du navigateur, celle de Paris.
-    ("2026-07-25T23:30:00.123456", "25 juillet 2026", "25 juil. 2026, 23:30"),
-    ("2026-10-20T08:05:00", "20 octobre 2026", "20 oct. 2026, 08:05"),
+    // Sans fuseau : UTC, comme le client et le serveur (#603).
+    ("2026-07-25T23:30:00.123456", "26 juillet 2026", "26 juil. 2026, 01:30"),
+    ("2026-10-20T08:05:00", "20 octobre 2026", "20 oct. 2026, 10:05"),
 ])
 func lesDatesLonguesEtLesHeuresSontCellesDuSite(iso: String, longue: String, heure: String) {
     #expect(FormatsDuSite.dateLongue(iso) == longue)
@@ -67,7 +68,7 @@ func lesDatesLonguesEtLesHeuresSontCellesDuSite(iso: String, longue: String, heu
     ("2026-10-25T00:30:00Z", "02:30"),  // heure d'hiver : deux instants, la même heure
     ("2026-10-25T01:30:00Z", "02:30"),
     ("2026-03-29T01:00:00Z", "03:00"),  // heure d'été : 2 h n'existe pas
-    ("2026-10-20T08:05:00", "08:05"),  // sans fuseau : l'heure de Paris
+    ("2026-10-20T08:05:00", "10:05"),  // sans fuseau : UTC (#603)
     ("2026-11-04T09:07:00Z", "10:07"),
 ])
 func lHeureSeuleEstCelleDuSite(iso: String, heure: String) throws {
@@ -184,7 +185,7 @@ func lesTaillesSontCellesDuSite(octets: Int, attendu: String) {
 /// Node (coprofirst v3.79.0, `front/src/lib/date.ts`, `TZ=Europe/Paris`), « maintenant »
 /// posé au 10 novembre 2026 : l'année ne s'écrit que si elle n'est pas celle-là.
 @Test(arguments: [
-    ("2026-11-17T08:00:00", "mar. 17 nov.", "17 nov."),  // sans fuseau : l'heure de Paris
+    ("2026-11-17T08:00:00", "mar. 17 nov.", "17 nov."),  // sans fuseau : UTC (#603)
     ("2026-11-19T16:00:00", "jeu. 19 nov.", "19 nov."),
     ("2026-11-01T09:00:00Z", "dim. 1 nov.", "1 nov."),  // le 1er, sans « er » ni zéro
     ("2026-06-12", "ven. 12 juin", "12 juin"),  // un jour seul : minuit UTC
@@ -203,4 +204,17 @@ func leJourCourtEstCeluiDuSite(iso: String, avecSemaine: String, sansSemaine: St
     #expect(FormatsDuSite.jourCourt(iso, maintenant: maintenant) == avecSemaine)
     #expect(FormatsDuSite.jourCourt(iso, semaine: false, maintenant: maintenant) == sansSemaine)
     #expect(FormatsDuSite.jourCourt(nil as String?) == "—")
+}
+
+/// #603 : une chaîne servie sans fuseau donne le MÊME instant, lue par le client généré
+/// (champ `date-time`) ou par `FormatsDuSite.lire` (date servie en texte) — UTC, l'heure de
+/// la base. Un jour seul reste minuit UTC.
+@Test(arguments: ["2026-10-20T08:05:00", "2026-07-25T23:30:00.123456", "2026-03-29T01:00:00", "2026-11-04T08:30:00Z"])
+func uneDateSansFuseauEstLaMemePourLesDeuxLectures(iso: String) throws {
+    let client = try TranscodeurDates().decode(iso)
+    #expect(FormatsDuSite.lire(iso) == client)
+}
+
+@Test func unJourSeulResteMinuitUTC() throws {
+    #expect(FormatsDuSite.lire("2026-06-12") == ISO8601DateFormatter().date(from: "2026-06-12T00:00:00Z"))
 }

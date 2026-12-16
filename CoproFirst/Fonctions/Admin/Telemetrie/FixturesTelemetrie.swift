@@ -48,11 +48,11 @@ enum FixturesTelemetrie {
             {"canal": "ios", "libelle": "App iPhone", "vues": 2}]}
          ],
          "top_users": [
-          {"nom": "Camille Exemple", "derniere_connexion": "2026-11-10T18:42:00",
+          {"nom": "Camille Exemple", "derniere_connexion": "2026-11-10T18:42:00Z",
            "statut": "copropriétaire_résident", "batiment_id": 1, "total": 34, "pages": 9},
-          {"nom": "Dominique Fictif", "derniere_connexion": "2026-11-10T17:05:00", "statut": "locataire",
+          {"nom": "Dominique Fictif", "derniere_connexion": "2026-11-10T17:05:00Z", "statut": "locataire",
            "batiment_id": 2, "total": 21, "pages": 6},
-          {"nom": "Alix Modèle", "derniere_connexion": "2026-11-10T09:12:00",
+          {"nom": "Alix Modèle", "derniere_connexion": "2026-11-10T09:12:00Z",
            "statut": "copropriétaire_bailleur", "batiment_id": null, "total": 12, "pages": 4}
          ],
          "erreurs": [],
@@ -128,11 +128,11 @@ enum FixturesTelemetrie {
             {"canal": "ios", "libelle": "App iPhone", "vues": 2}]}
          ],
          "top_users": [
-          {"nom": "Camille Exemple", "derniere_connexion": "2026-11-10T18:42:00",
+          {"nom": "Camille Exemple", "derniere_connexion": "2026-11-10T18:42:00Z",
            "statut": "copropriétaire_résident", "batiment_id": 1, "total": 34, "pages": 9},
-          {"nom": "Dominique Fictif", "derniere_connexion": "2026-11-10T17:05:00", "statut": "locataire",
+          {"nom": "Dominique Fictif", "derniere_connexion": "2026-11-10T17:05:00Z", "statut": "locataire",
            "batiment_id": 2, "total": 21, "pages": 6},
-          {"nom": "Alix Modèle", "derniere_connexion": "2026-11-10T09:12:00",
+          {"nom": "Alix Modèle", "derniere_connexion": "2026-11-10T09:12:00Z",
            "statut": "copropriétaire_bailleur", "batiment_id": null, "total": 12, "pages": 4}
          ],
          "erreurs": [],
