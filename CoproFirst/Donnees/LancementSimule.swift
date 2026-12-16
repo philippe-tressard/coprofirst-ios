@@ -150,6 +150,7 @@ enum LancementSimule {
             simule.profilSimule.libelleLogement = "Bât 4 (A), T4 duplex, 12ème étage, porte gauche"
         }
         simule.refuserFaceID = arguments.contains("-faceid-refuse")
+        simule.ficheAbsente = arguments.contains("-fiche-absente")
         if let lecture = argument("-hors-ligne", arguments) {
             simule.horsLigneSimule = true
             switch lecture {
