@@ -37,6 +37,11 @@ struct AvisSaisi: Hashable, Sendable {
             faibles: TablesNotations.pointsFaibles.filter(faibles.contains))
     }
 
+    /// L'aperçu « Commentaire généré » (#593, coprofirst#3416) : la phrase dans la langue de
+    /// l'auteur, par la règle de lecture de l'historique (`rendu`) ; `genere`, en français, reste
+    /// ce qui part.
+    var apercu: String { Self.rendu(genere) }
+
     /// Le commentaire enregistré : la phrase générée, puis le texte libre.
     var commentaire: String {
         [genere, libre.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }
