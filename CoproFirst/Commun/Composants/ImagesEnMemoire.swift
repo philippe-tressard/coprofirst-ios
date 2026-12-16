@@ -34,16 +34,20 @@ final class ImagesEnMemoire<Cle: Hashable & Sendable> {
         images[demande]
     }
 
-    /// L'image de cette demande : de la mémoire, sinon lue par `lire` — `nil` si elle
+    /// L'image de cette demande : de la mémoire, sinon lue par `lire` puis décodée par `decoder`,
+    /// hors du fil principal (une photo à sa taille affichée, `Vignette`, #619) — `nil` si elle
     /// n'a pas pu l'être (réseau, réponse illisible).
     @discardableResult
-    func charger(_ demande: Cle, lire: @escaping @Sendable (Cle) async throws -> Data) async -> UIImage? {
+    func charger(
+        _ demande: Cle, lire: @escaping @Sendable (Cle) async throws -> Data,
+        decoder: @escaping @Sendable (Data) -> UIImage? = { UIImage(data: $0) }
+    ) async -> UIImage? {
         if let image = images[demande] { return image }
         if let tache = enCours[demande] { return await tache.value }
         let partie = generations[demande, default: 0]
         let tache = Task { () -> UIImage? in
             guard let donnees = try? await lire(demande) else { return nil }
-            return UIImage(data: donnees)
+            return await Task.detached(priority: .userInitiated) { decoder(donnees) }.value
         }
         enCours[demande] = tache
         let image = await tache.value
@@ -82,8 +86,8 @@ final class ImagesEnMemoire<Cle: Hashable & Sendable> {
 enum ImagesGardees {
     /// Les logos : la pastille, la feuille et la connexion les partagent.
     static let logos = ImagesEnMemoire<LogoDemande>()
-    /// Les photos de `/uploads/`, par hôte et chemin ; oubliées avec la session de l'hôte, et
-    /// bornées à 96 Mo décodés (une photo d'appareil en pèse jusqu'à 48 : #619).
+    /// Les photos de `/uploads/`, par hôte, chemin et taille affichée (`Vignette`, #619) ;
+    /// oubliées avec la session de l'hôte, et bornées à 96 Mo décodés.
     static let photos = ImagesEnMemoire<PhotoDemande>(plafondOctets: 96 << 20)
 
     /// Les photos d'un hôte partent avec sa session : appelé par la porte de l'effacement
@@ -93,10 +97,14 @@ enum ImagesGardees {
     }
 }
 
-/// Une photo protégée : son installation (l'hôte) et son chemin sous `/uploads/`.
+/// Une photo protégée : son installation (l'hôte), son chemin sous `/uploads/`, et la taille
+/// où elle s'affiche — le côté en pixels (`Vignette.cote`), `nil` pour l'image entière, et si
+/// elle remplit son cadre (#619). Deux tailles d'une même photo sont deux entrées.
 struct PhotoDemande: Hashable, Sendable {
     let hote: String
     let chemin: String
+    var cote: Int?
+    var remplir = true
 }
 
 extension UIImage {
