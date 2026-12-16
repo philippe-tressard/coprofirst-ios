@@ -39,13 +39,8 @@ struct AvisSaisi: Hashable, Sendable {
 
     /// L'aperçu « Commentaire généré » (#593, coprofirst#3416) : la phrase dans la langue de
     /// l'auteur, par la règle de lecture de l'historique (`rendu`) ; `genere`, en français, reste
-    /// ce qui part. Les traductions se donnent pour un test, comme à `rendu`.
-    func apercu(
-        prefixes: [String: String] = TablesNotations.prefixesRendus,
-        motifs: [String: String] = TablesNotations.libellesMotifs
-    ) -> String {
-        Self.rendu(genere, prefixes: prefixes, motifs: motifs)
-    }
+    /// ce qui part.
+    var apercu: String { Self.rendu(genere) }
 
     /// Le commentaire enregistré : la phrase générée, puis le texte libre.
     var commentaire: String {

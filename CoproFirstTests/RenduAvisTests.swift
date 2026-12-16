@@ -63,12 +63,13 @@ private func anglais() -> (prefixes: [String: String], motifs: [String: String])
     saisie.forts = ["délai respecté"]
     saisie.faibles = ["retard", "facture contestée"]
     saisie.libre = "Réparé au second passage."
-    #expect(saisie.apercu(prefixes: prefixes, motifs: motifs)
+    #expect(AvisSaisi.rendu(saisie.genere, prefixes: prefixes, motifs: motifs)
         == "Strengths: on time. Weaknesses: late, invoice disputed.")
     #expect(saisie.genere == "Points forts : délai respecté. Points faibles : retard, facture contestée.")
     #expect(saisie.envoi(prestataire: 1, contrat: nil, ajoutRequis: false)?.commentaire
         == "Points forts : délai respecté. Points faibles : retard, facture contestée.\nRéparé au second passage.",
         "l'envoi : la phrase française, puis le texte libre")
-    #expect(saisie.apercu() == saisie.genere, "la langue des tests : le français")
-    #expect(AvisSaisi().apercu(prefixes: prefixes, motifs: motifs).isEmpty, "rien de coché : rien à rendre")
+    #expect(saisie.apercu == AvisSaisi.rendu(saisie.genere), "l'aperçu : la règle de lecture")
+    #expect(saisie.apercu == saisie.genere, "la langue des tests : le français")
+    #expect(AvisSaisi().apercu.isEmpty, "rien de coché : rien à rendre")
 }
