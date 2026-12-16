@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 import Foundation
+import SwiftUI
 import Testing
 import UIKit
 
@@ -76,5 +77,50 @@ struct VignetteTests {
         #expect((image?.octetsDecodes ?? .max) <= 256 * 256 * 4)
         let autre = PhotoDemande(hote: "a.test", chemin: "/uploads/p.jpg", cote: 384, remplir: false)
         #expect(memoire.image(autre) == nil)  // une autre taille, une autre entrée
+    }
+}
+
+/// Une photo montée dans un cadre CARRÉ (les tuiles de la mosaïque, l'avatar), à la mesure de
+/// la vue réelle : l'image qui remplit déborde le cadre, et mesurée avec elle, elle relançait la
+/// lecture à une taille gonflée, puis encore (revue de #619).
+@MainActor
+@Suite("PhotoProtegee — la taille du cadre, pas celle de l'image (#619)")
+struct CadreDeLaPhotoTests {
+    @Test("une photo 4:3 qui remplit un cadre de 100 points se lit une fois, à 100 points")
+    func uneSeuleLecture() async throws {
+        let reglages = try #require(UserDefaults(suiteName: "tests.\(UUID().uuidString)"))
+        let parcours = Parcours(
+            service: ServiceSimule(delai: .milliseconds(1)),
+            connues: InstallationsConnues(reglages: reglages, coffre: CoffreEnMemoire()))
+        let residence = ServiceSimule.residence
+        let chemin = "/uploads/tests/\(UUID().uuidString).jpg"  // 640 × 480 : `PhotoDessinee`
+        let cadre = CGSize(width: 100, height: 100)
+        let vue = PhotoProtegee(chemin: chemin, installation: residence)
+            .frame(width: cadre.width, height: cadre.height)
+            .environment(parcours)
+            .environment(\.displayScale, 3)
+        let fenetre = UIWindow(frame: CGRect(origin: .zero, size: CGSize(width: 300, height: 300)))
+        fenetre.windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        fenetre.rootViewController = UIHostingController(rootView: vue)
+        fenetre.isHidden = false
+        defer { fenetre.isHidden = true }
+
+        func gardee(_ cote: Int?) -> Bool {
+            ImagesGardees.photos.image(PhotoDemande(hote: residence.hote, chemin: chemin, cote: cote)) != nil
+        }
+        let juste = Vignette.cote(pour: cadre, echelle: 3)
+        // Mesurée avec l'image (133 × 100 points), la demande passait au palier d'au-dessus.
+        let gonflee = Vignette.cote(pour: CGSize(width: 134, height: 100), echelle: 3)
+        #expect(juste != gonflee)
+        for _ in 0..<250 where !gardee(juste) {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(gardee(juste))
+        // La lecture simulée dure 250 ms : une seconde lecture partie au premier affichage serait
+        // rangée bien avant cette borne. Un état qui ne doit PAS venir s'attend à une borne.
+        for _ in 0..<75 where !gardee(gonflee) {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(!gardee(gonflee))
     }
 }

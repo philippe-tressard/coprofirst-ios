@@ -34,6 +34,12 @@ final class ImagesEnMemoire<Cle: Hashable & Sendable> {
         images[demande]
     }
 
+    /// La plus récemment lue des images dont la demande répond à `condition`, sans rien lire :
+    /// une autre taille d'une photo, le temps de mesurer son cadre (#619).
+    func image(ou condition: (Cle) -> Bool) -> UIImage? {
+        ordre.last(where: condition).flatMap { images[$0] }
+    }
+
     /// L'image de cette demande : de la mémoire, sinon lue par `lire` puis décodée par `decoder`,
     /// hors du fil principal (une photo à sa taille affichée, `Vignette`, #619) — `nil` si elle
     /// n'a pas pu l'être (réseau, réponse illisible).

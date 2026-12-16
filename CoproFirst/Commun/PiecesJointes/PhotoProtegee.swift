@@ -8,8 +8,9 @@ import SwiftUI
 /// était relue à chaque apparition (une liste qui défile, un retour à l'écran). Elle part avec
 /// la session de l'hôte (`oublierCeQuiEstGarde`). Affichée, la vue tient sa photo : la mémoire
 /// commune, plafonnée, peut l'avoir rendue sans que l'écran retombe sur la roue. Elle se lit à
-/// la taille de son cadre (`Vignette`, #619), une fois le cadre posé ; un cadre qui change
-/// (rotation, texte agrandi) garde l'image d'avant jusqu'à la nouvelle.
+/// la taille de son CADRE (`Vignette`, #619) — mesurée sur le fond, que l'image qui remplit
+/// déborde —, une fois le cadre posé ; avant, une taille déjà gardée de la photo s'affiche, et un
+/// cadre qui change (rotation, texte agrandi) garde l'image d'avant jusqu'à la nouvelle.
 struct PhotoProtegee: View {
     let chemin: String
     let installation: Installation
@@ -27,14 +28,19 @@ struct PhotoProtegee: View {
                      remplir: remplir)
     }
     private var image: UIImage? {
+        let demande = demande
         if let gardee = ImagesGardees.photos.image(demande) { return gardee }
-        let meme = lue.map { $0.demande.hote == demande.hote && $0.demande.chemin == chemin } ?? false
-        return meme ? lue?.image : nil
+        if let lue, lue.demande.hote == demande.hote, lue.demande.chemin == chemin { return lue.image }
+        // Le cadre pas encore mesuré : une autre taille déjà gardée plutôt que la roue.
+        guard demande.cote == nil else { return nil }
+        return ImagesGardees.photos.image { $0.hote == demande.hote && $0.chemin == chemin }
     }
 
     var body: some View {
         ZStack {
+            // Le cadre se mesure ici : l'image qui remplit le déborde, et le ZStack avec elle.
             palette.neutreFond
+                .onGeometryChange(for: CGSize.self, of: \.size) { taille = $0 }
             if let image {
                 Image(uiImage: image)
                     .resizable()
@@ -50,7 +56,6 @@ struct PhotoProtegee: View {
             }
         }
         .animation(.smooth(duration: 0.2), value: image != nil)
-        .onGeometryChange(for: CGSize.self, of: \.size) { taille = $0 }
         .task(id: demande) {
             guard demande.cote != nil else { return }  // le cadre pas encore posé
             // Une autre photo s'affiche : son échec ne vaut pas pour celle-ci, la roue d'abord.
