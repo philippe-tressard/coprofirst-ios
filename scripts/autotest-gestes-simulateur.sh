@@ -33,7 +33,7 @@ autotest_gestes() {
     || { echo "❌ un démarrage sans réponse : sortie $s (ni vert, ni figé, attendu)"; rate=$((rate + 1)); }
   attendu "passage joué sur un démarrage sans réponse" "$(joues)" 0
   [ ! -e "$d/verrou" ] || { echo "❌ le verrou n'est pas rendu après un simctl coupé"; rate=$((rate + 1)); }
-  grep -q 'simctl bootstatus — sans réponse' "$d/N.txt" \
+  grep -q 'simctl bootstatus — sortie 2' "$d/N.txt" \
     || { echo "❌ le simctl coupé ne se dit pas"; rate=$((rate + 1)); }
   rm -f "$d/geler-simctl-bootstatus"
 

@@ -25,7 +25,7 @@ exec 4>&2
 simctl_borne() {
   python3 -I scripts/borne.py "$LIMITE_SIMCTL" "simctl $1" -- "$XCRUN" simctl "$@"
   local code=$?
-  [ "$code" -ne 2 ] || echo "❓ INCONNU : simctl $1 — sans réponse ou en échec (limite $LIMITE_SIMCTL s, #658)." >&4
+  [ "$code" -ne 2 ] || echo "❓ INCONNU : simctl $1 — sortie 2 : coupé après $LIMITE_SIMCTL s (#658), ou son propre échec." >&4
   return "$code"
 }
 
@@ -54,7 +54,11 @@ fin_de_l_app() {
 demarrer_simulateur() {
   local udid=${DESTINATION##*id=}
   # Déjà démarré (par Xcode, par Philippe) : il n'est pas à ce passage, qui le laisse.
-  simctl_borne list devices booted 2>/dev/null | grep -q "$udid" || A_ETEINDRE=$udid
+  # Une liste qui ne se lit pas (coupée, #658) ne dit pas qui l'a démarré : il n'est pas éteint.
+  local demarres
+  if demarres=$(simctl_borne list devices booted 2>/dev/null); then
+    grep -q "$udid" <<< "$demarres" || A_ETEINDRE=$udid
+  fi
   if ! simctl_borne bootstatus "$udid" -b > /dev/null 2>&1; then
     echo "❌ simulateur $udid : démarrage non confirmé (simctl bootstatus) — INCONNU, aucun test joué." >&2
     return 1
