@@ -215,7 +215,7 @@ def ecarts(fichiers: dict[str, str], action: str | None = "") -> list[str]:
                 continue
             etapes = re.split(r"^      - ", corps_job, flags=re.M)[1:]
             dernier = etapes[-1] if etapes else ""
-            if PAS in corps_job:
+            if re.search(rf"^\s*(- )?run: {re.escape(PAS)}", corps_job, re.M):
                 fautes.append(f"❌ {nom}, job « {job} » : l'alerte recopiée en ligne — `{ACTION}` (#611)")
             elif ACTION not in dernier or not re.search(r"^\s*if: \(?failure\(\)", dernier, re.M):
                 fautes.append(f"❌ {nom}, job « {job} » : son dernier pas n'est pas l'alerte `if: failure()` → {ACTION}")
@@ -246,6 +246,7 @@ def autotest() -> bool:
     action = f"runs:\n  using: composite\n  steps:\n    - env:\n        GH_TOKEN: ${{{{ github.token }}}}\n      run: {PAS}\n"
     ok &= ecarts({"w.yml": sain}, action) == []
     ok &= len(ecarts({"w.yml": sain.replace(ACTION, f"run: {PAS}")}, action)) == 1             # recopiée en ligne
+    ok &= ecarts({"w.yml": sain.replace("      - run: x\n", f"      # {PAS}\n      - run: x\n")}, action) == []
     ok &= ecarts({"w.yml": sain.replace("- name: Alerte\n        if:", "- if:")}, action) == []  # le pas sans nom
     ok &= len(ecarts({"w.yml": sain.replace("- name: Alerte\n        if: failure() || ", "- if: ")}, action)) == 1
     ok &= len(ecarts({"w.yml": sain}, None)) == 1                                              # action absente
