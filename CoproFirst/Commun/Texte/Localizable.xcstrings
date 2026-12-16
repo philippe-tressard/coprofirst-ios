@@ -242,6 +242,16 @@
         }
       }
     },
+    "%@ dont l'échéance est dépassée :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ past their due date:"
+          }
+        }
+      }
+    },
     "%@ en cours" : {
       "localizations" : {
         "en" : {
@@ -14671,16 +14681,6 @@
         }
       }
     },
-    "dont l'échéance est dépassée :" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "past their due date:"
-          }
-        }
-      }
-    },
     "délai respecté" : {
       "localizations" : {
         "en" : {
@@ -15453,9 +15453,6 @@
           }
         }
       }
-    },
-    "⚠️ **%@** %@" : {
-      "shouldTranslate" : false
     },
     "⚠️ Non retrouvé" : {
       "localizations" : {
