@@ -22,9 +22,13 @@ struct FicheView: View {
             charger: { try await service.fiche(installation) },
             contenu: { contenu, recharger in
                 ScrollView {
-                    sections(contenu)
-                        .padding(.horizontal, Mise.marge)
-                        .padding(.vertical, 16)
+                    if let contenu {
+                        sections(contenu)
+                            .padding(.horizontal, Mise.marge)
+                            .padding(.vertical, 16)
+                    } else {
+                        nonConfiguree
+                    }
                 }
                 .actualisable { recharger() }
             },
@@ -34,6 +38,15 @@ struct FicheView: View {
                 }
             }
         )
+    }
+
+    /// La fiche jamais saisie : l'état vide du site (« Résidence non configurée »), sans
+    /// « Réessayer » — rien ne changera avant que l'administration la saisisse (#645).
+    private var nonConfiguree: some View {
+        ContentUnavailableView(
+            TextesResidence.nonConfiguree, systemImage: "building.2",
+            description: Text(TextesResidence.nonConfigureeDetail))
+            .padding(.top, 48)
     }
 
     private func sections(_ contenu: ContenuFiche) -> some View {
