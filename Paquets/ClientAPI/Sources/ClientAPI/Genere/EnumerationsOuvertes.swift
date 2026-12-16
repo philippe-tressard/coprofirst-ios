@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), openapi.json de la release (énumérations des schémas servis).
+// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), openapi.json de la release (énumérations des schémas servis).
 
 /// Chaque énumération ouverte du contrat (#444) : `brute` et `connue(_:)` (`EnumerationOuverte`).
 extension Components.Schemas.Anglais.EtatPayload: EnumerationOuverte {}
@@ -11,6 +11,7 @@ extension Components.Schemas.Annonce.TonPayload: EnumerationOuverte {}
 extension Components.Schemas.CategorieAnnonce: EnumerationOuverte {}
 extension Components.Schemas.DiagnosticAEcheance.UrgenceEcheancePayload: EnumerationOuverte {}
 extension Components.Schemas.EntreeCarnetLue.OriginePayload: EnumerationOuverte {}
+extension Components.Schemas.EtiquetteFil.TeintePayload: EnumerationOuverte {}
 extension Components.Schemas.FluxItem.RattachementPayload: EnumerationOuverte {}
 extension Components.Schemas.FluxItem.RegistrePayload: EnumerationOuverte {}
 extension Components.Schemas.GestesRoles.AdminPayload: EnumerationOuverte {}
