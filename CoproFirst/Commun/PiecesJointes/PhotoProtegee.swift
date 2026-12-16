@@ -37,35 +37,36 @@ struct PhotoProtegee: View {
     }
 
     var body: some View {
-        ZStack {
-            // Le cadre se mesure ici : l'image qui remplit le déborde, et le ZStack avec elle.
-            palette.neutreFond
-                .onGeometryChange(for: CGSize.self, of: \.size) { taille = $0 }
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: remplir ? .fill : .fit)
-                    .transition(.opacity)
-            } else if echec {
-                Image(systemName: "photo.badge.exclamationmark")
-                    .font(.title2)
-                    .foregroundStyle(palette.textMuted)
-                    .accessibilityLabel("Photo indisponible")
-            } else {
-                ProgressView()
+        // Le cadre se mesure sur le fond, l'image par-dessus : un ZStack prend la taille de
+        // l'image qui remplit, et y place aussi le fond — la mesure suivait l'image (#619).
+        palette.neutreFond
+            .onGeometryChange(for: CGSize.self, of: \.size) { taille = $0 }
+            .overlay {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: remplir ? .fill : .fit)
+                        .transition(.opacity)
+                } else if echec {
+                    Image(systemName: "photo.badge.exclamationmark")
+                        .font(.title2)
+                        .foregroundStyle(palette.textMuted)
+                        .accessibilityLabel("Photo indisponible")
+                } else {
+                    ProgressView()
+                }
             }
-        }
-        .animation(.smooth(duration: 0.2), value: image != nil)
-        .task(id: demande) {
-            guard demande.cote != nil else { return }  // le cadre pas encore posé
-            // Une autre photo s'affiche : son échec ne vaut pas pour celle-ci, la roue d'abord.
-            if image == nil { echec = false }
-            let (service, installation) = (parcours.service, installation)
-            let image = await ImagesGardees.photos.charger(demande, lire: {
-                try await service.fichierConsultable($0.chemin, dans: installation)
-            }, decoder: Vignette.decoder(pour: demande))
-            lue = image.map { (demande, $0) }
-            echec = image == nil
-        }
+            .animation(.smooth(duration: 0.2), value: image != nil)
+            .task(id: demande) {
+                guard demande.cote != nil else { return }  // le cadre pas encore posé
+                // Une autre photo s'affiche : son échec ne vaut pas pour celle-ci, la roue d'abord.
+                if image == nil { echec = false }
+                let (service, installation) = (parcours.service, installation)
+                let image = await ImagesGardees.photos.charger(demande, lire: {
+                    try await service.fichierConsultable($0.chemin, dans: installation)
+                }, decoder: Vignette.decoder(pour: demande))
+                lue = image.map { (demande, $0) }
+                echec = image == nil
+            }
     }
 }
