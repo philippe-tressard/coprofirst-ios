@@ -145,7 +145,6 @@ enum TextesUtilisateursAdmin {
     static var batiment: String { Langue.texte("Bâtiment") }
     static var inscription: String { Langue.texte("Inscription") }
     static var derniereConnexion: String { Langue.texte("Dernière connexion") }
-    static var roles: String { Langue.texte("Rôles actifs") }
     static var etiquettes: String { Langue.texte("Rattachements") }
     static var communaute: String { Langue.texte("Communauté") }
     static var autorisee: String { Langue.texte("Autorisée") }

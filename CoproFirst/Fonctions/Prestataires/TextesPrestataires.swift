@@ -22,8 +22,6 @@ enum TextesPrestataires {
     }
     static var archives: String { Langue.texte("📁 Archives") }
     static func sousContrat(_ n: Int) -> String { Langue.texte("📄 Sous contrat (\(String(n)))") }
-    static var telephone: String { Langue.texte("Téléphone") }
-    static var email: String { Langue.texte("Email") }
     static var adresse: String { Langue.texte("Adresse") }
     static var contrats: String { Langue.texte("Contrats") }
     static var prochaineVisite: String { Langue.texte("Prochaine visite") }
