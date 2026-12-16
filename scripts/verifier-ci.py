@@ -47,6 +47,10 @@ ajoute SwiftLint, que le job « Unitaires » joue en CI : `style-avant-commit.sh
 8. Chaque job qui joue `tests-simulateur.sh` passe par la préparation qui écrit son échéance, et
    sa limite (`timeout-minutes`) se lit : le passage se coupe avant le job (`echeance_job.py`, #523).
 
+9. Une étape s'écrit en bloc (`- uses:` puis `with:` à la ligne), dans chaque workflow et chaque
+   action du dépôt : jamais en style compact (`- {uses: …, with: {…}}`), la forme qui servait à
+   tenir un fichier sous 500 lignes sans rien y factoriser (#611, standards/02 §6).
+
 Et chaque job de chaque workflow finit par l'alerte d'un rouge de main ou d'un passage planifié
 (`scripts/signaler_rouge.py --verifier`, #362, standards/07 §1 bis).
 
@@ -254,6 +258,24 @@ def refus_build(texte: str) -> tuple[int, list[str]]:
     return 0, [f"✅ un seul build de l'app iPhone (job « {builds[0]} »), joué sans rebuild par {sans} passage(s)"]
 
 
+#: Une étape en style compact : un mapping YAML en ligne derrière le tiret d'une liste.
+COMPACTE = re.compile(r"^\s*- \{\s*(?:uses|run|name|id|if|env|with)\s*:", re.M)
+
+
+def refus_compactes(fichiers: dict[str, str]) -> list[str]:
+    """Règle 9 — les étapes en style compact, nommées par fichier et par ligne (#611)."""
+    return [f"❌ {nom}, ligne {texte.count(chr(10), 0, m.start()) + 1} : une étape en style compact "
+            "(`- {uses: …}`) — en bloc, `- uses:` puis `with:` à la ligne (#611)"
+            for nom, texte in fichiers.items() for m in COMPACTE.finditer(texte)]
+
+
+def workflows_et_actions(racine: Path = RACINE) -> dict[str, str]:
+    """Chaque workflow et chaque action du dépôt, par chemin relatif."""
+    github = racine / ".github"
+    return {str(f.relative_to(racine)): f.read_text(encoding="utf-8")
+            for f in sorted([*github.glob("workflows/*.yml"), *github.glob("actions/*/action.yml")])}
+
+
 def refus(texte: str, classes: list[str] | None = None, archive: str | None = None) -> tuple[int, list[str]]:
     """Les six règles : le code le plus grave (INCONNU l'emporte sur le vert, jamais sur le refus)."""
     reelles = ([lambda t: refus_ipad(t, classes), refus_tv, lambda t: refus_montre(t, archive), refus_build]
@@ -337,6 +359,13 @@ def autotest() -> int:
          "un passage qui rebâtit dans le job du build"),
     ]
     ko += [nom for texte, code, nom in cas_build if refus_build(texte)[0] != code]
+    cas_compactes = [
+        ("      - uses: ./a\n        with:\n          nom: x\n", 0, "une étape en bloc"),
+        ("      - {uses: ./a, with: {nom: x}}\n", 1, "une étape compacte"),
+        ("    steps:\n      - { run: echo }\n", 1, "une étape compacte espacée"),
+        ("        matrix:\n          lot: [1, 2]\n          inclure: {a: 1}\n", 0, "un mapping en ligne qui n'est pas une étape"),
+    ]
+    ko += [nom for texte, n, nom in cas_compactes if len(refus_compactes({"w.yml": texte})) != n]
     for nom in ko:
         print(f"❌ autotest : {nom} mal jugé")
     return 1 if ko else 0
@@ -360,6 +389,9 @@ def main() -> int:
     cibles = portee_cibles.juger_workflow(RACINE)
     messages += cibles or ["✅ chaque job macOS gardé par la portée lue, sans saut en cascade (#459)"]
     alertes += cibles
+    compactes = refus_compactes(workflows_et_actions())
+    messages += compactes or ["✅ chaque étape de chaque workflow et de chaque action écrite en bloc (#611)"]
+    alertes += compactes
     echeance = [f"❌ {f}" for f in echeance_job.refus(WORKFLOW.read_text(encoding="utf-8"))]
     messages += echeance or ["✅ chaque job qui joue les tests écrit son échéance, sous sa limite lisible (#523)"]
     alertes += echeance
