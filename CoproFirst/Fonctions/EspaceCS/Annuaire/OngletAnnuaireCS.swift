@@ -47,7 +47,7 @@ struct OngletAnnuaireCS: OngletDePage {
                 Text(TextesAnnuaireCS.retirerMessage)
             }
         } else {
-            MessageErreur(texte: TextesEspaceCS.serviceAbsent)
+            MessageErreur(texte: TextesOnglets.serviceAbsent)
         }
     }
 
