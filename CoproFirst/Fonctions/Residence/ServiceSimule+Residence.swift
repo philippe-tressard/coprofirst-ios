@@ -8,9 +8,9 @@ import Foundation
 /// adresse réelle. Le HTML est celui de l'éditeur du site, pour que la porte
 /// `TexteDuSite` ait à travailler (#22).
 extension ServiceSimule: ServiceResidence {
-    func fiche(_ installation: Installation) async throws -> ContenuFiche {
+    func fiche(_ installation: Installation) async throws -> ContenuFiche? {
         try await Task.sleep(for: .milliseconds(450))
-        return Apercu.contenuFiche
+        return ficheAbsente ? nil : Apercu.contenuFiche
     }
 
     func rapport(_ id: Int, nom: String, dans installation: Installation) async throws -> URL {

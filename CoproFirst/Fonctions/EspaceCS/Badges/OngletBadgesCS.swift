@@ -25,7 +25,7 @@ struct OngletBadgesCS: OngletDePage {
             contenu(service)
                 .task(id: contexte.actualisation) { await charger(service) }
         } else {
-            MessageErreur(texte: TextesEspaceCS.serviceAbsent)
+            MessageErreur(texte: TextesOnglets.serviceAbsent)
         }
     }
 

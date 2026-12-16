@@ -16,7 +16,12 @@ Refusés dans les sources des apps (`portee.py`) :
    `static var` calculé se relit à chaque affichage ;
 4. plus de LITTÉRAUX AFFICHÉS hors d'une position traduite que le plafond — une phrase
    française passée en `String` à `Text(variable)` ne se traduit pas. Le plafond ne fait
-   que descendre, jusqu'à 0 (`PLAFOND_LITTERAUX`) ; `--detail` les liste par dossier.
+   que descendre, jusqu'à 0 (`PLAFOND_LITTERAUX`) ; `--detail` les liste par dossier ;
+5. une PHRASE COUPÉE autour d'une mise en valeur : `"**\\(a)** \\(b)"` assemble deux morceaux
+   traduits chacun de son côté, et l'anglais n'a pas l'ordre du français. Une clé par phrase,
+   le mot en valeur nommé par une variable (`PhraseBalisee` du site, coprofirst#3422, #624).
+   Deux phrases ENTIÈRES qui se suivent se déclarent dans `PHRASES_ASSEMBLEES`, avec leur
+   raison ; une déclaration qui ne sert plus est refusée.
 
 Une position traduite : le premier argument de `Text(`, `Button(`, `Label(`… (une
 `LocalizedStringKey`), de `Langue.texte(` ou d'une `LocalizedStringResource` — un ternaire
@@ -29,7 +34,9 @@ Ce que la lecture, sans build, ne suit pas (point 3) : une propriété d'INSTANC
 (`static let x = Nature.avis.libelle`, `Role.allCases.map(\\.libelle)`), une variable globale,
 un homonyme de type imbriqué lu par son dernier composant (`A.Textes` et `B.Textes` se
 confondent — vers le refus, jamais vers le silence), une expression continuée à la ligne
-suivante par un opérateur. Le point 4 ne lit un ternaire que sur une ligne.
+suivante par un opérateur. Le point 4 ne lit un ternaire que sur une ligne. Le point 5 lit une
+ligne : ni un littéral multiligne (à triples guillemets), ni une interpolation qui porte elle-même un littéral
+(`\\(a ? "x" : "y")`) ; un séparateur interpolé avant un gras s'y lirait comme un morceau.
 """
 
 from __future__ import annotations
@@ -55,6 +62,16 @@ LOCALES_ADMISES: dict[str, str] = {
     "CoproFirst/Fonctions/Admin/Utilisateurs/EtatUtilisateursAdmin.swift":
         "l'ordre des comptes (`comparerParNom` du site, `localeCompare(…, 'fr')`) : le même dans les deux langues",
 }
+
+#: Les textes qui assemblent, autour d'une mise en valeur, deux phrases ENTIÈRES : fichier → raison.
+PHRASES_ASSEMBLEES: dict[str, str] = {
+    "CoproFirst/Commun/Composants/BandeauInstallation.swift":
+        "le titre du bandeau, en gras, puis sa phrase : deux phrases entières du site, générées "
+        "(`TexteBandeauSuspendue`), comme `BandeauInstallation.svelte`",
+}
+
+#: Un morceau en valeur collé à un autre morceau interpolé, dans un même littéral (point 5).
+PHRASE_COUPEE = re.compile(r'\*\*\\\([^"\n]*?\)\*\*[^"\n\\]*\\\(|\\\([^"\n]*?\)[^"\n\\*]*\*\*\\\(')
 
 #: Les littéraux affichés hors d'une position traduite, au plus — il ne fait que DESCENDRE.
 PLAFOND_LITTERAUX = 6
@@ -187,13 +204,19 @@ def hors_position(source: str, chemin: str) -> list[tuple[int, str]]:
     return trouves
 
 
+def phrases_coupees(source: str) -> list[int]:
+    """Les lignes (hors commentaires) dont un littéral colle un morceau en valeur à un autre."""
+    return [n for n, ligne in enumerate(source.splitlines(), 1)
+            if not ligne.lstrip().startswith("//") and PHRASE_COUPEE.search(ligne)]
+
+
 def fichiers() -> list[pathlib.Path]:
     """Le code des apps (`portee.CODE`), hors du client d'API, qui n'affiche rien."""
     return portee.fichiers(RACINE, tuple(d for d in portee.CODE if not d.startswith("Paquets/")))
 
 
 def verifier(detail: bool = False) -> list[str]:
-    fautes, compte, par_dossier = [], 0, {}
+    fautes, compte, par_dossier, assemblees = [], 0, {}, set()
     sources = {f.relative_to(RACINE).as_posix(): f.read_text(encoding="utf-8") for f in fichiers()}
     resolus = calcules(sources)
     for relatif, source in sources.items():
@@ -207,6 +230,12 @@ def verifier(detail: bool = False) -> list[str]:
                       for ligne, nom in figes(source, resolus))
         if SIMULATION.search(relatif):
             continue
+        coupees = phrases_coupees(source)
+        if coupees and relatif in PHRASES_ASSEMBLEES:
+            assemblees.add(relatif)
+        elif coupees:
+            fautes.extend(f"❌ {relatif}:{ligne} : phrase coupée autour d'une mise en valeur — une clé par "
+                          "phrase, le mot en valeur par une variable (#624)" for ligne in coupees)
         trouves = hors_position(source, relatif)
         compte += len(trouves)
         if trouves:
@@ -216,6 +245,8 @@ def verifier(detail: bool = False) -> list[str]:
                 fautes.extend(f"   {relatif}:{ligne} « {texte} »" for ligne, texte in trouves)
     fautes += [f"❌ {f} : n'existe plus — retirer l'exception de LOCALES_ADMISES"
                for f in LOCALES_ADMISES if not (RACINE / f).exists()]
+    fautes += [f"❌ {f} : n'assemble plus de phrases — retirer l'exception de PHRASES_ASSEMBLEES"
+               for f in PHRASES_ASSEMBLEES if f not in assemblees]
     if compte > PLAFOND_LITTERAUX:
         repartition = ", ".join(f"{d} {n}" for d, n in sorted(par_dossier.items(), key=lambda x: -x[1])[:6])
         fautes.append(f"❌ {compte} littéraux affichés hors d'une position traduite (plafond "
@@ -357,6 +388,17 @@ def autotest() -> None:
     )
     noms = [nom for _, nom in figes(textes, calcules({"x.swift": textes}))]
     assert noms == ["d", "e", "f", "g", "h", "i", "o", "p", "r"], noms
+    # une phrase coupée autour d'une mise en valeur (#624) ; une phrase entière à variable passe
+    coupees = (
+        'Text("⚠️ **\\(Textes.visites(n))** \\(Textes.echeance)")\n'
+        'Text("\\(Textes.debut) **\\(nom)**")\n'
+        'Text("**\\(titre)** : \\(suite)")\n'
+        '// Text("**\\(a)** \\(b)")\n'
+        'Text(Textes.alerte(n))\n'
+        'Text("**\\(titre)**")\n'
+        'Text("• \\(libelle)\\(Separateur.tiret)\\(alerte)")\n'
+    )
+    assert phrases_coupees(coupees) == [1, 2, 3], phrases_coupees(coupees)
     assert LOCALE_EN_DUR.search('Locale(identifier: "fr_FR")') and not LOCALE_EN_DUR.search(
         'Locale(identifier: "en_US_POSIX")')
 
@@ -366,7 +408,7 @@ def main() -> int:
     detail = "--detail" in sys.argv
     fautes = verifier(detail)
     print("\n".join(fautes) or f"✅ langue : une porte (Langue.swift), aucune locale en dur, aucun texte résolu "
-                                f"gardé (ni composé), littéraux non traduits au plafond ({PLAFOND_LITTERAUX})")
+                                f"gardé (ni composé), aucune phrase coupée autour d'une mise en valeur, littéraux non traduits au plafond ({PLAFOND_LITTERAUX})")
     return 1 if any(f.startswith("❌") for f in fautes) else 0
 
 

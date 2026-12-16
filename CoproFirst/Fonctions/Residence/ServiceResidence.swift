@@ -10,8 +10,9 @@ import Foundation
 /// vérifie à la compilation que les deux s'y conforment.
 protocol ServiceResidence: ServicePerimetres {
     /// La Fiche, en une vague : copropriété, bâtiments, règles, trois rubriques de
-    /// documents, diagnostics et annexes.
-    func fiche(_ installation: Installation) async throws -> ContenuFiche
+    /// documents, diagnostics et annexes. `nil` : la fiche n'a jamais été saisie (`GET
+    /// /copropriete` en 404, `COPROPRIETE_ABSENTE`) — l'état vide du site, pas une erreur (#645).
+    func fiche(_ installation: Installation) async throws -> ContenuFiche?
     /// GET /diagnostics/rapports/{id}/télécharger : le rapport, écrit sur le disque.
     func rapport(_ id: Int, nom: String, dans installation: Installation) async throws -> URL
     /// GET /carnet-entretien, filtré par périmètre (`nil` : toute la résidence), et
@@ -32,7 +33,7 @@ extension ServiceCoproFirst {
 }
 
 extension ServiceAPI: ServiceResidence {
-    func fiche(_ installation: Installation) async throws -> ContenuFiche {
+    func fiche(_ installation: Installation) async throws -> ContenuFiche? {
         let client = client(installation.adresse)
         func documents(_ categorie: String? = nil, annexes: String? = nil) async throws -> [DocumentResidence] {
             let sortie = try await appeler {
@@ -59,6 +60,7 @@ extension ServiceAPI: ServiceResidence {
         switch try await copropriete {
         case .ok(let ok): fiche = FicheResidence(lue: try ok.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(404, _): return nil
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
         var contenu = ContenuFiche(

@@ -59,9 +59,10 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
     "catalogueAnglais": (
-        "v3.150.1",
-        "tables 1.23.0 (coprofirst#3382, #3333) : « Titre » → Title, et la notion minoritaire d'un mot à sa "
-        "clé à contexte (`Titre|rubrique` → Heading, six homonymes) ; l'anglais du site, auquel "
-        "scripts/traductions_site.py confronte le catalogue de l'app (#584, #585)",
+        "v3.152.1",
+        "tables 1.28.0 : « Titre » → Title et la notion minoritaire d'un mot à sa clé à contexte "
+        "(coprofirst#3382, #3333, #584, #585) ; des phrases entières à variable à la place des morceaux "
+        "(coprofirst#3422, #624) ; l'anglais du site, auquel scripts/traductions_site.py confronte le "
+        "catalogue de l'app",
     ),
 }

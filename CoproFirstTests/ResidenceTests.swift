@@ -98,6 +98,20 @@ private func ids(_ onglets: [OngletDuSite]) -> [String] { onglets.map(\.id) }
     #expect(contenu.libelleBatiment(99) == "Bât. ?")
 }
 
+/// Une fiche jamais saisie (`GET /copropriete` en 404, `COPROPRIETE_ABSENTE`) est l'état vide
+/// du site, « Résidence non configurée », pas une erreur à réessayer (#645). Toute autre
+/// panne de la fiche reste une erreur.
+@Test func uneFicheJamaisSaisieEstAbsenteSansErreur() async throws {
+    let residence = Installation(
+        adresse: URL(string: "https://fiche.test")!, nom: "Résidence", aUnLogo: false,
+        versionContrat: VersionContrat.plancher.description)
+    let servi = ServiceAPI(transport: { _ in TransportParRoute(corps: ["/documents": "[]"]) })
+    let contenu: ContenuFiche? = try await servi.fiche(residence)
+    #expect(contenu == nil, "404 de /copropriete : la fiche est absente")
+    let enPanne = ServiceAPI(transport: { _ in TransportFixe(corps: "{}", statut: .internalServerError) })
+    await #expect(throws: ErreurService.self) { _ = try await enPanne.fiche(residence) }
+}
+
 // MARK: - Carnet
 
 @Test func leCarnetSeRangeParEquipementDansLOrdreDuServeur() {
@@ -107,6 +121,19 @@ private func ids(_ onglets: [OngletDuSite]) -> [String] { onglets.map(\.id) }
     #expect(carnet.enAlerte.map(\.libelle) == ["Contrat d'entretien de l'ascenseur"])
     #expect(TextesCarnet.visitesAttendues(1) == "1 visite attendue")
     #expect(TextesCarnet.visitesAttendues(3) == "3 visites attendues")
+}
+
+/// L'alerte du carnet est UNE phrase, le compte en gras par sa variable (#624) : l'anglais garde
+/// son ordre (« 3 expected visits past their due date: », la phrase entière du site).
+@Test(arguments: [
+    (Langue.fr, "⚠️ 3 visites attendues dont l'échéance est dépassée :", "3 visites attendues"),
+    (Langue.en, "⚠️ 3 expected visits past their due date:", "3 expected visits"),
+])
+func lAlerteDuCarnetEstUnePhraseEntiere(langue: Langue, phrase: String, enGras: String) {
+    let alerte = TextesCarnet.echeanceDepassee(3, dans: langue)
+    #expect(String(alerte.characters) == phrase)
+    let grasses = alerte.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
+    #expect(grasses.map { String(alerte[$0.range].characters) } == [enGras])
 }
 
 /// Le carnet est typé par le contrat 1.5.0 (`CarnetLu`) : décodé comme le client,

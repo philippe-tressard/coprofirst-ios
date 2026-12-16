@@ -389,7 +389,8 @@ divergences déclarées : #568) ; ce que la
 copropriété rédige reste dans sa langue. La FAQ ouvre le Manuel utilisateur de la langue
 appliquée, l'anglais dès que la résidence le sert (contrat 3.5.0, #554) — l'avis sur un prestataire excepté : sa phrase générée
 par les cases (« Points forts : … ») se lit dans la langue du lecteur, comme sur le site, et son
-texte libre tel qu'écrit (#553). Les tests jouent en français, forcé par leurs
+texte libre tel qu'écrit (#553) ; à la saisie, l'aperçu « Commentaire généré » aussi, la phrase
+enregistrée restant française (#593). Les tests jouent en français, forcé par leurs
 schémas.
 
 ## Charte

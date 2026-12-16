@@ -11,7 +11,8 @@ enum TextesComptesCS {
     static var titreComptes: String { Langue.texte("Comptes en attente de validation") }
     static var aucunCompte: String { Langue.texte("Aucun compte en attente.") }
     static var titreCommandes: String { Langue.texte("Demandes d'accès (badges / télécommandes)") }
-    static var aucuneCommande: String { Langue.texte("Aucune demande en attente.") }
+    /// Une file vide, des comptes ou des profils (« À traiter ») : la phrase écrite une fois (#604).
+    static var aucuneDemande: String { Langue.texte("Aucune demande en attente.") }
     static var erreurChargement: String { Langue.texte("Erreur de chargement") }
 
     static func aide(_ nom: String) -> String { Langue.texte("Aidé : \(nom)") }
@@ -51,7 +52,7 @@ enum TextesComptesCS {
     static var codesLibelle: String { Langue.texte("Codes, séparés par des virgules") }
     static let codesIndication = "4521, 417D5927"
     static var accepter: String { Langue.texte("Accepter") }
-    static func rejeterCommande(_ nom: String) -> String { Langue.texte("Rejeter la demande de \(nom) ?") }
+    static func rejeterDemande(_ nom: String) -> String { Langue.texte("Rejeter la demande de \(nom) ?") }
     static var commandeApprouvee: String { Langue.texte("Commande approuvée") }
     static var commandeRejetee: String { Langue.texte("Commande rejetée") }
 }
