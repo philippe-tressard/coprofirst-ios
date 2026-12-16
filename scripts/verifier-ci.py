@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
-"""Sept règles de la CI, lues dans `.github/workflows/ci.yml`.
+"""Neuf règles de la CI, lues dans `.github/workflows/ci.yml` — la neuvième, dans chaque workflow
+et chaque action du dépôt.
 
 1. Le job « Dépôt » n'a qu'une étape `run`, et c'est `verifier-depot.sh` (#241) — outre l'alerte
    d'un rouge, le dernier pas de chaque job.

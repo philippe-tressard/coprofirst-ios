@@ -380,20 +380,26 @@ extension XCUIApplication {
         return zone
     }
 
-    /// `element` est-il porté par le clavier ouvert — une touche, son retour (`Attente.porte`, #590) ?
+    /// `element` est-il porté par le clavier ouvert (`Attente.porte`, #590) : une touche, son
+    /// retour, ou ce qui est AU-DESSUS de ses touches dans ce qu'il couvre — les prédictions, la
+    /// barre d'outils du clavier (`.toolbar(placement: .keyboard)`), qui ne descendent pas de lui ?
     private func dansLeClavier(_ element: XCUIElement, _ couvert: CGRect) -> Bool {
         Attente.porte(element.frame, barre: couvert) {
-            element.elementType == .key || porte(keyboards.firstMatch, element)
+            element.elementType == .key || element.frame.maxY <= keyboards.firstMatch.frame.minY
+                || porte(keyboards.firstMatch, element)
         }
     }
 
     /// `element` est-il l'un des éléments de `barre` ? Par son identifiant, sinon par son
-    /// libellé : les onglets de la barre n'ont que le leur.
+    /// libellé (les onglets n'ont que le leur), et au MÊME cadre : un bouton du contenu qui porte
+    /// le nom d'un onglet n'en est pas un. Sans l'un ni l'autre, rien ne le désigne : non.
     private func porte(_ barre: XCUIElement, _ element: XCUIElement) -> Bool {
-        let identifiant = element.identifier
+        let identifiant = element.identifier, libelle = element.label
+        guard !(identifiant.isEmpty && libelle.isEmpty) else { return false }
         let critere = identifiant.isEmpty
-            ? NSPredicate(format: "label == %@", element.label) : NSPredicate(format: "identifier == %@", identifiant)
-        return barre.descendants(matching: .any).matching(critere).firstMatch.exists
+            ? NSPredicate(format: "label == %@", libelle) : NSPredicate(format: "identifier == %@", identifiant)
+        let trouve = barre.descendants(matching: .any).matching(critere).firstMatch
+        return trouve.exists && trouve.frame == element.frame
     }
 
     /// Ce que le clavier ouvert couvre, `nil` s'il est fermé : de la barre des prédictions de
