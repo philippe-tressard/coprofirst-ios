@@ -22,7 +22,7 @@ struct OngletUtilisateursAdmin: OngletDePage {
                         .presentationDragIndicator(.visible)
                 })
         } else {
-            MessageErreur(texte: TextesAdmin.serviceAbsent)
+            MessageErreur(texte: TextesOnglets.serviceAbsent)
         }
     }
 

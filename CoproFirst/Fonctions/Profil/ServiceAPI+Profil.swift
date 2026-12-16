@@ -66,14 +66,14 @@ extension ServiceAPI: ServiceProfil {
         }
     }
 
-    /// Le JSON servi, écrit tel quel dans un fichier à partager (`mes-donnees-telemetrie.json`).
+    /// Le JSON servi, écrit tel quel dans un fichier à partager (`ExportTelemetrie.fichier`).
     func exporterTelemetrie(_ installation: Installation) async throws -> URL {
         let sortie = try await appeler { try await client(installation.adresse).getAuthMeTelemetrie() }
         switch sortie {
         case .ok(let ok):
             let encodeur = JSONEncoder()
             encodeur.outputFormatting = [.prettyPrinted, .sortedKeys]
-            let fichier = FileManager.default.temporaryDirectory.appending(path: "mes-donnees-telemetrie.json")
+            let fichier = ExportTelemetrie.fichier
             try encodeur.encode(try ok.body.json).write(to: fichier, options: [.atomic, .completeFileProtection])
             return fichier
         case .unprocessableContent: throw ErreurService.inattendue(422)
