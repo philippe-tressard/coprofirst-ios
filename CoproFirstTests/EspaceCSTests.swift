@@ -199,15 +199,16 @@ private let toutes = PagesParDefaut.toutes
 @Test func auPlancherLePorteurSansCompteGardeSonNomServi() throws {
     let json = #"""
         [{"id": 8, "code": "1203", "porteur_id": null, "porteur_nom": "Désirée Modèle (sans compte)",
-          "porteur_rang": 2, "lot_id": 31, "lot_libelle": null, "perimetre_cible": [], "statut": "actif",
+          "porteur_rang": 2, "lot_id": 31, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "",
+          "statut": "actif",
           "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
          {"id": 9, "code": "1100", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 0,
-          "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "statut": "actif",
+          "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
           "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"}]
         """#
     let parc = try FixturesBadgesCS.lu(.vigik, json: json).sorted(by: AccesDuParc.parPorteur)
     #expect(parc.map(\.porteurNom) == ["Alix Exemple", "Désirée Modèle (sans compte)"])
-    #expect(!parc.contains(where: \.porteurSansCompte))
+    #expect(parc.map(\.porteurSansCompte) == [false, false], "aucune pastille au plancher")
 }
 
 /// Ce qu'un accès ouvre se dit par le lieu SERVI (`perimetre_libelle`, #130), jamais par
