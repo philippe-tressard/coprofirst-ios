@@ -78,6 +78,23 @@ private func photo(_ hote: String, _ chemin: String = "/uploads/annuaire/7.jpg")
     #expect(photos.image(demande) == nil, "la session est partie : sa photo ne revient pas")
 }
 
+/// Revue de #607 : oublier un hôte n'abandonne pas la lecture en route d'un AUTRE hôte — sa
+/// photo se garde, et sa prochaine apparition ne relit rien.
+@MainActor
+@Test func oublierUnHoteGardeLaLectureEnRouteDUnAutre() async throws {
+    let photos = ImagesEnMemoire<PhotoDemande>()
+    let lecteur = LecteurDePhotos()
+    await lecteur.retenirLaProchaine()
+    let lire: @Sendable (PhotoDemande) async throws -> Data = { await lecteur.lire($0) }
+    let autre = photo("restee.test")
+    let enRoute = Task { await photos.charger(autre, lire: lire) }
+    while await lecteur.lues.isEmpty { await Task.yield() }
+    photos.oublier { $0.hote == "partie.test" }
+    await lecteur.relacher()
+    _ = await enRoute.value
+    #expect(photos.image(autre) != nil, "la photo de l'autre hôte est gardée")
+}
+
 /// La mémoire a un plafond (revue de #607) : une session qui fait défiler des centaines de
 /// photos ne les garde pas toutes — la plus ancienne part la première, la dernière lue reste.
 @MainActor

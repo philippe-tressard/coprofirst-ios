@@ -42,6 +42,8 @@ struct PhotoProtegee: View {
         }
         .animation(.smooth(duration: 0.2), value: image != nil)
         .task(id: demande) {
+            // Une autre photo s'affiche : son échec ne vaut pas pour celle-ci, la roue d'abord.
+            if image == nil { echec = false }
             let (service, installation) = (parcours.service, installation)
             let image = await ImagesGardees.photos.charger(demande) {
                 try await service.fichierConsultable($0.chemin, dans: installation)

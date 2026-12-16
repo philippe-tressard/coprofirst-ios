@@ -17,8 +17,9 @@ import SwiftUI
 final class ImagesEnMemoire<Cle: Hashable & Sendable> {
     private var images: [Cle: UIImage] = [:]
     @ObservationIgnored private var enCours: [Cle: Task<UIImage?, Never>] = [:]
-    /// Change à chaque oubli : une lecture partie avant ne range pas son image.
-    @ObservationIgnored private var generation = 0
+    /// Change à chaque oubli de la demande : une lecture partie avant ne range pas son image.
+    /// Par demande : oublier un hôte n'abandonne pas les lectures d'un autre (revue de #607).
+    @ObservationIgnored private var generations: [Cle: Int] = [:]
     /// L'ordre des lectures, de la plus ancienne à la plus récente, et leur poids décodé.
     @ObservationIgnored private var ordre: [Cle] = []
     @ObservationIgnored private var octets = 0
@@ -39,14 +40,14 @@ final class ImagesEnMemoire<Cle: Hashable & Sendable> {
     func charger(_ demande: Cle, lire: @escaping @Sendable (Cle) async throws -> Data) async -> UIImage? {
         if let image = images[demande] { return image }
         if let tache = enCours[demande] { return await tache.value }
-        let partie = generation
+        let partie = generations[demande, default: 0]
         let tache = Task { () -> UIImage? in
             guard let donnees = try? await lire(demande) else { return nil }
             return UIImage(data: donnees)
         }
         enCours[demande] = tache
         let image = await tache.value
-        guard partie == generation else { return image }
+        guard partie == generations[demande, default: 0] else { return image }
         enCours[demande] = nil
         if let image { ranger(image, pour: demande) }
         return image
@@ -64,13 +65,15 @@ final class ImagesEnMemoire<Cle: Hashable & Sendable> {
         }
     }
 
-    /// Efface les images dont la demande répond à `condition`, et ce qui est en route.
+    /// Efface les images dont la demande répond à `condition`, et leurs lectures en route.
     func oublier(si condition: (Cle) -> Bool) {
+        for demande in enCours.keys where condition(demande) {
+            enCours[demande] = nil
+            generations[demande, default: 0] += 1
+        }
         images = images.filter { !condition($0.key) }
         ordre.removeAll(where: condition)
         octets = ordre.reduce(0) { $0 + (images[$1]?.octetsDecodes ?? 0) }
-        enCours.removeAll()
-        generation += 1
     }
 }
 
