@@ -61,11 +61,20 @@ struct LotDuCompte: Hashable, Sendable, Identifiable {
     var alertes: [ConstatDuLot]?
     /// « Appartement – T3 », « 2ème » : les libellés que l'API calcule (#2507).
     var libelleTypeComplet: String?
+    /// « Appartement », « Flat » : le type dans la langue du lecteur (`libelle_type`,
+    /// coprofirst#3392), jamais le code de l'énumération (#660).
+    var libelleType: String?
     var etageLibelle: String?
 
     var loue: Bool { typeLien == "locataire" }
     /// « Bât. A / 12 » — l'en-tête de la carte d'un lot sur le site.
     var intitule: String { "\(batimentNom ?? FormatsDuSite.tiret) / \(numero)" }
+    /// « Bât. A / Appartement - 15 », la pastille du choix du lot (`optionsLots` du site) :
+    /// le type SERVI ; sans lui, le tiret, comme pour le bâtiment (#660).
+    var pastille: String {
+        let servi = libelleType.flatMap { $0.isEmpty ? nil : $0 }
+        return "\(batimentNom ?? FormatsDuSite.tiret) / \(servi ?? FormatsDuSite.tiret) - \(numero)"
+    }
 
     func perimetres(_ relation: String) -> String? {
         let libelles = (perimetres ?? []).filter { $0.relation == relation }.map(\.libelle)
