@@ -52,7 +52,6 @@ enum TextesAdmin {
     static var reserve: String {
         Langue.texte("Le paramétrage est réservé à l'administration et à l'opérateur de la plateforme.")
     }
-    static var serviceAbsent: String { Langue.texte("Cet onglet n'est pas disponible avec cette résidence.") }
     static var surLeSite: String { Langue.texte("Sur le site") }
 }
 
