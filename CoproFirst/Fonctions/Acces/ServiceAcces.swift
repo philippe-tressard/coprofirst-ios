@@ -72,8 +72,7 @@ struct LotDuCompte: Hashable, Sendable, Identifiable {
     /// « Bât. A / Appartement - 15 », la pastille du choix du lot (`optionsLots` du site) :
     /// le type SERVI ; sans lui, le tiret, comme pour le bâtiment (#660).
     var pastille: String {
-        let servi = libelleType.flatMap { $0.isEmpty ? nil : $0 }
-        return "\(batimentNom ?? FormatsDuSite.tiret) / \(servi ?? FormatsDuSite.tiret) - \(numero)"
+        "\(batimentNom ?? FormatsDuSite.tiret) / \(libelleType?.nulSiVide ?? FormatsDuSite.tiret) - \(numero)"
     }
 
     func perimetres(_ relation: String) -> String? {
