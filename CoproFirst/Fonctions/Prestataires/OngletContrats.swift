@@ -108,8 +108,17 @@ private struct CarteContrat: View {
                 if deplie { detail.transition(.opacity) }
             }
         }
-        .task { documents = try? await service.documents(contrat: contrat.id, dans: installation) }
+        .task(id: deplie) {
+            guard documents == nil, contrat.lireLesDocuments(deplie: deplie) else { return }
+            let lus = try? await service.documents(contrat: contrat.id, dans: installation)
+            // Une lecture qui échoue dit « Aucun document », comme avant, jamais une roue sans
+            // fin ; une lecture ANNULÉE (la carte quitte l'écran) ne fige rien (#636).
+            if !Task.isCancelled { documents = lus ?? [] }
+        }
     }
+
+    /// Le nombre de documents : la liste lue, sinon celui que le serveur sert.
+    private var nombreDeDocuments: Int? { documents?.count ?? contrat.nbDocuments }
 
     /// Les capsules de la carte, comme celles du site (`CarteContrat.svelte`).
     private var capsules: some View {
@@ -137,8 +146,8 @@ private struct CarteContrat: View {
             if let frequence = contrat.frequenceLibelle?.nulSiVide {
                 PastilleTeinte(libelle: frequence, badge: "badge-gray", compacte: true)
             }
-            if let documents, !documents.isEmpty {
-                PastilleTeinte(libelle: "📄 \(documents.count)", badge: "badge-gray", compacte: true)
+            if let nombre = nombreDeDocuments, nombre > 0 {
+                PastilleTeinte(libelle: "📄 \(nombre)", badge: "badge-gray", compacte: true)
             }
         }
     }
@@ -174,8 +183,10 @@ private struct CarteContrat: View {
                 Text(TextesPrestataires.description).styleLibelle().padding(.top, 4)
                 Text(TexteDuSite.riche(notes)).font(.subheadline).tint(palette.primary)
             }
-            Text(TextesPrestataires.documents(documents?.count ?? 0)).styleLibelle().padding(.top, 4)
-            if let documents, !documents.isEmpty {
+            Text(TextesPrestataires.documents(nombreDeDocuments ?? 0)).styleLibelle().padding(.top, 4)
+            if documents == nil, (nombreDeDocuments ?? 0) > 0 {
+                ProgressView().frame(minHeight: Mise.cible)
+            } else if let documents, !documents.isEmpty {
                 ForEach(documents) { document in
                     let aOuvrir = DocumentAOuvrir(id: document.id, nom: document.fichierNom, titre: document.titre)
                     LienDeFiche(valeur: aOuvrir) {

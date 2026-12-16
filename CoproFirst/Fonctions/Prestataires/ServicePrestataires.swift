@@ -95,6 +95,18 @@ struct Contrat: Hashable, Sendable, Identifiable {
     var notes: String?
     /// La résiliation et le remplacement servis (contrat 1.29.0, #185).
     var remplacement = RemplacementContrat()
+    /// Le nombre de documents que le compte verrait (`nb_documents`, contrat 3.9.0, #636), lu par
+    /// le type généré depuis le plancher v3.153.2 (#638). Facultatif au contrat : `nil`, la carte lit
+    /// la liste à son ouverture, comme avant.
+    var nbDocuments: Int?
+
+    /// La carte lit la liste des documents au DÉPLIAGE quand le serveur sert leur nombre
+    /// (#636), jamais quand il en annonce 0 ; sans nombre servi (`nil`), elle la lit dès
+    /// l'ouverture, pour la capsule « 📄 N », comme avant.
+    func lireLesDocuments(deplie: Bool) -> Bool {
+        guard let nbDocuments else { return true }
+        return deplie && nbDocuments > 0
+    }
 }
 
 struct Equipement: Hashable, Sendable {
