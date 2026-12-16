@@ -28,7 +28,7 @@ struct OngletComptesCS: OngletDePage {
             contenu(service)
                 .task(id: contexte.actualisation) { await etat.charger(service, contexte.installation) }
         } else {
-            MessageErreur(texte: TextesEspaceCS.serviceAbsent)
+            MessageErreur(texte: TextesOnglets.serviceAbsent)
         }
     }
 
@@ -70,7 +70,7 @@ struct OngletComptesCS: OngletDePage {
             }
             Section {
                 if etat.commandes.isEmpty {
-                    Vide(texte: TextesComptesCS.aucuneCommande)
+                    Vide(texte: TextesComptesCS.aucuneDemande)
                 }
                 ForEach(etat.commandes) { commande in
                     CarteCommande(
@@ -118,7 +118,7 @@ extension OngletComptesCS {
     fileprivate func gestesSurCommandes(_ contenu: some View, _ service: any ServiceComptesCS) -> some View {
         contenu
             .confirmationDialog(
-                aRefuser.map { TextesComptesCS.rejeterCommande($0.demandeurNom) } ?? "",
+                aRefuser.map { TextesComptesCS.rejeterDemande($0.demandeurNom) } ?? "",
                 isPresented: presente($aRefuser), titleVisibility: .visible, presenting: aRefuser
             ) { commande in
                 Button(TextesEspaceCS.rejeter, role: .destructive) {

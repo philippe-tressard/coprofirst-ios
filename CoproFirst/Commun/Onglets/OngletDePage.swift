@@ -27,6 +27,15 @@ protocol OngletDePage: View {
     init(contexte: ContexteOnglet)
 }
 
+/// Les phrases que les pages à onglets et le registre des menus partagent, écrites une fois
+/// (#604) : un onglet sans service, une page ou un onglet que l'app ne porte pas encore.
+enum TextesOnglets {
+    static var serviceAbsent: String { Langue.texte("Cet onglet n'est pas disponible avec cette résidence.") }
+    static func bientot(_ nom: String) -> String {
+        Langue.texte("« \(nom) » arrive dans une prochaine version de l'app.")
+    }
+}
+
 /// Un onglet du site que l'app ne porte pas encore : il le dit, sans écran vide.
 struct OngletBientot: View {
     let onglet: OngletDuSite
@@ -34,6 +43,6 @@ struct OngletBientot: View {
     var body: some View {
         ContentUnavailableView(
             "Bientôt", systemImage: "hourglass",
-            description: Text("« \(onglet.libelle) » arrive dans une prochaine version de l'app."))
+            description: Text(TextesOnglets.bientot(onglet.libelle)))
     }
 }

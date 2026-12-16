@@ -59,7 +59,7 @@ extension ServiceSimule: ServiceProfil {
 
     func exporterTelemetrie(_ installation: Installation) async throws -> URL {
         try await Task.sleep(for: .milliseconds(250))
-        let fichier = FileManager.default.temporaryDirectory.appending(path: "mes-donnees-telemetrie.json")
+        let fichier = ExportTelemetrie.fichier
         try Data(#"{"evenements": []}"#.utf8).write(to: fichier, options: .atomic)
         return fichier
     }

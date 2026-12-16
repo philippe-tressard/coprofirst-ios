@@ -37,7 +37,11 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
   `.background(palette.surface, in: .rect(cornerRadius: …))` recopié (onze vues le recopiaient) ;
 - **états** (#601) : un chevron qui TOURNE avec un état (`rotationEffect(.degrees(ouvert ? …`) est
   un en-tête qui déplie : son fichier pose autant de `.depliage(` que de chevrons tournés — la
-  carte d'un contrat, recopiée de la fiche prestataire, avait perdu l'état et l'indication.
+  carte d'un contrat, recopiée de la fiche prestataire, avait perdu l'état et l'indication ;
+- **barres** (#648) : une barre sous le grand titre (onglets, rubriques) se pose par
+  `.barreSousLeTitre { … }` (`Commun/MiseEnPage/BarreSousLeTitre.swift`), au-dessus du contenu —
+  jamais `safeAreaBar(`, dont l'effet de bord floutait le grand titre de Ma résidence et de la
+  Communauté sous iOS 26.5, sans qu'aucun test d'interface puisse le voir.
 
 Une divergence légitime se déclare dans `EXCEPTIONS` : le fichier, la règle, le NOMBRE de lignes
 qu'elle couvre et sa raison. Une ligne de plus est refusée ; une de moins aussi — l'exception
@@ -107,6 +111,11 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
         re.compile(r"\.background\(palette\.surface,\s*in:\s*\.rect\(cornerRadius:"),
         "CoproFirst/Commun/Composants/Surface.swift",
         "par .surface(contour:) — le fond, le rayon de la charte et le filet, écrits une fois",
+    ),
+    "barres": (
+        re.compile(r"\.?safeAreaBar\("),
+        "CoproFirst/Commun/MiseEnPage/BarreSousLeTitre.swift",
+        "par .barreSousLeTitre { … } — la barre au-dessus du contenu, le grand titre net",
     ),
     "depliages": (
         re.compile(r"accessibilityHint\([^)]*(?:\"(?:Déplie|Replie)|\.(?:deplier|replier)\b)"),
@@ -263,6 +272,11 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", ".rotationEffect(.degrees(ouvert ? 90 : 0))\n}\n.depliage(ouvert: ouvert, deplier: d, replier: r)"): set(),
         ("CoproFirst/V.swift", ".rotationEffect(.degrees(a ? 180 : 0))\n.rotationEffect(.degrees(b ? 180 : 0))\n.depliage(ouvert: a, deplier: d, replier: r)"): {"etats"},
         ("CoproFirst/V.swift", ".rotationEffect(.degrees(45))"): set(),
+        # La barre des onglets de Ma résidence avant #648.
+        ("CoproFirst/V.swift", "safeAreaBar(edge: .top, spacing: 0, content: contenu)"): {"barres"},
+        ("CoproFirst/V.swift", "content.safeAreaBar(edge: .top, spacing: 0) { barre() }"): {"barres"},
+        ("CoproFirst/V.swift", ".barreSousLeTitre { BandeauHorsLigne() }"): set(),
+        ("CoproFirst/V.swift", ".safeAreaInset(edge: .top, spacing: 0) { BandeauHorsLigne() }"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }
@@ -292,7 +306,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 
