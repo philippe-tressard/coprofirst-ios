@@ -58,6 +58,8 @@ struct OngletContrats: View {
             contrat: contrat, prestataire: donnees.prestataires.first { $0.id == contrat.prestataireId },
             archive: archive, installation: installation, service: service, gestes: gestes,
             deplie: Binding(get: { deplie == contrat.id }, set: { deplie = $0 ? contrat.id : nil }))
+        // Un autre nombre servi (une actualisation) : la carte relit sa liste (#636).
+        .id(contrat.nbDocuments)
     }
 
     /// Le résumé en tête : actifs, sans échéance. Le site compte aussi les visites
@@ -95,6 +97,7 @@ private struct CarteContrat: View {
     let gestes: GestesAvis
     @Binding var deplie: Bool
     @State private var documents: [DocumentContrat]?
+    @State private var lectureEchouee = false
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -110,10 +113,14 @@ private struct CarteContrat: View {
         }
         .task(id: deplie) {
             guard documents == nil, contrat.lireLesDocuments(deplie: deplie) else { return }
+            lectureEchouee = false
             let lus = try? await service.documents(contrat: contrat.id, dans: installation)
-            // Une lecture qui échoue dit « Aucun document », comme avant, jamais une roue sans
-            // fin ; une lecture ANNULÉE (la carte quitte l'écran) ne fige rien (#636).
-            if !Task.isCancelled { documents = lus ?? [] }
+            // Une lecture ANNULÉE (la carte quitte l'écran) ne fige rien ; une lecture qui
+            // échoue garde le nombre servi, sans roue sans fin, et se relit au dépliage
+            // suivant (#636).
+            guard !Task.isCancelled else { return }
+            documents = lus
+            lectureEchouee = lus == nil
         }
     }
 
@@ -184,9 +191,8 @@ private struct CarteContrat: View {
                 Text(TexteDuSite.riche(notes)).font(.subheadline).tint(palette.primary)
             }
             Text(TextesPrestataires.documents(nombreDeDocuments ?? 0)).styleLibelle().padding(.top, 4)
-            if documents == nil, (nombreDeDocuments ?? 0) > 0 {
-                ProgressView().frame(minHeight: Mise.cible)
-            } else if let documents, !documents.isEmpty {
+            switch AffichageDesDocuments(documents, nombre: nombreDeDocuments, echec: lectureEchouee) {
+            case .liste(let documents):
                 ForEach(documents) { document in
                     let aOuvrir = DocumentAOuvrir(id: document.id, nom: document.fichierNom, titre: document.titre)
                     LienDeFiche(valeur: aOuvrir) {
@@ -196,8 +202,12 @@ private struct CarteContrat: View {
                     .tint(palette.primary)
                     .rangeeChoisie(aOuvrir, debord: Mise.debordChoisi)
                 }
-            } else {
+            case .aucun:
                 Text(TextesPrestataires.aucunDocument).font(.subheadline).foregroundStyle(palette.textMuted)
+            case .enLecture:
+                ProgressView().frame(minHeight: Mise.cible)
+            case .rien:
+                EmptyView()
             }
             // Noter le prestataire depuis son contrat (`CarteContrat.svelte`) : le conseil
             // syndical, et seulement s'il y a un intervenant à noter.

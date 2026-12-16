@@ -49,3 +49,14 @@ private func contrats(_ route: String, _ corps: String, archives: Bool = false) 
     lu.nbDocuments = nil
     #expect(lu.lireLesDocuments(deplie: false), "sans nombre servi : la lecture d'avant, à l'ouverture")
 }
+
+/// Une lecture qui échoue ne contredit pas le nombre servi : ni « Aucun document », ni une roue
+/// sans fin (#636, revue de code).
+@Test func uneLectureEchoueeGardeLeNombreServi() {
+    let piece = DocumentContrat(id: 1, titre: "Contrat signé", fichierNom: "contrat.pdf")
+    #expect(AffichageDesDocuments([piece], nombre: 1, echec: false) == .liste([piece]))
+    #expect(AffichageDesDocuments(nil, nombre: 2, echec: false) == .enLecture)
+    #expect(AffichageDesDocuments(nil, nombre: 2, echec: true) == .rien, "le nombre servi reste dit")
+    #expect(AffichageDesDocuments([], nombre: 0, echec: false) == .aucun)
+    #expect(AffichageDesDocuments(nil, nombre: nil, echec: true) == .aucun, "sans nombre servi : comme avant")
+}

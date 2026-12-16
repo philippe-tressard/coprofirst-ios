@@ -109,6 +109,24 @@ struct Contrat: Hashable, Sendable, Identifiable {
     }
 }
 
+/// Ce que le détail d'un contrat montre sous « N documents » (#636) : la liste lue ; « Aucun
+/// document » quand il n'y en a pas (ou, sans nombre servi, tant qu'elle n'est pas lue, comme
+/// avant) ; la roue pendant la lecture ; rien après un échec — le nombre servi reste dit, et
+/// la liste se relit au dépliage suivant.
+enum AffichageDesDocuments: Equatable {
+    case liste([DocumentContrat]), aucun, enLecture, rien
+
+    init(_ documents: [DocumentContrat]?, nombre: Int?, echec: Bool) {
+        if let documents, !documents.isEmpty {
+            self = .liste(documents)
+        } else if (nombre ?? 0) == 0 {
+            self = .aucun
+        } else {
+            self = echec ? .rien : .enLecture
+        }
+    }
+}
+
 struct Equipement: Hashable, Sendable {
     let code: String
     var libelle: String
