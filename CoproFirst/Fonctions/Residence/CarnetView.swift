@@ -25,13 +25,23 @@ enum TextesCarnet {
         Langue.texte("Le bilan de l'exercice, réservé au conseil syndical, se consulte sur le site.")
     }
 
-    /// « 2 visites attendues » : le compte en gras, le reste de la phrase ensuite. Une clé par
+    /// « 2 visites attendues » : le compte, mis en valeur dans `echeanceDepassee`. Une clé par
     /// nombre : l'anglais a son pluriel.
-    static func visitesAttendues(_ n: Int) -> String {
-        n > 1 ? Langue.texte("\(String(n)) visites attendues") : Langue.texte("1 visite attendue")
+    static func visitesAttendues(_ n: Int, dans langue: Langue? = nil) -> String {
+        n > 1
+            ? Langue.texte("\(String(n)) visites attendues", dans: langue)
+            : Langue.texte("1 visite attendue", dans: langue)
     }
 
-    static var echeanceDepassee: String { Langue.texte("dont l'échéance est dépassée :") }
+    /// « ⚠️ **2 visites attendues** dont l'échéance est dépassée : » — UNE phrase, le compte en
+    /// gras par sa variable : l'anglais a son ordre (`{visites} past their due date:`, la phrase
+    /// entière du site, `PhraseBalisee`, coprofirst#3422, #624).
+    static func echeanceDepassee(_ n: Int, dans langue: Langue? = nil) -> AttributedString {
+        let visites = visitesAttendues(n, dans: langue)
+        var phrase = AttributedString(Langue.texte("\(visites) dont l'échéance est dépassée :", dans: langue))
+        if let valeur = phrase.range(of: visites) { phrase[valeur].inlinePresentationIntent = .stronglyEmphasized }
+        return AttributedString("⚠️ ") + phrase
+    }
     /// Sous « Contrat », dans la gouttière : un contrat qui n'a pas encore commencé (#259).
     static var aVenir: String { Langue.texte("À venir") }
 
@@ -134,7 +144,7 @@ private struct EncartAlerte: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("⚠️ **\(TextesCarnet.visitesAttendues(entrees.count))** \(TextesCarnet.echeanceDepassee)")
+            Text(TextesCarnet.echeanceDepassee(entrees.count))
             ForEach(entrees) { entree in
                 Text("• \(entree.libelle)" + (entree.alerte.map { "\(Separateur.tiret)\($0)" } ?? ""))
                     .font(.subheadline)

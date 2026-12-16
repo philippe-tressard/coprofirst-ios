@@ -20,9 +20,9 @@ struct CommunauteView: View {
             .background(palette.bg)
             .navigationTitle(titre)
             .titreDeMenu()
-            .modifier(BarreEnHaut(visible: etat.onglets.count > 1) {
-                BarreRubriques(onglets: etat.onglets, choisi: $etat.onglet)
-            })
+            .barreSousLeTitre {
+                if etat.onglets.count > 1 { BarreRubriques(onglets: etat.onglets, choisi: $etat.onglet) }
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) { BandeauCommunaute(bandeau: $etat.bandeau) }
             .toolbar {
                 PastilleOuSuisJe(installation: installation, cloche: true)
@@ -158,27 +158,6 @@ private struct BarreRubriques: View {
         .overlay(alignment: .bottom) { Rectangle().fill(palette.border).frame(height: 1) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("communaute.onglets")
-    }
-}
-
-/// La barre des rubriques sous le titre. Sous iOS 26, `safeAreaBar` : le contenu qui
-/// défile dessous reçoit l'effet de bord du système. Avant, un encart au fond de la page,
-/// qui s'arrête à la barre et ne remonte pas sous le grand titre.
-private struct BarreEnHaut<Barre: View>: ViewModifier {
-    let visible: Bool
-    @ViewBuilder let barre: () -> Barre
-    @Environment(\.palette) private var palette
-
-    func body(content: Content) -> some View {
-        if !visible {
-            content
-        } else if #available(iOS 26, *) {
-            content.safeAreaBar(edge: .top, spacing: 0) { barre() }
-        } else {
-            content.safeAreaInset(edge: .top, spacing: 0) {
-                barre().background(palette.bg, ignoresSafeAreaEdges: [])
-            }
-        }
     }
 }
 
