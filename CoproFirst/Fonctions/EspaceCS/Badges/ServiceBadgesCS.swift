@@ -44,9 +44,11 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
 
     var id: String { "\(type.rawValue)-\(numero)" }
 
-    /// L'ordre « par porteur » du site : le rang servi, les lignes sans porteur en dernier.
+    /// L'ordre « par porteur » du site : le rang servi, SEUL (#659). Le serveur range le
+    /// stock en dernier ; trier à part les lignes sans `porteurId` rejetait en fin les
+    /// badges du lot sans détenteur.
     static func parPorteur(_ a: AccesDuParc, _ b: AccesDuParc) -> Bool {
-        ((a.porteurId == nil) ? 1 : 0, a.porteurRang) < ((b.porteurId == nil) ? 1 : 0, b.porteurRang)
+        a.porteurRang < b.porteurRang
     }
 }
 
