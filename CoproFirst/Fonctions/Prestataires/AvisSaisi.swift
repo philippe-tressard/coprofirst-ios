@@ -187,7 +187,6 @@ enum TextesSaisieAvis {
     static var titreNoter: String { Langue.texte("Noter") }
     static var modifier: String { Langue.texte("Modifier cet avis") }
     static var retirer: String { Langue.texte("Retirer cet avis") }
-    static var gestes: String { Langue.texte("Gestes de l'avis") }
     static var etatGroupe: String { Langue.texte("État de l'intervention") }
     static var pointsForts: String { Langue.texte("Points forts") }
     static var pointsFaibles: String { Langue.texte("Points faibles") }
@@ -205,7 +204,6 @@ enum TextesSaisieAvis {
     static var enregistree: String { Langue.texte("Notation enregistrée") }
     static var modifie: String { Langue.texte("Avis modifié") }
     static var retire: String { Langue.texte("Avis retiré.") }
-    static var suppressionImpossible: String { Langue.texte("Suppression impossible") }
 
     // Le choix de l'affaire (`ChoixAffaireAvis.svelte`)
     static var affaireConcernee: String { Langue.texte("Affaire concernée") }

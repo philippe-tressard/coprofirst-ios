@@ -5,6 +5,8 @@
 # réunissent dans l'agrégat, qui refuse une clé que plus aucune app n'emploie. Un job sauté par
 # la portée lue n'en laisse pas : non jugé, dit en avertissement — jamais vert en silence. Un
 # motif sans artefact ne fait pas échouer le téléchargement (download-artifact v8.0.2).
+# Une clé que garde une déclaration morte (`static var` jamais lu) compte « employée » : le
+# compilateur l'extrait quand même. `scripts/verifier-textes-morts.py` la refuse en amont (#602).
 name: Aucune clé morte au catalogue
 description: Les clés des apps construites, réunies ; une clé que plus aucune app n'emploie est refusée
 runs:
