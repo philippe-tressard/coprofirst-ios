@@ -266,6 +266,7 @@ schemes:
         "Info.plist cité par une autre clé": (["CoproFirstTV/Info.plist"], sorted(set(SOCLE) | set(JOBS["tv"]))),
         "inconnu : tout": (["Paquets/ClientAPI/Package.swift"], list(TOUS)),
         "project.yml : tout": (["project.yml"], list(TOUS)),
+        "une inclusion de project.yml : tout": (["project-montre.yml"], list(TOUS)),
         "un script : tout": (["scripts/tests-simulateur.sh"], list(TOUS)),
         "liste vide : tout": ([], list(TOUS)),
         "documentation seule : rien": (["README.md", "docs/guide.html"], []),
