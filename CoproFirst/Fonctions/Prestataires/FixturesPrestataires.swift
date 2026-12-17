@@ -59,7 +59,7 @@ enum FixturesPrestataires {
            "frequence_type": "mois", "frequence_valeur": 1, "frequence_libelle": "↺ Mensuel",
            "prochaine_visite": "2026-11-18", "actif": true,
            "notes": "<p>Visite mensuelle ; remplacement des câbles prévu en 2027.</p>",
-           "resilie_le": null, "remplace_par_id": null, "resilie": false, "remplace": []},
+           "resilie_le": null, "remplace_par_id": null, "resilie": false, "remplace": [], "nb_documents": 1},
           {"id": 2, "copropriete_id": 1, "prestataire_id": 2, "type_equipement": "incendie",
            "libelle": "Vérification des extincteurs", "date_debut": "2023-06-01", "frequence_type": "fois_par_an",
            "frequence_valeur": 1, "frequence_libelle": "↺ 1×/an", "prochaine_visite": "2026-09-30",
@@ -68,16 +68,16 @@ enum FixturesPrestataires {
            "remplace_par": {"id": 4, "libelle": "Vérification des extincteurs", "prestataire_id": 5,
                             "prestataire_nom": "Protection Incendie Exemple", "date_debut": "2026-12-01",
                             "resilie_le": null},
-           "remplace": []},
+           "remplace": [], "nb_documents": 0},
           {"id": 3, "copropriete_id": 1, "prestataire_id": 3, "type_equipement": "autre",
-           "libelle": "Abonnement eau froide", "date_debut": "2020-01-01", "actif": true},
+           "libelle": "Abonnement eau froide", "date_debut": "2020-01-01", "actif": true, "nb_documents": 0},
           {"id": 4, "copropriete_id": 1, "prestataire_id": 5, "type_equipement": "incendie",
            "libelle": "Vérification des extincteurs", "date_debut": "2026-12-01", "frequence_type": "fois_par_an",
            "frequence_valeur": 1, "frequence_libelle": "↺ 1×/an", "prochaine_visite": "2026-12-15",
            "actif": true, "resilie_le": null, "remplace_par_id": null, "resilie": false,
            "remplace": [{"id": 2, "libelle": "Vérification des extincteurs", "prestataire_id": 2,
                          "prestataire_nom": "Contrôles Sécurité Exemple", "date_debut": "2023-06-01",
-                         "resilie_le": "2026-11-30"}]}
+                         "resilie_le": "2026-11-30"}], "nb_documents": 0}
         ]
         """#
 
