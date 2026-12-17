@@ -23,11 +23,16 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     let numero: Int
     var code: String
     var porteurNom: String
-    /// Le rang du porteur parmi tous les comptes, nom PUIS prénom, comparable entre
-    /// Vigik et télécommandes (#55) : le tri « par porteur » le lit, jamais `porteurNom`
-    /// (qui commence par le prénom). Sans porteur (`porteurId` nul) : en dernier.
+    /// Le rang du porteur affiché, nom PUIS prénom, comparable entre Vigik et
+    /// télécommandes (#55) : le tri « par porteur » le lit, jamais `porteurNom` (qui
+    /// commence par le prénom). Le serveur le calcule parmi toutes les personnes connues,
+    /// comptes et fichier des lots (contrat 3.10.0, coprofirst#3607) ; sans personne à
+    /// nommer, il suit le dernier — au plancher aussi, pour toute ligne sans compte.
     var porteurRang: Int
     var porteurId: Int?
+    /// Nommé par le fichier des lots, faute de compte (`porteur_sans_compte`, contrat
+    /// 3.10.0, #659) : une pastille, comme le site. Au-dessous, la mention est dans le nom.
+    var porteurSansCompte = false
     var lotLibelle: String?
     var statut: String
     var chezLocataire: Bool
@@ -39,35 +44,40 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
 
     var id: String { "\(type.rawValue)-\(numero)" }
 
-    /// L'ordre « par porteur » du site : le rang servi, les lignes sans porteur en dernier.
+    /// L'ordre « par porteur » du site : le rang servi, SEUL (#659). Le serveur range le
+    /// stock en dernier ; trier à part les lignes sans `porteurId` rejetait en fin les
+    /// badges du lot sans détenteur.
     static func parPorteur(_ a: AccesDuParc, _ b: AccesDuParc) -> Bool {
-        ((a.porteurId == nil) ? 1 : 0, a.porteurRang) < ((b.porteurId == nil) ? 1 : 0, b.porteurRang)
+        a.porteurRang < b.porteurRang
     }
 }
 
 extension ServiceAPI: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         let client = client(installation.adresse)
-        async let vigiks = appeler { try await client.getAccesAdminVigiks() }
-        async let telecommandes = appeler { try await client.getAccesAdminTelecommandes() }
+        // Le corps gardé : `porteur_sans_compte` s'y relit au-dessus du plancher (#659).
+        async let vigiks = appeler { try await CorpsServi.garder { try await client.getAccesAdminVigiks() } }
+        async let telecommandes = appeler {
+            try await CorpsServi.garder { try await client.getAccesAdminTelecommandes() }
+        }
         return try Self.lus(.vigik, await vigiks) + Self.lus(.telecommande, await telecommandes)
     }
 
     private static func lus(
-        _ type: TypeAcces, _ servie: Operations.GetAccesAdminVigiks.Output
+        _ type: TypeAcces, _ servie: (sortie: Operations.GetAccesAdminVigiks.Output, corps: Data?)
     ) throws -> [AccesDuParc] {
-        switch servie {
-        case .ok(let ok): return try ok.body.json.map { AccesDuParc(type, $0) }
+        switch servie.sortie {
+        case .ok(let ok): return AccesDuParc.lus(type, try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
     }
 
     private static func lus(
-        _ type: TypeAcces, _ servie: Operations.GetAccesAdminTelecommandes.Output
+        _ type: TypeAcces, _ servie: (sortie: Operations.GetAccesAdminTelecommandes.Output, corps: Data?)
     ) throws -> [AccesDuParc] {
-        switch servie {
-        case .ok(let ok): return try ok.body.json.map { AccesDuParc(type, $0) }
+        switch servie.sortie {
+        case .ok(let ok): return AccesDuParc.lus(type, try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -82,6 +92,26 @@ extension AccesDuParc {
             statut: acces.statut.brute,
             chezLocataire: acces.chezLocataire, perimetreLibelle: acces.perimetreLibelle)
     }
+
+    /// Une liste servie, par le type généré — le MÊME branchement pour le service réel et
+    /// l'API simulée. `corps` : la liste telle que servie, où se relit
+    /// `porteur_sans_compte` au-dessus du plancher (#659). Une liste à la fois : les
+    /// numéros des badges et des télécommandes se chevauchent.
+    static func lus(_ type: TypeAcces, _ generes: [Components.Schemas.AccesAdminOut], corps: Data?) -> [AccesDuParc] {
+        let champs = Relecture.auDessusDuPlancher(parLigne: ChampsAccesDuParc.self, corps: corps)
+        return generes.map { lu in
+            var acces = AccesDuParc(type, lu)
+            acces.porteurSansCompte = champs[lu.id]?.porteurSansCompte ?? false
+            return acces
+        }
+    }
+}
+
+/// Ce que `AccesAdminOut` sert au-dessus du plancher (contrat 3.10.0, coprofirst#3609) :
+/// relu dans le corps servi (`CorpsServi.garder`), tous les champs facultatifs.
+struct ChampsAccesDuParc: Decodable, Identifiable, Sendable {
+    let id: Int
+    let porteurSansCompte: Bool?
 }
 
 #if DEBUG
