@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), front/src/lib/pages.ts#PAGES et front/src/lib/flux.ts#TITRE_FIL (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), front/src/lib/pages.ts#PAGES et front/src/lib/flux.ts#TITRE_FIL (tables-clients.json).
 
 /// Les pages de navigation du site, dans l'ordre par défaut ; `pages_order` le remplace.
 enum PagesParDefaut {
@@ -11,7 +11,7 @@ enum PagesParDefaut {
         [
             PageDeNavigation(id: "tableau-de-bord", route: "/tableau-de-bord", libelle: Langue.texte("Accueil"), titre: Langue.texte("Tableau de bord"), icone: "layout-dashboard", acces: "tous"),
             PageDeNavigation(id: "residence", route: "/residence", libelle: Langue.texte("Résidence"), titre: Langue.texte("Ma résidence"), icone: "building-2", acces: "tous"),
-            PageDeNavigation(id: "mes-demandes", route: "/tickets", libelle: Langue.texte("Affaires"), titre: Langue.texte("Mes affaires"), icone: "message-square-text", acces: "tous"),
+            PageDeNavigation(id: "mes-demandes", route: "/tickets", libelle: Langue.texte("Dossiers"), titre: Langue.texte("Mes dossiers"), icone: "message-square-text", acces: "tous"),
             PageDeNavigation(id: "mon-lot", route: "/mon-lot", libelle: Langue.texte("Mes lots & accès"), titre: Langue.texte("Mes lots & accès"), icone: "key-round", acces: "tous"),
             PageDeNavigation(id: "annuaire", route: "/annuaire", libelle: Langue.texte("Annuaire"), titre: Langue.texte("Annuaire"), icone: "users", acces: "tous"),
             PageDeNavigation(id: "prestataires", route: "/prestataires", libelle: Langue.texte("Prestataires"), titre: Langue.texte("Prestataires"), icone: "hard-hat", acces: "cs"),

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), api/app/utils/manuel_pdf.py#CHEMINS_DU_MANUEL (constantes-clients.json).
+// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), api/app/utils/manuel_pdf.py#CHEMINS_DU_MANUEL (constantes-clients.json).
 
 /// Le manuel utilisateur, un document par langue, aux mêmes ancres (coprofirst#3339).
 enum CheminsDuManuel {
