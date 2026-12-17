@@ -269,9 +269,26 @@ passer() {
   return "$code"
 }
 
+# Le dossier des résultats s'écrit, et chaque fichier nommé s'y relit : sinon rien ne se juge
+# (#663 ; le 16/12/2026, `.build/Resultats` refusait tout, « Operation not permitted », et le
+# passage enchaînait ses étapes sur des fichiers absents). INCONNU, le fichier et l'erreur nommés.
+resultats_lisibles() {
+  local f erreur sonde=$RESULTATS/.sonde
+  if ! erreur=$({ : > "$sonde" && cat "$sonde" > /dev/null && rm -f "$sonde"; } 2>&1); then
+    echo "❓ INCONNU : $RESULTATS ne s'écrit pas — ${erreur:-refusé}. Rien n'est jugé (#663)." >&2
+    return 2
+  fi
+  for f in "$@"; do
+    erreur=$(cat "$f" 2>&1 > /dev/null) && continue
+    echo "❓ INCONNU : $f ne se relit pas — ${erreur:-refusé}. Rien n'est jugé (#663)." >&2
+    return 2
+  done
+}
+
 jouer_passage() {
   local RESUME=${GITHUB_STEP_SUMMARY:-$RESULTATS/resume.md} motif
   rm -rf "$RESULTATS" && mkdir -p "$RESULTATS" || return 2
+  resultats_lisibles || return 2
   if [ -z "${DESTINATION:-}" ]; then
     # APPAREIL=ipad : un iPad Pro 13 pouces de série (#220) ; tv : une Apple TV (#218) ;
     # montre : une Apple Watch Series (#226). OS_SIMULATEUR : le système (#287).
@@ -323,6 +340,7 @@ jouer_passage() {
   local debut=$SECONDS code seuls decision
   lancer "$RESULTATS/tests.log" "$premier" "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
   code=$?
+  resultats_lisibles "$RESULTATS/code" "$RESULTATS/tests.log" || return 2
   # Le runner n'a pas démarré (#50, « AX loaded notification »), ou le simulateur n'a jamais lancé
   # l'app (#591) : aucun test n'a joué l'app. Le passage se rejoue UNE fois, sans rebuild,
   # simulateur redémarré, déclaré — même coupé au silence, jamais à l'échéance du job — et c'est la
@@ -338,6 +356,7 @@ jouer_passage() {
     [ "${PIPESTATUS[0]}" -eq 0 ] || return 2
     lancer "$RESULTATS/tests.log" test-without-building "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
     code=$?
+    resultats_lisibles "$RESULTATS/code" "$RESULTATS/tests.log" || return 2
     relance_faite=oui
   fi
   [ ! -e "$RESULTATS/coupe" ] || return 2
@@ -385,6 +404,7 @@ jouer_passage() {
   lancer "$RESULTATS/relance.log" test-without-building "${communs[@]}" "${relance[@]}" \
     -resultBundlePath "$RESULTATS/relance.xcresult"
   code=$?
+  resultats_lisibles "$RESULTATS/code" "$RESULTATS/relance.log" || return 2
   [ ! -e "$RESULTATS/coupe" ] || return 2
   python3 -I scripts/bilan_tests_ui.py lenteurs "$RESULTATS/relance.log" "$RESUME"
   if [ "$code" -ne 0 ]; then
