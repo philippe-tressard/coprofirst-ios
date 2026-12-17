@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 # Les onglets du site
 
 GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN.
-Source : philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), `front/src/lib/pages.ts#PAGES` (tables-clients.json).
+Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), `front/src/lib/pages.ts#PAGES` (tables-clients.json).
 
 Chaque ligne doit être classée dans [PARITE.md](PARITE.md) — `scripts/verifier-parite.py` refuse sinon. « — » : une page sans onglets.
 

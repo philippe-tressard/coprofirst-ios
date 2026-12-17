@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), front/src/lib/theme.ts#COOKIE_THEME, front/src/lib/theme.ts#THEME_PAR_DEFAUT, front/src/lib/theme.ts#OPTIONS_THEME, front/src/lib/preferences.ts#CANAUX_NOTIFS, front/src/lib/roles.ts#STATUTS_DEMANDABLES (tables-clients.json) ; api/app/utils/preferences_mail.py#DEFAUTS, api/app/utils/mots_de_passe.py#LONGUEUR_MIN_MOT_DE_PASSE, api/app/auth/mot_de_passe_a_changer.py#MOTIF (constantes-clients.json).
+// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), front/src/lib/theme.ts#COOKIE_THEME, front/src/lib/theme.ts#THEME_PAR_DEFAUT, front/src/lib/theme.ts#OPTIONS_THEME, front/src/lib/preferences.ts#CANAUX_NOTIFS, front/src/lib/roles.ts#STATUTS_DEMANDABLES (tables-clients.json) ; api/app/utils/preferences_mail.py#DEFAUTS, api/app/utils/mots_de_passe.py#LONGUEUR_MIN_MOT_DE_PASSE, api/app/auth/mot_de_passe_a_changer.py#MOTIF (constantes-clients.json).
 
 /// Ce que le site écrit du Profil et que le contrat ne sert pas.
 enum TablesProfil {

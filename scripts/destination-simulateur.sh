@@ -14,8 +14,10 @@
 # avec `OS_SIMULATEUR`.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-LISTE=$(xcrun simctl list devices available -j) \
-  || { echo "❓ INCONNU : simctl ne liste pas les simulateurs" >&2; exit 2; }
+# Borné (#658) : un simctl qui attend `xcodebuild -runFirstLaunch` a tenu le verrou 80 min.
+LISTE=$(python3 -I scripts/borne.py "${LIMITE_SIMCTL:-600}" "simctl list" -- \
+    "${XCRUN:-xcrun}" simctl list devices available -j) \
+  || { echo "❓ INCONNU : simctl ne liste pas les simulateurs (sans réponse en ${LIMITE_SIMCTL:-600} s ?)" >&2; exit 2; }
 UDID=$(python3 -I scripts/destination_simulateur.py "$@" <<< "$LISTE") || exit $?
 PLATEFORME=iOS
 [ "${1:-}" = --tv ] && PLATEFORME=tvOS

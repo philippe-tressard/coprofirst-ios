@@ -106,9 +106,10 @@ final class ParcoursUITests: XCTestCase {
         // Un toucher perdu sous charge se reprend, déclaré (#183 ; échantillon iPad de #312).
         app.toucher(app.buttons["pastille.residence"], jusqua: roles)
 
-        app.buttons["residence.deconnecter"].tap()
         // La feuille d'action expose son bouton deux fois (feuille et menu) : le premier.
         let confirmer = app.buttons["sortie.confirmer"].firstMatch
+        // Jusqu'à la feuille : nu, un toucher perdu sur l'échantillon iPad la laissait fermée (#670).
+        app.toucher(app.buttons["residence.deconnecter"], jusqua: confirmer)
         XCTAssertTrue(confirmer.apparait(), "le geste se confirme")
         app.toucher(confirmer)
 

@@ -1,5 +1,5 @@
 {
-  "source": "philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
+  "source": "philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
   "version": "1.2.0",
   "termes": {
     "affaire": {
