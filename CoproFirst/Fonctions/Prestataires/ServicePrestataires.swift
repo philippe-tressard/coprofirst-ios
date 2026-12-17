@@ -95,6 +95,36 @@ struct Contrat: Hashable, Sendable, Identifiable {
     var notes: String?
     /// La résiliation et le remplacement servis (contrat 1.29.0, #185).
     var remplacement = RemplacementContrat()
+    /// Le nombre de documents que le compte verrait (`nb_documents`, contrat 3.9.0, #636), lu par
+    /// le type généré depuis le plancher v3.153.2 (#638). Facultatif au contrat : `nil`, la carte lit
+    /// la liste à son ouverture, comme avant.
+    var nbDocuments: Int?
+
+    /// La carte lit la liste des documents au DÉPLIAGE quand le serveur sert leur nombre
+    /// (#636), jamais quand il en annonce 0 ; sans nombre servi (`nil`), elle la lit dès
+    /// l'ouverture, pour la capsule « 📄 N », comme avant.
+    func lireLesDocuments(deplie: Bool) -> Bool {
+        guard let nbDocuments else { return true }
+        return deplie && nbDocuments > 0
+    }
+}
+
+/// Ce que le détail d'un contrat montre sous « N documents » (#636) : la liste lue ; « Aucun
+/// document » quand il n'y en a pas (ou, sans nombre servi, tant qu'elle n'est pas lue, comme
+/// avant) ; la roue pendant la lecture ; rien après un échec — le nombre servi reste dit, et
+/// la liste se relit au dépliage suivant.
+enum AffichageDesDocuments: Equatable {
+    case liste([DocumentContrat]), aucun, enLecture, rien
+
+    init(_ documents: [DocumentContrat]?, nombre: Int?, echec: Bool) {
+        if let documents, !documents.isEmpty {
+            self = .liste(documents)
+        } else if (nombre ?? 0) == 0 {
+            self = .aucun
+        } else {
+            self = echec ? .rien : .enLecture
+        }
+    }
 }
 
 struct Equipement: Hashable, Sendable {
