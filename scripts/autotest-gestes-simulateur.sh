@@ -63,11 +63,13 @@ autotest_gestes() {
   passage Q & a=$!
   jusqua test -f "$d/pid-test" || echo "❌ le passage Q n'a pas lancé ses tests"
   chmod a-w "$d/r-Q"; rm -f "$d/retenir"
-  fin "$a"
-  attendu "sortie d'un dossier des résultats refusé" "$?" 2
+  fin "$a"; s=$?
+  chmod u+w "$d/r-Q"
+  attendu "sortie d'un dossier des résultats refusé" "$s" 2
   attendu "étapes jouées après le refus" "$(grep -c '^xcresulttool' "$d/appels" 2>/dev/null)" 0
   grep -q "r-Q ne s.écrit pas" "$d/Q.txt" \
     || { echo "❌ un dossier des résultats refusé ne se dit pas"; rate=$((rate + 1)); }
+  grep -q "^\*\*INCONNU (#663)\*\* : .*r-Q" "$d/resume-Q.md" \
+    || { echo "❌ un dossier des résultats refusé ne se dit pas au résumé du job"; rate=$((rate + 1)); }
   [ ! -e "$d/verrou" ] || { echo "❌ le verrou n'est pas rendu après un refus des résultats"; rate=$((rate + 1)); }
-  chmod u+w "$d/r-Q"
 }

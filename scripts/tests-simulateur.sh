@@ -272,17 +272,26 @@ passer() {
 # Le dossier des résultats s'écrit, et chaque fichier nommé s'y relit : sinon rien ne se juge
 # (#663 ; le 16/12/2026, `.build/Resultats` refusait tout, « Operation not permitted », et le
 # passage enchaînait ses étapes sur des fichiers absents). INCONNU, le fichier et l'erreur nommés.
+# Un passage coupé (`coupe`) a déjà dit sa cause : un fichier qu'il n'a pas écrit n'est pas un refus.
 resultats_lisibles() {
   local f erreur sonde=$RESULTATS/.sonde
   if ! erreur=$({ : > "$sonde" && cat "$sonde" > /dev/null && rm -f "$sonde"; } 2>&1); then
-    echo "❓ INCONNU : $RESULTATS ne s'écrit pas — ${erreur:-refusé}. Rien n'est jugé (#663)." >&2
+    inconnu_resultats "$RESULTATS ne s'écrit pas — ${erreur:-refusé}"
     return 2
   fi
   for f in "$@"; do
+    [ -e "$f" ] || [ ! -e "$RESULTATS/coupe" ] || continue
     erreur=$(cat "$f" 2>&1 > /dev/null) && continue
-    echo "❓ INCONNU : $f ne se relit pas — ${erreur:-refusé}. Rien n'est jugé (#663)." >&2
+    inconnu_resultats "$f ne se relit pas — ${erreur:-refusé}"
     return 2
   done
+}
+
+# Dit sur la sortie d'erreur ET au résumé (en CI, celui du job ; au poste, il vit dans le
+# dossier refusé, d'où l'erreur ignorée).
+inconnu_resultats() {
+  echo "❓ INCONNU : $1. Rien n'est jugé (#663)." >&2
+  echo "**INCONNU (#663)** : $1. Rien n'est jugé." >> "${RESUME:-/dev/null}" 2>/dev/null || true
 }
 
 jouer_passage() {
