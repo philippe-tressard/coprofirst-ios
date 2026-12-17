@@ -148,7 +148,7 @@ An account in a residence equipped with CoproFirst is required. CoproFirst is fr
 
 ### Apple TV privacy policy
 
-Traduction de la « Politique de confidentialité Apple TV » de `confidentialite.md` §9, à
+Traduction de la « Politique de confidentialité Apple TV » de `confidentialite-apple-tv.md`, à
 la même version ; elle dit ce que fait `CoproFirstTV/`.
 
 ```text

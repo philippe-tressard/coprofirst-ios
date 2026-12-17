@@ -47,6 +47,9 @@ from typing import Callable
 
 RACINE = Path(__file__).resolve().parent.parent
 FICHE = ".claude/skills/publication-app-store/confidentialite.md"
+#: Ses annexes, une par plateforme (#611) : jugées avec elle, comme un seul texte.
+ANNEXES = (".claude/skills/publication-app-store/confidentialite-apple-tv.md",
+           ".claude/skills/publication-app-store/confidentialite-apple-watch.md")
 MANIFESTE = "CoproFirst/PrivacyInfo.xcprivacy"
 RESOLU = "Paquets/ClientAPI/Package.resolved"
 CONSTRUIT = "Paquets/ClientAPI/.build"
@@ -374,20 +377,29 @@ def sources_du_paquet(epingle: dict) -> dict[str, str] | None:
         for f in (dossier / "Sources").rglob("*.swift")}
 
 
+def fiche_entiere(lire: Callable[[str], str | None]) -> str:
+    """La fiche et ses annexes, en un texte ; une pièce absente : `ValueError` (INCONNU)."""
+    pieces = {chemin: lire(chemin) for chemin in (FICHE, *ANNEXES)}
+    absentes = [chemin for chemin, texte in pieces.items() if texte is None]
+    if absentes:
+        raise ValueError(f"fiche incomplète, non suivie par git : {', '.join(absentes)}")
+    return "\n".join(pieces.values())
+
+
 def lire_le_depot() -> Etat:
     suivis = subprocess.run(
         ["git", "ls-files", "--cached"], cwd=RACINE, capture_output=True, text=True, check=True).stdout.splitlines()
     suivis = {f for f in suivis if (RACINE / f).is_file()}
     lire = lambda chemin: (RACINE / chemin).read_text(encoding="utf-8") if chemin in suivis else None  # noqa: E731
     code = {f: lire(f) for f in suivis if f.startswith(CODE) and f.endswith(".swift")}
-    if not code or FICHE not in suivis:
-        raise ValueError("le code de l'app ou la fiche ne sont pas suivis par git")
+    if not code:
+        raise ValueError("le code de l'app n'est pas suivi par git")
     epingles = json.loads(lire(RESOLU))["pins"]
     generes = list((RACINE / CONSTRUIT / "plugins").rglob("GeneratedSources/*.swift"))
     with open(RACINE / MANIFESTE, "rb") as flux:
         manifeste = plistlib.load(flux)
     return Etat(
-        manifeste=manifeste, fiche=lire(FICHE), projet=lire("project.yml"), code=code, lire=lire,
+        manifeste=manifeste, fiche=fiche_entiere(lire), projet=lire("project.yml"), code=code, lire=lire,
         resolu={p["identity"]: p["state"]["revision"] for p in epingles},
         paquets={p["identity"]: s for p in epingles if (s := sources_du_paquet(p)) is not None},
         genere={f.name: f.read_text(encoding="utf-8") for f in generes} or None,
@@ -409,7 +421,7 @@ def main() -> int:
     for faute in fautes:
         print(f"❌ {faute}")
     if fautes:
-        print(f"── manifeste : {MANIFESTE} ; fiche : {FICHE}")
+        print(f"── manifeste : {MANIFESTE} ; fiche : {FICHE} et ses annexes ({', '.join(ANNEXES)})")
         return 1
     lues = tables(etat.fiche)
     embarques = [l for l in lues["paquets"] if l[2].strip("* ") == "embarqué"]

@@ -63,7 +63,7 @@ CONFIRMATIONS = {
     "rattachement": "build de CETTE version rattaché à la version iOS (et tvOS quand elle l'embarque) "
                     "d'App Store Connect, et la publication choisie, manuelle ou automatique (#426)",
     "notes": "notes de version saisies, et description à jour, en français et en anglais (fiche de la "
-             "skill : confidentialite.md §9 et fiche-anglaise.md)",
+             "skill : confidentialite.md §9, son annexe Apple TV et fiche-anglaise.md)",
     "confidentialite": "étiquette App Privacy saisie, égale à la fiche (confidentialite.md)",
     "rendu": "rendu validé par Philippe pour CETTE version (simulateur, iPhone, TestFlight interne)",
 }
