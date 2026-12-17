@@ -93,8 +93,8 @@ extension ServiceSimule: ServiceFAQ {
                 id: 1, categorie: "🏠 Vie en résidence",  // langue : donnée simulée
                 question: "Comment signaler une panne dans les parties communes ?",  // langue : donnée simulée
                 reponse: """
-                    <p>Créez une <strong>affaire</strong> depuis la rubrique Affaires : le conseil \
-                    syndical la suit jusqu'à sa résolution.</p>
+                    <p>Créez un <strong>dossier</strong> depuis la rubrique Dossiers : le conseil \
+                    syndical le suit jusqu'à sa résolution.</p>
                     """),
             QuestionFAQ(
                 id: 2, categorie: "🏠 Vie en résidence",  // langue : donnée simulée

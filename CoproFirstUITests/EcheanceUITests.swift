@@ -14,7 +14,7 @@ final class EcheanceUITests: XCTestCase {
         // paresseux ne crée pas celles du dessous.
         let sansDate = app.elementAcces("fil.ticket_ouvert:41")
         XCTAssertTrue(sansDate.apparait(), "le fil est chargé")
-        XCTAssertFalse(sansDate.label.contains("prévu"), "une affaire sans date n'a pas de vignette")
+        XCTAssertFalse(sansDate.label.contains("prévu"), "un dossier sans date n'a pas de vignette")
         let aVenir = app.elementAcces("fil.publication:12")
         defiler(app, jusqua: aVenir)
         XCTAssertTrue(aVenir.label.contains("J-2, prévu le "), aVenir.label)
@@ -34,7 +34,7 @@ final class EcheanceUITests: XCTestCase {
         let close = app.elementAcces("fil.ticket_resolu:31")
         defiler(app, jusqua: close)
         XCTAssertTrue(close.label.contains(", prévu le "), close.label)
-        XCTAssertFalse(close.label.contains("J-"), "une affaire close n'a plus de délai")
+        XCTAssertFalse(close.label.contains("J-"), "un dossier clos n'a plus de délai")
         LancementCaptures.capturer("fil-echeance-3-close")
 
         // La carte s'ouvre comme avant : la vignette n'en change pas le geste.

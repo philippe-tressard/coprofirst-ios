@@ -13,9 +13,9 @@ enum TextesCourriels {
     static func aide(_ limite: Int) -> String {
         let nombre = FormatsDuSite.nombre(limite)
         return Langue.texte("""
-            Les \(nombre) derniers messages reçus à l'adresse des affaires, du plus récent au plus ancien. Un \
+            Les \(nombre) derniers messages reçus à l'adresse des dossiers, du plus récent au plus ancien. Un \
             message refusé n'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro \
-            d'affaire dans l'objet), puis transférez-le de nouveau.
+            de dossier dans l'objet), puis transférez-le de nouveau.
             """)
     }
 
@@ -26,5 +26,5 @@ enum TextesCourriels {
         return "\(message.expediteur)\(Separateur.point)" + Langue.texte("envoyé le \(quand)")
     }
 
-    static func affaire(_ numero: String?) -> String { Langue.texte("Affaire #\(numero ?? "")") }
+    static func affaire(_ numero: String?) -> String { Langue.texte("Dossier #\(numero ?? "")") }
 }
