@@ -45,7 +45,7 @@ struct LotsStandard: View {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
                             ForEach(lots) { lot in
-                                Pastille(libelle: libelle(lot), retenue: lot.id == selection?.id) {
+                                Pastille(libelle: lot.pastille, retenue: lot.id == selection?.id) {
                                     withAnimation(.snappy(duration: 0.2)) { choisi = lot.id }
                                 }
                                 .accessibilityIdentifier("acces.lot.\(lot.id)")
@@ -79,11 +79,6 @@ struct LotsStandard: View {
     }
 
     private var selection: LotDuCompte? { lots.first { $0.id == choisi } ?? lots.first }
-
-    /// « Bât. A / Appartement - 15 » (`optionsLots` du site).
-    private func libelle(_ lot: LotDuCompte) -> String {
-        "\(lot.batimentNom ?? FormatsDuSite.tiret) / \(lot.type ?? FormatsDuSite.tiret) - \(lot.numero)"
-    }
 }
 
 /// Vue locataire (`LotsLocataire.svelte`) : le lot loué par bail, puis ses lots.

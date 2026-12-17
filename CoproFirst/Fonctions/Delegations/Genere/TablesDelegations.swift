@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.149.3 (commit 468f7ed3e686ab8220c67698f7d8a660f90fb6af), front/src/lib/pages.ts#PAGES, front/src/lib/delegations.ts#STATUTS_DELEGATION (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), front/src/lib/pages.ts#PAGES, front/src/lib/delegations.ts#STATUTS_DELEGATION (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit des « Délégations aidant » et que le contrat ne sert pas.

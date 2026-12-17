@@ -185,7 +185,7 @@ extension LotDuCompte {
             numeroUsage: lu.numeroUsage,
             perimetres: (lu.perimetres ?? []).map { PerimetreDuLot(libelle: $0.libelle, relation: $0.relation) },
             alertes: (lu.alertes ?? []).map { ConstatDuLot(code: $0.code, gravite: $0.gravite, message: $0.message) },
-            libelleTypeComplet: lu.libelleTypeComplet, etageLibelle: lu.etageLibelle)
+            libelleTypeComplet: lu.libelleTypeComplet, libelleType: lu.libelleType, etageLibelle: lu.etageLibelle)
     }
 }
 

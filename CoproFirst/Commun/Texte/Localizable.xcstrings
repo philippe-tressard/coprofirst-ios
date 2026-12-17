@@ -1639,7 +1639,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add the %@ role to %@?"
+            "value" : "Add the role %@ to %@?"
           }
         }
       }
@@ -11650,7 +11650,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove the %@ role from %@?"
+            "value" : "Remove the role %@ from %@?"
           }
         }
       }
@@ -12261,6 +12261,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No block"
+          }
+        }
+      }
+    },
+    "Sans compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account"
           }
         }
       }

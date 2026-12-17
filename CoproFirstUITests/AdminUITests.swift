@@ -184,21 +184,19 @@ final class AdminUITests: XCTestCase {
     @MainActor
     private func ouvrirLeParametrage(_ arguments: [String]) -> XCUIApplication {
         let app = LancementCaptures.lancer(arguments: arguments)
-        let plus = app.descendants(matching: .any)["Plus"].firstMatch
-        XCTAssertTrue(plus.apparait())
+        XCTAssertTrue(app.descendants(matching: .any)["Plus"].firstMatch.apparait())
+        let maintenance = app.elementAcces("onglet.maintenance")
         // Le compte technique n'a que l'administration (`acces_menu`, #355) : sa page tient
         // dans la barre, devant « Plus ».
         let dansLaBarre = app.tabBars.buttons["Admin"]
         if dansLaBarre.exists {
-            app.toucher(dansLaBarre, jusqua: app.elementAcces("onglet.maintenance"))
+            app.toucher(dansLaBarre, jusqua: maintenance)
             return app
         }
-        plus.tap()
-        let admin = app.libelleAcces("Admin")
-        Attente.repeter(auPlus: 6, tantQue: !admin.sonde() || !admin.isHittable) { app.swipeUp() }
-        // Jusqu'à la barre du Paramétrage : un toucher perdu sous charge se reprend, et se
-        // déclare (#183) — deux rouges de suite en CI sur #455, onglet absent après le toucher.
-        app.toucher(admin, jusqua: app.elementAcces("onglet.maintenance"))
+        // « Plus », puis « Admin », chacun jusqu'à son effet : un toucher perdu sous charge se
+        // reprend, et se déclare (#183). Nu, le toucher de « Plus » laissait le Fil, et « Admin »
+        // restait introuvable (#669, main 4f668eea).
+        app.ouvrirDansPlus("Admin", jusqua: maintenance)
         return app
     }
 }

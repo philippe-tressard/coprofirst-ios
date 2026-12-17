@@ -21,13 +21,14 @@
 #     sourcé ici ;
 #   - la limite par test posée, et un xcodebuild muet coupé, INCONNU, son test nommé (#457) ;
 #   - un passage coupé avant l'échéance du job, INCONNU, son test nommé ; en CI sans échéance,
-#     rien de joué, INCONNU (#523).
+#     rien de joué, INCONNU (#523) ; Xcode non prêt, simctl muet (#658, autotest-gestes-simulateur.sh).
 #
 # Un contrôle qui ne refuse rien ne prouve rien : chaque cas a été vu rouge en
 # retirant la ligne qu'il éprouve.
 
 # Le build pour six lots et ses produits (#408, #469) : un morceau à part, sourcé.
 source scripts/autotest-produits-tests.sh
+source scripts/autotest-gestes-simulateur.sh
 
 autotest() {
   local d rate=0
@@ -53,12 +54,16 @@ case "$1" in
   test-without-building) exit "$(cat "$FAUX_DOSSIER/sortie-relance")" ;;
   # Un build pour six lots (#408) : la version de Xcode, et le build seul.
   -version) printf 'Xcode 26.6\nBuild version 17F00\n' ;;
+  # Le premier lancement d'Xcode (#658) : fait, sauf si l'essai en pose le statut.
+  -checkFirstLaunchStatus) exit "$(cat "$FAUX_DOSSIER/premier-lancement" 2>/dev/null || echo 0)" ;;
   build-for-testing)
     cat "$FAUX_DOSSIER/journal-build" 2>/dev/null
     # Un build qui gèle sans un mot (#469), retenu tant que le fichier existe.
     while [ -f "$FAUX_DOSSIER/geler-build" ]; do sleep 0.1; done
     exit 0 ;;
   simctl)
+    # Un simctl sans réponse (#658), tant que le fichier existe.
+    while [ -f "$FAUX_DOSSIER/geler-simctl-$2" ]; do sleep 0.1; done
     case "$2" in
       list)
         # `list devices -j` : la liste du système joué (#287), si l'essai en pose une.
@@ -462,7 +467,7 @@ FAUX
   fin "$a"
   attendu "sortie sous le verrou commun" "$?" 0
   attendu "verrou commun pris" "$(grep -c '^verrou-poste prendre --libelle xcodebuild test (CoproFirst-iOS)' "$d/appels")" 1
-  attendu "le verrou commun avant le passage" "$(head -1 "$d/appels" | cut -d' ' -f1)" "verrou-poste"
+  attendu "Xcode prêt, puis le verrou commun (#658)" "$(head -2 "$d/appels" | cut -d' ' -f1 | xargs)" "-checkFirstLaunchStatus verrou-poste"
   attendu "passage joué sous le verrou commun" "$(joues)" 1
   rm -f "$d/appels"
   passage J & a=$!
@@ -486,6 +491,7 @@ FAUX
   fin "$a"
   attendu "sortie quand le verrou ne peut pas se poser" "$?" 2
   attendu "passage joué sans verrou possible" "$(joues)" 0
+  autotest_gestes
   rm -rf "${d:?}"
   [ "$rate" -eq 0 ] && echo "✅ tests-simulateur : autotest" && return 0
   return 1

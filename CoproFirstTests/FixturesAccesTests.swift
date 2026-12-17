@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
 import Testing
 
@@ -51,4 +52,17 @@ private struct AnyCodingKey: CodingKey {
     init(_ texte: String) { stringValue = texte }
     init?(stringValue: String) { self.stringValue = stringValue }
     init?(intValue: Int) { nil }
+}
+
+/// La pastille du choix du lot dit le type SERVI dans la langue du lecteur (`libelle_type`),
+/// jamais le code de l'énumération (« appartement »), à la règle du site (`optionsLots`) ;
+/// sans libellé servi, le tiret, comme pour le bâtiment (#660).
+@Test func laPastilleDuLotDitLeTypeServi() throws {
+    let json = #"""
+        [{"id": 11, "numero": "A11", "type": "appartement", "batiment_nom": "Block A", "libelle_type": "Flat"},
+         {"id": 12, "numero": "P01", "type": "parking", "libelle_type": "Parking space"},
+         {"id": 13, "numero": "C02", "type": "cave", "batiment_nom": "Block B"}]
+        """#
+    let lots = try FixturesAcces.lire([Components.Schemas.LotRead].self, json).map(LotDuCompte.init)
+    #expect(lots.map(\.pastille) == ["Block A / Flat - A11", "— / Parking space - P01", "Block B / — - C02"])
 }
