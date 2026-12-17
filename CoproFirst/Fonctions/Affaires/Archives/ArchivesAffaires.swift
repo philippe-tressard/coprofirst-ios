@@ -82,7 +82,7 @@ struct ArchivesAffaires: View {
         .buttonStyle(.plain)
         .textCase(nil)
         .listRowInsets(EdgeInsets(top: 0, leading: Mise.marge, bottom: 0, trailing: Mise.marge))
-        .accessibilityLabel("\(annee), \(compte) affaire(s)")
+        .accessibilityLabel("\(annee), \(compte) dossier(s)")
         .depliage(
             ouvert: ouverte, deplier: Langue.texte("Déplie l'année"), replier: Langue.texte("Replie l'année"),
             etats: (Langue.texte("dépliée"), Langue.texte("repliée")))
@@ -108,7 +108,7 @@ struct ArchivesAffaires: View {
             ContentUnavailableView {
                 Label("Aucune archive", systemImage: "archivebox")
             } description: {
-                Text("Les affaires closes et les actualités passées rejoignent cet onglet.")
+                Text("Les dossiers clos et les actualités passées rejoignent cet onglet.")
             }
         case .pret:
             EmptyView()

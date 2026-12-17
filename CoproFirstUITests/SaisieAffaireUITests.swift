@@ -18,7 +18,7 @@ final class SaisieAffaireUITests: XCTestCase {
     }
 
     private func ouvrirAffaires(_ app: XCUIApplication) {
-        let onglet = app.descendants(matching: .any)["Affaires"].firstMatch
+        let onglet = app.descendants(matching: .any)["Dossiers"].firstMatch
         app.toucher(onglet, jusqua: el(app, "affaires.nouvelle"))
     }
 
@@ -44,7 +44,7 @@ final class SaisieAffaireUITests: XCTestCase {
     /// de 78 à 132) : le toucher, au centre, partait sur la barre, trois fois sans effet (#498,
     /// main 55b37b2). Lu sur les cadres : `isHittable` dit touchable un centre passé sous une barre.
     private func remonter(_ app: XCUIApplication, jusqua vignette: XCUIElement) -> Bool {
-        let barre = app.navigationBars["Nouvelle affaire"]
+        let barre = app.navigationBars["Nouveau dossier"]
         let dessous = { vignette.exists && barre.exists && vignette.frame.minY >= barre.frame.maxY }
         Attente.repeter(auPlus: 6, tantQue: !dessous()) { app.swipeDown() }
         return dessous()
@@ -93,7 +93,7 @@ final class SaisieAffaireUITests: XCTestCase {
             // La grille est posée : « Actualité », sa première vignette, y est ou n'y est pas.
             XCTAssertEqual(el(app, "nouvelle.categorie.actualite").exists, duConseil, "réservée au conseil")
             XCTAssertTrue(app.amener(el(app, "nouvelle.depuisLeSite")))
-            let phrase = duConseil ? "les affaires liées aussi" : "Le conseil syndical désigne"
+            let phrase = duConseil ? "les dossiers liés aussi" : "Le conseil syndical désigne"
             XCTAssertTrue(lu(app, "nouvelle.depuisLeSite", contient: phrase), "la phrase de ce compte")
             LancementCaptures.capturer(duConseil ? "saisie-6-grille-conseil" : "saisie-7-grille-resident")
             app.terminate()

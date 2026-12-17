@@ -85,7 +85,7 @@ struct MessagesAffaireTests {
             interne: false, pieces: .aucune)
         #expect(GesteMessage.offerts(pour: enGras, dans: affaire) == [.supprimer], "sa mise en forme reste au site")
         affaire.close = true
-        #expect(GesteMessage.offerts(pour: mien, dans: affaire).isEmpty, "une affaire close")
+        #expect(GesteMessage.offerts(pour: mien, dans: affaire).isEmpty, "un dossier clos")
     }
 
     /// Le faux serveur fait ce que fait le vrai : le message ET son miroir de l'Historique.

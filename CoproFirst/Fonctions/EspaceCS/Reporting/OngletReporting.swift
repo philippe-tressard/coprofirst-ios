@@ -80,12 +80,12 @@ struct OngletReporting: OngletDePage {
         affaires: (0..<3).map {
             AffaireSuivie(
                 id: -$0 - 1, numero: "TK-A00000",
-                titre: "Une affaire de la résidence",  // langue : squelette masqué (redacted), jamais lu
+                titre: "Un dossier de la résidence",  // langue : squelette masqué (redacted), jamais lu
                 statut: "ouvert",
                 libelleStatut: "Ouvert",  // langue : squelette masqué (redacted), jamais lu
                 libelleCategorie: "Catégorie",  // langue : squelette masqué (redacted), jamais lu
                 ouverteLe: "2026-01-01", ageJours: 10, anciennete: "recente",
-                apercu: "L'aperçu de l'affaire arrive.",  // langue : squelette masqué (redacted), jamais lu
+                apercu: "L'aperçu du dossier arrive.",  // langue : squelette masqué (redacted), jamais lu
                 apercuIA: false, aEvolue: false, motifEvolution: nil,
                 etatVisite: nil)
         })

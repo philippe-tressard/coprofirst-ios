@@ -59,19 +59,14 @@ enum FixturesBadgesCS {
         Reponse(nom: "telecommandes", schema: "AccesAdminOut", json: telecommandes),
     ]
 
-    /// `porteur_sans_compte` : servi au-dessus du plancher (#659).
-    static let auDessus = AuDessusDuPlancher(
-        schema: "AccesAdminOut", champs: ["porteur_sans_compte"], contrat: "3.10.0")
-
     /// Lu comme le client généré le lit, branché comme le service réel.
     static func parcLu() throws -> [AccesDuParc] {
         try lu(.vigik, json: vigiks) + lu(.telecommande, json: telecommandes)
     }
 
-    /// Une liste servie, lue par le type généré puis relue dans son corps (#659).
+    /// Une liste servie, lue par le type généré (#659, au plancher depuis v3.155.0, #672).
     static func lu(_ type: TypeAcces, json: String) throws -> [AccesDuParc] {
-        let generes = try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json)
-        return AccesDuParc.lus(type, generes, corps: Data(json.utf8))
+        try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json).map { AccesDuParc(type, $0) }
     }
 }
 #endif

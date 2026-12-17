@@ -723,7 +723,7 @@
         }
       }
     },
-    "%@, %lld affaires" : {
+    "%@, %lld dossiers" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -769,7 +769,7 @@
     "%lld %%" : {
       "shouldTranslate" : false
     },
-    "%lld affaire(s) liée(s) pourraient y être fusionnées. La fusion se fait depuis le site." : {
+    "%lld dossier(s) lié(s) pourraient y être fusionné(s). La fusion se fait depuis le site." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -779,7 +779,7 @@
         }
       }
     },
-    "%lld affaire(s) suivie(s)" : {
+    "%lld dossier(s) suivi(s)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -789,7 +789,7 @@
         }
       }
     },
-    "%lld affaires" : {
+    "%lld dossiers" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -869,7 +869,7 @@
         }
       }
     },
-    "%lld, %lld affaire(s)" : {
+    "%lld, %lld dossier(s)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1184,7 +1184,7 @@
         }
       }
     },
-    "Abandonner cette affaire ?" : {
+    "Abandonner ce dossier ?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1460,86 +1460,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incorrect email address or password."
-          }
-        }
-      }
-    },
-    "Affaire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Case"
-          }
-        }
-      }
-    },
-    "Affaire #%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Case #%@"
-          }
-        }
-      }
-    },
-    "Affaire archivée — elle rejoint l'onglet Archives" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Case archived — it moves to the Archives tab"
-          }
-        }
-      }
-    },
-    "Affaire concernée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Case concerned"
-          }
-        }
-      }
-    },
-    "Affaire mise à jour" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Case updated"
-          }
-        }
-      }
-    },
-    "Affaire modifiée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Case edited"
-          }
-        }
-      }
-    },
-    "Affaire résolue" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resolved case"
-          }
-        }
-      }
-    },
-    "Affaires" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cases"
           }
         }
       }
@@ -2004,7 +1924,7 @@
         }
       }
     },
-    "Appliquer « %@ » à l’affaire" : {
+    "Appliquer « %@ » au dossier" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2304,6 +2224,46 @@
         }
       }
     },
+    "Aucun dossier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cases"
+          }
+        }
+      }
+    },
+    "Aucun dossier ne correspond." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No case matches."
+          }
+        }
+      }
+    },
+    "Aucun dossier ouvert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open cases."
+          }
+        }
+      }
+    },
+    "Aucun dossier trouvé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No case found"
+          }
+        }
+      }
+    },
     "Aucun entretien périodique ouvert." : {
       "localizations" : {
         "en" : {
@@ -2570,46 +2530,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No TV paired yet."
-          }
-        }
-      }
-    },
-    "Aucune affaire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No cases"
-          }
-        }
-      }
-    },
-    "Aucune affaire ne correspond." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No case matches."
-          }
-        }
-      }
-    },
-    "Aucune affaire ouverte." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No open cases."
-          }
-        }
-      }
-    },
-    "Aucune affaire trouvée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No case found"
           }
         }
       }
@@ -2924,7 +2844,7 @@
         }
       }
     },
-    "Autres affaires" : {
+    "Autres dossiers" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3024,7 +2944,7 @@
         }
       }
     },
-    "Avis sans affaire" : {
+    "Avis sans dossier" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3434,7 +3354,7 @@
         }
       }
     },
-    "Ce que la copropriété a fait entretenir, réparer et contrôler. Il est constitué automatiquement à partir des contrats, des entretiens terminés et des affaires résolues du bâti, rangées sous l'équipement que le conseil syndical désigne — rien n'y est saisi à la main. Une question ou une nuisance n'y figure pas." : {
+    "Ce que la copropriété a fait entretenir, réparer et contrôler. Il est constitué automatiquement à partir des contrats, des entretiens terminés et des dossiers résolus du bâti, rangés sous l'équipement que le conseil syndical désigne — rien n'y est saisi à la main. Une question ou une nuisance n'y figure pas." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3444,7 +3364,7 @@
         }
       }
     },
-    "Ce que le site a fait de chaque message reçu à l'adresse des affaires — réponses du syndic, fils transférés par le conseil : ajouté à une affaire, refusé ou ignoré, et pourquoi. Un message refusé se corrige puis se transfère de nouveau." : {
+    "Ce que le site a fait de chaque message reçu à l'adresse des dossiers — réponses du syndic, fils transférés par le conseil : ajouté à un dossier, refusé ou ignoré, et pourquoi. Un message refusé se corrige puis se transfère de nouveau." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3974,7 +3894,7 @@
         }
       }
     },
-    "Clore cette affaire ?" : {
+    "Clore ce dossier ?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4394,7 +4314,7 @@
         }
       }
     },
-    "Confirmez l'ajout de %@ à l'affaire choisie" : {
+    "Confirmez l'ajout de %@ au dossier choisi" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4474,7 +4394,7 @@
         }
       }
     },
-    "Conservation des affaires" : {
+    "Conservation des dossiers" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4774,7 +4694,7 @@
         }
       }
     },
-    "Courriels affaires" : {
+    "Courriels dossiers" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4804,7 +4724,7 @@
         }
       }
     },
-    "Créer une affaire" : {
+    "Créer un dossier" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4834,7 +4754,7 @@
         }
       }
     },
-    "Créez une affaire via la rubrique Affaires et le conseil syndical vous répondra dans les meilleurs délais." : {
+    "Créez un dossier via la rubrique Dossiers et le conseil syndical vous répondra dans les meilleurs délais." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5340,6 +5260,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Browsing data erased."
+          }
+        }
+      }
+    },
+    "Dossier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case"
+          }
+        }
+      }
+    },
+    "Dossier #%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case #%@"
+          }
+        }
+      }
+    },
+    "Dossier archivé — il rejoint l'onglet Archives" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case archived — it moves to the Archives tab"
+          }
+        }
+      }
+    },
+    "Dossier concerné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case concerned"
+          }
+        }
+      }
+    },
+    "Dossier mis à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case updated"
+          }
+        }
+      }
+    },
+    "Dossier modifié" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case edited"
+          }
+        }
+      }
+    },
+    "Dossier résolu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolved case"
+          }
+        }
+      }
+    },
+    "Dossiers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cases"
           }
         }
       }
@@ -6784,16 +6784,6 @@
         }
       }
     },
-    "Impossible d'afficher les affaires" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cases could not be shown"
-          }
-        }
-      }
-    },
     "Impossible d'afficher les annonces" : {
       "localizations" : {
         "en" : {
@@ -6820,6 +6810,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unable to display the feedback"
+          }
+        }
+      }
+    },
+    "Impossible d'afficher les dossiers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cases could not be shown"
           }
         }
       }
@@ -7204,26 +7204,6 @@
         }
       }
     },
-    "L'affaire changera d'état." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The case will change status."
-          }
-        }
-      }
-    },
-    "L'affaire n'est plus ouverte : son contenu ne se modifie plus. Son urgence, si." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The case is no longer open: its content can no longer be edited. Its urgency can."
-          }
-        }
-      }
-    },
     "L'aidant devra accepter la délégation. Il pourra consulter à la place de la personne aidée ce qui lui est adressé, sans agir en son nom. L'accès aidant ne constitue pas une procuration d'AG." : {
       "localizations" : {
         "en" : {
@@ -7464,7 +7444,7 @@
         }
       }
     },
-    "La relance du syndic, les points CS / Syndic et leurs comptes rendus, les résumés de l’assistant, la fusion des affaires liées, l’export PDF et la synthèse des prestataires se font sur le site." : {
+    "La relance du syndic, les points CS / Syndic et leurs comptes rendus, les résumés de l’assistant, la fusion des dossiers liés, l’export PDF et la synthèse des prestataires se font sur le site." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7594,7 +7574,7 @@
         }
       }
     },
-    "Lancer une tâche, l'historique de chaque exécution, les contrôles de fiabilité, le contrôle de santé, la consommation de l'assistant IA, l'export et sa vérification, et la conservation des affaires se font sur le site." : {
+    "Lancer une tâche, l'historique de chaque exécution, les contrôles de fiabilité, le contrôle de santé, la consommation de l'assistant IA, l'export et sa vérification, et la conservation des dossiers se font sur le site." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7724,7 +7704,27 @@
         }
       }
     },
-    "Le fil se remplira des affaires, actualités et documents de la résidence." : {
+    "Le dossier changera d'état." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The case will change status."
+          }
+        }
+      }
+    },
+    "Le dossier n'est plus ouvert : son contenu ne se modifie plus. Son urgence, si." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The case is no longer open: its content can no longer be edited. Its urgency can."
+          }
+        }
+      }
+    },
+    "Le fil se remplira des dossiers, actualités et documents de la résidence." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7764,7 +7764,7 @@
         }
       }
     },
-    "Le liseré doré : une affaire résolue y alimente le carnet d'entretien." : {
+    "Le liseré doré : un dossier résolu y alimente le carnet d'entretien." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8034,7 +8034,7 @@
         }
       }
     },
-    "Les %@ derniers messages reçus à l'adresse des affaires, du plus récent au plus ancien. Un message refusé n'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro d'affaire dans l'objet), puis transférez-le de nouveau." : {
+    "Les %@ derniers messages reçus à l'adresse des dossiers, du plus récent au plus ancien. Un message refusé n'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro de dossier dans l'objet), puis transférez-le de nouveau." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8050,26 +8050,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The %@ read notifications"
-          }
-        }
-      }
-    },
-    "Les affaires closes et les actualités passées rejoignent cet onglet." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Closed cases and past news items move to this tab."
-          }
-        }
-      }
-    },
-    "Les affaires ne sont pas disponibles dans cette version de l'app." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cases are not available in this version of the app."
           }
         }
       }
@@ -8194,6 +8174,26 @@
         }
       }
     },
+    "Les dossiers clos et les actualités passées rejoignent cet onglet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed cases and past news items move to this tab."
+          }
+        }
+      }
+    },
+    "Les dossiers ne sont pas disponibles dans cette version de l'app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cases are not available in this version of the app."
+          }
+        }
+      }
+    },
     "Les délais d’archivage et de relance, le gestionnaire du site et les alertes qu’il reçoit." : {
       "localizations" : {
         "en" : {
@@ -8294,7 +8294,7 @@
         }
       }
     },
-    "Les photos et les documents s'ajoutent depuis le site. L'équipement, la date, l'intervenant, les destinataires et les affaires liées aussi." : {
+    "Les photos et les documents s'ajoutent depuis le site. L'équipement, la date, l'intervenant, les destinataires et les dossiers liés aussi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8644,7 +8644,7 @@
         }
       }
     },
-    "L’entrée du %@ disparaît du fil. L’état de l’affaire ne change pas." : {
+    "L’entrée du %@ disparaît du fil. L’état du dossier ne change pas." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8704,16 +8704,6 @@
         }
       }
     },
-    "Maintenue en tête du fil d’activité." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kept at the top of the activity feed."
-          }
-        }
-      }
-    },
     "Mandataire" : {
       "localizations" : {
         "en" : {
@@ -8734,7 +8724,7 @@
         }
       }
     },
-    "Marquer urgente" : {
+    "Marquer urgent" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8874,16 +8864,6 @@
         }
       }
     },
-    "Mes affaires" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My cases"
-          }
-        }
-      }
-    },
     "Mes appareils" : {
       "localizations" : {
         "en" : {
@@ -8920,6 +8900,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My service charges under the rules"
+          }
+        }
+      }
+    },
+    "Mes dossiers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My cases"
           }
         }
       }
@@ -9604,6 +9594,26 @@
         }
       }
     },
+    "Nouveau dossier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New case"
+          }
+        }
+      }
+    },
+    "Nouveau dossier, jamais résumé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New case, never summarised"
+          }
+        }
+      }
+    },
     "Nouveau membre CS" : {
       "localizations" : {
         "en" : {
@@ -9680,26 +9690,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New access or declaration"
-          }
-        }
-      }
-    },
-    "Nouvelle affaire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New case"
-          }
-        }
-      }
-    },
-    "Nouvelle affaire, jamais résumée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New case, never summarised"
           }
         }
       }
@@ -11175,22 +11165,22 @@
         }
       }
     },
+    "Rechercher un dossier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a case"
+          }
+        }
+      }
+    },
     "Rechercher un nom, un e-mail…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search for a name, an email…"
-          }
-        }
-      }
-    },
-    "Rechercher une affaire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search for a case"
           }
         }
       }
@@ -11561,6 +11551,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restored"
+          }
+        }
+      }
+    },
+    "Reste en tête du fil d’activité." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stays at the top of the activity feed."
           }
         }
       }
@@ -12185,7 +12185,7 @@
         }
       }
     },
-    "Saisie d'une affaire" : {
+    "Saisie d'un dossier" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12245,16 +12245,6 @@
         }
       }
     },
-    "Sans affaire, l’avis porte sur le prestataire en général." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without a case, the review concerns the contractor in general."
-          }
-        }
-      }
-    },
     "Sans bâtiment" : {
       "localizations" : {
         "en" : {
@@ -12291,6 +12281,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Without a date, the delegation remains valid indefinitely."
+          }
+        }
+      }
+    },
+    "Sans dossier, l’avis porte sur le prestataire en général." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a case, the review concerns the contractor in general."
           }
         }
       }
@@ -12635,16 +12635,6 @@
         }
       }
     },
-    "Signalée par un bord rouge sur la carte." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marked by a red edge on the card."
-          }
-        }
-      }
-    },
     "Situation de vos lots dans la résidence : appartements, caves et parkings." : {
       "localizations" : {
         "en" : {
@@ -12885,16 +12875,6 @@
         }
       }
     },
-    "Suivi affaires" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Case tracking"
-          }
-        }
-      }
-    },
     "Suivi de vos baux, locataires et documents de gestion locative." : {
       "localizations" : {
         "en" : {
@@ -12911,6 +12891,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meter readings and subscriptions of the residence."
+          }
+        }
+      }
+    },
+    "Suivi dossiers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case tracking"
           }
         }
       }
@@ -13115,7 +13105,7 @@
         }
       }
     },
-    "Synthèses et indicateurs du conseil syndical, de l’état des affaires ouvertes aux échéances des contrats — à consulter ou à exporter." : {
+    "Synthèses et indicateurs du conseil syndical, de l’état des dossiers ouverts aux échéances des contrats — à consulter ou à exporter." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13351,7 +13341,7 @@
         }
       }
     },
-    "Tous les prestataires de la résidence sont déjà sur l'affaire." : {
+    "Tous les prestataires de la résidence sont déjà sur le dossier." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13651,6 +13641,26 @@
         }
       }
     },
+    "Un bord rouge sur la carte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A red edge on the card."
+          }
+        }
+      }
+    },
+    "Un dossier urgent laisse une trace de votre signalement ; il n'alerte pas les secours. En cas de danger : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An urgent case keeps a record of the issue you raise; it does not alert the emergency services. In case of danger: %@."
+          }
+        }
+      }
+    },
     "Un lien de confirmation a été envoyé à %@. Votre adresse actuelle reste celle du compte jusqu’à ce que vous cliquiez dessus." : {
       "localizations" : {
         "en" : {
@@ -13701,7 +13711,7 @@
         }
       }
     },
-    "Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez une affaire, elle sera suivie jusqu'à sa résolution." : {
+    "Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez un dossier, il sera suivi jusqu'à sa résolution." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13741,16 +13751,6 @@
         }
       }
     },
-    "Une affaire urgente laisse une trace de votre signalement ; elle n'alerte pas les secours. En cas de danger : %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An urgent case keeps a record of the issue you raise; it does not alert the emergency services. In case of danger: %@."
-          }
-        }
-      }
-    },
     "Une annonce de hall" : {
       "localizations" : {
         "en" : {
@@ -13782,16 +13782,6 @@
       }
     },
     "Urgent" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Urgent"
-          }
-        }
-      }
-    },
-    "Urgente" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13911,22 +13901,22 @@
         }
       }
     },
-    "Voir l'affaire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View the case"
-          }
-        }
-      }
-    },
     "Voir la semaine" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show the week"
+          }
+        }
+      }
+    },
+    "Voir le dossier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View the case"
           }
         }
       }
@@ -14341,7 +14331,7 @@
         }
       }
     },
-    "Vous ne verrez plus ses annonces, ses réponses ni ses messages dans les affaires. Rien n’est supprimé, et cette personne n’en est pas avertie. Vous pourrez revenir sur ce choix dans votre profil." : {
+    "Vous ne verrez plus ses annonces, ses réponses ni ses messages dans les dossiers. Rien n’est supprimé, et cette personne n’en est pas avertie. Vous pourrez revenir sur ce choix dans votre profil." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14351,7 +14341,7 @@
         }
       }
     },
-    "Vous ne voyez plus les annonces, les réponses ni les messages dans les affaires de ces personnes. Elles n’en sont pas averties, et rien n’est supprimé." : {
+    "Vous ne voyez plus les annonces, les réponses ni les messages dans les dossiers de ces personnes. Elles n’en sont pas averties, et rien n’est supprimé." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14531,46 +14521,6 @@
         }
       }
     },
-    "affaire fusionnée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "merged case"
-          }
-        }
-      }
-    },
-    "affaire non fermée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "case not closed"
-          }
-        }
-      }
-    },
-    "affaires fusionnées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "merged cases"
-          }
-        }
-      }
-    },
-    "affaires non fermées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "cases not closed"
-          }
-        }
-      }
-    },
     "appairée le %@" : {
       "localizations" : {
         "en" : {
@@ -14637,6 +14587,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "including 1 urgent"
+          }
+        }
+      }
+    },
+    "dossier fusionné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "merged case"
+          }
+        }
+      }
+    },
+    "dossier non fermé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "case not closed"
+          }
+        }
+      }
+    },
+    "dossiers fusionnés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "merged cases"
+          }
+        }
+      }
+    },
+    "dossiers non fermés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cases not closed"
           }
         }
       }
@@ -15225,16 +15215,6 @@
       }
     },
     "Épinglé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinned"
-          }
-        }
-      }
-    },
-    "Épinglée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

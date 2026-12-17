@@ -93,9 +93,9 @@ private let maintenant = FormatsDuSite.lire("2026-11-10T12:00:00Z") ?? .now
     let affaires = Apercu.fil.filter { if case .affaire = $0.cible { true } else { false } }
     let libelles = affaires.compactMap(\.echeance).map { $0.libelle ?? "close" }
     #expect(Set(libelles).isSuperset(of: ["Jour J", "Passé", "close"]))
-    #expect(libelles.contains { $0.hasPrefix("J-") }, "une affaire à venir")
-    #expect(affaires.contains { $0.echeance?.fin != nil }, "une affaire sur plusieurs jours")
-    #expect(affaires.contains { $0.echeance == nil }, "une affaire sans date")
+    #expect(libelles.contains { $0.hasPrefix("J-") }, "un dossier à venir")
+    #expect(affaires.contains { $0.echeance?.fin != nil }, "un dossier sur plusieurs jours")
+    #expect(affaires.contains { $0.echeance == nil }, "un dossier sans date")
     #expect(affaires.contains { $0.echeance?.passee == true })
 }
 

@@ -72,7 +72,7 @@ final class PrestatairesAffaireUITests: XCTestCase {
         let app = lancer(["-ecran", "affaires"])
         // L'écran s'ouvre sur la barre : le menu Affaires d'abord, comme AffairesUITests.
         // L'onglet Kanban, une fois la liste chargée.
-        let ongletAffaires = app.descendants(matching: .any)["Affaires"].firstMatch
+        let ongletAffaires = app.descendants(matching: .any)["Dossiers"].firstMatch
         let onglet = app.descendants(matching: .any)["Kanban"].firstMatch
         app.toucher(ongletAffaires, jusqua: onglet)
         app.toucher(onglet, jusqua: app.elementAcces("kanban.colonne.cs"))

@@ -14,7 +14,7 @@ final class AffairesUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-api-simulee", "-ecran", "affaires"]
         app.launch()
-        let ongletAffaires = app.descendants(matching: .any)["Affaires"].firstMatch
+        let ongletAffaires = app.descendants(matching: .any)["Dossiers"].firstMatch
         app.toucherLOnglet(ongletAffaires, jusqua: element("affaires.nouvelle", dans: app))
         return app
     }
@@ -104,7 +104,7 @@ final class AffairesUITests: XCTestCase {
         XCTAssertTrue(resolues.apparait())
         app.toucher(resolues)  // hors de l'écran à droite : `toucher` fait glisser la rangée (#183)
         XCTAssertTrue(element("affaires.carte.A-0031", dans: app).apparait())
-        XCTAssertFalse(element("affaires.carte.A-0041", dans: app).exists, "une affaire chez le syndic sort")
+        XCTAssertFalse(element("affaires.carte.A-0041", dans: app).exists, "un dossier chez le syndic sort")
         XCTAssertFalse(element("affaires.carte.A-0022", dans: app).exists, "une résolue archivée reste aux Archives")
     }
 

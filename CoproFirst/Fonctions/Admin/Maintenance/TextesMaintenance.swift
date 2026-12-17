@@ -27,7 +27,7 @@ enum TextesMaintenance {
     static var surLeSite: String {
         Langue.texte("""
             Lancer une tâche, l'historique de chaque exécution, les contrôles de fiabilité, le contrôle de santé, \
-            la consommation de l'assistant IA, l'export et sa vérification, et la conservation des affaires se \
+            la consommation de l'assistant IA, l'export et sa vérification, et la conservation des dossiers se \
             font sur le site.
             """)
     }

@@ -37,6 +37,6 @@ struct Pastille: View {
         // Le libellé reste le nom du filtre ; le compte est sa valeur.
         .accessibilityLabel(libelle)
         .accessibilityAddTraits(retenue ? .isSelected : [])
-        .accessibilityValue(retenue && compte != nil ? Text("\(compte ?? 0) affaires") : Text(""))
+        .accessibilityValue(retenue && compte != nil ? Text("\(compte ?? 0) dossiers") : Text(""))
     }
 }
