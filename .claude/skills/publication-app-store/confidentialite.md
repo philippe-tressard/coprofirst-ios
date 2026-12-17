@@ -388,19 +388,20 @@ La description publiée ne vit pas dans App Store Connect seul : elle est versio
 #199). Une phrase changée dans App Store Connect se change d'abord ici. Celle de la 1.0
 (relue le 16/11/2026) est dans l'historique de ce fichier, celle de la 1.1, en ligne, à
 l'étiquette `v1.1.0`. Le texte ci-dessous est celui de la version suivante, corrigé le
-23/11/2026 (#343), à coller à sa soumission (#205), pas avant : les affaires montrent
+23/11/2026 (#343), à coller à sa soumission (#205), pas avant : les dossiers montrent
 leurs photos et leurs documents sans les joindre (« s'ajoutent depuis le site »,
 `NouvelleAffaireView.swift`), et l'app tient le relais des notifications éteint
 (`RelaisPush.courant`) — ni offre, ni autorisation demandée. La phrase de la 1.1 sur la
 notification générique et l'avis urgent revient quand #318 rallume le relais. La puce
-« Affaires » est celle de la fiche Play (coprofirst-android#318), à l'identique.
+« Dossiers » (« Affaires » jusqu'au plancher v3.155.0, #667) est celle de la fiche Play
+(coprofirst-android#318), à l'identique : la fiche Play la reprend aussi.
 
 <!-- description -->
 ```text
 CoproFirst est l'application de votre résidence. Elle se connecte au site de votre copropriété, installé par elle ou hébergé pour elle, et montre à chacun ce qui le concerne, et rien de plus.
 
 • Fil d'activité : ce qui se passe dans votre résidence, en un coup d'œil.
-• Affaires : signalez une panne et suivez-la jusqu'à sa résolution ; consultez ses photos et ses documents.
+• Dossiers : signalez une panne et suivez-la jusqu'à sa résolution ; consultez ses photos et ses documents.
 • Résidence : le carnet d'entretien, le règlement, les informations utiles.
 • Accès : vos lots, badges et télécommandes.
 • Communauté : annonces entre voisins, idées, sondages.
