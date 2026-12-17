@@ -11,8 +11,9 @@ import Foundation
 /// `scripts/verifier-fixtures.py`. Les rangs suivent le NOM : « Basile Fictif » (rang 1)
 /// passe avant « Alix Exemple » (rang 2) bien que son prénom vienne après (#55). Le rang
 /// se lit parmi toutes les personnes connues (contrat 3.10.0, #659) : « Désirée Modèle »,
-/// nommée par le fichier des lots, n'a pas de compte et se range par son nom ; le stock,
-/// sans personne à nommer, prend le rang qui suit le dernier.
+/// nommée par le fichier des lots, n'a pas de compte et se range par son nom. Sans personne à
+/// nommer, le rang suit le dernier, et le nom est celui que le serveur sert (#661) : « — » pour
+/// un accès qui a un lot, « En stock » sans lot (`noms_des_porteurs`, coprofirst v3.153.2).
 ///
 /// Tout est inventé : des porteurs qui n'appartiennent à personne.
 enum FixturesBadgesCS {
@@ -46,10 +47,13 @@ enum FixturesBadgesCS {
            "lot_id": 104, "lot_libelle": "Lot 104 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-04-18T09:00:00Z"},
-          {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "", "porteur_rang": 5,
+          {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 5,
            "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-05-09T09:00:00Z"}
+           "cree_le": "2026-05-09T09:00:00Z"},
+          {"id": 8, "code": "TC-0003", "porteur_id": null, "porteur_nom": "En stock", "porteur_rang": 5,
+           "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "",
+           "statut": "actif", "chez_locataire": false, "cree_le": "2026-05-09T09:00:00Z"}
         ]
         """#
 
