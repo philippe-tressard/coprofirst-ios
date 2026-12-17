@@ -134,7 +134,10 @@ private struct CarteAccesDuParc: View {
                     VStack(alignment: .leading, spacing: 4) { entete }
                 }
                 if !acces.porteurNom.isEmpty {
-                    Label(acces.porteurNom, systemImage: "person").font(.subheadline).foregroundStyle(palette.text)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) { porteur }
+                        VStack(alignment: .leading, spacing: 4) { porteur }
+                    }
                 }
                 if let lot = acces.lotLibelle {
                     Label(lot, systemImage: "house").font(.subheadline).foregroundStyle(palette.textMuted)
@@ -150,6 +153,16 @@ private struct CarteAccesDuParc: View {
             .accessibilityElement(children: .combine)
         }
         .accessibilityIdentifier("cs.badge.\(acces.id)")
+    }
+
+    /// Le nom servi, et « Sans compte » en pastille grise quand le serveur le dit (#659) —
+    /// `TableParcAcces.svelte` du site.
+    @ViewBuilder
+    private var porteur: some View {
+        Label(acces.porteurNom, systemImage: "person").font(.subheadline).foregroundStyle(palette.text)
+        if acces.porteurSansCompte {
+            PastilleTeinte(libelle: TextesBadgesCS.sansCompte, badge: "badge-gray", compacte: true)
+        }
     }
 
     @ViewBuilder
@@ -174,6 +187,7 @@ enum TextesBadgesCS {
     }
     static var aucunResultat: String { Langue.texte("Aucun badge ne correspond à cette recherche.") }
     static var chezLocataire: String { Langue.texte("Confié au locataire") }
+    static var sansCompte: String { Langue.texte("Sans compte") }
 
     static func compte(_ n: Int, sur total: Int) -> String {
         let nombre = FormatsDuSite.nombre(n)
