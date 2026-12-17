@@ -28,6 +28,9 @@ import projet_entier  # noqa: E402
 
 #: Le nom du projet écrit en littéral dans un script Python.
 NOM = re.compile(r"(?<![\w/.-])[\"']project\.yml[\"']")
+#: Une lecture par le nom gardé dans une constante (`PROJET = projet_entier.PROJET`) : `(racine /
+#: PROJET).read_text()`, `open(PROJET)` — sans exception, puisque le lecteur existe.
+PAR_CONSTANTE = re.compile(r"\bPROJET\b\)?\.read_(?:text|bytes)\(|\bopen\([^)]*\bPROJET\b")
 #: Les inclusions conditionnelles : non fusionnées, lues à part par celui qui les juge.
 CONDITIONNELLES = {
     "project-archive.yml": "la montre embarquée dans l'iPhone, à l'archive seulement (#226) : "
@@ -60,6 +63,8 @@ def ecarts(projet: str, scripts: dict[str, str]) -> list[str]:
     fautes += [f"❌ NOMME_SANS_JUGER : {c} nomme project.yml {comptes.get(c, 0)} fois, déclaré {n} — une lecture de "
                "plus passe par projet_entier.texte() ; une de moins, corriger le compte"
                for c, (n, _) in sorted(NOMME_SANS_JUGER.items()) if comptes.get(c, 0) != n]
+    fautes += [f"❌ {c} : lit project.yml par sa constante, sans projet_entier.texte() (#675)"
+               for c, code in sorted(scripts.items()) if c not in LECTEURS and PAR_CONSTANTE.search(code)]
     return fautes
 
 
@@ -75,6 +80,9 @@ def autotest() -> int:
     fautes = ecarts(projet, scripts)
     if len(fautes) != 3 or "hors_build" not in fautes[1] or "portee_cibles" not in fautes[2]:
         erreurs.append(f"une exception sans objet, ou dépassée, passe : {fautes}")
+    for lecture in ("t = (racine / PROJET).read_text()\n", "with open(RACINE / PROJET) as f:\n"):
+        if not any("par sa constante" in f for f in ecarts(projet, {**scripts, "scripts/z.py": lecture})):
+            erreurs.append(f"une lecture par la constante passe : {lecture.strip()}")
     if not any("non déclarée" in f for f in ecarts(projet.replace("project-archive.yml", "a.yml"), {})):
         erreurs.append("une inclusion conditionnelle non déclarée passe")
     if not any("n'est plus une inclusion" in f for f in ecarts("targets:\n  A:\n    t: 1\n", {})):

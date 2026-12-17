@@ -116,6 +116,15 @@ def texte(lire: Lire | None = None) -> str:
     return fusionner(projet, inclus)
 
 
+def texte_ou_inconnu(lire: Lire | None = None) -> str:
+    """`texte()`, ou la sortie 2 dite « ❓ INCONNU » : pour un juge qui n'a pas d'autre porte."""
+    try:
+        return texte(lire)
+    except Illisible as erreur:
+        print(f"❓ INCONNU : {erreur}")
+        raise SystemExit(2) from erreur
+
+
 def autotest() -> int:
     base = ("# en-tête\nname: P\ninclude:\n  - path: a.yml\n    enable: ${X}\n  - path: b.yml\n"
             "targets:\n  A:\n    type: application\n\n# la clé suivante\noptions:\n  o: 1\n")

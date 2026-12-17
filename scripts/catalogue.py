@@ -486,7 +486,7 @@ def main(arguments: list[str]) -> int:
             f"❌ « {cle} » : clé nommée par le serveur (CLES_DU_SERVEUR) absente du catalogue, ou sans anglais — "
             "l'y ajouter, traduite : sinon la bannière reste en français"
             for cle in CLES_DU_SERVEUR if anglais(catalogue["strings"].get(cle, {})) is None] + invites_sans_anglais(
-            projet_entier.texte(), lire(INVITES))
+            projet_entier.texte_ou_inconnu(), lire(INVITES))
         traduites = sum(anglais(e) is not None for e in catalogue["strings"].values())
         print("\n".join(erreurs) or f"✅ catalogue : {len(catalogue['strings'])} clés, {traduites} traduites, "
               f"glossaire respecté")
