@@ -46,7 +46,7 @@ enum LibellesBarre {
         [
             OrdrePages.idFil: OrdrePages.libelleFil,
             "residence": Langue.texte("Résidence"),
-            "mes-demandes": Langue.texte("Affaires"),
+            "mes-demandes": Langue.texte("Dossiers"),
             "mon-lot": Langue.texte("Accès"),
         ]
     }

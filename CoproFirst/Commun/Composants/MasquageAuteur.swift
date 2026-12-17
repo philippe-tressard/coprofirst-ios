@@ -12,7 +12,7 @@ enum TextesMasquage {
     static var aide: String {
         Langue.texte(
             """
-            Vous ne voyez plus les annonces, les réponses ni les messages dans les affaires de ces personnes. \
+            Vous ne voyez plus les annonces, les réponses ni les messages dans les dossiers de ces personnes. \
             Elles n’en sont pas averties, et rien n’est supprimé.
             """)
     }
@@ -24,7 +24,7 @@ enum TextesMasquage {
     static var message: String {
         Langue.texte(
             """
-            Vous ne verrez plus ses annonces, ses réponses ni ses messages dans les affaires. \
+            Vous ne verrez plus ses annonces, ses réponses ni ses messages dans les dossiers. \
             Rien n’est supprimé, et cette personne n’en est pas avertie. \
             Vous pourrez revenir sur ce choix dans votre profil.
             """)

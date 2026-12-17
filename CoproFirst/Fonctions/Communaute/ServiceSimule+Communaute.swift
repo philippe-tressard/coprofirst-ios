@@ -33,7 +33,7 @@ extension ServiceSimule: ServiceCommunaute {
                 nbVotants: 27, archivee: false, creeLe: Self.dans(jours: -1), lecture: Apercu.lecture("tous")),
             SondageResume(
                 id: 11, question: "Faut-il installer des arceaux à vélos devant le bâtiment B ?",
-                description: "<p>Le devis est joint à l'affaire correspondante.</p>", clotureLe: nil, cloture: false,
+                description: "<p>Le devis est joint au dossier correspondant.</p>", clotureLe: nil, cloture: false,
                 nbVotants: 1, archivee: false, creeLe: Self.dans(jours: -9),
                 lieu: "Bâtiment B"),
             SondageResume(
@@ -99,7 +99,7 @@ extension ServiceSimule: ServiceCommunaute {
             avis: [
                 AvisResident(
                     id: 4, note: 5, titre: "Enfin une résidence où l'on sait ce qui se passe",
-                    description: "<p>Les affaires sont suivies, et on voit où elles en sont.</p>",
+                    description: "<p>Les dossiers sont suivis, et on voit où ils en sont.</p>",
                     auteurNom: "Résidente du bât. A", auteurRole: "Copropriétaire résident", estAuteur: false,
                     reponse: "Merci pour ce retour !", reponseLe: Self.dans(jours: -3), remarque: nil,
                     consentement: true, archivee: false, restaurable: false, luDeTous: true, retenu: true,

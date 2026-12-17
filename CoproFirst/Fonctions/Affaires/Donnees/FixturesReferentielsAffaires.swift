@@ -44,7 +44,7 @@ enum FixturesReferentielsAffaires {
            {"code": "termine", "libelle": "Terminé", "libelle_court": "Terminé"},
            {"code": "annule", "libelle": "Annulé", "libelle_court": "Annulé"}],
          "natures": [{"code": "actualite", "libelle": "Actualité"}, {"code": "calendrier", "libelle": "Calendrier"},
-                     {"code": "activite", "libelle": "Affaire"}]}
+                     {"code": "activite", "libelle": "Dossier"}]}
         """#
 
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).

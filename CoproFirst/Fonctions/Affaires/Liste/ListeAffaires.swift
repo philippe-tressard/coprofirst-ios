@@ -45,7 +45,7 @@ struct ListeAffaires: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .overlay { etatVide }
-        .barreDeRecherche($etat.recherche, invite: Langue.texte("Rechercher une affaire"))
+        .barreDeRecherche($etat.recherche, invite: Langue.texte("Rechercher un dossier"))
         .task(id: etat.recherche) { await etat.chercher(installation, avec: service) }
         .actualisable { await etat.charger(installation, avec: service) }
         .toolbar {
@@ -88,7 +88,7 @@ struct ListeAffaires: View {
     private var etatVide: some View {
         if case .erreur(let erreur) = etat.phase {
             ContentUnavailableView {
-                Label("Impossible d'afficher les affaires", systemImage: "exclamationmark.triangle")
+                Label("Impossible d'afficher les dossiers", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(erreur.phrase)
             } actions: {
@@ -99,17 +99,17 @@ struct ListeAffaires: View {
         } else if etat.phase == .pret, etat.liste.isEmpty {
             if etat.trouvees != nil {
                 ContentUnavailableView {
-                    Label("Aucune affaire trouvée", systemImage: "magnifyingglass")
+                    Label("Aucun dossier trouvé", systemImage: "magnifyingglass")
                 } description: {
                     Text("Essayez un autre mot, ou incluez les Archives.")
                 }
             } else if !etat.rechercheEnCours {
                 ContentUnavailableView {
-                    Label("Aucune affaire", systemImage: "checkmark.bubble")
+                    Label("Aucun dossier", systemImage: "checkmark.bubble")
                 } description: {
                     Text("Signalez un problème ou posez une question au conseil syndical.")
                 } actions: {
-                    Button("Nouvelle affaire", action: nouvelle)
+                    Button("Nouveau dossier", action: nouvelle)
                         .buttonStyle(.plein)
                         .fixedSize()
                         .gesteEnLigne()

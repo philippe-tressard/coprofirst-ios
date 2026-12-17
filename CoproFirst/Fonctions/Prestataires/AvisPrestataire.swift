@@ -95,7 +95,7 @@ extension LigneIntervention {
 
 /// Les textes des avis — ceux de `NotationsPrestataire.svelte`.
 enum TextesAvisPrestataire {
-    static var sansAffaire: String { Langue.texte("Avis sans affaire") }
+    static var sansAffaire: String { Langue.texte("Avis sans dossier") }
     static var nonNotee: String { Langue.texte("non notée") }
     static func exercice(_ libelle: String) -> String { Langue.texte("Exercice \(libelle)") }
     /// « 5 interventions · 4 notées » : une phrase entière par nombre (#540).

@@ -161,8 +161,8 @@ final class HistoriqueUITests: XCTestCase {
         app.toucher(app.elementAcces("suite.enregistrer"))
 
         // La phrase du serveur, telle que servie, dans l'alerte « Entrée corrigée ».
-        XCTAssertTrue(app.libelleAcces("L'affaire est restée « Résolu »").apparait(), "la phrase servie")
-        let appliquer = app.descendants(matching: .any)["Appliquer « Chez le prestataire » à l’affaire"].firstMatch
+        XCTAssertTrue(app.libelleAcces("Le dossier est resté « Résolu »").apparait(), "la phrase servie")
+        let appliquer = app.descendants(matching: .any)["Appliquer « Chez le prestataire » au dossier"].firstMatch
         XCTAssertTrue(appliquer.apparait(), "l'état proposé")
         XCTAssertTrue(app.descendants(matching: .any)["Laisser ainsi"].firstMatch.exists)
         LancementCaptures.capturer("historique-5-affaire-non-suivie")

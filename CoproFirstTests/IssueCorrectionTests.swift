@@ -43,7 +43,7 @@ struct IssueCorrectionTests {
 
     @Test func laFixtureSeLitTelleQueServie() throws {
         let issue = try #require(lue(Data(FixturesCorrectionSuite.nonSuivie.utf8)))
-        #expect(issue.phrase.hasPrefix("L'affaire est restée « Résolu »"))
+        #expect(issue.phrase.hasPrefix("Le dossier est resté « Résolu »"))
         #expect(issue.etatPropose == "chez_prestataire" && issue.etatProposeLibelle == "Chez le prestataire")
     }
 
@@ -71,7 +71,7 @@ struct IssueCorrectionTests {
         let issue = try #require(lue(Data(FixturesCorrectionSuite.nonSuivie.utf8)))
         let saisie = try #require(issue.proposition(pour: try affaire()))
         #expect(saisie.statut == "chez_prestataire" && saisie.changeEtat && saisie.type == "etat")
-        #expect(issue.libelleProposition(pour: try affaire()) == "Appliquer « Chez le prestataire » à l’affaire")
+        #expect(issue.libelleProposition(pour: try affaire()) == "Appliquer « Chez le prestataire » au dossier")
         #expect(issue.proposition(pour: try affaire(changerEtat: false)) == nil, "droit non servi : aucun geste")
         #expect(issue.libelleProposition(pour: try affaire(changerEtat: false)) == nil)
     }
@@ -79,7 +79,7 @@ struct IssueCorrectionTests {
     /// Le libellé servi d'abord ; à défaut, celui des référentiels servis.
     @Test func lEtatProposeSeDitEnClair() throws {
         let sansLibelle = IssueCorrection(phrase: "P", etatPropose: "ouvert", etatProposeLibelle: nil)
-        #expect(sansLibelle.libelleProposition(pour: try affaire()) == "Appliquer « Ouvert » à l’affaire")
+        #expect(sansLibelle.libelleProposition(pour: try affaire()) == "Appliquer « Ouvert » au dossier")
     }
 
     /// Le suivi d'une actualité : le serveur ne propose rien, la phrase seule se dit.
@@ -125,7 +125,7 @@ struct IssueCorrectionTests {
         var apres = try service.detailSimule(41)
         #expect(apres.statut == "résolu", "rien n'est écrasé")
         #expect(apres.suites.first?.nouveauStatut == "chez_prestataire", "l'entrée est corrigée")
-        #expect(issue.phrase == "L'affaire est restée « Résolu » : une Suite plus récente a changé son état depuis.")
+        #expect(issue.phrase == "Le dossier est resté « Résolu » : une Suite plus récente a changé son état depuis.")
         #expect(issue.etatPropose == "chez_prestataire")
 
         try await service.ajouterSuite(try #require(issue.proposition(pour: apres)), a: 41, dans: residence)

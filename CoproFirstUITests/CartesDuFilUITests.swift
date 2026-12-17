@@ -99,7 +99,7 @@ final class CartesDuFilUITests: XCTestCase {
 
         app.toucher(app.elementAcces("affaire.archiver"))
         let archivee = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Affaire archivée")).firstMatch
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Dossier archivé")).firstMatch
         XCTAssertTrue(archivee.apparait())
         // Le garde-fou de `-avis-durable` (#527) : passé les 4 s de l'app, l'avis est toujours là.
         XCTAssertTrue(archivee.demeure(6), "sous -avis-durable, l'avis ne se retire pas")
@@ -123,7 +123,7 @@ final class CartesDuFilUITests: XCTestCase {
         XCTAssertTrue(
             app.elementAcces("nouvelle.categorie.sinistre").apparait(), "le conseil peut changer la catégorie")
         let titre = app.textFields["modifier.titre"]
-        XCTAssertTrue(app.amener(titre), "le titre de l'affaire, sous les catégories")
+        XCTAssertTrue(app.amener(titre), "le titre du dossier, sous les catégories")
         let enregistrer = app.buttons["modifier.enregistrer"]
         XCTAssertFalse(enregistrer.isEnabled, "rien n'a changé : rien à enregistrer")
         app.toucher(titre)

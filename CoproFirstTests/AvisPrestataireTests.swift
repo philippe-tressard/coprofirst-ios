@@ -43,7 +43,7 @@ import Testing
         "Contrôle annuel de l'ascenseur", "Cabine bloquée au 3e étage", TextesAvisPrestataire.sansAffaire,
     ])
     #expect(courant.lignes[1].avis.isEmpty, "une intervention non notée")
-    #expect(courant.lignes[2].date == nil, "les avis sans affaire n'ont pas de date de ligne")
+    #expect(courant.lignes[2].date == nil, "les avis sans dossier n'ont pas de date de ligne")
     let avis = try #require(courant.lignes.first?.avis.first)
     #expect(avis.etat == "excellent" && avis.auteurNom == "Conseil syndical" && !avis.peutModifier)
     #expect(try FixturesNotations.lus(2).isEmpty, "sans avis ni intervention : rien")

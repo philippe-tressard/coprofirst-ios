@@ -9,7 +9,7 @@ enum TextesCarnet {
     static var aide: String {
         Langue.texte("""
             Ce que la copropriété a fait entretenir, réparer et contrôler. Il est constitué automatiquement \
-            à partir des contrats, des entretiens terminés et des affaires résolues du bâti, rangées sous \
+            à partir des contrats, des entretiens terminés et des dossiers résolus du bâti, rangés sous \
             l'équipement que le conseil syndical désigne — rien n'y est saisi à la main. Une question ou une \
             nuisance n'y figure pas.
             """)
@@ -199,7 +199,7 @@ private struct CarteEntree: View {
     private var lien: some View {
         if let affaire {
             LienDeFiche(valeur: DestinationResidence.affaire(affaire)) {
-                Label("Voir l'affaire", systemImage: "arrow.right").labelStyle(.titleAndIcon)
+                Label("Voir le dossier", systemImage: "arrow.right").labelStyle(.titleAndIcon)
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(palette.primary)

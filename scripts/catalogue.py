@@ -84,9 +84,9 @@ HORS_GLOSSAIRE: dict[tuple[str, str], str] = {
     ("Décrivez l'objet, son état, conditions de remise…",
      "objet_remis"):
         f"l’objet d’une annonce (« item »), pas un objet remis — {SITE_HORS_NOTION}",
-    ("Les %@ derniers messages reçus à l'adresse des affaires, du plus récent au plus ancien. Un "
+    ("Les %@ derniers messages reçus à l'adresse des dossiers, du plus récent au plus ancien. Un "
      "message refusé n'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro"
-     " d'affaire dans l'objet), puis transférez-le de nouveau.",
+     " de dossier dans l'objet), puis transférez-le de nouveau.",
      "objet_remis"):
         f"l’objet d’un courriel (« subject »), pas un objet remis ; le site écrit `{{limite}}` et poursuit la "
         f"phrase dans sa clé — {SITE_HORS_NOTION}",
@@ -314,6 +314,7 @@ def fautes(catalogue: dict, glossaire: dict, plafond: int = PLAFOND_SANS_ANGLAIS
                 if not any(formes_retirees(t, glossaire) for t in _formes(catalogue, cle))]
     if catalogue.get("sourceLanguage") != "fr" or not isinstance(catalogue.get("strings"), dict):
         return ["❌ catalogue : la langue source doit être le français, et `strings` une table"]
+    erreurs += regles_glossaire.fautes_francaises(catalogue["strings"], glossaire)
     sans_anglais = []
     for cle, entree in catalogue["strings"].items():
         if entree.get("shouldTranslate") is False:

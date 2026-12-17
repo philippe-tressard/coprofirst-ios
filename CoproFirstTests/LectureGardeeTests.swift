@@ -94,7 +94,7 @@ private let jour: TimeInterval = 86_400
         defer { banc.nettoyer() }
         let magasin = banc.magasin()
         magasin.garder(Data("le fil".utf8), type: nil, cle: "get_flux /flux", de: "a.test")
-        magasin.garder(Data("les affaires".utf8), type: nil, cle: "get_tickets /tickets", de: "a.test")
+        magasin.garder(Data("les dossiers".utf8), type: nil, cle: "get_tickets /tickets", de: "a.test")
 
         // Chaque écriture passe par LA porte des fichiers, sous la protection complète.
         #expect(banc.ecritures.noms.count == 4, "deux lectures, et l'index des dates à chaque fois")
@@ -179,7 +179,7 @@ private let jour: TimeInterval = 86_400
         let banc = MagasinDeTest()
         defer { banc.nettoyer() }
         let magasin = banc.magasin()
-        magasin.garder(Data("une affaire".utf8), type: nil, cle: "get_tickets_ticket_id /tickets/41", de: "a.test")
+        magasin.garder(Data("un dossier".utf8), type: nil, cle: "get_tickets_ticket_id /tickets/41", de: "a.test")
         banc.horloge.avancer(7 * jour + 1)
         magasin.garder(Data("le fil".utf8), type: nil, cle: "get_flux /flux", de: "a.test")
         #expect(magasin.consulter("a.test") == .gardee(banc.horloge.maintenant))
@@ -209,7 +209,7 @@ private let jour: TimeInterval = 86_400
         let banc = MagasinDeTest()
         defer { banc.nettoyer() }
         let magasin = banc.magasin()
-        magasin.garder(Data("une affaire".utf8), type: nil, cle: "get_tickets_ticket_id /tickets/41", de: "a.test")
+        magasin.garder(Data("un dossier".utf8), type: nil, cle: "get_tickets_ticket_id /tickets/41", de: "a.test")
         magasin.garder(Data("le fil".utf8), type: nil, cle: "get_flux /flux", de: "a.test")
         magasin.retirer("get_tickets_ticket_id /tickets/41", de: "a.test")
         #expect(magasin.lire("get_tickets_ticket_id /tickets/41", de: "a.test") == nil)

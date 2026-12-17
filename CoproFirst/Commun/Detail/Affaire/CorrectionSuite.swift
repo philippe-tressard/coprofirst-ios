@@ -80,12 +80,12 @@ enum TextesSuite {
     static var compris: String { Langue.texte("OK") }
 
     /// Appliquer à l'affaire l'état que le serveur propose (`etat_propose`, #187).
-    static func appliquer(_ etat: String) -> String { Langue.texte("Appliquer « \(etat) » à l’affaire") }
+    static func appliquer(_ etat: String) -> String { Langue.texte("Appliquer « \(etat) » au dossier") }
 
     /// La question posée avant d'effacer : ce qui disparaît, et ce qui ne change pas.
     static func question(_ suite: SuiteAffaire) -> String {
         Langue.texte(
-            "L’entrée du \(FormatsDuSite.date(suite.date)) disparaît du fil. L’état de l’affaire ne change pas.")
+            "L’entrée du \(FormatsDuSite.date(suite.date)) disparaît du fil. L’état du dossier ne change pas.")
     }
 }
 

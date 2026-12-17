@@ -39,9 +39,9 @@ struct DetailAffaireView: View {
     /// La forme d'une affaire, le temps qu'elle arrive.
     static let squelette = DetailAffaire(
         id: 0, numero: "A-0000",
-        titre: "Une affaire de la résidence qui se charge",  // langue : squelette masqué (redacted), jamais lu
+        titre: "Un dossier de la résidence qui se charge",  // langue : squelette masqué (redacted), jamais lu
         description: String(
-            repeating: "Le détail de l'affaire arrive. ", count: 5),  // langue : squelette masqué (redacted), jamais lu
+            repeating: "Le détail du dossier arrive. ", count: 5),  // langue : squelette masqué (redacted), jamais lu
         categorie: "", statut: "ouvert", urgente: false, creeLe: .now,
         auteur: "Le conseil syndical", lieu: "Bâtiment",  // langue : squelette masqué (redacted), jamais lu
         suites: [])
@@ -82,7 +82,7 @@ private struct EnTeteAffaire: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text(affaire.estActualite ? "Actualité" : "Affaire")
+                Text(affaire.estActualite ? "Actualité" : "Dossier")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(affaire.estActualite ? palette.primary : palette.filRouge)
                 if affaire.urgente {
