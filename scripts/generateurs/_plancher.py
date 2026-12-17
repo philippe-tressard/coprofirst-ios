@@ -25,13 +25,13 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.153.2"
+VERSION = "v3.155.0"
 RAISON = (
-    "contrat 3.9.0 : la plus ancienne version que servent demo.coprofirst.fr (v3.153.2, contrat 3.9.0) et "
-    "5hostachy.fr (v3.153.3, contrat 3.9.0), mesurée par la concordance quotidienne (#83, #638 ; "
-    "`version_logicielle` de GET /config, constaté le 16/12/2026). Elle porte les tables 1.28.0 (des phrases "
-    "entières à la place des morceaux, coprofirst#3422) et `nb_documents` des contrats (coprofirst#3483, "
-    "#636) : suivi du serveur v3.153.0"
+    "contrat 3.11.0 : la plus ancienne version que servent demo.coprofirst.fr (v3.155.0, contrat 3.11.0) et "
+    "5hostachy.fr (v3.155.5, contrat 3.11.0), mesurée par la concordance quotidienne (#83, #672 ; "
+    "`version_logicielle` de GET /config, constaté le 17/12/2026). Elle porte « Dossier » à la place "
+    "d'« Affaire » dans tout ce que le serveur sert et publie (coprofirst#3643, #667) et "
+    "`porteur_sans_compte` des accès (contrat 3.10.0, #659) : suivi du serveur v3.155.0"
 )
 
 #: Les PIÈCES JOINTES lues au-dessus du plancher : pièce → (version publiée, raison). Seulement

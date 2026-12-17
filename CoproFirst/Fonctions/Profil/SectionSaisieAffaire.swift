@@ -27,7 +27,7 @@ struct SectionSaisieAffaire: View {
             Section {
                 // Une fermeture, pas la référence `set: choisir` : Swift 6.3.3 (Xcode 26.6, la
                 // CI) plantait en IRGen sur le thunk `@isolated(any) @Sendable` qu'elle exige.
-                Picker("Saisie d'une affaire", selection: Binding(get: { coche }, set: { choisir($0) })) {
+                Picker("Saisie d'un dossier", selection: Binding(get: { coche }, set: { choisir($0) })) {
                     ForEach(TablesSaisie.options, id: \.code) { option in
                         Text(option.libelle).tag(option.code).accessibilityHint(option.detail)
                     }
@@ -38,7 +38,7 @@ struct SectionSaisieAffaire: View {
                 .listRowBackground(palette.surface)
                 .accessibilityIdentifier("profil.saisie")
             } header: {
-                Text("Saisie d'une affaire").styleLibelle()
+                Text("Saisie d'un dossier").styleLibelle()
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if let detail = TablesSaisie.options.first(where: { $0.code == coche })?.detail {

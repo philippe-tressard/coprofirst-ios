@@ -249,7 +249,7 @@ struct FilView: View {
         } else if phase == .pret, jours.isEmpty {
             ContentUnavailableView(
                 "Rien de neuf", systemImage: "sparkles",
-                description: Text("Le fil se remplira des affaires, actualités et documents de la résidence."))
+                description: Text("Le fil se remplira des dossiers, actualités et documents de la résidence."))
         }
     }
 

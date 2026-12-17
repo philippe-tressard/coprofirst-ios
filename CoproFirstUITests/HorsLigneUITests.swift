@@ -41,11 +41,11 @@ final class HorsLigneUITests: XCTestCase {
     @MainActor
     func testLesGestesGardentLeurPlaceGrisesEtLaLectureResteOuverte() throws {
         let app = lancer("gardee")
-        let onglet = app.descendants(matching: .any)["Affaires"].firstMatch
+        let onglet = app.descendants(matching: .any)["Dossiers"].firstMatch
         let carte = element(app, "affaires.carte.A-0041")
         app.toucher(onglet, jusqua: carte)
         XCTAssertTrue(element(app, "horsligne.bandeau").exists, "le bandeau suit d'écran en écran")
-        XCTAssertTrue(controle(app, "affaires.nouvelle", actif: false).exists, "« Nouvelle affaire » en place, grisée")
+        XCTAssertTrue(controle(app, "affaires.nouvelle", actif: false).exists, "« Nouveau dossier » en place, grisé")
 
         XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"), "le détail gardé s'ouvre")
         XCTAssertTrue(element(app, "horsligne.bandeau").exists)

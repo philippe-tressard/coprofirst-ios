@@ -55,15 +55,6 @@ enum Relecture {
         return try? lire(type, json: corps)
     }
 
-    /// La même relecture sur une LISTE typée, rangée par identifiant — l'écran retrouve
-    /// chaque ligne du type généré par le sien.
-    static func auDessusDuPlancher<T: Decodable & Identifiable>(
-        parLigne type: T.Type, corps: Data?
-    ) -> [T.ID: T] {
-        let lus = auDessusDuPlancher([T].self, corps: corps) ?? []
-        return Dictionary(lus.map { ($0.id, $0) }, uniquingKeysWith: { premier, _ in premier })
-    }
-
     /// Un type GÉNÉRÉ, décodé comme le client généré le décode (clés du contrat, dates
     /// par `TranscodeurDates`) — l'API simulée sert ses réponses en JSON par ici, pour
     /// passer par le MÊME branchement que le service réel (`Fixtures*.swift`).
