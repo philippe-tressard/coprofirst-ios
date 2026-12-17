@@ -62,6 +62,7 @@ HORS_BUILD = (
     "scripts/verifier-depot.sh", "scripts/regles-depot.sh", "scripts/controles-distants.sh", "scripts/plancher.sh",
     "scripts/verifier-ci.py", "scripts/verifier-confidentialite.py",
     "scripts/confidentialite_autotest.py", "scripts/confidentialite_cibles.py", "scripts/verifier-dependances.py",
+    "scripts/verifier-lectures-projet.py",
     "scripts/verifier-descriptifs.py", "scripts/verifier-ecritures-vues.py", "scripts/verifier-fixtures.py",
     "scripts/verifier-hotes.py", "scripts/verifier-identifiants.py", "scripts/verifier-identites.py",
     "scripts/verifier-jetons.py", "scripts/verifier-logo.sh", "scripts/verifier-numeros.py",

@@ -28,7 +28,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   coprofirst#2771), qui sort avec l'app Wear OS équivalente ; même règle de partage.
 - **Projet Xcode généré** par XcodeGen depuis `project.yml` — `CoproFirst.xcodeproj`
   n'est pas versionné : `bash scripts/generer-projet.sh` (qui fige aussi les
-  versions des paquets).
+  versions des paquets). Ses inclusions permanentes (`include:`) en font partie : les juges le
+  lisent ENTIER, par `scripts/projet_entier.py` seul (`verifier-lectures-projet.py`, #675).
 - **Client d'API** : `Paquets/ClientAPI`, généré à chaque build par
   `swift-openapi-generator` depuis `openapi.json`, la pièce jointe de la release de
   coprofirst (coprofirst#2456). Les chemins s'entendent sous `/api`.

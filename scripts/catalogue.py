@@ -43,6 +43,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # sous `python3 -I` aussi
+import projet_entier  # noqa: E402
 import regles_glossaire  # noqa: E402
 from regles_glossaire import admis, formes_retirees, termes_employes  # noqa: E402
 
@@ -50,7 +51,6 @@ RACINE = pathlib.Path(__file__).resolve().parents[1]
 CATALOGUE = RACINE / "CoproFirst" / "Commun" / "Texte" / "Localizable.xcstrings"
 GLOSSAIRE = RACINE / "Langue" / "Glossaire.json"
 INVITES = RACINE / "CoproFirst" / "Ressources" / "InfoPlist.xcstrings"
-PROJET = RACINE / "project.yml"
 TABLE = "Localizable"
 
 #: Les clés sans anglais, au plus — un plafond qui ne fait que DESCENDRE, jusqu'à 0 : l'app
@@ -486,7 +486,7 @@ def main(arguments: list[str]) -> int:
             f"❌ « {cle} » : clé nommée par le serveur (CLES_DU_SERVEUR) absente du catalogue, ou sans anglais — "
             "l'y ajouter, traduite : sinon la bannière reste en français"
             for cle in CLES_DU_SERVEUR if anglais(catalogue["strings"].get(cle, {})) is None] + invites_sans_anglais(
-            PROJET.read_text(encoding="utf-8"), lire(INVITES))
+            projet_entier.texte(), lire(INVITES))
         traduites = sum(anglais(e) is not None for e in catalogue["strings"].values())
         print("\n".join(erreurs) or f"✅ catalogue : {len(catalogue['strings'])} clés, {traduites} traduites, "
               f"glossaire respecté")
