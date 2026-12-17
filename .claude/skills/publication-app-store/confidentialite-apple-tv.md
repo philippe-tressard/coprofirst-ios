@@ -27,7 +27,7 @@ Description :
 CoproFirst sur Apple TV affiche sur votre téléviseur ce qui se passe dans votre résidence, tel que vous le voyez dans l'app, et se parcourt à la télécommande : un clic ouvre un élément en entier.
 
 • Alertes : vos notifications non lues, les urgentes en rouge.
-• Fil : les urgences et les annonces épinglées en tête, puis les affaires et les actualités en carrousel ; consultez aussi les documents.
+• Fil : les urgences et les annonces épinglées en tête, puis les dossiers et les actualités en carrousel ; consultez aussi les documents.
 • Communauté : le sondage en cours, l'idée la plus soutenue, la dernière petite annonce.
 • Un QR code sur chaque élément l'ouvre sur votre téléphone.
 
