@@ -21,6 +21,13 @@ import unicodedata
 
 SPECIAUX = re.compile(r"([.*+?^${}()|\[\]\\])")
 
+#: Les mots FRANÇAIS que le serveur a retirés de son vocabulaire : code du glossaire → (mot retiré,
+#: décision). Un texte affiché (une clé du catalogue) qui l'emploie encore est refusé (#667). La
+#: déclaration ne sert plus si le glossaire redit ce mot : elle se retire.
+FRANCAIS_RETIRES: dict[str, tuple[str, str]] = {
+    "affaire": ("affaire", "« Dossier » à la place d'« Affaire » (coprofirst#3643, v3.155.0)"),
+}
+
 
 def normal(texte: str) -> str:
     """Minuscules, apostrophe droite, espaces simples : la forme sous laquelle on compare."""
@@ -86,6 +93,18 @@ def formes_retirees(en: str, glossaire: dict) -> list[str]:
     return sorted(trouvees)
 
 
+def fautes_francaises(cles, glossaire: dict, retires: dict | None = None) -> list[str]:
+    """Les clés qui emploient un mot français retiré, et les retraits que le glossaire dément."""
+    retires = FRANCAIS_RETIRES if retires is None else retires
+    erreurs = [f"❌ {code} : le glossaire dit encore « {mot} » — retirer ce mot de FRANCAIS_RETIRES"
+               for code, (mot, _) in retires.items() if normal(glossaire.get(code, {}).get("fr", "")) == mot]
+    for code, (mot, decision) in retires.items():
+        motif = re.compile(rf"(?<![\w-]){SPECIAUX.sub(r'\\\1', mot)}s?(?![\w-])")
+        erreurs += [f"❌ « {cle} » : « {mot} » est retiré du vocabulaire du serveur — {decision}"
+                    for cle in cles if motif.search(normal(cle))]
+    return erreurs
+
+
 def autotest() -> None:
     g = {"lot": {"fr": "lot", "en": "unit"},
          "ag": {"fr": "AG", "en": "general meeting", "court": "Meeting", "retirees": ["GM", "AGM"]},
@@ -111,6 +130,12 @@ def autotest() -> None:
     assert formes_retirees("The AGM", g) == ["AGM"]
     assert formes_retirees("Fobbing off", g) == [], "un mot entier"
     assert formes_retirees("Co-council", g) == [], "un trait d'union lie le mot"
+    g["affaire"] = {"fr": "dossier", "en": "case"}
+    r = {"affaire": ("affaire", "test")}
+    assert len(fautes_francaises(["Mes affaires", "L'affaire close", "Affaire"], g, r)) == 3, "pluriel, élision, casse"
+    assert fautes_francaises(["Mes dossiers", "affaire_suivie", "Les affairés"], g, r) == [], "un mot entier"
+    g["affaire"]["fr"] = "affaire"
+    assert any("FRANCAIS_RETIRES" in f for f in fautes_francaises([], g, r)), "un retrait démenti ne sert plus"
 
 
 if __name__ == "__main__":

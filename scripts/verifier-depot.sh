@@ -290,6 +290,9 @@ python3 -I scripts/verifier-textes-morts.py --autotest >/dev/null || echec "auto
 # Une phrase d'interface s'écrit une fois, dans l'enum du domaine (#604).
 PHRASES=$(python3 -I scripts/verifier-phrases-doublees.py) || { echo "$PHRASES"; echec "phrase d'interface écrite deux fois"; }
 python3 -I scripts/verifier-phrases-doublees.py --autotest >/dev/null || echec "autotest des phrases doublées"
+# Un texte du code absent du catalogue, vu sans build (#676 ; le juge complet reste la CI).
+CLES_CODE=$(python3 -I scripts/verifier-cles-du-code.py) || { echo "$CLES_CODE"; echec "texte du code absent du catalogue"; }
+python3 -I scripts/verifier-cles-du-code.py --autotest >/dev/null || echec "autotest des clés du code"
 # La langue passe par une porte, et le catalogue suit le glossaire du serveur (#540).
 LANGUE=$(python3 -I scripts/verifier-langue.py) || { echo "$LANGUE"; echec "langue : locale en dur, String(localized:), texte résolu figé ou littéraux affichés non traduits (#540)"; }
 CATALOGUE=$(python3 -I scripts/catalogue.py verifier) || { echo "$CATALOGUE"; echec "catalogue de traduction : glossaire du serveur, jetons de format ou traductions manquantes (#540)"; }

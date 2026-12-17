@@ -7,13 +7,13 @@ enum TextesReporting {
     static var parCategorie: String { Langue.texte("Par catégorie") }
     static var parBatiment: String { Langue.texte("Par bâtiment") }
     static var resumeAssistant: String { Langue.texte("Résumé de l’assistant") }
-    static var aucuneAffaire: String { Langue.texte("Aucune affaire ouverte.") }
+    static var aucuneAffaire: String { Langue.texte("Aucun dossier ouvert.") }
     static var aucunEntretien: String { Langue.texte("Aucun entretien périodique ouvert.") }
     /// Ce que l'app laisse au site, dit une fois sous le suivi.
     static var surLeSite: String {
         Langue.texte("""
             La relance du syndic, les points CS / Syndic et leurs comptes rendus, les résumés de l’assistant, \
-            la fusion des affaires liées, l’export PDF et la synthèse des prestataires se font sur le site.
+            la fusion des dossiers liés, l’export PDF et la synthèse des prestataires se font sur le site.
             """)
     }
 
@@ -22,8 +22,8 @@ enum TextesReporting {
         switch (entretien, nombre > 1) {
         case (true, true): Langue.texte("entretiens non clos")
         case (true, false): Langue.texte("entretien non clos")
-        case (false, true): Langue.texte("affaires non fermées")
-        case (false, false): Langue.texte("affaire non fermée")
+        case (false, true): Langue.texte("dossiers non fermés")
+        case (false, false): Langue.texte("dossier non fermé")
         }
     }
 
@@ -33,7 +33,7 @@ enum TextesReporting {
     }
 
     static func fusionnees(_ nombre: Int) -> String {
-        nombre > 1 ? Langue.texte("affaires fusionnées") : Langue.texte("affaire fusionnée")
+        nombre > 1 ? Langue.texte("dossiers fusionnés") : Langue.texte("dossier fusionné")
     }
 
     /// « 143 j », et « 143 jours » à VoiceOver.

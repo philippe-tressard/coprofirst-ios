@@ -75,7 +75,7 @@ private let propresAIOS: [String: MesurePropre] = [
         depuis: "11/11/2026"),
     "jalon": MesurePropre(
         valeur: Mise.jalon, ecart: nil,
-        raison: "la pastille d'une section du fil d'une affaire, pleine pour le réalisé (maquette A, #178) ; "
+        raison: "la pastille d'une section du fil d'un dossier, pleine pour le réalisé (maquette A, #178) ; "
             + "le site y met un jalon à pictogramme de 2 rem écrit en dur (`RubriqueEtape.svelte`), sans jeton",
         depuis: "12/11/2026"),
     "jalonSecondaire": MesurePropre(

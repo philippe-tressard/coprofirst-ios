@@ -59,7 +59,7 @@ import Testing
     #expect(saisie.refus(ajoutRequis: false, prestataire: "X") == nil, "une case cochée justifie")
     #expect(
         saisie.refus(ajoutRequis: true, prestataire: "Ascenseurs du Parc")
-            == "Confirmez l'ajout de Ascenseurs du Parc à l'affaire choisie")
+            == "Confirmez l'ajout de Ascenseurs du Parc au dossier choisi")
     #expect(saisie.envoi(prestataire: 1, contrat: nil, ajoutRequis: true) == nil, "retenu : rien ne part")
     saisie.confirmeAjout = true
     saisie.affaire = 52
@@ -90,7 +90,7 @@ private let affaires = [
 
 @Test func sansRechercheLesDeuxGroupesDansLOrdreServi() {
     let groupes = ChoixAffaires.groupes(affaires, recherche: "", minimum: 2, trouvees: [], prestataire: "Ascenseurs")
-    #expect(groupes.map(\.titre) == ["Avec Ascenseurs", "Autres affaires"])
+    #expect(groupes.map(\.titre) == ["Avec Ascenseurs", "Autres dossiers"])
     #expect(groupes.map { $0.affaires.map(\.id) } == [[45, 38], [52, 50]])
     #expect(ChoixAffaires.groupes([], recherche: "", minimum: 2, trouvees: [], prestataire: "").isEmpty)
     #expect(TextesSaisieAvis.avec("") == "Avec ce prestataire")
@@ -107,7 +107,7 @@ private let affaires = [
         ChoixAffaires.groupes(affaires, recherche: "https://x.example.com/tickets/52?vue=1", minimum: 2, trouvees: [],
             prestataire: "P").flatMap { $0.affaires.map(\.id) } == [52], "un lien collé")
     #expect(!ChoixAffaires.actif("t", minimum: 2), "une lettre n'est pas une recherche")
-    #expect(ChoixAffaires.aide(actif: true, enCours: false, vide: true) == "Aucune affaire ne correspond.")
+    #expect(ChoixAffaires.aide(actif: true, enCours: false, vide: true) == "Aucun dossier ne correspond.")
     #expect(ChoixAffaires.aide(actif: false, enCours: false, vide: false) == TextesSaisieAvis.sansAffaire)
     #expect(ChoixAffaires.aide(actif: true, enCours: true, vide: true) == TextesSaisieAvis.rechercheEnCours)
 }
@@ -146,7 +146,7 @@ private let affaires = [
     #expect(garde.lignes.first { $0.id == "t21" }?.avis.map(\.etat) == ["excellent"], "sur son affaire")
     #expect(garde.nbNotees == 1 && !garde.lignes.contains { $0.id == "generaux" })
     envoi.affaire = 99
-    await #expect(throws: ErreurService.self, "une affaire inconnue n'en fait pas un avis général") {
+    await #expect(throws: ErreurService.self, "un dossier inconnu n'en fait pas un avis général") {
         try await service.corriger(9, envoi, dans: residence)
     }
     (envoi.affaire, envoi.commentaire) = (nil, nil)
@@ -154,7 +154,7 @@ private let affaires = [
     let precedent = try #require(try await service.interventions(de: 1, dans: residence).last)
     #expect(precedent.annee == 2025, "corrigé, l'avis reste dans son exercice")
     let generaux = try #require(precedent.lignes.first { $0.id == "generaux" })
-    #expect(generaux.avis.map(\.id) == [9] && generaux.avis.first?.commentaire == nil, "ramené sans affaire")
+    #expect(generaux.avis.map(\.id) == [9] && generaux.avis.first?.commentaire == nil, "ramené sans dossier")
     #expect(precedent.compte == ["excellent": 1] && precedent.nbNotees == 0)
     try await service.retirer(9, dans: residence)
     let apres = try #require(try await service.interventions(de: 1, dans: residence).last)

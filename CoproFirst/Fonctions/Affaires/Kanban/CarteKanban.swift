@@ -47,7 +47,7 @@ struct CarteKanban: View {
         .accessibilityLabel(
             Text(
                 // VoiceOver lit la liste entière, là où l'œil lit « +N ».
-                ([affaire.urgente ? Langue.texte("Urgente") : nil, affaire.titre] + affaire.prestataires + [pied])
+                ([affaire.urgente ? Langue.texte("Urgent") : nil, affaire.titre] + affaire.prestataires + [pied])
                     .compactMap { $0 }.joined(separator: ", ")))
     }
 

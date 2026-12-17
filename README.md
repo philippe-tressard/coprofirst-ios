@@ -230,33 +230,33 @@ APPAREIL=montre bash scripts/tests-simulateur.sh
 Accueil, En savoir plus, connexion en un écran (résidence reconnue par son
 adresse ou son QR code — aucun annuaire), Face ID proposé après la première
 connexion — l'activation dit ce qui garde la session : Face ID, ou le seul
-verrouillage de l'appareil quand la biométrie manque —, démo, puis le fil de la résidence, jour par jour, et ses affaires.
+verrouillage de l'appareil quand la biométrie manque —, démo, puis le fil de la résidence, jour par jour, et ses dossiers.
 Un compte au mot de passe temporaire (les deux comptes initiaux d'une installation neuve,
 `mot_de_passe_a_changer`, #377) n'ouvre que « Choisir votre mot de passe » et la
 déconnexion ; choisi, la résidence s'ouvre. À la connexion, le compte se lit avant que la
 résidence s'ouvre (#405) : la porte vient seule, et la barre est celle du compte dès
 l'arrivée.
-« Nouvelle affaire » et « Modifier l'affaire » se composent selon la saisie réglée au
+« Nouveau dossier » et « Modifier le dossier » se composent selon la saisie réglée au
 Profil pour le compte, Essentielle ou Complète, comme sur le site.
 Pendant la saisie, la résidence dit ce qu'elle en fera, à mesure qu'on écrit
-(coprofirst v3.88.1, contrat 1.26.0) : qui lira la nouvelle affaire, le lieu choisi en
-clair (dans l'affaire comme dans une affiche de hall), et le nom affiché d'une
+(coprofirst v3.88.1, contrat 1.26.0) : qui lira le nouveau dossier, le lieu choisi en
+clair (dans le dossier comme dans une affiche de hall), et le nom affiché d'une
 personne qu'on nomme (le Profil, une fiche de l'annuaire du conseil). Sans réseau, la
 dernière réponse reste et rien n'empêche de saisir.
-Une suite de l'Historique d'une affaire se corrige — et s'efface, pour
+Une suite de l'Historique d'un dossier se corrige — et s'efface, pour
 l'administrateur — depuis son entrée, quand la résidence en sert le droit
-(coprofirst v3.84.0, contrat 1.19.0). Quand l'affaire ne suit pas la correction —
+(coprofirst v3.84.0, contrat 1.19.0). Quand le dossier ne suit pas la correction —
 une suite plus récente a changé son état —, une alerte le dit avec la phrase de la
-résidence, et propose d'appliquer l'état à l'affaire (contrat 1.30.0, #187).
-Sa propre réponse du fil des messages se modifie ou se supprime, tant que l'affaire
-n'est pas close, depuis le « ⋯ » de sa bulle (coprofirst v3.96.0, #211) ; la supprimer
+résidence, et propose d'appliquer l'état au dossier (contrat 1.30.0, #187).
+Sa propre réponse du fil des messages se modifie ou se supprime, tant que le dossier
+n'est pas clos, depuis le « ⋯ » de sa bulle (coprofirst v3.96.0, #211) ; la supprimer
 la retire aussi de l'Historique.
-Une affaire peut faire intervenir **plusieurs prestataires** (coprofirst v3.90.0,
+Un dossier peut faire intervenir **plusieurs prestataires** (coprofirst v3.90.0,
 contrat 1.28.0, #181) : la fiche les dit un par ligne, la carte du Kanban montre le
-premier puis « +N », et « Modifier l'affaire » en ajoute, en retire et les réordonne
+premier puis « +N », et « Modifier le dossier » en ajoute, en retire et les réordonne
 quand la résidence en sert le droit — d'une résidence plus ancienne, le seul
 prestataire qu'elle sert, comme avant.
-Une affaire ouverte se lit en fil, sur un rail : la demande, la suite, les comptes
+Un dossier ouvert se lit en fil, sur un rail : la demande, la suite, les comptes
 rendus, la synthèse — pastille pleine pour le réalisé ; un toucher ouvre une entrée
 quatre secondes, un double toucher ou un appui long la garde ouverte (#178).
 Un contrat résilié dit, sur sa carte, par qui il est remplacé et dès quand ; celui qui
@@ -264,23 +264,23 @@ prend la suite dit qui il remplace (coprofirst v3.91.0, contrat 1.29.0, #185) �
 plus d'une installation antérieure. La saisie d'un contrat reste au site.
 Les **avis du conseil syndical sur un prestataire** se lisent par exercice et par
 intervention, tels que la résidence les regroupe (#207). Le conseil y note un prestataire
-— « ⭐ Noter », sur sa fiche ou sur la carte d'un contrat : l'affaire jugée (les siennes
-d'abord, avec la recherche de la page Affaires ; une affaire où il n'intervient pas
+— « ⭐ Noter », sur sa fiche ou sur la carte d'un contrat : le dossier jugé (les siens
+d'abord, avec la recherche de la page Dossiers ; un dossier où il n'intervient pas
 l'y ajoute, après confirmation), l'état (Mauvais, Neutre, Excellent), les points forts
 et faibles qui composent le commentaire, un texte libre — et retire un avis, après
 confirmation. L'auteur corrige le sien : ses cases se recochent. Chaque geste suit le
 droit que la résidence sert (`est_moderateur`, `peut_modifier`).
-**Signaler et masquer** (coprofirst v3.118.0, contrat 2.9.0, #286) : une affaire se
-signale au conseil syndical (🚩 du bandeau, à qui la lit sans la corriger), comme une
+**Signaler et masquer** (coprofirst v3.118.0, contrat 2.9.0, #286) : un dossier se
+signale au conseil syndical (🚩 du bandeau, à qui le lit sans le corriger), comme une
 suite écrite par un autre (« ⋯ » de son entrée) et la réponse de l'assistant au
 Règlement (sous la mention de l'IA). « Masquer ce que publie… », sur une annonce, une
 réponse, un commentaire ou une suite d'un autre résident nommé, cache tout ce qu'il
 publie, pour soi seul, après confirmation ; Profil › Personnes masquées le défait.
 Ces routes sont au plancher depuis v3.121.2 (#313) : toute résidence qui s'ouvre les
 sert, aucune porte ne les garde plus.
-**Partager une affaire et l'ajouter à son agenda** (coprofirst v3.128.0, contrat 2.15.0,
+**Partager un dossier et l'ajouter à son agenda** (coprofirst v3.128.0, contrat 2.15.0,
 #435) : l'icône « Partager » du bandeau remplace 🔗, comme sur le site — « Copier le lien »,
-« Partager… » (la feuille de partage d'iOS) et, pour une affaire datée à venir, « Ajouter à
+« Partager… » (la feuille de partage d'iOS) et, pour un dossier daté à venir, « Ajouter à
 Calendrier », qui ouvre la feuille « Nouvel évènement » d'iOS préremplie du rendez-vous que
 la résidence compose (titre, dates, lieu, description, lien) : la personne choisit son
 calendrier et ajoute, sans autorisation à donner — l'app ne lit aucun calendrier. « Autre
@@ -298,12 +298,12 @@ barre du bas suit l'ordre réglé par l'administration de la résidence
 écran (#221), une barre latérale liste toutes les pages, puis Profil et À propos ; en
 Split View étroit, la barre du bas revient — la page ouverte reste ouverte au passage.
 En paysage, une liste et la fiche qu'elle ouvre s'y tiennent côte à côte (#222) : Mes
-affaires, le fil, Ma résidence (documents, carnet, règlement, syndic), les annonces, les
+dossiers, le fil, Ma résidence (documents, carnet, règlement, syndic), les annonces, les
 documents des contrats, les courriels et le reporting de l'Espace CS ; en portrait, deux
 colonnes seulement, la barre et la page, dont la liste ouvre sa fiche par-dessus elle,
-comme sur l'iPhone. Au clavier matériel (#223) : ⌘N « Nouvelle affaire », ⌘R actualise
-une liste à tirer, ⌘F ouvre la recherche de l'écran qui en a une (Mes affaires,
-Prestataires, badges de l'Espace CS, utilisateurs de l'administration, choix de l'affaire
+comme sur l'iPhone. Au clavier matériel (#223) : ⌘N « Nouveau dossier », ⌘R actualise
+une liste à tirer, ⌘F ouvre la recherche de l'écran qui en a une (Mes dossiers,
+Prestataires, badges de l'Espace CS, utilisateurs de l'administration, choix du dossier
 d'un avis) ; ⌘ tenu les liste.
 Dans le Profil, **Mes appareils › Mes TV** (#443, au plancher depuis #473) : tout compte, quel que
 soit son profil, appaire son Apple TV avec le code qu'elle affiche et un nom, voit ses TV
@@ -325,7 +325,7 @@ et le message ne dit rien de son contenu. Le relais est **éteint** dans l'app
 (`RelaisPush`) tant que le service n'est pas allumé côté serveur (coprofirst#2875, clé
 `.p8` : coprofirst#2494) : d'ici là, ni offre ni enregistrement.
 **Sans réseau** (#101), une résidence dont la session est gardée sous Face ID se
-rouvre sur sa dernière lecture — le fil, les affaires et leur détail, le profil,
+rouvre sur sa dernière lecture — le fil, les dossiers et leur détail, le profil,
 l'annuaire, les documents et photos déjà ouverts —, datée en haut de l'écran
 (« Hors ligne — à jour au 10/11/2026 à 14:32 ») ; on consulte, on n'agit pas : les
 gestes restent en place, grisés, et disent pourquoi. Le réseau revenu, la session
@@ -362,8 +362,8 @@ Pour les essayer sans réseau, un build **Debug** accepte des arguments de lance
 `-api-simulee` (une résidence inventée, aucune requête ne part) et
 `-ecran en-savoir-plus|connexion|faceid|demo|fil|affaires|retour|retour-mot-de-passe`
 (`-faceid-refuse` : Face ID annulé à chaque demande ; `-protection appareil|aucune` :
-la session gardée sans biométrie ; `-saisie complete` : la saisie Complète d'une
-affaire, au lieu d'Essentielle ; avec `-ecran retour`, `-hors-ligne gardee|perimee|sans-lecture` :
+la session gardée sans biométrie ; `-saisie complete` : la saisie Complète d'un
+dossier, au lieu d'Essentielle ; avec `-ecran retour`, `-hors-ligne gardee|perimee|sans-lecture` :
 l'appareil sans réseau, et une dernière lecture gardée, trop ancienne, ou absente). Le code
 en lit d'autres (`-posture`, `-compte`, `-contrat`, `-push`, `-lien`…), décrits là où ils
 sont lus ; leur liste entière :

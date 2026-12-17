@@ -290,7 +290,7 @@ import Testing
         await etat.deplacer(affaire, vers: versAG, dans: ServiceSimule.residence, avec: service)
     }
     #expect(etat.affaires.filter { ouvertes.map(\.id).contains($0.id) }.allSatisfy { $0.colonne == "ag" })
-    #expect(etat.filtres.suivi == nil, "plus aucune affaire ouverte : on retombe sur « Toutes »")
+    #expect(etat.filtres.suivi == nil, "plus aucun dossier ouvert : on retombe sur « Toutes »")
 }
 
 @MainActor

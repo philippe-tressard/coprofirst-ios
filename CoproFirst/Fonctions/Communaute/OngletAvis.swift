@@ -33,8 +33,8 @@ struct OngletAvis: View {
             DescriptifDeRubrique(onglet: .avis)
             Section {
                 Text("""
-                    Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez une affaire, \
-                    elle sera suivie jusqu'à sa résolution.
+                    Un problème, un bogue ? Les avis ne sont pas faits pour ça : ouvrez un dossier, \
+                    il sera suivi jusqu'à sa résolution.
                     """)
                     .font(.footnote)
                     .foregroundStyle(palette.textMuted)

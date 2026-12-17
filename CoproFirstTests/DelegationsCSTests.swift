@@ -113,7 +113,7 @@ func leJourEtLaDateHeureCourteSontCeuxDuSite(iso: String, courte: String, jour: 
 
 @Test func leSuiviLitLeReleveDeSonMode() {
     #expect(ReleveSuivi(mode: "suivi") == .affaires)
-    #expect(ReleveSuivi(mode: "relance") == .affaires, "la relance lit le relevé du Suivi affaires")
+    #expect(ReleveSuivi(mode: "relance") == .affaires, "la relance lit le relevé du Suivi dossiers")
     #expect(ReleveSuivi(mode: "entretien") == .entretien)
     #expect(TablesReporting.modes.map(\.code) == ["suivi", "entretien", "relance"])
 }
@@ -126,7 +126,7 @@ func leJourEtLaDateHeureCourteSontCeuxDuSite(iso: String, courte: String, jour: 
     var inconnue = ancienne
     inconnue.motifEvolution = "fusion"
     #expect(inconnue.evolution == TablesReporting.motifEvolutionParDefaut)
-    #expect(TextesReporting.nonFermees(1, entretien: false) == "affaire non fermée")
+    #expect(TextesReporting.nonFermees(1, entretien: false) == "dossier non fermé")
     #expect(TextesReporting.nonFermees(5, entretien: true) == "entretiens non clos")
     #expect(TextesReporting.anciennes(suivi.delaiJours) == "de plus de 90 jours")
 }
