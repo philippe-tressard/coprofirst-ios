@@ -105,6 +105,8 @@ A_ETEINDRE=""
 DEBUT_JOURNAL=""
 # Le verrou du poste : prendre_verrou, rendre_verrou.
 source scripts/verrou-simulateur.sh
+# Les gestes sur le simulateur, chaque simctl borné (#658) : simctl_borne, xcode_pret…
+source scripts/gestes-simulateur.sh
 # Un build pour six lots (#408) : construire_produits, produits_recus.
 source scripts/produits-tests.sh
 
@@ -121,71 +123,14 @@ descendants() {
 # continuait de charger le poste, #108), le simulateur éteint si ce passage l'a
 # démarré, le verrou rendu s'il est le sien.
 sortir() {
+  local code=$? eteint=0
   DESCENDANTS=""
   descendants $$
   [ -z "$DESCENDANTS" ] || kill $DESCENDANTS 2>/dev/null
-  [ -z "$A_ETEINDRE" ] || "$XCRUN" simctl shutdown "$A_ETEINDRE" > /dev/null 2>&1
+  [ -z "$A_ETEINDRE" ] || simctl_borne shutdown "$A_ETEINDRE" > /dev/null 2>&1 || eteint=$?
   rendre_verrou
-}
-
-# Ce que le simulateur a dit de la fin de l'app : tuée (jetsam), terminée, ou rien —
-# rien, c'est l'app vivante et figée, pas morte.
-fin_de_l_app() {
-  local udid=${DESTINATION##*id=}
-  "$XCRUN" simctl spawn "$udid" log show --last 45m --style compact --predicate \
-    'eventMessage CONTAINS "fr.coprofirst.app" AND (eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "exited")' \
-    2>/dev/null | grep -v '^Timestamp' | tail -n 12
-}
-
-# Le simulateur démarré, attendu jusqu'à la fin de son démarrage, AVANT le build : ses
-# tâches de premier démarrage se font pendant la compilation, pas pendant les tests.
-demarrer_simulateur() {
-  local udid=${DESTINATION##*id=}
-  # Déjà démarré (par Xcode, par Philippe) : il n'est pas à ce passage, qui le laisse.
-  "$XCRUN" simctl list devices booted 2>/dev/null | grep -q "$udid" || A_ETEINDRE=$udid
-  if ! "$XCRUN" simctl bootstatus "$udid" -b > /dev/null 2>&1; then
-    echo "❌ simulateur $udid : démarrage non confirmé (simctl bootstatus) — INCONNU, aucun test joué." >&2
-    return 1
-  fi
-  echo "Simulateur $udid démarré avant le build ($(date -u +%H:%M:%S) UTC)."
-}
-
-# Le simulateur éteint puis redémarré, avant la relance d'un passage qui n'a jamais lancé l'app
-# (#591) : la relance retrouverait sinon le même simulateur bloqué. L'extinction de fin suit
-# l'état d'AVANT le passage, pas ce redémarrage.
-redemarrer_simulateur() {
-  local a_eteindre=$A_ETEINDRE
-  "$XCRUN" simctl shutdown "${DESTINATION##*id=}" > /dev/null 2>&1
-  demarrer_simulateur || return 1
-  A_ETEINDRE=$a_eteindre
-}
-
-# Les apps du projet installées sur ce simulateur (identifiants `fr.coprofirst.app…`). Sortie 2
-# si la liste ne se lit pas : une liste vide ne prouverait rien.
-nos_apps() {
-  local liste
-  liste=$("$XCRUN" simctl listapps "$1" 2>/dev/null) && grep -q 'CFBundleIdentifier' <<< "$liste" || return 2
-  # Aucune des nôtres : grep sort en 1, ce qui n'est pas une erreur (pipefail).
-  { grep -oE 'CFBundleIdentifier = "?fr\.coprofirst\.app[A-Za-z0-9.-]*' <<< "$liste" || true; } \
-    | sed -E 's/.*= "?//' | sort -u
-}
-
-# Ni l'app ni le runner d'un passage d'avant : désinstallés, ils s'installent EN ENTIER (#328).
-# Installés par-dessus, le simulateur les met à jour par un patch différentiel (« Delta patch
-# update … from 1 (1.0) to 1 (1.0) ») : au poste, le 23/11/2026, le binaire du passage d'avant
-# a joué 3 fois sur 7 ainsi, 0 sur 4 désinstallés. INCONNU (2) s'il en reste un.
-desinstaller() {
-  local udid=${DESTINATION##*id=} ids id
-  if ! ids=$(nos_apps "$udid"); then
-    echo "❌ simulateur $udid : ses apps ne se lisent pas (simctl listapps) — INCONNU, aucun test joué." >&2
-    return 2
-  fi
-  for id in $ids; do "$XCRUN" simctl uninstall "$udid" "$id" > /dev/null 2>&1; done
-  if ! ids=$(nos_apps "$udid") || [ -n "$ids" ]; then
-    echo "❌ simulateur $udid : encore installé(s) après simctl uninstall : ${ids:-liste illisible} — INCONNU, aucun test joué." >&2
-    return 2
-  fi
-  echo "Installation : complète, rien d'un passage d'avant (#328)."
+  # Une extinction coupée (#658) : un vert ne se dit pas sur un poste laissé ainsi.
+  [ "$eteint" -ne 2 ] || [ "$code" -ne 0 ] || exit 2
 }
 
 # Un fichier de test que le projet ne référence pas ne se compile pas : ses tests ne
@@ -238,7 +183,7 @@ verifier_filtres() {
 
 # La ligne « Système » du résumé : le système de l'appareil joué, et celui de la CI (#287).
 systeme_joue() {
-  "$XCRUN" simctl list devices -j 2>/dev/null \
+  simctl_borne list devices -j 2>/dev/null \
     | python3 -I scripts/destination_simulateur.py --systeme "${DESTINATION##*id=}" "$OS_CI"
 }
 
@@ -290,7 +235,7 @@ app_jouee() {
     *) echo "App jouée : non prouvée — seule l'app de l'iPhone et de l'iPad dit son empreinte (#431)" >> "$RESUME"; return 0 ;;
   esac
   local motif code
-  "$XCRUN" simctl spawn "${DESTINATION##*id=}" log show --start "$DEBUT_JOURNAL" --style compact \
+  simctl_borne spawn "${DESTINATION##*id=}" log show --start "$DEBUT_JOURNAL" --style compact \
     --predicate 'process == "CoproFirst" AND eventMessage BEGINSWITH "Empreinte de l'"'"'app jouée"' \
     > "$RESULTATS/empreinte-app.log" 2>&1
   motif=$(python3 -I scripts/empreinte_tests.py verifier-app "$RESULTATS/empreinte-app.log" "$1")
@@ -471,6 +416,9 @@ fi
 # passage (même pid : la fiche du verrou iOS et l'arrêt par le pid restent justes). Déjà
 # tenu (`VERROU_POSTE_TENU`), en CI ou sans le verrou commun : il continue, et l'absence
 # se dit. `VERROU_POSTE` remplace son chemin (l'autotest).
+# Xcode prêt d'abord, au poste (#658) : sinon, tout simctl attendrait un administrateur, verrou
+# tenu. En CI, pas de verrou à tenir, et l'image du runner a fait ce premier lancement.
+[ "${GITHUB_ACTIONS:-}" = true ] || xcode_pret || exit 2
 VERROU_COMMUN=${VERROU_POSTE:-$HOME/.claude/bin/verrou_poste.py}
 if [ -z "${VERROU_POSTE_TENU:-}" ] && [ "${GITHUB_ACTIONS:-}" != true ]; then
   if [ -f "$VERROU_COMMUN" ]; then

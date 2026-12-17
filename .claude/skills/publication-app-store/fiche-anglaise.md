@@ -22,9 +22,10 @@ Mêmes règles que la fiche française ([`confidentialite.md`](confidentialite.m
   comme les français (photos et documents lus, jamais joints ; relais des notifications ;
   aucun type du manifeste nié), et refusent qu'un bloc manque.
 
-Non versionnés jusqu'ici, saisis dans App Store Connect seulement : le sous-titre, les
-mots-clés et le texte promotionnel de l'iPhone en français. Leurs propositions anglaises
-ci-dessous se relisent contre ce que Philippe y a saisi.
+Le sous-titre, les mots-clés et le texte promotionnel de l'iPhone en français n'étaient
+saisis que dans App Store Connect ; relevés là le 16/12/2026, ils sont ci-dessous, à côté
+de leur traduction. Le sous-titre et le texte promotionnel anglais **traduisent** le
+français (choix de Philippe du 16/12/2026 : « la traduction fidèle »).
 
 ## Où, dans App Store Connect (Philippe)
 
@@ -52,19 +53,22 @@ un pays, sauf *neighbours*, gardé tel quel — seuls les mots-clés (É.-U.) pr
 
 ## iPhone, iPad et Apple Watch
 
-*Subtitle* (30 caractères au plus) :
+*Subtitle* (30 caractères au plus) — en français, « La copropriété, enfin en ordre » :
 
 ```text
-Your residence in your pocket
+Co-ownership, finally in order
 ```
 
-*Promotional Text* (170 caractères au plus) :
+*Promotional Text* (170 caractères au plus) — en français, « Pour votre copropriété :
+signalements suivis, documents rangés, carnet d'entretien tenu, voisins informés. L'espace
+de votre résidence, dans votre poche. » :
 
 ```text
-Your residence in your pocket: the activity feed, your cases, the building's documents and your neighbours' ads — now in English as well as French.
+For your co-owned building: faults followed up, documents filed, maintenance log kept, neighbours informed. Your residence, in your pocket.
 ```
 
-*Keywords* (100 caractères au plus, séparés par des virgules, sans espace) :
+*Keywords* (100 caractères au plus, séparés par des virgules, sans espace) — en français,
+`copropriété,syndic,résidence,immeuble,conseil syndical,voisins,signalement,entretien,charges` :
 
 ```text
 co-ownership,condo,residence,building,neighbours,council,managing agent,syndic,copropriété,France
@@ -144,7 +148,7 @@ An account in a residence equipped with CoproFirst is required. CoproFirst is fr
 
 ### Apple TV privacy policy
 
-Traduction de la « Politique de confidentialité Apple TV » de `confidentialite.md` §9, à
+Traduction de la « Politique de confidentialité Apple TV » de `confidentialite-apple-tv.md`, à
 la même version ; elle dit ce que fait `CoproFirstTV/`.
 
 ```text

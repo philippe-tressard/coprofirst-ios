@@ -47,8 +47,5 @@ jobs:
             0|3) exit 0 ;;
             *) exit 1 ;;
           esac
-      - name: Alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362)
-        if: failure() || cancelled()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -I scripts/signaler_rouge.py --signaler
+      - if: failure() || cancelled()
+        uses: ./.github/actions/alerte-rouge

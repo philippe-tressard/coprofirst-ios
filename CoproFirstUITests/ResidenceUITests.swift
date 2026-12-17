@@ -43,4 +43,17 @@ final class ResidenceUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS '01 99 00 00 01'")).firstMatch
         XCTAssertTrue(appeler.apparait())
     }
+
+    /// Une fiche jamais saisie (le 404 de `GET /copropriete`) : l'état vide du site, sans
+    /// erreur ni « Réessayer » (#645).
+    @MainActor
+    func testUneFicheJamaisSaisieDitResidenceNonConfiguree() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-api-simulee", "-ecran", "fil", "-fiche-absente"]
+        app.launch()
+
+        app.toucher(app.tabBars.buttons["Résidence"], jusqua: app.staticTexts["Résidence non configurée"])
+        XCTAssertTrue(app.staticTexts["Les informations de la résidence ne sont pas encore disponibles."].apparait())
+        XCTAssertFalse(app.buttons["Réessayer"].exists, "une fiche absente n'est pas une erreur à réessayer")
+    }
 }
