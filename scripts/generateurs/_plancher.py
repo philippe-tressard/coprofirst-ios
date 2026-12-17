@@ -25,13 +25,13 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.149.3"
+VERSION = "v3.153.2"
 RAISON = (
-    "contrat 3.5.0 : la plus ancienne version que servent demo.coprofirst.fr (v3.149.3, contrat 3.5.0) et "
-    "5hostachy.fr (v3.150.4, contrat 3.6.0), mesurée par la concordance quotidienne (#83, #541 ; "
-    "`version_logicielle` de GET /config, constaté le 13/12/2026). Elle porte le glossaire 1.2.0, les tables "
-    "1.21.0 et la constante `cheminsDuManuel` (coprofirst#3355, #3367, #3368, #3375), et sert le manuel en "
-    "anglais (contrat 3.5.0, #554) : suivi du serveur v3.149.0 (#569)"
+    "contrat 3.9.0 : la plus ancienne version que servent demo.coprofirst.fr (v3.153.2, contrat 3.9.0) et "
+    "5hostachy.fr (v3.153.3, contrat 3.9.0), mesurée par la concordance quotidienne (#83, #638 ; "
+    "`version_logicielle` de GET /config, constaté le 16/12/2026). Elle porte les tables 1.28.0 (des phrases "
+    "entières à la place des morceaux, coprofirst#3422) et `nb_documents` des contrats (coprofirst#3483, "
+    "#636) : suivi du serveur v3.153.0"
 )
 
 #: Les PIÈCES JOINTES lues au-dessus du plancher : pièce → (version publiée, raison). Seulement
@@ -58,11 +58,5 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: Même retrait au plancher. Une table qu'un générateur ÉCRIT dans `CoproFirst/` n'a pas sa place ici :
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "catalogueAnglais": (
-        "v3.152.1",
-        "tables 1.28.0 : « Titre » → Title et la notion minoritaire d'un mot à sa clé à contexte "
-        "(coprofirst#3382, #3333, #584, #585) ; des phrases entières à variable à la place des morceaux "
-        "(coprofirst#3422, #624) ; l'anglais du site, auquel scripts/traductions_site.py confronte le "
-        "catalogue de l'app",
-    ),
+    # catalogueAnglais (v3.152.1, tables 1.28.0) : au plancher depuis v3.153.2 (#638), retirée.
 }
