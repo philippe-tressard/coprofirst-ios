@@ -140,7 +140,7 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
   **Soumise le 30/11/2026 à 19 h 14**, tvOS seule, publication **automatique**. App Store
   Connect a d'abord refusé l'ajout : une page tvOS exige la **« Politique de confidentialité
   Apple TV »** (App Store › Confidentialité de l'app › Politique de confidentialité, un texte :
-  l'Apple TV n'ouvre pas d'adresse), versionnée dans `confidentialite.md` §9. Avant
+  l'Apple TV n'ouvre pas d'adresse), versionnée dans `confidentialite-apple-tv.md`. Avant
   l'approbation, la politique du site doit décrire la TV (coprofirst-site#189) : elle disait
   « pas publiée ». ⚠️ Les pas 6 et 7 n'ont été joués qu'après l'envoi : `main` avait avancé
   depuis l'archive, et `avant_soumission.py` exigeait `HEAD` = `origin/main` — depuis #482,

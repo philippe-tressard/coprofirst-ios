@@ -165,6 +165,19 @@ def autotest(v) -> bool:
         ("n'est plus dans une source de la cible CoproFirstWatch", lambda e: setattr(
             e, "projet", e.projet.replace("      - path: CoproFirstWatch\n", ""))),
     ]
+    # La fiche se lit avec ses annexes, une par plateforme (#611) : une annexe absente est INCONNU,
+    # jamais une fiche jugée sans elle.
+    pieces = {v.FICHE: "fiche", **{a: f"annexe {a}" for a in v.ANNEXES}}
+    entiere = v.fiche_entiere(pieces.get)
+    if len(v.ANNEXES) < 2 or any(morceau not in entiere for morceau in pieces.values()):
+        print(f"❌ autotest : la fiche entière ne réunit pas la fiche et ses annexes — {entiere!r}")
+        return False
+    try:
+        v.fiche_entiere({v.FICHE: "fiche"}.get)
+        print("❌ autotest : une annexe absente n'est pas refusée")
+        return False
+    except ValueError:
+        pass
     conforme = v.juger(_jeu(v))
     if conforme:
         print(f"❌ autotest : le jeu conforme est refusé — {conforme}")

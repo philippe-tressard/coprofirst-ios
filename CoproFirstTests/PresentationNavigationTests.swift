@@ -33,7 +33,7 @@ struct PresentationNavigationTests {
             Aiguillage.aiguiller(
                 .affaire(id: 41, message: nil), pages: auDela, visibles: PresentationNavigation.barreLaterale.visibles)
                 == .affaireDansLOnglet(onglet: "mes-demandes", id: 41),
-            "une affaire s'ouvre dans sa page, jamais en feuille")
+            "un dossier s'ouvre dans sa page, jamais en feuille")
     }
 
     @Test func versLaBarreLateraleLaPageOuverteResteOuverte() {

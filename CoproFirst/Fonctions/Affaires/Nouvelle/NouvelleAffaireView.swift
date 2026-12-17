@@ -41,7 +41,7 @@ struct NouvelleAffaireView: View {
     }
 
     var body: some View {
-        FeuilleDeSaisie(titre: Langue.texte("Nouvelle affaire"), erreur: erreur) {
+        FeuilleDeSaisie(titre: Langue.texte("Nouveau dossier"), erreur: erreur) {
             if let categories {
                 ChampsAffaire(
                     saisie: $saisie, categories: categories, installation: installation, service: service,
@@ -75,7 +75,7 @@ struct NouvelleAffaireView: View {
             barre
         }
         .interactiveDismissDisabled(entamee)
-        .confirmationDialog("Abandonner cette affaire ?", isPresented: $abandon, titleVisibility: .visible) {
+        .confirmationDialog("Abandonner ce dossier ?", isPresented: $abandon, titleVisibility: .visible) {
             Button("Abandonner la saisie", role: .destructive) { fermer() }
             Button("Continuer la saisie", role: .cancel) {}
         }
@@ -109,7 +109,7 @@ struct NouvelleAffaireView: View {
         poseLesReservees
             ? Langue.texte("""
                 Les photos et les documents s'ajoutent depuis le site. L'équipement, la date, l'intervenant, \
-                les destinataires et les affaires liées aussi.
+                les destinataires et les dossiers liés aussi.
                 """)
             : Langue.texte("""
                 Les photos et les documents s'ajoutent depuis le site. Le conseil syndical désigne l'équipement, \

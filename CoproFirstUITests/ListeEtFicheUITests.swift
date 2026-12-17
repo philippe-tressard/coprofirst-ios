@@ -55,7 +55,7 @@ final class ListeEtFicheUITests: XCTestCase {
         app.toucher(app.elementAcces("affaires.carte.A-0041"))
         XCTAssertTrue(ficheAffaire("A-0041", dans: app))
         XCTAssertTrue(app.elementAcces("affaires.carte.A-0040").exists, "la liste reste à côté")
-        XCTAssertTrue(app.navigationBars["Mes affaires"].exists, "la page garde son titre")
+        XCTAssertTrue(app.navigationBars["Mes dossiers"].exists, "la page garde son titre")
         // Le bandeau est au bas de la colonne de la fiche, pas sous la liste.
         let lien = app.elementAcces("affaire.partager").frame
         let liste = app.elementAcces("affaires.carte.A-0040").frame

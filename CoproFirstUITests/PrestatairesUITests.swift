@@ -43,7 +43,7 @@ final class PrestatairesUITests: XCTestCase {
         let recherche = app.elementAcces("avis.affaire.recherche")
         app.toucher(recherche)
         recherche.typeText("toiture")
-        XCTAssertTrue(app.elementAcces("avis.affaire.52").apparait(), "les affaires à noter, filtrées")
+        XCTAssertTrue(app.elementAcces("avis.affaire.52").apparait(), "les dossiers à noter, filtrés")
         XCTAssertFalse(app.elementAcces("avis.affaire.45").exists, "le titre ne correspond pas")
         app.toucher(app.elementAcces("avis.affaire.52"))
         // L'affaire retenue se prouve par la case qui la nomme : au très grand texte, la
@@ -71,7 +71,7 @@ final class PrestatairesUITests: XCTestCase {
         XCTAssertTrue(app.libelleAcces("Avis du conseil syndical (4)").apparait(), "la liste relue")
         let ligne = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label ENDSWITH %@", "Infiltration en toiture")).firstMatch
-        XCTAssertTrue(ligne.apparait(), "la ligne de l'affaire jugée, datée du jour")
+        XCTAssertTrue(ligne.apparait(), "la ligne du dossier jugé, datée du jour")
         LancementCaptures.capturer("prestataires-5c-note")
     }
 

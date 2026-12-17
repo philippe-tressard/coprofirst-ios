@@ -22,7 +22,7 @@ enum FixturesCorrectionSuite {
          "statut_avant": "ouvert", "nouveau_statut_libelle": "Chez le prestataire",
          "perimetre_precise_libelle": "", "peut_modifier": true, "peut_supprimer": false,
          "affaire_suivie": false,
-         "affaire_suivie_libelle": "L'affaire est restée « Résolu » : une Suite plus récente a changé son état depuis.",
+         "affaire_suivie_libelle": "Le dossier est resté « Résolu » : une Suite plus récente a changé son état depuis.",
          "etat_propose": "chez_prestataire", "etat_propose_libelle": "Chez le prestataire"}
         """#
 

@@ -130,7 +130,7 @@ struct SuiteHistoriqueTests {
         #expect(suivi.correction(depuis: transition, de: affaire).vide)
 
         let sansAvant = SaisieSuite(corrigeant: entree("commentaire", contenu: "Un mot.", avant: nil), de: affaire)
-        #expect(sansAvant.statutActuel == "résolu", "à défaut d'état servi, celui de l'affaire")
+        #expect(sansAvant.statutActuel == "résolu", "à défaut d'état servi, celui du dossier")
     }
 
     @Test func seulCeQuiAChangePart() {

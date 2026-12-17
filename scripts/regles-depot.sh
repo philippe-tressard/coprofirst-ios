@@ -174,10 +174,12 @@ EXISTENCE_SUR_PLACE='waitFor(Non)?Existence\(|(timeout|delai): *[0-9]|TimeInterv
 # délai court un verdict sur l'app.
 SONDE_AFFIRMEE='XCTAssertTrue\(.*(\.sonde\(\)|sonde: true)'
 POINT_ATTENTE=CoproFirstUITests/Attente.swift
+# Les gestes du point commun (#611) : un toucher attend son effet, il en a le droit.
+GESTES_ATTENTE=CoproFirstUITests/Gestes.swift
 # $1 : chemin dans le dépôt ; $2 : le fichier à lire. Rend le motif du refus, ou rien.
 refus_attente() {
   local trouve
-  [ "$1" != "$POINT_ATTENTE" ] || return 0
+  [ "$1" != "$POINT_ATTENTE" ] && [ "$1" != "$GESTES_ATTENTE" ] || return 0
   # Le code seul : un commentaire qui explique l'interdit a le droit de le nommer.
   trouve=$(grep -nE "$ATTENTE_SUR_PLACE" "$2" | grep -vE '^[0-9]+:[[:space:]]*///?' | head -1)
   [ -z "$trouve" ] || { echo "attente par prédicat écrite sur place (ligne ${trouve%%:*}) — element.attendre(\"…\"), $POINT_ATTENTE"; return; }
@@ -203,6 +205,7 @@ autotest_attente() {
   done
   [ -z "$(refus_attente CoproFirstUITests/CommunauteUITests.swift "$d/verbes")" ] || ok=1
   [ -z "$(refus_attente "$POINT_ATTENTE" "$d/existence")" ] || ok=1
+  [ -z "$(refus_attente "$GESTES_ATTENTE" "$d/existence")" ] || ok=1
   [ -n "$(refus_attente CoproFirstUITests/RetourUITests.swift "$d/focus")" ] || ok=1
   [ -n "$(refus_attente CoproFirstUITests/ConnexionUITests.swift "$d/visible")" ] || ok=1
   [ -z "$(refus_attente CoproFirstUITests/RetourUITests.swift "$d/commun")" ] || ok=1

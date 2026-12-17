@@ -54,14 +54,14 @@ struct KanbanAffaires: View {
             if visible == nil { visible = premiere }
         }
         .confirmationDialog(
-            "Clore cette affaire ?", isPresented: Binding(get: { aClore != nil }, set: { if !$0 { aClore = nil } }),
+            "Clore ce dossier ?", isPresented: Binding(get: { aClore != nil }, set: { if !$0 { aClore = nil } }),
             titleVisibility: .visible, presenting: aClore
         ) { cloture in
             Button("Clore sans fusionner") { Task { await deplacer(cloture.affaire, vers: cloture.statut) } }
             Button("Annuler", role: .cancel) {}
         } message: { cloture in
             Text("""
-                \(cloture.candidates) affaire(s) liée(s) pourraient y être fusionnées. \
+                \(cloture.candidates) dossier(s) lié(s) pourraient y être fusionné(s). \
                 La fusion se fait depuis le site.
                 """)
         }
@@ -83,7 +83,7 @@ struct KanbanAffaires: View {
     /// Le compte, puis une pastille par colonne : un toucher y mène.
     private var sauts: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(etat.phase == .pret ? "\(etat.suiviesAuKanban) affaire(s) suivie(s)" : " ")
+            Text(etat.phase == .pret ? "\(etat.suiviesAuKanban) dossier(s) suivi(s)" : " ")
                 .font(.footnote)
                 .foregroundStyle(palette.textMuted)
                 .padding(.horizontal, Mise.marge)
@@ -111,7 +111,7 @@ struct KanbanAffaires: View {
                             .overlay { Capsule().strokeBorder(palette.border, lineWidth: 1) }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(colonne.libelle), \(etat.cartes(de: colonne).count) affaires")
+                        .accessibilityLabel("\(colonne.libelle), \(etat.cartes(de: colonne).count) dossiers")
                         .accessibilityAddTraits(visible == colonne.id ? .isSelected : [])
                     }
                 }

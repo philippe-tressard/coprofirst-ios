@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), front/src/lib/tickets-categories.ts, kanban.ts, tickets.ts, styles/normes.css.
+// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), front/src/lib/tickets-categories.ts, kanban.ts, tickets.ts, styles/normes.css.
 // swiftlint:disable line_length
 
 import SwiftUI
@@ -29,8 +29,8 @@ enum TablesAffaires {
                 badge: "badge-purple"),
             NatureAffaire(
                 code: "activite",
-                libelle: Langue.texte("Affaire"),
-                abrege: "AFF.",
+                libelle: Langue.texte("Dossier"),
+                abrege: "DOSS.",
                 emoji: "🛠️",
                 icone: "wrench",
                 badge: "badge-orange"),
@@ -47,7 +47,7 @@ enum TablesAffaires {
         "annule": \.kanbanAnnule,
     ]
     /// Ce qu'une colonne vide affiche (`MOT_COLONNE_VIDE`).
-    static var colonneVide: String { Langue.texte("Aucune affaire") }
+    static var colonneVide: String { Langue.texte("Aucun dossier") }
     /// Des statuts que le filtre « Suivi » réunit sous une option (`GROUPES_SUIVI`).
     static var groupesDeSuivi: [GroupeDeSuivi] {
         [
