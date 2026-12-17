@@ -5,7 +5,7 @@ import XCTest
 
 /// Les gestes qui ne sont pas IDEMPOTENTS (#384, #468) : un interrupteur, un dépliage. Touchés
 /// deux fois, ils se défont — leur reprise se décide sur leur VALEUR, jamais sur un élément qui
-/// apparaît (`toucher(_:jusqua:)`, Attente.swift).
+/// apparaît (`toucher(_:jusqua:)`, Gestes.swift).
 extension XCUIApplication {
     /// BASCULER un interrupteur (#340, #468), puis attendre sa VALEUR : « 0 » devient « 1 », ou
     /// l'inverse. Sous charge, un toucher perdu ne la change pas. Le 29/11/2026, sur #465

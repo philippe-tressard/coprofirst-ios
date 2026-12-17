@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+#
+# L'alerte d'un rouge de main ou d'un passage planifié (scripts/signaler_rouge.py, #362), écrite
+# une fois (#611) : le DERNIER pas de chaque job de chaque workflow, sous sa condition —
+#   - if: failure() || cancelled()
+#     uses: ./.github/actions/alerte-rouge
+# Un `env:` du pas lui parvient (JUGE_ANNULE de « Dépôt à jour », #497). `signaler_rouge.py
+# --verifier` refuse un job sans ce pas en dernier, et le pas recopié en ligne.
+name: Alerte d'un rouge de main ou d'un passage planifié
+description: Ouvre ou complète le ticket « CI rouge » du workflow (scripts/signaler_rouge.py, #362).
+runs:
+  using: composite
+  steps:
+    - name: Alerte d'un rouge (scripts/signaler_rouge.py, #362)
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 -I scripts/signaler_rouge.py --signaler

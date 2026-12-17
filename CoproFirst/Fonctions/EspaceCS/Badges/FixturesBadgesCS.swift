@@ -9,7 +9,10 @@ import Foundation
 /// `/acces/admin/vigiks` et `/acces/admin/telecommandes`, lu par le type GÉNÉRÉ puis par
 /// le MÊME branchement que le service réel, et jugé contre le contrat par
 /// `scripts/verifier-fixtures.py`. Les rangs suivent le NOM : « Basile Fictif » (rang 1)
-/// passe avant « Alix Exemple » (rang 2) bien que son prénom vienne après (#55).
+/// passe avant « Alix Exemple » (rang 2) bien que son prénom vienne après (#55). Le rang
+/// se lit parmi toutes les personnes connues (contrat 3.10.0, #659) : « Désirée Modèle »,
+/// nommée par le fichier des lots, n'a pas de compte et se range par son nom ; le stock,
+/// sans personne à nommer, prend le rang qui suit le dernier.
 ///
 /// Tout est inventé : des porteurs qui n'appartiennent à personne.
 enum FixturesBadgesCS {
@@ -26,7 +29,11 @@ enum FixturesBadgesCS {
            "lot_id": 21, "lot_libelle": "Lot 21 — appartement", "perimetre_cible": ["copropriete", "bat_b"],
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
            "cree_le": "2026-03-02T09:00:00Z"},
-          {"id": 4, "code": "7731", "porteur_id": 23, "porteur_nom": "Céleste Inventé", "porteur_rang": 3,
+          {"id": 6, "code": "5806", "porteur_id": null, "porteur_nom": "Désirée Modèle", "porteur_rang": 3,
+           "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Lot 31 — appartement",
+           "perimetre_cible": ["copropriete", "bat_a"], "perimetre_libelle": "Bât. A", "statut": "actif",
+           "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
+          {"id": 4, "code": "7731", "porteur_id": 23, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "suspendu",
            "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z"}
         ]
@@ -39,7 +46,7 @@ enum FixturesBadgesCS {
            "lot_id": 104, "lot_libelle": "Lot 104 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-04-18T09:00:00Z"},
-          {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "", "porteur_rang": 0,
+          {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "", "porteur_rang": 5,
            "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-05-09T09:00:00Z"}
@@ -52,11 +59,19 @@ enum FixturesBadgesCS {
         Reponse(nom: "telecommandes", schema: "AccesAdminOut", json: telecommandes),
     ]
 
+    /// `porteur_sans_compte` : servi au-dessus du plancher (#659).
+    static let auDessus = AuDessusDuPlancher(
+        schema: "AccesAdminOut", champs: ["porteur_sans_compte"], contrat: "3.10.0")
+
     /// Lu comme le client généré le lit, branché comme le service réel.
     static func parcLu() throws -> [AccesDuParc] {
-        typealias Parc = [Components.Schemas.AccesAdminOut]
-        return try Relecture.generee(Parc.self, json: vigiks).map { AccesDuParc(.vigik, $0) }
-            + Relecture.generee(Parc.self, json: telecommandes).map { AccesDuParc(.telecommande, $0) }
+        try lu(.vigik, json: vigiks) + lu(.telecommande, json: telecommandes)
+    }
+
+    /// Une liste servie, lue par le type généré puis relue dans son corps (#659).
+    static func lu(_ type: TypeAcces, json: String) throws -> [AccesDuParc] {
+        let generes = try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json)
+        return AccesDuParc.lus(type, generes, corps: Data(json.utf8))
     }
 }
 #endif

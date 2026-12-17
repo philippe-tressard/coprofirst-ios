@@ -49,7 +49,7 @@
 #      retiré ne revient (scripts/verifier-regles-servies.py, #83) ; un geste refusé dit
 #      la phrase du serveur, exceptions nommées (scripts/verifier-refus.py, #262) ;
 #  17. dans les tests d'interface, toute attente passe par le point d'attente
-#      commun (CoproFirstUITests/Attente.swift) et son plafond : ni prédicat (#123),
+#      commun (CoproFirstUITests/Attente.swift, ses gestes dans Gestes.swift) et son plafond : ni prédicat (#123),
 #      ni existence, ni délai écrits sur place, et une sonde ne s'affirme pas (#147) ;
 #  18. la confidentialité déclarée est celle du code : manifeste embarqué, fiche de
 #      l'App Store et code concordent sur ce qui se mesure — API à raison requise,
@@ -244,7 +244,7 @@ while IFS= read -r f; do
   [ -f "$f" ] || continue
   motif=$(refus_attente "$f" "$f")
   [ -z "$motif" ] || echec "$f : $motif"
-  [ "$f" = "$POINT_ATTENTE" ] || ! grep -qE '\.(attendre\("|apparait\(\)|disparait\(\))' "$f" || ATTENTES=$((ATTENTES + 1))
+  [ "$f" = "$POINT_ATTENTE" ] || [ "$f" = "$GESTES_ATTENTE" ] || ! grep -qE '\.(attendre\("|apparait\(\)|disparait\(\))' "$f" || ATTENTES=$((ATTENTES + 1))
 done < <(grep -E '^CoproFirstUITests/.*\.swift$' <<< "$FICHIERS")
 # Un point commun que personne n'emploie ne remplace rien.
 [ "$ATTENTES" -gt 0 ] || echec "aucun test n'attend par $POINT_ATTENTE : le point commun n'est pas employé"

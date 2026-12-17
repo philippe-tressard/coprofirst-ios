@@ -91,7 +91,7 @@ HORODATAGE = re.compile(r"\bt =\s+(?P<t>\d+(?:\.\d+)?)s\b")
 #: (élément absent, requête résolue de nouveau) ou à 25 s et plus (photographie expirée,
 #: ~30 s) — jamais entre les deux.
 SEUIL_EXPIRATION = 15.0
-#: La ligne que `app.toucher(_:jusqua:)` écrit à chaque reprise (CoproFirstUITests/Attente.swift).
+#: La ligne que `app.toucher(_:jusqua:)` écrit à chaque reprise (CoproFirstUITests/Gestes.swift).
 REPRISE = re.compile(r"↻ reprise du (?:toucher|balayage) (?P<rang>\d+)/(?P<plafond>\d+) : (?P<quoi>.*)$")
 #: « AccesUITests/testSignalerPerduPuisDeclarer() » : un autre format ne se relance pas,
 #: le `-only-testing:` qui en sortirait pourrait ne viser aucun test.

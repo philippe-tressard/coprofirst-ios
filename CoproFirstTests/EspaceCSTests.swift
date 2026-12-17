@@ -179,11 +179,45 @@ private let toutes = PagesParDefaut.toutes
 }
 
 /// « Par porteur » lit le rang SERVI (nom puis prénom), jamais `porteur_nom` qui commence
-/// par le prénom ; les accès sans porteur viennent en dernier (#55).
+/// par le prénom (#55), et lui SEUL (#659) : un badge du lot, sans détenteur, se range par
+/// son nom parmi les autres ; le serveur place déjà le stock en dernier.
 @Test func leParcSeRangeParLeRangDuPorteur() async throws {
     let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence).sorted(by: AccesDuParc.parPorteur)
-    #expect(parc.map(\.porteurNom) == ["Basile Fictif", "Alix Exemple", "Alix Exemple", "Céleste Inventé", ""])
+    #expect(parc.map(\.porteurNom)
+        == ["Basile Fictif", "Alix Exemple", "Alix Exemple", "Désirée Modèle", "Céleste Inventé", ""])
     #expect(parc.last?.porteurId == nil)
+}
+
+/// « Sans compte » se lit dans le champ servi (contrat 3.10.0, #659), jamais dans le nom.
+@Test func unPorteurSansCompteSeLitDansLeChampServi() async throws {
+    let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence)
+    #expect(parc.filter(\.porteurSansCompte).map(\.id) == ["vigik-6"])
+}
+
+/// Au plancher (v3.153.2), le champ manque et le nom porte la mention : la ligne se lit telle
+/// que servie, sans pastille. Le rang y est déjà celui du serveur pour TOUTE ligne sans compte,
+/// stock compris : `max(rangs) + 1`, parmi tous les comptes (`routers/acces/parc.py`, v3.153.2).
+/// Trier par ce seul rang garde donc le stock et le sans-compte en fin, comme avant ; trié par
+/// code, l'ordre du serveur, le stock (« 0001 ») passerait en tête (#659, android#593).
+@Test func auPlancherLeStockEtLeSansCompteRestentEnFin() throws {
+    let json = #"""
+        [{"id": 8, "code": "0003", "porteur_id": null, "porteur_nom": "Désirée Modèle (sans compte)",
+          "porteur_rang": 2, "lot_id": 31, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "",
+          "statut": "actif", "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
+         {"id": 7, "code": "0001", "porteur_id": null, "porteur_nom": "En stock", "porteur_rang": 2,
+          "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
+          "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
+         {"id": 9, "code": "1100", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 0,
+          "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
+          "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
+         {"id": 10, "code": "0002", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
+          "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
+          "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"}]
+        """#
+    let parc = try FixturesBadgesCS.lu(.vigik, json: json).sorted(by: AccesDuParc.parPorteur)
+    #expect(parc.prefix(2).map(\.porteurNom) == ["Alix Exemple", "Basile Fictif"], "les personnes d'abord")
+    #expect(Set(parc.suffix(2).map(\.porteurNom)) == ["Désirée Modèle (sans compte)", "En stock"], "le nom servi")
+    #expect(parc.map(\.porteurSansCompte) == [false, false, false, false], "aucune pastille au plancher")
 }
 
 /// Ce qu'un accès ouvre se dit par le lieu SERVI (`perimetre_libelle`, #130), jamais par

@@ -12265,6 +12265,16 @@
         }
       }
     },
+    "Sans compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account"
+          }
+        }
+      }
+    },
     "Sans contrat" : {
       "localizations" : {
         "en" : {
