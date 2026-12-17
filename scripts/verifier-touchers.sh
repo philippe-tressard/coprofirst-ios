@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 #
 # Un toucher des tests d'interface passe par le point commun (#217) : `app.toucher(élément)`
-# (CoproFirstUITests/Attente.swift) attend qu'il soit à l'écran, touchable et immobile — un
+# (CoproFirstUITests/Gestes.swift) attend qu'il soit à l'écran, touchable et immobile — un
 # `tap()` direct partait trop tôt et ne faisait rien, sans erreur. Les `tap()` directs qui
 # restent sont une dette au PLAFOND, qui ne fait que baisser : un de plus échoue, un de moins
 # aussi (baisser le plafond dans le même lot). Une classe convertie n'en a plus aucun.
@@ -33,9 +33,10 @@ cd "$(dirname "$0")/.."
 
 PLAFOND_TAP=38
 POINT_ATTENTE=CoproFirstUITests/Attente.swift
-# Les points communs eux-mêmes, seuls à toucher par `tap()` : Attente.swift, et les gestes à
-# valeur qu'il a laissé partir sous les 500 lignes (AttenteEtat.swift, #468).
+# Les points communs eux-mêmes, seuls à toucher par `tap()` : Attente.swift, ses gestes
+# (Gestes.swift, #611) et les gestes à valeur (AttenteEtat.swift, #468).
 POINTS_COMMUNS_TAP="$POINT_ATTENTE
+CoproFirstUITests/Gestes.swift
 CoproFirstUITests/AttenteEtat.swift"
 CLASSES_TOUCHER="CoproFirstUITests/AccesUITests.swift CoproFirstUITests/SuppressionCompteUITests.swift
 CoproFirstUITests/HistoriqueUITests.swift
