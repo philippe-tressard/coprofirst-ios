@@ -15,7 +15,7 @@ enum TextesCourriels {
         return Langue.texte("""
             Les \(nombre) derniers messages reçus à l'adresse des dossiers, du plus récent au plus ancien. Un \
             message refusé n'est pas perdu : corrigez ce que le motif indique (le plus souvent le numéro \
-            d'affaire dans l'objet), puis transférez-le de nouveau.
+            de dossier dans l'objet), puis transférez-le de nouveau.
             """)
     }
 

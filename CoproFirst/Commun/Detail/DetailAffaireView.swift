@@ -86,7 +86,7 @@ private struct EnTeteAffaire: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(affaire.estActualite ? palette.primary : palette.filRouge)
                 if affaire.urgente {
-                    Label("Urgente", systemImage: "exclamationmark.triangle.fill")
+                    Label("Urgent", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(palette.danger)
                 }
@@ -97,7 +97,7 @@ private struct EnTeteAffaire: View {
                         .accessibilityLabel(OptionAffaire.toutes.first { $0.cle == "epingle" }?.etat ?? "")
                 }
                 if affaire.archivee {
-                    Label("Archivée", systemImage: "archivebox")
+                    Label("Archivé", systemImage: "archivebox")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(palette.textMuted)
                 }

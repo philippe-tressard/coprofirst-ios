@@ -212,7 +212,7 @@ struct ChampsAffaire: View {
     @ViewBuilder
     private var urgence: some View {
         Toggle(isOn: $saisie.urgente.animation(.snappy)) {
-            Label("Urgente", systemImage: "light.beacon.max")
+            Label("Urgent", systemImage: "light.beacon.max")
         }
         .tint(palette.dangerPlein)
         .accessibilityIdentifier("\(prefixe).urgente")

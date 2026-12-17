@@ -8704,16 +8704,6 @@
         }
       }
     },
-    "Maintenue en tête du fil d’activité." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kept at the top of the activity feed."
-          }
-        }
-      }
-    },
     "Mandataire" : {
       "localizations" : {
         "en" : {
@@ -8734,7 +8724,7 @@
         }
       }
     },
-    "Marquer urgente" : {
+    "Marquer urgent" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11565,6 +11555,16 @@
         }
       }
     },
+    "Reste en tête du fil d’activité." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stays at the top of the activity feed."
+          }
+        }
+      }
+    },
     "Retenu pour coprofirst.fr" : {
       "localizations" : {
         "en" : {
@@ -12635,16 +12635,6 @@
         }
       }
     },
-    "Signalée par un bord rouge sur la carte." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marked by a red edge on the card."
-          }
-        }
-      }
-    },
     "Situation de vos lots dans la résidence : appartements, caves et parkings." : {
       "localizations" : {
         "en" : {
@@ -13651,6 +13641,16 @@
         }
       }
     },
+    "Un bord rouge sur la carte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A red edge on the card."
+          }
+        }
+      }
+    },
     "Un dossier urgent laisse une trace de votre signalement ; il n'alerte pas les secours. En cas de danger : %@." : {
       "localizations" : {
         "en" : {
@@ -13782,16 +13782,6 @@
       }
     },
     "Urgent" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Urgent"
-          }
-        }
-      }
-    },
-    "Urgente" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15225,16 +15215,6 @@
       }
     },
     "Épinglé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pinned"
-          }
-        }
-      }
-    },
-    "Épinglée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
