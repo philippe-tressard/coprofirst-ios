@@ -183,9 +183,21 @@ private let toutes = PagesParDefaut.toutes
 /// son nom parmi les autres ; le serveur place déjà le stock en dernier.
 @Test func leParcSeRangeParLeRangDuPorteur() async throws {
     let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence).sorted(by: AccesDuParc.parPorteur)
-    #expect(parc.map(\.porteurNom)
-        == ["Basile Fictif", "Alix Exemple", "Alix Exemple", "Désirée Modèle", "Céleste Inventé", ""])
-    #expect(parc.last?.porteurId == nil)
+    #expect(parc.dropLast(2).map(\.porteurNom)
+        == ["Basile Fictif", "Alix Exemple", "Alix Exemple", "Désirée Modèle", "Céleste Inventé"])
+    #expect(Set(parc.suffix(2).map(\.porteurNom)) == ["—", "En stock"], "les deux lignes sans personne, en fin")
+    #expect(parc.suffix(2).allSatisfy { $0.porteurId == nil })
+}
+
+/// L'API simulée sert le nom que le serveur sert, jamais un nom vide (#661) : sans personne
+/// à nommer, « — » pour un accès qui a un lot, « En stock » sans lot
+/// (`noms_des_porteurs`, coprofirst v3.153.2).
+@Test func leParcSimuleNommeChaqueLigneCommeLeServeur() async throws {
+    let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence)
+    #expect(parc.allSatisfy { !$0.porteurNom.isEmpty }, "aucun nom vide")
+    let sansPersonne = parc.filter { $0.porteurId == nil && !$0.porteurSansCompte }
+    #expect(sansPersonne.filter { $0.lotLibelle == nil }.map(\.porteurNom) == ["En stock"])
+    #expect(sansPersonne.filter { $0.lotLibelle != nil }.map(\.porteurNom) == ["—"])
 }
 
 /// « Sans compte » se lit dans le champ servi (contrat 3.10.0, #659), jamais dans le nom.
