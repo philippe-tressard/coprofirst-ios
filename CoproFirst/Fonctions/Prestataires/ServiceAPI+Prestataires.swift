@@ -123,6 +123,7 @@ extension Contrat {
             id: lu.id, prestataireId: lu.prestataireId, libelle: lu.libelle, typeEquipement: lu.typeEquipement,
             numeroContrat: lu.numeroContrat, dateDebut: lu.dateDebut, dureeValeur: lu.dureeInitialeValeur,
             dureeUnite: lu.dureeInitialeUnite, frequenceType: lu.frequenceType, frequenceValeur: lu.frequenceValeur,
-            frequenceLibelle: lu.frequenceLibelle, prochaineVisite: lu.prochaineVisite, notes: lu.notes)
+            frequenceLibelle: lu.frequenceLibelle, prochaineVisite: lu.prochaineVisite, notes: lu.notes,
+            nbDocuments: lu.nbDocuments)
     }
 }
