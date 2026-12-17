@@ -40,6 +40,15 @@ enum Attente {
         barre.contains(cadre) && membre()
     }
 
+    /// La barre du bas cache-t-elle `cadre`, et se retranche-t-elle de sa zone utile ? Si
+    /// l'élément descend sur elle, qu'elle ne le porte pas, et qu'elle est AU PREMIER PLAN : une
+    /// feuille (la cloche) couvre la barre d'onglets, qui reste dans l'arbre — le bouton de la
+    /// feuille posé sur son cadre était dit « hors de l'écran » (#590, run 50114143232).
+    /// Au-dessus de la barre, aucune requête : la retrancher n'y changerait rien.
+    static func masque(_ cadre: CGRect, barre: CGRect, auPremierPlan: () -> Bool, membre: () -> Bool) -> Bool {
+        cadre.maxY > barre.minY && !porte(cadre, barre: barre, membre: membre) && auPremierPlan()
+    }
+
     /// Le délai d'une SONDE : l'élément est-il déjà là ? Pour ce qui peut légitimement
     /// manquer — une boucle qui fait défiler jusqu'à lui, un chemin facultatif, une
     /// absence à prouver une fois l'écran posé. Jamais pour affirmer une présence :

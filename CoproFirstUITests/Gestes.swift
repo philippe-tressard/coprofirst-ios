@@ -357,7 +357,9 @@ extension XCUIApplication {
     /// (`Attente.porte`), jamais leur cadre (#590). Une ligne passée DERRIÈRE l'une d'elles
     /// n'est pas à l'écran : le toucher partait sur la barre.
     /// - la barre d'onglets (DelegationsCSUITests, très grand texte ; « Retirer l'avis » ENTIER
-    ///   derrière la barre flottante, dans son cadre, ouvrait l'onglet Résidence, #590) ;
+    ///   derrière la barre flottante, dans son cadre, ouvrait l'onglet Résidence, #590) — quand
+    ///   elle est au premier plan : un de ses onglets se touche ; sous une feuille (la cloche),
+    ///   aucun, et elle ne cache rien (`Attente.masque`) ;
     /// - la barre de gestes d'un écran (`.bottomBar`, le bandeau d'une affaire) : le « ⋯ » d'un
     ///   message passait sous elle, et le toucher archivait l'affaire (#211). XCUITest lui donne
     ///   TOUT l'écran pour cadre (iOS 26 et 27) : son bord se lit sur ses boutons du bas ;
@@ -369,7 +371,9 @@ extension XCUIApplication {
             zone.size.height = max(0, min(zone.maxY, couvert.minY) - zone.minY)
         }
         let onglets = tabBars.firstMatch
-        if onglets.exists, !Attente.porte(element.frame, barre: onglets.frame, membre: { porte(onglets, element) }) {
+        if onglets.exists, Attente.masque(
+            element.frame, barre: onglets.frame, auPremierPlan: { onglets.buttons.firstMatch.isHittable },
+            membre: { porte(onglets, element) }) {
             zone.size.height = max(0, min(zone.maxY, onglets.frame.minY) - zone.minY)
         }
         let gestes = toolbars.firstMatch
