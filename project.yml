@@ -40,7 +40,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     # La version publiée suivante ; chaque version soumise porte son étiquette vX.Y.Z.
     MARKETING_VERSION: "1.4"
-    CURRENT_PROJECT_VERSION: "5"
+    CURRENT_PROJECT_VERSION: "6"
     LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
     SWIFT_EMIT_LOC_STRINGS: "YES"
 settingGroups:

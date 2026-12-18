@@ -92,8 +92,11 @@ struct ConstatDuLot: Hashable, Sendable {
     let code: String
     let gravite: String
     let message: String
-    /// Ce que le constat cite — un lot, sinon le code de l'accès (`lots`, servi).
+    /// Les lots que le constat cite (`lots`, servi).
     var lots: [String] = []
+    /// Ce qu'il cite sans lot, rédigé par le serveur (« télécommande TC-0003 ») : `objets`,
+    /// au-dessus du plancher (contrat 3.15.0, #691). Avant, le serveur le servait dans `lots`.
+    var objets: [String] = []
 }
 
 /// Un badge ou une télécommande (`AccesPorteur` ou `AccesOut`).

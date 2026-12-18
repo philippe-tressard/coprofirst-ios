@@ -66,12 +66,13 @@ enum FixturesBadgesCS {
         """#
 
     /// GET /acces/admin/constats-badges → `[Constat]` : les textes sont ceux du serveur
-    /// (`utils/acces_constats`) ; un lot, sinon le code de l'accès, dans `lots`.
+    /// (`utils/acces_constats`) ; les lots dans `lots`, un accès sans lot dans `objets`
+    /// (contrat 3.15.0, au-dessus du plancher, #691).
     static let ecartsBadges = #"""
         [
           {"code": "badge_lot_sans_proprietaire", "gravite": "avertissement", "lots": ["12", "21"],
           "message": "Badge actif sur un lot qui n'a plus de copropriétaire actif : badge à reprendre ?"},
-          {"code": "badge_prestataire_archive", "gravite": "avertissement", "lots": ["badge 7731"],
+          {"code": "badge_prestataire_archive", "gravite": "avertissement", "lots": [], "objets": ["badge 7731"],
           "message": "Badge actif d'un prestataire archivé au carnet d'entretien : badge à reprendre ?"}
         ]
         """#
@@ -80,7 +81,7 @@ enum FixturesBadgesCS {
     /// plancher) : `utils/acces_constats_telecommandes`.
     static let ecartsTelecommandes = #"""
         [
-          {"code": "tc_prestataire_archive", "gravite": "avertissement", "lots": ["télécommande TC-0050"],
+          {"code": "tc_prestataire_archive", "gravite": "avertissement", "objets": ["télécommande TC-0050"],
           "message": "Télécommande active d'un prestataire archivé au carnet d'entretien : télécommande à reprendre ?"}
         ]
         """#
@@ -98,10 +99,14 @@ enum FixturesBadgesCS {
     static let auDessus = AuDessusDuPlancher(
         schema: "AccesAdminOut", champs: ["exception_cs", "commentaire", "prestataire_id"], contrat: "3.14.0")
 
+    /// Ce qu'un écart cite sans lot (#691).
+    static let objetsDesEcarts = AuDessusDuPlancher(schema: "Constat", champs: ["objets"], contrat: "3.15.0")
+
     /// Les écarts d'un type, lus comme le client généré les lit.
     static func ecartsLus(_ type: TypeAcces) throws -> [ConstatDuLot] {
         let json = type == .vigik ? ecartsBadges : ecartsTelecommandes
-        return try Relecture.generee([Components.Schemas.Constat].self, json: json).map(ConstatDuLot.init)
+        let generes = try Relecture.generee([Components.Schemas.Constat].self, json: json)
+        return ConstatDuLot.lus(generes, corps: Data(json.utf8))
     }
 
     /// Lu comme le client généré le lit, branché comme le service réel.

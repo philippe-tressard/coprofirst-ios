@@ -79,16 +79,23 @@ extension ServiceAPI: ServiceBadgesCS {
 
     func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot] {
         let client = client(installation.adresse)
+        // Le corps gardé : `objets` s'y relit au-dessus du plancher (contrat 3.15.0, #691).
         switch type {
         case .vigik:
-            switch try await appeler({ try await client.getAccesAdminConstatsBadges() }) {
-            case .ok(let ok): return try ok.body.json.map(ConstatDuLot.init)
+            let servie = try await appeler {
+                try await CorpsServi.garder { try await client.getAccesAdminConstatsBadges() }
+            }
+            switch servie.sortie {
+            case .ok(let ok): return ConstatDuLot.lus(try ok.body.json, corps: servie.corps)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
             }
         case .telecommande:
-            switch try await appeler({ try await client.getAccesAdminConstatsTelecommandes() }) {
-            case .ok(let ok): return try ok.body.json.map(ConstatDuLot.init)
+            let servie = try await appeler {
+                try await CorpsServi.garder { try await client.getAccesAdminConstatsTelecommandes() }
+            }
+            switch servie.sortie {
+            case .ok(let ok): return ConstatDuLot.lus(try ok.body.json, corps: servie.corps)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
             }
@@ -155,6 +162,26 @@ struct ChampsAccesDuParc: Decodable, Sendable {
     let prestataireId: Int?
     let exceptionCs: Bool?
     let commentaire: String?
+}
+
+extension ConstatDuLot {
+    /// Les écarts servis, et ce que chacun cite sans lot relu dans le corps (`objets`,
+    /// contrat 3.15.0, #691) : le service réel et l'API simulée. `Constat` n'a pas d'`id` : la
+    /// relecture se range par position, la même liste ; une longueur qui diffère, rien.
+    static func lus(_ generes: [Components.Schemas.Constat], corps: Data?) -> [ConstatDuLot] {
+        let servis = Relecture.auDessusDuPlancher([ChampsConstat].self, corps: corps)
+        let objets = servis?.count == generes.count ? servis?.map { $0.objets ?? [] } : nil
+        return generes.enumerated().map { rang, lu in
+            var constat = ConstatDuLot(lu)
+            constat.objets = objets?[rang] ?? []
+            return constat
+        }
+    }
+}
+
+/// Ce qu'un constat sert au-dessus du plancher (contrat 3.15.0, #691).
+struct ChampsConstat: Decodable, Sendable {
+    let objets: [String]?
 }
 
 #if DEBUG
