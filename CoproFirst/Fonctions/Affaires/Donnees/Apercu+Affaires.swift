@@ -26,7 +26,8 @@ extension Apercu {
             _ id: Int, _ titre: String, _ apercu: String, _ cree: Double, _ statut: String, _ categorie: String,
             _ libelle: String, colonne: String?, close: Bool = false, urgente: Bool = false,
             meConcerne: Bool? = false, archivee: Bool = false, kanban: Bool = true, activite: Double? = nil,
-            prestataires: [String] = [], lieu: String? = nil, messages: Int? = nil, lecture: String = "tous"
+            prestataires: [String] = [], lieu: String? = nil, messages: Int? = nil, lecture: String = "tous",
+            epingle: Bool = false
         ) -> Affaire {
             Affaire(
                 id: id, numero: String(format: "A-%04d", id), titre: titre, apercu: apercu, creeLe: jours(cree),
@@ -36,7 +37,7 @@ extension Apercu {
                 meConcerne: meConcerne, archivee: archivee, suiviKanban: kanban,
                 natures: [categorie == "actualite" ? "actualite" : "activite"], prestataires: prestataires,
                 perimetres: [], lieu: lieu, messages: messages, colonne: colonne,
-                peutDeplacer: kanban, peutArchiver: true, lecture: Apercu.lecture(lecture))
+                peutDeplacer: kanban, peutArchiver: true, lecture: Apercu.lecture(lecture), epingle: epingle)
         }
         return [
             // Du HTML, comme l'API le sert (éditeur du site) : la simulation ne doit
@@ -46,7 +47,7 @@ extension Apercu {
                 "<p>Une infiltration goutte au niveau -1, place 12. Le sol est <strong>glissant</strong>"
                     + "&nbsp;: un seau a été posé en attendant le plombier.</p><p>Merci de contourner la zone.</p>",
                 0.2, "en_cours", "panne", "Panne", colonne: "syndic", urgente: true, meConcerne: true,
-                lieu: "Parking, niveau -1", messages: 6, lecture: "reserve"),
+                lieu: "Parking, niveau -1", messages: 6, lecture: "reserve", epingle: true),
             affaire(
                 40, "Ascenseur du bâtiment B à l'arrêt",
                 "L'ascenseur reste bloqué au troisième étage depuis ce matin. Le prestataire est prévenu "
@@ -58,7 +59,7 @@ extension Apercu {
                 39, "Coupure d'eau jeudi de 9 h à 12 h",
                 "<p>Remplacement d'une vanne dans la cave du bâtiment A.</p>", 2, "publie", "actualite", "Actualité",
                 colonne: nil,
-                meConcerne: nil, kanban: false),
+                meConcerne: nil, kanban: false, epingle: true),
             affaire(
                 38, "Ravalement de la façade côté rue",
                 "Le devis retenu en assemblée générale sera présenté au conseil syndical. Les échafaudages "
