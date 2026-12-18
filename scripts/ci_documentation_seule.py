@@ -60,6 +60,7 @@ def autotest() -> bool:
         (".github/workflows/ci.yml",): False,
         (".github/actions/preparer-macos/action.yml",): False,
         ("project.yml",): False,
+        ("project-montre.yml",): False,  # une inclusion de project.yml : avec le build (#675)
         ("LICENSES/LicenseRef-CoproFirst-AppStore.txt",): False,
         (): False,
         # #481, la PR du ticket : deux `.md` et un script que seul un workflow Linux joue.

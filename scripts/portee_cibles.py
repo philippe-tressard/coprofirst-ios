@@ -47,6 +47,7 @@ import sys
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
 import ci_documentation_seule  # noqa: E402  (la documentation et la liste « hors build », #204, #486)
+import projet_entier  # noqa: E402  (project.yml et ses inclusions, en un texte, #675)
 import signaler_rouge  # noqa: E402  (les jobs d'un workflow, au texte)
 
 #: Les jobs macOS de `ci.yml` par famille de cibles.
@@ -265,6 +266,7 @@ schemes:
         "Info.plist cité par une autre clé": (["CoproFirstTV/Info.plist"], sorted(set(SOCLE) | set(JOBS["tv"]))),
         "inconnu : tout": (["Paquets/ClientAPI/Package.swift"], list(TOUS)),
         "project.yml : tout": (["project.yml"], list(TOUS)),
+        "une inclusion de project.yml : tout": (["project-montre.yml"], list(TOUS)),
         "un script : tout": (["scripts/tests-simulateur.sh"], list(TOUS)),
         "liste vide : tout": ([], list(TOUS)),
         "documentation seule : rien": (["README.md", "docs/guide.html"], []),
@@ -306,8 +308,10 @@ def juger_workflow(racine: pathlib.Path = RACINE) -> list[str]:
 
 
 def lire_carte() -> dict[str, list[str]]:
-    projet = RACINE / "project.yml"
-    texte = projet.read_text(encoding="utf-8") if projet.is_file() else ""
+    try:
+        texte = projet_entier.texte()
+    except projet_entier.Illisible:
+        texte = ""  # la carte vide : tout se joue
     return carte(texte, lambda c: (RACINE / c).exists())
 
 
@@ -317,7 +321,11 @@ def main() -> int:
         print("✅ autotest de la portée par cible" if code == 0 else "❌ autotest de la portée par cible en échec")
         return code
     if sys.argv[1:] == ["--verifier"]:
-        projet = (RACINE / "project.yml").read_text(encoding="utf-8")
+        try:
+            projet = projet_entier.texte()
+        except projet_entier.Illisible as erreur:
+            print(f"❓ INCONNU : {erreur}")
+            return 2
         fautes = ecarts(projet, lambda c: (RACINE / c).exists()) + juger_workflow()
         for f in fautes:
             print(f)
