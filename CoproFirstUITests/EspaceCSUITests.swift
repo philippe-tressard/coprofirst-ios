@@ -64,16 +64,19 @@ final class EspaceCSUITests: XCTestCase {
 
     @MainActor
     private func chercherUnBadge(_ app: XCUIApplication) {
-        // Badges & télécommandes : la recherche filtre, sans accents.
-        let badge = app.elementAcces("cs.badge.vigik-1")
-        app.toucherLOnglet(app.elementAcces("onglet.badges"), jusqua: badge)
-        XCTAssertTrue(badge.apparait(), "le parc")
-        LancementCaptures.capturer("cs-3-badges")
+        // Badges & télécommandes : les écarts en tête (#3702), puis la recherche filtre, sans accents.
         let recherche = app.elementAcces("cs.badges.recherche")
+        app.toucherLOnglet(app.elementAcces("onglet.badges"), jusqua: recherche)
+        XCTAssertTrue(recherche.apparait(), "le parc")
+        XCTAssertTrue(app.elementAcces("cs.badges.ecarts.vigik").apparait(), "les écarts des badges")
+        XCTAssertFalse(app.elementAcces("cs.badges.ecarts.telecommande").exists, "au plancher, sans sa route")
+        LancementCaptures.capturer("cs-3-badges")
         app.toucher(recherche)
-        recherche.typeText("celeste")
-        XCTAssertTrue(app.elementAcces("cs.badge.vigik-4").apparait())
-        XCTAssertFalse(badge.exists, "la recherche filtre")
+        recherche.typeText("alix")
+        let badge = app.elementAcces("cs.badge.vigik-1")
+        XCTAssertTrue(badge.apparait())
+        XCTAssertTrue(badge.label.contains("Exception CS"), "l'exception du conseil, servie au-dessus du plancher")
+        XCTAssertFalse(app.elementAcces("cs.badge.vigik-4").exists, "la recherche filtre")
     }
 
     @MainActor

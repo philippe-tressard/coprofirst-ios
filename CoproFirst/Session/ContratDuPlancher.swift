@@ -10,4 +10,7 @@ extension VersionContrat {
     /// Une installation qui sert un contrat plus ancien ne se décode plus : la découverte
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(3, 11, 0)
+
+    /// Au-dessus du plancher : le constat des télécommandes (coprofirst#3698, #3702) — servi depuis v3.157.0 (contrat 3.14.0).
+    static let constatsTelecommandes = VersionContrat(3, 14, 0)
 }
