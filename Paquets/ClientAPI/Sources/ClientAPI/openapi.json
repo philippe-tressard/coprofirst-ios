@@ -21725,6 +21725,42 @@
         ]
       }
     },
+    "/acces/admin/constats-telecommandes": {
+      "get": {
+        "description": "Les télécommandes dont l'accès s'écarte des accès fixes réglés — jamais bloquant.",
+        "operationId": "get_acces_admin_constats_telecommandes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Constat"
+                  },
+                  "title": "Response Get Acces Admin Constats Telecommandes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Constats Telecommandes",
+        "tags": [
+          "acces"
+        ]
+      }
+    },
     "/acces/admin/imports": {
       "get": {
         "description": "Liste les imports, optionnellement filtrés par statut.",

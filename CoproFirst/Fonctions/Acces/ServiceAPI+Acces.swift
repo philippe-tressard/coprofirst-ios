@@ -177,6 +177,13 @@ extension ObjetRemis {
     }
 }
 
+extension ConstatDuLot {
+    /// Un constat servi (`Constat`) : celui d'un lot, ou un écart du parc (#3702).
+    init(_ lu: Components.Schemas.Constat) {
+        self.init(code: lu.code, gravite: lu.gravite, message: lu.message, lots: lu.lots ?? [])
+    }
+}
+
 extension LotDuCompte {
     init(_ lu: Components.Schemas.LotRead) {
         self.init(
@@ -184,7 +191,7 @@ extension LotDuCompte {
             superficie: lu.superficie, batimentNom: lu.batimentNom, typeLien: lu.typeLien,
             numeroUsage: lu.numeroUsage,
             perimetres: (lu.perimetres ?? []).map { PerimetreDuLot(libelle: $0.libelle, relation: $0.relation) },
-            alertes: (lu.alertes ?? []).map { ConstatDuLot(code: $0.code, gravite: $0.gravite, message: $0.message) },
+            alertes: (lu.alertes ?? []).map(ConstatDuLot.init),
             libelleTypeComplet: lu.libelleTypeComplet, libelleType: lu.libelleType, etageLibelle: lu.etageLibelle)
     }
 }

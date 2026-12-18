@@ -48,7 +48,10 @@ LIGNE = "Empreinte des tests jouée : "
 MOTIF = re.compile(re.escape(LIGNE) + r"([0-9a-f]{16})")
 SUITE = "Test Suite 'CoproFirstUITests.xctest' started"
 SUITE_JOUEE = re.compile(r"^Test Suite '(\w+)\.xctest' started", re.M)
-PROJET = "project.yml"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # sous `python3 -I` aussi
+import projet_entier  # noqa: E402  (project.yml et ses inclusions, en un texte, #675)
+
+PROJET = projet_entier.PROJET
 # L'app : toutes ses sources, sous-dossiers compris ; le fichier écrit, à côté de la simulation.
 DOSSIER_APP = "CoproFirst"
 FICHIER_APP = "Donnees/EmpreinteApp.swift"
@@ -107,7 +110,7 @@ def cibles(projet: str) -> dict[str, dict]:
 
 def paquets_ui(racine: pathlib.Path) -> dict[str, list[str]]:
     """Les paquets de tests d'interface : nom de la cible (celui de sa suite) → ses sources."""
-    texte = (racine / PROJET).read_text(encoding="utf-8")
+    texte = projet_entier.texte(projet_entier.lecteur(racine))
     return {nom: c["sources"] for nom, c in cibles(texte).items() if c["type"] == "bundle.ui-testing"}
 
 
@@ -145,7 +148,7 @@ def ecrire_paquets(racine: pathlib.Path) -> dict[str, str]:
 def verifier_projet(racine: pathlib.Path) -> list[str]:
     """Chaque paquet d'interface a le principal qui dit son empreinte : sinon, INCONNU à chaque passage."""
     fautes = []
-    texte = (racine / PROJET).read_text(encoding="utf-8")
+    texte = projet_entier.texte(projet_entier.lecteur(racine))
     for nom, c in cibles(texte).items():
         if c["type"] != "bundle.ui-testing":
             continue
@@ -369,4 +372,8 @@ def main(arguments: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except projet_entier.Illisible as erreur:  # le projet entier ne se lit pas : rien ne se prouve
+        print(f"INCONNU — {erreur}")
+        sys.exit(2)

@@ -38,9 +38,12 @@ struct CaracteristiquesDuLot: View {
     }
 }
 
-/// Les constats d'un lot (`ConstatsLots.svelte`) : ce qui bloque d'abord.
+/// Les constats d'un lot (`ConstatsLots.svelte`) : ce qui bloque d'abord. `avecLots` : ce
+/// que chacun cite, sous son message — un écart du parc des accès, où le lot n'est pas sous
+/// les yeux (Badges & télécommandes, #3702) ; tous, quand le site s'arrête à douze.
 struct ConstatsDuLot: View {
     let constats: [ConstatDuLot]
+    var avecLots = false
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -51,10 +54,19 @@ struct ConstatsDuLot: View {
                 VStack(alignment: .leading, spacing: 4) {
                     PastilleTeinte(libelle: teinte.libelle, badge: teinte.badge, compacte: true)
                     Text(constat.message).font(.subheadline).foregroundStyle(palette.text)
+                    if avecLots, !constat.lots.isEmpty {
+                        Text(Self.cites(constat.lots)).font(.footnote).foregroundStyle(palette.textMuted)
+                    }
                 }
                 .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    /// « Lot 12 », « Lots 12, 21 » — la ligne d'aide du site.
+    nonisolated static func cites(_ lots: [String]) -> String {
+        let libelle = lots.count > 1 ? Langue.texte("Lots") : Langue.texte("Lot")
+        return "\(libelle) \(lots.joined(separator: ", "))"
     }
 
     private var ordonnes: [ConstatDuLot] {

@@ -45,6 +45,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # sous `python3 -I` aussi
+import projet_entier  # noqa: E402  (project.yml et ses inclusions, en un texte, #675)
+
 RACINE = Path(__file__).resolve().parent.parent
 FICHE = ".claude/skills/publication-app-store/confidentialite.md"
 #: Ses annexes, une par plateforme (#611) : jugées avec elle, comme un seul texte.
@@ -399,7 +402,7 @@ def lire_le_depot() -> Etat:
     with open(RACINE / MANIFESTE, "rb") as flux:
         manifeste = plistlib.load(flux)
     return Etat(
-        manifeste=manifeste, fiche=fiche_entiere(lire), projet=lire("project.yml"), code=code, lire=lire,
+        manifeste=manifeste, fiche=fiche_entiere(lire), projet=projet_entier.texte(lire), code=code, lire=lire,
         resolu={p["identity"]: p["state"]["revision"] for p in epingles},
         paquets={p["identity"]: s for p in epingles if (s := sources_du_paquet(p)) is not None},
         genere={f.name: f.read_text(encoding="utf-8") for f in generes} or None,
