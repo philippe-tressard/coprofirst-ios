@@ -328,7 +328,9 @@ seule la CI le dit.
    `app.basculer(interrupteur)` : à droite de la ligne, ou par le toucher commun avec
    `auLibelle: true` quand le libellé bascule lui aussi. Il attend la valeur inverse
    (« 0 » ↔ « 1 ») et ne rejoue qu'à valeur inchangée, comme un dépliage (#468) ;
-   `app.toucher` refuse un interrupteur sans le toucher. Ces gestes à valeur sont dans
+   `app.toucher` refuse un interrupteur sans le toucher. Une PASTILLE qui bascule (le choix des
+   périmètres) se retient par `app.retenir(pastille)` : elle attend le trait `isSelected` et ne
+   rejoue qu'à état inchangé ; le juge refuse tout autre toucher, `jusqua:` compris (#681). Ces gestes à valeur sont dans
    `AttenteEtat.swift`, seul fichier avec `Gestes.swift` (le toucher commun, sorti d'`Attente.swift`,
    #611) à garder des `tap()` hors du plafond ; la montre compile les deux (`CoproFirstWatchUITests`
    de `project.yml`). Un ONGLET s'y touche toujours ; trouvé par son libellé, il se
