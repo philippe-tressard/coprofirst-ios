@@ -113,7 +113,7 @@ private actor Lectures {
 
 @MainActor
 @Test func leCacheGardeLesDeuxVariantesCoteACote() async throws {
-    let logos = LogosEnMemoire()
+    let logos = ImagesEnMemoire<LogoDemande>()
     let lectures = Lectures()
     let lire: @Sendable (LogoDemande) async throws -> Data = { try await lectures.lire($0) }
     let residence = installation(contrat: "1.15.0")
@@ -136,7 +136,7 @@ private actor Lectures {
 @Test func sansVarianteTeleverseeUnSeulLogoSeLit() async throws {
     // La porte de version retirée (#254), c'est la variante TÉLÉVERSÉE qui décide : sans
     // elle, clair et sombre partagent une adresse, donc une lecture.
-    let logos = LogosEnMemoire()
+    let logos = ImagesEnMemoire<LogoDemande>()
     let lectures = Lectures()
     let lire: @Sendable (LogoDemande) async throws -> Data = { try await lectures.lire($0) }
     let ancienne = installation(sombre: false, contrat: VersionContrat.plancher.description)
@@ -148,7 +148,7 @@ private actor Lectures {
 
 @MainActor
 @Test func deuxDemandesSimultaneesNeLisentQuUneFois() async throws {
-    let logos = LogosEnMemoire()
+    let logos = ImagesEnMemoire<LogoDemande>()
     let lectures = Lectures()
     let lire: @Sendable (LogoDemande) async throws -> Data = { try await lectures.lire($0) }
     let adresse = logoSombre
@@ -161,7 +161,7 @@ private actor Lectures {
 
 @MainActor
 @Test func unEchecNeSeGardePas() async throws {
-    let logos = LogosEnMemoire()
+    let logos = ImagesEnMemoire<LogoDemande>()
     let lectures = Lectures()
     await lectures.echouer(true)
     let lire: @Sendable (LogoDemande) async throws -> Data = { try await lectures.lire($0) }

@@ -22,7 +22,7 @@ struct LogoResidence: View {
     @State private var affichee: LogoDemande?
     /// Le logo dont la lecture a échoué : celui de CoproFirst prend sa place.
     @State private var echec: LogoDemande?
-    private var logos: LogosEnMemoire { .commun }
+    private var logos: ImagesEnMemoire<LogoDemande> { ImagesGardees.logos }
 
     var body: some View {
         let voulue = installation?.logo(sombre: schema == .dark)
