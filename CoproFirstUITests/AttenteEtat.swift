@@ -69,7 +69,8 @@ extension XCUIApplication {
         }
         XCTAssertTrue(
             element.attendre(condition),
-            "toucher de \(element) sans effet : \(dite) attendue, « \(element.value ?? "?") » lue",
+            "toucher de \(element) sans effet : \(dite) attendue, « \(element.value ?? "?") » lue, "
+                + "retenu : \(element.isSelected)",
             file: file, line: line)
     }
 

@@ -100,11 +100,11 @@ POINTS_COMMUNS = {
         'app.toucher(vignette, jusqua: app.elementRetenu("nouvelle.categorie.…")) (#390)'),
     r"avis\.(?:\d+|\\\(\w+\))\.retirer": "app.toucher(retirer, jusqua: confirmation) (#390)",
     # #681 : le toucher du Toit perdu sous charge (run 50072337336), la tête lue aussitôt.
-    r"[\w-]+\.perimetre\.[\w/-]+": "app.retenir(pastille) (AttenteEtat.swift, #681)",
+    r"[\w-]+\.perimetre\.(?!lieu$)(?:[\w/-]+|\\\(\w+\))": "app.retenir(pastille) (AttenteEtat.swift, #681)",
 }
 #: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
 #: décide sur leur état (`app.retenir`).
-BASCULES = {r"[\w-]+\.perimetre\.[\w/-]+"}
+BASCULES = {r"[\w-]+\.perimetre\.(?!lieu$)(?:[\w/-]+|\\\(\w+\))"}
 #: Le point commun d'une ouverture de détail (#458), conseillé à un toucher nu suivi de l'attente.
 OUVRIR_AFFAIRE = "app.ouvrirAffaire(carte, numero:) (AttenteDetailAffaire.swift, #458)"
 #: L'attente du détail chargé d'une affaire.
@@ -396,6 +396,7 @@ def autotest() -> int:
         "pastille qui bascule, nue": 'let toit = app.elementAcces("a.perimetre.bat_a/toit")\napp.toucher(toit)',
         "pastille qui bascule, jusqu'à un effet": 'app.toucher(app.elementAcces("a.perimetre.bat_a"), jusqua: t)',
         "pastille qui bascule, tap direct": 'app.elementAcces("a.perimetre.bat_a").tap()',
+        "pastille interpolée nue": 'app.toucher(app.elementAcces("a.perimetre.\\(code)"))',
         "retrait d'un avis nu": 'app.toucher(app.elementAcces("avis.9.retirer"), essais: Self.loin)',
         "détail ouvert nu": 'app.toucher(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
         "détail ouvert par un tap": 'carte.tap()\n\n    XCTAssertTrue(app.attendreDetailAffaire("A-0031"), "x")',
@@ -424,6 +425,7 @@ def autotest() -> int:
         "entrée de la barre jusqu'à son effet": 'app.toucher(app.elementAcces("barre.faq"), jusqua: titre)',
         "catégorie jusqu'à son effet": 'let p = el(app, "nouvelle.categorie.panne")\napp.toucher(p, jusqua: retenue)',
         "retrait d'un avis jusqu'à son effet": 'app.toucher(app.elementAcces("avis.9.retirer"), jusqua: c, essais: 3)',
+        "lieu du périmètre, pas une pastille": 'app.toucher(app.elementAcces("a.perimetre.lieu"))',
         "pastille par son point commun": 'app.retenir(app.elementAcces("a.perimetre.bat_a"))',
         "mot voisin": 'app.toucher(app.elementAcces("ongletsx.y"))',
         "déclaration": "func toucher(_ onglet: XCUIElement)",
