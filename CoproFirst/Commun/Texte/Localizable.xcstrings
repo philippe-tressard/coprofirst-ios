@@ -202,6 +202,26 @@
         }
       }
     },
+    "%@ constat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ finding"
+          }
+        }
+      }
+    },
+    "%@ constats" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ findings"
+          }
+        }
+      }
+    },
     "%@ contrat actif" : {
       "localizations" : {
         "en" : {
@@ -5630,6 +5650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expands the section"
+          }
+        }
+      }
+    },
+    "Déplie les écarts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expands the differences"
           }
         }
       }
@@ -11511,6 +11541,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collapses the message"
+          }
+        }
+      }
+    },
+    "Replie les écarts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapses the differences"
           }
         }
       }

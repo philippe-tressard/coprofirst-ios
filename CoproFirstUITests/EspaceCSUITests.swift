@@ -69,6 +69,8 @@ final class EspaceCSUITests: XCTestCase {
         app.toucherLOnglet(app.elementAcces("onglet.badges"), jusqua: recherche)
         XCTAssertTrue(recherche.apparait(), "le parc")
         XCTAssertTrue(app.elementAcces("cs.badges.ecarts.vigik").apparait(), "les écarts des badges")
+        // Replié à l'ouverture, la liste reste sous les yeux ; il se déplie à la demande.
+        app.deplier(app.elementAcces("cs.badges.ecarts.vigik.entete"))
         XCTAssertFalse(app.elementAcces("cs.badges.ecarts.telecommande").exists, "au plancher, sans sa route")
         LancementCaptures.capturer("cs-3-badges")
         app.toucher(recherche)

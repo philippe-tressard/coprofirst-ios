@@ -140,6 +140,16 @@ enum TextesBadgesCS {
     static var exceptionCS: String { Langue.texte("Exception CS") }
     static var commentaire: String { Langue.texte("Commentaire") }
 
+    /// L'indication de l'en-tête d'un encart d'écarts (`EnTeteDepliable`).
+    static var deplierEcarts: String { Langue.texte("Déplie les écarts") }
+    static var replierEcarts: String { Langue.texte("Replie les écarts") }
+
+    /// Le compte d'un encart replié : « 1 constat », « 3 constats ».
+    static func constats(_ n: Int) -> String {
+        let nombre = FormatsDuSite.nombre(n)
+        return n > 1 ? Langue.texte("\(nombre) constats") : Langue.texte("\(nombre) constat")
+    }
+
     /// Le titre de l'encart des écarts d'un type d'accès (`ConstatsBadges.svelte`).
     static func ecarts(_ type: TypeAcces) -> String {
         switch type {
