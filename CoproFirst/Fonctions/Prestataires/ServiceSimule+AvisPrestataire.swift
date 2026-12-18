@@ -19,7 +19,7 @@ struct AvisSimules {
 
     /// La note que le serveur écrit pour chaque état (`NOTE_DE_ETAT`).
     static let notes = ["mauvais": 1, "neutre": 3, "excellent": 5]
-    static let refusAjout = "Ce prestataire n'est pas intervenant de cette affaire : confirmez, il y sera ajouté."
+    static let refusAjout = "Ce prestataire n'est pas intervenant de ce dossier : confirmez, il y sera ajouté."
     static let auteur = "Conseil syndical"
 }
 
@@ -144,7 +144,7 @@ extension AvisSimules {
         if let affaire = envoi.affaire {
             // Comme le serveur : une affaire inconnue est introuvable, jamais un avis général.
             guard let choisie = affairesDuPrestataire.firstIndex(where: { $0.id == affaire }) else {
-                throw ErreurService.refus(.init(phrase: "Affaire introuvable"))
+                throw ErreurService.refus(.init(phrase: "Dossier introuvable"))
             }
             if !affairesDuPrestataire[choisie].intervient {
                 guard envoi.confirmerAjout else { throw ErreurService.refus(.init(phrase: Self.refusAjout)) }

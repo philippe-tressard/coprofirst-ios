@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), front/src/lib/tickets.ts (OPTIONS_TICKET), options-publication.ts (OPTIONS_PUBLICATION).
+// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), front/src/lib/tickets.ts (OPTIONS_TICKET), options-publication.ts (OPTIONS_PUBLICATION).
 
 /// Les options de mise en avant d'une affaire, comme le site les nomme.
 enum OptionsDuSite {
@@ -22,13 +22,13 @@ enum OptionsDuSite {
             Option(
                 cle: "epingle",
                 action: Langue.texte("Épingler"),
-                etat: Langue.texte("Épinglée"),
-                aide: Langue.texte("Maintenue en tête du fil d’activité.")),
+                etat: Langue.texte("Épinglé"),
+                aide: Langue.texte("Reste en tête du fil d’activité.")),
             Option(
                 cle: "urgente",
-                action: Langue.texte("Marquer urgente"),
-                etat: Langue.texte("Urgente"),
-                aide: Langue.texte("Signalée par un bord rouge sur la carte.")),
+                action: Langue.texte("Marquer urgent"),
+                etat: Langue.texte("Urgent"),
+                aide: Langue.texte("Un bord rouge sur la carte.")),
         ]
     }
 }

@@ -75,7 +75,7 @@ struct SuiteFeuille: View {
     private var piedDuSuivi: String {
         if corrigee != nil { return saisie.changeEtat ? TextesSuite.etatDonne : TextesSuite.etatDAvant }
         return saisie.changeEtat
-            ? Langue.texte("L'affaire changera d'état.") : Langue.texte("Garder l'état : un commentaire seul.")
+            ? Langue.texte("Le dossier changera d'état.") : Langue.texte("Garder l'état : un commentaire seul.")
     }
 
     /// Le texte de l'entrée. Celui qu'on corrige et que l'app ne sait pas réécrire sans

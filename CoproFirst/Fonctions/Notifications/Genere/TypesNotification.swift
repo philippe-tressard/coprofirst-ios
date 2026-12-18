@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), api/app/utils/types_notification.py#TYPES_NOTIFICATION, api/app/utils/types_notification.py#TYPE_PAR_DEFAUT (constantes-clients.json).
+// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), api/app/utils/types_notification.py#TYPES_NOTIFICATION, api/app/utils/types_notification.py#TYPE_PAR_DEFAUT (constantes-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que la cloche montre de chaque type d'alerte (coprofirst#2802, #226).
@@ -17,7 +17,7 @@ enum TypesNotification {
             "moderation": TypeNotification(pictogramme: "flag", libelle: Langue.texte("Modération")),
             "sondage": TypeNotification(pictogramme: "bar-chart-3", libelle: Langue.texte("Sondage")),
             "system": TypeNotification(pictogramme: "settings", libelle: Langue.texte("Système")),
-            "ticket_update": TypeNotification(pictogramme: "ticket", libelle: Langue.texte("Affaire")),
+            "ticket_update": TypeNotification(pictogramme: "ticket", libelle: Langue.texte("Dossier")),
             "urgence": TypeNotification(pictogramme: "zap", libelle: Langue.texte("Alerte")),
             "vigik": TypeNotification(pictogramme: "key-round", libelle: Langue.texte("Badge")),
         ]

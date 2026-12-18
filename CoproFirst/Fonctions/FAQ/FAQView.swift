@@ -10,11 +10,11 @@ enum TextesFAQ {
     static var pasTrouveTexte: String {
         Langue.texte(
             """
-            Créez une affaire via la rubrique Affaires et le conseil syndical vous répondra dans les \
+            Créez un dossier via la rubrique Dossiers et le conseil syndical vous répondra dans les \
             meilleurs délais.
             """)
     }
-    static var nouvelleAffaire: String { Langue.texte("Créer une affaire") }
+    static var nouvelleAffaire: String { Langue.texte("Créer un dossier") }
     static var ouvrirManuel: String { Langue.texte("Ouvrir le Manuel utilisateur") }
     static var copierLien: String { Langue.texte("Copier le lien") }
     /// Divergence déclarée : la rédaction reste au site — dit à qui le serveur l'ouvre.

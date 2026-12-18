@@ -170,7 +170,7 @@ Nouveautés de la 1.4, en français (l'anglais : `fiche-anglaise.md`) — iPhone
 ```text
 • CoproFirst parle aussi anglais : l'application suit la langue de votre appareil, et vous la changez dans Profil › Langue.
 • Apple TV : appairez la TV de votre compte depuis Profil › Mes TV.
-• Affaire datée : « Ajouter à mon agenda » depuis le menu Partager.
+• Dossier daté : « Ajouter à mon agenda » depuis le menu Partager.
 • Communauté : chaque rubrique s'ouvre sur un court descriptif.
 • Fil et consommations : les jours et les années sont ceux de Paris, où que vous soyez.
 • Renouvellements : plus aucun contrat ne disparaît du relevé.

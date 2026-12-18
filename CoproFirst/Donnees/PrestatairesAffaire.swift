@@ -20,7 +20,7 @@ enum TextesPrestatairesAffaire {
     static var section: String { Langue.texte("Prestataires") }
     static var ajouter: String { Langue.texte("Ajouter un prestataire") }
     static var aucun: String { Langue.texte("Aucun prestataire pour l'instant.") }
-    static var tousChoisis: String { Langue.texte("Tous les prestataires de la résidence sont déjà sur l'affaire.") }
+    static var tousChoisis: String { Langue.texte("Tous les prestataires de la résidence sont déjà sur le dossier.") }
     static var catalogueIllisible: String {
         Langue.texte("La liste des prestataires de la résidence n'a pas pu être lue.")
     }

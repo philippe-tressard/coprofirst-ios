@@ -287,8 +287,8 @@ FAUX
     "$d/resume.md" || { echo "❌ un passage n'est pas coupé avant l'échéance du job, ou ne nomme pas son test (#523)"; rate=$((rate + 1)); }
   # En CI sans échéance : rien ne se joue, INCONNU — une borne d'un jour laisserait GitHub couper.
   GITHUB_ACTIONS=true ECHEANCE_JOB= scenario "CI sans échéance : INCONNU" 0 "$vert" 0 2 non
-  grep -q '^\*\*Échéance du job (#523)\*\* : ❓ INCONNU : ECHEANCE_JOB absente en CI' "$d/resume.md" \
-    || { echo "❌ un passage en CI sans échéance ne se dit pas INCONNU (#523)"; rate=$((rate + 1)); }
+  grep -q '^\*\*Échéance du job (#523)\*\* : ❓ INCONNU : ECHEANCE_JOB absente en CI' "$d/resume.md" && ! grep -q 'INCONNU (#663)' "$d/resume.md" \
+    || { echo "❌ en CI sans échéance : pas INCONNU (#523), ou imputé aux résultats (#663)"; rate=$((rate + 1)); }
   scenario "perte de connexion, relance rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 65 65 oui
   scenario "relance qui ne joue rien : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 1 oui "$vide"
   scenario "résumé de la relance illisible : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 1 oui

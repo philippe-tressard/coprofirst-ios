@@ -27,5 +27,5 @@ struct RaccourciClavier: View {
 
 enum TextesClavier {
     static var actualiser: String { Langue.texte("Actualiser") }
-    static var nouvelleAffaire: String { Langue.texte("Nouvelle affaire") }
+    static var nouvelleAffaire: String { Langue.texte("Nouveau dossier") }
 }

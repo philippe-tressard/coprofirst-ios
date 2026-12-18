@@ -8,7 +8,8 @@
 #   - Xcode sans premier lancement : INCONNU AVANT le verrou commun, rien de joué ;
 #   - un simctl sans réponse au démarrage, puis à l'extinction de fin : coupé à
 #     `LIMITE_SIMCTL`, le passage sort sans vert, et le verrou est rendu ;
-#   - le choix du simulateur (`destination-simulateur.sh`) sur un simctl sans réponse : INCONNU.
+#   - le choix du simulateur (`destination-simulateur.sh`) sur un simctl sans réponse : INCONNU ;
+#   - le dossier des résultats refusé en cours de passage (#663) : INCONNU, rien d'autre jugé.
 # Chaque cas a été vu rouge en retirant la ligne qu'il éprouve.
 
 autotest_gestes() {
@@ -54,4 +55,21 @@ autotest_gestes() {
   fin "$a"
   attendu "sortie du choix du simulateur sur un simctl sans réponse" "$?" 2
   rm -f "$d/geler-simctl-list"
+
+  # Le dossier des résultats refusé pendant le passage (#663 ; le 16/12/2026, « Operation not
+  # permitted ») : les tests finis et verts, mais ni `code` ni le résumé ne s'écrivent. Sortie 2,
+  # le fichier nommé, aucune étape d'après (ni xcresulttool), le verrou rendu.
+  rm -f "$d/appels" "$d/pid-test"; echo 0 > "$d/sortie-test"; touch "$d/retenir"
+  passage Q & a=$!
+  jusqua test -f "$d/pid-test" || echo "❌ le passage Q n'a pas lancé ses tests"
+  chmod a-w "$d/r-Q"; rm -f "$d/retenir"
+  fin "$a"; s=$?
+  chmod u+w "$d/r-Q"
+  attendu "sortie d'un dossier des résultats refusé" "$s" 2
+  attendu "étapes jouées après le refus" "$(grep -c '^xcresulttool' "$d/appels" 2>/dev/null)" 0
+  grep -q "r-Q ne s.écrit pas" "$d/Q.txt" \
+    || { echo "❌ un dossier des résultats refusé ne se dit pas"; rate=$((rate + 1)); }
+  grep -q "^\*\*INCONNU (#663)\*\* : .*r-Q" "$d/resume-Q.md" \
+    || { echo "❌ un dossier des résultats refusé ne se dit pas au résumé du job"; rate=$((rate + 1)); }
+  [ ! -e "$d/verrou" ] || { echo "❌ le verrou n'est pas rendu après un refus des résultats"; rate=$((rate + 1)); }
 }
