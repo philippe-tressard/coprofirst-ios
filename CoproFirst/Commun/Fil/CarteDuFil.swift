@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// Un élément du fil : sa gouttière (`VignetteDeNature`), le titre, une ligne.
-/// Une urgence porte le liseré rouge à gauche, comme une affaire urgente ; une affaire
+/// Une affaire urgente porte le liseré rouge à gauche, comme sa carte des affaires ; une affaire
 /// datée, sa vignette d'échéance sous le classement (`VignetteEcheance`, #75) ; une
 /// affaire, qui la lit et son lieu sous le texte (#129, #130). Ses pièces
 /// jointes, une vignette à droite (`VignettePieces`, `FluxVignette` du site) : elle se lit
