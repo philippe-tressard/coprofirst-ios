@@ -218,7 +218,7 @@ private let toutes = PagesParDefaut.toutes
 }
 
 /// Au plancher (contrat 3.11.0), les champs manquent : ni pastille ni commentaire ; un
-/// commentaire vide n'en est pas un (le serveur l'efface).
+/// commentaire vide ou blanc n'en est pas un, rien ne s'affiche (coprofirst#3702).
 @Test func auPlancherNiExceptionNiCommentaireNiPrestataire() throws {
     let plancher = #"""
         [{"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 0,
@@ -229,6 +229,8 @@ private let toutes = PagesParDefaut.toutes
     #expect(!lu.exceptionCS && lu.commentaire == nil && !lu.parUnPrestataire)
     let vide = plancher.replacingOccurrences(of: #""statut""#, with: #""commentaire": "", "statut""#)
     #expect(try FixturesBadgesCS.lu(.vigik, json: vide).first?.commentaire == nil)
+    let blanc = plancher.replacingOccurrences(of: #""statut""#, with: #""commentaire": "  \n ", "statut""#)
+    #expect(try FixturesBadgesCS.lu(.vigik, json: blanc).first?.commentaire == nil, "un commentaire blanc")
 }
 
 /// Les écarts des badges se lisent au plancher ; ceux des télécommandes derrière leur porte

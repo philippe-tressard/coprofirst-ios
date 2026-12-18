@@ -139,7 +139,10 @@ extension AccesDuParc {
             let servis = champs[lu.id]
             acces.parUnPrestataire = servis?.prestataireId != nil
             acces.exceptionCS = servis?.exceptionCs ?? false
-            acces.commentaire = servis?.commentaire.flatMap { $0.isEmpty ? nil : $0 }
+            // Absent s'il est vide ou blanc : rien ne s'affiche (coprofirst#3702, v3.158.0).
+            acces.commentaire = servis?.commentaire
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .flatMap { $0.isEmpty ? nil : $0 }
             return acces
         }
     }
