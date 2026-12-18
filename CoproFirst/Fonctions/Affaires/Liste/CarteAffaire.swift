@@ -40,11 +40,12 @@ struct CarteAffaire: View {
                 .font(.subheadline)
                 .foregroundStyle(palette.textMuted)
                 .lineLimit(3)
-            // Aux tailles d'accessibilité, le pied passe en colonne, comme l'en-tête.
+            // Aux tailles d'accessibilité, le pied passe en colonne, comme l'en-tête ; sinon ses
+            // éléments passent à la ligne au bord de la carte, jamais coupés en syllabes (#701).
             let pied =
                 tailleTexte.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                : AnyLayout(HStackLayout(spacing: 16))
+                : AnyLayout(RangeesQuiPassent(espacement: 12))
             pied {
                 PastilleStatut(statut: affaire.statut, libelle: affaire.statutLibelle)
                 PastilleLecture(lecture: affaire.lecture)
