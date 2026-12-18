@@ -18,7 +18,8 @@
 # la convention de nom `onglet…` le rend visible.
 # Il tient aussi les touchers qui ont leur point commun (`POINTS_COMMUNS`) : ✏️ d'une affaire par
 # `app.ouvrirModificationAffaire()` (#400), le × d'un prestataire par `app.retirerPrestataire(id)`
-# (#390) — une variable qui reçoit leur identifiant est jugée comme lui.
+# (#390) — une variable qui reçoit leur identifiant est jugée comme lui ; une pastille qui bascule
+# (les périmètres) par `app.retenir(pastille)`, `jusqua:` refusé (#681).
 # Et le détail d'une affaire s'ouvre par `app.ouvrirAffaire(carte, numero:)` (#458) : un toucher nu
 # suivi de `attendreDetailAffaire(…)` est refusé. Une aide `ouvrir…` qui finit par un geste nu
 # l'est aussi (#532), même suivie du constat de son effet (#534) : l'appelant lit la page

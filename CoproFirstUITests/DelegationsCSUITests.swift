@@ -86,13 +86,16 @@ final class DelegationsCSUITests: XCTestCase {
         app.toucher(message)
         message.typeText("Intervention prévue lundi matin.")
         // Le périmètre : une tête, puis l'un de ses espaces — « Bâtiment A › Toit ». Sous le
-        // clavier resté ouvert, `toucher` l'amène au-dessus de ce qu'il couvre (#379).
+        // clavier resté ouvert, `toucher` l'amène au-dessus de ce qu'il couvre (#379). Chaque
+        // pastille bascule : elle se retient jusqu'à son état, jamais rejouée au-delà (#681).
         let batiment = app.elementAcces("nouvelle-annonce-hall.perimetre.bat_a")
-        app.toucher(batiment)
+        app.retenir(batiment)
         let toit = app.elementAcces("nouvelle-annonce-hall.perimetre.bat_a/toit")
         XCTAssertTrue(toit.apparait(), "les espaces du bâtiment A")
-        app.toucher(toit)
-        XCTAssertEqual(batiment.label, "Bâtiment A › Toit", "la tête porte l'espace retenu")
+        app.retenir(toit)
+        XCTAssertTrue(
+            batiment.attendre("label == 'Bâtiment A › Toit'"),
+            "la tête porte l'espace retenu — « \(batiment.label) » lu")
         XCTAssertTrue(
             app.elementDisant("nouvelle-annonce-hall.perimetre.lieu", "Bâtiment A › Toit").apparait(),
             "le lieu retenu, nommé par le serveur (#130)")

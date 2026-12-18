@@ -135,11 +135,12 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
         verrou.withLock {
             deconnectes.insert(installation.hote)
             gardees.remove(installation.hote)
-            // Comme `oublierCeQuiEstGarde` : le jeton, la lecture gardée et le marque-page
-            // partent ensemble.
+            // Comme `oublierCeQuiEstGarde` : le jeton, la lecture gardée, le marque-page et les
+            // photos en mémoire partent ensemble.
             lectureSimulee = .aucune
         }
         marques?.effacer(installation.hote)
+        ImagesGardees.oublierLesPhotos(de: installation.hote)
         return !horsLigneSimule
     }
 

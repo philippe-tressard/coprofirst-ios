@@ -35,7 +35,7 @@ struct OngletContrats: View {
                     NoteAcces(
                         titre: TextesPrestataires.aucunContratActif, texte: TextesPrestataires.contratsArchivesRanges)
                 }
-                ForEach(groupes(courants), id: \.code) { groupe in
+                ForEach(donnees.groupesDeContrats, id: \.code) { groupe in
                     Intertitre(titre: donnees.equipement(groupe.code))
                     ForEach(groupe.contrats) { carte($0) }
                 }
@@ -70,20 +70,6 @@ struct OngletContrats: View {
         var morceaux = [TextesPrestataires.contratsActifs(contrats.count)]
         if sans > 0 { morceaux.append(TextesPrestataires.sansEcheance(sans)) }
         return morceaux.joined(separator: Separateur.point)
-    }
-
-    /// `groupesParEquipement` : l'ordre des équipements servis, puis l'alphabet.
-    private func groupes(_ contrats: [Contrat]) -> [(code: String, contrats: [Contrat])] {
-        var parCode: [String: [Contrat]] = [:]
-        for contrat in contrats {
-            // L'équipement tel que le contrat le porte : le repli du site sur la
-            // spécialité du prestataire (`typeEquipementDuContrat`) n'est pas recopié.
-            parCode[contrat.typeEquipement, default: []].append(contrat)
-        }
-        let rang = { (code: String) in donnees.equipements.first { $0.code == code }?.ordre ?? Int.max }
-        return parCode.keys
-            .sorted { rang($0) != rang($1) ? rang($0) < rang($1) : donnees.equipement($0) < donnees.equipement($1) }
-            .map { ($0, parCode[$0, default: []].sorted(by: LibellesPrestataires.parEcheance)) }
     }
 }
 
