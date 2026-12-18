@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+"""Les tables du juge des touchers (`touchers_onglets.py`) : ses exceptions datées, les
+touchers qui ont leur POINT COMMUN et ceux qui BASCULENT. Séparées du juge pour qu'il tienne
+sous les 500 lignes (#699) ; leur sens est dit dans la docstring du juge."""
+
+from __future__ import annotations
+
+# (fichier relatif à la racine, appel normalisé) → la raison, datée.
+EXCEPTIONS = {
+    ("CoproFirstUITests/AvisReglementUITests.swift", "app.toucher(onglets)"): (
+        "aux tailles d'accessibilité, les onglets de la Résidence sont un MENU : une reprise "
+        "le refermerait (toucher non idempotent, Gestes.swift) — 23/11/2026, #334"
+    ),
+    ("CoproFirstUITests/HistoriqueUITests.swift", "ouvrirLesGestes() finit par un geste nu"): (
+        "le « ⋯ » d'une entrée est un MENU (`BoutonDesGestes`) : une reprise le refermerait ; "
+        "l'appelant lit le geste du menu — 09/12/2026, #532"
+    ),
+}
+
+#: motif entier de l'identifiant d'un toucher → son point commun, qui attend l'effet.
+POINTS_COMMUNS = {
+    r"affaire\.modifier": "app.ouvrirModificationAffaire() (AttenteDetailAffaire.swift, #400)",
+    # L'id en clair ou interpolé (`\\(id)`) : le point commun lui-même l'interpole, avec `jusqua:`.
+    r"modifier\.prestataire\.(?:\d+|\\\(\w+\))\.retirer": "app.retirerPrestataire(id) (AttenteDetailAffaire.swift, #390)",
+    # #390 : trois touchers perdus sous charge, dont l'effet ne se lisait pas. Chacun est
+    # idempotent — ouvrir une page, choisir une catégorie, ouvrir une confirmation.
+    r"barre\.[\w-]+": "app.toucher(entrée, jusqua: ce que montre la page) — la barre latérale (#390)",
+    r"nouvelle\.categorie\.(?:\w+|\\\(\w+\))": (
+        'app.toucher(vignette, jusqua: app.elementRetenu("nouvelle.categorie.…")) (#390)'),
+    r"avis\.(?:\d+|\\\(\w+\))\.retirer": "app.toucher(retirer, jusqua: confirmation) (#390)",
+    # #681 : le toucher du Toit perdu sous charge (run 50072337336), la tête lue aussitôt.
+    r"[\w-]+\.perimetre\.(?!lieu$)(?:[\w/-]+|\\\(\w+\))": "app.retenir(pastille) (AttenteEtat.swift, #681)",
+    # #685 : un toucher parti sans effet. `BoutonsFeuille` retire « Enregistrer » pendant l'envoi.
+    r"modifier\.prestataires\.ajouter": "app.choisir(choix, dans: ajouter, jusqua: ligne) (ChoixDuMenu.swift)",
+    r"acces\.feuille\.enregistrer": "app.toucher(enregistrer, jusqua: l'avis ou l'erreur) (#685)",
+    # #699 : « Noter » perdu sous charge, la fiche restée sans feuille (run 50301960186).
+    r"(?:prestataire|contrat)\.(?:\d+|\\\(\w+\))\.noter": "app.toucher(noter, jusqua: app.elementAcces(\"avis.enregistrer\")) (#699)",
+}
+#: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
+#: décide sur leur état (`app.retenir`) — ou, pour un menu, sur son choix (`app.choisir`).
+BASCULES = {r"[\w-]+\.perimetre\.(?!lieu$)(?:[\w/-]+|\\\(\w+\))", r"modifier\.prestataires\.ajouter"}

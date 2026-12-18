@@ -105,5 +105,16 @@ WHERE=$(boucles_where $BOUCLES)
 command -v python3 >/dev/null || { echo "❌ INCONNU : python3 absent, touchers d'onglet non lus (#334)"; exit 1; }
 # shellcheck disable=SC2086
 python3 -I scripts/touchers_onglets.py $FICHIERS || fautes=1
+# Le point commun touche par une COORDONNÉE, jamais `élément.tap()` : celui-ci demande le point
+# d'activation, et un « Not hittable » arrête le test sans reprise (#699, main 212cabd).
+GESTES_TAP=$(grep -nE '[]A-Za-z_]\.tap\(\)' CoproFirstUITests/Gestes.swift | grep -vE '^[0-9]+: *//' || true)
+[ -z "$GESTES_TAP" ] || {
+  echo "$GESTES_TAP"
+  echo "❌ Gestes.swift : un toucher par l'élément — par sa coordonnée, element.coordinate(withNormalizedOffset:).tap() (#699)"
+  fautes=1
+}
+# Une absence après une frappe s'attend, `disparait()` (#699) : la liste filtre après la frappe.
+# shellcheck disable=SC2086
+python3 -I scripts/absences_apres_frappe.py $FICHIERS || fautes=1
 [ "$fautes" = 0 ] || exit 1
 echo "✅ touchers au point commun ($TAPS tap() directs au plafond)"

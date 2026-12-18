@@ -157,7 +157,10 @@ extension XCUIApplication {
         let focus = "hasKeyboardFocus == true"
         for reprise in 1...Attente.reprises {
             if element.attendre(focus, pendant: Attente.effet) { return }
-            tracerReprise("toucher", reprise, element, "le focus du clavier")
+            // Les cadres au journal : le prochain rouge se lit sans le rejouer (#699).
+            let clavier = keyboards.firstMatch.exists ? "\(keyboards.firstMatch.frame)" : "absent"
+            let cadres = "champ \(element.frame), clavier \(clavier)"
+            tracerReprise("toucher", reprise, element, "le focus du clavier ; \(cadres)")
             toucherUneFois(element, essais: essais, file: file, line: line)
         }
         XCTAssertTrue(
@@ -197,12 +200,11 @@ extension XCUIApplication {
             XCTFail("à toucher : \(element) hors de l'écran (\(element.frame) dans \(frame))", file: file, line: line)
             return
         }
-        if point == CGVector(dx: 0.5, dy: 0.5) {
-            element.tap()
-        } else {
-            // Il dépasse de l'écran (un onglet d'une rangée qui défile) : sa partie visible.
-            element.coordinate(withNormalizedOffset: point).tap()
-        }
+        // Par une coordonnée, TOUJOURS — son centre, ou le centre de sa partie visible s'il dépasse
+        // (un onglet d'une rangée qui défile). Jamais `element.tap()` : il demande le point
+        // d'activation, et un « Not hittable » arrête le test sans reprise possible. Main 212cabd
+        // (#699) : la reprise du focus d'un mot de passe, déjà focalisé, y est tombée — {-1, -1}.
+        element.coordinate(withNormalizedOffset: point).tap()
     }
 
     /// Le toucher JUSQU'À L'EFFET (#282, #183) : `toucher`, puis l'attente de `effet` (un
