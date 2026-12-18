@@ -319,7 +319,10 @@ seule la CI le dit.
    Un toucher qui OUVRE une page (idempotent) et peut se perdre sous charge passe par
    `app.toucher(élément, jusqua: effet)` : rejoué au plus `Attente.reprises` fois, chaque
    reprise déclarée au résumé du run (`bilan_tests_ui.py`, #282) — jamais pour un
-   interrupteur ni un envoi. Une aide `ouvrir…` ne finit pas par un geste nu, même suivi d'un
+   interrupteur ni un envoi, sauf l'« Enregistrer » d'une feuille, que `BoutonsFeuille` retire pendant
+   l'envoi (#685). Le CHOIX d'un menu se fait par `app.choisir(choix, dans: menu, jusqua: effet)`
+   (`ChoixDuMenu.swift`) : il retouche un choix sans effet et rouvre un menu refermé, pour un menu qui
+   ne propose que ce qui n'est pas pris ; le juge refuse tout autre toucher de ce menu (#685). Une aide `ouvrir…` ne finit pas par un geste nu, même suivi d'un
    `XCTAssert…` de son effet : le juge (`scripts/touchers_onglets.py`) la refuse, un menu y est
    une exception déclarée (#532, #534). Un DÉPLIAGE (année, exercice, fiche, avis) se déplie par
    `app.deplier(en-tête)` : il lit l'état que pose `.depliage(…)` dans la vue (« déplié »), et

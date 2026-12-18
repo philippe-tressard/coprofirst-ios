@@ -68,12 +68,13 @@ final class AccesUITests: XCTestCase {
 
         app.toucher(app.elementAcces("acces.gestes"))
         app.toucher(app.elementAcces("acces.geste.declarer"))
+        // Touché jusqu'au focus : sans lui, la saisie a échoué sous charge (PR #595, run 49110147492).
         let code = app.elementAcces("acces.declarer.code")
-        XCTAssertTrue(code.apparait())
+        app.toucher(code)
         code.typeText("TC-7777")
         app.capturerAcces("acces-5-declarer", dans: self)
-        app.toucher(app.elementAcces("acces.feuille.enregistrer"))
-        XCTAssertTrue(app.libelleAcces("Accès enregistré").apparait())
+        // Jusqu'à son effet (#685) : parti sans effet, l'avis jamais lu (PR #645, run 49776136511).
+        app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: app.libelleAcces("Accès enregistré"))
         // La liste est relue : le code déclaré y paraît (sur la PR #332, ce toucher s'est perdu, #183).
         app.toucher(app.elementAcces("onglet.telecommandes"), jusqua: app.libelleAcces("TC-7777"))
     }
@@ -85,16 +86,15 @@ final class AccesUITests: XCTestCase {
         app.toucher(app.elementAcces("acces.gestes"))
         app.toucher(app.elementAcces("acces.geste.demander"))
         XCTAssertTrue(app.navigationBars["Nouvelle demande d'accès"].apparait())
-        app.toucher(app.elementAcces("acces.feuille.enregistrer"))
-        XCTAssertTrue(app.libelleAcces("Sélectionnez un lot").apparait(), "un lot est exigé")
+        // Un lot est exigé : la feuille le dit, et reste ouverte.
+        app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: app.libelleAcces("Sélectionnez un lot"))
         app.toucher(app.elementAcces("acces.demande.lot"))
         XCTAssertTrue(app.libelleAcces("Lot 15").apparait())
         XCTAssertTrue(app.libelleAcces("Lot 450").exists)
         app.toucher(app.libelleAcces("Lot 15"))
         app.capturerAcces("acces-6-nouvel-acces", dans: self)
-        app.toucher(app.elementAcces("acces.feuille.enregistrer"))
         let avis = app.libelleAcces("Demande envoyée au conseil syndical")
-        XCTAssertTrue(avis.apparait())
+        app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: avis)
         // Le garde-fou de `-avis-durable` : passé les 4 s de l'app, l'avis est toujours là.
         // Sans lui, les avis de ces tests se liraient de nouveau contre la montre.
         XCTAssertTrue(avis.demeure(6), "sous -avis-durable, l'avis ne se retire pas")

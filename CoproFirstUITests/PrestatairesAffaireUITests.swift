@@ -14,15 +14,30 @@ final class PrestatairesAffaireUITests: XCTestCase {
         return app
     }
 
-    /// A-0045 est servie à la forme du contrat 1.28.0 avec deux prestataires ; le conseil
-    /// retire le second, ajoute un troisième, et la fiche relue le montre.
+    /// A-0045, ouverte depuis sa carte du fil.
     @MainActor
-    func testLeConseilRetireEtAjouteUnPrestataire() throws {
+    private func ouvrirA0045() -> XCUIApplication {
         let app = lancer(["-ecran", "fil"])
         let carte = app.elementAcces("fil.ticket_mis_a_jour:45")
         XCTAssertTrue(carte.apparait())
         app.amener(carte)
         XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0045"))
+        return app
+    }
+
+    /// L'entrée `nom` du menu « Ajouter » : par son libellé (le menu du système ne fait pas toujours
+    /// descendre les identifiants), jamais la ligne `ligne` qu'elle ajoute, au même libellé (#685).
+    @MainActor
+    private func choix(_ app: XCUIApplication, _ nom: String, ajoute ligne: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND identifier != %@", nom, ligne)).firstMatch
+    }
+
+    /// A-0045 est servie à la forme du contrat 1.28.0 avec deux prestataires ; le conseil
+    /// retire le second, ajoute un troisième, et la fiche relue le montre.
+    @MainActor
+    func testLeConseilRetireEtAjouteUnPrestataire() throws {
+        let app = ouvrirA0045()
         XCTAssertTrue(
             app.elementDisant(
                 "affaire.intervenant", "Intervenants : Ascenseurs du Parc (fictif), Contrôles Sécurité Exemple"
@@ -37,12 +52,10 @@ final class PrestatairesAffaireUITests: XCTestCase {
 
         let ajouter = app.elementAcces("modifier.prestataires.ajouter")
         XCTAssertTrue(app.amener(ajouter))
-        app.toucher(ajouter)
-        // Le menu du système ne fait pas toujours descendre les identifiants : son libellé.
-        let choix = app.descendants(matching: .any)["Eaux de la Ville (fictif)"].firstMatch
-        XCTAssertTrue(choix.apparait(), "« Ajouter » propose ceux qui n'y sont pas")
-        app.toucher(choix)
-        XCTAssertTrue(app.elementAcces("modifier.prestataire.3").apparait())
+        // « Ajouter » ne propose que ceux qui n'y sont pas : Eaux de la Ville, choisi, y paraît.
+        let eaux = "modifier.prestataire.3"
+        app.choisir(
+            choix(app, "Eaux de la Ville (fictif)", ajoute: eaux), dans: ajouter, jusqua: app.elementAcces(eaux))
         app.capturerAcces("prestataires-modifier", dans: self)
         app.toucher(enregistrer)
 
@@ -51,6 +64,28 @@ final class PrestatairesAffaireUITests: XCTestCase {
                 "affaire.intervenant", "Intervenants : Ascenseurs du Parc (fictif), Eaux de la Ville (fictif)"
             ).apparait(), "la fiche relue dit la nouvelle liste")
         app.capturerAcces("prestataires-fiche", dans: self)
+    }
+
+    /// Un choix PERDU se reprend (#685), et ne s'ajoute qu'une fois : sans effet, le menu resté
+    /// ouvert, il se retouche ; le menu refermé sans choix, il se rouvre. Sur l'iPad, le choix
+    /// d'« Ajouter » est parti sans effet (PR #684, run 50211435741) ; ici, la perte est provoquée.
+    @MainActor
+    func testUnChoixPerduSeReprendSansDoublon() throws {
+        let app = ouvrirA0045()
+        app.ouvrirModificationAffaire()
+        let ajouter = app.elementAcces("modifier.prestataires.ajouter")
+        XCTAssertTrue(app.amener(ajouter))
+        let eaux = "modifier.prestataire.3", facades = "modifier.prestataire.4"
+        app.choisir(
+            choix(app, "Eaux de la Ville (fictif)", ajoute: eaux), dans: ajouter, jusqua: app.elementAcces(eaux),
+            perte: .sansEffet)
+        app.choisir(
+            choix(app, "Peinture & Façades Exemple", ajoute: facades), dans: ajouter,
+            jusqua: app.elementAcces(facades), perte: .menuReferme(hors: app.navigationBars["Modifier"]))
+        for ligne in [eaux, facades] {
+            XCTAssertEqual(
+                app.descendants(matching: .any).matching(identifier: ligne).count, 1, "\(ligne) ajouté une seule fois")
+        }
     }
 
     /// Un résident garde le crayon de son affaire (A-0041), sans le droit servi sur les

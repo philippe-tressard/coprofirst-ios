@@ -44,7 +44,7 @@ extension XCUIApplication {
 
     /// `amener`, arrivé quand `arrive` le dit (l'élément existe en plus).
     @discardableResult
-    fileprivate func amener(_ element: XCUIElement, essais: Int, jusqua arrive: () -> Bool) -> Bool {
+    func amener(_ element: XCUIElement, essais: Int, jusqua arrive: () -> Bool) -> Bool {
         _ = element.sonde()
         let fenetre = windows.firstMatch
         // Arrivé dans un sens, l'autre n'est pas tenté : `repeter` rend `true`.
@@ -213,7 +213,8 @@ extension XCUIApplication {
     ///
     /// Pour un toucher IDEMPOTENT seulement (ouvrir une page, un onglet, une feuille) : le
     /// rejouer sur un effet simplement lent ne change rien. Jamais pour un interrupteur, un
-    /// dépliage ni un envoi.
+    /// dépliage ni un envoi — sauf l'« Enregistrer » d'une feuille VÉRIFIÉE, nommée dans `POINTS_COMMUNS`
+    /// (`BoutonsFeuille` le retire pendant l'envoi, la feuille se ferme au succès : #685).
     @MainActor
     func toucher(
         _ element: XCUIElement, jusqua effet: XCUIElement, essais: Int = 10, file: StaticString = #filePath,
