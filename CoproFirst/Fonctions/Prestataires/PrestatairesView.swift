@@ -82,9 +82,19 @@ extension PrestatairesView: EcranDeMenu {}
 /// cours, les équipements (libellés et ordre, servis par l'API). Les avis d'un prestataire
 /// se lisent quand sa fiche s'ouvre (`RecapitulatifAvis`).
 struct DonneesPrestataires: Sendable {
-    var prestataires: [Prestataire]
-    var contrats: [Contrat]
-    var equipements: [Equipement]
+    let prestataires: [Prestataire]
+    let contrats: [Contrat]
+    let equipements: [Equipement]
+    /// Les contrats groupés par équipement, rangés une fois à la réception, jamais dans le
+    /// corps d'une vue (#608).
+    let groupesDeContrats: [GroupeDeContrats]
+
+    init(prestataires: [Prestataire], contrats: [Contrat], equipements: [Equipement]) {
+        self.prestataires = prestataires
+        self.contrats = contrats
+        self.equipements = equipements
+        groupesDeContrats = GroupeDeContrats.ranges(contrats, equipements: equipements)
+    }
 
     static func lire(
         _ installation: Installation, service: any ServicePrestataires
