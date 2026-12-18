@@ -171,6 +171,9 @@ done < <(grep -l -e '--autotest' scripts/*.py scripts/*.sh)
 while IFS= read -r f; do
   grep -qxF "$f" <<< "$FICHIERS" || echec "project.yml inclut $f, que le dépôt ne suit pas (liste blanche du .gitignore)"
 done < <(sed -n 's/^  - path: *//p' project.yml)
+# Les juges lisent project.yml ENTIER, ses inclusions permanentes fusionnées : une cible déplacée
+# dans une inclusion ne leur échappe pas ; aucun script ne le lit sans ce lecteur (#675).
+ENTIER=$(python3 -I scripts/verifier-lectures-projet.py) || { echo "$ENTIER"; echec "project.yml lu sans ses inclusions, ou illisible entier (scripts/verifier-lectures-projet.py, #675)"; }
 python3 -I scripts/empreinte_tests.py verifier-projet || echec "project.yml : un paquet de tests d'interface sans le principal de l'empreinte (#431)"
 python3 -I scripts/generer.py --sources >/dev/null || echec "generer.py : un générateur déclare un fichier dont la release publie les constantes (#237), ou l'autotest du refus échoue"
 grep -qx "$SOURCE_UNIQUE" <<< "$FICHIERS" || echec "$SOURCE_UNIQUE absent : la règle de provenance n'a plus de source"

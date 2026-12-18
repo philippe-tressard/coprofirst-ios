@@ -59,4 +59,6 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
     # catalogueAnglais (v3.152.1, tables 1.28.0) : au plancher depuis v3.153.2 (#638), retirée.
+    "catalogueAnglais": ("v3.157.0", "tables 1.34.0 : l'anglais du site pour l'exception du conseil, le "
+                         "prestataire et les écarts des télécommandes (Badges & TC, coprofirst#3702)"),
 }

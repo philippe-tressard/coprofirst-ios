@@ -11,6 +11,10 @@ import Foundation
 protocol ServiceBadgesCS: ServicePerimetres {
     /// GET /acces/admin/vigiks et /acces/admin/telecommandes.
     func parc(_ installation: Installation) async throws -> [AccesDuParc]
+    /// Les écarts d'un type d'accès à sa règle (#3702) : GET /acces/admin/constats-badges, ou
+    /// /acces/admin/constats-telecommandes — au-dessus du plancher : l'écran ne le demande
+    /// que pour les types d'`EcartsDuParc.types(servis:)`.
+    func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot]
 }
 
 extension ContexteOnglet {
@@ -38,6 +42,15 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     var chezLocataire: Bool
     /// Ce qu'il ouvre, nommé par le serveur (`perimetre_libelle`, contrat 1.24.0, #130).
     var perimetreLibelle: String?
+    /// Détenu par un prestataire du carnet (`prestataire_id`, contrat 3.14.0, au-dessus du
+    /// plancher, coprofirst-ios#690) : `porteurNom` le nomme, une pastille le dit, comme le site.
+    var parUnPrestataire = false
+    /// Une exception décidée par le conseil (`exception_cs`, contrat 3.14.0, #3702) : ce qu'il
+    /// ouvre s'écarte exprès de la règle de la copropriété.
+    var exceptionCS = false
+    /// Le commentaire du conseil (`commentaire`, contrat 3.14.0, #3702) — servi au conseil
+    /// seul, jamais au porteur (`AccesDetenu` ne le porte pas).
+    var commentaire: String?
 
     /// Ce que l'accès ouvre, à montrer : le lieu servi (`""` → rien).
     var lieu: String? { LieuServi.lieu(perimetreLibelle) }
@@ -55,26 +68,48 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
 extension ServiceAPI: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         let client = client(installation.adresse)
-        async let vigiks = appeler { try await client.getAccesAdminVigiks() }
-        async let telecommandes = appeler { try await client.getAccesAdminTelecommandes() }
+        // Le corps gardé : l'exception, le commentaire et le prestataire s'y relisent
+        // au-dessus du plancher (#3702, coprofirst-ios#690).
+        async let vigiks = appeler { try await CorpsServi.garder { try await client.getAccesAdminVigiks() } }
+        async let telecommandes = appeler {
+            try await CorpsServi.garder { try await client.getAccesAdminTelecommandes() }
+        }
         return try Self.lus(.vigik, await vigiks) + Self.lus(.telecommande, await telecommandes)
     }
 
+    func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot] {
+        let client = client(installation.adresse)
+        switch type {
+        case .vigik:
+            switch try await appeler({ try await client.getAccesAdminConstatsBadges() }) {
+            case .ok(let ok): return try ok.body.json.map(ConstatDuLot.init)
+            case .unprocessableContent: throw ErreurService.inattendue(422)
+            case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
+            }
+        case .telecommande:
+            switch try await appeler({ try await client.getAccesAdminConstatsTelecommandes() }) {
+            case .ok(let ok): return try ok.body.json.map(ConstatDuLot.init)
+            case .unprocessableContent: throw ErreurService.inattendue(422)
+            case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
+            }
+        }
+    }
+
     private static func lus(
-        _ type: TypeAcces, _ sortie: Operations.GetAccesAdminVigiks.Output
+        _ type: TypeAcces, _ servie: (sortie: Operations.GetAccesAdminVigiks.Output, corps: Data?)
     ) throws -> [AccesDuParc] {
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map { AccesDuParc(type, $0) }
+        switch servie.sortie {
+        case .ok(let ok): return AccesDuParc.lus(type, try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
     }
 
     private static func lus(
-        _ type: TypeAcces, _ sortie: Operations.GetAccesAdminTelecommandes.Output
+        _ type: TypeAcces, _ servie: (sortie: Operations.GetAccesAdminTelecommandes.Output, corps: Data?)
     ) throws -> [AccesDuParc] {
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map { AccesDuParc(type, $0) }
+        switch servie.sortie {
+        case .ok(let ok): return AccesDuParc.lus(type, try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -90,6 +125,36 @@ extension AccesDuParc {
             statut: acces.statut.brute,
             chezLocataire: acces.chezLocataire, perimetreLibelle: acces.perimetreLibelle)
     }
+
+    /// Une liste servie, par le type généré — le MÊME branchement pour le service réel et
+    /// l'API simulée. `corps` : la liste telle que servie, où se relisent les champs du
+    /// contrat 3.14.0 (#3702, coprofirst-ios#690). Une liste à la fois : les numéros des
+    /// badges et des télécommandes se chevauchent. Au plancher, rien ne s'y lit : ni
+    /// pastille ni commentaire.
+    static func lus(_ type: TypeAcces, _ generes: [Components.Schemas.AccesAdminOut], corps: Data?) -> [AccesDuParc] {
+        let relus = Relecture.auDessusDuPlancher([ChampsAccesDuParc].self, corps: corps) ?? []
+        let champs = Dictionary(relus.map { ($0.id, $0) }, uniquingKeysWith: { premier, _ in premier })
+        return generes.map { lu in
+            var acces = AccesDuParc(type, lu)
+            let servis = champs[lu.id]
+            acces.parUnPrestataire = servis?.prestataireId != nil
+            acces.exceptionCS = servis?.exceptionCs ?? false
+            // Absent s'il est vide ou blanc : rien ne s'affiche (coprofirst#3702, v3.158.0).
+            acces.commentaire = servis?.commentaire
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .flatMap { $0.isEmpty ? nil : $0 }
+            return acces
+        }
+    }
+}
+
+/// Ce que `AccesAdminOut` sert au-dessus du plancher (contrat 3.14.0, coprofirst#3698) :
+/// relu dans le corps servi (`CorpsServi.garder`), tous les champs facultatifs.
+struct ChampsAccesDuParc: Decodable, Sendable {
+    let id: Int
+    let prestataireId: Int?
+    let exceptionCs: Bool?
+    let commentaire: String?
 }
 
 #if DEBUG
@@ -97,6 +162,14 @@ extension ServiceSimule: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         try await Task.sleep(for: .milliseconds(350))
         return try FixturesBadgesCS.parcLu()
+    }
+
+    /// Comme un serveur antérieur au contrat 3.14.0 : sans porte ouverte, la route des
+    /// télécommandes n'existe pas (404).
+    func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot] {
+        try await Task.sleep(for: .milliseconds(200))
+        guard EcartsDuParc.types(servis: installation).contains(type) else { throw ErreurService.depuisLecture(404) }
+        return try FixturesBadgesCS.ecartsLus(type)
     }
 }
 #endif

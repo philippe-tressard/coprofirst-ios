@@ -202,6 +202,26 @@
         }
       }
     },
+    "%@ constat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ finding"
+          }
+        }
+      }
+    },
+    "%@ constats" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ findings"
+          }
+        }
+      }
+    },
     "%@ contrat actif" : {
       "localizations" : {
         "en" : {
@@ -5634,6 +5654,16 @@
         }
       }
     },
+    "Déplie les écarts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expands the differences"
+          }
+        }
+      }
+    },
     "Dépliée" : {
       "localizations" : {
         "en" : {
@@ -6230,6 +6260,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excellent"
+          }
+        }
+      }
+    },
+    "Exception CS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co-owners' council exception"
           }
         }
       }
@@ -11505,6 +11545,16 @@
         }
       }
     },
+    "Replie les écarts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapses the differences"
+          }
+        }
+      }
+    },
     "Repliée" : {
       "localizations" : {
         "en" : {
@@ -15150,6 +15200,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To check on the website"
+          }
+        }
+      }
+    },
+    "Écarts entre les badges et leurs lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Differences between access fobs and their units"
+          }
+        }
+      }
+    },
+    "Écarts entre les télécommandes et leurs accès fixes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Differences between remote controls and their fixed access"
           }
         }
       }

@@ -3,7 +3,7 @@
 #
 # Inclus par project.yml, toujours (#456) : les schémas des trois apps — iPhone, Apple TV,
 # Apple Watch — et les paquets de tests que chacun joue, en français. Les cibles elles-mêmes
-# restent dans project.yml, où les juges lisent leurs sources.
+# sont dans project.yml et project-montre.yml, que les juges lisent ensemble (#675).
 schemes:
   CoproFirst:
     build:

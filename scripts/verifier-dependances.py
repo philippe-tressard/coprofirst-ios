@@ -71,7 +71,10 @@ OUTILS = "Outils de construction (non embarqués)"
 ECRAN = "CoproFirst/Fonctions/APropos/ComposantsTiers.swift"
 AVIS = "CoproFirst/Ressources/AvisTiers"
 CONSTRUIT = "Paquets/ClientAPI/.build"
-PROJET, ARCHIVE = "project.yml", "project-archive.yml"
+sys.path.insert(0, str(RACINE / "scripts"))  # sous `python3 -I` aussi
+import projet_entier  # noqa: E402  (project.yml et ses inclusions, en un texte, #675)
+
+PROJET, ARCHIVE = projet_entier.PROJET, "project-archive.yml"
 #: Ce qu'une application qui embarque un paquet compile et copie, pour montrer ses textes.
 #: Le texte d'Apache-2.0 : la licence de chaque paquet embarqué (`ComposantsTiers.apache`).
 REQUIS = (ECRAN, AVIS, "LICENSES/Apache-2.0.txt")
@@ -272,12 +275,12 @@ def lire_les_textes() -> tuple[str, set[str], dict[str, str], dict[str, str | No
 
 
 def lire_les_cibles() -> tuple[str, str, dict[str, str]]:
-    """`project.yml`, `project-archive.yml`, et le code Swift suivi."""
+    """`project.yml` entier (ses inclusions permanentes, #675), `project-archive.yml`, et le code Swift suivi."""
     suivis = subprocess.run(["git", "-C", str(RACINE), "ls-files", "*.swift"], capture_output=True, text=True, check=True)
     code = {c: (RACINE / c).read_text(encoding="utf-8") for c in suivis.stdout.split("\n") if c and (RACINE / c).is_file()}
     if not code:
         raise Illisible("aucun fichier Swift suivi (git illisible ?)")
-    return (RACINE / PROJET).read_text(encoding="utf-8"), (RACINE / ARCHIVE).read_text(encoding="utf-8"), code
+    return projet_entier.texte(), (RACINE / ARCHIVE).read_text(encoding="utf-8"), code
 
 
 def autotest_textes(deps: str, resolu: str) -> bool:
