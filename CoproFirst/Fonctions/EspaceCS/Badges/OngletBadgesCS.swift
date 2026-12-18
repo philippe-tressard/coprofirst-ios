@@ -32,7 +32,11 @@ struct OngletBadgesCS: OngletDePage {
     @ViewBuilder
     private func contenu(_ service: any ServiceBadgesCS) -> some View {
         if let parc {
-            liste(parc)
+            VStack(alignment: .leading, spacing: 16) {
+                EcartsDuParc(
+                    service: service, installation: contexte.installation, actualisation: contexte.actualisation)
+                liste(parc)
+            }
         } else if let erreur {
             VStack(alignment: .leading, spacing: 8) {
                 Text(TextesBadgesCS.erreurTitre).font(.headline).foregroundStyle(palette.text)
@@ -119,62 +123,6 @@ private struct FiltreTypes: View {
     }
 }
 
-/// Un accès du parc : son code, son type et son état, puis qui le porte, pour quel lot,
-/// et ce qu'il ouvre.
-private struct CarteAccesDuParc: View {
-    let acces: AccesDuParc
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        let ouvre = acces.lieu
-        Carte {
-            VStack(alignment: .leading, spacing: 6) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline) { entete }
-                    VStack(alignment: .leading, spacing: 4) { entete }
-                }
-                if !acces.porteurNom.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) { porteur }
-                        VStack(alignment: .leading, spacing: 4) { porteur }
-                    }
-                }
-                if let lot = acces.lotLibelle {
-                    Label(lot, systemImage: "house").font(.subheadline).foregroundStyle(palette.textMuted)
-                }
-                if let ouvre {
-                    Label(ouvre, systemImage: "door.left.hand.open")
-                        .font(.subheadline).foregroundStyle(palette.textMuted)
-                }
-                if acces.chezLocataire {
-                    Text(TextesBadgesCS.chezLocataire).font(.footnote).foregroundStyle(palette.textMuted)
-                }
-            }
-            .accessibilityElement(children: .combine)
-        }
-        .accessibilityIdentifier("cs.badge.\(acces.id)")
-    }
-
-    /// Le nom servi, et « Sans compte » en pastille grise quand le serveur le dit (#659) —
-    /// `TableParcAcces.svelte` du site.
-    @ViewBuilder
-    private var porteur: some View {
-        Label(acces.porteurNom, systemImage: "person").font(.subheadline).foregroundStyle(palette.text)
-        if acces.porteurSansCompte {
-            PastilleTeinte(libelle: TextesBadgesCS.sansCompte, badge: "badge-gray", compacte: true)
-        }
-    }
-
-    @ViewBuilder
-    private var entete: some View {
-        Text(acces.code).font(.headline.monospaced()).foregroundStyle(palette.text)
-        Text(acces.type.libelle).font(.subheadline).foregroundStyle(palette.textMuted)
-        Spacer(minLength: 0)
-        let statut = LibellesAcces.statutAcces(acces.statut)
-        PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
-    }
-}
-
 /// Les mots de l'onglet, repris du site (`BadgesCopropriete.svelte`).
 enum TextesBadgesCS {
     static var recherche: String { Langue.texte("4521, Dupont, appartement 12…") }
@@ -188,6 +136,27 @@ enum TextesBadgesCS {
     static var aucunResultat: String { Langue.texte("Aucun badge ne correspond à cette recherche.") }
     static var chezLocataire: String { Langue.texte("Confié au locataire") }
     static var sansCompte: String { Langue.texte("Sans compte") }
+    static var prestataire: String { Langue.texte("Prestataire") }
+    static var exceptionCS: String { Langue.texte("Exception CS") }
+    static var commentaire: String { Langue.texte("Commentaire") }
+
+    /// L'indication de l'en-tête d'un encart d'écarts (`EnTeteDepliable`).
+    static var deplierEcarts: String { Langue.texte("Déplie les écarts") }
+    static var replierEcarts: String { Langue.texte("Replie les écarts") }
+
+    /// Le compte d'un encart replié : « 1 constat », « 3 constats ».
+    static func constats(_ n: Int) -> String {
+        let nombre = FormatsDuSite.nombre(n)
+        return n > 1 ? Langue.texte("\(nombre) constats") : Langue.texte("\(nombre) constat")
+    }
+
+    /// Le titre de l'encart des écarts d'un type d'accès (`ConstatsBadges.svelte`).
+    static func ecarts(_ type: TypeAcces) -> String {
+        switch type {
+        case .vigik: Langue.texte("Écarts entre les badges et leurs lots")
+        case .telecommande: Langue.texte("Écarts entre les télécommandes et leurs accès fixes")
+        }
+    }
 
     static func compte(_ n: Int, sur total: Int) -> String {
         let nombre = FormatsDuSite.nombre(n)

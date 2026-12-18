@@ -86,11 +86,14 @@ struct PerimetreDuLot: Hashable, Sendable {
     let relation: String
 }
 
-/// Ce que le propriétaire doit savoir de son lot (`Constat`).
+/// Ce que le propriétaire doit savoir de son lot (`Constat`) ; aussi un écart du parc des
+/// accès, que le conseil lit dans Badges & télécommandes (#3702).
 struct ConstatDuLot: Hashable, Sendable {
     let code: String
     let gravite: String
     let message: String
+    /// Ce que le constat cite — un lot, sinon le code de l'accès (`lots`, servi).
+    var lots: [String] = []
 }
 
 /// Un badge ou une télécommande (`AccesPorteur` ou `AccesOut`).

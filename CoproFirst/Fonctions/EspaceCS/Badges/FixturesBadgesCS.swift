@@ -14,6 +14,9 @@ import Foundation
 /// nommée par le fichier des lots, n'a pas de compte et se range par son nom. Sans personne à
 /// nommer, le rang suit le dernier, et le nom est celui que le serveur sert (#661) : « — » pour
 /// un accès qui a un lot, « En stock » sans lot (`noms_des_porteurs`, coprofirst v3.153.2).
+/// Au-dessus du plancher (contrat 3.14.0, #3702, coprofirst-ios#690) : une exception du
+/// conseil et son commentaire, et une télécommande d'un prestataire, que `porteur_nom` nomme
+/// et que son nom range parmi les personnes.
 ///
 /// Tout est inventé : des porteurs qui n'appartiennent à personne.
 enum FixturesBadgesCS {
@@ -25,7 +28,8 @@ enum FixturesBadgesCS {
           {"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
            "lot_id": 12, "lot_libelle": "Lot 12 — appartement", "perimetre_cible": ["copropriete", "bat_a"],
            "perimetre_libelle": "Bât. A", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-02-10T09:00:00Z"},
+           "cree_le": "2026-02-10T09:00:00Z", "exception_cs": true,
+           "commentaire": "Ouvre aussi le Bât. B : accès au local vélos, décidé en réunion."},
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
            "lot_id": 21, "lot_libelle": "Lot 21 — appartement", "perimetre_cible": ["copropriete", "bat_b"],
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
@@ -46,7 +50,11 @@ enum FixturesBadgesCS {
           {"id": 3, "code": "TC-0042", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
            "lot_id": 104, "lot_libelle": "Lot 104 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-04-18T09:00:00Z"},
+           "cree_le": "2026-04-18T09:00:00Z", "exception_cs": false, "commentaire": null},
+          {"id": 9, "code": "TC-0050", "porteur_id": null, "porteur_nom": "Ascenseurs Fictif", "porteur_rang": 0,
+           "prestataire_id": 4, "lot_id": null, "lot_libelle": null, "perimetre_cible": ["parking"],
+           "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
+           "cree_le": "2026-06-02T09:00:00Z"},
           {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 5,
            "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
@@ -57,20 +65,54 @@ enum FixturesBadgesCS {
         ]
         """#
 
+    /// GET /acces/admin/constats-badges → `[Constat]` : les textes sont ceux du serveur
+    /// (`utils/acces_constats`) ; un lot, sinon le code de l'accès, dans `lots`.
+    static let ecartsBadges = #"""
+        [
+          {"code": "badge_lot_sans_proprietaire", "gravite": "avertissement", "lots": ["12", "21"],
+          "message": "Badge actif sur un lot qui n'a plus de copropriétaire actif : badge à reprendre ?"},
+          {"code": "badge_prestataire_archive", "gravite": "avertissement", "lots": ["badge 7731"],
+          "message": "Badge actif d'un prestataire archivé au carnet d'entretien : badge à reprendre ?"}
+        ]
+        """#
+
+    /// GET /acces/admin/constats-telecommandes → `[Constat]` (contrat 3.14.0, au-dessus du
+    /// plancher) : `utils/acces_constats_telecommandes`.
+    static let ecartsTelecommandes = #"""
+        [
+          {"code": "tc_prestataire_archive", "gravite": "avertissement", "lots": ["télécommande TC-0050"],
+          "message": "Télécommande active d'un prestataire archivé au carnet d'entretien : télécommande à reprendre ?"}
+        ]
+        """#
+
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [
         Reponse(nom: "vigiks", schema: "AccesAdminOut", json: vigiks),
         Reponse(nom: "telecommandes", schema: "AccesAdminOut", json: telecommandes),
+        Reponse(nom: "ecartsBadges", schema: "Constat", json: ecartsBadges),
+        Reponse(nom: "ecartsTelecommandes", schema: "Constat", json: ecartsTelecommandes),
     ]
+
+    /// L'exception du conseil, son commentaire et le prestataire : servis au-dessus du plancher
+    /// (#3702, coprofirst-ios#690).
+    static let auDessus = AuDessusDuPlancher(
+        schema: "AccesAdminOut", champs: ["exception_cs", "commentaire", "prestataire_id"], contrat: "3.14.0")
+
+    /// Les écarts d'un type, lus comme le client généré les lit.
+    static func ecartsLus(_ type: TypeAcces) throws -> [ConstatDuLot] {
+        let json = type == .vigik ? ecartsBadges : ecartsTelecommandes
+        return try Relecture.generee([Components.Schemas.Constat].self, json: json).map(ConstatDuLot.init)
+    }
 
     /// Lu comme le client généré le lit, branché comme le service réel.
     static func parcLu() throws -> [AccesDuParc] {
         try lu(.vigik, json: vigiks) + lu(.telecommande, json: telecommandes)
     }
 
-    /// Une liste servie, lue par le type généré (#659, au plancher depuis v3.155.0, #672).
+    /// Une liste servie, lue par le type généré puis relue dans son corps (#3702).
     static func lu(_ type: TypeAcces, json: String) throws -> [AccesDuParc] {
-        try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json).map { AccesDuParc(type, $0) }
+        let generes = try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json)
+        return AccesDuParc.lus(type, generes, corps: Data(json.utf8))
     }
 }
 #endif

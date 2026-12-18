@@ -180,11 +180,12 @@ private let toutes = PagesParDefaut.toutes
 
 /// « Par porteur » lit le rang SERVI (nom puis prénom), jamais `porteur_nom` qui commence
 /// par le prénom (#55), et lui SEUL (#659) : un badge du lot, sans détenteur, se range par
-/// son nom parmi les autres ; le serveur place déjà le stock en dernier.
+/// son nom parmi les autres, l'entreprise d'un prestataire aussi (coprofirst-ios#690) ; le
+/// serveur place déjà le stock en dernier.
 @Test func leParcSeRangeParLeRangDuPorteur() async throws {
     let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence).sorted(by: AccesDuParc.parPorteur)
     #expect(parc.dropLast(2).map(\.porteurNom)
-        == ["Basile Fictif", "Alix Exemple", "Alix Exemple", "Désirée Modèle", "Céleste Inventé"])
+        == ["Ascenseurs Fictif", "Basile Fictif", "Alix Exemple", "Alix Exemple", "Désirée Modèle", "Céleste Inventé"])
     #expect(Set(parc.suffix(2).map(\.porteurNom)) == ["—", "En stock"], "les deux lignes sans personne, en fin")
     #expect(parc.suffix(2).allSatisfy { $0.porteurId == nil })
 }
@@ -195,7 +196,7 @@ private let toutes = PagesParDefaut.toutes
 @Test func leParcSimuleNommeChaqueLigneCommeLeServeur() async throws {
     let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence)
     #expect(parc.allSatisfy { !$0.porteurNom.isEmpty }, "aucun nom vide")
-    let sansPersonne = parc.filter { $0.porteurId == nil && !$0.porteurSansCompte }
+    let sansPersonne = parc.filter { $0.porteurId == nil && !$0.porteurSansCompte && !$0.parUnPrestataire }
     #expect(sansPersonne.filter { $0.lotLibelle == nil }.map(\.porteurNom) == ["En stock"])
     #expect(sansPersonne.filter { $0.lotLibelle != nil }.map(\.porteurNom) == ["—"])
 }
@@ -204,6 +205,55 @@ private let toutes = PagesParDefaut.toutes
 @Test func unPorteurSansCompteSeLitDansLeChampServi() async throws {
     let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence)
     #expect(parc.filter(\.porteurSansCompte).map(\.id) == ["vigik-6"])
+}
+
+/// L'exception du conseil, son commentaire et le prestataire se lisent dans les champs servis
+/// au-dessus du plancher (contrat 3.14.0, #3702, coprofirst-ios#690), une liste à la fois.
+@Test func lExceptionLeCommentaireEtLePrestataireSeLisentDansLesChampsServis() async throws {
+    let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence)
+    #expect(parc.filter(\.exceptionCS).map(\.id) == ["vigik-1"])
+    #expect(parc.compactMap(\.commentaire) == ["Ouvre aussi le Bât. B : accès au local vélos, décidé en réunion."])
+    #expect(parc.first { $0.id == "vigik-1" }?.commentaire != nil, "le commentaire de SON badge")
+    #expect(parc.filter(\.parUnPrestataire).map(\.id) == ["telecommande-9"])
+}
+
+/// Au plancher (contrat 3.11.0), les champs manquent : ni pastille ni commentaire ; un
+/// commentaire vide ou blanc n'en est pas un, rien ne s'affiche (coprofirst#3702).
+@Test func auPlancherNiExceptionNiCommentaireNiPrestataire() throws {
+    let plancher = #"""
+        [{"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 0,
+          "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
+          "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"}]
+        """#
+    let lu = try #require(FixturesBadgesCS.lu(.vigik, json: plancher).first)
+    #expect(!lu.exceptionCS && lu.commentaire == nil && !lu.parUnPrestataire)
+    let vide = plancher.replacingOccurrences(of: #""statut""#, with: #""commentaire": "", "statut""#)
+    #expect(try FixturesBadgesCS.lu(.vigik, json: vide).first?.commentaire == nil)
+    let blanc = plancher.replacingOccurrences(of: #""statut""#, with: #""commentaire": "  \n ", "statut""#)
+    #expect(try FixturesBadgesCS.lu(.vigik, json: blanc).first?.commentaire == nil, "un commentaire blanc")
+}
+
+/// Les écarts des badges se lisent au plancher ; ceux des télécommandes derrière leur porte
+/// (contrat 3.14.0, #3702) — une installation antérieure n'a pas la route.
+@Test func lesEcartsDesTelecommandesAttendentLeurPorte() async throws {
+    var recente = ServiceSimule.residence
+    recente.versionContrat = "3.14.0"
+    var inconnue = ServiceSimule.residence
+    inconnue.versionContrat = nil
+    #expect(EcartsDuParc.types(servis: ServiceSimule.residence) == [.vigik])
+    #expect(EcartsDuParc.types(servis: inconnue) == [.vigik], "contrat illisible : porte fermée")
+    #expect(EcartsDuParc.types(servis: recente) == [.vigik, .telecommande])
+    let service = ServiceSimule(delai: .zero)
+    await #expect(throws: ErreurService.self) { try await service.ecarts(.telecommande, ServiceSimule.residence) }
+    #expect(try await service.ecarts(.telecommande, recente).map(\.code) == ["tc_prestataire_archive"])
+}
+
+/// Un écart du parc cite ses lots (ou le code de l'accès) sous son message, comme le site.
+@Test func unEcartDuParcCiteSesLots() async throws {
+    let ecarts = try await ServiceSimule(delai: .zero).ecarts(.vigik, ServiceSimule.residence)
+    #expect(ecarts.map(\.lots) == [["12", "21"], ["badge 7731"]])
+    #expect(ConstatsDuLot.cites(["31"]) == "Lot 31")
+    #expect(ConstatsDuLot.cites(["12", "21"]) == "Lots 12, 21")
 }
 
 /// Ce qu'un accès ouvre se dit par le lieu SERVI (`perimetre_libelle`, #130), jamais par
