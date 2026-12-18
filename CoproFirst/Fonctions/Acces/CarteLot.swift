@@ -54,8 +54,8 @@ struct ConstatsDuLot: View {
                 VStack(alignment: .leading, spacing: 4) {
                     PastilleTeinte(libelle: teinte.libelle, badge: teinte.badge, compacte: true)
                     Text(constat.message).font(.subheadline).foregroundStyle(palette.text)
-                    if avecLots, !constat.lots.isEmpty {
-                        Text(Self.cites(constat.lots)).font(.footnote).foregroundStyle(palette.textMuted)
+                    if avecLots, let citation = Self.citation(constat) {
+                        Text(citation).font(.footnote).foregroundStyle(palette.textMuted)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -63,10 +63,14 @@ struct ConstatsDuLot: View {
         }
     }
 
-    /// « Lot 12 », « Lots 12, 21 » — la ligne d'aide du site.
-    nonisolated static func cites(_ lots: [String]) -> String {
-        let libelle = lots.count > 1 ? Langue.texte("Lots") : Langue.texte("Lot")
-        return "\(libelle) \(lots.joined(separator: ", "))"
+    /// « Lots 110, 112 · télécommande TC-0003 » — la ligne d'aide du site : « Lot » ne
+    /// précède que des lots, puis les objets sans lot (#691) ; rien quand il ne cite rien.
+    nonisolated static func citation(_ constat: ConstatDuLot) -> String? {
+        let objets = constat.objets.isEmpty ? nil : constat.objets.joined(separator: ", ")
+        guard !constat.lots.isEmpty else { return objets }
+        let libelle = constat.lots.count > 1 ? Langue.texte("Lots") : Langue.texte("Lot")
+        let lots = "\(libelle) \(constat.lots.joined(separator: ", "))"
+        return objets.map { lots + Separateur.point + $0 } ?? lots
     }
 
     private var ordonnes: [ConstatDuLot] {
