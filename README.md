@@ -22,7 +22,7 @@ Ce que l'app sait faire : « Écrans livrés » ci-dessous et
 <https://apps.apple.com/fr/app/coprofirst/id6834326392>. La 1.0 y est entrée le
 14/11/2026, la 1.1 (build 2, étiquette `v1.1.0`) le 18/11/2026 (#263), la 1.2 (build 3), avec
 l'Apple Watch, le 28/11/2026 (#427), et l'Apple TV en 1.3 (build 4) le 30/11/2026 (#320) ; `main`
-prépare la 1.4 (build 5), la première en français et en anglais, fiche comprise (#540). Ce que le
+prépare la 1.4 (build 6), la première en français et en anglais, fiche comprise (#540). Ce que le
 magasin sert : `python3 scripts/verifier_publication.py`. Comment elle sort : « Sortir une version ».
 
 ## Sortir une version

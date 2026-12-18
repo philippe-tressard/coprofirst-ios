@@ -153,7 +153,8 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
 Première version pour Apple TV : vos alertes, le Fil et la Communauté de votre résidence sur grand écran, appairée depuis votre iPhone.
 ```
 
-- **1.4** (build 5, #571) — **en préparation**, la première **bilingue** (#540) : l'app parle
+- **1.4** (build 6, #571 ; reconstruite le 18/12/2026 depuis `main` — #649, plancher v3.155.0,
+  « Dossier » — ; un build 5 tiré sans #649 ne se soumet pas) — **en préparation**, la première **bilingue** (#540) : l'app parle
   français et anglais, la fiche aussi, iOS **et** tvOS. Demande de Philippe du 12/12/2026 :
   la sortir quand le chantier anglais de l'app est fusionné. Ce n'est pas le « oui » de la
   soumission : il vient après les captures **en anglais** (rendu jamais vu par lui à ce jour).
