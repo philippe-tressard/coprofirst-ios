@@ -81,10 +81,33 @@ extension XCUIApplication {
     @MainActor
     func deplier(_ entete: XCUIElement, essais: Int = 10, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(entete.apparait(), "à déplier : \(entete) absent", file: file, line: line)
-        if (entete.value as? String)?.hasPrefix("dépli") == true { return }
         let deplie = (condition: "value BEGINSWITH 'dépli'", dite: "la valeur « déplié »")
-        jusquaLaValeur(entete, deplie, file: file, line: line) {
-            toucher(entete, essais: essais, file: file, line: line)
+        toucherJusqua(entete, deplie, essais: essais, file: file, line: line)
+    }
+
+    /// RETENIR une pastille qui BASCULE (#681) — le choix des périmètres (`ChoixPerimetres`) : le
+    /// toucher, puis attendre son ÉTAT, le trait `isSelected`. Le 17/12/2026 (run 50072337336),
+    /// le Toit a été touché sous charge et il est resté libre : la tête lue aussitôt disait
+    /// « Bâtiment A ». Le toucher est rejoué comme celui d'un dépliage, à état inchangé seulement,
+    /// puisque la pastille touchée deux fois se libère. Déjà retenue : rien n'est touché.
+    /// `scripts/touchers_onglets.py` refuse un autre toucher de ces pastilles (`BASCULES`).
+    @MainActor
+    func retenir(_ pastille: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(pastille.apparait(), "à retenir : \(pastille) absente", file: file, line: line)
+        let retenue = (condition: "isSelected == true", dite: "l'état « retenue »")
+        toucherJusqua(pastille, retenue, essais: 10, file: file, line: line)
+    }
+
+    /// Le toucher commun de `element`, jusqu'à l'état `etat` (`jusquaLaValeur`) — rien n'est
+    /// touché s'il y est déjà : un geste qui n'est pas idempotent se déferait.
+    @MainActor
+    private func toucherJusqua(
+        _ element: XCUIElement, _ etat: (condition: String, dite: String), essais: Int, file: StaticString,
+        line: UInt
+    ) {
+        if NSPredicate(format: etat.condition).evaluate(with: element) { return }
+        jusquaLaValeur(element, etat, file: file, line: line) {
+            toucher(element, essais: essais, file: file, line: line)
         }
     }
 }

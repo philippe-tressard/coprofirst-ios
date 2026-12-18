@@ -30,7 +30,8 @@ le détail sans feuille, main 1c47c05) et le × d'un prestataire (#390 : la lign
 restées, main 67be1cd), puis une entrée de la barre latérale, une catégorie d'affaire et
 « Retirer cet avis » (#390 : trois touchers perdus sous charge, l'effet jamais lu). Pour eux, une variable qui REÇOIT l'identifiant (`let retirer =
 app.elementAcces("modifier.prestataire.2.retirer")`) est jugée comme lui : c'est par elle que
-le rouge de #390 passait.
+le rouge de #390 passait. Une pastille qui BASCULE (`BASCULES` : le choix des périmètres, #681)
+se touche par `app.retenir`, et `jusqua:` ne l'excuse pas : rejouée sur un effet lent, elle se défait.
 
 Il refuse enfin (#458) le détail d'une affaire ouvert par un toucher NU — `toucher(carte)` ou
 `carte.tap()`, puis `attendreDetailAffaire(…)` : un toucher perdu sous charge laissait le fil, et
@@ -98,7 +99,12 @@ POINTS_COMMUNS = {
     r"nouvelle\.categorie\.(?:\w+|\\\(\w+\))": (
         'app.toucher(vignette, jusqua: app.elementRetenu("nouvelle.categorie.…")) (#390)'),
     r"avis\.(?:\d+|\\\(\w+\))\.retirer": "app.toucher(retirer, jusqua: confirmation) (#390)",
+    # #681 : le toucher du Toit perdu sous charge (run 50072337336), la tête lue aussitôt.
+    r"[\w-]+\.perimetre\.[\w/-]+": "app.retenir(pastille) (AttenteEtat.swift, #681)",
 }
+#: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
+#: décide sur leur état (`app.retenir`).
+BASCULES = {r"[\w-]+\.perimetre\.[\w/-]+"}
 #: Le point commun d'une ouverture de détail (#458), conseillé à un toucher nu suivi de l'attente.
 OUVRIR_AFFAIRE = "app.ouvrirAffaire(carte, numero:) (AttenteDetailAffaire.swift, #458)"
 #: L'attente du détail chargé d'une affaire.
@@ -242,7 +248,7 @@ def nus(chemin: str, texte: str) -> list[tuple[int, str, str | None]]:
             ligne = propre.count("\n", 0, m.start()) + 1
             trouves.append((ligne, "INCONNU : appel illisible, parenthèses déséquilibrées", None))
             continue
-        if any(a.startswith("jusqua:") for a in args[1:]):
+        if any(a.startswith("jusqua:") for a in args[1:]) and point_commun(args[0], liees) not in BASCULES:
             continue
         if designe_un_onglet(args[0], liees, barres):
             appel = " ".join(propre[m.start() : propre.index("(", m.start())].split())
@@ -387,6 +393,9 @@ def autotest() -> int:
         "entrée de la barre nue": 'app.toucher(app.elementAcces("barre.mes-demandes"))',
         "catégorie nue": 'let panne = el(app, "nouvelle.categorie.panne")\napp.toucher(panne)',
         "catégorie interpolée nue": 'app.toucher(el(app, "nouvelle.categorie.\\(code)"))',
+        "pastille qui bascule, nue": 'let toit = app.elementAcces("a.perimetre.bat_a/toit")\napp.toucher(toit)',
+        "pastille qui bascule, jusqu'à un effet": 'app.toucher(app.elementAcces("a.perimetre.bat_a"), jusqua: t)',
+        "pastille qui bascule, tap direct": 'app.elementAcces("a.perimetre.bat_a").tap()',
         "retrait d'un avis nu": 'app.toucher(app.elementAcces("avis.9.retirer"), essais: Self.loin)',
         "détail ouvert nu": 'app.toucher(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
         "détail ouvert par un tap": 'carte.tap()\n\n    XCTAssertTrue(app.attendreDetailAffaire("A-0031"), "x")',
@@ -415,6 +424,7 @@ def autotest() -> int:
         "entrée de la barre jusqu'à son effet": 'app.toucher(app.elementAcces("barre.faq"), jusqua: titre)',
         "catégorie jusqu'à son effet": 'let p = el(app, "nouvelle.categorie.panne")\napp.toucher(p, jusqua: retenue)',
         "retrait d'un avis jusqu'à son effet": 'app.toucher(app.elementAcces("avis.9.retirer"), jusqua: c, essais: 3)',
+        "pastille par son point commun": 'app.retenir(app.elementAcces("a.perimetre.bat_a"))',
         "mot voisin": 'app.toucher(app.elementAcces("ongletsx.y"))',
         "déclaration": "func toucher(_ onglet: XCUIElement)",
         "point commun": 'app.toucherLOnglet(app.elementAcces("onglet.badges"))',
