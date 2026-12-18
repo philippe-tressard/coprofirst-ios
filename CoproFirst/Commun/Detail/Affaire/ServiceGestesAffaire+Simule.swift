@@ -17,7 +17,7 @@ extension ServiceSimule: ServiceGestesAffaire {
         try changerAffaireSimulee(affaire) { detail in
             guard !detail.fusionnee else {
                 throw ErreurService.refus(
-                    .init(phrase: "Cette affaire a été fusionnée : son suivi se poursuit dans l'affaire principale"))
+                    .init(phrase: "Ce dossier a été fusionné : son suivi se poursuit dans le dossier principal"))
             }
             detail.messages.append(
                 MessageAffaire(

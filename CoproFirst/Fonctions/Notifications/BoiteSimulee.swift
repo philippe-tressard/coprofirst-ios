@@ -15,8 +15,8 @@ enum BoiteSimulee {
         func il(_ heures: Double) -> Date { maintenant.addingTimeInterval(-heures * 3600) }
         let recentes = [
             NotificationRecue(
-                id: 5, type: "ticket", titre: "Votre affaire avance",
-                corps: "<p>L'affaire <strong>« Fuite au 3ème étage »</strong> est passée chez le prestataire.</p>",
+                id: 5, type: "ticket", titre: "Votre dossier avance",
+                corps: "<p>Le dossier <strong>« Fuite au 3ème étage »</strong> est passé chez le prestataire.</p>",
                 lue: false, urgente: false, creeLe: il(1.5)),
             NotificationRecue(
                 id: 4, type: "publication", titre: "Coupure d'eau jeudi matin",
@@ -40,7 +40,7 @@ enum BoiteSimulee {
     private static func anciennes(_ nombre: Int, _ il: (Double) -> Date) -> [NotificationRecue] {
         // Les modèles : type, titre, corps.
         let modeles = [
-            ["ticket", "Votre affaire avance", "<p>Une affaire que vous suivez a changé de statut.</p>"],
+            ["ticket", "Votre dossier avance", "<p>Un dossier que vous suivez a changé de statut.</p>"],
             ["publication", "Nouvelle actualité", "<p>Le conseil syndical a publié une information.</p>"],
             ["sondage", "Sondage clôturé", "<p>Les résultats sont visibles dans la Communauté.</p>"],
             ["document", "Nouveau document", "<p>Un procès-verbal a été ajouté à la résidence.</p>"],

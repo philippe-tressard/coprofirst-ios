@@ -128,7 +128,7 @@ struct BandeauAffaire: ViewModifier {
     }
 
     private func archiver() async {
-        await geste(Langue.texte("Affaire archivée — elle rejoint l'onglet Archives")) { service in
+        await geste(Langue.texte("Dossier archivé — il rejoint l'onglet Archives")) { service in
             try await service.archiverAffaire(affaire.id, dans: installation)
         }
     }

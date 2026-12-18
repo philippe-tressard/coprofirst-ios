@@ -45,6 +45,43 @@ final class AttenteUITests: XCTestCase {
         XCTAssertEqual(Attente.glisse(dedans, dans: rangee, fenetre: fenetre), 0, "entier : rien à glisser")
     }
 
+    /// Un bouton passé ENTIER derrière la barre d'onglets flottante n'en est pas un onglet (#590).
+    /// La géométrie est celle du rouge de main 21651bf (run 48924691630) : `avis.9.retirer` de
+    /// y 813,3 à 847, la barre de 791 à 874. Contenu dans son cadre, il passait pour l'un de ses
+    /// boutons : rien n'était retranché, et le toucher ouvrait l'onglet Résidence.
+    func testUnBoutonCacheDerriereLaBarreDOngletsNEnEstPasUnOnglet() {
+        let barre = CGRect(x: 0, y: 791, width: 402, height: 83)
+        let retirer = CGRect(x: 64, y: 813.3, width: 155.7, height: 33.7)
+        XCTAssertTrue(barre.contains(retirer), "dans le cadre de la barre…")
+        XCTAssertFalse(Attente.porte(retirer, barre: barre) { false }, "…mais pas l'un de ses boutons")
+        let onglet = CGRect(x: 106.2, y: 795, width: 83.3, height: 54)
+        XCTAssertTrue(Attente.porte(onglet, barre: barre) { true }, "un onglet de la barre")
+        let auDessus = CGRect(x: 64, y: 762, width: 166.3, height: 32)
+        XCTAssertFalse(Attente.porte(auDessus, barre: barre) { true }, "à demi dessus : jamais porté")
+    }
+
+    /// Une barre d'onglets COUVERTE par une feuille ne cache rien (#590, run 50114143232) : la
+    /// cloche se présente par-dessus, la barre reste dans l'arbre, et le bouton de la feuille posé
+    /// sur son cadre (`notifications.supprimerSelection`, y 796, h 34 ; la barre de 791 à 874)
+    /// était dit « hors de l'écran ». Au premier plan, le bouton de #590 reste caché ; au-dessus
+    /// de la barre, rien n'est demandé.
+    func testUneBarreDOngletsCouverteParUneFeuilleNeCacheRien() {
+        let barre = CGRect(x: 0, y: 791, width: 402, height: 83)
+        let supprimer = CGRect(x: 232, y: 796, width: 150, height: 34)
+        XCTAssertFalse(Attente.masque(supprimer, barre: barre, auPremierPlan: { false }, membre: { false }),
+                       "la feuille couvre la barre : son bouton se touche")
+        let retirer = CGRect(x: 64, y: 813.3, width: 155.7, height: 33.7)
+        XCTAssertTrue(Attente.masque(retirer, barre: barre, auPremierPlan: { true }, membre: { false }),
+                      "barre au premier plan : le bouton est derrière elle")
+        let onglet = CGRect(x: 106.2, y: 795, width: 83.3, height: 54)
+        XCTAssertFalse(Attente.masque(onglet, barre: barre, auPremierPlan: { true }, membre: { true }),
+                       "un de ses onglets")
+        let auDessus = CGRect(x: 64, y: 700, width: 166.3, height: 32)
+        let interdit: () -> Bool = { XCTFail("requête inutile"); return false }
+        XCTAssertFalse(Attente.masque(auDessus, barre: barre, auPremierPlan: interdit, membre: interdit),
+                       "au-dessus de la barre : aucune requête")
+    }
+
     /// Loin ou absent : le geste d'avant, une demi-fenêtre, dans le sens du bord dépassé.
     func testUnOngletLoinOuAbsentGardeLeGlisseDUneDemiFenetre() {
         let fenetre = CGRect(x: 0, y: 0, width: 402, height: 874)

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), front/src/lib/reporting.ts#TEINTE_AGE, front/src/lib/reporting.ts#MODES_SUIVI, front/src/lib/entretien-periodique.ts#ETATS_VISITE, front/src/lib/reporting.ts#MOTIFS_EVOLUTION, front/src/lib/reporting.ts#MOTIF_EVOLUTION_PAR_DEFAUT, front/src/lib/components/reporting/BarresCroisees.svelte@[data-teinte='*'] (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), front/src/lib/reporting.ts#TEINTE_AGE, front/src/lib/reporting.ts#MODES_SUIVI, front/src/lib/entretien-periodique.ts#ETATS_VISITE, front/src/lib/reporting.ts#MOTIFS_EVOLUTION, front/src/lib/reporting.ts#MOTIF_EVOLUTION_PAR_DEFAUT, front/src/lib/components/reporting/BarresCroisees.svelte@[data-teinte='*'] (tables-clients.json).
 
 import SwiftUI
 
@@ -18,7 +18,7 @@ enum TablesReporting {
     /// Les modes du Suivi des affaires, dans l'ordre du site (`MODES_SUIVI`).
     static var modes: [(code: String, libelle: String)] {
         [
-            ("suivi", Langue.texte("Suivi affaires")),
+            ("suivi", Langue.texte("Suivi dossiers")),
             ("entretien", Langue.texte("Suivi entretiens périodiques")),
             ("relance", Langue.texte("Relancer le syndic")),
         ]
@@ -36,7 +36,7 @@ enum TablesReporting {
     /// Ce que le signal « a évolué » dit d'une affaire, selon le motif servi (`MOTIFS_EVOLUTION`).
     static var motifsEvolution: [String: String] {
         [
-            "nouvelle": Langue.texte("Nouvelle affaire, jamais résumée"),
+            "nouvelle": Langue.texte("Nouveau dossier, jamais résumé"),
             "commentaire": Langue.texte("Nouvelle suite depuis le dernier résumé"),
             "etat": Langue.texte("Changement d’état depuis le dernier résumé"),
             "reponse": Langue.texte("Nouveau message depuis le dernier résumé"),

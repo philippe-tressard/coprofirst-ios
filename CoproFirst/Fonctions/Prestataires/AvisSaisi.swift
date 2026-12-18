@@ -199,23 +199,23 @@ enum TextesSaisieAvis {
         Langue.texte("Un avis « Mauvais » doit être justifié par un commentaire")
     }
     static func confirmerAjout(_ prestataire: String) -> String {
-        Langue.texte("Confirmez l'ajout de \(prestataire) à l'affaire choisie")
+        Langue.texte("Confirmez l'ajout de \(prestataire) au dossier choisi")
     }
     static var enregistree: String { Langue.texte("Notation enregistrée") }
     static var modifie: String { Langue.texte("Avis modifié") }
     static var retire: String { Langue.texte("Avis retiré.") }
 
     // Le choix de l'affaire (`ChoixAffaireAvis.svelte`)
-    static var affaireConcernee: String { Langue.texte("Affaire concernée") }
+    static var affaireConcernee: String { Langue.texte("Dossier concerné") }
     static var rechercheAffaire: String { Langue.texte("Numéro, titre, équipement, mot du suivi…") }
     static var changer: String { Langue.texte("Changer") }
     static func avec(_ prestataire: String) -> String {
         prestataire.isEmpty ? Langue.texte("Avec ce prestataire") : Langue.texte("Avec \(prestataire)")
     }
-    static var autresAffaires: String { Langue.texte("Autres affaires") }
+    static var autresAffaires: String { Langue.texte("Autres dossiers") }
     static var rechercheEnCours: String { Langue.texte("Recherche dans le suivi, les messages et les pièces jointes…") }
-    static var aucuneAffaire: String { Langue.texte("Aucune affaire ne correspond.") }
-    static var sansAffaire: String { Langue.texte("Sans affaire, l’avis porte sur le prestataire en général.") }
+    static var aucuneAffaire: String { Langue.texte("Aucun dossier ne correspond.") }
+    static var sansAffaire: String { Langue.texte("Sans dossier, l’avis porte sur le prestataire en général.") }
     static func ajouter(_ prestataire: String, a titre: String) -> String {
         Langue.texte("Ajouter \(prestataire) comme intervenant de « \(titre) » (son avis y sera rattaché)")
     }

@@ -76,7 +76,7 @@ struct ChampsAffaire: View {
                 Text("Catégorie")
             } footer: {
                 if categories.contains(where: \.carnet) {
-                    Text("Le liseré doré : une affaire résolue y alimente le carnet d'entretien.")
+                    Text("Le liseré doré : un dossier résolu y alimente le carnet d'entretien.")
                 }
             }
         }
@@ -203,7 +203,7 @@ struct ChampsAffaire: View {
             Langue.texte("112 (urgences)"),
         ].joined(separator: Separateur.point)
         return Langue.texte("""
-            Une affaire urgente laisse une trace de votre signalement ; elle n'alerte pas les secours. \
+            Un dossier urgent laisse une trace de votre signalement ; il n'alerte pas les secours. \
             En cas de danger : \(numeros).
             """)
     }
@@ -212,7 +212,7 @@ struct ChampsAffaire: View {
     @ViewBuilder
     private var urgence: some View {
         Toggle(isOn: $saisie.urgente.animation(.snappy)) {
-            Label("Urgente", systemImage: "light.beacon.max")
+            Label("Urgent", systemImage: "light.beacon.max")
         }
         .tint(palette.dangerPlein)
         .accessibilityIdentifier("\(prefixe).urgente")

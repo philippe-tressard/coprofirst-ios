@@ -71,7 +71,7 @@ struct ModifierAffaireFeuille: View {
     /// Le refus que le serveur opposerait (« Modification impossible : le ticket n'est
     /// plus ouvert »), dit avant l'envoi : le crayon reste, pour l'urgence.
     nonisolated static var contenuFige: String {
-        Langue.texte("L'affaire n'est plus ouverte : son contenu ne se modifie plus. Son urgence, si.")
+        Langue.texte("Le dossier n'est plus ouvert : son contenu ne se modifie plus. Son urgence, si.")
     }
 
     private func envoyer() async {
@@ -83,7 +83,7 @@ struct ModifierAffaireFeuille: View {
         defer { envoi = false }
         do {
             try await service.enregistrer(saisie.edition(depuis: affaire), de: affaire.id, dans: installation)
-            envoyee(affaire.estActualite ? Langue.texte("Actualité modifiée") : Langue.texte("Affaire modifiée"))
+            envoyee(affaire.estActualite ? Langue.texte("Actualité modifiée") : Langue.texte("Dossier modifié"))
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
         }

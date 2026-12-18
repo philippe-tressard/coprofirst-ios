@@ -51,7 +51,7 @@ FICTIFS = frozenset("""
 """.split())
 #: Les mots que les formes attrapent sans qu'ils nomment quelqu'un : rôles, lieux, libellés.
 PAS_DES_NOMS = frozenset("""
-    BAT BATIMENT COMPTE CONSEIL EDF NOM PARKING PRENOM RESIDENT RESIDENTE SANS STOCK SYNDIC SYNDICAL VOISIN
+    BAT BATIMENT CONSEIL EDF NOM PARKING PRENOM RESIDENT RESIDENTE STOCK SYNDIC SYNDICAL VOISIN
 """.split())
 #: Noms repérés sur l'arbre du 23/11/2026 : 374 occurrences. Sous ce plancher, une forme ou
 #: une portée a cassé, et le contrôle serait vert sur rien.

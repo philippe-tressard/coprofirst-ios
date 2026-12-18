@@ -116,7 +116,7 @@ private struct Temoin: Decodable, Equatable {
     #expect(!codes.contains("bat_a_terrasse_nord"), "niveau 4, écrit avant le plafond")
     #expect(codes.first == "copropriete")
     let modifiee = Perimetre.aSaisir(try FixturesPerimetres.lus(), garder: "bat_a_terrasse_nord").map(\.code)
-    #expect(modifiee.contains("bat_a_terrasse_nord"), "le lieu déjà enregistré d'une affaire modifiée reste proposé")
+    #expect(modifiee.contains("bat_a_terrasse_nord"), "le lieu déjà enregistré d'un dossier modifié reste proposé")
 }
 
 /// `niveaux_libres` est facultatif au contrat : absent, il ne ferme rien (repli gardé, #254).

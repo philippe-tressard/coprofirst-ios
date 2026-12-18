@@ -93,7 +93,7 @@ extension ServiceSimule {
             throw ErreurService.refus(.init(phrase: "Seul l'auteur d'un message peut le modifier ou le supprimer"))
         }
         guard !detail.close else {
-            throw ErreurService.refus(.init(phrase: "Cette affaire est close : sa discussion ne se modifie plus"))
+            throw ErreurService.refus(.init(phrase: "Ce dossier est clos : sa discussion ne se modifie plus"))
         }
         return rang
     }
@@ -146,7 +146,7 @@ extension ServiceSimule {
             ? "une Suite plus récente a changé son état depuis."
             : "son état a été corrigé depuis, hors de l'Historique."
         return try FixturesCorrectionSuite.servie(
-            phrase: "L'affaire est restée « \(reste) » : \(raison)",
+            phrase: "Le dossier est resté « \(reste) » : \(raison)",
             etatPropose: detail.estActualite ? nil : resultatApres,
             libelle: MagasinAffairesSimule.libelle(statut: resultatApres))
     }

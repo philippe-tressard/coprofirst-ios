@@ -3,15 +3,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), front/src/lib/flux.ts#NATURES_DU_FIL (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), front/src/lib/flux.ts#NATURES_DU_FIL (tables-clients.json).
 
 /// Ce que le fil montre de chaque type d'élément : libellé, teinte, pictogramme (Lucide).
 enum NaturesDuFil {
     static var parType: [String: NatureDuFil] {
         [
-            "ticket_resolu": NatureDuFil(libelle: Langue.texte("Affaire résolue"), couleur: \.filRouge, fond: \.filRougeFond, icone: "circle-check"),
-            "ticket_ouvert": NatureDuFil(libelle: Langue.texte("Affaire"), couleur: \.filRouge, fond: \.filRougeFond, icone: "wrench"),
-            "ticket_mis_a_jour": NatureDuFil(libelle: Langue.texte("Affaire mise à jour"), couleur: \.filRouge, fond: \.filRougeFond, icone: "refresh-cw"),
+            "ticket_resolu": NatureDuFil(libelle: Langue.texte("Dossier résolu"), couleur: \.filRouge, fond: \.filRougeFond, icone: "circle-check"),
+            "ticket_ouvert": NatureDuFil(libelle: Langue.texte("Dossier"), couleur: \.filRouge, fond: \.filRougeFond, icone: "wrench"),
+            "ticket_mis_a_jour": NatureDuFil(libelle: Langue.texte("Dossier mis à jour"), couleur: \.filRouge, fond: \.filRougeFond, icone: "refresh-cw"),
             "annonce": NatureDuFil(libelle: Langue.texte("Petite annonce"), couleur: \.orange, fond: \.orangeFond, icone: "heart-handshake"),
             "point_conseil": NatureDuFil(libelle: Langue.texte("Point CS / Syndic"), couleur: \.filAmbre, fond: \.filAmbreFond, icone: "users"),
             "diagnostic": NatureDuFil(libelle: Langue.texte("Diagnostic"), couleur: \.filOlive, fond: \.filOliveFond, icone: "activity"),

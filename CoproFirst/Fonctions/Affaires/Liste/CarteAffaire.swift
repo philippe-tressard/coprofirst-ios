@@ -24,7 +24,7 @@ struct CarteAffaire: View {
                     .font(.footnote)
                     .foregroundStyle(palette.textMuted)
                 if affaire.urgente {
-                    Text("Urgente")
+                    Text("Urgent")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(palette.danger)
                 }
@@ -84,7 +84,7 @@ struct CarteAffaire: View {
     /// Ce que VoiceOver lit, dans l'ordre utile : l'urgence d'abord.
     private var libelleVocal: Text {
         var morceaux: [String] = []
-        if affaire.urgente { morceaux.append(Langue.texte("Urgente")) }
+        if affaire.urgente { morceaux.append(Langue.texte("Urgent")) }
         morceaux.append(affaire.titre)
         morceaux.append(affaire.statutLibelle)
         if archive { morceaux.append(Langue.texte("archivée")) }

@@ -24,7 +24,7 @@ final class NatureUITests: XCTestCase {
         let datee = app.elementAcces("fil.ticket_mis_a_jour:44")
         defiler(app, jusqua: datee)
         XCTAssertTrue(
-            datee.label.hasPrefix("Affaire mise à jour, Ramonage des conduits de cheminée, Calendrier, "), datee.label)
+            datee.label.hasPrefix("Dossier mis à jour, Ramonage des conduits de cheminée, Calendrier, "), datee.label)
 
         let document = app.elementAcces("fil.document:7")
         defiler(app, jusqua: document)

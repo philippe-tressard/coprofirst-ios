@@ -7,7 +7,7 @@ import SwiftUI
 /// « Nouvelle affaire ». Un onglet du site est un segment de cet écran (#10).
 struct AffairesView: View {
     let installation: Installation
-    var titre = Langue.texte("Mes affaires")
+    var titre = Langue.texte("Mes dossiers")
     /// La pile de l'onglet : une carte y pousse le détail de son affaire.
     @Binding var chemin: NavigationPath
     @Environment(\.palette) private var palette

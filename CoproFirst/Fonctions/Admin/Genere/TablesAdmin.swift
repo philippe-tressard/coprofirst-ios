@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.153.2 (commit e711cf88818c9cac3f956ed8cf377ff682bf0f24), front/src/lib/pages.ts#PAGES, front/src/lib/taches.ts#LIBELLE_TACHE, front/src/lib/taches.ts#STATUTS_TACHE, front/src/lib/roles.ts#ATTRIBUTS_ROLE, front/src/lib/roles.ts#ATTRIBUTS_STATUT (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), front/src/lib/pages.ts#PAGES, front/src/lib/taches.ts#LIBELLE_TACHE, front/src/lib/taches.ts#STATUTS_TACHE, front/src/lib/roles.ts#ATTRIBUTS_ROLE, front/src/lib/roles.ts#ATTRIBUTS_STATUT (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit du Paramétrage et que le contrat ne sert pas.
@@ -71,7 +71,7 @@ enum TablesAdmin {
             "export_hors_site": Langue.texte("Copie hors site (manuelle)"),
             "mise_a_jour": Langue.texte("Mise à jour de la version"),
             "remise_a_zero_demo": Langue.texte("Remise à zéro de la démo"),
-            "conservation_affaires": Langue.texte("Conservation des affaires"),
+            "conservation_affaires": Langue.texte("Conservation des dossiers"),
             "correctifs_systeme": Langue.texte("Correctifs du système"),
             "audit_securite": Langue.texte("Audit de sécurité nocturne"),
             "canari_ia": Langue.texte("Canari de l'assistant IA"),
