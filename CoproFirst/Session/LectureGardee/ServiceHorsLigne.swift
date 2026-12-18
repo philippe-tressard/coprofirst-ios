@@ -39,8 +39,9 @@ extension ServiceCoproFirst {
 
 extension ServiceAPI: ServiceHorsLigne {
     /// LA porte de l'effacement de ce qu'une session laisse sur l'appareil : le jeton du
-    /// Trousseau, la lecture gardée, les copies des fichiers ouverts et le marque-page du
-    /// pliable (#119), jamais l'un sans l'autre — la déconnexion, une session que le serveur refuse. `scripts/verifier-depot.sh`
+    /// Trousseau, la lecture gardée, les copies des fichiers ouverts, le marque-page du
+    /// pliable (#119) et les photos en mémoire (#607), jamais l'un sans l'autre — la déconnexion,
+    /// une session que le serveur refuse. `scripts/verifier-depot.sh`
     /// refuse tout autre appel à `Trousseau.supprimer(pour:)` hors du Trousseau.
     func oublierCeQuiEstGarde(_ installation: Installation) {
         Self.oublierCeQuiEstGarde(installation.hote, lectures)
@@ -53,6 +54,8 @@ extension ServiceAPI: ServiceHorsLigne {
         Fichiers.effacerLesCopies()
         // Le marque-page du pliable : la page où rouvrir cette résidence (#119).
         MarquesPages.standard.effacer(hote)
+        // Les photos de `/uploads/` gardées en mémoire (#607).
+        ImagesGardees.oublierLesPhotos(de: hote)
     }
 
     /// La porte des lectures gardées de l'installation à cette adresse, pour son client.
