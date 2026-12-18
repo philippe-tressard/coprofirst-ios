@@ -213,8 +213,8 @@ extension XCUIApplication {
     ///
     /// Pour un toucher IDEMPOTENT seulement (ouvrir une page, un onglet, une feuille) : le
     /// rejouer sur un effet simplement lent ne change rien. Jamais pour un interrupteur, un
-    /// dépliage ni un envoi — sauf l'« Enregistrer » d'une feuille (`BoutonsFeuille`) : l'app le retire
-    /// pendant l'envoi et ferme la feuille au succès, et la reprise ne part qu'à bouton présent (#685).
+    /// dépliage ni un envoi — sauf l'« Enregistrer » d'une feuille VÉRIFIÉE, nommée dans `POINTS_COMMUNS`
+    /// (`BoutonsFeuille` le retire pendant l'envoi, la feuille se ferme au succès : #685).
     @MainActor
     func toucher(
         _ element: XCUIElement, jusqua effet: XCUIElement, essais: Int = 10, file: StaticString = #filePath,
