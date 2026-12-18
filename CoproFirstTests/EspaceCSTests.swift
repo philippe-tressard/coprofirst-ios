@@ -251,9 +251,36 @@ private let toutes = PagesParDefaut.toutes
 /// Un écart du parc cite ses lots (ou le code de l'accès) sous son message, comme le site.
 @Test func unEcartDuParcCiteSesLots() async throws {
     let ecarts = try await ServiceSimule(delai: .zero).ecarts(.vigik, ServiceSimule.residence)
-    #expect(ecarts.map(\.lots) == [["12", "21"], ["badge 7731"]])
-    #expect(ConstatsDuLot.cites(["31"]) == "Lot 31")
-    #expect(ConstatsDuLot.cites(["12", "21"]) == "Lots 12, 21")
+    #expect(ecarts.map(\.lots) == [["12", "21"], []])
+    #expect(ecarts.map(\.objets) == [[], ["badge 7731"]])
+    #expect(ecarts.map(ConstatsDuLot.citation) == ["Lots 12, 21", "badge 7731"])
+}
+
+/// « Lot » ne précède que des lots ; les objets sans lot suivent, après le point du site
+/// (`ConstatsLots.svelte`, #691) ; rien quand le constat ne cite rien.
+@Test func uneCitationNePrefixeQueLesLots() {
+    let cite = { (lots: [String], objets: [String]) in
+        ConstatsDuLot.citation(ConstatDuLot(code: "c", gravite: "info", message: "m", lots: lots, objets: objets))
+    }
+    #expect(cite(["31"], []) == "Lot 31")
+    let melee = cite(["110", "112"], ["télécommande TC-0003"])
+    #expect(melee == "Lots 110, 112" + Separateur.point + "télécommande TC-0003")
+    #expect(cite([], ["télécommande TC-0003", "badge 7731"]) == "télécommande TC-0003, badge 7731")
+    #expect(cite([], []) == nil)
+}
+
+/// `objets` se relit dans le corps servi (contrat 3.15.0) ; une installation au plancher ne
+/// le sert pas, et ce qu'elle cite reste dans `lots`.
+@Test func lesObjetsDUnEcartSeLisentAuDessusDuPlancher() throws {
+    let json = #"[{"code": "a", "gravite": "info", "message": "m", "lots": ["12"], "objets": ["badge 7731"]},"#
+        + #"{"code": "b", "gravite": "info", "message": "m"}]"#
+    let generes = try Relecture.generee([Components.Schemas.Constat].self, json: json)
+    #expect(ConstatDuLot.lus(generes, corps: Data(json.utf8)).map(\.objets) == [["badge 7731"], []])
+    #expect(ConstatDuLot.lus(generes, corps: nil).map(\.objets) == [[], []])
+    let plancher = #"[{"code": "a", "gravite": "info", "message": "m", "lots": ["badge 7731"]}]"#
+    let lus = try Relecture.generee([Components.Schemas.Constat].self, json: plancher)
+    let anciens = ConstatDuLot.lus(lus, corps: Data(plancher.utf8))
+    #expect(anciens.map(ConstatsDuLot.citation) == ["Lot badge 7731"])
 }
 
 /// Ce qu'un accès ouvre se dit par le lieu SERVI (`perimetre_libelle`, #130), jamais par
