@@ -94,8 +94,8 @@ struct ConstatDuLot: Hashable, Sendable {
     let message: String
     /// Les lots que le constat cite (`lots`, servi).
     var lots: [String] = []
-    /// Ce qu'il cite sans lot, rédigé par le serveur (« télécommande TC-0003 ») : `objets`,
-    /// au-dessus du plancher (contrat 3.15.0, #691). Avant, le serveur le servait dans `lots`.
+    /// Ce qu'il cite sans lot, rédigé par le serveur (« télécommande TC-0003 ») : `objets`
+    /// (contrat 3.15.0, #691, au plancher depuis v3.158.1, #686).
     var objets: [String] = []
 }
 

@@ -178,9 +178,10 @@ extension ObjetRemis {
 }
 
 extension ConstatDuLot {
-    /// Un constat servi (`Constat`) : celui d'un lot, ou un écart du parc (#3702).
+    /// Un constat servi (`Constat`) : celui d'un lot, ou un écart du parc (#3702) — ce qu'il
+    /// cite sans lot compris (`objets`, au plancher depuis v3.158.1, #686).
     init(_ lu: Components.Schemas.Constat) {
-        self.init(code: lu.code, gravite: lu.gravite, message: lu.message, lots: lu.lots ?? [])
+        self.init(code: lu.code, gravite: lu.gravite, message: lu.message, lots: lu.lots ?? [], objets: lu.objets ?? [])
     }
 }
 

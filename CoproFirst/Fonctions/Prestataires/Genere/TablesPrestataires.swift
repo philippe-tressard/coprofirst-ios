@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), front/src/lib/pages.ts#PAGES, front/src/lib/prestataires.ts#TYPES_PRESTATAIRE, front/src/lib/prestataires.ts#FILTRES_CONTRAT (tables-clients.json).
+// Source : philippe-tressard/coprofirst v3.158.1 (commit 925440f85fe1ccfb70c65ce4d4ae7b6ffbacff13), front/src/lib/pages.ts#PAGES, front/src/lib/prestataires.ts#TYPES_PRESTATAIRE, front/src/lib/prestataires.ts#FILTRES_CONTRAT (tables-clients.json).
 
 /// Ce que le site écrit de « Prestataires » et que le contrat ne sert pas.
 enum TablesPrestataires {

@@ -66,6 +66,21 @@
               "null"
             ]
           },
+          "commentaire": {
+            "maxLength": 1000,
+            "title": "Commentaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exception_cs": {
+            "title": "Exception Cs",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "lot_id": {
             "title": "Lot Id",
             "type": [
@@ -85,6 +100,13 @@
           },
           "porteur_id": {
             "title": "Porteur Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "prestataire_id": {
+            "title": "Prestataire Id",
             "type": [
               "integer",
               "null"
@@ -122,10 +144,22 @@
             "title": "Code",
             "type": "string"
           },
+          "commentaire": {
+            "title": "Commentaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "cree_le": {
             "format": "date-time",
             "title": "Cree Le",
             "type": "string"
+          },
+          "exception_cs": {
+            "default": false,
+            "title": "Exception Cs",
+            "type": "boolean"
           },
           "id": {
             "title": "Id",
@@ -140,6 +174,14 @@
           },
           "lot_libelle": {
             "title": "Lot Libelle",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "modifie_le": {
+            "format": "date-time",
+            "title": "Modifie Le",
             "type": [
               "string",
               "null"
@@ -178,6 +220,13 @@
             "default": false,
             "title": "Porteur Sans Compte",
             "type": "boolean"
+          },
+          "prestataire_id": {
+            "title": "Prestataire Id",
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "statut": {
             "$ref": "#/components/schemas/StatutAcces"
@@ -5252,6 +5301,14 @@
           "message": {
             "title": "Message",
             "type": "string"
+          },
+          "objets": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Objets",
+            "type": "array"
           }
         },
         "required": [
@@ -21649,7 +21706,7 @@
   "info": {
     "description": "API de gestion de copropriétés",
     "title": "CoproFirst API",
-    "version": "3.11.0"
+    "version": "3.15.0"
   },
   "openapi": "3.1.0",
   "paths": {
