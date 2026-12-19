@@ -43,7 +43,8 @@ enum TextesCarnet {
         return AttributedString("⚠️ ") + phrase
     }
     /// Sous « Contrat », dans la gouttière : un contrat qui n'a pas encore commencé (#259).
-    static var aVenir: String { Langue.texte("À venir") }
+    static var aVenir: String { aVenir(dans: nil) }
+    static func aVenir(dans langue: Langue?) -> String { Langue.texte("À venir", dans: langue) }
 
     /// Où mène une entrée (`ORIGINES`) : « Ouvrir l'affaire : … ». Une origine inconnue de l'app
     /// (#444) n'est pas rangée en affaire : son lien s'ouvre sur le site (#450).

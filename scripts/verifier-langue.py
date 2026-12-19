@@ -22,6 +22,10 @@ Refusés dans les sources des apps (`portee.py`) :
    le mot en valeur nommé par une variable (`PhraseBalisee` du site, coprofirst#3422, #624).
    Deux phrases ENTIÈRES qui se suivent se déclarent dans `PHRASES_ASSEMBLEES`, avec leur
    raison ; une déclaration qui ne sert plus est refusée.
+6. une clé du CATALOGUE (`Localizable.xcstrings`) qui dit encore le vocabulaire que le site a
+   RETIRÉ (`VOCABULAIRE_RETIRE`) : « affaire » est devenu « dossier », « AFF. » « DOSS. » — le
+   carnet disait encore « AFF. » (#695). Toutes les clés comptent, celles d'un écran comme celles
+   d'une donnée ; un mot à garder se déclare dans `VOCABULAIRE_RETIRE` avec sa raison.
 
 Une position traduite : le premier argument de `Text(`, `Button(`, `Label(`… (une
 `LocalizedStringKey`), de `Langue.texte(` ou d'une `LocalizedStringResource` — un ternaire
@@ -69,6 +73,20 @@ PHRASES_ASSEMBLEES: dict[str, str] = {
         "le titre du bandeau, en gras, puis sa phrase : deux phrases entières du site, générées "
         "(`TexteBandeauSuspendue`), comme `BandeauInstallation.svelte`",
 }
+
+#: Le vocabulaire que le site a retiré de ses textes affichés : motif → ce qu'il dit désormais.
+VOCABULAIRE_RETIRE: dict[str, str] = {
+    r"(?i)\baffaires?\b": "« dossier » : le site a renommé « affaire » (#695)",
+    r"\bAFF\.": "« DOSS. », l'abrégé du site (`tickets-categories.ts`, #695)",
+}
+CATALOGUE = "CoproFirst/Commun/Texte/Localizable.xcstrings"
+
+
+def vocabulaire_retire(cles) -> list[str]:
+    """Les clés du catalogue qui disent un mot retiré, avec ce que le site dit à la place."""
+    return [f"❌ {CATALOGUE} : « {cle} » — {conseil}" for cle in cles
+            for motif, conseil in VOCABULAIRE_RETIRE.items() if re.search(motif, cle)]
+
 
 #: Un morceau en valeur collé à un autre morceau interpolé, dans un même littéral (point 5).
 PHRASE_COUPEE = re.compile(r'\*\*\\\([^"\n]*?\)\*\*[^"\n\\]*\\\(|\\\([^"\n]*?\)[^"\n\\*]*\*\*\\\(')
@@ -243,6 +261,7 @@ def verifier(detail: bool = False) -> list[str]:
             par_dossier[dossier] = par_dossier.get(dossier, 0) + len(trouves)
             if detail:
                 fautes.extend(f"   {relatif}:{ligne} « {texte} »" for ligne, texte in trouves)
+    fautes += vocabulaire_retire(json.loads((RACINE / CATALOGUE).read_text(encoding="utf-8"))["strings"])
     fautes += [f"❌ {f} : n'existe plus — retirer l'exception de LOCALES_ADMISES"
                for f in LOCALES_ADMISES if not (RACINE / f).exists()]
     fautes += [f"❌ {f} : n'assemble plus de phrases — retirer l'exception de PHRASES_ASSEMBLEES"
@@ -399,6 +418,8 @@ def autotest() -> None:
         'Text("• \\(libelle)\\(Separateur.tiret)\\(alerte)")\n'
     )
     assert phrases_coupees(coupees) == [1, 2, 3], phrases_coupees(coupees)
+    retires = vocabulaire_retire(["AFF.", "Nouvelle affaire", "Mes affaires", "DOSS.", "Dossiers", "affairé"])
+    assert len(retires) == 3 and "AFF." in retires[0], retires
     assert LOCALE_EN_DUR.search('Locale(identifier: "fr_FR")') and not LOCALE_EN_DUR.search(
         'Locale(identifier: "en_US_POSIX")')
 
@@ -408,7 +429,7 @@ def main() -> int:
     detail = "--detail" in sys.argv
     fautes = verifier(detail)
     print("\n".join(fautes) or f"✅ langue : une porte (Langue.swift), aucune locale en dur, aucun texte résolu "
-                                f"gardé (ni composé), aucune phrase coupée autour d'une mise en valeur, littéraux non traduits au plafond ({PLAFOND_LITTERAUX})")
+                                f"gardé (ni composé), aucune phrase coupée autour d'une mise en valeur, aucun mot retiré au catalogue, littéraux non traduits au plafond ({PLAFOND_LITTERAUX})")
     return 1 if any(f.startswith("❌") for f in fautes) else 0
 
 

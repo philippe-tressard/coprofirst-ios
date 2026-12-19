@@ -23,7 +23,7 @@ enum PastilleLogement {
     /// l'iPhone le plus étroit (375 pt), sans quoi iOS replie la droite.
     static let largeurTexte: CGFloat = 72
     /// Le nom de la résidence, en face du logement (150 pt quand il est seul).
-    static let largeurNomResidence: CGFloat = 104
+    static let largeurNomResidence = PastilleOuSuisJe.largeurAvecVoisin
 
     /// Le libellé servi, s'il y en a un.
     static func libelle(_ profil: ProfilResidence?) -> String? {
@@ -48,7 +48,7 @@ enum PastilleLogement {
 
     /// La place laissée au nom de la résidence : moindre quand le logement est en face.
     static func largeurNom(_ profil: ProfilResidence?, dansLaBarre: Bool) -> CGFloat {
-        libelle(profil) != nil && dansLaBarre ? largeurNomResidence : 150
+        libelle(profil) != nil && dansLaBarre ? largeurNomResidence : PastilleOuSuisJe.largeurSeule
     }
 
     /// Le logement dans la barre (tailles ordinaires).
