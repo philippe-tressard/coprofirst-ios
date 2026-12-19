@@ -39,15 +39,19 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     var lienServi: String?
     /// Son registre, SERVI (`FluxItem.registre`, contrat 2.17.0, #442) : `RegistreDuFil`.
     var registre: RegistreDuFil = .fil
+    /// L'affaire presse, SERVI (`meta.affaire.urgente`) ; non hors affaire, ou non servi.
+    var affaireUrgente = false
 
     var nature: NatureDuFil { NaturesDuFil.parType[type] ?? .inconnue }
 
     /// Au registre urgent : la carte dit « Urgent » au lieu de sa rubrique.
     var urgent: Bool { registre == .urgent }
 
-    /// Le liseré rouge : la carte d'une AFFAIRE au registre urgent, comme le site (`FluxCard`,
-    /// coprofirst#3169) ; une actualité urgente dit « Urgent » et garde sa carte ordinaire.
-    var lisereRouge: Bool { urgent && type == "ticket_ouvert" }
+    /// Le liseré rouge dit ce que dit la pastille « ⚡ Urgent » : l'affaire presse (servi), une
+    /// actualité comprise — la règle de la liste des affaires, que le site applique au Fil depuis
+    /// v3.159.2 (`FluxCard`, coprofirst#3711, #700). Le registre range la carte (`urgent`), il ne
+    /// colore pas son bord : un dossier urgent rangé au bandeau « Épinglé » garde son liseré.
+    var lisereRouge: Bool { affaireUrgente }
 }
 
 /// Le registre d'un élément du Fil (urgent, épinglé, fil), SERVI par le serveur à sa règle
@@ -69,6 +73,7 @@ extension ElementDuFil {
         natures = meta?.affaire?.natures ?? []
         lecture = meta?.affaire?.lecture?.valeur
         lieu = LieuServi.lieu(meta?.affaire?.perimetreLibelle)
+        affaireUrgente = meta?.affaire?.urgente ?? false
         pieces = meta?.pieces ?? .aucune
     }
 }
