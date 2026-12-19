@@ -28,6 +28,9 @@ struct MetaDuFil: Decodable {
         let lecture: Tolere<Lecture>?
         /// Le lieu du badge 🔹 (contrat 1.24.0) : `""` pour le périmètre par défaut.
         let perimetreLibelle: String?
+        /// L'affaire presse (`TicketRead.urgente`, la pastille « ⚡ Urgent ») : le liseré rouge
+        /// de sa carte (#700). Absent : non.
+        let urgente: Bool?
     }
 
     struct EcheanceServie: Decodable {
