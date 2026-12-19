@@ -30,7 +30,7 @@ le détail sans feuille, main 1c47c05) et le × d'un prestataire (#390 : la lign
 restées, main 67be1cd), puis une entrée de la barre latérale, une catégorie d'affaire et
 « Retirer cet avis » (#390 : trois touchers perdus sous charge, l'effet jamais lu). Pour eux, une variable qui REÇOIT l'identifiant (`let retirer =
 app.elementAcces("modifier.prestataire.2.retirer")`) est jugée comme lui : c'est par elle que
-le rouge de #390 passait. Une pastille qui BASCULE (`BASCULES` : le choix des périmètres, #681)
+le rouge de #390 passait. « ⭐ Noter » se touche jusqu'à sa feuille (#699). Une pastille qui BASCULE (`BASCULES` : le choix des périmètres, #681)
 se touche par `app.retenir`, et `jusqua:` ne l'excuse pas : rejouée sur un effet lent, elle se défait.
 Le menu « Ajouter un prestataire » de même (#685) : rejoué, il se referme ; son choix passe par
 `app.choisir`. L'« Enregistrer » d'une feuille d'accès se touche jusqu'à son effet (#685).
@@ -78,38 +78,9 @@ import re
 import sys
 import tempfile
 
-# (fichier relatif à la racine, appel normalisé) → la raison, datée.
-EXCEPTIONS = {
-    ("CoproFirstUITests/AvisReglementUITests.swift", "app.toucher(onglets)"): (
-        "aux tailles d'accessibilité, les onglets de la Résidence sont un MENU : une reprise "
-        "le refermerait (toucher non idempotent, Gestes.swift) — 23/11/2026, #334"
-    ),
-    ("CoproFirstUITests/HistoriqueUITests.swift", "ouvrirLesGestes() finit par un geste nu"): (
-        "le « ⋯ » d'une entrée est un MENU (`BoutonDesGestes`) : une reprise le refermerait ; "
-        "l'appelant lit le geste du menu — 09/12/2026, #532"
-    ),
-}
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from touchers_tables import BASCULES, EXCEPTIONS, POINTS_COMMUNS  # noqa: E402  (après le chemin)
 
-#: motif entier de l'identifiant d'un toucher → son point commun, qui attend l'effet.
-POINTS_COMMUNS = {
-    r"affaire\.modifier": "app.ouvrirModificationAffaire() (AttenteDetailAffaire.swift, #400)",
-    # L'id en clair ou interpolé (`\\(id)`) : le point commun lui-même l'interpole, avec `jusqua:`.
-    r"modifier\.prestataire\.(?:\d+|\\\(\w+\))\.retirer": "app.retirerPrestataire(id) (AttenteDetailAffaire.swift, #390)",
-    # #390 : trois touchers perdus sous charge, dont l'effet ne se lisait pas. Chacun est
-    # idempotent — ouvrir une page, choisir une catégorie, ouvrir une confirmation.
-    r"barre\.[\w-]+": "app.toucher(entrée, jusqua: ce que montre la page) — la barre latérale (#390)",
-    r"nouvelle\.categorie\.(?:\w+|\\\(\w+\))": (
-        'app.toucher(vignette, jusqua: app.elementRetenu("nouvelle.categorie.…")) (#390)'),
-    r"avis\.(?:\d+|\\\(\w+\))\.retirer": "app.toucher(retirer, jusqua: confirmation) (#390)",
-    # #681 : le toucher du Toit perdu sous charge (run 50072337336), la tête lue aussitôt.
-    r"[\w-]+\.perimetre\.(?!lieu$)(?:[\w/-]+|\\\(\w+\))": "app.retenir(pastille) (AttenteEtat.swift, #681)",
-    # #685 : un toucher parti sans effet. `BoutonsFeuille` retire « Enregistrer » pendant l'envoi.
-    r"modifier\.prestataires\.ajouter": "app.choisir(choix, dans: ajouter, jusqua: ligne) (ChoixDuMenu.swift)",
-    r"acces\.feuille\.enregistrer": "app.toucher(enregistrer, jusqua: l'avis ou l'erreur) (#685)",
-}
-#: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
-#: décide sur leur état (`app.retenir`) — ou, pour un menu, sur son choix (`app.choisir`).
-BASCULES = {r"[\w-]+\.perimetre\.(?!lieu$)(?:[\w/-]+|\\\(\w+\))", r"modifier\.prestataires\.ajouter"}
 #: Le point commun d'une ouverture de détail (#458), conseillé à un toucher nu suivi de l'attente.
 OUVRIR_AFFAIRE = "app.ouvrirAffaire(carte, numero:) (AttenteDetailAffaire.swift, #458)"
 #: L'attente du détail chargé d'une affaire.
@@ -406,6 +377,7 @@ def autotest() -> int:
         "menu d'ajout nu (#685)": 'let a = app.elementAcces("modifier.prestataires.ajouter")\napp.toucher(a)',
         "menu d'ajout jusqu'à un effet": 'app.toucher(app.elementAcces("modifier.prestataires.ajouter"), jusqua: c)',
         "enregistrer d'accès nu": 'app.toucher(app.elementAcces("acces.feuille.enregistrer"))',
+        "noter nu (#699)": 'app.toucher(app.elementAcces("prestataire.1.noter"), essais: Self.loin)',
         "détail ouvert nu": 'app.toucher(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
         "détail ouvert par un tap": 'carte.tap()\n\n    XCTAssertTrue(app.attendreDetailAffaire("A-0031"), "x")',
         "détail ouvert au dessin": 'app.toucherAuDessin(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
@@ -437,6 +409,7 @@ def autotest() -> int:
         "pastille par son point commun": 'app.retenir(app.elementAcces("a.perimetre.bat_a"))',
         "menu d'ajout par son point commun": 'let a = app.elementAcces("modifier.prestataires.ajouter")\napp.choisir(c, dans: a, jusqua: l)',
         "enregistrer d'accès jusqu'à son effet": 'app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: v)',
+        "noter jusqu'à la feuille (#699)": 'app.toucher(app.elementAcces("contrat.3.noter"), jusqua: e)',
         "mot voisin": 'app.toucher(app.elementAcces("ongletsx.y"))',
         "déclaration": "func toucher(_ onglet: XCUIElement)",
         "point commun": 'app.toucherLOnglet(app.elementAcces("onglet.badges"))',

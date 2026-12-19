@@ -34,7 +34,10 @@ final class PrestatairesUITests: XCTestCase {
     func testNoterUnPrestataireSurUneAffaireAChoisir() throws {
         let app = LancementCaptures.lancer()
         ouvrirLaFiche(app)
-        app.toucher(app.elementAcces("prestataire.1.noter"), essais: Self.loin)
+        // Jusqu'à la feuille (#699) : nu, le toucher de « Noter » s'est perdu sous charge, la fiche
+        // restée sans feuille 30 s (run 50301960186).
+        app.toucher(
+            app.elementAcces("prestataire.1.noter"), jusqua: app.elementAcces("avis.enregistrer"), essais: Self.loin)
         XCTAssertTrue(enregistrer(app, actif: false), "rien ne part sans l'état")
         LancementCaptures.capturer("prestataires-5a-noter")
 
@@ -44,7 +47,8 @@ final class PrestatairesUITests: XCTestCase {
         app.toucher(recherche)
         recherche.typeText("toiture")
         XCTAssertTrue(app.elementAcces("avis.affaire.52").apparait(), "les dossiers à noter, filtrés")
-        XCTAssertFalse(app.elementAcces("avis.affaire.45").exists, "le titre ne correspond pas")
+        // La liste filtre APRÈS la frappe : l'absence s'attend (#699).
+        XCTAssertTrue(app.elementAcces("avis.affaire.45").disparait(), "le titre ne correspond pas")
         app.toucher(app.elementAcces("avis.affaire.52"))
         // L'affaire retenue se prouve par la case qui la nomme : au très grand texte, la
         // rangée « retenue » est déjà passée au-dessus de l'écran.
@@ -156,7 +160,9 @@ final class PrestatairesUITests: XCTestCase {
         app.toucher(recherche)
         recherche.typeText("incendie controles")
         XCTAssertTrue(app.elementAcces("prestataire.2").apparait())
-        XCTAssertFalse(app.elementAcces("prestataire.1").exists, "la recherche filtre, sans accents ni ordre")
+        // `prestataire.2` était déjà là : l'absence de l'autre s'attend, la liste filtre APRÈS la
+        // frappe (#699, main 5e6cf46).
+        XCTAssertTrue(app.elementAcces("prestataire.1").disparait(), "la recherche filtre, sans accents ni ordre")
         recherche.typeText(XCUIKeyboardKey.delete.rawValue)
 
         // Changer d'onglet, déplier le contrat : un toucher perdu sous charge se reprend, déclaré

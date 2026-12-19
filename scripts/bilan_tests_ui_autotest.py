@@ -29,6 +29,27 @@ Test Case '-[CoproFirstUITests.BarreLateraleUITests testLaBarreLateraleListeTout
 ↻ reprise du balayage 1/2 : "reponse.33" Any sans effet ("reponse.33.supprimer" Any) en 10 s (#282)
 """
 
+#: #702 : deux gels réels (main 5e6cf46, job 155450119301 ; PR #693, job 155294864725), et une
+#: attente ordinaire de 30 s, interrogée chaque seconde (extrait : ses pas du milieu ôtés, écarts
+#: sous le seuil) — qui n'en est pas un.
+JOURNAL_GELS = """\
+Test Case '-[CoproFirstUITests.ConfirmationHoteUITests testUnHoteJamaisVuSeConfirmeAvantLeMotDePasse]' started.
+    t =    30.15s Waiting 30.0s for "faceid.plusTard" Button to exist
+    t =    31.20s     Checking `Expect predicate `existsNoRetry == 1` for object "faceid.plusTard" Button`
+    t =    31.20s         Checking existence of `"faceid.plusTard" Button`
+    t =    60.44s         Capturing element debug description
+Test Case '-[CoproFirstUITests.ConnexionUITests testUneConnexionFraicheMeneDroitALaPorteDuMotDePasseTemporaire]' started.
+    t =    33.65s     Synthesize event
+    t =    33.98s     Wait for fr.coprofirst.app to idle
+    t =    61.73s Checking `Expect predicate `hasKeyboardFocus == 1` for object "connexion.motDePasse" SecureTextField`
+Test Case '-[CoproFirstUITests.PrestatairesUITests testNoterUnPrestataireSurUneAffaireAChoisir]' started.
+    t =   122.07s Waiting 30.0s for Any (First Match) to exist
+    t =   123.11s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   124.13s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   138.02s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   151.79s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   152.81s Collecting debug information to assist test failure triage
+"""
 
 #: Chaque cause de `CAUSES_RELANCE`, avec le message d'échec RÉEL du run qui l'a montrée (le
 #: `failureText` du résumé de xcresult, recopié du journal) : une cause ne s'ajoute pas sans
@@ -249,6 +270,15 @@ def autotest(b) -> int:
         rate += 1
     if len(b.rendre_reprises(lues)[1]) != 2 or b.rendre_reprises({})[1]:
         print("❌ une annotation par reprise, aucune sans reprise")
+        rate += 1
+    lus = b.gels(JOURNAL_GELS)
+    attendus = {"ConfirmationHoteUITests/testUnHoteJamaisVuSeConfirmeAvantLeMotDePasse",
+                "ConnexionUITests/testUneConnexionFraicheMeneDroitALaPorteDuMotDePasseTemporaire"}
+    if set(lus) != attendus or any(len(v) != 1 for v in lus.values()) or b.gels(JOURNAL):
+        print(f"❌ gels : deux attendus, aucun sur une attente ordinaire ni sur JOURNAL — {lus}")
+        rate += 1
+    if len(b.rendre_gels(lus)[1]) != 2 or b.rendre_gels({})[1]:
+        print("❌ une annotation par gel, aucune sans gel")
         rate += 1
     saturee = _resume(("CoproFirstUITests", "BarreLateraleUITests/testLaBarreLateraleListeToutesLesPages()",
                        "Failed to get matching snapshots: Timed out while evaluating UI query."))

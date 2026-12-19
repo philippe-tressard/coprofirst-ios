@@ -290,7 +290,9 @@ seule la CI le dit.
    durée : un écran chargé a son point d'attente commun, que tous ses tests emploient
    avant de lire le reste par `.exists` — pour le détail d'une affaire,
    `attendreDetailAffaire` (titre ET bandeau, qui arrive après le titre sur le runner :
-   jusqu'à 12 s, #98) ; jamais un `.exists` juste après un toucher. Un écran lent se
+   jusqu'à 12 s, #98) ; jamais un `.exists` juste après un toucher. Une absence qui suit une
+   FRAPPE s'attend, `XCTAssertTrue(x.disparait())` : la liste filtre après la frappe, et une
+   autre ligne déjà là ne prouve rien (#699, `scripts/absences_apres_frappe.py`). Un écran lent se
    joue au poste par l'API simulée ralentie (`-delai-detail <ms>`). Le plafond de ces
    attentes est commun, et large (`Attente.plafond`, `CoproFirstUITests/Attente.swift`) :
    l'attente rend la main dès que l'état est là, un délai court ne fait gagner du temps
@@ -308,7 +310,8 @@ seule la CI le dit.
    LIT par `element.sonde()` (`Attente.sonde`), et ne s'affirme pas par `XCTAssertTrue`.
    Un **toucher** passe par `app.toucher(élément)` : l'élément existe, sort de sous le
    clavier, est amené à l'écran (lu sur son cadre, jamais `isHittable`, qui fait échouer le
-   test sous iOS 26.5), ne bouge plus, puis il est touché — et le test
+   test sous iOS 26.5), ne bouge plus, puis il est touché par une coordonnée, jamais `élément.tap()`
+   (« Not hittable » arrête le test sans reprise, #699 ; `verifier-touchers.sh`) — et le test
    vérifie l'EFFET. Le clavier couvre PLUS que son cadre : la barre des prédictions est
    au-dessus, et `toucher` la retranche de la zone utile. Un clavier que la barre de
    navigation ne ferme pas reste donc ouvert sans dommage ; un test ne le ferme pas lui-même
