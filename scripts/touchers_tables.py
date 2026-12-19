@@ -36,7 +36,15 @@ POINTS_COMMUNS = {
     r"acces\.feuille\.enregistrer": "app.toucher(enregistrer, jusqua: l'avis ou l'erreur) (#685)",
     # #699 : « Noter » perdu sous charge, la fiche restée sans feuille (run 50301960186).
     r"(?:prestataire|contrat)\.(?:\d+|\\\(\w+\))\.noter": "app.toucher(noter, jusqua: app.elementAcces(\"avis.enregistrer\")) (#699)",
+    # #708 : la cloche touchée, la feuille jamais montée (main 42da201, Interface 6/6).
+    r"cloche": "app.toucher(cloche, jusqua: ce que montre la feuille des notifications) (#708)",
+    # #708 : « Tout sélectionner » perdu sous charge (run de 54c91c1), la sélection restée vide.
+    r"notifications\.toutSelectionner": "app.basculerAuLibelle(bouton, vers: \"Tout désélectionner\") (AttenteEtat.swift, #708)",
 }
 #: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
 #: décide sur leur état (`app.retenir`) — ou, pour un menu, sur son choix (`app.choisir`).
-BASCULES = {r"[\w-]+\.perimetre\.(?!lieu$)(?:[\w/-]+|\\\(\w+\))", r"modifier\.prestataires\.ajouter"}
+BASCULES = {
+    r"[\w-]+\.perimetre\.(?!lieu$)(?:[\w/-]+|\\\(\w+\))",
+    r"modifier\.prestataires\.ajouter",
+    r"notifications\.toutSelectionner",
+}

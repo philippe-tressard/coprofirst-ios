@@ -32,6 +32,8 @@ restées, main 67be1cd), puis une entrée de la barre latérale, une catégorie 
 app.elementAcces("modifier.prestataire.2.retirer")`) est jugée comme lui : c'est par elle que
 le rouge de #390 passait. « ⭐ Noter » se touche jusqu'à sa feuille (#699). Une pastille qui BASCULE (`BASCULES` : le choix des périmètres, #681)
 se touche par `app.retenir`, et `jusqua:` ne l'excuse pas : rejouée sur un effet lent, elle se défait.
+« Tout sélectionner » des notifications de même (#708) : il devient « Tout désélectionner », et se
+touche par `app.basculerAuLibelle`.
 Le menu « Ajouter un prestataire » de même (#685) : rejoué, il se referme ; son choix passe par
 `app.choisir`. L'« Enregistrer » d'une feuille d'accès se touche jusqu'à son effet (#685).
 

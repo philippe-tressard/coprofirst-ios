@@ -24,7 +24,7 @@ final class PushUITests: XCTestCase {
         let cloche = el(app, "cloche")
         XCTAssertTrue(cloche.apparait())
         XCTAssertFalse(el(app, "push.offre").exists, "rien ne se propose hors de la cloche")
-        cloche.tap()
+        app.toucher(cloche, jusqua: el(app, "push.offre"))
         XCTAssertTrue(el(app, "push.offre").apparait(), "l'offre en tête de la cloche")
         LancementCaptures.capturer("17a-offre-push")
         el(app, "push.activer").tap()
@@ -36,7 +36,7 @@ final class PushUITests: XCTestCase {
     @MainActor
     func testPlusTardRetireLOffre() throws {
         let app = LancementCaptures.lancer(arguments: ["-push", "non-demandee"])
-        el(app, "cloche").tap()
+        app.toucher(el(app, "cloche"), jusqua: el(app, "push.plusTard"))
         XCTAssertTrue(el(app, "push.plusTard").apparait())
         el(app, "push.plusTard").tap()
         XCTAssertTrue(el(app, "push.offre").disparait())
@@ -45,7 +45,7 @@ final class PushUITests: XCTestCase {
     @MainActor
     func testUnRefusDIOSNeSeRedemandePas() throws {
         let app = LancementCaptures.lancer(arguments: ["-push", "refusee"])
-        el(app, "cloche").tap()
+        app.toucher(el(app, "cloche"), jusqua: el(app, "notifications.modifier"))
         XCTAssertTrue(el(app, "notifications.modifier").apparait(), "la liste chargée")
         XCTAssertFalse(el(app, "push.offre").exists)
     }
