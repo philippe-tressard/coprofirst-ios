@@ -89,9 +89,22 @@ final class DelegationsCSUITests: XCTestCase {
         // clavier resté ouvert, `toucher` l'amène au-dessus de ce qu'il couvre (#379). Chaque
         // pastille bascule : elle se retient jusqu'à son état, jamais rejouée au-delà (#681).
         let batiment = app.elementAcces("nouvelle-annonce-hall.perimetre.bat_a")
+        // Sous la barre du haut (#499, PR #714) : le glissé qui sort la pastille de dessous le clavier
+        // l'y poussait, son centre en y 112,7 sous « Espace CS » (62 à 116), touché trois fois sur la
+        // barre. Provoqué ici : la page monte jusqu'à ce que le centre de la pastille y passe.
+        let barre = app.navigationBars["Espace CS"]
+        XCTAssertTrue(batiment.apparait() && barre.exists, "la pastille et la barre")
+        let fenetre = app.windows.firstMatch
+        Attente.repeter(auPlus: 8, tantQue: batiment.frame.midY > barre.frame.maxY - 4) {
+            fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(
+                forDuration: 0.05, thenDragTo: fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.40)))
+        }
+        XCTAssertLessThan(batiment.frame.midY, barre.frame.maxY, "la pastille sous la barre, comme en CI")
+        XCTAssertTrue(app.amener(batiment, sous: barre), "la pastille entre la barre et le clavier")
         app.retenir(batiment)
         let toit = app.elementAcces("nouvelle-annonce-hall.perimetre.bat_a/toit")
         XCTAssertTrue(toit.apparait(), "les espaces du bâtiment A")
+        XCTAssertTrue(app.amener(toit, sous: barre), "l'espace entre la barre et le clavier")
         app.retenir(toit)
         XCTAssertTrue(
             batiment.attendre("label == 'Bâtiment A › Toit'"),

@@ -42,6 +42,33 @@ extension XCUIApplication {
         return element.exists && arrive()
     }
 
+    /// L'élément amené tout entier SOUS `barre`, une barre de navigation du HAUT, et, clavier ouvert,
+    /// au-dessus de ce que le clavier couvre (#499). `zoneUtile` ne retire pas la barre du haut, et
+    /// `isHittable` dit touchable un centre passé dessous : le toucher partait sur la barre, sans effet.
+    /// - #498 (main 55b37b2) : la vignette `panne` de « Nouveau dossier », en y 86,7, sous la barre
+    ///   qui va de 78 à 132.
+    /// - PR #707 et #714 : la pastille `bat_a` de l'annonce du hall, poussée sous « Espace CS » par le
+    ///   glissé qui la sortait du clavier.
+    /// Par petits glissés précis, comme `amener` : le contenu DESCEND si l'élément est absent (une
+    /// grille quittée plus haut) ou sous la barre, et MONTE s'il est sous le clavier. `false` sinon.
+    @discardableResult
+    func amener(_ element: XCUIElement, sous barre: XCUIElement, essais: Int = 8) -> Bool {
+        let fenetre = windows.firstMatch
+        // Le sens du contenu : +1 descendre, -1 monter, 0 arrivé.
+        let sens = { () -> Int in
+            guard element.exists else { return 1 }
+            if barre.exists, element.frame.minY < barre.frame.maxY { return 1 }
+            if let couvert = self.couvertParLeClavier(), element.frame.maxY > couvert.minY { return -1 }
+            return 0
+        }
+        Attente.repeter(auPlus: essais, tantQue: sens() != 0) {
+            let (depart, arrivee) = sens() > 0 ? (element.exists ? (0.3, 0.45) : (0.25, 0.6)) : (0.45, 0.3)
+            fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: depart)).press(
+                forDuration: 0.05, thenDragTo: fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: arrivee)))
+        }
+        return sens() == 0
+    }
+
     /// `amener`, arrivé quand `arrive` le dit (l'élément existe en plus).
     @discardableResult
     func amener(_ element: XCUIElement, essais: Int, jusqua arrive: () -> Bool) -> Bool {
