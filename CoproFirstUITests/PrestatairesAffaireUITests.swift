@@ -79,6 +79,11 @@ final class PrestatairesAffaireUITests: XCTestCase {
         app.choisir(
             choix(app, "Eaux de la Ville (fictif)", ajoute: eaux), dans: ajouter, jusqua: app.elementAcces(eaux),
             perte: .sansEffet)
+        // Le menu HORS de l'arbre (#713) : la ligne ajoutée l'a poussé sous l'écran, et la liste ne
+        // crée pas ce qu'elle n'affiche pas. En CI (main 42da201, 60e847c), le choix suivant lisait
+        // alors le menu absent : « Failed to get matching snapshot ». Provoqué ici, en haut de la feuille.
+        Attente.repeter(auPlus: 8, tantQue: ajouter.exists) { app.swipeDown(velocity: .slow) }
+        XCTAssertFalse(ajouter.exists, "le menu hors de l'arbre, comme en CI")
         app.choisir(
             choix(app, "Peinture & Façades Exemple", ajoute: facades), dans: ajouter,
             jusqua: app.elementAcces(facades), perte: .menuReferme(hors: app.navigationBars["Modifier"]))
