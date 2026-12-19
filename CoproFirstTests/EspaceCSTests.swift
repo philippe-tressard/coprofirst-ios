@@ -268,18 +268,14 @@ private let toutes = PagesParDefaut.toutes
     #expect(cite([], []) == nil)
 }
 
-/// `objets` se relit dans le corps servi (contrat 3.15.0) ; une installation au plancher ne
-/// le sert pas, et ce qu'elle cite reste dans `lots`.
-@Test func lesObjetsDUnEcartSeLisentAuDessusDuPlancher() throws {
+/// `objets` se lit par le type généré (contrat 3.15.0, au plancher depuis v3.158.1, #686) ;
+/// absent, aucun objet — ce qu'il cite reste dans `lots`.
+@Test func lesObjetsDUnEcartSeLisentParLeTypeGenere() throws {
     let json = #"[{"code": "a", "gravite": "info", "message": "m", "lots": ["12"], "objets": ["badge 7731"]},"#
         + #"{"code": "b", "gravite": "info", "message": "m"}]"#
-    let generes = try Relecture.generee([Components.Schemas.Constat].self, json: json)
-    #expect(ConstatDuLot.lus(generes, corps: Data(json.utf8)).map(\.objets) == [["badge 7731"], []])
-    #expect(ConstatDuLot.lus(generes, corps: nil).map(\.objets) == [[], []])
-    let plancher = #"[{"code": "a", "gravite": "info", "message": "m", "lots": ["badge 7731"]}]"#
-    let lus = try Relecture.generee([Components.Schemas.Constat].self, json: plancher)
-    let anciens = ConstatDuLot.lus(lus, corps: Data(plancher.utf8))
-    #expect(anciens.map(ConstatsDuLot.citation) == ["Lot badge 7731"])
+    let lus = try Relecture.generee([Components.Schemas.Constat].self, json: json).map(ConstatDuLot.init)
+    #expect(lus.map(\.objets) == [["badge 7731"], []])
+    #expect(lus.map(ConstatsDuLot.citation) == ["Lot 12" + Separateur.point + "badge 7731", nil])
 }
 
 /// Ce qu'un accès ouvre se dit par le lieu SERVI (`perimetre_libelle`, #130), jamais par

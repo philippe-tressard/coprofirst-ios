@@ -77,13 +77,17 @@ final class EspaceCSUITests: XCTestCase {
         recherche.typeText("alix")
         let badge = app.elementAcces("cs.badge.vigik-1")
         XCTAssertTrue(badge.apparait())
-        XCTAssertTrue(badge.label.contains("Exception CS"), "l'exception du conseil, servie au-dessus du plancher")
+        XCTAssertTrue(badge.label.contains("Exception CS"), "l'exception du conseil, servie au plancher")
         XCTAssertFalse(app.elementAcces("cs.badge.vigik-4").exists, "la recherche filtre")
     }
 
     @MainActor
     private func ouvrirLAnnuaire(_ app: XCUIApplication) {
-        // Annuaire CS & Syndic : les fiches, l'en-tête du conseil en feuille.
+        // Annuaire CS & Syndic : les fiches, l'en-tête du conseil en feuille. La recherche des
+        // badges a fait défiler leur page, plus longue depuis les écarts des télécommandes au
+        // plancher (#686) : la rangée d'onglets restait sous la barre réduite, et la faire glisser
+        // touchait la barre. La page remonte d'abord.
+        app.swipeDown()
         let conseil = app.elementAcces("cs.annuaire.conseil.0")
         app.toucherLOnglet(app.elementAcces("onglet.annuaire"), jusqua: conseil)
         XCTAssertTrue(conseil.apparait(), "le conseil")
