@@ -99,6 +99,20 @@ extension XCUIApplication {
         toucherJusqua(pastille, retenue, essais: 10, file: file, line: line)
     }
 
+    /// BASCULER un bouton qui DIT son état par son libellé (#708) — « Tout sélectionner » des
+    /// notifications devient « Tout désélectionner ». Le 19/12/2026 (main 54c91c1, Interface 6/6),
+    /// il a été touché sous charge et la sélection est restée vide : « Supprimer » n'a jamais dit
+    /// « (520) ». Le toucher est rejoué comme celui d'un dépliage, à libellé inchangé seulement,
+    /// puisque touché deux fois il désélectionne tout. Déjà au libellé voulu : rien n'est touché.
+    @MainActor
+    func basculerAuLibelle(
+        _ bouton: XCUIElement, vers libelle: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        XCTAssertTrue(bouton.apparait(), "à basculer : \(bouton) absent", file: file, line: line)
+        let dit = (condition: "label == '\(libelle)'", dite: "le libellé « \(libelle) »")
+        toucherJusqua(bouton, dit, essais: 10, file: file, line: line)
+    }
+
     /// Le toucher commun de `element`, jusqu'à l'état `etat` (`jusquaLaValeur`) — rien n'est
     /// touché s'il y est déjà : un geste qui n'est pas idempotent se déferait.
     @MainActor

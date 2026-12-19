@@ -209,9 +209,8 @@ final class CommunauteUITests: XCTestCase {
         let modifier = el(app, "notifications.modifier")
         XCTAssertTrue(modifier.apparait())
         app.toucher(modifier)
-        let toutes = el(app, "notifications.toutSelectionner")
-        XCTAssertTrue(toutes.apparait())
-        app.toucher(toutes)
+        // Une bascule (#708) : rejouée à libellé inchangé seulement, sinon elle désélectionnerait.
+        app.basculerAuLibelle(el(app, "notifications.toutSelectionner"), vers: "Tout désélectionner")
         let supprimer = el(app, "notifications.supprimerSelection")
         XCTAssertTrue(supprimer.apparait())
         if let nombre {
