@@ -121,7 +121,7 @@ enum Apercu {
     /// `meta` de l'affaire 41 : sa nature, ses quatre photos et son devis (`meta.photos_urls`,
     /// `meta.fichiers_urls`), comme le serveur les sert.
     private static func piecesDe41(_ parking: String) -> String {
-        #"{"affaire": {"natures": ["activite"], \#(servi("reserve", lieu: parking))}, "#
+        #"{"affaire": {"natures": ["activite"], "urgente": true, \#(servi("reserve", lieu: parking))}, "#
             + #""photos_urls": ["/uploads/tickets/41-1.jpg", "#
             + #""/uploads/tickets/41-2.jpg", "/uploads/tickets/41-3.jpg", "/uploads/tickets/41-4.jpg"], "#
             + #""fichiers_urls": ["/uploads/tickets/0123456789abcdef0123456789abcdef_Devis%20plombier.pdf"]}"#

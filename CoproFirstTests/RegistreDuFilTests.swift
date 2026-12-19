@@ -25,20 +25,31 @@ private func carte(
 /// affaire sans badge qu'il dit urgente l'est.
 @Test func leRegistreServiPrimeSurLesBadges() throws {
     let auFil = try carte("ticket_ouvert", registre: "fil", badges: #"["urgent"]"#)
-    #expect(auFil.registre == .fil && !auFil.urgent && !auFil.lisereRouge)
+    #expect(auFil.registre == .fil && !auFil.urgent)
     let urgente = try carte("ticket_ouvert", registre: "urgent")
-    #expect(urgente.registre == .urgent && urgente.urgent && urgente.lisereRouge)
+    #expect(urgente.registre == .urgent && urgente.urgent)
     #expect(try carte("point_conseil", registre: "epingle").registre == .epingle)
 }
 
-/// Une actualité urgente dit « Urgent » et garde sa carte ordinaire : le liseré rouge ne marque
-/// que la carte d'une affaire (`FluxCard` du site). Close, le serveur la sert au fil : l'app ne
-/// relit ni `meta.urgente` ni `meta.statut`.
-@Test func uneActualiteUrgenteNaPasDeLisere() throws {
-    let actualite = try carte("publication", registre: "urgent")
-    #expect(actualite.urgent && !actualite.lisereRouge)
+/// Une actualité close est servie au fil : l'app ne relit ni `meta.urgente` ni `meta.statut`
+/// pour la ranger.
+@Test func uneActualiteCloseResteAuFil() throws {
     let close = try carte("publication", registre: "fil", meta: #"{"urgente": true, "statut": "resolu"}"#)
     #expect(!close.urgent)
+}
+
+/// Le liseré rouge dit ce que dit la pastille « ⚡ Urgent » : l'urgence SERVIE de l'affaire
+/// (`meta.affaire.urgente`), plus le registre (coprofirst#3711, #700). Le cas qui l'a fait
+/// changer : un dossier urgent et épinglé, rangé au bandeau « Épinglé » après une suite.
+@Test func leLisereSuitLUrgenceDeLAffaireEtNonLeRegistre() throws {
+    let urgente = #"{"affaire": {"urgente": true}}"#
+    let epinglee = try carte("ticket_mis_a_jour", registre: "epingle", meta: urgente)
+    #expect(epinglee.registre == .epingle && epinglee.lisereRouge)
+    #expect(try carte("publication", registre: "urgent", meta: urgente).lisereRouge, "une actualité aussi")
+    #expect(try !carte("ticket_ouvert", registre: "urgent").lisereRouge, "le registre seul ne colore pas")
+    #expect(try !carte("ticket_ouvert", registre: "fil", meta: #"{"affaire": {"urgente": false}}"#).lisereRouge)
+    #expect(try !carte("publication", registre: "fil", meta: #"{"urgente": true}"#).lisereRouge,
+            "hors de meta.affaire, rien")
 }
 
 /// Un registre absent ou qu'une installation plus récente ajouterait : l'élément reste au fil —
@@ -54,6 +65,7 @@ private func carte(
     let parRegistre = Dictionary(grouping: Apercu.fil, by: \.registre).mapValues { $0.map(\.id) }
     #expect(parRegistre[.urgent] == ["ticket_ouvert:41"])
     #expect(Set(parRegistre[.epingle] ?? []) == ["publication:12", "point_conseil:2"])
+    #expect(Apercu.fil.filter(\.lisereRouge).map(\.id) == ["ticket_ouvert:41"], "l'affaire urgente seule")
 }
 
 @Test func uneRubriqueInconnueGardeLeLibelleDeRepli() throws {
