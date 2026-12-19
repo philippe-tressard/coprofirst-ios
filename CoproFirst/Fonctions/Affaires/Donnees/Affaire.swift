@@ -52,6 +52,9 @@ struct Affaire: Identifiable, Hashable, Sendable {
     var peutArchiver: Bool
     /// « Qui la lit », servie (`lecture`, contrat 1.22.0, #129) ; `nil` non servie : aucune pastille.
     var lecture: Lecture?
+    /// 📌 Épinglée, au sens du serveur (`TicketRead.epingle`) : la Liste la range sous
+    /// « Épinglé », en tête (coprofirst#3713, #701).
+    var epingle = false
 
     var estActualite: Bool { categorie == TablesAffaires.categorieActualite }
     /// La date qui range une affaire aux Archives : sa dernière activité.
@@ -114,6 +117,14 @@ extension [Affaire] {
                 && (filtres.nature.map { affaire.natures.contains($0) } ?? true)
                 && (!filtres.meConcerne || affaire.meConcerne != false)
         }
+    }
+
+    /// 📌 Les épinglées à part, en tête — `epingleesEnTete` du site (arbitrage n° 94,
+    /// coprofirst#3713) : chacune dans son ordre reçu ; l'option décide, jamais la position
+    /// que le serveur leur a donnée. Pas dans une recherche : la liste y suit la pertinence,
+    /// que le bandeau romprait — la pastille de la carte le dit encore.
+    func epingleesEnTete(recherche: Bool) -> (epinglees: [Affaire], suite: [Affaire]) {
+        recherche ? ([], self) : (filter(\.epingle), filter { !$0.epingle })
     }
 
     /// Les Archives : closes depuis plus du délai (le serveur en décide), sur trois

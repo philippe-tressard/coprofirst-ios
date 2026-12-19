@@ -343,3 +343,34 @@ import Testing
     let affaire = Affaire(ticket: lue)
     #expect(!affaire.close && affaire.urgente)
 }
+
+// MARK: - Épinglé (#701)
+
+/// 📌 `epingle` se lit dans `TicketRead` ; absent, l'affaire n'est pas épinglée.
+@Test func lEpingleSeLitDansLAffaireServie() async throws {
+    func ticket(_ id: Int, _ extra: String) -> String {
+        #"{"id": \#(id), "numero": "TK-\#(id)", "titre": "Essai", "description": "", "categorie": "panne", "#
+            + #""statut": "ouvert", "suivi_actualite_libelle": "", "frequence_libelle": "", "priorite": "normale", "#
+            + #""cree_le": "2026-11-02T09:00:00", "urgente": false, "categorie_libelle": "Panne", "#
+            + #""statut_libelle": "Ouvert", "close": false, "colonne_kanban": null, "nouveau": false, "#
+            + #""nom_proprietaire": ""\#(extra)}"#
+    }
+    let json = "[" + ticket(1, #", "epingle": true"#) + ", " + ticket(2, "") + "]"
+    let lues = try await client(servant: json).getTickets().ok.body.json.map { Affaire(ticket: $0) }
+    #expect(lues.map(\.epingle) == [true, false])
+}
+
+/// Les épinglées en tête, chacune dans son ordre reçu, puis le reste dans le sien —
+/// `epingleesEnTete` du site (coprofirst#3713). Le cas de contrôle du ticket : un dossier
+/// urgent et une actualité épinglés ; l'actualité, reçue après un dossier non épinglé, monte.
+@Test func lesEpingleesPassentEnTeteHorsDUneRecherche() {
+    let liste = Apercu.affaires.liste(filtres: .init(), options: [], trouvees: nil, avecArchives: false)
+    let (epinglees, suite) = liste.epingleesEnTete(recherche: false)
+    #expect(epinglees.map(\.id) == [41, 39])
+    #expect(epinglees.contains { $0.urgente && !$0.estActualite } && epinglees.contains(where: \.estActualite))
+    #expect(suite.map(\.id) == liste.filter { !$0.epingle }.map(\.id))
+    #expect(suite.first?.id == 40, "l'option décide, jamais la position reçue")
+    // Une recherche suit la pertinence : aucun bandeau, l'ordre du serveur tel quel.
+    let cherchee = liste.epingleesEnTete(recherche: true)
+    #expect(cherchee.epinglees.isEmpty && cherchee.suite.map(\.id) == liste.map(\.id))
+}

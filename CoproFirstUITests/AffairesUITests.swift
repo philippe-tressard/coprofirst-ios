@@ -82,7 +82,7 @@ final class AffairesUITests: XCTestCase {
         app.toucher(element("nouvelle.envoyer", dans: app))
         XCTAssertTrue(
             element("affaires.carte.A-0042", dans: app).apparait(),
-            "l'affaire créée paraît en tête de la Liste")
+            "l'affaire créée paraît dans la Liste, après les épinglées (#701)")
         capturer("6-creee")
     }
 
@@ -106,6 +106,22 @@ final class AffairesUITests: XCTestCase {
         XCTAssertTrue(element("affaires.carte.A-0031", dans: app).apparait())
         XCTAssertFalse(element("affaires.carte.A-0041", dans: app).exists, "un dossier chez le syndic sort")
         XCTAssertFalse(element("affaires.carte.A-0022", dans: app).exists, "une résolue archivée reste aux Archives")
+    }
+
+    /// 📌 Les épinglées sous le bandeau « Épinglé », en tête (#701, coprofirst#3713) : un dossier
+    /// urgent et une actualité reçue après un dossier non épinglé. Le reste après eux, quelle
+    /// que soit la position reçue : `lesEpingleesPassentEnTeteHorsDUneRecherche`.
+    @MainActor
+    func testLesEpingleesSeRangentSousLeBandeau() throws {
+        let app = lancer()
+        let rangees = [
+            element("affaires.epingle", dans: app), element("affaires.carte.A-0041", dans: app),
+            element("affaires.carte.A-0039", dans: app),
+        ]
+        for rangee in rangees { XCTAssertTrue(rangee.apparait()) }
+        let hauts = rangees.map { (try? $0.snapshot())?.frame.minY ?? -1 }
+        XCTAssertFalse(hauts.contains(-1), "chaque cadre se lit : \(hauts)")
+        XCTAssertEqual(hauts, hauts.sorted(), "le bandeau, puis les deux épinglées dans leur ordre : \(hauts)")
     }
 
     /// ⌘N au clavier matériel : « Nouvelle affaire » s'ouvre comme d'un toucher (#223).
