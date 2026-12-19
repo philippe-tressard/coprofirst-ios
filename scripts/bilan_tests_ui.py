@@ -18,6 +18,10 @@ Appelé par `scripts/tests-simulateur.sh` (#50). Deux lectures :
   Le même journal dit aussi les REPRISES du toucher « jusqu'à l'effet »
   (`app.toucher(_:jusqua:)`, #282) : un toucher qui n'a rien fait est rejoué, au plus
   deux fois, et chaque reprise se déclare au résumé et en annotation — jamais muette.
+  Et les GELS de l'app (#702) : un pas qui attend l'app (son lancement, son repos, une
+  photographie de son arbre) suivi de RIEN pendant `SEUIL_GEL` secondes. Ils se déclarent au
+  résumé et en annotation, jamais en relance : un rouge qui suit un gel se lit d'abord comme
+  le gel, et un gel qui revient au même écran est un défaut de l'app à chercher.
 - `decider <résumé.json>` — le résumé de `xcresulttool get test-results summary`.
   Une relance n'est permise que si CHAQUE échec est un test d'interface tombé sur
   une cause déclarée dans `CAUSES_RELANCE`, et pas plus de `PLAFOND_TESTS` tests.
@@ -91,6 +95,15 @@ HORODATAGE = re.compile(r"\bt =\s+(?P<t>\d+(?:\.\d+)?)s\b")
 #: (élément absent, requête résolue de nouveau) ou à 25 s et plus (photographie expirée,
 #: ~30 s) — jamais entre les deux.
 SEUIL_EXPIRATION = 15.0
+#: Mesuré le 19/12/2026 sur 13 journaux rouges et 2 verts (#702) : un pas qui attend l'app est
+#: suivi du suivant en moins de 5 s sur un runner sain ; les gels vont de 22 à 99 s (lancement,
+#: repos après « Se connecter », existence de la feuille Face ID). Aucun sur les journaux verts.
+SEUIL_GEL = 20.0
+#: Les pas qui attendent une réponse de l'APP : son lancement, son repos, une photographie de son arbre.
+PAS_DE_L_APP = re.compile(r"Launch \S+$|Wait for \S+ to idle|Checking existence of|Checking `Expect predicate"
+                          r"|Requesting snapshot of accessibility hierarchy")
+#: Un pas horodaté et ce qu'il fait.
+PAS = re.compile(r"\bt =\s+(?P<t>\d+(?:\.\d+)?)s\s+(?P<quoi>.*?)\s*$")
 #: La ligne que `app.toucher(_:jusqua:)` écrit à chaque reprise (CoproFirstUITests/Gestes.swift).
 REPRISE = re.compile(r"↻ reprise du (?:toucher|balayage) (?P<rang>\d+)/(?P<plafond>\d+) : (?P<quoi>.*)$")
 #: « AccesUITests/testSignalerPerduPuisDeclarer() » : un autre format ne se relance pas,
@@ -283,6 +296,40 @@ def rendre_reprises(lues: dict[str, list[str]]) -> tuple[list[str], list[str]]:
     return resume, annotations
 
 
+def gels(journal: str) -> dict[str, list[str]]:
+    """Par test : chaque gel de l'app, « <durée> s après « <pas> » » (`SEUIL_GEL`, #702)."""
+    courant, lus, avant = "?", {}, None
+    for ligne in journal.splitlines():
+        if m := DEBUT_TEST.search(ligne):
+            courant, avant = f"{m['classe']}/{m['methode']}", None
+            continue
+        if not (m := PAS.search(ligne)):
+            continue
+        quand = float(m["t"])
+        # Une requête qui expire et se réessaie, « (retry N) », est déjà dite par `lenteurs`.
+        if avant and quand - avant[0] >= SEUIL_GEL and PAS_DE_L_APP.search(avant[1]) \
+                and not NOUVEL_ESSAI.search(ligne):
+            lus.setdefault(courant, []).append(f"{quand - avant[0]:.0f} s après « {avant[1][:70]} »")
+        avant = (quand, m["quoi"])
+    return lus
+
+
+def rendre_gels(lus: dict[str, list[str]]) -> tuple[list[str], list[str]]:
+    """(lignes du résumé en Markdown, annotations GitHub) — chaque gel se déclare, aucun ne relance."""
+    if not lus:
+        return ["Gels de l'app : aucun."], []
+    resume = ["| Test | Gel de l'app (sans réponse pendant) |", "|---|---|"]
+    annotations = []
+    for test, liste in sorted(lus.items()):
+        for gel in liste:
+            resume.append(f"| `{test}` | {gel} |")
+            annotations.append(
+                f"::warning title=App gelée ({test})::{gel} — l'app ou le runner ne répondait plus (#702). "
+                "Un rouge qui suit se lit d'abord comme ce gel ; un gel qui revient au même écran est un "
+                "défaut de l'app à chercher, jamais une relance.")
+    return resume, annotations
+
+
 def rendre_lenteurs(rangs: dict[str, int]) -> tuple[list[str], list[str]]:
     """(lignes du résumé en Markdown, annotations GitHub)."""
     if not rangs:
@@ -355,7 +402,9 @@ def main(argv: list[str]) -> int:
             journal = f.read()
         lignes, annotations = rendre_lenteurs(lenteurs(journal))
         lignes_r, annotations_r = rendre_reprises(reprises(journal))
-        lignes, annotations = lignes + [""] + lignes_r, annotations + annotations_r
+        lignes_g, annotations_g = rendre_gels(gels(journal))
+        lignes = lignes + [""] + lignes_r + [""] + lignes_g
+        annotations = annotations + annotations_r + annotations_g
         with open(argv[3], "a", encoding="utf-8") as f:
             f.write("\n".join(lignes) + "\n\n")
         print("\n".join(annotations))
