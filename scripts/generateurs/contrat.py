@@ -56,9 +56,8 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # (#473), retirées ; `portee` du jeton d'appareil se lit par le type généré.
     # « manuelAnglais » (v3.148.0, contrat 3.5.0, le manuel en anglais, #554) : au plancher depuis
     # v3.149.3 (#569), retirée ; son chemin se lit dans `cheminsDuManuel` (generateurs/manuel.py).
-    "constatsTelecommandes": (
-        "v3.157.0", "le constat des télécommandes (coprofirst#3698, #3702)",
-        ("/acces/admin/constats-telecommandes",)),
+    # « constatsTelecommandes » (v3.157.0, contrat 3.14.0, /acces/admin/constats-telecommandes,
+    # coprofirst#3698, #3702) : au plancher depuis v3.158.1 (#686), retirée.
 }
 
 

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.155.0 (commit a992cfff0e7d8958ee2f6d24c69becafb9ccc671), pièce jointe openapi.json de la release (SuppressionNotifications.ids, maxItems).
+// Source : philippe-tressard/coprofirst v3.158.1 (commit 925440f85fe1ccfb70c65ce4d4ae7b6ffbacff13), pièce jointe openapi.json de la release (SuppressionNotifications.ids, maxItems).
 
 /// Ce que le contrat borne des notifications, et que le client généré n'expose pas (#118).
 enum LimitesNotifications {

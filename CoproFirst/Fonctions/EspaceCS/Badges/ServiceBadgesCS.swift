@@ -68,34 +68,23 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
 extension ServiceAPI: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         let client = client(installation.adresse)
-        // Le corps gardé : l'exception, le commentaire et le prestataire s'y relisent
-        // au-dessus du plancher (#3702, coprofirst-ios#690).
-        async let vigiks = appeler { try await CorpsServi.garder { try await client.getAccesAdminVigiks() } }
-        async let telecommandes = appeler {
-            try await CorpsServi.garder { try await client.getAccesAdminTelecommandes() }
-        }
+        async let vigiks = appeler { try await client.getAccesAdminVigiks() }
+        async let telecommandes = appeler { try await client.getAccesAdminTelecommandes() }
         return try Self.lus(.vigik, await vigiks) + Self.lus(.telecommande, await telecommandes)
     }
 
     func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot] {
         let client = client(installation.adresse)
-        // Le corps gardé : `objets` s'y relit au-dessus du plancher (contrat 3.15.0, #691).
         switch type {
         case .vigik:
-            let servie = try await appeler {
-                try await CorpsServi.garder { try await client.getAccesAdminConstatsBadges() }
-            }
-            switch servie.sortie {
-            case .ok(let ok): return ConstatDuLot.lus(try ok.body.json, corps: servie.corps)
+            switch try await appeler({ try await client.getAccesAdminConstatsBadges() }) {
+            case .ok(let ok): return try ok.body.json.map(ConstatDuLot.init)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
             }
         case .telecommande:
-            let servie = try await appeler {
-                try await CorpsServi.garder { try await client.getAccesAdminConstatsTelecommandes() }
-            }
-            switch servie.sortie {
-            case .ok(let ok): return ConstatDuLot.lus(try ok.body.json, corps: servie.corps)
+            switch try await appeler({ try await client.getAccesAdminConstatsTelecommandes() }) {
+            case .ok(let ok): return try ok.body.json.map(ConstatDuLot.init)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
             }
@@ -103,20 +92,20 @@ extension ServiceAPI: ServiceBadgesCS {
     }
 
     private static func lus(
-        _ type: TypeAcces, _ servie: (sortie: Operations.GetAccesAdminVigiks.Output, corps: Data?)
+        _ type: TypeAcces, _ sortie: Operations.GetAccesAdminVigiks.Output
     ) throws -> [AccesDuParc] {
-        switch servie.sortie {
-        case .ok(let ok): return AccesDuParc.lus(type, try ok.body.json, corps: servie.corps)
+        switch sortie {
+        case .ok(let ok): return try ok.body.json.map { AccesDuParc(type, $0) }
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
     }
 
     private static func lus(
-        _ type: TypeAcces, _ servie: (sortie: Operations.GetAccesAdminTelecommandes.Output, corps: Data?)
+        _ type: TypeAcces, _ sortie: Operations.GetAccesAdminTelecommandes.Output
     ) throws -> [AccesDuParc] {
-        switch servie.sortie {
-        case .ok(let ok): return AccesDuParc.lus(type, try ok.body.json, corps: servie.corps)
+        switch sortie {
+        case .ok(let ok): return try ok.body.json.map { AccesDuParc(type, $0) }
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -124,6 +113,10 @@ extension ServiceAPI: ServiceBadgesCS {
 }
 
 extension AccesDuParc {
+    /// Un accès servi, par le type généré — le MÊME branchement pour le service réel et l'API
+    /// simulée. L'exception du conseil, le commentaire et le prestataire sont au contrat depuis
+    /// 3.14.0 (coprofirst#3702), au plancher depuis v3.158.1 (#686). Une liste à la fois : les
+    /// numéros des badges et des télécommandes se chevauchent.
     init(_ type: TypeAcces, _ acces: Components.Schemas.AccesAdminOut) {
         self.init(
             type: type, numero: acces.id, code: acces.code, porteurNom: acces.porteurNom,
@@ -131,57 +124,13 @@ extension AccesDuParc {
             porteurSansCompte: acces.porteurSansCompte ?? false, lotLibelle: acces.lotLibelle,
             statut: acces.statut.brute,
             chezLocataire: acces.chezLocataire, perimetreLibelle: acces.perimetreLibelle)
+        parUnPrestataire = acces.prestataireId != nil
+        exceptionCS = acces.exceptionCs ?? false
+        // Absent s'il est vide ou blanc : rien ne s'affiche (coprofirst#3702, v3.158.0).
+        commentaire = acces.commentaire
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .flatMap { $0.isEmpty ? nil : $0 }
     }
-
-    /// Une liste servie, par le type généré — le MÊME branchement pour le service réel et
-    /// l'API simulée. `corps` : la liste telle que servie, où se relisent les champs du
-    /// contrat 3.14.0 (#3702, coprofirst-ios#690). Une liste à la fois : les numéros des
-    /// badges et des télécommandes se chevauchent. Au plancher, rien ne s'y lit : ni
-    /// pastille ni commentaire.
-    static func lus(_ type: TypeAcces, _ generes: [Components.Schemas.AccesAdminOut], corps: Data?) -> [AccesDuParc] {
-        let relus = Relecture.auDessusDuPlancher([ChampsAccesDuParc].self, corps: corps) ?? []
-        let champs = Dictionary(relus.map { ($0.id, $0) }, uniquingKeysWith: { premier, _ in premier })
-        return generes.map { lu in
-            var acces = AccesDuParc(type, lu)
-            let servis = champs[lu.id]
-            acces.parUnPrestataire = servis?.prestataireId != nil
-            acces.exceptionCS = servis?.exceptionCs ?? false
-            // Absent s'il est vide ou blanc : rien ne s'affiche (coprofirst#3702, v3.158.0).
-            acces.commentaire = servis?.commentaire
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .flatMap { $0.isEmpty ? nil : $0 }
-            return acces
-        }
-    }
-}
-
-/// Ce que `AccesAdminOut` sert au-dessus du plancher (contrat 3.14.0, coprofirst#3698) :
-/// relu dans le corps servi (`CorpsServi.garder`), tous les champs facultatifs.
-struct ChampsAccesDuParc: Decodable, Sendable {
-    let id: Int
-    let prestataireId: Int?
-    let exceptionCs: Bool?
-    let commentaire: String?
-}
-
-extension ConstatDuLot {
-    /// Les écarts servis, et ce que chacun cite sans lot relu dans le corps (`objets`,
-    /// contrat 3.15.0, #691) : le service réel et l'API simulée. `Constat` n'a pas d'`id` : la
-    /// relecture se range par position, la même liste ; une longueur qui diffère, rien.
-    static func lus(_ generes: [Components.Schemas.Constat], corps: Data?) -> [ConstatDuLot] {
-        let servis = Relecture.auDessusDuPlancher([ChampsConstat].self, corps: corps)
-        let objets = servis?.count == generes.count ? servis?.map { $0.objets ?? [] } : nil
-        return generes.enumerated().map { rang, lu in
-            var constat = ConstatDuLot(lu)
-            constat.objets = objets?[rang] ?? []
-            return constat
-        }
-    }
-}
-
-/// Ce qu'un constat sert au-dessus du plancher (contrat 3.15.0, #691).
-struct ChampsConstat: Decodable, Sendable {
-    let objets: [String]?
 }
 
 #if DEBUG
@@ -191,11 +140,8 @@ extension ServiceSimule: ServiceBadgesCS {
         return try FixturesBadgesCS.parcLu()
     }
 
-    /// Comme un serveur antérieur au contrat 3.14.0 : sans porte ouverte, la route des
-    /// télécommandes n'existe pas (404).
     func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot] {
         try await Task.sleep(for: .milliseconds(200))
-        guard EcartsDuParc.types(servis: installation).contains(type) else { throw ErreurService.depuisLecture(404) }
         return try FixturesBadgesCS.ecartsLus(type)
     }
 }

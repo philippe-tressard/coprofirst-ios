@@ -25,13 +25,13 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.155.0"
+VERSION = "v3.158.1"
 RAISON = (
-    "contrat 3.11.0 : la plus ancienne version que servent demo.coprofirst.fr (v3.155.0, contrat 3.11.0) et "
-    "5hostachy.fr (v3.155.5, contrat 3.11.0), mesurée par la concordance quotidienne (#83, #672 ; "
-    "`version_logicielle` de GET /config, constaté le 17/12/2026). Elle porte « Dossier » à la place "
-    "d'« Affaire » dans tout ce que le serveur sert et publie (coprofirst#3643, #667) et "
-    "`porteur_sans_compte` des accès (contrat 3.10.0, #659) : suivi du serveur v3.155.0"
+    "contrat 3.15.0 : demo.coprofirst.fr et 5hostachy.fr servent tous deux le contrat 3.16.0 (v3.159.5), "
+    "mesuré le 19/12/2026 à 06:33 (`version_contrat` de GET /config, #83) ; aucune installation connue "
+    "sous 3.15.0. Il porte le constat des télécommandes (/acces/admin/constats-telecommandes, "
+    "coprofirst#3698, #3702) et les champs du parc (AccesAdminOut, Constat.objets), lus désormais par le "
+    "type généré (#686, le pendant d'android#619) : suivi du serveur v3.158.1"
 )
 
 #: Les PIÈCES JOINTES lues au-dessus du plancher : pièce → (version publiée, raison). Seulement
@@ -59,6 +59,5 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
     # catalogueAnglais (v3.152.1, tables 1.28.0) : au plancher depuis v3.153.2 (#638), retirée.
-    "catalogueAnglais": ("v3.157.0", "tables 1.34.0 : l'anglais du site pour l'exception du conseil, le "
-                         "prestataire et les écarts des télécommandes (Badges & TC, coprofirst#3702)"),
+    # catalogueAnglais (v3.157.0, tables 1.34.0, Badges & TC) : au plancher depuis v3.158.1 (#686), retirée.
 }

@@ -208,7 +208,8 @@ private let toutes = PagesParDefaut.toutes
 }
 
 /// L'exception du conseil, son commentaire et le prestataire se lisent dans les champs servis
-/// au-dessus du plancher (contrat 3.14.0, #3702, coprofirst-ios#690), une liste à la fois.
+/// (contrat 3.14.0, #3702, coprofirst-ios#690 ; par le type généré depuis v3.158.1, #686), une
+/// liste à la fois.
 @Test func lExceptionLeCommentaireEtLePrestataireSeLisentDansLesChampsServis() async throws {
     let parc = try await ServiceSimule(delai: .zero).parc(ServiceSimule.residence)
     #expect(parc.filter(\.exceptionCS).map(\.id) == ["vigik-1"])
@@ -217,7 +218,7 @@ private let toutes = PagesParDefaut.toutes
     #expect(parc.filter(\.parUnPrestataire).map(\.id) == ["telecommande-9"])
 }
 
-/// Au plancher (contrat 3.11.0), les champs manquent : ni pastille ni commentaire ; un
+/// Sans les champs (une liste qui ne les sert pas) : ni pastille ni commentaire ; un
 /// commentaire vide ou blanc n'en est pas un, rien ne s'affiche (coprofirst#3702).
 @Test func auPlancherNiExceptionNiCommentaireNiPrestataire() throws {
     let plancher = #"""
@@ -233,19 +234,17 @@ private let toutes = PagesParDefaut.toutes
     #expect(try FixturesBadgesCS.lu(.vigik, json: blanc).first?.commentaire == nil, "un commentaire blanc")
 }
 
-/// Les écarts des badges se lisent au plancher ; ceux des télécommandes derrière leur porte
-/// (contrat 3.14.0, #3702) — une installation antérieure n'a pas la route.
-@Test func lesEcartsDesTelecommandesAttendentLeurPorte() async throws {
-    var recente = ServiceSimule.residence
-    recente.versionContrat = "3.14.0"
-    var inconnue = ServiceSimule.residence
-    inconnue.versionContrat = nil
-    #expect(EcartsDuParc.types(servis: ServiceSimule.residence) == [.vigik])
-    #expect(EcartsDuParc.types(servis: inconnue) == [.vigik], "contrat illisible : porte fermée")
-    #expect(EcartsDuParc.types(servis: recente) == [.vigik, .telecommande])
+/// Les écarts des télécommandes (contrat 3.14.0, #3702), l'exception du conseil, le commentaire
+/// et le prestataire (3.14.0), et ce qu'un écart cite sans lot (3.15.0, #691) se lisent SANS
+/// porte ni relecture du corps depuis le plancher v3.158.1 (#686). Un plancher qui redescendrait
+/// sous 3.15.0 rouvrirait une route absente et des champs jetés : il faudrait remettre la porte
+/// et la greffe d'abord.
+@Test func lePlancherServeLesEcartsDuParcSansPorte() async throws {
+    #expect(VersionContrat.plancher >= VersionContrat(3, 15, 0), "porte et greffe retirées au plancher v3.158.1")
     let service = ServiceSimule(delai: .zero)
-    await #expect(throws: ErreurService.self) { try await service.ecarts(.telecommande, ServiceSimule.residence) }
-    #expect(try await service.ecarts(.telecommande, recente).map(\.code) == ["tc_prestataire_archive"])
+    #expect(try await service.ecarts(.telecommande, ServiceSimule.residence).map(\.code) == ["tc_prestataire_archive"])
+    let objets = try await service.ecarts(.telecommande, ServiceSimule.residence).flatMap(\.objets)
+    #expect(objets == ["télécommande TC-0050"], "ce qu'un écart cite sans lot, par le type généré")
 }
 
 /// Un écart du parc cite ses lots (ou le code de l'accès) sous son message, comme le site.
@@ -269,18 +268,14 @@ private let toutes = PagesParDefaut.toutes
     #expect(cite([], []) == nil)
 }
 
-/// `objets` se relit dans le corps servi (contrat 3.15.0) ; une installation au plancher ne
-/// le sert pas, et ce qu'elle cite reste dans `lots`.
-@Test func lesObjetsDUnEcartSeLisentAuDessusDuPlancher() throws {
+/// `objets` se lit par le type généré (contrat 3.15.0, au plancher depuis v3.158.1, #686) ;
+/// absent, aucun objet — ce qu'il cite reste dans `lots`.
+@Test func lesObjetsDUnEcartSeLisentParLeTypeGenere() throws {
     let json = #"[{"code": "a", "gravite": "info", "message": "m", "lots": ["12"], "objets": ["badge 7731"]},"#
         + #"{"code": "b", "gravite": "info", "message": "m"}]"#
-    let generes = try Relecture.generee([Components.Schemas.Constat].self, json: json)
-    #expect(ConstatDuLot.lus(generes, corps: Data(json.utf8)).map(\.objets) == [["badge 7731"], []])
-    #expect(ConstatDuLot.lus(generes, corps: nil).map(\.objets) == [[], []])
-    let plancher = #"[{"code": "a", "gravite": "info", "message": "m", "lots": ["badge 7731"]}]"#
-    let lus = try Relecture.generee([Components.Schemas.Constat].self, json: plancher)
-    let anciens = ConstatDuLot.lus(lus, corps: Data(plancher.utf8))
-    #expect(anciens.map(ConstatsDuLot.citation) == ["Lot badge 7731"])
+    let lus = try Relecture.generee([Components.Schemas.Constat].self, json: json).map(ConstatDuLot.init)
+    #expect(lus.map(\.objets) == [["badge 7731"], []])
+    #expect(lus.map(ConstatsDuLot.citation) == ["Lot 12" + Separateur.point + "badge 7731", nil])
 }
 
 /// Ce qu'un accès ouvre se dit par le lieu SERVI (`perimetre_libelle`, #130), jamais par

@@ -14,7 +14,7 @@ import Foundation
 /// nommée par le fichier des lots, n'a pas de compte et se range par son nom. Sans personne à
 /// nommer, le rang suit le dernier, et le nom est celui que le serveur sert (#661) : « — » pour
 /// un accès qui a un lot, « En stock » sans lot (`noms_des_porteurs`, coprofirst v3.153.2).
-/// Au-dessus du plancher (contrat 3.14.0, #3702, coprofirst-ios#690) : une exception du
+/// Depuis le contrat 3.14.0 (#3702, coprofirst-ios#690, au plancher depuis v3.158.1) : une exception du
 /// conseil et son commentaire, et une télécommande d'un prestataire, que `porteur_nom` nomme
 /// et que son nom range parmi les personnes.
 ///
@@ -67,7 +67,7 @@ enum FixturesBadgesCS {
 
     /// GET /acces/admin/constats-badges → `[Constat]` : les textes sont ceux du serveur
     /// (`utils/acces_constats`) ; les lots dans `lots`, un accès sans lot dans `objets`
-    /// (contrat 3.15.0, au-dessus du plancher, #691).
+    /// (contrat 3.15.0, #691, au plancher depuis v3.158.1).
     static let ecartsBadges = #"""
         [
           {"code": "badge_lot_sans_proprietaire", "gravite": "avertissement", "lots": ["12", "21"],
@@ -77,8 +77,8 @@ enum FixturesBadgesCS {
         ]
         """#
 
-    /// GET /acces/admin/constats-telecommandes → `[Constat]` (contrat 3.14.0, au-dessus du
-    /// plancher) : `utils/acces_constats_telecommandes`.
+    /// GET /acces/admin/constats-telecommandes → `[Constat]` (contrat 3.14.0, au
+    /// plancher depuis v3.158.1) : `utils/acces_constats_telecommandes`.
     static let ecartsTelecommandes = #"""
         [
           {"code": "tc_prestataire_archive", "gravite": "avertissement", "objets": ["télécommande TC-0050"],
@@ -94,19 +94,10 @@ enum FixturesBadgesCS {
         Reponse(nom: "ecartsTelecommandes", schema: "Constat", json: ecartsTelecommandes),
     ]
 
-    /// L'exception du conseil, son commentaire et le prestataire : servis au-dessus du plancher
-    /// (#3702, coprofirst-ios#690).
-    static let auDessus = AuDessusDuPlancher(
-        schema: "AccesAdminOut", champs: ["exception_cs", "commentaire", "prestataire_id"], contrat: "3.14.0")
-
-    /// Ce qu'un écart cite sans lot (#691).
-    static let objetsDesEcarts = AuDessusDuPlancher(schema: "Constat", champs: ["objets"], contrat: "3.15.0")
-
     /// Les écarts d'un type, lus comme le client généré les lit.
     static func ecartsLus(_ type: TypeAcces) throws -> [ConstatDuLot] {
         let json = type == .vigik ? ecartsBadges : ecartsTelecommandes
-        let generes = try Relecture.generee([Components.Schemas.Constat].self, json: json)
-        return ConstatDuLot.lus(generes, corps: Data(json.utf8))
+        return try Relecture.generee([Components.Schemas.Constat].self, json: json).map(ConstatDuLot.init)
     }
 
     /// Lu comme le client généré le lit, branché comme le service réel.
@@ -114,10 +105,9 @@ enum FixturesBadgesCS {
         try lu(.vigik, json: vigiks) + lu(.telecommande, json: telecommandes)
     }
 
-    /// Une liste servie, lue par le type généré puis relue dans son corps (#3702).
+    /// Une liste servie, lue par le type généré (#3702).
     static func lu(_ type: TypeAcces, json: String) throws -> [AccesDuParc] {
-        let generes = try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json)
-        return AccesDuParc.lus(type, generes, corps: Data(json.utf8))
+        try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json).map { AccesDuParc(type, $0) }
     }
 }
 #endif
