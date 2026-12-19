@@ -71,7 +71,7 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("cs.badges.ecarts.vigik").apparait(), "les écarts des badges")
         // Replié à l'ouverture, la liste reste sous les yeux ; il se déplie à la demande.
         app.deplier(app.elementAcces("cs.badges.ecarts.vigik.entete"))
-        XCTAssertFalse(app.elementAcces("cs.badges.ecarts.telecommande").exists, "au plancher, sans sa route")
+        XCTAssertTrue(app.elementAcces("cs.badges.ecarts.telecommande").apparait(), "au plancher depuis #686")
         LancementCaptures.capturer("cs-3-badges")
         app.toucher(recherche)
         recherche.typeText("alix")

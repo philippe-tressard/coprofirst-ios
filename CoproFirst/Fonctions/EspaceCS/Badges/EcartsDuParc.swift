@@ -20,14 +20,9 @@ struct EcartsDuParc: View {
     @State private var deplies: Set<TypeAcces> = []
     @Environment(\.palette) private var palette
 
-    /// Les types dont l'installation sert les écarts : les badges au plancher, les
-    /// télécommandes depuis le contrat 3.14.0 (`VersionContrat.constatsTelecommandes`).
-    nonisolated static func types(servis installation: Installation) -> [TypeAcces] {
-        TypeAcces.allCases.filter { $0 == .vigik || installation.sert(.constatsTelecommandes) }
-    }
-
     var body: some View {
-        let types = Self.types(servis: installation)
+        // Les badges et les télécommandes : au plancher depuis v3.158.1 (#686).
+        let types = TypeAcces.allCases
         VStack(alignment: .leading, spacing: 12) {
             ForEach(types) { type in
                 if let ecarts = lus[type], !ecarts.isEmpty {

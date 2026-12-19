@@ -1,5 +1,5 @@
 {
- "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN (de v3.157.0, au-dessus du plancher), tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
+ "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN, tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
  "catalogue": {
   "(dès le {date})": "(from {date})",
   "(facultatif, sauf pour « Mauvais »)": "(optional, except for “Poor”)",
