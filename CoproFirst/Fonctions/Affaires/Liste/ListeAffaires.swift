@@ -23,19 +23,14 @@ struct ListeAffaires: View {
                     switch ligne {
                     case .squelette:
                         CarteAffaireSquelette().rangeeDAffaire()
-                    case .affaire(let affaire):
-                        // Un bouton plutôt qu'un lien : une liste ajouterait son chevron à la carte.
-                        Button {
-                            ouvrir(affaire)
-                        } label: {
-                            CarteAffaire(affaire: affaire, archive: affaire.archivee)
+                    case .bandeauEpingle:
+                        BandeauEpingle.Titre().rangeeDAffaire(fond: BandeauEpingle.Fond())
+                    case .affaire(let affaire, let epinglee):
+                        if epinglee {
+                            carte(affaire).rangeeDAffaire(fond: BandeauEpingle.Fond())
+                        } else {
+                            carte(affaire).rangeeDAffaire()
                         }
-                        .buttonStyle(StyleCarte())
-                        .rangeeChoisie(AffaireAOuvrir(id: affaire.id))
-                        .rangeeDAffaire()
-                        .swipeActions(edge: .trailing) { actionArchiver(affaire) }
-                        .contextMenu { menu(affaire) }
-                        .accessibilityIdentifier("affaires.carte.\(affaire.numero)")
                     }
                 }
             } header: {
@@ -53,20 +48,41 @@ struct ListeAffaires: View {
         }
     }
 
+    /// Une carte de la liste — un bouton plutôt qu'un lien : une liste ajouterait son chevron.
+    private func carte(_ affaire: Affaire) -> some View {
+        Button {
+            ouvrir(affaire)
+        } label: {
+            CarteAffaire(affaire: affaire, archive: affaire.archivee)
+        }
+        .buttonStyle(StyleCarte())
+        .rangeeChoisie(AffaireAOuvrir(id: affaire.id))
+        .swipeActions(edge: .trailing) { actionArchiver(affaire) }
+        .contextMenu { menu(affaire) }
+        .accessibilityIdentifier("affaires.carte.\(affaire.numero)")
+    }
+
     private enum Ligne: Identifiable {
         case squelette(Int)
-        case affaire(Affaire)
+        case bandeauEpingle
+        /// `epinglee` : la carte se range sous le bandeau « Épinglé ».
+        case affaire(Affaire, epinglee: Bool)
 
         var id: String {
             switch self {
             case .squelette(let n): "squelette-\(n)"
-            case .affaire(let affaire): "affaire-\(affaire.id)"
+            case .bandeauEpingle: "bandeau-epingle"
+            case .affaire(let affaire, _): "affaire-\(affaire.id)"
             }
         }
     }
 
+    /// Les épinglées sous leur bandeau, puis le reste — hors d'une recherche (#701).
     private var lignes: [Ligne] {
-        etat.phase == .chargement ? (0..<4).map(Ligne.squelette) : etat.liste.map(Ligne.affaire)
+        guard etat.phase != .chargement else { return (0..<4).map(Ligne.squelette) }
+        let (epinglees, suite) = etat.liste.epingleesEnTete(recherche: etat.trouvees != nil)
+        let enTete = epinglees.isEmpty ? [] : [Ligne.bandeauEpingle] + epinglees.map { .affaire($0, epinglee: true) }
+        return enTete + suite.map { .affaire($0, epinglee: false) }
     }
 
     /// La recherche a trouvé des affaires archivées : on les propose, sans les imposer.
@@ -149,8 +165,13 @@ struct ListeAffaires: View {
 extension View {
     /// Une carte posée dans une liste : sans séparateur, sur le fond de la page.
     func rangeeDAffaire() -> some View {
+        rangeeDAffaire(fond: Color.clear)
+    }
+
+    /// La même, sur un fond de rangée (le bandeau « Épinglé », #701).
+    func rangeeDAffaire(fond: some View) -> some View {
         listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
+            .listRowBackground(fond)
             .listRowInsets(EdgeInsets(top: 6, leading: Mise.marge, bottom: 6, trailing: Mise.marge))
     }
 }

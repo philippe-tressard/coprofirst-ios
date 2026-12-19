@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// Une affaire dans la liste : date, titre, aperçu sur trois lignes, statut, qui la lit
-/// (#129), lieu et messages. Une affaire urgente porte un liseré rouge à gauche ; une archivée
+/// (#129), lieu, messages et épingle (#701). Une affaire urgente porte un liseré rouge à gauche ; une archivée
 /// s'atténue (« allure d'archive » du site), sans perdre le contraste de son texte.
 struct CarteAffaire: View {
     @Environment(\.palette) private var palette
@@ -40,11 +40,12 @@ struct CarteAffaire: View {
                 .font(.subheadline)
                 .foregroundStyle(palette.textMuted)
                 .lineLimit(3)
-            // Aux tailles d'accessibilité, le pied passe en colonne, comme l'en-tête.
+            // Aux tailles d'accessibilité, le pied passe en colonne, comme l'en-tête ; sinon ses
+            // éléments passent à la ligne au bord de la carte, jamais coupés en syllabes (#701).
             let pied =
                 tailleTexte.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                : AnyLayout(HStackLayout(spacing: 16))
+                : AnyLayout(RangeesQuiPassent(espacement: 12))
             pied {
                 PastilleStatut(statut: affaire.statut, libelle: affaire.statutLibelle)
                 PastilleLecture(lecture: affaire.lecture)
@@ -54,6 +55,14 @@ struct CarteAffaire: View {
                         Text(FormatsDuSite.nombre(messages)).monospacedDigit()
                     } icon: {
                         Image(systemName: "bubble.left.and.bubble.right")
+                    }
+                }
+                // 📌 La pastille reste sur la carte, sous le bandeau comme dans une recherche (#701).
+                if affaire.epingle {
+                    Label {
+                        Text("Épinglé")
+                    } icon: {
+                        Image(systemName: "pin.fill").foregroundStyle(palette.primary)
                     }
                 }
             }
@@ -92,6 +101,7 @@ struct CarteAffaire: View {
         if let lieu = affaire.lieu { morceaux.append(lieu) }
         if let lecture = Lecture.aMontrer(affaire.lecture) { morceaux.append(lecture.enClair()) }
         if let messages = affaire.messages { morceaux.append("\(messages) messages") }
+        if affaire.epingle { morceaux.append(Langue.texte("Épinglé")) }
         morceaux.append(TexteDuSite.apercu(affaire.apercu))
         return Text(morceaux.joined(separator: ", "))
     }

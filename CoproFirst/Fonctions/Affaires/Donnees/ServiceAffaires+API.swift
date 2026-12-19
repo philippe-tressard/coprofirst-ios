@@ -105,6 +105,7 @@ extension Affaire {
             peutDeplacer: ticket.peutDeplacerAuKanban ?? false, peutArchiver: ticket.peutArchiver ?? false)
         // « Qui la lit », servie (`lecture`, contrat 1.22.0, #129).
         lecture = ticket.lecture.map(Lecture.init)
+        epingle = ticket.epingle ?? false
     }
 }
 

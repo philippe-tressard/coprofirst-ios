@@ -27,6 +27,7 @@ enum FixturesDetailAffaire {
            "description": "<p>Une infiltration goutte au niveau -1, place 12. Le sol est <strong>glissant</strong>&nbsp;: un seau a été posé en attendant le plombier.</p><ol><li><p>Merci de contourner la zone, et de ne pas déplacer le seau posé sous la fuite ;</p></li><li><p>photos jointes ci-dessous.</p></li></ol><p>Le contrat d'entretien : <a href=\"https://www.example.org/contrat\">consulter</a>.</p>",
            "categorie": "sinistre", "categorie_libelle": "Sinistre", "statut": "en_cours",
            "statut_libelle": "Chez le syndic", "priorite": "haute", "urgente": true, "close": false,
+           "epingle": true,
            "colonne_kanban": "syndic", "nouveau": false, "nom_proprietaire": "",
            "cree_le": "2026-11-09T09:00:00Z", "auteur_nom": "Un résident du bâtiment A",
            "perimetre_cible": ["parking"], "perimetre_libelle": "Parking",
