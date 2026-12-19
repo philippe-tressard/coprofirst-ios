@@ -11,19 +11,32 @@ import SwiftUI
 struct PastilleOuSuisJe: ToolbarContent {
     let installation: Installation?
     var cloche = false
-    /// La largeur du nom : 150 pt seule dans la barre ; moins quand un élément occupe
-    /// la gauche (le logement du fil), sans quoi iOS replierait la pastille dans « … ».
-    var largeurNom: CGFloat = 150
+    /// La largeur du nom : `largeurSeule` seule dans la barre ; `largeurAvecVoisin` quand un
+    /// élément occupe la gauche (le logement du fil, l'action de la page), sans quoi iOS
+    /// replierait la pastille ou la cloche dans « … ».
+    var largeurNom: CGFloat = PastilleOuSuisJe.largeurSeule
+    /// L'action de la page (`ActionDeMenu`) est posée dans la même barre : à gauche, elle réduit
+    /// le nom — au carnet du pliable ouvert, la cloche se repliait dans « … » (#694).
+    var avecAction = false
+    nonisolated static let largeurSeule: CGFloat = 150
+    nonisolated static let largeurAvecVoisin: CGFloat = 104
     /// Lue ici, côté écran : dans la barre, UIKit plafonne la taille de texte.
     @Environment(\.dynamicTypeSize) private var taille
     /// Une fiche ouverte à côté d'une liste partage la barre de la page (#222) : la page
     /// y porte déjà la pastille et la cloche, la fiche ne les double pas.
     @Environment(\.dansLaColonneDeFiche) private var dansLaColonne
+    @Environment(\.colonneDeFiche) private var colonne
+
+    /// Le nom, à sa largeur : réduit quand l'action de la page occupe la gauche.
+    private var largeur: CGFloat {
+        let aDroite = TitreDeMenu.actionADroite(barreSurLaFiche: colonne?.barreSurLaFiche == true, taille: taille)
+        return avecAction && !aDroite ? min(largeurNom, Self.largeurAvecVoisin) : largeurNom
+    }
 
     var body: some ToolbarContent {
         if !dansLaColonne {
             ToolbarItem(placement: .topBarTrailing) {
-                Pastille(installation: installation, largeurNom: largeurNom, logoSeul: taille.isAccessibilitySize)
+                Pastille(installation: installation, largeurNom: largeur, logoSeul: taille.isAccessibilitySize)
             }
             if cloche, let installation { ClocheNotifications(installation: installation) }
         }

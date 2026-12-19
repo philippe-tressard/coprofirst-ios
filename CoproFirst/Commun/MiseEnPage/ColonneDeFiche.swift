@@ -28,9 +28,21 @@ final class ColonneDeFiche {
     private(set) var partage = Partage.parDefaut
     private(set) var contenu: Contenu?
     private var occupant: UUID?
+    /// La page et la fiche partagent UNE barre : celle de la colonne de `NavigationSplitView`
+    /// (iPad, barre latérale). Au carnet du pliable ouvert, la page a la sienne, à sa largeur.
+    let barreCommune: Bool
+
+    init(barreCommune: Bool = true) {
+        self.barreCommune = barreCommune
+    }
 
     /// Une liste occupe la colonne.
     var ouverte: Bool { occupant != nil }
+
+    /// La barre de la page court aussi sur la fiche ouverte à côté : son titre se pose en tête
+    /// (`TitreDeMenu`). Au carnet, la page garde sa barre à elle : le titre en tête y partageait
+    /// sa rangée avec la pastille et la cloche, « Activit… », « My resi… » (#694).
+    var barreSurLaFiche: Bool { ouverte && barreCommune }
 
     func ouvrir(par jeton: UUID, partage: Partage) {
         occupant = jeton
@@ -80,12 +92,13 @@ extension EnvironmentValues {
 /// fermée, la page prend toute la largeur.
 struct PageEtColonneDeFiche<Page: View>: View {
     let page: Page
-    @State private var colonne = ColonneDeFiche()
+    @State private var colonne: ColonneDeFiche
     @Environment(\.horizontalSizeClass) private var classe
     @Environment(\.palette) private var palette
 
-    init(@ViewBuilder page: () -> Page) {
+    init(barreCommune: Bool, @ViewBuilder page: () -> Page) {
         self.page = page()
+        _colonne = State(initialValue: ColonneDeFiche(barreCommune: barreCommune))
     }
 
     var body: some View {

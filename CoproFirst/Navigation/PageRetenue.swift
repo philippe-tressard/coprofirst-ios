@@ -21,7 +21,10 @@ struct PageRetenue: View {
             .id(fixe.id)
         } else if let page = pages.first(where: { $0.id == parcours.onglet }) ?? pages.first {
             // La page, et la colonne où ses listes ouvrent leurs fiches (`ListeEtFiche`, #222).
-            PageEtColonneDeFiche { EcranDePage(page: page, installation: installation) }
+            // Au carnet, la page et la fiche ont chacune leur barre (#694).
+            PageEtColonneDeFiche(barreCommune: parcours.presentation != .carnet) {
+                EcranDePage(page: page, installation: installation)
+            }
                 .id(page.id)
         }
     }

@@ -25,7 +25,7 @@ struct CommunauteView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { BandeauCommunaute(bandeau: $etat.bandeau) }
             .toolbar {
-                PastilleOuSuisJe(installation: installation, cloche: true)
+                PastilleOuSuisJe(installation: installation, cloche: true, avecAction: true)
                 ActionDeMenu { boutonCreer }
             }
             .sheet(item: $creation) { onglet in
