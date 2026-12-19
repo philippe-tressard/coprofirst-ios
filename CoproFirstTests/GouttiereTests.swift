@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import SwiftUI
 import Testing
-import UIKit
 
 @testable import CoproFirst
 
@@ -11,14 +11,11 @@ import UIKit
 /// comme `e2e/gouttiere-nature` du site : la police du mot (`caption2`, espacé), à la taille de
 /// texte ordinaire, réduite au plus de `Gouttiere.reductionMax` — l'espacement ne se réduit pas.
 struct GouttiereTests {
-    private static func tient(_ mot: String, poids: UIFont.Weight, espacement: CGFloat) -> Bool {
-        let taille = UIFont.preferredFont(
-            forTextStyle: .caption2, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)
-        ).pointSize
-        let police = UIFont.systemFont(ofSize: taille, weight: poids)
-        let lettres = (mot as NSString).size(withAttributes: [.font: police]).width
-        let espaces = espacement * CGFloat(mot.count)
-        return lettres * Gouttiere.reductionMax + espaces <= Gouttiere.largeurDeBase
+    /// Le mot tient dans la colonne, à la taille par défaut, réduit au plus de `reductionMax` —
+    /// la mesure même de `TexteSansCoupure`, qui le dessine.
+    private static func tient(_ mot: String, poids: Font.Weight, espacement: CGFloat) -> Bool {
+        let lettres = TexteSansCoupure.largeurDe(mot, en: .large, style: .caption2, poids: poids)
+        return lettres * Gouttiere.reductionMax + espacement * CGFloat(mot.count) <= Gouttiere.largeurDeBase
     }
 
     @Test(arguments: Langue.allCases)

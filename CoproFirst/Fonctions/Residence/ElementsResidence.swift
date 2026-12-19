@@ -21,8 +21,7 @@ struct Gouttiere: View {
     /// La largeur de la colonne, à la taille de texte ordinaire ; elle suit Dynamic Type.
     /// 52 pt coupaient « CONTRAT » en « CONTRA / T », « UPCOMING » en « UPCOM- / ING » (#695).
     static let largeurDeBase: CGFloat = 60
-    /// Un mot de la colonne tient sur UNE ligne, réduit au plus à ce facteur (l'espacement des
-    /// lettres ne se réduit pas). `GouttiereTests` mesure que chaque abrégé et la mention, en
+    /// Un mot de la colonne tient sur UNE ligne, réduit au plus à ce facteur (`TexteSansCoupure`). `GouttiereTests` mesure que chaque abrégé et la mention, en
     /// français et en anglais, y tiennent — comme `e2e/gouttiere-nature` du site.
     static let reductionMax: CGFloat = 0.85
     /// L'espacement des lettres de l'abrégé et de la mention, en points.
@@ -89,18 +88,11 @@ struct Gouttiere: View {
         }
     }
 
-    /// Un texte de la colonne, jamais coupé dans un mot : sur une ligne s'il y tient, sinon un
-    /// mot par ligne, chacun réduit au plus de `reductionMax` — « UPCOMING » servi se coupait
-    /// en « UPCOM- / ING » (#695).
-    static func sansCoupure(_ texte: String) -> some View {
-        ViewThatFits(in: .horizontal) {
-            Text(texte).lineLimit(1)
-            VStack(spacing: 0) {
-                ForEach(Array(texte.split(separator: " ").enumerated()), id: \.offset) { _, mot in
-                    Text(mot).lineLimit(1).minimumScaleFactor(reductionMax)
-                }
-            }
-        }
+    /// Un mot de la colonne, jamais coupé (`TexteSansCoupure`, réduit au besoin, #695).
+    private func sansCoupure(_ texte: String, poids: Font.Weight, espacement: CGFloat) -> some View {
+        TexteSansCoupure(
+            texte: texte, style: .caption2, alignement: .center, plancher: .xSmall, poids: poids,
+            espacement: espacement, reductionMax: Self.reductionMax)
     }
 
     /// `fmtDate` en trois morceaux — « 2 », « avr. », « 2026 » —, comme `partiesDate`.
@@ -117,10 +109,9 @@ struct Gouttiere: View {
                     .padding(.bottom, 4)
             }
             Image(systemName: nature.symbole).font(.footnote)
-            Self.sansCoupure(nature.abrege).font(.caption2.weight(.semibold)).tracking(Self.espacementAbrege)
+            sansCoupure(nature.abrege, poids: .semibold, espacement: Self.espacementAbrege)
             if let mention {
-                Self.sansCoupure(mention.uppercased())
-                    .font(.caption2.weight(.bold)).tracking(Self.espacementMention)
+                sansCoupure(mention.uppercased(), poids: .bold, espacement: Self.espacementMention)
                     .padding(.top, 2)
             }
         }

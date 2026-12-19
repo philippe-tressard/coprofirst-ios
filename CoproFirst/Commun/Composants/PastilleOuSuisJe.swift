@@ -27,10 +27,14 @@ struct PastilleOuSuisJe: ToolbarContent {
     @Environment(\.dansLaColonneDeFiche) private var dansLaColonne
     @Environment(\.colonneDeFiche) private var colonne
 
-    /// Le nom, à sa largeur : réduit quand l'action de la page occupe la gauche.
+    /// Le nom, à sa largeur : réduit quand l'action de la page occupe la gauche. La colonne ne
+    /// se lit QUE pour une page qui a une action : lue partout, la barre du Fil dépendait de
+    /// l'ouverture de la colonne, et au carnet sur iPad la fiche demandée au lancement manquait
+    /// (`CarnetUITests`, rouge 3 passages sur 3 au poste, vert 4 sur 4 une fois bornée, #695).
     private var largeur: CGFloat {
+        guard avecAction else { return largeurNom }
         let aDroite = TitreDeMenu.actionADroite(barreSurLaFiche: colonne?.barreSurLaFiche == true, taille: taille)
-        return avecAction && !aDroite ? min(largeurNom, Self.largeurAvecVoisin) : largeurNom
+        return aDroite ? largeurNom : min(largeurNom, Self.largeurAvecVoisin)
     }
 
     var body: some ToolbarContent {
