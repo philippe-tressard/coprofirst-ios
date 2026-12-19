@@ -108,8 +108,9 @@ final class CommunauteUITests: XCTestCase {
             "la cloche dit 12 non lues — lu : \(cloche.label) / \(cloche.value ?? "")")
         Thread.sleep(forTimeInterval: 3)  // la pastille de la barre apparaît en fondu
         capture("7b-cloche")
-        app.toucher(cloche)
         let tout = el(app, "notifications.toutMarquerLu")
+        // Jusqu'à la feuille (#708) : la cloche touchée sous charge, la feuille jamais montée.
+        app.toucher(cloche, jusqua: tout)
         // La feuille monte en glissant : « se touche » s'attend comme un état, pas une
         // lecture unique (main 865eed4 rouge sur un runner lent, #123).
         XCTAssertTrue(tout.apparait())
@@ -130,8 +131,8 @@ final class CommunauteUITests: XCTestCase {
         let app = lancer()
         app.ouvrirDansPlus("Communauté", jusqua: el(app, "sondage.12"))
         XCTAssertTrue(el(app, "sondage.12").apparait())
-        app.toucher(el(app, "cloche"))
         let modifier = el(app, "notifications.modifier")
+        app.toucher(el(app, "cloche"), jusqua: modifier)
         XCTAssertTrue(modifier.apparait())
         XCTAssertTrue(modifier.isHittable, "« Modifier » se voit et se touche, en haut")
         app.toucher(modifier)
@@ -178,8 +179,8 @@ final class CommunauteUITests: XCTestCase {
     func testLesLuesSeSupprimentDUnGeste() throws {
         let app = lancer()
         XCTAssertTrue(el(app, "cloche").apparait())
-        app.toucher(el(app, "cloche"))
         let lues = el(app, "notifications.supprimerLues")
+        app.toucher(el(app, "cloche"), jusqua: lues)
         XCTAssertTrue(lues.apparait(), "le geste se voit dès l'ouverture, en tête de la liste")
         XCTAssertTrue(lues.isHittable, "et se touche, sans passer par « Modifier »")
         XCTAssertGreaterThanOrEqual(lues.frame.height, 44, "une cible tactile entière")
@@ -229,7 +230,7 @@ final class CommunauteUITests: XCTestCase {
     func testUneGrandeSelectionSeSupprimeEntiere() throws {
         let app = LancementCaptures.lancer(arguments: ["-notifications", "520"])
         XCTAssertTrue(el(app, "cloche").apparait())
-        app.toucher(el(app, "cloche"))
+        app.toucher(el(app, "cloche"), jusqua: el(app, "notifications.modifier"))
         supprimerToutesLesNotifications(app, nombre: "520", capture: "8f-notifications-grande-selection")
         XCTAssertTrue(texte(app, "Aucune notification").apparait(), "les 520 sont parties")
         XCTAssertFalse(el(app, "notifications.echec").exists, "et aucune erreur ne s'affiche")
@@ -242,7 +243,7 @@ final class CommunauteUITests: XCTestCase {
     func testUneGrandeSuppressionInterrompueLeDit() throws {
         let app = LancementCaptures.lancer(arguments: ["-notifications", "520", "-panne-suppression", "2"])
         XCTAssertTrue(el(app, "cloche").apparait())
-        app.toucher(el(app, "cloche"))
+        app.toucher(el(app, "cloche"), jusqua: el(app, "notifications.modifier"))
         supprimerToutesLesNotifications(app, nombre: "520")
         XCTAssertTrue(
             lu(app, "notifications.echec", contient: "sur 520 ont été supprimées"),
