@@ -1164,16 +1164,6 @@
         }
       }
     },
-    "AFF." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CASE"
-          }
-        }
-      }
-    },
     "AG" : {
       "localizations" : {
         "en" : {
@@ -5280,6 +5270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Browsing data erased."
+          }
+        }
+      }
+    },
+    "DOSS." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CASE"
           }
         }
       }

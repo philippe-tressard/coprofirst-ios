@@ -116,9 +116,8 @@ final class CarnetUITests: XCTestCase {
     @MainActor
     func testPincerOuvreLaSemaineEtEcarterRameneAuJour() throws {
         let app = lancer()
-        let pageDuJour = app.elementAcces("carnet.jour")
-        XCTAssertTrue(pageDuJour.apparait(), "la page du jour")
-        pageDuJour.pinch(withScale: 0.4, velocity: -1)
+        XCTAssertTrue(app.elementAcces("carnet.jour").apparait(), "la page du jour")
+        pincerLaPageDuJour(app)
 
         let semaine = app.elementAcces("carnet.semaine")
         XCTAssertTrue(semaine.apparait(), "pincer : la semaine")
@@ -133,11 +132,21 @@ final class CarnetUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("carnet.veille").apparait(), "écarter : la page du jour")
         XCTAssertTrue(semaine.disparait())
 
-        app.elementAcces("carnet.jour").pinch(withScale: 0.4, velocity: -1)
+        pincerLaPageDuJour(app)
         XCTAssertTrue(semaine.apparait(), "la semaine, de nouveau")
         app.toucher(duJour)
         XCTAssertTrue(app.elementAcces("carnet.veille").apparait(), "une carte touchée : la page de son jour")
         XCTAssertTrue(semaine.disparait())
+    }
+
+    /// Pincer la page du jour par sa première carte d'aujourd'hui, entière sous la barre : le
+    /// geste est posé sur le défilement de la page, qu'un grand titre fait courir SOUS la barre
+    /// — pincé par son cadre, XCUITest partait sur le logement de la barre (#695).
+    @MainActor
+    private func pincerLaPageDuJour(_ app: XCUIApplication) {
+        let carte = app.elementAcces("fil.ticket_ouvert:41")
+        XCTAssertTrue(carte.apparait(), "une carte du jour, à pincer")
+        carte.pinch(withScale: 0.4, velocity: -1)
     }
 
     /// Le jour d'aujourd'hui tel que l'app l'écrit (`jourISO`, à Paris) et tel qu'elle prend sa

@@ -52,7 +52,7 @@ struct AffairesView: View {
             DetailAffaireView(id: cible.id, installation: installation)
         }
         .toolbar {
-            PastilleOuSuisJe(installation: installation, cloche: true)
+            PastilleOuSuisJe(installation: installation, cloche: true, avecAction: true)
             ActionDeMenu { boutonNouvelle }
         }
         .sheet(isPresented: $nouvelle) {

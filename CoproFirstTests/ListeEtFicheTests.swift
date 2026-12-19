@@ -58,17 +58,30 @@ struct ListeEtFicheTests {
     /// Le titre d'un menu se règle par UN modificateur, la colonne ouverte ou non (#279) :
     /// un `if` donnait deux identités à la page, qui bouclait en s'ouvrant.
     @MainActor @Test func leTitreDeMenuSuitLaColonneEtLaTaille() {
-        #expect(TitreDeMenu.mode(colonneOuverte: true, taille: .large) == .enTete, "une fiche à côté")
-        #expect(TitreDeMenu.mode(colonneOuverte: true, taille: .accessibility3) == .enTete)
-        #expect(TitreDeMenu.mode(colonneOuverte: false, taille: .large) == .grand)
-        #expect(TitreDeMenu.mode(colonneOuverte: false, taille: .accessibility3) == .enLigne, "le très grand texte")
+        #expect(TitreDeMenu.mode(barreSurLaFiche: true, taille: .large) == .enTete, "une fiche à côté")
+        #expect(TitreDeMenu.mode(barreSurLaFiche: true, taille: .accessibility3) == .enTete)
+        #expect(TitreDeMenu.mode(barreSurLaFiche: false, taille: .large) == .grand)
+        #expect(TitreDeMenu.mode(barreSurLaFiche: false, taille: .accessibility3) == .enLigne, "le très grand texte")
+    }
+
+    /// Au carnet du pliable ouvert, la page a sa barre à elle : une fiche ouverte à côté ne
+    /// pose pas son titre en tête, où il partageait sa rangée avec la pastille (#694).
+    @MainActor @Test func auCarnetLeTitreGardeSaLigneLaFicheOuverte() {
+        let carnet = ColonneDeFiche(barreCommune: false)
+        let ipad = ColonneDeFiche()
+        let jeton = UUID()
+        carnet.ouvrir(par: jeton, partage: .proportion(0.5))
+        ipad.ouvrir(par: jeton, partage: .parDefaut)
+        #expect(!carnet.barreSurLaFiche && ipad.barreSurLaFiche)
+        #expect(TitreDeMenu.mode(barreSurLaFiche: carnet.barreSurLaFiche, taille: .large) == .grand)
+        #expect(TitreDeMenu.mode(barreSurLaFiche: ipad.barreSurLaFiche, taille: .large) == .enTete)
     }
 
     /// Le titre en tête, l'action de la page passe à droite : iOS 26 retire la gauche (#223).
     @MainActor @Test func lActionDeMenuPasseADroiteQuandLeTitreEstEnTete() {
-        #expect(TitreDeMenu.actionADroite(colonneOuverte: true, taille: .large), "une fiche à côté")
-        #expect(!TitreDeMenu.actionADroite(colonneOuverte: false, taille: .large))
-        #expect(!TitreDeMenu.actionADroite(colonneOuverte: false, taille: .accessibility3))
+        #expect(TitreDeMenu.actionADroite(barreSurLaFiche: true, taille: .large), "une fiche à côté")
+        #expect(!TitreDeMenu.actionADroite(barreSurLaFiche: false, taille: .large))
+        #expect(!TitreDeMenu.actionADroite(barreSurLaFiche: false, taille: .accessibility3))
     }
 
     /// Une liste qui disparaît après l'apparition de la suivante ne ferme pas la colonne

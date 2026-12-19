@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// Le filtre « Suivi » en pastilles : « Toutes », puis les états présents — le
+/// Le filtre « Suivi » en pastilles : « Tous » (les dossiers, comme le site, #695), puis les états présents — le
 /// compte n'apparaît que sur la pastille retenue.
 struct PastillesDeSuivi: View {
     @Bindable var etat: EtatAffaires
@@ -12,7 +12,7 @@ struct PastillesDeSuivi: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                pastille(Langue.texte("Toutes"), code: nil)
+                pastille(Langue.texte("Tous"), code: nil)
                 ForEach(etat.optionsDeSuivi) { option in
                     pastille(option.libelle, code: option.code)
                 }

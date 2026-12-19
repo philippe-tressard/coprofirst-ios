@@ -32,7 +32,7 @@ struct FilView: View {
     /// partage la rangée de la barre — iOS y coinçait le titre, et iOS 26 y retirait le
     /// logement (`PastilleLogement`, #279). Il passe alors sous le titre.
     private var logementDansLaBarre: Bool {
-        TitreDeMenu.mode(colonneOuverte: colonne?.ouverte == true, taille: taille) == .grand
+        TitreDeMenu.mode(barreSurLaFiche: colonne?.barreSurLaFiche == true, taille: taille) == .grand
     }
 
     private enum Phase: Equatable {

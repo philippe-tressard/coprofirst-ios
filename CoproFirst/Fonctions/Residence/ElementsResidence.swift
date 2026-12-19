@@ -16,10 +16,20 @@ struct Gouttiere: View {
     /// Sous l'abrégé, en capitales grises (`.a-venir` du site) ; servie, jamais calculée ici.
     var mention: String?
     @Environment(\.palette) private var palette
-    @ScaledMetric(relativeTo: .caption) private var largeur: CGFloat = 52
+    @ScaledMetric(relativeTo: .caption) private var largeur: CGFloat = Gouttiere.largeurDeBase
+
+    /// La largeur de la colonne, à la taille de texte ordinaire ; elle suit Dynamic Type.
+    /// 52 pt coupaient « CONTRAT » en « CONTRA / T », « UPCOMING » en « UPCOM- / ING » (#695).
+    static let largeurDeBase: CGFloat = 60
+    /// Un mot de la colonne tient sur UNE ligne, réduit au plus à ce facteur (`TexteSansCoupure`). `GouttiereTests` mesure que chaque abrégé et la mention, en
+    /// français et en anglais, y tiennent — comme `e2e/gouttiere-nature` du site.
+    static let reductionMax: CGFloat = 0.85
+    /// L'espacement des lettres de l'abrégé et de la mention, en points.
+    static let espacementAbrege: CGFloat = 0.4
+    static let espacementMention: CGFloat = 0.6
 
     /// Les natures que la résidence montre ; pictogramme SF et abrégé du site.
-    enum Nature {
+    enum Nature: CaseIterable {
         case plan, reglement, assemblee, diagnostic, regle, contrat, intervention, affaire
         /// Une origine servie que l'app ne connaît pas (#450) : ni affaire ni contrat — rien d'affirmé.
         case autre
@@ -41,16 +51,20 @@ struct Gouttiere: View {
         /// L'abrégé du site, dans la langue appliquée (#540) : la colonne est étroite ; l'anglais
         /// prend la forme courte du glossaire quand il en a une (« AG » → « MEETING », #552), et
         /// tient dans la largeur de « CONTRACT ».
-        var abrege: String {
+        var abrege: String { abrege(dans: nil) }
+
+        /// L'abrégé dans `langue` (la langue appliquée si `nil`) — un dossier : « DOSS. »,
+        /// celui du site (`tickets-categories.ts`), plus « AFF. » (#695).
+        func abrege(dans langue: Langue?) -> String {
             switch self {
-            case .plan: Langue.texte("PLAN")
-            case .reglement, .regle: Langue.texte("RÈGL.")
-            case .assemblee: Langue.texte("AG")
-            case .diagnostic: Langue.texte("DIAG.")
-            case .contrat: Langue.texte("CONTRAT")
-            case .intervention: Langue.texte("INTERV.")
-            case .affaire: Langue.texte("AFF.")
-            case .autre: Langue.texte("AUTRE")
+            case .plan: Langue.texte("PLAN", dans: langue)
+            case .reglement, .regle: Langue.texte("RÈGL.", dans: langue)
+            case .assemblee: Langue.texte("AG", dans: langue)
+            case .diagnostic: Langue.texte("DIAG.", dans: langue)
+            case .contrat: Langue.texte("CONTRAT", dans: langue)
+            case .intervention: Langue.texte("INTERV.", dans: langue)
+            case .affaire: Langue.texte("DOSS.", dans: langue)
+            case .autre: Langue.texte("AUTRE", dans: langue)
             }
         }
     }
@@ -74,6 +88,13 @@ struct Gouttiere: View {
         }
     }
 
+    /// Un mot de la colonne, jamais coupé (`TexteSansCoupure`, réduit au besoin, #695).
+    private func sansCoupure(_ texte: String, poids: Font.Weight, espacement: CGFloat) -> some View {
+        TexteSansCoupure(
+            texte: texte, style: .caption2, alignement: .center, plancher: .xSmall, poids: poids,
+            espacement: espacement, reductionMax: Self.reductionMax)
+    }
+
     /// `fmtDate` en trois morceaux — « 2 », « avr. », « 2026 » —, comme `partiesDate`.
     nonisolated static func parties(_ date: Date) -> [String] {
         FormatsDuSite.date(date).split(whereSeparator: \.isWhitespace).map(String.init)
@@ -88,10 +109,9 @@ struct Gouttiere: View {
                     .padding(.bottom, 4)
             }
             Image(systemName: nature.symbole).font(.footnote)
-            Text(nature.abrege).font(.caption2.weight(.semibold)).tracking(0.4)
+            sansCoupure(nature.abrege, poids: .semibold, espacement: Self.espacementAbrege)
             if let mention {
-                Text(mention.uppercased()).font(.caption2.weight(.bold)).tracking(0.6)
-                    .multilineTextAlignment(.center)
+                sansCoupure(mention.uppercased(), poids: .bold, espacement: Self.espacementMention)
                     .padding(.top, 2)
             }
         }
