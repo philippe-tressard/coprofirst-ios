@@ -68,10 +68,19 @@ extension XCUIApplication {
     /// peut passer sous le bord de la feuille, à mi-hauteur sur l'iPad, « touchable » pour XCUITest et
     /// touché hors d'elle (#685). Il s'amène donc ENTIER dans la PLUS PETITE liste qui le porte (une
     /// liste englobante, la page sous la feuille, le dirait entier).
+    ///
+    /// Le menu peut aussi avoir QUITTÉ l'arbre (#713) : poussé sous l'écran par la ligne ajoutée, il
+    /// n'existe plus, la liste ne créant pas ce qu'elle n'affiche pas. Toute lecture de ses propriétés
+    /// (`identifier`, `frame`) levait alors « Failed to get matching snapshot », une erreur que rien ne
+    /// rattrape (main 42da201 et 60e847c). Il revient donc dans l'arbre AVANT d'être lu.
     @MainActor
     private func presenterLeMenu(
         _ menu: XCUIElement, offrant choix: XCUIElement, file: StaticString, line: UInt
     ) -> Bool {
+        guard amener(menu, essais: 6, jusqua: { true }) else {
+            XCTFail("le menu \(menu) introuvable, même en faisant défiler la feuille (#713)", file: file, line: line)
+            return false
+        }
         let liste = collectionViews.containing(.any, identifier: menu.identifier).allElementsBoundByIndex
             .min { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
         amener(menu, essais: 6) {
