@@ -62,6 +62,10 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # lue avec le dossier, décidée par l'encart de la fiche (`PropositionReclassement`).
     "reclassement": ("v4.6.0", "la proposition de reclassement d'un dossier Bug",
                      ("/tickets/{ticket_id}/reclassement",)),
+    # Un badge du lot confié à une personne extérieure, ou repris (coprofirst#3777, #720) : offert
+    # dans Mes lots & accès sur `peut_confier`, relu dans le corps servi (`ConfiablesServis`).
+    "personneExterieure": ("v4.7.0", "un badge du lot confié à une personne extérieure",
+                           ("/acces/{type_cle}/{objet_id}/personne-exterieure",)),
 }
 
 
