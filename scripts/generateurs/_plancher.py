@@ -25,13 +25,12 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v3.158.1"
+VERSION = "v4.5.0"
 RAISON = (
-    "contrat 3.15.0 : demo.coprofirst.fr et 5hostachy.fr servent tous deux le contrat 3.16.0 (v3.159.5), "
-    "mesuré le 19/12/2026 à 06:33 (`version_contrat` de GET /config, #83) ; aucune installation connue "
-    "sous 3.15.0. Il porte le constat des télécommandes (/acces/admin/constats-telecommandes, "
-    "coprofirst#3698, #3702) et les champs du parc (AccesAdminOut, Constat.objets), lus désormais par le "
-    "type généré (#686, le pendant d'android#619) : suivi du serveur v3.158.1"
+    "contrat 3.16.0 : demo.coprofirst.fr (v4.3.3) sert le contrat 3.16.0 et 5hostachy.fr (v4.6.0) le "
+    "3.17.0, mesuré le 20/12/2026 (`version_contrat` de GET /config, #83) ; aucune installation connue "
+    "sous 3.16.0. v4.5.0 est la release la plus récente à ce contrat (concordance --montee, #716). "
+    "Il porte `modifie_par_nom`, un champ facultatif : rien de retiré, rien de devenu requis"
 )
 
 #: Les PIÈCES JOINTES lues au-dessus du plancher : pièce → (version publiée, raison). Seulement
