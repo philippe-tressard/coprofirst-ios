@@ -59,17 +59,23 @@ extension ServiceAPI: ServiceAcces {
 
     func mesAcces(_ type: TypeAcces, dans installation: Installation) async throws -> [AccesDetenu] {
         let client = client(installation.adresse)
+        // Le corps gardé : la personne extérieure et `peut_confier` s'y relisent au-dessus du
+        // plancher (contrat 3.18.0, #720). Le type d'un accès est celui de la ROUTE appelée :
+        // `AccesPorteur` ne le porte pas.
         switch type {
         case .vigik:
-            switch try await appeler({ try await client.getAccesMesVigiks() }) {
-            // Le type d'un accès est celui de la ROUTE appelée : `AccesPorteur` ne le porte pas.
-            case .ok(let ok): return try ok.body.json.map { AccesDetenu($0, type: .vigik) }
+            let servie = try await appeler { try await CorpsServi.garder { try await client.getAccesMesVigiks() } }
+            switch servie.sortie {
+            case .ok(let ok): return AccesDetenu.lus(.vigik, try ok.body.json, corps: servie.corps)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
             }
         case .telecommande:
-            switch try await appeler({ try await client.getAccesMesTelecommandes() }) {
-            case .ok(let ok): return try ok.body.json.map { AccesDetenu($0, type: .telecommande) }
+            let servie = try await appeler {
+                try await CorpsServi.garder { try await client.getAccesMesTelecommandes() }
+            }
+            switch servie.sortie {
+            case .ok(let ok): return AccesDetenu.lus(.telecommande, try ok.body.json, corps: servie.corps)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
             }
@@ -204,6 +210,19 @@ extension AccesDetenu {
         self.init(
             id: acces.id, code: acces.code, statut: acces.statut.brute, type: type.rawValue,
             chezLocataire: acces.chezLocataire, bailId: acces.bailId)
+    }
+
+    /// Une liste DÉTENUE, par le type généré — le MÊME branchement pour le service réel et
+    /// l'API simulée. `corps` : la liste telle que servie, où se relisent la personne
+    /// extérieure et `peut_confier` (contrat 3.18.0, #720) ; au plancher, ni l'une ni l'autre.
+    static func lus(_ type: TypeAcces, _ generes: [Components.Schemas.AccesPorteur], corps: Data?) -> [AccesDetenu] {
+        let servis = ConfiablesServis(corps: corps)
+        return generes.map { lu in
+            var acces = AccesDetenu(lu, type: type)
+            acces.personneExterieure = servis.personne(lu.id)
+            acces.peutConfier = servis.peutConfier(lu.id)
+            return acces
+        }
     }
 
     /// Un accès CONFIÉ par un bailleur (`AccesOut`, qui porte son type).

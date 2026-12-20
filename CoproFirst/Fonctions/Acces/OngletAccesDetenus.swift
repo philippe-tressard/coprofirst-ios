@@ -60,6 +60,9 @@ private struct ContenuAcces: View {
     let service: any ServiceAcces
     let recharger: () -> Void
     @State private var aSignaler: AccesDetenu?
+    /// La feuille « Confier » ouverte, et l'accès que la personne extérieure rend (#720).
+    @State private var aConfier: AccesDetenu?
+    @State private var aReprendre: AccesDetenu?
     @State private var erreur: String?
 
     init(
@@ -90,7 +93,10 @@ private struct ContenuAcces: View {
                         VStack(spacing: 0) {
                             ForEach(Array(detenus.enumerated()), id: \.element.id) { rang, acces in
                                 if rang > 0 { Divider().padding(.vertical, 8) }
-                                LigneAcces(acces: acces) { aSignaler = acces }
+                                LigneAcces(
+                                    acces: acces, confiable: acces.confiable(dans: installation),
+                                    signaler: { aSignaler = acces }, confier: { aConfier = acces },
+                                    reprendre: { aReprendre = acces })
                             }
                         }
                     }
@@ -113,6 +119,46 @@ private struct ContenuAcces: View {
                 .accessibilityIdentifier("acces.perdu.confirmer")
             Button(TextesAcces.annuler, role: .cancel) { aSignaler = nil }
         }
+        .confirmationDialog(
+            TextesPersonneExterieure.reprendreQuestion,
+            isPresented: Binding(get: { aReprendre != nil }, set: { if !$0 { aReprendre = nil } }),
+            titleVisibility: .visible,
+            presenting: aReprendre
+        ) { acces in
+            Button(TextesPersonneExterieure.reprendre, role: .destructive) { Task { await reprendre(acces) } }
+                .accessibilityIdentifier("acces.reprendre.confirmer")
+            Button(TextesAcces.annuler, role: .cancel) { aReprendre = nil }
+        }
+        .sheet(item: $aConfier, onDismiss: { etat.avis.feuilleFermee() }, content: { acces in
+            ConfierAccesView(acces: acces, installation: installation, service: service) { phrase in
+                etat.avis.direApresFermeture(phrase)
+                Task { await relire() }
+            }
+            .feuilleACrans()
+        })
+    }
+
+    /// Elle a rendu l'accès : sa fiche s'efface au serveur, la liste se relit (#720).
+    private func reprendre(_ acces: AccesDetenu) async {
+        aReprendre = nil
+        do {
+            try await service.reprendre(acces, dans: installation)
+            erreur = nil
+            etat.annoncer(TextesPersonneExterieure.repris)
+            await relire()
+        } catch {
+            erreur = ErreurService.depuis(error).phrase
+        }
+    }
+
+    /// Après un accès confié ou repris, les deux listes se relisent au serveur, comme le site
+    /// (`relireMesBadges`) : il a aussi retiré l'accès de la main du compte. Un échec garde la
+    /// liste d'avant ; le geste, lui, est fait.
+    private func relire() async {
+        guard let lues = try? await DonneesAcces.lire(installation, service: service, droits: etat.droits) else {
+            return
+        }
+        withAnimation(.snappy(duration: 0.25)) { donnees = lues }
     }
 
     private func signaler(_ acces: AccesDetenu) async {
@@ -136,20 +182,64 @@ private struct ContenuAcces: View {
             }
             erreur = nil
             etat.annoncer(TextesAcces.signalementEnregistre)
+            // Perdu, il n'est plus en main de personne : le serveur a effacé la fiche de la
+            // personne extérieure (#720) — la liste se relit pour ne plus la montrer.
+            if acces.personneExterieure != nil { await relire() }
         } catch {
             erreur = ErreurService.depuis(error).phrase
         }
     }
 }
 
-/// Une ligne : le code en chasse fixe, son statut, et « Signaler perdu » s'il est actif.
+/// Une ligne : le code en chasse fixe, son statut, et « Signaler perdu » s'il est actif ; sous
+/// elle, la personne extérieure qui l'a en main, et les gestes « Confier », « Modifier la
+/// personne », « Reprendre » quand le serveur les permet (#720, `MesAcces.svelte`).
 private struct LigneAcces: View {
     let acces: AccesDetenu
+    let confiable: Bool
     let signaler: () -> Void
+    let confier: () -> Void
+    let reprendre: () -> Void
     @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var taille
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ligne
+            if let personne = acces.personneExterieure {
+                MentionPersonneExterieure(personne: personne)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("acces.personne.\(acces.id)")
+            }
+            if confiable {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { gestes }
+                    VStack(alignment: .leading, spacing: 0) { gestes }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// « Confier » ou « Modifier la personne », puis « Reprendre » si quelqu'un l'a en main.
+    @ViewBuilder
+    private var gestes: some View {
+        let confiee = acces.personneExterieure != nil
+        geste(confiee ? TextesPersonneExterieure.modifier : TextesPersonneExterieure.confier, "confier", confier)
+        if confiee { geste(TextesPersonneExterieure.reprendre, "reprendre", reprendre) }
+    }
+
+    private func geste(_ libelle: String, _ identifiant: String, _ action: @escaping () -> Void) -> some View {
+        Button(libelle, action: action)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(palette.primary)
+            .frame(minHeight: Mise.cible)
+            .gesteEnLigne()
+            .accessibilityIdentifier("acces.\(identifiant).\(acces.id)")
+    }
+
+    @ViewBuilder
+    private var ligne: some View {
         let statut = LibellesAcces.statutAcces(acces.statut)
         let disposition =
             taille.isAccessibilitySize

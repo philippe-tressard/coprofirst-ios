@@ -52,6 +52,10 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     /// seul, jamais au porteur (`AccesDetenu` ne le porte pas).
     var commentaire: String?
 
+    /// La personne extérieure qui l'a en main (`personne_exterieure`, contrat 3.18.0, au-dessus
+    /// du plancher, #720) : sans porteur, le badge reste au lot ; une mention la nomme.
+    var personneExterieure: PersonneExterieure?
+
     /// Ce que l'accès ouvre, à montrer : le lieu servi (`""` → rien).
     var lieu: String? { LieuServi.lieu(perimetreLibelle) }
 
@@ -68,8 +72,11 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
 extension ServiceAPI: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         let client = client(installation.adresse)
-        async let vigiks = appeler { try await client.getAccesAdminVigiks() }
-        async let telecommandes = appeler { try await client.getAccesAdminTelecommandes() }
+        // Le corps gardé : la personne extérieure s'y relit au-dessus du plancher (contrat 3.18.0, #720).
+        async let vigiks = appeler { try await CorpsServi.garder { try await client.getAccesAdminVigiks() } }
+        async let telecommandes = appeler {
+            try await CorpsServi.garder { try await client.getAccesAdminTelecommandes() }
+        }
         return try Self.lus(.vigik, await vigiks) + Self.lus(.telecommande, await telecommandes)
     }
 
@@ -92,20 +99,20 @@ extension ServiceAPI: ServiceBadgesCS {
     }
 
     private static func lus(
-        _ type: TypeAcces, _ sortie: Operations.GetAccesAdminVigiks.Output
+        _ type: TypeAcces, _ servie: (sortie: Operations.GetAccesAdminVigiks.Output, corps: Data?)
     ) throws -> [AccesDuParc] {
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map { AccesDuParc(type, $0) }
+        switch servie.sortie {
+        case .ok(let ok): return AccesDuParc.lus(type, try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
     }
 
     private static func lus(
-        _ type: TypeAcces, _ sortie: Operations.GetAccesAdminTelecommandes.Output
+        _ type: TypeAcces, _ servie: (sortie: Operations.GetAccesAdminTelecommandes.Output, corps: Data?)
     ) throws -> [AccesDuParc] {
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map { AccesDuParc(type, $0) }
+        switch servie.sortie {
+        case .ok(let ok): return AccesDuParc.lus(type, try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -131,13 +138,32 @@ extension AccesDuParc {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .flatMap { $0.isEmpty ? nil : $0 }
     }
+
+    /// Une liste servie, par le type généré — le MÊME branchement pour le service réel et
+    /// l'API simulée. `corps` : la liste telle que servie, où se relit la personne extérieure
+    /// (contrat 3.18.0, #720) ; au plancher, aucune mention.
+    static func lus(_ type: TypeAcces, _ generes: [Components.Schemas.AccesAdminOut], corps: Data?) -> [AccesDuParc] {
+        let servis = ConfiablesServis(corps: corps)
+        return generes.map { lu in
+            var acces = AccesDuParc(type, lu)
+            acces.personneExterieure = servis.personne(lu.id)
+            return acces
+        }
+    }
 }
 
 #if DEBUG
 extension ServiceSimule: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         try await Task.sleep(for: .milliseconds(350))
-        return try FixturesBadgesCS.parcLu()
+        let parc = try FixturesBadgesCS.parcLu()
+        // Une résidence sous le contrat 3.18.0 ne sert pas la personne extérieure (#720).
+        guard !installation.sert(.personneExterieure) else { return parc }
+        return parc.map { acces in
+            var plancher = acces
+            plancher.personneExterieure = nil
+            return plancher
+        }
     }
 
     func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot] {

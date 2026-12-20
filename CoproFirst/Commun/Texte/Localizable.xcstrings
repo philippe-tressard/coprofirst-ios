@@ -2984,6 +2984,26 @@
         }
       }
     },
+    "Badge confié" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access fob handed over"
+          }
+        }
+      }
+    },
+    "Badge repris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access fob taken back"
+          }
+        }
+      }
+    },
     "Badges & télécommandes" : {
       "localizations" : {
         "en" : {
@@ -4290,6 +4310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Confier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand over"
           }
         }
       }
@@ -7084,6 +7114,16 @@
         }
       }
     },
+    "Infirmière, fils, plombier…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nurse, son, plumber…"
+          }
+        }
+      }
+    },
     "Information" : {
       "localizations" : {
         "en" : {
@@ -7470,6 +7510,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The read notification"
+          }
+        }
+      }
+    },
+    "La personne extérieure a rendu le badge ? Sa fiche sera effacée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has the outside person returned the access fob? Their record will be erased."
           }
         }
       }
@@ -8714,6 +8764,16 @@
         }
       }
     },
+    "Lu par le conseil syndical et les copropriétaires du lot seulement. La fiche s'efface dès que le badge est repris ou change de mains." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read only by the co-owners' council and the unit's co-owners. The record is erased as soon as the access fob is taken back or changes hands."
+          }
+        }
+      }
+    },
     "L’application ne compte ses pages vues que depuis la version qui les envoie." : {
       "localizations" : {
         "en" : {
@@ -9130,6 +9190,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editing the details, adding or removing a role and welcoming a new arrival are done on the website."
+          }
+        }
+      }
+    },
+    "Modifier la personne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit the person"
           }
         }
       }
@@ -10485,6 +10555,16 @@
         }
       }
     },
+    "Personne extérieure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outside person"
+          }
+        }
+      }
+    },
     "Personne n’est masqué" : {
       "localizations" : {
         "en" : {
@@ -11671,6 +11751,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reporting"
+          }
+        }
+      }
+    },
+    "Reprendre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back"
           }
         }
       }

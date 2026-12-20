@@ -1,6 +1,6 @@
 {
-  "source": "philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
-  "version": "1.4.0",
+  "source": "philippe-tressard/coprofirst v4.7.0 (pièce au-dessus du plancher v4.5.0, _plancher.PIECES_AU_DESSUS), glossaire.json de la release (GÉNÉRÉ par scripts/generer.py)",
+  "version": "1.5.0",
   "termes": {
     "affaire": {
       "fr": "dossier",
@@ -205,6 +205,10 @@
     "parties_privatives": {
       "fr": "parties privatives",
       "en": "private parts"
+    },
+    "personne_exterieure": {
+      "fr": "personne extérieure",
+      "en": "outside person"
     },
     "pouvoir": {
       "fr": "pouvoir",

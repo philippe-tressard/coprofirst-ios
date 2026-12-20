@@ -266,6 +266,8 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postAccesDeclarerBadge` | `OtherDataTypes` |
 | `patchAccesVigiksVigikIdPerdu` | `OtherUserContent` |
 | `patchAccesTelecommandesTcIdPerdu` | `OtherUserContent` |
+| `putAccesTypeCleObjetIdPersonneExterieure` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
+| `deleteAccesTypeCleObjetIdPersonneExterieure` | — |
 | `postBailleurBauxBailIdRecupererAcces` | — |
 | `postDelegations` | `OtherUserContent` |
 | `postDelegationsDelegationIdAccepter` | — |

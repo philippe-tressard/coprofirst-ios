@@ -20,9 +20,9 @@ import XCTest
 /// plus, le code déclaré est dans la liste relue.
 final class AccesUITests: XCTestCase {
     @MainActor
-    private func ouvrirAcces() -> XCUIApplication {
+    private func ouvrirAcces(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-api-simulee", "-ecran", "fil", "-avis-durable"]
+        app.launchArguments = ["-api-simulee", "-ecran", "fil", "-avis-durable"] + arguments
         app.launch()
         let barre = app.tabBars.firstMatch
         XCTAssertTrue(barre.apparait())
@@ -98,6 +98,52 @@ final class AccesUITests: XCTestCase {
         // Le garde-fou de `-avis-durable` : passé les 4 s de l'app, l'avis est toujours là.
         // Sans lui, les avis de ces tests se liraient de nouveau contre la montre.
         XCTAssertTrue(avis.demeure(6), "sous -avis-durable, l'avis ne se retire pas")
+    }
+
+    /// Un badge du lot confié à une personne extérieure, puis repris (#720, coprofirst#3777) : la
+    /// résidence sert le contrat 3.18.0 (`-contrat`), la porte de la route y est ouverte.
+    @MainActor
+    func testConfierUnBadgePuisLeReprendre() throws {
+        let app = ouvrirAcces(["-contrat", "3.18.0"])
+        let confier = app.elementAcces("acces.confier.11")
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: confier)
+        XCTAssertTrue(app.elementAcces("acces.personne.12").apparait(), "la personne qui a le badge 12 en main")
+        XCTAssertFalse(app.elementAcces("acces.confier.13").exists, "un badge perdu ne se confie pas")
+        app.capturerAcces("acces-7-personne-exterieure", dans: self)
+
+        let fonction = app.elementAcces("acces.personne.fonction")
+        app.toucher(confier, jusqua: fonction)
+        let enregistrer = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND isEnabled == false", "acces.personne.enregistrer")
+        ).firstMatch
+        XCTAssertTrue(enregistrer.exists, "sans fonction ni nom, rien ne part")
+        app.toucher(fonction)
+        fonction.typeText("Proche")
+        let nom = app.elementAcces("acces.personne.nom")
+        app.toucher(nom)
+        nom.typeText("Sacha EXEMPLE")
+        app.capturerAcces("acces-8-confier", dans: self)
+        app.toucher(app.elementAcces("acces.personne.enregistrer"), jusqua: app.libelleAcces("Badge confié"))
+        // La mention est un conteneur (`.contain`) : son nom se lit dans ses descendants.
+        let nommee = app.elementAcces("acces.personne.11").descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Sacha EXEMPLE")).firstMatch
+        XCTAssertTrue(nommee.apparait(), "la liste relue la nomme")
+
+        let reprendre = app.elementAcces("acces.reprendre.11")
+        app.toucher(reprendre, jusqua: app.elementAcces("acces.reprendre.confirmer"))
+        app.toucher(app.elementAcces("acces.reprendre.confirmer"))
+        XCTAssertTrue(app.elementAcces("acces.personne.11").disparait(), "reprise : sa fiche s'efface")
+        XCTAssertTrue(app.elementAcces("acces.confier.11").apparait(), "le badge se confie de nouveau")
+    }
+
+    /// Une résidence qui ne sert pas le contrat 3.18.0 : ni personne, ni geste (#720).
+    @MainActor
+    func testSousLaPorteNiPersonneNiGeste() throws {
+        let app = ouvrirAcces()
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: app.libelleAcces("A4F21C07"))
+        XCTAssertTrue(app.elementAcces("acces.perdu.11").apparait())
+        XCTAssertFalse(app.elementAcces("acces.personne.12").exists)
+        XCTAssertFalse(app.elementAcces("acces.confier.11").exists)
     }
 }
 

@@ -16,7 +16,8 @@ import Foundation
 /// un accès qui a un lot, « En stock » sans lot (`noms_des_porteurs`, coprofirst v3.153.2).
 /// Depuis le contrat 3.14.0 (#3702, coprofirst-ios#690, au plancher depuis v3.158.1) : une exception du
 /// conseil et son commentaire, et une télécommande d'un prestataire, que `porteur_nom` nomme
-/// et que son nom range parmi les personnes.
+/// et que son nom range parmi les personnes. Au-dessus du plancher (contrat 3.18.0, #720) : la
+/// télécommande TC-0007, en main d'une personne extérieure — sans porteur, elle reste au lot.
 ///
 /// Tout est inventé : des porteurs qui n'appartiennent à personne.
 enum FixturesBadgesCS {
@@ -58,7 +59,9 @@ enum FixturesBadgesCS {
           {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 5,
            "lot_id": 105, "lot_libelle": "Lot 105 — parking", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
-           "cree_le": "2026-05-09T09:00:00Z"},
+           "cree_le": "2026-05-09T09:00:00Z", "peut_confier": true,
+           "personne_exterieure": {"id": 4, "fonction": "Infirmière", "nom": "Camille EXEMPLE",
+            "telephone": "01 99 00 00 12", "courriel": null}},
           {"id": 8, "code": "TC-0003", "porteur_id": null, "porteur_nom": "En stock", "porteur_rang": 5,
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "",
            "statut": "actif", "chez_locataire": false, "cree_le": "2026-05-09T09:00:00Z"}
@@ -100,14 +103,19 @@ enum FixturesBadgesCS {
         return try Relecture.generee([Components.Schemas.Constat].self, json: json).map(ConstatDuLot.init)
     }
 
+    /// La personne extérieure qui a en main la télécommande TC-0007 (contrat 3.18.0, coprofirst#3777, #720).
+    static let auDessus = AuDessusDuPlancher(
+        schema: "AccesAdminOut", champs: ["personne_exterieure", "peut_confier"], contrat: "3.18.0")
+
     /// Lu comme le client généré le lit, branché comme le service réel.
     static func parcLu() throws -> [AccesDuParc] {
         try lu(.vigik, json: vigiks) + lu(.telecommande, json: telecommandes)
     }
 
-    /// Une liste servie, lue par le type généré (#3702).
+    /// Une liste servie, lue par le type généré puis relue dans son corps (#720).
     static func lu(_ type: TypeAcces, json: String) throws -> [AccesDuParc] {
-        try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json).map { AccesDuParc(type, $0) }
+        let generes = try Relecture.generee([Components.Schemas.AccesAdminOut].self, json: json)
+        return AccesDuParc.lus(type, generes, corps: Data(json.utf8))
     }
 }
 #endif

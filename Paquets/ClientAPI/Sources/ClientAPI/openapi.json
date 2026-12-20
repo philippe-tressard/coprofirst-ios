@@ -13878,6 +13878,83 @@
         "title": "PersonneConcernee",
         "type": "object"
       },
+      "PersonneExterieureBody": {
+        "description": "Ce qu'on saisit : sa fonction et son nom ; un téléphone, un courriel s'il le faut.",
+        "properties": {
+          "courriel": {
+            "maxLength": 254,
+            "title": "Courriel",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fonction": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Fonction",
+            "type": "string"
+          },
+          "nom": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nom",
+            "type": "string"
+          },
+          "telephone": {
+            "maxLength": 30,
+            "title": "Telephone",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "fonction",
+          "nom"
+        ],
+        "title": "PersonneExterieureBody",
+        "type": "object"
+      },
+      "PersonneExterieureOut": {
+        "description": "La personne telle que le conseil et les copropriétaires du lot la lisent.",
+        "properties": {
+          "courriel": {
+            "title": "Courriel",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fonction": {
+            "title": "Fonction",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "telephone": {
+            "title": "Telephone",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fonction",
+          "nom"
+        ],
+        "title": "PersonneExterieureOut",
+        "type": "object"
+      },
       "PieceJointeRecue": {
         "description": "Ce que rend `POST /uploads/fichier` — typé dans le contrat (#2508).",
         "properties": {
@@ -23351,6 +23428,111 @@
           }
         },
         "summary": "Signaler Vigik Perdu",
+        "tags": [
+          "acces"
+        ]
+      }
+    },
+    "/acces/{type_cle}/{objet_id}/personne-exterieure": {
+      "delete": {
+        "description": "La personne extérieure rend le badge : sa fiche s'efface. Sans personne, rien.",
+        "operationId": "delete_acces_type_cle_objet_id_personne_exterieure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "type_cle",
+            "required": true,
+            "schema": {
+              "title": "Type Cle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reprendre A La Personne Exterieure",
+        "tags": [
+          "acces"
+        ]
+      },
+      "put": {
+        "description": "Remet le badge à cette personne — ou corrige la fiche de celle qui l'a en main.",
+        "operationId": "put_acces_type_cle_objet_id_personne_exterieure",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "type_cle",
+            "required": true,
+            "schema": {
+              "title": "Type Cle",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonneExterieureBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneExterieureOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remettre A Une Personne Exterieure",
         "tags": [
           "acces"
         ]

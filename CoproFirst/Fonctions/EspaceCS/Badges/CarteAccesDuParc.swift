@@ -3,8 +3,8 @@
 
 import SwiftUI
 
-/// Un accès du parc : son code, son type et son état, puis qui le porte, pour quel lot,
-/// et ce qu'il ouvre.
+/// Un accès du parc : son code, son type et son état, puis qui le porte — ou la personne
+/// extérieure qui l'a en main (#720) —, pour quel lot, et ce qu'il ouvre.
 struct CarteAccesDuParc: View {
     let acces: AccesDuParc
     @Environment(\.palette) private var palette
@@ -22,6 +22,11 @@ struct CarteAccesDuParc: View {
                         HStack(alignment: .firstTextBaseline, spacing: 6) { porteur }
                         VStack(alignment: .leading, spacing: 4) { porteur }
                     }
+                }
+                if let personne = acces.personneExterieure {
+                    // La personne extérieure à qui le lot l'a confié (#720) : sous le porteur, comme
+                    // dans la colonne Porteur du site (`TableParcAcces.svelte`).
+                    MentionPersonneExterieure(personne: personne)
                 }
                 if let lot = acces.lotLibelle {
                     Label(lot, systemImage: "house").font(.subheadline).foregroundStyle(palette.textMuted)

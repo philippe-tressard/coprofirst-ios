@@ -52,3 +52,29 @@ func ticketServi(_ id: Int, _ extra: String = "") -> String {
      "suivi_actualite_libelle": "", "frequence_libelle": ""
     """# + extra + "}"
 }
+
+/// Un serveur qui sert, par « MÉTHODE chemin » (sous `/api`), un statut et un corps — 404
+/// ailleurs — et retient chaque requête et son corps : un geste se juge sur la requête
+/// RÉELLE (le reclassement, #717 ; la personne extérieure, #720). Un corps vide : sans corps.
+final class ServeurParMethode: ClientTransport, @unchecked Sendable {
+    let servis: [String: (HTTPResponse.Status, String)]
+    private let verrou = NSLock()
+    private var recues: [(route: String, corps: Data?)] = []
+
+    init(_ servis: [String: (HTTPResponse.Status, String)]) { self.servis = servis }
+
+    var routes: [String] { verrou.withLock { recues.map(\.route) } }
+    func corps(de route: String) -> Data? { verrou.withLock { recues.last { $0.route == route }?.corps } }
+
+    func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
+        -> (HTTPResponse, HTTPBody?) {
+        let chemin = (request.path ?? "").split(separator: "?").first.map(String.init) ?? ""
+        let route = "\(request.method.rawValue) \(chemin.hasPrefix("/api") ? String(chemin.dropFirst(4)) : chemin)"
+        let corps = if let body { try await Data(collecting: body, upTo: 1 << 16) } else { Data?.none }
+        verrou.withLock { recues.append((route, corps)) }
+        guard let (statut, servi) = servis[route] else { return (HTTPResponse(status: .notFound), nil) }
+        var reponse = HTTPResponse(status: statut)
+        reponse.headerFields[.contentType] = "application/json"
+        return (reponse, servi.isEmpty ? nil : HTTPBody(servi))
+    }
+}

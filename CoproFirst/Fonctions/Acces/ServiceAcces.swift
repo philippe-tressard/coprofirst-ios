@@ -30,6 +30,12 @@ protocol ServiceAcces: Sendable {
     func signalerPerdu(_ acces: AccesDetenu, dans installation: Installation) async throws
     /// POST /bailleur/baux/{id}/recuperer-acces : reprendre ce qu'on a confié.
     func recupererAcces(bail: Int, dans installation: Installation) async throws
+    /// PUT /acces/{vigik|telecommande}/{id}/personne-exterieure : confier l'accès à une personne
+    /// extérieure, ou corriger sa fiche (#720, contrat 3.18.0, derrière sa porte).
+    func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, dans installation: Installation)
+        async throws
+    /// DELETE …/personne-exterieure : elle a rendu l'accès, sa fiche s'efface (204).
+    func reprendre(_ acces: AccesDetenu, dans installation: Installation) async throws
 }
 
 extension Parcours {
@@ -109,6 +115,18 @@ struct AccesDetenu: Hashable, Sendable, Identifiable {
     var type: String
     var chezLocataire: Bool?
     var bailId: Int?
+    /// La personne extérieure qui l'a en main (`personne_exterieure`, contrat 3.18.0, #720) —
+    /// servie au conseil et aux copropriétaires du lot seulement.
+    var personneExterieure: PersonneExterieure?
+    /// Le lecteur peut-il la confier ou la reprendre ? Le prédicat SERVI (`peut_confier`).
+    var peutConfier = false
+
+    /// « Confier », « Modifier la personne », « Reprendre » s'offrent-ils ? Ce que le serveur
+    /// permet (`peut_confier`), sur un accès qu'on a en main — ni perdu, ni chez le locataire
+    /// (`confiable` de `MesAcces.svelte`) —, et derrière la porte de la route.
+    func confiable(dans installation: Installation) -> Bool {
+        peutConfier && statut != "perdu" && chezLocataire != true && installation.sert(.personneExterieure)
+    }
 }
 
 /// Un bail (`BailOut`).
