@@ -17,6 +17,9 @@ final class ReclassementUITests: XCTestCase {
         let encart = app.elementAcces("reclassement.encart")
         XCTAssertTrue(encart.apparait(), "l'encart, sous la carte")
         XCTAssertTrue(app.elementAcces("reclassement.garder").exists, "« Garder privé »")
+        // Au très grand texte, l'encart descend sous la carte : ses boutons à l'écran avant la capture.
+        let reclasser = app.elementAcces("reclassement.reclasser")
+        _ = Attente.repeter(auPlus: 8, tantQue: !reclasser.isHittable) { app.swipeUp() }
         LancementCaptures.capturer("reclassement-1-encart")
 
         app.toucher(app.elementAcces("reclassement.reclasser"), jusqua: app.elementAcces("reclassement.confirmer"))

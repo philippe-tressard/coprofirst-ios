@@ -15,7 +15,7 @@ extension ServiceAPI {
     /// fiche s'ouvre sans l'encart, comme le site.
     func propositionReclassement(de affaire: DetailAffaire, dans installation: Installation) async
         -> PropositionReclassement? {
-        guard affaire.categorie == PropositionReclassement.categorieBug, installation.sert(.reclassement) else {
+        guard affaire.categorie == SaisieAffaire.bogue, installation.sert(.reclassement) else {
             return nil
         }
         let sortie = try? await appeler {

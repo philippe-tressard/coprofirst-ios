@@ -18,9 +18,6 @@ struct PropositionReclassement: Hashable, Sendable {
     let libelle: String
     /// Qui lira le dossier reclassé, avec tout son fil.
     let lecture: Lecture
-
-    /// La catégorie d'un dossier Bug, la seule à qui la route sert une proposition.
-    static let categorieBug = "bug"
 }
 
 extension PropositionReclassement {
