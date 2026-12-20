@@ -228,6 +228,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postTicketsTicketIdMessages` | `EmailsOrTextMessages` |
 | `patchTicketsTicketIdMessagesMsgId` | `EmailsOrTextMessages` |
 | `deleteTicketsTicketIdMessagesMsgId` | — |
+| `postTicketsTicketIdReclassement` | — |
 | `postSignalements` | `OtherUserContent` |
 | `postMasquages` | `OtherUserContent` |
 | `deleteMasquagesAuteurId` | — |

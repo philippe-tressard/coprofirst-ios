@@ -57,6 +57,12 @@ private struct ContenuAffaire: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 EnTeteAffaire(affaire: affaire)
+                // La proposition de reclassement d'un dossier Bug, à son auteur (#717).
+                if let proposition = affaire.reclassement {
+                    EncartReclassement(
+                        affaire: affaire.id, proposition: proposition, installation: installation, recharger: recharger)
+                    .transition(.opacity)
+                }
                 // La demande, la suite, les comptes rendus, la synthèse : le fil (#178).
                 FilAffaire(affaire: affaire, installation: installation)
                 // Pas de messages sur une actualité : elle informe, on n'y répond pas.

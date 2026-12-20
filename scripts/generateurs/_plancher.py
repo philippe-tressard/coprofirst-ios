@@ -60,4 +60,6 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
     # catalogueAnglais (v3.152.1, tables 1.28.0) : au plancher depuis v3.153.2 (#638), retirée.
     # catalogueAnglais (v3.157.0, tables 1.34.0, Badges & TC) : au plancher depuis v3.158.1 (#686), retirée.
+    "catalogueAnglais": ("v4.6.0", "tables 1.37.0 : l'anglais de l'encart de reclassement d'un dossier Bug "
+                         "(coprofirst#3733, #717), que traductions_site.py confronte au catalogue de l'app"),
 }

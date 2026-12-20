@@ -30,6 +30,8 @@ extension ServiceAPI {
         // Le fil de l'affaire (#178) : ses comptes rendus, puis sa synthèse si elle est close.
         detail.comptesRendus = await comptesRendus
         if detail.close { detail.synthese = await synthese(id, client: client) }
+        // La proposition de reclassement d'un dossier Bug, à son auteur (#717).
+        detail.reclassement = await propositionReclassement(de: detail, dans: installation)
         // Pas de messages sur une actualité : elle informe, on n'y répond pas (`+page.svelte`).
         guard !detail.estActualite else { return detail }
         switch try await messages {

@@ -86,7 +86,14 @@ enum FixturesDetailAffaire {
            "peut_changer_prestataires": false, "frequence_type": "fois_par_an",
            "frequence_valeur": 1, "frequence_libelle": "↺ 1×/an", "suivi_actualite_libelle": "", "contrat_id": 1,
            "contrat": {"id": 1, "libelle": "Maintenance des deux ascenseurs", "numero_contrat": "ASC-2024-118",
-                       "frequence_type": "mois", "frequence_valeur": 1, "frequence_libelle": "↺ Mensuel"}}
+                       "frequence_type": "mois", "frequence_valeur": 1, "frequence_libelle": "↺ Mensuel"}},
+          {"id": 47, "numero": "A-0047", "titre": "Le badge n'ouvre plus le portail du parking",
+           "description": "Depuis lundi, mon badge ne déclenche plus le portail : je dois attendre qu'une voiture sorte.",
+           "categorie": "bug", "categorie_libelle": "Bug", "statut": "ouvert",
+           "statut_libelle": "Ouvert", "priorite": "normale", "urgente": false, "close": false,
+           "colonne_kanban": null, "nouveau": false, "nom_proprietaire": "",
+           "cree_le": "2026-12-18T19:00:00Z", "auteur_nom": "Un résident du bâtiment A",
+           "peut_repondre": true, "suivi_actualite_libelle": "", "frequence_libelle": ""}
         ]
         """#
     // swiftlint:enable line_length
@@ -134,6 +141,7 @@ enum FixturesDetailAffaire {
         Reponse(nom: "affaires", schema: "TicketRead", json: affaires),
         Reponse(nom: "evolutions", schema: "TicketEvolutionRead", json: evolutions),
         Reponse(nom: "agenda", schema: "AgendaServi", json: agenda),
+        Reponse(nom: "reclassement", schema: "PropositionReclassement", json: reclassement),
     ]
 
     /// GET /tickets/44/agenda → `AgendaServi` : le rendez-vous que le serveur compose
@@ -149,6 +157,27 @@ enum FixturesDetailAffaire {
                    "microsoft365": "https://microsoft365.agenda.test/compose",
                    "yahoo": "https://yahoo.agenda.test/?v=60"}}
         """#
+
+    /// GET /tickets/47/reclassement → `PropositionReclassement` (#717) : l'éditeur propose de
+    /// ranger le dossier Bug 47 en Panne — il parle du portail, pas du site. La pastille est
+    /// celle que le serveur compose pour une panne de toute la copropriété.
+    static let reclassement = #"""
+        {"categorie": "panne", "libelle": "Panne",
+         "lecture": {"cle": "copro_locataires", "icones": ["key-round", "user"],
+          "court": "Copropriétaires + locataires", "long": "Copropriétaires et locataires",
+          "titre": "Copropriétaires et locataires", "profils": ["occupants", "copro_bailleurs", "locataires"],
+          "perimetre_reserve": false, "hors_perimetre": ["occupants", "copro_bailleurs", "locataires"],
+          "du_perimetre": "", "phrase": "Lue par les copropriétaires et locataires, dans toute la copropriété.",
+          "exclus": "Pas les bailleurs (mandataires).", "par_defaut": false, "avertissement": ""}}
+        """#
+
+    /// La proposition faite au dossier `id`, telle que le service réel la lirait ; `nil` sans
+    /// proposition (le serveur sert `null`).
+    static func propositionReclassement(_ id: Int) throws -> PropositionReclassement? {
+        guard id == 47 else { return nil }
+        return PropositionReclassement(
+            try Relecture.generee(Components.Schemas.PropositionReclassement.self, json: reclassement))
+    }
 
     /// L'affaire `id` telle que le service réel la lirait, puis ses évolutions.
     static func lue(_ id: Int) throws -> DetailAffaire? {

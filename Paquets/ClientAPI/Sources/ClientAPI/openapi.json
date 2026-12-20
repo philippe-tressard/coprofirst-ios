@@ -6799,6 +6799,21 @@
         "title": "DecisionLue",
         "type": "object"
       },
+      "DecisionReclassement": {
+        "additionalProperties": false,
+        "description": "`accepter` : vrai reclasse le dossier, faux le garde privé et le clôt.",
+        "properties": {
+          "accepter": {
+            "title": "Accepter",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accepter"
+        ],
+        "title": "DecisionReclassement",
+        "type": "object"
+      },
       "DeclarerBadgeBody": {
         "properties": {
           "code": {
@@ -14828,6 +14843,29 @@
           "assiste_ia"
         ],
         "title": "PropositionRead",
+        "type": "object"
+      },
+      "PropositionReclassement": {
+        "description": "Ce que l'auteur lit avant de décider : la catégorie, et qui lira son dossier.",
+        "properties": {
+          "categorie": {
+            "title": "Categorie",
+            "type": "string"
+          },
+          "lecture": {
+            "$ref": "#/components/schemas/Lecture"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "categorie",
+          "libelle",
+          "lecture"
+        ],
+        "title": "PropositionReclassement",
         "type": "object"
       },
       "PropositionSynthese": {
@@ -40150,6 +40188,100 @@
           }
         },
         "summary": "Update Message",
+        "tags": [
+          "tickets",
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/reclassement": {
+      "get": {
+        "operationId": "get_tickets_ticket_id_reclassement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropositionReclassement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Proposition De Reclassement",
+        "tags": [
+          "tickets",
+          "tickets"
+        ]
+      },
+      "post": {
+        "operationId": "post_tickets_ticket_id_reclassement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "title": "Ticket Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionReclassement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decider Du Reclassement",
         "tags": [
           "tickets",
           "tickets"

@@ -35,6 +35,9 @@ protocol ServiceGestesAffaire: Sendable {
     /// GET /tickets/{id}/agenda : le rendez-vous que le serveur compose (contrat 2.15.0, au
     /// plancher depuis v3.130.1, #435, #451) — sous la règle de lecture de l'affaire.
     func rendezVous(de affaire: Int, dans installation: Installation) async throws -> RendezVousAffaire
+    /// POST /tickets/{id}/reclassement : l'auteur d'un dossier Bug accepte la catégorie que
+    /// l'éditeur propose, ou garde son dossier privé — qui se clôt (#717, contrat 3.17.0).
+    func deciderReclassement(accepter: Bool, de affaire: Int, dans installation: Installation) async throws
 }
 
 extension ServiceCoproFirst {

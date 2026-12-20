@@ -114,6 +114,24 @@ extension ServiceSimule: ServiceGestesAffaire {
         return servi
     }
 
+    /// La décision sur la proposition de reclassement (#717), comme `reclassement.py` du serveur :
+    /// acceptée, le dossier prend la catégorie et la lecture proposées ; refusée, il se clôt.
+    /// Décidée, la proposition s'en va : un second envoi répond 404.
+    func deciderReclassement(accepter: Bool, de affaire: Int, dans installation: Installation) async throws {
+        try await Task.sleep(for: .milliseconds(300))
+        try changerAffaireSimulee(affaire) { detail in
+            guard let proposition = detail.reclassement else {
+                throw ErreurService.refus(.init(phrase: "Aucune proposition de reclassement en cours"))
+            }
+            if accepter {
+                (detail.categorie, detail.lecture) = (proposition.categorie, proposition.lecture)
+            } else {
+                (detail.statut, detail.statutLibelle, detail.close) = ("résolu", "Résolu", true)
+            }
+            detail.reclassement = nil
+        }
+    }
+
     /// Un geste sur l'affaire `id` du magasin de la session — aussi pour ceux de son
     /// Historique (`ServiceSimule+Historique.swift`).
     @discardableResult
