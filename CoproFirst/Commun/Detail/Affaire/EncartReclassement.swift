@@ -95,9 +95,13 @@ struct EncartReclassement: View {
     var body: some View {
         if !decide {
             VStack(alignment: .leading, spacing: 10) {
-                Text(TextesReclassement.proposition(proposition.libelle))
-                Text(TextesReclassement.luPar(proposition.lecture.titre))
-                    .accessibilityIdentifier("reclassement.lecture")
+                // La teinte de l'avertissement aux phrases seules : les boutons gardent leurs couleurs.
+                Group {
+                    Text(TextesReclassement.proposition(proposition.libelle))
+                    Text(TextesReclassement.luPar(proposition.lecture.titre))
+                        .accessibilityIdentifier("reclassement.lecture")
+                }
+                .foregroundStyle(palette.warningTexte)
                 if let echec {
                     Label(echec, systemImage: "exclamationmark.circle")
                         .foregroundStyle(palette.danger)
@@ -114,7 +118,6 @@ struct EncartReclassement: View {
                 }
             }
             .font(.subheadline)
-            .foregroundStyle(palette.warningTexte)
             .encartAvertissement()
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("reclassement.encart")
