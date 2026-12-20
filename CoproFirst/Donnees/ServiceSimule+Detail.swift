@@ -10,7 +10,10 @@ import UIKit
 extension ServiceSimule {
     func affaire(_ id: Int, dans installation: Installation) async throws -> DetailAffaire {
         try await Task.sleep(for: delaiDetail)
-        return try detailSimule(id)
+        var detail = try detailSimule(id)
+        // La proposition de reclassement, derrière sa porte, comme le service réel (#717).
+        if !installation.sert(.reclassement) { detail.reclassement = nil }
+        return detail
     }
 
     func document(_ id: Int, nom: String?, dans installation: Installation) async throws -> URL {
@@ -63,6 +66,8 @@ extension ServiceSimule {
         // Le fil (#178) : ses comptes rendus, et la synthèse d'une affaire close.
         detail.comptesRendus = try FixturesFilAffaire.comptesRendus(id)
         if detail.close { detail.synthese = try FixturesFilAffaire.synthese(id) }
+        // Le dossier Bug 47 : l'éditeur propose de le reclasser (#717).
+        detail.reclassement = try FixturesDetailAffaire.propositionReclassement(id)
         if conseil {
             detail.droits = DroitsServisAffaire(
                 repondre: !detail.estActualite, changerEtat: true, modifier: true, archiver: true, corriger: true,

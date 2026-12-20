@@ -58,6 +58,10 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # v3.149.3 (#569), retirée ; son chemin se lit dans `cheminsDuManuel` (generateurs/manuel.py).
     # « constatsTelecommandes » (v3.157.0, contrat 3.14.0, /acces/admin/constats-telecommandes,
     # coprofirst#3698, #3702) : au plancher depuis v3.158.1 (#686), retirée.
+    # La proposition de reclassement d'un dossier Bug, à son auteur (coprofirst#3733, lot 2c, #717) :
+    # lue avec le dossier, décidée par l'encart de la fiche (`PropositionReclassement`).
+    "reclassement": ("v4.6.0", "la proposition de reclassement d'un dossier Bug",
+                     ("/tickets/{ticket_id}/reclassement",)),
 }
 
 

@@ -287,6 +287,13 @@ calendrier et ajoute, sans autorisation à donner — l'app ne lit aucun calendr
 agenda… » ouvre Google Agenda, Outlook.com, Outlook — Microsoft 365 ou Yahoo Agenda. Une
 résidence plus ancienne ne propose pas l'agenda : le champ et la route sont au-dessus du
 plancher, derrière leur porte. Le Manuel utilisateur, servi par la résidence, le décrit.
+**Reclasser un dossier Bug** (coprofirst v4.6.0, contrat 3.17.0, #717, coprofirst#3733) :
+quand l'éditeur juge qu'un dossier Bug concerne la copropriété et non le site, son auteur lit,
+sous la carte de la fiche, l'encart du site — la catégorie proposée et qui lira le dossier
+reclassé, en gras — puis choisit « Reclasser en « … » » ou « Garder privé », chacun confirmé.
+Reclassé, le dossier se lit comme les autres de sa catégorie, avec tout son fil ; gardé privé,
+il se clôt. La fiche se relit et l'encart s'en va. Une résidence plus ancienne ne le propose
+pas : la route est au-dessus du plancher, derrière sa porte.
 L'accueil et la démo ne s'offrent qu'à un appareil qui n'a encore ouvert aucune
 résidence ; ensuite l'app rouvre la dernière : Face ID demandé d'emblée si la
 session est gardée, sinon la connexion avec l'adresse et le courriel retenus. La

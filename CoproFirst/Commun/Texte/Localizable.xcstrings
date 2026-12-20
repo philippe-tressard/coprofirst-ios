@@ -4814,6 +4814,16 @@
         }
       }
     },
+    "DOSS." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CASE"
+          }
+        }
+      }
+    },
     "Date de fin" : {
       "localizations" : {
         "en" : {
@@ -5270,16 +5280,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Browsing data erased."
-          }
-        }
-      }
-    },
-    "DOSS." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CASE"
           }
         }
       }
@@ -6534,6 +6534,16 @@
         }
       }
     },
+    "Garder ce dossier privé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this case private"
+          }
+        }
+      }
+    },
     "Garder l'état : un commentaire seul." : {
       "localizations" : {
         "en" : {
@@ -6550,6 +6560,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep open"
+          }
+        }
+      }
+    },
+    "Garder privé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep private"
           }
         }
       }
@@ -6790,6 +6810,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ignored"
+          }
+        }
+      }
+    },
+    "Il passera en « %@ » et sera lu comme les autres dossiers de cette catégorie, avec tout son fil : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will move to “%@” and be read like the other cases of that category, with its whole thread: %@."
+          }
+        }
+      }
+    },
+    "Il restera lu du seul gestionnaire du site, et il sera clos. Pour une demande à la copropriété, vous ouvrirez un nouveau dossier." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will stay read by the website administrator only, and it will be closed. For a request to the co-owned building, you will open a new case."
           }
         }
       }
@@ -8690,6 +8730,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The entry of %@ disappears from the thread. The case status does not change."
+          }
+        }
+      }
+    },
+    "L’éditeur propose de reclasser ce dossier en « %@ » : il ne semble pas concerner le site, mais la copropriété." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The publisher suggests reclassifying this case as “%@”: it does not seem to be about the website, but about the co-owned building."
           }
         }
       }
@@ -11221,6 +11271,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search for a name, an email…"
+          }
+        }
+      }
+    },
+    "Reclasser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reclassify"
+          }
+        }
+      }
+    },
+    "Reclasser ce dossier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reclassify this case"
+          }
+        }
+      }
+    },
+    "Reclasser en « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reclassify as “%@”"
+          }
+        }
+      }
+    },
+    "Reclassé, il sera lu par : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once reclassified, it will be read by: %@."
           }
         }
       }

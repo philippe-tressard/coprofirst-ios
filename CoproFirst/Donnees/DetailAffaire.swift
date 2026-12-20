@@ -64,6 +64,9 @@ struct DetailAffaire: Hashable, Sendable {
     /// « Ajouter à mon agenda » a un sens — datée, ni close ni annulée, pas finie : SERVI
     /// (`agenda_propose`, contrat 2.15.0, au plancher depuis v3.130.1, #435, #451), jamais recalculé ici.
     var agendaPropose = false
+    /// La proposition de reclassement d'un dossier Bug, servie à son auteur seul (#717) ;
+    /// `nil` sans proposition, hors d'un dossier Bug, ou quand la résidence ne la sert pas.
+    var reclassement: PropositionReclassement?
 
     var estActualite: Bool { categorie == "actualite" }
 
