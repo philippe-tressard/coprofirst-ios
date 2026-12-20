@@ -26,7 +26,15 @@ extension ServiceSimule: ServiceAcces {
 
     func mesAcces(_ type: TypeAcces, dans installation: Installation) async throws -> [AccesDetenu] {
         try await Task.sleep(for: .milliseconds(300))
-        return try AccesSimules.partage.detenus(type)
+        let detenus = try AccesSimules.partage.detenus(type)
+        // Une résidence sous le contrat 3.18.0 ne sert ni la personne extérieure ni le geste (#720).
+        guard !installation.sert(.personneExterieure) else { return detenus }
+        return detenus.map { acces in
+            var plancher = acces
+            plancher.personneExterieure = nil
+            plancher.peutConfier = false
+            return plancher
+        }
     }
 
     func accesRecus(_ installation: Installation) async throws -> [AccesDetenu] {
@@ -54,6 +62,17 @@ extension ServiceSimule: ServiceAcces {
 
     func recupererAcces(bail: Int, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
+    }
+
+    func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, dans installation: Installation)
+        async throws {
+        try await Task.sleep(for: .milliseconds(400))
+        try AccesSimules.partage.confier(acces, a: saisie, porteOuverte: installation.sert(.personneExterieure))
+    }
+
+    func reprendre(_ acces: AccesDetenu, dans installation: Installation) async throws {
+        try await Task.sleep(for: .milliseconds(300))
+        try AccesSimules.partage.reprendre(acces, porteOuverte: installation.sert(.personneExterieure))
     }
 }
 
@@ -87,12 +106,56 @@ final class AccesSimules: @unchecked Sendable {
     }
 
     func signalerPerdu(_ acces: AccesDetenu) {
+        changer(acces) { marque in
+            marque.statut = "perdu"
+            // Perdu, il n'est en main de personne : le serveur efface la fiche (#720).
+            marque.personneExterieure = nil
+        }
+    }
+
+    /// La remise du serveur (`utils/acces_personne_exterieure.remettre`) : la route au-dessus du
+    /// plancher (404 sous sa porte), le droit servi (403), un accès qu'on a en main (422).
+    func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, porteOuverte: Bool) throws {
+        let lu = try existant(acces, porteOuverte: porteOuverte)
+        if lu.statut == "perdu" { throw ErreurService.refus(.init(phrase: "Un badge perdu n'est en main de personne")) }
+        if lu.chezLocataire == true {
+            throw ErreurService.refus(.init(phrase: "Ce badge est chez le locataire : le reprendre d'abord"))
+        }
+        let envoyee = saisie.envoyee
+        guard !saisie.incomplete else { throw ErreurService.inattendue(422) }
+        let numero = lu.personneExterieure?.id ?? (lu.id + 900)
+        changer(acces) {
+            $0.personneExterieure = PersonneExterieure(
+                id: numero, fonction: envoyee.fonction, nom: envoyee.nom, telephone: envoyee.telephone,
+                courriel: envoyee.courriel)
+        }
+    }
+
+    /// Elle a rendu l'accès : sa fiche s'efface ; sans personne, rien (204 quand même).
+    func reprendre(_ acces: AccesDetenu, porteOuverte: Bool) throws {
+        _ = try existant(acces, porteOuverte: porteOuverte)
+        changer(acces) { $0.personneExterieure = nil }
+    }
+
+    private func existant(_ acces: AccesDetenu, porteOuverte: Bool) throws -> AccesDetenu {
+        guard porteOuverte else { throw ErreurService.depuisLecture(404) }
+        let type = TypeAcces(rawValue: acces.type) ?? .vigik
+        guard let lu = try detenus(type).first(where: { $0.id == acces.id }) else {
+            throw ErreurService.depuisLecture(404)
+        }
+        guard lu.peutConfier else {
+            throw ErreurService.refus(.init(phrase: "Seuls les copropriétaires du lot confient son badge"))
+        }
+        return lu
+    }
+
+    private func changer(_ acces: AccesDetenu, _ geste: (inout AccesDetenu) -> Void) {
         verrou.withLock {
             for (type, liste) in parType {
                 parType[type] = liste.map { lu in
-                    var marque = lu
-                    if lu.id == acces.id { marque.statut = "perdu" }
-                    return marque
+                    var change = lu
+                    if lu.id == acces.id, lu.type == acces.type { geste(&change) }
+                    return change
                 }
             }
         }

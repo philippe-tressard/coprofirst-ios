@@ -294,6 +294,15 @@ reclassé, en gras — puis choisit « Reclasser en « … » » ou « Garder pr
 Reclassé, le dossier se lit comme les autres de sa catégorie, avec tout son fil ; gardé privé,
 il se clôt. La fiche se relit et l'encart s'en va. Une résidence plus ancienne ne le propose
 pas : la route est au-dessus du plancher, derrière sa porte.
+**Confier un badge à une personne extérieure** (coprofirst v4.7.0, contrat 3.18.0, #720,
+coprofirst#3777) : dans Mes lots & accès, le copropriétaire du lot confie un badge ou une
+télécommande à l'infirmière, au proche, à l'artisan qui n'a pas de compte — « Confier », sa
+fonction et son nom, un téléphone et un courriel s'il le faut —, corrige la fiche (« Modifier
+la personne ») ou la reprend (« Reprendre », confirmé : la fiche s'efface). La personne se lit
+sous le code, téléphone et courriel touchables ; le conseil la lit aussi sur la carte de
+l'accès, dans Espace CS › Badges & télécommandes, où la confier se fait sur le site. Le geste ne
+s'offre que là où la résidence le permet (`peut_confier`) ; une résidence plus ancienne ne le
+propose pas : la route est au-dessus du plancher, derrière sa porte.
 L'accueil et la démo ne s'offrent qu'à un appareil qui n'a encore ouvert aucune
 résidence ; ensuite l'app rouvre la dernière : Face ID demandé d'emblée si la
 session est gardée, sinon la connexion avec l'adresse et le courriel retenus. La

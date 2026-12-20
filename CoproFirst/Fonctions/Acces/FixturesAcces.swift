@@ -47,17 +47,21 @@ enum FixturesAcces {
         """#
 
     /// GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit).
+    /// Au-dessus du plancher (contrat 3.18.0, #720) : le badge 12 est en main d'une personne
+    /// extérieure, et le compte, copropriétaire du lot, peut confier ses badges (`peut_confier`).
     static let mesVigiks = #"""
         [
           {"id": 11, "code": "A4F21C07", "statut": "actif", "chez_locataire": false, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
-           "cree_le": "2025-01-10T09:00:00Z"},
+           "cree_le": "2025-01-10T09:00:00Z", "personne_exterieure": null, "peut_confier": true},
           {"id": 12, "code": "A4F21C08", "statut": "actif", "chez_locataire": false, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
-           "cree_le": "2025-01-10T09:00:00Z"},
+           "cree_le": "2025-01-10T09:00:00Z", "peut_confier": true,
+           "personne_exterieure": {"id": 4, "fonction": "Infirmière", "nom": "Camille EXEMPLE",
+            "telephone": "01 99 00 00 12", "courriel": "camille.exemple@example.com"}},
           {"id": 13, "code": "9B0E33D1", "statut": "perdu", "chez_locataire": false, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
-           "cree_le": "2024-06-02T14:30:00Z"}
+           "cree_le": "2024-06-02T14:30:00Z", "personne_exterieure": null, "peut_confier": true}
         ]
         """#
 
@@ -66,9 +70,14 @@ enum FixturesAcces {
         [
           {"id": 21, "code": "TC-2048", "statut": "actif", "chez_locataire": false, "lot_id": 450,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 450",
-           "cree_le": "2025-03-01T10:00:00Z"}
+           "cree_le": "2025-03-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true}
         ]
         """#
+
+    /// La personne extérieure et le geste : servis au-dessus du plancher (contrat 3.18.0,
+    /// coprofirst#3777, #720).
+    static let auDessus = AuDessusDuPlancher(
+        schema: "AccesPorteur", champs: ["personne_exterieure", "peut_confier"], contrat: "3.18.0")
 
     /// GET /bailleur/tous-les-baux (le compte simulé est au conseil) → `[BailOut]`.
     static let baux = #"""
@@ -139,7 +148,8 @@ enum FixturesAcces {
 
     static func detenus(_ type: TypeAcces) throws -> [AccesDetenu] {
         let json = type == .vigik ? mesVigiks : mesTelecommandes
-        return try lire([Components.Schemas.AccesPorteur].self, json).map { AccesDetenu($0, type: type) }
+        let generes = try lire([Components.Schemas.AccesPorteur].self, json)
+        return AccesDetenu.lus(type, generes, corps: Data(json.utf8))
     }
 
     static func bauxLus() throws -> [Bail] {
