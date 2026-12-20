@@ -13,31 +13,6 @@ import Testing
 // seulement pour un dossier Bug, derrière sa porte ; rien ne se montre sur `null` ni sur une
 // erreur ; la décision part telle que le contrat la veut.
 
-/// Un serveur qui sert, par « MÉTHODE chemin » (sous `/api`), un statut et un corps — 404
-/// ailleurs — et retient chaque requête et son corps.
-private final class ServeurReclassement: ClientTransport, @unchecked Sendable {
-    let servis: [String: (HTTPResponse.Status, String)]
-    private let verrou = NSLock()
-    private var recues: [(route: String, corps: Data?)] = []
-
-    init(_ servis: [String: (HTTPResponse.Status, String)]) { self.servis = servis }
-
-    var routes: [String] { verrou.withLock { recues.map(\.route) } }
-    func corps(de route: String) -> Data? { verrou.withLock { recues.last { $0.route == route }?.corps } }
-
-    func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
-        -> (HTTPResponse, HTTPBody?) {
-        let chemin = (request.path ?? "").split(separator: "?").first.map(String.init) ?? ""
-        let route = "\(request.method.rawValue) \(chemin.hasPrefix("/api") ? String(chemin.dropFirst(4)) : chemin)"
-        let corps = if let body { try await Data(collecting: body, upTo: 1 << 16) } else { Data?.none }
-        verrou.withLock { recues.append((route, corps)) }
-        guard let (statut, servi) = servis[route] else { return (HTTPResponse(status: .notFound), nil) }
-        var reponse = HTTPResponse(status: statut)
-        reponse.headerFields[.contentType] = "application/json"
-        return (reponse, HTTPBody(servi))
-    }
-}
-
 /// Une résidence qui sert `contrat` : au plancher, la porte du reclassement est fermée.
 private func residence(_ contrat: VersionContrat = .reclassement) -> Installation {
     Installation(
@@ -56,7 +31,7 @@ private let propositionServie = #"""
 
 /// Le serveur d'un dossier 9 de `categorie`, qui sert `proposition` à la route du reclassement.
 private func serveur(categorie: String = "bug", proposition: (HTTPResponse.Status, String)? = (.ok, propositionServie))
-    -> ServeurReclassement {
+    -> ServeurParMethode {
     var servis: [String: (HTTPResponse.Status, String)] = [
         "GET /tickets/9": (.ok, ticketServi(9).replacingOccurrences(
             of: #""categorie": "panne""#, with: #""categorie": "\#(categorie)""#)),
@@ -64,10 +39,10 @@ private func serveur(categorie: String = "bug", proposition: (HTTPResponse.Statu
         "POST /tickets/9/reclassement": (.ok, ticketServi(9)),
     ]
     servis["GET /tickets/9/reclassement"] = proposition
-    return ServeurReclassement(servis)
+    return ServeurParMethode(servis)
 }
 
-private func detail(_ serveur: ServeurReclassement, _ installation: Installation = residence()) async throws
+private func detail(_ serveur: ServeurParMethode, _ installation: Installation = residence()) async throws
     -> DetailAffaire {
     try await ServiceAPI(transport: { _ in serveur }).affaire(9, dans: installation)
 }
@@ -117,7 +92,7 @@ private func detail(_ serveur: ServeurReclassement, _ installation: Installation
     }
 
     @Test func plusDePropositionLeRefusDuServeurSeDit() async throws {
-        let serveur = ServeurReclassement([
+        let serveur = ServeurParMethode([
             "POST /tickets/9/reclassement": (.notFound, #"{"detail": "Aucune proposition en cours"}"#)
         ])
         await #expect(throws: ErreurService.self) {
