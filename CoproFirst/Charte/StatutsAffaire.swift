@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.158.1 (commit 925440f85fe1ccfb70c65ce4d4ae7b6ffbacff13), front/src/lib/tickets.ts#STATUTS_TICKET, front/src/lib/tickets.ts#STATUTS_TICKET_HISTORIQUES, front/src/lib/tickets.ts#STATUTS_TICKET_SANS_CYCLE (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/tickets.ts#STATUTS_TICKET, front/src/lib/tickets.ts#STATUTS_TICKET_HISTORIQUES, front/src/lib/tickets.ts#STATUTS_TICKET_SANS_CYCLE (tables-clients.json).
 
 /// La pastille de chaque statut d'une affaire (sa classe `badge-*`), comme le site l'écrit.
 enum StatutsAffaire {

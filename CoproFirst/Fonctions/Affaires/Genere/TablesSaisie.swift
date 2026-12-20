@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v3.158.1 (commit 925440f85fe1ccfb70c65ce4d4ae7b6ffbacff13), front/src/lib/saisie-affaire.ts (OPTIONS_SAISIE, LIBELLE_MODE) et entites/ticket.ts (TICKET) ; api/app/utils/saisie_affaire.py#MODES (constantes-clients.json).
+// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/saisie-affaire.ts (OPTIONS_SAISIE, LIBELLE_MODE) et entites/ticket.ts (TICKET) ; api/app/utils/saisie_affaire.py#MODES (constantes-clients.json).
 
 /// La saisie d'une affaire, Essentielle ou Complète : ce que le contrat ne sert pas.
 enum TablesSaisie {
