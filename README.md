@@ -88,7 +88,7 @@ brew install xcodegen swiftlint
 ( . ./outillage.env && pipx install "reuse[charset-normalizer]==$REUSE_VERSION" )
 ```
 
-Armer le hook pre-commit, qui joue SwiftLint `--strict` (#491) puis rejoue `scripts/verifier-depot.sh` :
+Armer le hook pre-commit, qui refuse un commit en retard sur `origin/main` (le contrôle de retard partagé de claude-config, #738), joue SwiftLint `--strict` (#491) puis rejoue `scripts/verifier-depot.sh` :
 
 ```bash
 git config core.hooksPath .githooks
