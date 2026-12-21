@@ -30,6 +30,11 @@ enum TextesPrestataires {
     static var replierFiche: String { Langue.texte("Replie la fiche") }
     static func avisDuConseil(_ n: Int) -> String { Langue.texte("Avis du conseil syndical (\(String(n)))") }
 
+    /// Une liste reçue mais illisible : seul son onglet est touché (#726).
+    static var listeIllisible: String {
+        Langue.texte("Cette liste n'a pas pu être lue. Les autres onglets restent disponibles.")
+    }
+
     // Contrats
     static func contratsActifs(_ n: Int) -> String {
         n > 1 ? Langue.texte("\(String(n)) contrats actifs") : Langue.texte("\(String(n)) contrat actif")
