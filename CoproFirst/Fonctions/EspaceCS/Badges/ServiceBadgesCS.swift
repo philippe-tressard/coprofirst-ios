@@ -152,7 +152,7 @@ extension AccesDuParc {
     /// l'API simulée. `corps` : la liste telle que servie, où se relit la personne extérieure
     /// (contrat 3.18.0, #720) ; au plancher, aucune mention.
     static func lus(_ type: TypeAcces, _ generes: [Components.Schemas.AccesAdminOut], corps: Data?) -> [AccesDuParc] {
-        let servis = ConfiablesServis(corps: corps)
+        let servis = AccesServisAuDessus(corps: corps)
         return generes.map { lu in
             var acces = AccesDuParc(type, lu)
             acces.personneExterieure = servis.personne(lu.id)

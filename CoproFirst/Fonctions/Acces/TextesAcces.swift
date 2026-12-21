@@ -60,6 +60,12 @@ enum TextesAcces {
     static var aucunBadge: String { Langue.texte("Aucun badge enregistré.") }
     static var aucuneTelecommande: String { Langue.texte("Aucune télécommande enregistrée.") }
     static var signalerPerdu: String { Langue.texte("Signaler perdu") }
+    /// Sur un badge remis, à qui n'est pas ce locataire (`MesAcces.svelte`, coprofirst#3849).
+    static var chezLeLocataire: String { Langue.texte("Chez le locataire") }
+    /// Le libellé de la note que le conseil écrit pour l'occupant (`note_occupant`).
+    static var noteDuConseil: String { Langue.texte("Note du conseil syndical :") }
+    /// « Modifié le 17/12/2026 » : la dernière modification, sans son auteur.
+    static func modifieLe(_ date: String) -> String { Langue.texte("Modifié le \(date)") }
     static var signalerPerduQuestion: String { Langue.texte("Signaler cet accès comme perdu ?") }
     static var signalementEnregistre: String { Langue.texte("Signalement enregistré") }
     static var accesConfies: String { Langue.texte("🏠 Accès confiés par votre bailleur") }

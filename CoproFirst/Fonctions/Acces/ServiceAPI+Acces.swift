@@ -59,8 +59,8 @@ extension ServiceAPI: ServiceAcces {
 
     func mesAcces(_ type: TypeAcces, dans installation: Installation) async throws -> [AccesDetenu] {
         let client = client(installation.adresse)
-        // Le corps gardé : la personne extérieure et `peut_confier` s'y relisent au-dessus du
-        // plancher (contrat 3.18.0, #720). Le type d'un accès est celui de la ROUTE appelée :
+        // Le corps gardé : la personne extérieure et `peut_confier` (contrat 3.18.0, #720), la note
+        // pour l'occupant et la date (contrat 3.23.0) s'y relisent au-dessus du plancher. Le type d'un accès est celui de la ROUTE appelée :
         // `AccesPorteur` ne le porte pas.
         switch type {
         case .vigik:
@@ -196,18 +196,22 @@ extension AccesDetenu {
     init(_ acces: Components.Schemas.AccesPorteur, type: TypeAcces) {
         self.init(
             id: acces.id, code: acces.code, statut: acces.statut.brute, type: type.rawValue,
-            chezLocataire: acces.chezLocataire, bailId: acces.bailId)
+            chezLocataire: acces.chezLocataire, bailId: acces.bailId, lotLibelle: acces.lotLibelle)
     }
 
     /// Une liste DÉTENUE, par le type généré — le MÊME branchement pour le service réel et
     /// l'API simulée. `corps` : la liste telle que servie, où se relisent la personne
-    /// extérieure et `peut_confier` (contrat 3.18.0, #720) ; au plancher, ni l'une ni l'autre.
+    /// extérieure et `peut_confier` (contrat 3.18.0, #720), la note du conseil pour l'occupant et
+    /// la date de la dernière modification (contrat 3.23.0, coprofirst#3849) ; au plancher, rien
+    /// de tout cela.
     static func lus(_ type: TypeAcces, _ generes: [Components.Schemas.AccesPorteur], corps: Data?) -> [AccesDetenu] {
-        let servis = ConfiablesServis(corps: corps)
+        let servis = AccesServisAuDessus(corps: corps)
         return generes.map { lu in
             var acces = AccesDetenu(lu, type: type)
             acces.personneExterieure = servis.personne(lu.id)
             acces.peutConfier = servis.peutConfier(lu.id)
+            acces.noteOccupant = servis.noteOccupant(lu.id)
+            acces.modifieLe = servis.modifieLe(lu.id)
             return acces
         }
     }

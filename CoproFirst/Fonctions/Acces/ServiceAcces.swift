@@ -120,6 +120,13 @@ struct AccesDetenu: Hashable, Sendable, Identifiable {
     var personneExterieure: PersonneExterieure?
     /// Le lecteur peut-il la confier ou la reprendre ? Le prédicat SERVI (`peut_confier`).
     var peutConfier = false
+    /// Le lot qu'il ouvre, nommé par le serveur (`lot_libelle`, « Logement 15 ») — au plancher.
+    var lotLibelle: String?
+    /// La note que le conseil syndical écrit POUR l'occupant (`note_occupant`, contrat 3.23.0,
+    /// coprofirst#3849), blancs retirés. Jamais le `commentaire` du conseil, qui reste à lui seul.
+    var noteOccupant: String?
+    /// La dernière modification (`modifie_le`, contrat 3.23.0), sans son auteur : il reste au conseil.
+    var modifieLe: Date?
 
     /// « Confier », « Modifier la personne », « Reprendre » s'offrent-ils ? Ce que le serveur
     /// permet (`peut_confier`), sur un accès qu'on a en main — ni perdu, ni chez le locataire
