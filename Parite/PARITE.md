@@ -54,7 +54,7 @@ Le fil, écran d'accueil de la résidence ouverte.
 
 | Page | Onglet | État | Ticket | Note |
 |---|---|---|---|---|
-| `tableau-de-bord` | — | fait | #75 | Le fil (`Fonctions/Fil`) — parcours v2, #4 à #8 ; l'échéance d'une affaire datée sous son classement (délai servi, dates), #75 |
+| `tableau-de-bord` | — | fait | #75 | Le fil (`Fonctions/Fil`) — parcours v2, #4 à #8 ; l'échéance d'une affaire datée sous son classement (délai servi, dates), #75 ; la carte d'un Bug s'efface au Fil — allure d'archive, gouttière et classement « Bug » en gris —, selon `meta.affaire.discret` servi (jamais redérivé), la liste Dossiers non concernée ; l'Apple TV garde ses tuiles pleines, #733 |
 
 ### #11 — Mes dossiers
 

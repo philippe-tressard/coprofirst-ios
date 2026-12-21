@@ -84,7 +84,7 @@ struct CarteAffaire: View {
             RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)
                 .strokeBorder(palette.border, lineWidth: 1)
         }
-        .saturation(archive ? 0.25 : 1)
+        .allureArchive(archive)
         .contentShape(.rect(cornerRadius: Mise.rayon))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(libelleVocal)

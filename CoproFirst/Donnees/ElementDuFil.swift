@@ -41,6 +41,8 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     var registre: RegistreDuFil = .fil
     /// L'affaire presse, SERVI (`meta.affaire.urgente`) ; non hors affaire, ou non servi.
     var affaireUrgente = false
+    /// Le serveur l'efface au Fil, SERVI (`meta.affaire.discret`, #733) ; non hors affaire, ou non servi.
+    var affaireDiscrete = false
 
     var nature: NatureDuFil { NaturesDuFil.parType[type] ?? .inconnue }
 
@@ -74,6 +76,7 @@ extension ElementDuFil {
         lecture = meta?.affaire?.lecture?.valeur
         lieu = LieuServi.lieu(meta?.affaire?.perimetreLibelle)
         affaireUrgente = meta?.affaire?.urgente ?? false
+        affaireDiscrete = meta?.affaire?.discret ?? false
         pieces = meta?.pieces ?? .aucune
     }
 }

@@ -78,3 +78,63 @@ private func natures(_ codes: String) -> String { #"{"ticket_id": 38, "affaire":
         #expect(PictogrammeDuSite.image(nom) != nil, "\(nom) : pas de tracé embarqué")
     }
 }
+
+// MARK: - La carte d'un Bug s'efface au Fil (`meta.affaire.discret`, #733, coprofirst#3848)
+
+private func discret(
+    _ valeur: String?, type: String = "ticket_ouvert", registre: String? = nil
+) throws -> ElementDuFil {
+    let servi = valeur.map { #", "discret": \#($0)"# } ?? ""
+    let meta = #"{"ticket_id": 38, "affaire": {"natures": ["activite"]\#(servi)}}"#
+    let json = #"""
+        {"type": "\#(type)", "id": "38", "date": "2026-11-09T09:00:00", "titre": "Le plan ne charge pas",
+         "detail": null, "badges": [], "meta": \#(meta)\#(registre.map { #", "registre": "\#($0)""# } ?? "")}
+        """#
+    return ElementDuFil(item: try Relecture.generee(Components.Schemas.FluxItem.self, json: json))
+}
+
+/// Le serveur décide (`nature_affaire.discret_au_fil`) : l'app LIT le champ, ne redérive jamais la
+/// catégorie. Absent — une installation plus ancienne —, la carte reste pleine.
+@Test func leChampDiscretSeLitSansRededuireLaCategorie() throws {
+    #expect(try discret("true").affaireDiscrete)
+    #expect(try !discret("false").affaireDiscrete)
+    #expect(try !discret(nil).affaireDiscrete, "absent : pleine")
+    #expect(try !discret("null").affaireDiscrete)
+    // Hors de `meta.affaire`, rien : un `discret` d'ailleurs ne vaut pas celui de l'affaire.
+    let ailleurs = #"{"ticket_id": 38, "discret": true, "affaire": {"natures": ["activite"]}}"#
+    var element = try discret(nil)
+    element.poser(MetaDuFil(json: ailleurs))
+    #expect(!element.affaireDiscrete)
+}
+
+@Test func uneCarteDiscreteSEffaceEtSeClasseBugEnPictogrammeEtEnLibelle() throws {
+    let element = try discret("true")
+    #expect(element.effacee)
+    #expect(element.pictogramme == "bug")
+    #expect(element.libelleDeRubrique == "Bug")
+    // La carte pleine garde sa rubrique et le pictogramme de sa nature.
+    let pleine = try discret("false")
+    #expect(!pleine.effacee)
+    #expect(pleine.pictogramme == "wrench")
+    #expect(pleine.libelleDeRubrique == "Dossier")
+}
+
+/// L'urgence ne s'efface jamais : une carte urgente garde « Urgent » et son liseré, même servie discrète.
+@Test func uneUrgenceNeSEffacePas() throws {
+    #expect(try !discret("true", registre: "urgent").effacee)
+    #expect(try discret("true", registre: "urgent").libelleDeRubrique == "Urgent")
+    var urgente = try discret("true")
+    urgente.poser(MetaDuFil(json: #"{"affaire": {"discret": true, "urgente": true}}"#))
+    #expect(urgente.lisereRouge && !urgente.effacee)
+}
+
+/// « Bug » s'écrit pareil dans les deux langues (abrégé identique, coprofirst#3848).
+@Test func leLibelleBugEstLeMemeEnFrancaisEtEnAnglais() {
+    #expect(Langue.texte("Bug", dans: .fr) == "Bug")
+    #expect(Langue.texte("Bug", dans: .en) == "Bug")
+}
+
+/// Le tracé du Bug est celui du site, embarqué — jamais le repli SF Symbols.
+@Test func leTraceDuBugEstEmbarque() {
+    #expect(PictogrammeDuSite.image(ElementDuFil.pictogrammeBug) != nil)
+}

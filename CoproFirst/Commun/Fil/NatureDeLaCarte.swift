@@ -23,7 +23,7 @@ extension ElementDuFil {
     /// Le pictogramme de la gouttière (`classeDuFlux` du site) : celui de la NATURE pour une
     /// affaire, celui de la rubrique sinon. « Affaire mise à jour » est déjà écrit sur la
     /// carte ; la flèche de mise à jour le répétait, à la place de ce qu'est l'affaire.
-    var pictogramme: String { natureDeLAffaire?.icone ?? nature.icone }
+    var pictogramme: String { effacee ? Self.pictogrammeBug : natureDeLAffaire?.icone ?? nature.icone }
 
     /// La nature à montrer en pastille : celle de `natureDeLAffaire`, sauf si la rubrique de
     /// la carte la dit déjà (« Affaire », « Affaire mise à jour » pour une nature « Affaire » ;

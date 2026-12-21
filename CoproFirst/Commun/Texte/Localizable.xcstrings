@@ -3184,6 +3184,16 @@
         }
       }
     },
+    "Bug" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bug"
+          }
+        }
+      }
+    },
     "Bât." : {
       "localizations" : {
         "en" : {

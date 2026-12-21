@@ -58,6 +58,7 @@ struct CarteDuFil: View {
         .overlay {
             RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous).strokeBorder(palette.border, lineWidth: 1)
         }
+        .allureArchive(element.effacee)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(libelleVocal(nature))
     }
@@ -73,7 +74,7 @@ struct CarteDuFil: View {
             }
             // Une affaire datée dit quand elle a lieu, sous son classement (#75).
             if let echeance = element.echeance {
-                VignetteEcheance(echeance: echeance, teinte: palette[keyPath: nature.couleur])
+                VignetteEcheance(echeance: echeance, teinte: teinte(nature))
             }
             Text(element.titre)
                 .font(.headline)
@@ -113,18 +114,26 @@ struct CarteDuFil: View {
 
     @ViewBuilder
     private func enTete(_ nature: NatureDuFil) -> some View {
-        Text(element.urgent ? Langue.texte("Urgent") : nature.libelle)
+        Text(element.libelleDeRubrique)
             .font(.caption.weight(.bold))
-            .foregroundStyle(element.urgent ? palette.danger : palette[keyPath: nature.couleur])
+            .foregroundStyle(teinte(nature))
         Text(FormatsDuSite.heure(element.date))
             .font(.caption.monospacedDigit())
             .foregroundStyle(palette.textMuted)
-        if let classe = element.natureEnPastille { PastilleNature(nature: classe) }
+        // Une carte effacée dit « Bug » : sa nature ne s'écrit pas en plus.
+        if !element.effacee, let classe = element.natureEnPastille { PastilleNature(nature: classe) }
+    }
+
+    /// La teinte du classement : le danger d'une urgence, le texte secondaire d'une carte effacée
+    /// (#733), la teinte de la rubrique sinon.
+    private func teinte(_ nature: NatureDuFil) -> Color {
+        if element.urgent { return palette.danger }
+        return element.effacee ? palette.textMuted : palette[keyPath: nature.couleur]
     }
 
     private func libelleVocal(_ nature: NatureDuFil) -> Text {
-        var morceaux = [element.urgent ? Langue.texte("Urgent") : nature.libelle, element.titre]
-        if let classe = element.natureEnPastille { morceaux.append(classe.libelle) }
+        var morceaux = [element.libelleDeRubrique, element.titre]
+        if !element.effacee, let classe = element.natureEnPastille { morceaux.append(classe.libelle) }
         morceaux.append(FormatsDuSite.heure(element.date))
         if let echeance = element.echeance { morceaux.append(echeance.enClair) }
         if let lecture = Lecture.aMontrer(element.lecture) { morceaux.append(lecture.enClair()) }
