@@ -122,7 +122,9 @@ final class ServiceAPI: ServiceCoproFirst {
             return try await appel()
         } catch {
             if let refus = await Self.refusSousValidation(error) { throw refus }
-            throw ErreurService.depuis(ClientCoproFirst.cause(error))
+            let cause = ClientCoproFirst.cause(error)
+            DiagnosticDecodage.noter(cause)
+            throw ErreurService.depuis(cause)
         }
     }
 

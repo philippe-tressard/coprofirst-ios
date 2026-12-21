@@ -59,6 +59,12 @@ enum ErreurService: Error, Equatable, Sendable {
         }
     }
 
+    /// Une réponse REÇUE mais qui ne se décode pas (champ requis absent, type inattendu) :
+    /// le défaut est dans la réponse, pas dans la connexion (#726).
+    var estIllisible: Bool {
+        if case .inattendue(0) = self { true } else { false }
+    }
+
     /// La phrase du serveur, s'il en a donné une : un écran qui écrit sa propre phrase
     /// d'échec (« Erreur lors de l'export. », celle du site) la cède à celle-ci.
     var phraseDuServeur: String? {

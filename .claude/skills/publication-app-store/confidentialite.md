@@ -315,6 +315,7 @@ contrôle.
 | `CoreImage` | Apple (tvOS) | le QR code d'un élément du Fil à l'écran de hall, dessiné sur l'appareil — rien n'est envoyé (#429) |
 | `QuickLook` | Apple (iOS) | aperçu d'un document téléchargé |
 | `ImageIO` | Apple (iOS) | une photo lue décodée à la taille où elle s'affiche, sur l'appareil — rien n'est envoyé (#619) |
+| `OSLog` | Apple (iOS) | le journal de l'appareil : le chemin du champ d'une réponse illisible, jamais une valeur — rien n'est envoyé (#726) |
 | `SafariServices` | Apple (iOS) | ouvrir une page du site dans Safari intégré |
 | `EventKit` | Apple (iOS) | l'évènement d'une affaire datée, préparé pour la feuille du système (#435) : aucune autorisation, l'app ne lit ni n'écrit aucun calendrier |
 | `EventKitUI` | Apple (iOS) | la feuille « Nouvel évènement » d'iOS, affichée hors de l'app : la personne y choisit d'ajouter le rendez-vous (#435) |

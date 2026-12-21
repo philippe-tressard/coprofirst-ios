@@ -3694,6 +3694,16 @@
         }
       }
     },
+    "Cette liste n'a pas pu être lue. Les autres onglets restent disponibles." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This list could not be read. The other tabs are still available."
+          }
+        }
+      }
+    },
     "Cette notification" : {
       "localizations" : {
         "en" : {
