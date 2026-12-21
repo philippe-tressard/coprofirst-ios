@@ -9244,6 +9244,26 @@
         }
       }
     },
+    "Modifié le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modified on %@"
+          }
+        }
+      }
+    },
+    "Modifié le %@ par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modified on %@ by %@"
+          }
+        }
+      }
+    },
     "Modèles e-mail" : {
       "localizations" : {
         "en" : {

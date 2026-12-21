@@ -30,6 +30,7 @@ enum FixturesBadgesCS {
            "lot_id": 12, "lot_libelle": "Lot 12 — appartement", "perimetre_cible": ["copropriete", "bat_a"],
            "perimetre_libelle": "Bât. A", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-02-10T09:00:00Z", "exception_cs": true,
+           "modifie_le": "2026-12-18T10:30:00Z", "modifie_par_nom": "Céleste Inventé",
            "commentaire": "Ouvre aussi le Bât. B : accès au local vélos, décidé en réunion."},
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
            "lot_id": 21, "lot_libelle": "Lot 21 — appartement", "perimetre_cible": ["copropriete", "bat_b"],
@@ -41,7 +42,8 @@ enum FixturesBadgesCS {
            "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
           {"id": 4, "code": "7731", "porteur_id": 23, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "suspendu",
-           "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z"}
+           "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z",
+           "modifie_le": "2026-11-05T08:00:00Z", "modifie_par_nom": null}
         ]
         """#
 
