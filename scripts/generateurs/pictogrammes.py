@@ -73,8 +73,8 @@ def attributs_du_site(ctx) -> str:
 
 #: Les tracés que la gouttière montre sans qu'aucune table ne les nomme : nom → raison. Le site
 #: les écrit dans `classeDuFlux` ; l'app les lit ici, et la génération échoue si le catalogue
-#: du site ne les a plus. « bug » : la gouttière d'une affaire que le site efface au Fil
-#: (`meta.affaire.discret`, un Bug — coprofirst#3848, #733).
+#: du site ne les a plus. « bug » : l'équivalent Lucide du 🐛 que la gouttière du site montre pour
+#: une affaire effacée au Fil (`meta.affaire.discret`, un Bug — coprofirst#3848, #733).
 EN_PLUS: dict[str, str] = {"bug": "la gouttière d'un Bug effacé au Fil (coprofirst#3848, #733)"}
 
 

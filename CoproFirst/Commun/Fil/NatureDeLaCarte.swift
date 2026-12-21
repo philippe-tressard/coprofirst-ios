@@ -42,8 +42,17 @@ extension ElementDuFil {
 struct PastilleNature: View {
     let nature: NatureAffaire
 
+    var body: some View { PastilleDeClassement(libelle: nature.libelle, badge: nature.badge) }
+}
+
+/// Une pastille de classement de la ligne d'une carte : la nature (`PastilleNature`) ou, pour une
+/// carte effacée, « Bug » en gris (#733).
+struct PastilleDeClassement: View {
+    let libelle: String
+    let badge: String
+
     var body: some View {
-        PastilleTeinte(libelle: nature.libelle, badge: nature.badge, compacte: true)
+        PastilleTeinte(libelle: libelle, badge: badge, compacte: true)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             // Comme le pictogramme de la carte : une pastille ne grandit pas sans fin — aux

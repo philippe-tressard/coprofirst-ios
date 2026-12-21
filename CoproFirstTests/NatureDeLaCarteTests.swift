@@ -111,18 +111,29 @@ private func discret(
     let element = try discret("true")
     #expect(element.effacee)
     #expect(element.pictogramme == "bug")
-    #expect(element.libelleDeRubrique == "Bug")
+    #expect(element.classementBug == "Bug")
     // La carte pleine garde sa rubrique et le pictogramme de sa nature.
     let pleine = try discret("false")
     #expect(!pleine.effacee)
     #expect(pleine.pictogramme == "wrench")
-    #expect(pleine.libelleDeRubrique == "Dossier")
+    #expect(pleine.classementBug == nil)
+}
+
+/// Le classement « Bug » prend la place de la NATURE, pas celle de l'événement : « Dossier résolu »
+/// et « Dossier mis à jour » restent dits, avec leur pictogramme remplacé par le tracé du Bug.
+@Test func leBugRemplaceLaNatureEtLaisseLaRubriqueDeLEvenement() throws {
+    for (type, libelle) in [("ticket_resolu", "Dossier résolu"), ("ticket_mis_a_jour", "Dossier mis à jour")] {
+        let element = try discret("true", type: type)
+        #expect(element.effacee && element.classementBug == "Bug", "\(type)")
+        #expect(element.nature.libelle == libelle, "\(type)")
+        #expect(element.pictogramme == "bug", "\(type)")
+    }
 }
 
 /// L'urgence ne s'efface jamais : une carte urgente garde « Urgent » et son liseré, même servie discrète.
 @Test func uneUrgenceNeSEffacePas() throws {
     #expect(try !discret("true", registre: "urgent").effacee)
-    #expect(try discret("true", registre: "urgent").libelleDeRubrique == "Urgent")
+    #expect(try discret("true", registre: "urgent").classementBug == nil)
     var urgente = try discret("true")
     urgente.poser(MetaDuFil(json: #"{"affaire": {"discret": true, "urgente": true}}"#))
     #expect(urgente.lisereRouge && !urgente.effacee)

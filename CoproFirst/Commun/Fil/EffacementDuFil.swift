@@ -15,12 +15,11 @@ extension ElementDuFil {
     /// est une case, pas une catégorie, et ne se tait pas parce que le dossier est un Bug.
     var effacee: Bool { affaireDiscrete && !urgent && !lisereRouge }
 
-    /// Le mot du classement qui ouvre la carte : « Urgent », « Bug » d'une carte effacée, sinon la
-    /// rubrique. « Bug » s'écrit pareil en anglais (abrégé identique, coprofirst#3848).
-    var libelleDeRubrique: String {
-        if urgent { return Langue.texte("Urgent") }
-        return effacee ? Langue.texte("Bug") : nature.libelle
-    }
+    /// Le classement d'une carte effacée : « Bug », à la place de la nature de l'affaire (la
+    /// gouttière « BUG » du site, au lieu de « DOSS. »). La rubrique de l'événement (« Dossier
+    /// résolu », « Dossier mis à jour ») reste dite. « Bug » s'écrit pareil en anglais
+    /// (abrégé identique, coprofirst#3848).
+    var classementBug: String? { effacee ? Langue.texte("Bug") : nil }
 }
 
 extension View {
