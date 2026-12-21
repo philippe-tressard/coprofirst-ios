@@ -178,6 +178,6 @@ enum TextesBadgesCS {
         type: .vigik, numero: 0, code: "0000",
         porteurNom: "Prénom Nom",  // langue : squelette masqué (redacted), jamais lu
         porteurRang: 0, porteurId: nil,
-        lotLibelle: "Lot 00 — appartement",  // langue : squelette masqué (redacted), jamais lu
+        lotLibelle: "Logement 00",  // langue : squelette masqué (redacted), jamais lu
         statut: "actif", chezLocataire: false)
 }
