@@ -1,0 +1,170 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import ClientAPI
+import Foundation
+
+#if DEBUG
+/// Les réponses du serveur que l'API simulée sert pour les arrivants du conseil (#723, contrat 3.19.0) :
+/// du JSON à la forme EXACTE des routes, lu par les types générés puis par le MÊME branchement que le
+/// service réel, et confronté au schéma de sa route par `scripts/verifier-fixtures.py` (`parSchema`).
+///
+/// Tout est inventé : aucun nom de personne, des numéros de la plage réservée à la fiction (01 99 00 …),
+/// des adresses `example.com`.
+enum FixturesArrivants {
+    typealias Reponse = ReponseSimulee
+
+    /// GET /bailleur/baux-du-conseil → `[BailArrivantOut]` : ici le seul bail SANS bailleur ; le conseil
+    /// lit aussi ceux de `FixturesAcces.baux`, qui ont leur bailleur.
+    static let sansBailleur = #"""
+        [
+          {"id": 5, "lot_id": 450, "bailleur_id": null, "locataire_id": null, "locataire_nom": "du lot 450",
+           "locataire_prenom": "Arrivant", "locataire_email": "arrivant.450@example.com",
+           "locataire_nom_affiche": "Arrivant DU LOT 450", "locataire_telephone": "01 99 00 00 45",
+           "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
+           "notes": null, "cree_le": "2026-12-01T10:00:00Z", "mis_a_jour_le": "2026-12-01T10:00:00Z",
+           "objets": []}
+        ]
+        """#
+
+    /// GET /lots/admin/tous → `[LotRead]` : ceux de la résidence que le compte ne détient pas.
+    static let autresLots = #"""
+        [
+          {"id": 31, "numero": "31", "type": "appartement", "type_appartement": "T2", "etage": 3,
+           "superficie": 41.0, "batiment_id": 2, "batiment_nom": "Bât. B", "libelle_type": "Appartement",
+           "libelle_type_complet": "Appartement – T2", "nom_du_lot": "Logement 31", "etage_libelle": "3ème",
+           "perimetres": [], "alertes": []},
+          {"id": 32, "numero": "32", "type": "appartement", "type_appartement": "T4", "etage": 3,
+           "superficie": 88.5, "batiment_id": 2, "batiment_nom": "Bât. B", "libelle_type": "Appartement",
+           "libelle_type_complet": "Appartement – T4", "nom_du_lot": "Logement 32", "etage_libelle": "3ème",
+           "perimetres": [], "alertes": []}
+        ]
+        """#
+
+    static let parSchema: [Reponse] = [
+        Reponse(nom: "arrivantsSansBailleur", schema: "BailArrivantOut", json: sansBailleur),
+        Reponse(nom: "autresLots", schema: "LotRead", json: autresLots),
+    ]
+
+    /// Lus comme le client généré les lit, branchés comme le service réel.
+    static func sansBailleurLus() throws -> [Bail] {
+        try FixturesAcces.lire([Components.Schemas.BailArrivantOut].self, sansBailleur).map(Bail.init)
+    }
+
+    /// Tous les lots : ceux du compte, puis les autres.
+    static func tousLesLots() throws -> [LotDuCompte] {
+        let autres = try FixturesAcces.lire([Components.Schemas.LotRead].self, autresLots).map(LotDuCompte.init)
+        return try FixturesAcces.lots() + autres
+    }
+}
+
+/// Les baux simulés du conseil : ceux de `FixturesAcces`, l'arrivant sans bailleur de `FixturesArrivants`,
+/// puis ce que les gestes changent. Les routes du plancher ne servent JAMAIS un bail sans bailleur
+/// (`/bailleur/tous-les-baux` le filtre) : `plancher()` le tait, `conseil()` le rend.
+final class BauxSimules: @unchecked Sendable {
+    static let partage = BauxSimules()
+    private let verrou = NSLock()
+    private var baux: [Bail]?
+    private var sansBailleur: Set<Int> = []
+
+    private func charges() throws -> [Bail] {
+        if let baux { return baux }
+        let bailleurs = try FixturesAcces.bauxLus()
+        let orphelins = try FixturesArrivants.sansBailleurLus()
+        sansBailleur = Set(orphelins.map(\.id))
+        baux = orphelins + bailleurs
+        return orphelins + bailleurs
+    }
+
+    func plancher() throws -> [Bail] {
+        try verrou.withLock { try charges().filter { !sansBailleur.contains($0.id) } }
+    }
+
+    func conseil() throws -> [Bail] { try verrou.withLock { try charges() } }
+
+    /// Un bail par lot ; les baux en cours du lot sont terminés à la date d'entrée (le remplacement du serveur).
+    func enregistrer(_ arrivant: SaisieArrivant.Envoye) throws -> [Bail] {
+        guard !arrivant.lotIds.isEmpty, arrivant.nom != nil else { throw ErreurService.inattendue(422) }
+        return try verrou.withLock {
+            var liste = try charges()
+            var crees: [Bail] = []
+            var prochain = (liste.map(\.id).max() ?? 0) + 1
+            for lot in arrivant.lotIds {
+                for rang in liste.indices where liste[rang].lotId == lot && liste[rang].enCours {
+                    liste[rang].statut = "termine"
+                    liste[rang].dateSortieReelle = arrivant.entree
+                }
+                let nom = arrivant.nom ?? ""
+                let neuf = Bail(
+                    id: prochain, lotId: lot, statut: "actif", locataireId: nil, locatairePrenom: arrivant.prenom,
+                    locataireNom: nom, locataireEmail: arrivant.courriel, locataireTelephone: arrivant.telephone,
+                    dateEntree: arrivant.entree, dateSortiePrevue: arrivant.sortiePrevue, dateSortieReelle: nil,
+                    notes: nil, objets: [],
+                    locataireNomServi: [arrivant.prenom, nom.uppercased()].compactMap { $0 }.joined(separator: " "))
+                prochain += 1
+                crees.append(neuf)
+                sansBailleur.insert(neuf.id)
+            }
+            baux = crees + liste
+            return crees
+        }
+    }
+
+    func corriger(bail: Int, _ correction: CorrectionBail.Envoyee) throws {
+        try verrou.withLock {
+            var liste = try charges()
+            guard let rang = liste.firstIndex(where: { $0.id == bail }) else { throw ErreurService.introuvable }
+            if let coordonnees = correction.coordonnees {
+                liste[rang].locatairePrenom = coordonnees.prenom
+                liste[rang].locataireNom = coordonnees.nom
+                liste[rang].locataireEmail = coordonnees.courriel
+                liste[rang].locataireTelephone = coordonnees.telephone
+                liste[rang].locataireNomServi = [coordonnees.prenom, coordonnees.nom?.uppercased()]
+                    .compactMap { $0 }.joined(separator: " ")
+            }
+            liste[rang].dateSortiePrevue = correction.sortiePrevue
+            baux = liste
+        }
+    }
+
+    func terminer(bail: Int, le jour: String?) throws {
+        try verrou.withLock {
+            var liste = try charges()
+            guard let rang = liste.firstIndex(where: { $0.id == bail }) else { throw ErreurService.introuvable }
+            liste[rang].statut = "termine"
+            liste[rang].dateSortieReelle = jour ?? FormatsDuSite.jourISO(.now)
+            baux = liste
+        }
+    }
+}
+
+extension ServiceSimule: ServiceArrivants {
+    func bauxDuConseil(_ installation: Installation) async throws -> [Bail] {
+        try await Task.sleep(for: .milliseconds(300))
+        return try BauxSimules.partage.conseil()
+    }
+
+    func tousLesLots(_ installation: Installation) async throws -> [LotDuCompte] {
+        try await Task.sleep(for: .milliseconds(250))
+        return try FixturesArrivants.tousLesLots()
+    }
+
+    func enregistrer(_ arrivant: SaisieArrivant, dans installation: Installation) async throws -> [Bail] {
+        try await Task.sleep(for: .milliseconds(400))
+        guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
+        return try BauxSimules.partage.enregistrer(arrivant.envoye)
+    }
+
+    func corriger(bail: Int, _ correction: CorrectionBail, dans installation: Installation) async throws {
+        try await Task.sleep(for: .milliseconds(300))
+        guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
+        try BauxSimules.partage.corriger(bail: bail, correction.envoyee)
+    }
+
+    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws {
+        try await Task.sleep(for: .milliseconds(300))
+        guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
+        try BauxSimules.partage.terminer(bail: bail, le: jour)
+    }
+}
+#endif

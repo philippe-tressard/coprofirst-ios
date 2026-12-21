@@ -66,6 +66,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # dans Mes lots & accès sur `peut_confier`, relu dans le corps servi (`ConfiablesServis`).
     "personneExterieure": ("v4.7.0", "un badge du lot confié à une personne extérieure",
                            ("/acces/{type_cle}/{objet_id}/personne-exterieure",)),
+    # Le conseil enregistre le locataire qui emménage, sur un lot dont le copropriétaire n'a pas de
+    # compte (coprofirst#3778, #723) : la liste du conseil, le geste, sa correction, la fin du bail.
+    "arrivants": ("v4.9.0", "le locataire qui emménage, enregistré par le conseil",
+                  ("/bailleur/baux-du-conseil", "/bailleur/arrivants", "/bailleur/arrivants/{bail_id}",
+                   "/bailleur/arrivants/{bail_id}/terminer")),
 }
 
 

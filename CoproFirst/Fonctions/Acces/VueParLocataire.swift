@@ -34,6 +34,7 @@ struct VueParLocataire: View {
             titleVisibility: .visible, presenting: aRecuperer
         ) { groupe in
             Button(TextesAcces.toutRecuperer) { Task { await recuperer(groupe) } }
+                .accessibilityIdentifier("acces.recuperer.confirmer")
             Button(TextesAcces.annuler, role: .cancel) {}
         }
     }
@@ -52,6 +53,7 @@ struct VueParLocataire: View {
                             compacte: true)
                         Spacer(minLength: 8)
                         Button(TextesAcces.toutRecuperer) { aRecuperer = groupe }
+                            .accessibilityIdentifier("acces.recuperer.\(groupe.bauxIds.first ?? 0)")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(palette.primary)
                             .frame(minHeight: Mise.cible)

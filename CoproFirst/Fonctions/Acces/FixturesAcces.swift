@@ -61,7 +61,10 @@ enum FixturesAcces {
             "telephone": "01 99 00 00 12", "courriel": "camille.exemple@example.com"}},
           {"id": 13, "code": "9B0E33D1", "statut": "perdu", "chez_locataire": false, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
-           "cree_le": "2024-06-02T14:30:00Z", "personne_exterieure": null, "peut_confier": true}
+           "cree_le": "2024-06-02T14:30:00Z", "personne_exterieure": null, "peut_confier": true},
+          {"id": 14, "code": "A4F21C09", "statut": "actif", "chez_locataire": true, "bail_id": 3, "lot_id": 31,
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 31",
+           "cree_le": "2025-09-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true}
         ]
         """#
 

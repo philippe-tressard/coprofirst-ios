@@ -1,0 +1,279 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import SwiftUI
+
+/// « Nouvel arrivant » (`FormulaireBail.svelte` du site, au conseil, #723) : le locataire qui emménage,
+/// sur un ou plusieurs lots — l'appartement, sa cave, son parking. Le serveur décide du bailleur (le seul
+/// copropriétaire inscrit du lot, sinon personne) et termine le bail en cours du lot, à la date d'entrée.
+struct NouvelArrivantView: View {
+    let installation: Installation
+    let service: any ServiceArrivants
+    let baux: [Bail]
+    let fait: (String) -> Void
+    @State private var saisie = SaisieArrivant()
+    @State private var lots: [LotDuCompte]?
+    @State private var envoi = false
+    @State private var erreur: String?
+    @Environment(\.dismiss) private var fermer
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        FeuilleDeSaisie(titre: TextesArrivants.nouvelArrivant, erreur: erreur) {
+            Section {
+                if let lots {
+                    ForEach(lots) { lot in ligne(lot) }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
+            } header: {
+                Text(TextesArrivants.lots)
+            } footer: {
+                Text(TextesArrivants.remplacement)
+            }
+            Section(TextesArrivants.locataire) {
+                TextField(TextesArrivants.prenom, text: $saisie.prenom)
+                    .textContentType(.givenName)
+                    .accessibilityIdentifier("arrivant.prenom")
+                TextField(TextesArrivants.nom, text: $saisie.nom)
+                    .textContentType(.familyName)
+                    .accessibilityIdentifier("arrivant.nom")
+                TextField(TextesArrivants.courriel, text: $saisie.courriel)
+                    .keyboardType(.emailAddress)
+                    .textContentType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("arrivant.courriel")
+                TextField(TextesArrivants.telephone, text: $saisie.telephone)
+                    .keyboardType(.phonePad)
+                    .textContentType(.telephoneNumber)
+                    .accessibilityIdentifier("arrivant.telephone")
+            }
+            Section {
+                DatePicker(TextesArrivants.dateEntree, selection: $saisie.entree, displayedComponents: .date)
+                Toggle(TextesArrivants.sortiePrevue, isOn: $saisie.avecSortiePrevue.animation(.snappy))
+                if saisie.avecSortiePrevue {
+                    DatePicker(
+                        TextesArrivants.sortiePrevue, selection: $saisie.sortiePrevue, in: saisie.entree...,
+                        displayedComponents: .date)
+                }
+            } footer: {
+                Text(TextesArrivants.aide)
+            }
+        } barre: {
+            BoutonsFeuille(
+                envoi: envoi, actif: !saisie.incomplete, identifiant: "arrivant.enregistrer", envoyer: envoyer)
+        }
+        .disabled(envoi)
+        .task { await lireLesLots() }
+    }
+
+    /// Un lot à cocher : son intitulé, et le locataire qu'il remplace quand le lot est loué.
+    private func ligne(_ lot: LotDuCompte) -> some View {
+        let coche = saisie.lotIds.contains(lot.id)
+        let remplace = baux.first { $0.lotId == lot.id && $0.enCours }
+        return Button {
+            if coche { saisie.lotIds.remove(lot.id) } else { saisie.lotIds.insert(lot.id) }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: coche ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(coche ? palette.primary : palette.textMuted)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(lot.pastille).foregroundStyle(palette.text)
+                    if let remplace {
+                        Text(TextesArrivants.remplace(remplace.nomLocataire)).font(.footnote)
+                            .foregroundStyle(palette.textMuted)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: Mise.cible)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(coche ? .isSelected : [])
+        .accessibilityIdentifier("arrivant.lot.\(lot.id)")
+    }
+
+    private func lireLesLots() async {
+        do {
+            lots = try await service.tousLesLots(installation)
+        } catch {
+            lots = []
+            erreur = ErreurService.depuis(error).phrase
+        }
+    }
+
+    private func envoyer() async {
+        guard !saisie.incomplete else {
+            erreur = saisie.lotIds.isEmpty ? TextesArrivants.choisirUnLot : TextesArrivants.nomRequis
+            return
+        }
+        envoi = true
+        defer { envoi = false }
+        do {
+            let crees = try await service.enregistrer(saisie, dans: installation)
+            fait(TextesArrivants.crees(crees.count))
+            fermer()
+        } catch {
+            withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
+        }
+    }
+}
+
+/// « Corriger » un bail (`PATCH /bailleur/arrivants/{id}`) : le locataire saisi à la main et sa sortie
+/// prévue. Celui d'un compte se lit de son compte, et les notes (du texte riche) restent au site.
+struct CorrigerBailView: View {
+    let bail: Bail
+    let installation: Installation
+    let service: any ServiceArrivants
+    let fait: (String) -> Void
+    @State private var correction: CorrectionBail
+    @State private var envoi = false
+    @State private var erreur: String?
+    @Environment(\.dismiss) private var fermer
+
+    init(bail: Bail, installation: Installation, service: any ServiceArrivants, fait: @escaping (String) -> Void) {
+        self.bail = bail
+        self.installation = installation
+        self.service = service
+        self.fait = fait
+        _correction = State(initialValue: CorrectionBail(bail))
+    }
+
+    var body: some View {
+        FeuilleDeSaisie(titre: TextesArrivants.corriger, erreur: erreur) {
+            if correction.parUnCompte {
+                Section {
+                    LabeledContent(TextesArrivants.locataire, value: bail.nomLocataire)
+                } footer: {
+                    Text(TextesArrivants.leCompteFaitFoi)
+                }
+            } else {
+                Section(TextesArrivants.locataire) {
+                    TextField(TextesArrivants.prenom, text: $correction.prenom)
+                        .textContentType(.givenName)
+                        .accessibilityIdentifier("bail.prenom")
+                    TextField(TextesArrivants.nom, text: $correction.nom)
+                        .textContentType(.familyName)
+                        .accessibilityIdentifier("bail.nom")
+                    TextField(TextesArrivants.courriel, text: $correction.courriel)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("bail.courriel")
+                    TextField(TextesArrivants.telephone, text: $correction.telephone)
+                        .keyboardType(.phonePad)
+                        .accessibilityIdentifier("bail.telephone")
+                }
+            }
+            Section {
+                Toggle(TextesArrivants.sortiePrevue, isOn: $correction.avecSortiePrevue.animation(.snappy))
+                if correction.avecSortiePrevue {
+                    DatePicker(
+                        TextesArrivants.sortiePrevue, selection: $correction.sortiePrevue,
+                        displayedComponents: .date)
+                }
+            }
+        } barre: {
+            BoutonsFeuille(
+                envoi: envoi, actif: !correction.incomplete, identifiant: "bail.corriger.enregistrer",
+                envoyer: envoyer)
+        }
+        .disabled(envoi)
+    }
+
+    private func envoyer() async {
+        guard !correction.incomplete else { return }
+        envoi = true
+        defer { envoi = false }
+        do {
+            try await service.corriger(bail: bail.id, correction, dans: installation)
+            fait(TextesArrivants.corrige)
+            fermer()
+        } catch {
+            withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
+        }
+    }
+}
+
+/// « Terminer » un bail : la date de sortie réelle (aujourd'hui par défaut), puis la confirmation du site —
+/// « Confirmer la fin du bail de … ? ». Les accès confiés au locataire sont rendus par le serveur.
+struct TerminerBailView: View {
+    let bail: Bail
+    let installation: Installation
+    let service: any ServiceArrivants
+    let fait: (String) -> Void
+    @State private var sortie = Date.now
+    @State private var envoi = false
+    @State private var erreur: String?
+    @Environment(\.dismiss) private var fermer
+
+    var body: some View {
+        FeuilleDeSaisie(titre: TextesArrivants.terminer, erreur: erreur) {
+            Section {
+                Text(TextesArrivants.confirmerLaFin(bail.nomLocataire))
+                DatePicker(TextesArrivants.dateSortieReelle, selection: $sortie, displayedComponents: .date)
+            }
+        } barre: {
+            BoutonsFeuille(
+                envoi: envoi, libelle: TextesArrivants.terminer, identifiant: "bail.terminer.confirmer",
+                envoyer: envoyer)
+        }
+        .disabled(envoi)
+    }
+
+    private func envoyer() async {
+        envoi = true
+        defer { envoi = false }
+        do {
+            try await service.terminer(bail: bail.id, le: FormatsDuSite.jourISO(sortie), dans: installation)
+            fait(TextesArrivants.termine)
+            fermer()
+        } catch {
+            withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
+        }
+    }
+}
+
+/// Les textes des arrivants du conseil : ceux du site (`OngletGestionLocative`, `FormulaireBail`) d'abord.
+enum TextesArrivants {
+    static var nouvelArrivant: String { Langue.texte("Nouvel arrivant") }
+    static var prenom: String { Langue.texte("Prénom") }
+    static var nom: String { Langue.texte("Nom") }
+    static var courriel: String { Langue.texte("Courriel") }
+    static var telephone: String { Langue.texte("Téléphone") }
+    static var locataire: String { Langue.texte("Locataire") }
+    static var dateEntree: String { Langue.texte("Date d'entrée") }
+    static var sortiePrevue: String { Langue.texte("Sortie prévue") }
+    static var dateSortieReelle: String { Langue.texte("Date de sortie réelle") }
+    static var corriger: String { Langue.texte("Corriger") }
+    static var terminer: String { Langue.texte("Terminer") }
+    static var termine: String { Langue.texte("Bail terminé") }
+    static func remplace(_ nom: String) -> String { Langue.texte("remplace \(nom)") }
+    static func confirmerLaFin(_ nom: String) -> String { Langue.texte("Confirmer la fin du bail de \(nom) ?") }
+    static func crees(_ n: Int) -> String {
+        n > 1 ? Langue.texte("\(String(n)) baux créés") : Langue.texte("Bail créé")
+    }
+    static var nomRequis: String { Langue.texte("Renseignez le nom du locataire") }
+    static var choisirUnLot: String { Langue.texte("Sélectionnez au moins un lot") }
+    // Propres à l'app (la feuille remplace le formulaire de la page).
+    static var lots: String { Langue.texte("Lots du locataire") }
+    static var remplacement: String {
+        Langue.texte("Un lot déjà loué voit son bail en cours se terminer à la date d'entrée du nouvel arrivant.")
+    }
+    static var aide: String {
+        Langue.texte("Si le courriel est celui d'un locataire déjà inscrit, son compte est rattaché tout de suite.")
+    }
+    static var corrige: String { Langue.texte("Bail corrigé") }
+    static var leCompteFaitFoi: String {
+        Langue.texte("Ce locataire a un compte : ses coordonnées se lisent de son compte.")
+    }
+    static var gestesSurLeSite: String {
+        Langue.texte("""
+            Les notes, l'inventaire, les accès d'un bail et la création d'un bail par un copropriétaire \
+            se font sur le site de la résidence.
+            """)
+    }
+}

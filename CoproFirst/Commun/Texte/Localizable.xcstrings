@@ -192,6 +192,16 @@
         }
       }
     },
+    "%@ baux créés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ leases created"
+          }
+        }
+      }
+    },
     "%@ comptes%@%@ au conseil syndical" : {
       "localizations" : {
         "en" : {
@@ -3034,6 +3044,36 @@
         }
       }
     },
+    "Bail corrigé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lease corrected"
+          }
+        }
+      }
+    },
+    "Bail créé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lease created"
+          }
+        }
+      }
+    },
+    "Bail terminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lease ended"
+          }
+        }
+      }
+    },
     "Bailleur : %@" : {
       "localizations" : {
         "en" : {
@@ -3360,6 +3400,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This action is not available here."
+          }
+        }
+      }
+    },
+    "Ce locataire a un compte : ses coordonnées se lisent de son compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This tenant has an account: their contact details are read from it."
           }
         }
       }
@@ -4364,6 +4414,16 @@
         }
       }
     },
+    "Confirmer la fin du bail de %@ ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm the end of the lease of %@?"
+          }
+        }
+      }
+    },
     "Confirmez l'ajout de %@ au dossier choisi" : {
       "localizations" : {
         "en" : {
@@ -4734,6 +4794,16 @@
         }
       }
     },
+    "Corriger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct"
+          }
+        }
+      }
+    },
     "Courriel" : {
       "localizations" : {
         "en" : {
@@ -4864,6 +4934,16 @@
         }
       }
     },
+    "Date d'entrée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move-in date"
+          }
+        }
+      }
+    },
     "Date de fin" : {
       "localizations" : {
         "en" : {
@@ -4880,6 +4960,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date of the general meeting"
+          }
+        }
+      }
+    },
+    "Date de sortie réelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual move-out date"
           }
         }
       }
@@ -8434,6 +8524,16 @@
         }
       }
     },
+    "Les notes, l'inventaire, les accès d'un bail et la création d'un bail par un copropriétaire se font sur le site de la résidence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes, inventory, a lease's accesses and a lease created by a co-owner are handled on the residence's website."
+          }
+        }
+      }
+    },
     "Les photos et les documents s'ajoutent depuis le site. L'équipement, la date, l'intervenant, les destinataires et les dossiers liés aussi." : {
       "localizations" : {
         "en" : {
@@ -8770,6 +8870,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Residential, commercial and office units"
+          }
+        }
+      }
+    },
+    "Lots du locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenant's units"
           }
         }
       }
@@ -9250,6 +9360,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit my message"
+          }
+        }
+      }
+    },
+    "Modifié le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modified on %@"
+          }
+        }
+      }
+    },
+    "Modifié le %@ par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modified on %@ by %@"
           }
         }
       }
@@ -9860,6 +9990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New access or declaration"
+          }
+        }
+      }
+    },
+    "Nouvel arrivant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newcomer"
           }
         }
       }
@@ -11615,6 +11755,16 @@
         }
       }
     },
+    "Renseignez le nom du locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the tenant's name"
+          }
+        }
+      }
+    },
     "Renvoi sans extrait%@à vérifier : %@." : {
       "localizations" : {
         "en" : {
@@ -12735,6 +12885,16 @@
         }
       }
     },
+    "Si le courriel est celui d'un locataire déjà inscrit, son compte est rattaché tout de suite." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the email belongs to a tenant who is already registered, their account is linked right away."
+          }
+        }
+      }
+    },
     "Si votre compte vient d'être validé, la liaison se fait automatiquement. Si aucun lot n'apparaît, contactez le gestionnaire du site ou faites une nouvelle demande." : {
       "localizations" : {
         "en" : {
@@ -13385,6 +13545,16 @@
         }
       }
     },
+    "Sélectionnez au moins un lot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select at least one unit"
+          }
+        }
+      }
+    },
     "Sélectionnez un lot" : {
       "localizations" : {
         "en" : {
@@ -13431,6 +13601,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dashboard"
+          }
+        }
+      }
+    },
+    "Terminer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
           }
         }
       }
@@ -13927,6 +14107,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A confirmation link will go to the new address and a notice to the current one, which remains your account's — sign-in included — until you click the link."
+          }
+        }
+      }
+    },
+    "Un lot déjà loué voit son bail en cours se terminer à la date d'entrée du nouvel arrivant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unit that is already let sees its current lease end on the newcomer's move-in date."
           }
         }
       }
@@ -15127,6 +15317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "scheduled for %@"
+          }
+        }
+      }
+    },
+    "remplace %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "replaces %@"
           }
         }
       }

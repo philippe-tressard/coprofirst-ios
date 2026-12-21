@@ -22,10 +22,9 @@ struct OngletAccesDetenus: View {
             charger: {
                 try await DonneesAcces.lire(installation, service: service, droits: droits)
             },
-            contenu: { donnees, recharger in
+            contenu: { donnees, _ in
                 ContenuAcces(
-                    type: type, donnees: donnees, etat: etat, installation: installation, service: service,
-                    recharger: recharger)
+                    type: type, donnees: donnees, etat: etat, installation: installation, service: service)
             },
             squelette: { SqueletteAcces() }
         )
@@ -58,7 +57,6 @@ private struct ContenuAcces: View {
     let etat: EtatAcces
     let installation: Installation
     let service: any ServiceAcces
-    let recharger: () -> Void
     @State private var aSignaler: AccesDetenu?
     /// La feuille « Confier » ouverte, et l'accès que la personne extérieure rend (#720).
     @State private var aConfier: AccesDetenu?
@@ -67,16 +65,17 @@ private struct ContenuAcces: View {
 
     init(
         type: TypeAcces, donnees: DonneesAcces, etat: EtatAcces, installation: Installation,
-        service: any ServiceAcces, recharger: @escaping () -> Void
+        service: any ServiceAcces
     ) {
         self.type = type
         _donnees = State(initialValue: donnees)
         self.etat = etat
         self.installation = installation
         self.service = service
-        self.recharger = recharger
     }
 
+    // `recharger` de la vue par locataire relit `donnees`, l'état gardé de cet écran (#722) : celui de
+    // `Chargement` reconstruit l'écran à identité inchangée, et SwiftUI garde l'état d'avant.
     var body: some View {
         let detenus = donnees.detenus(type)
         VStack(alignment: .leading, spacing: 12) {
@@ -106,7 +105,7 @@ private struct ContenuAcces: View {
             if etat.droits.bailleur, !etat.baux.isEmpty {
                 VueParLocataire(
                     baux: etat.baux, objets: donnees.vigiks + donnees.telecommandes, installation: installation,
-                    service: service, etat: etat, recharger: recharger)
+                    service: service, etat: etat, recharger: { Task { await relire() } })
             }
         }
         .confirmationDialog(

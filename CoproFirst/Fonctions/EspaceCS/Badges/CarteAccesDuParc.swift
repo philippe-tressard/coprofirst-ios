@@ -40,6 +40,10 @@ struct CarteAccesDuParc: View {
                 if acces.chezLocataire {
                     Text(TextesBadgesCS.chezLocataire).font(.footnote).foregroundStyle(palette.textMuted)
                 }
+                if let modification = TextesBadgesCS.modification(le: acces.modifieLe, par: acces.modifiePar) {
+                    // La dernière modification, comme la colonne du site (`TableParcAcces.svelte`, #719).
+                    Text(modification).font(.footnote).foregroundStyle(palette.textMuted)
+                }
                 if let commentaire = acces.commentaire {
                     // Le commentaire du conseil — lu par lui seul (`TableParcAcces.svelte`).
                     Label(commentaire, systemImage: "text.bubble")

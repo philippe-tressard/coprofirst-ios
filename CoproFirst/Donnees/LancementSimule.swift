@@ -139,6 +139,7 @@ enum LancementSimule {
     /// `-compte operateur` : l'opérateur de la plateforme seul, compte technique (#16) ;
     /// `-compte resident` : un copropriétaire hors du conseil (le bandeau d'une affaire) ;
     /// `-compte locataire` : un locataire, et son bail (`FixturesAcces.monBail`, #127).
+    /// `-compte bailleur` : un copropriétaire qui loue son lot, hors du conseil (la vue par locataire, #722).
     /// `-compte temporaire` : un compte au mot de passe temporaire, mené à le choisir (#377).
     /// `-logement-long` : un libellé qui ne tient pas dans la barre ; `-faceid-refuse` :
     /// Face ID annulé à chaque demande ; `-protection appareil|aucune` : la session gardée
@@ -192,6 +193,11 @@ enum LancementSimule {
             simule.profilSimule.accesMenu = ["tous", "resident"]
         case "locataire":
             simule.profilSimule.statut = "locataire"
+            simule.profilSimule.roles = ["résident"]
+            simule.profilSimule.estModerateur = false
+            simule.profilSimule.accesMenu = ["tous", "resident"]
+        case "bailleur":
+            simule.profilSimule.statut = "copropriétaire_bailleur"
             simule.profilSimule.roles = ["résident"]
             simule.profilSimule.estModerateur = false
             simule.profilSimule.accesMenu = ["tous", "resident"]

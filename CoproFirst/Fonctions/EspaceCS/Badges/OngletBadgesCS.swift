@@ -140,6 +140,15 @@ enum TextesBadgesCS {
     static var exceptionCS: String { Langue.texte("Exception CS") }
     static var commentaire: String { Langue.texte("Commentaire") }
 
+    /// « Modifié le 18/12/2026 par Prénom NOM » (le site, en infobulle), ou « Modifié le 18/12/2026 » quand
+    /// l'auteur n'est pas connu (accès modifié avant le 18/12/2026) ; rien sans date servie (#719).
+    static func modification(le date: Date?, par auteur: String?) -> String? {
+        guard let date else { return nil }
+        let quand = FormatsDuSite.dateCourte(date)
+        guard let auteur else { return Langue.texte("Modifié le \(quand)") }
+        return Langue.texte("Modifié le \(quand) par \(auteur)")
+    }
+
     /// L'indication de l'en-tête d'un encart d'écarts (`EnTeteDepliable`).
     static var deplierEcarts: String { Langue.texte("Déplie les écarts") }
     static var replierEcarts: String { Langue.texte("Replie les écarts") }

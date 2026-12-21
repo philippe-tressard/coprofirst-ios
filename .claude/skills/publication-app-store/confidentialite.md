@@ -269,6 +269,9 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `putAccesTypeCleObjetIdPersonneExterieure` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
 | `deleteAccesTypeCleObjetIdPersonneExterieure` | — |
 | `postBailleurBauxBailIdRecupererAcces` | — |
+| `postBailleurArrivants` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
+| `patchBailleurArrivantsBailId` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
+| `postBailleurArrivantsBailIdTerminer` | — |
 | `postDelegations` | `OtherUserContent` |
 | `postDelegationsDelegationIdAccepter` | — |
 | `postDelegationsDelegationIdRevoquer` | — |

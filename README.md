@@ -306,6 +306,13 @@ sous le code, téléphone et courriel touchables ; le conseil la lit aussi sur l
 l'accès, dans Espace CS › Badges & télécommandes, où la confier se fait sur le site. Le geste ne
 s'offre que là où la résidence le permet (`peut_confier`) ; une résidence plus ancienne ne le
 propose pas : la route est au-dessus du plancher, derrière sa porte.
+**Enregistrer un arrivant** (coprofirst v4.9.0, contrat 3.19.0, #723, coprofirst#3778) : dans
+Mes lots & accès › Location, le conseil syndical enregistre le locataire qui emménage (« Nouvel
+arrivant » : ses lots, son nom, un courriel et un téléphone s'il le faut, la date d'entrée), corrige
+un bail (« Corriger ») ou le termine (« Terminer », confirmé). L'onglet lit tous les baux de la
+résidence, ceux sans bailleur inscrit compris ; un lot déjà loué voit son bail en cours se terminer à
+la date d'entrée. Une résidence plus ancienne ne le propose pas : les routes sont au-dessus du
+plancher, derrière leur porte.
 L'accueil et la démo ne s'offrent qu'à un appareil qui n'a encore ouvert aucune
 résidence ; ensuite l'app rouvre la dernière : Face ID demandé d'emblée si la
 session est gardée, sinon la connexion avec l'adresse et le courriel retenus. La

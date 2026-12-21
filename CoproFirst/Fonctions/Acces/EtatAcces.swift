@@ -42,14 +42,24 @@ final class EtatAcces {
         async let lus = service.mesLots(installation)
         // Le bail et les baux ne bloquent pas l'écran : le site les toaste à part.
         if droits.locataire { bail = try? await service.monBail(installation) }
-        if let lecture = droits.baux {
-            baux = (try? await service.baux(installation, tous: lecture == .tous)) ?? baux
-        }
+        if droits.baux != nil { await relireBaux(installation, avec: service) }
         do {
             lots = try await lus
             phase = .pret
         } catch {
             phase = .erreur(ErreurService.depuis(error).phrase)
+        }
+    }
+
+    /// Les baux que ce compte gère. Le conseil les lit par la route qui sert AUSSI ceux sans bailleur
+    /// quand la résidence la sert (#723) — même s'il est aussi copropriétaire : c'est la lecture de la
+    /// gestion locative du site ; sinon par celle du plancher. Un échec garde la liste d'avant.
+    func relireBaux(_ installation: Installation, avec service: any ServiceAcces) async {
+        guard let lecture = droits.baux else { return }
+        if droits.conseil, installation.sert(.arrivants), let conseil = service as? any ServiceArrivants {
+            baux = (try? await conseil.bauxDuConseil(installation)) ?? baux
+        } else {
+            baux = (try? await service.baux(installation, tous: lecture == .tous)) ?? baux
         }
     }
 

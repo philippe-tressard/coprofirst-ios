@@ -8,6 +8,8 @@ import SwiftUI
 /// Les gestes d'écriture restent sur le site, et l'écran le dit (coprofirst#2507).
 struct OngletLocation: View {
     let etat: EtatAcces
+    /// Les gestes du conseil sur un bail (#723) ; `nil` : lecture seule, les gestes restent au site.
+    var gestes: GestesDeBail?
     @State private var archives = false
     @Environment(\.palette) private var palette
 
@@ -28,11 +30,12 @@ struct OngletLocation: View {
                 ForEach(groupes, id: \.cle) { groupe in
                     CarteDeLocataire(groupe: groupe, rendu: .location) { bail in
                         UnBail(
-                            bail: bail, lot: etat.lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1)
+                            bail: bail, lot: etat.lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
+                            gestes: gestes)
                     }
                 }
             }
-            Text(TextesAcces.gestesLocationSurLeSite)
+            Text(gestes == nil ? TextesAcces.gestesLocationSurLeSite : TextesArrivants.gestesSurLeSite)
                 .font(.footnote)
                 .foregroundStyle(palette.textMuted)
                 .padding(.top, 4)
@@ -40,11 +43,18 @@ struct OngletLocation: View {
     }
 }
 
+/// Ce que le conseil fait d'un bail : le corriger, le terminer (#723).
+struct GestesDeBail {
+    let corriger: (Bail) -> Void
+    let terminer: (Bail) -> Void
+}
+
 /// Un bail en entier, dans la carte de son locataire : statut, dates, notes, inventaire.
 private struct UnBail: View {
     let bail: Bail
     let lot: LotDuCompte?
     let plusieurs: Bool
+    let gestes: GestesDeBail?
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -72,6 +82,18 @@ private struct UnBail: View {
                     .tint(palette.primary)
             }
             Inventaire(objets: bail.objets)
+            if let gestes {
+                HStack(spacing: 16) {
+                    Button(TextesArrivants.corriger) { gestes.corriger(bail) }
+                        .accessibilityIdentifier("bail.corriger.\(bail.id)")
+                    if bail.enCours {
+                        Button(TextesArrivants.terminer, role: .destructive) { gestes.terminer(bail) }
+                            .accessibilityIdentifier("bail.terminer.\(bail.id)")
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Mise.cible)
+            }
         }
     }
 }
