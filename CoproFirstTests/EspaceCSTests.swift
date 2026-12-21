@@ -167,7 +167,7 @@ private let toutes = PagesParDefaut.toutes
 // MARK: - Badges & télécommandes
 
 @Test func laRechercheCherchePartoutSansAccents() {
-    #expect(Recherche.contientTousLesMots(["4521", "Céleste Inventé", "Lot 12"], "celeste 12"))
+    #expect(Recherche.contientTousLesMots(["4521", "Céleste Inventé", "Logement 12"], "celeste 12"))
     #expect(!Recherche.contientTousLesMots(["4521", "Alix Exemple", nil], "celeste"))
     #expect(Recherche.contientTousLesMots(["x"], "  "))
 }
@@ -338,4 +338,16 @@ private let toutes = PagesParDefaut.toutes
     let lu = try await client(servant: FixturesAnnuaireCS.rapprochementExemple)
         .getAdminAnnuaireRapprochement(query: .init(nom: "Exemple")).ok.body.json
     #expect(Rapprochement(lu) == trouve)
+}
+
+/// Le lot d'un accès se lit tel que le serveur le nomme (`lot_libelle`, par `nom_du_lot` et dans la langue de
+/// la requête : « Logement 12 », « Place 104 »), sans être recomposé ; la recherche du parc le trouve (#728).
+@Test func leLotDunAccesSeLitTelQueServiEtSeCherche() throws {
+    let parc = try FixturesBadgesCS.parcLu()
+    let noms = Set(parc.compactMap(\.lotLibelle))
+    #expect(noms.isSuperset(of: ["Logement 12", "Place 104"]))
+    #expect(noms.allSatisfy { !$0.contains("—") && !$0.hasPrefix("Lot ") }, "l'ancienne composition ne revient pas")
+    let place = try #require(parc.first { $0.lotLibelle == "Place 104" })
+    #expect(Recherche.contientTousLesMots([place.code, place.porteurNom, place.lotLibelle], "place 104"))
+    #expect(!Recherche.contientTousLesMots([place.code, place.porteurNom, place.lotLibelle], "parking 104"))
 }
