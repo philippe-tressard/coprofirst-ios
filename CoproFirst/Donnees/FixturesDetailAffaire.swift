@@ -136,8 +136,8 @@ enum FixturesDetailAffaire {
         ]
         """#
 
-    /// Le nombre de suites que CE lecteur voit : servi au-dessus du plancher (contrat 3.23.0 de la
-    /// branche du site, PROVISOIRE : il prend son numéro à la mise en production — coprofirst#3853).
+    /// Le nombre de suites que CE lecteur voit : servi au-dessus du plancher (contrat 3.23.0,
+    /// release v4.15.0 — coprofirst#3853).
     /// Relu dans le corps de GET /tickets (`SuitesServies`).
     static let auDessus = AuDessusDuPlancher(schema: "TicketRead", champs: ["nombre_suites"], contrat: "3.23.0")
 
