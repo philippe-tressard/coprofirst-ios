@@ -56,6 +56,11 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     /// du plancher, #720) : sans porteur, le badge reste au lot ; une mention la nomme.
     var personneExterieure: PersonneExterieure?
 
+    /// La dernière modification (`modifie_le`, contrat 3.16.0, #719) : `nil` quand le serveur ne la sait pas.
+    var modifieLe: Date?
+    /// Qui l'a faite (`modifie_par_nom`) : `nil` avant le 18/12/2026, ou quand le serveur ne la sait pas.
+    var modifiePar: String?
+
     /// Ce que l'accès ouvre, à montrer : le lieu servi (`""` → rien).
     var lieu: String? { LieuServi.lieu(perimetreLibelle) }
 
@@ -132,6 +137,10 @@ extension AccesDuParc {
             statut: acces.statut.brute,
             chezLocataire: acces.chezLocataire, perimetreLibelle: acces.perimetreLibelle)
         parUnPrestataire = acces.prestataireId != nil
+        modifieLe = acces.modifieLe
+        modifiePar = acces.modifieParNom.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap {
+            $0.isEmpty ? nil : $0
+        }
         exceptionCS = acces.exceptionCs ?? false
         // Absent s'il est vide ou blanc : rien ne s'affiche (coprofirst#3702, v3.158.0).
         commentaire = acces.commentaire
