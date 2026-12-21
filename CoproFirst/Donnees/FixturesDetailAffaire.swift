@@ -27,7 +27,7 @@ enum FixturesDetailAffaire {
            "description": "<p>Une infiltration goutte au niveau -1, place 12. Le sol est <strong>glissant</strong>&nbsp;: un seau a été posé en attendant le plombier.</p><ol><li><p>Merci de contourner la zone, et de ne pas déplacer le seau posé sous la fuite ;</p></li><li><p>photos jointes ci-dessous.</p></li></ol><p>Le contrat d'entretien : <a href=\"https://www.example.org/contrat\">consulter</a>.</p>",
            "categorie": "sinistre", "categorie_libelle": "Sinistre", "statut": "en_cours",
            "statut_libelle": "Chez le syndic", "priorite": "haute", "urgente": true, "close": false,
-           "epingle": true,
+           "epingle": true, "nombre_suites": 3,
            "colonne_kanban": "syndic", "nouveau": false, "nom_proprietaire": "",
            "cree_le": "2026-11-09T09:00:00Z", "auteur_nom": "Un résident du bâtiment A",
            "perimetre_cible": ["parking"], "perimetre_libelle": "Parking",
@@ -135,6 +135,11 @@ enum FixturesDetailAffaire {
            "statut_avant": "résolu", "peut_modifier": false, "peut_supprimer": false}
         ]
         """#
+
+    /// Le nombre de suites que CE lecteur voit : servi au-dessus du plancher (contrat 3.23.0 de la
+    /// branche du site, PROVISOIRE : il prend son numéro à la mise en production — coprofirst#3853).
+    /// Relu dans le corps de GET /tickets (`SuitesServies`).
+    static let auDessus = AuDessusDuPlancher(schema: "TicketRead", champs: ["nombre_suites"], contrat: "3.23.0")
 
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [

@@ -6,7 +6,7 @@ import OpenAPIRuntime
 
 /// Ce que l'app relit de `meta.affaire` d'un élément du fil — la ligne de pastilles
 /// d'une affaire (`flux/commun.pastilles_affaire`) : ses dates et son délai (`EcheanceDuFil`,
-/// #75), ses natures (`NatureDeLaCarte`, #78), qui la lit et son lieu (#129, #130) — et les pièces
+/// #75), ses natures (`NatureDeLaCarte`, #78), qui la lit et son lieu (#129, #130), ses suites (coprofirst#3853) — et les pièces
 /// jointes de l'élément. `meta` est un dictionnaire libre du contrat, donc relu (`Relecture`) ;
 /// une lecture, plusieurs usages.
 struct MetaDuFil: Decodable {
@@ -31,6 +31,10 @@ struct MetaDuFil: Decodable {
         /// L'affaire presse (`TicketRead.urgente`, la pastille « ⚡ Urgent ») : le liseré rouge
         /// de sa carte (#700). Absent : non.
         let urgente: Bool?
+        /// Le nombre de suites que CE lecteur voit (`nombre_suites`, coprofirst#3853) : la pastille
+        /// de la gouttière (`PastilleSuites`). Absent (installation antérieure) : aucune ; illisible,
+        /// il n'emporte pas le reste.
+        let nombreSuites: Tolere<Int>?
     }
 
     struct EcheanceServie: Decodable {

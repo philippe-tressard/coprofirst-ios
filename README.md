@@ -259,6 +259,9 @@ prestataire qu'elle sert, comme avant.
 Un dossier ouvert se lit en fil, sur un rail : la demande, la suite, les comptes
 rendus, la synthèse — pastille pleine pour le réalisé ; un toucher ouvre une entrée
 quatre secondes, un double toucher ou un appui long la garde ouverte (#178).
+Fermé, il dit déjà combien de suites il porte : « 🕘 3 suites » sur sa carte, au Fil
+comme dans Dossiers, le nombre que le serveur compte pour le lecteur (coprofirst#3853) —
+rien sans suite, ni d'une résidence qui ne le sert pas encore.
 Un contrat résilié dit, sur sa carte, par qui il est remplacé et dès quand ; celui qui
 prend la suite dit qui il remplace (coprofirst v3.91.0, contrat 1.29.0, #185) — rien de
 plus d'une installation antérieure. La saisie d'un contrat reste au site.

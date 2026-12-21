@@ -41,6 +41,9 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     var registre: RegistreDuFil = .fil
     /// L'affaire presse, SERVI (`meta.affaire.urgente`) ; non hors affaire, ou non servi.
     var affaireUrgente = false
+    /// Le nombre de suites du dossier, SERVI pour ce lecteur (`meta.affaire.nombre_suites`,
+    /// coprofirst#3853) ; 0 hors dossier, ou non servi — la carte n'en dit rien.
+    var suites = 0
 
     var nature: NatureDuFil { NaturesDuFil.parType[type] ?? .inconnue }
 
@@ -74,6 +77,7 @@ extension ElementDuFil {
         lecture = meta?.affaire?.lecture?.valeur
         lieu = LieuServi.lieu(meta?.affaire?.perimetreLibelle)
         affaireUrgente = meta?.affaire?.urgente ?? false
+        suites = meta?.affaire?.nombreSuites?.valeur ?? 0
         pieces = meta?.pieces ?? .aucune
     }
 }
