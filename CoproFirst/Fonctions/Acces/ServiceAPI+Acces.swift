@@ -161,19 +161,6 @@ extension ServiceAPI: ServiceAcces {
     }
 }
 
-extension Bail {
-    /// Un bail servi — le MÊME branchement pour le service réel et l'API simulée.
-    init(_ bail: Components.Schemas.BailOut) {
-        self.init(
-            id: bail.id, lotId: bail.lotId, statut: bail.statut.brute, locataireId: bail.locataireId,
-            locatairePrenom: bail.locatairePrenom, locataireNom: bail.locataireNom,
-            locataireEmail: bail.locataireEmail, locataireTelephone: bail.locataireTelephone,
-            dateEntree: bail.dateEntree, dateSortiePrevue: bail.dateSortiePrevue,
-            dateSortieReelle: bail.dateSortieReelle, notes: bail.notes,
-            objets: (bail.objets ?? []).map(ObjetRemis.init), locataireNomServi: bail.locataireNomAffiche)
-    }
-}
-
 extension ObjetRemis {
     init(_ objet: Components.Schemas.ObjetOut) {
         self.init(

@@ -20,7 +20,7 @@ import XCTest
 /// plus, le code déclaré est dans la liste relue.
 final class AccesUITests: XCTestCase {
     @MainActor
-    private func ouvrirAcces(_ arguments: [String] = []) -> XCUIApplication {
+    func ouvrirAcces(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-api-simulee", "-ecran", "fil", "-avis-durable"] + arguments
         app.launch()
@@ -144,6 +144,48 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("acces.perdu.11").apparait())
         XCTAssertFalse(app.elementAcces("acces.personne.12").exists)
         XCTAssertFalse(app.elementAcces("acces.confier.11").exists)
+    }
+}
+
+/// Le conseil enregistre un arrivant, puis termine un bail sans bailleur (#723, coprofirst#3778) : la
+/// résidence sert le contrat 3.19.0 (`-contrat`) ; au-dessous, le geste ne s'offre pas.
+extension AccesUITests {
+    @MainActor
+    func testLeConseilEnregistreUnArrivantPuisTermineUnBail() throws {
+        let app = ouvrirAcces(["-contrat", "3.19.0"])
+        let nouveau = app.elementAcces("acces.arrivant.nouveau")
+        app.toucher(app.elementAcces("onglet.location"), jusqua: app.libelleAcces("Arrivant DU LOT 450"))
+        app.capturerAcces("acces-9-baux-du-conseil", dans: self)
+
+        let lot = app.elementAcces("arrivant.lot.31")
+        app.toucher(nouveau, jusqua: lot)
+        // La feuille s'ouvre à mi-hauteur : la liste est paresseuse, le locataire n'existe pas encore
+        // sous les lots. On la tire vers le haut, comme un doigt, avant de saisir.
+        let poignee = app.buttons["Poignée de feuille"]
+        XCTAssertTrue(poignee.apparait(), "la poignée de la feuille")
+        poignee.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+            forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)))
+        app.toucher(lot)
+        let nom = app.elementAcces("arrivant.nom")
+        app.toucher(nom)
+        nom.typeText("Inventé")
+        app.capturerAcces("acces-10-nouvel-arrivant", dans: self)
+        app.toucher(app.elementAcces("arrivant.enregistrer"), jusqua: app.libelleAcces("Bail créé"))
+        XCTAssertTrue(app.libelleAcces("INVENTÉ").apparait(), "le locataire entre, la liste est relue")
+
+        let terminer = app.elementAcces("bail.terminer.5")
+        app.toucher(terminer, jusqua: app.elementAcces("bail.terminer.confirmer"))
+        app.toucher(app.elementAcces("bail.terminer.confirmer"))
+        XCTAssertTrue(terminer.disparait(), "le bail terminé n'est plus en cours")
+    }
+
+    @MainActor
+    func testSousLaPorteLeConseilNEnregistrePasDArrivant() throws {
+        let app = ouvrirAcces()
+        app.toucher(app.elementAcces("onglet.location"), jusqua: app.libelleAcces("Locataire DU LOT 31"))
+        XCTAssertFalse(app.elementAcces("acces.arrivant.nouveau").exists)
+        XCTAssertFalse(app.elementAcces("bail.terminer.5").exists)
+        XCTAssertFalse(app.libelleAcces("Arrivant DU LOT 450").exists, "sans bailleur : absent au plancher")
     }
 }
 

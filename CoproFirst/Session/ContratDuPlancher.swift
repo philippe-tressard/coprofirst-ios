@@ -11,6 +11,9 @@ extension VersionContrat {
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(3, 16, 0)
 
+    /// Au-dessus du plancher : le locataire qui emménage, enregistré par le conseil — servi depuis v4.9.0 (contrat 3.19.0).
+    static let arrivants = VersionContrat(3, 19, 0)
+
     /// Au-dessus du plancher : un badge du lot confié à une personne extérieure — servi depuis v4.7.0 (contrat 3.18.0).
     static let personneExterieure = VersionContrat(3, 18, 0)
 

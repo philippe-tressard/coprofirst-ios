@@ -1,5 +1,5 @@
 {
- "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN (de v4.7.0, au-dessus du plancher), tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
+ "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN (de v4.9.0, au-dessus du plancher), tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
  "catalogue": {
   "(dès le {date})": "(from {date})",
   "(facultatif, sauf pour « Mauvais »)": "(optional, except for “Poor”)",
@@ -1434,6 +1434,7 @@
   "Impossible de lire les lots de votre propriétaire": "Could not read your landlord's units",
   "Impossible de lire l’état de votre demande : {erreur}": "Unable to read the status of your request: {erreur}",
   "Impossible de promouvoir cette actualité": "Unable to promote this news item",
+  "Impossible de relire les lots": "Could not reload the units",
   "Impossible de relire vos lots": "Could not reload your units",
   "Impossible de terminer le point": "Could not end the meeting",
   "Impossible de vérifier qui lirait ces dossiers": "Unable to check who would read these cases",
@@ -2587,6 +2588,7 @@
   "Renouveler le bail": "Renew the lease",
   "Renouvellement contrats & audits": "Contract & audit renewals",
   "Renouvelé le": "Renewed on",
+  "Renseignez le nom du locataire": "Enter the tenant's name",
   "Renseignez le titre et le message, puis cliquez sur {apercu} pour voir l'affiche telle qu'elle sortira de l'imprimante.": "Fill in the heading and message, then click {apercu} to see the notice as it will come out of the printer.",
   "Renvoi impossible": "Could not resend",
   "Renvoi sans extrait": "Reference without an excerpt",
@@ -3670,6 +3672,7 @@
   "rappeler le contexte, plus court…": "recall the context, shorter…",
   "reconduit tacitement": "renewed tacitly",
   "regroupement": "grouping",
+  "remplace {nom}": "replaces {nom}",
   "renseignez les prix pour en avoir le coût": "fill in the prices to get its cost",
   "renseignez manuellement ci-dessous.": "fill in the details below.",
   "renseigné": "filled in",
