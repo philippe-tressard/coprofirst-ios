@@ -21,7 +21,7 @@ import Testing
 /// Chaque réponse simulée se lit par le type GÉNÉRÉ, comme une vraie réponse.
 @Test func lesReponsesSimuleesSeLisentParLesTypesGeneres() throws {
     #expect(try FixturesAcces.lots().count == 3)
-    #expect(try FixturesAcces.detenus(.vigik).map(\.type) == ["vigik", "vigik", "vigik"])
+    #expect(try FixturesAcces.detenus(.vigik).map(\.type) == ["vigik", "vigik", "vigik", "vigik"])
     #expect(try FixturesAcces.detenus(.telecommande).map(\.type) == ["telecommande"])
     #expect(try FixturesAcces.bauxLus().count == 3)
 }

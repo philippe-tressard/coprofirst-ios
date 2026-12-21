@@ -62,6 +62,7 @@ extension ServiceSimule: ServiceAcces {
 
     func recupererAcces(bail: Int, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
+        AccesSimules.partage.recuperer(bail: bail)
     }
 
     func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, dans installation: Installation)
@@ -128,6 +129,22 @@ final class AccesSimules: @unchecked Sendable {
             $0.personneExterieure = PersonneExterieure(
                 id: numero, fonction: envoyee.fonction, nom: envoyee.nom, telephone: envoyee.telephone,
                 courriel: envoyee.courriel)
+        }
+    }
+
+    /// « Tout récupérer » : les accès du bail reviennent au bailleur (`chez_locataire` retombe) — la
+    /// vue par locataire doit les voir partir (#722).
+    func recuperer(bail: Int) {
+        _ = try? detenus(.vigik)
+        _ = try? detenus(.telecommande)
+        verrou.withLock {
+            for (type, liste) in parType {
+                parType[type] = liste.map { lu in
+                    var change = lu
+                    if lu.bailId == bail { change.chezLocataire = false; change.bailId = nil }
+                    return change
+                }
+            }
         }
     }
 

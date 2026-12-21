@@ -100,6 +100,19 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(avis.demeure(6), "sous -avis-durable, l'avis ne se retire pas")
     }
 
+    /// « ↩ Tout récupérer » (#722), au compte d'un copropriétaire bailleur : l'accès confié au locataire du bail 3 quitte la vue par locataire
+    /// SANS changer d'onglet — la liste relue remplace celle que l'écran gardait.
+    @MainActor
+    func testToutRecupererVideLaVueParLocataire() throws {
+        let app = ouvrirAcces(["-compte", "bailleur"])
+        let recuperer = app.elementAcces("acces.recuperer.3")
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: app.libelleAcces("A4F21C07"))
+        app.toucher(recuperer, jusqua: app.elementAcces("acces.recuperer.confirmer"))
+        app.toucher(app.elementAcces("acces.recuperer.confirmer"))
+        XCTAssertTrue(recuperer.disparait(), "plus rien n'est confié à ce locataire : le bouton s'efface")
+        XCTAssertTrue(app.libelleAcces("A4F21C07").exists, "les autres accès restent là")
+    }
+
     /// Un badge du lot confié à une personne extérieure, puis repris (#720, coprofirst#3777) : la
     /// résidence sert le contrat 3.18.0 (`-contrat`), la porte de la route y est ouverte.
     @MainActor
