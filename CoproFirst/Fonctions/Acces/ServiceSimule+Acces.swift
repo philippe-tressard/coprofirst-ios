@@ -21,7 +21,7 @@ extension ServiceSimule: ServiceAcces {
 
     func baux(_ installation: Installation, tous: Bool) async throws -> [Bail] {
         try await Task.sleep(for: .milliseconds(300))
-        return try FixturesAcces.bauxLus()
+        return try BauxSimules.partage.plancher()
     }
 
     func mesAcces(_ type: TypeAcces, dans installation: Installation) async throws -> [AccesDetenu] {

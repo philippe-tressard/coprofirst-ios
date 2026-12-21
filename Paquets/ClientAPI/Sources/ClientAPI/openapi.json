@@ -2279,6 +2279,80 @@
         "title": "ArchiveLue",
         "type": "object"
       },
+      "ArrivantCreate": {
+        "description": "Le locataire qui vient d'emménager, tel que le conseil le saisit.\n\nPlusieurs lots : l'appartement, sa cave, son parking — un bail par lot, comme\n`creer-multi`.",
+        "properties": {
+          "date_entree": {
+            "format": "date",
+            "title": "Date Entree",
+            "type": "string"
+          },
+          "date_sortie_prevue": {
+            "format": "date",
+            "title": "Date Sortie Prevue",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locataire_email": {
+            "title": "Locataire Email",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locataire_id": {
+            "title": "Locataire Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "locataire_nom": {
+            "title": "Locataire Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locataire_prenom": {
+            "title": "Locataire Prenom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locataire_telephone": {
+            "title": "Locataire Telephone",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lot_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Lot Ids",
+            "type": "array"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "lot_ids",
+          "date_entree"
+        ],
+        "title": "ArrivantCreate",
+        "type": "object"
+      },
       "Arrivee": {
         "properties": {
           "arrivees": {
@@ -2665,6 +2739,133 @@
           "echeance"
         ],
         "title": "Bail",
+        "type": "object"
+      },
+      "BailArrivantOut": {
+        "description": "Un bail tel que le CONSEIL le lit : son bailleur peut manquer (#3778).\n\nLe locataire arrivant que le conseil saisit sur le lot d'un copropriétaire sans\ncompte n'a pas de bailleur. ⚠️ `BailOut` le dit `int`, et les apps publiées le\ndécodent ainsi : un vide les casserait. Ces baux ne passent donc QUE par les\nroutes du conseil (`routers/bailleur/arrivants`), sous ce schéma-ci.",
+        "properties": {
+          "bailleur_id": {
+            "title": "Bailleur Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cree_le": {
+            "format": "date-time",
+            "title": "Cree Le",
+            "type": "string"
+          },
+          "date_entree": {
+            "format": "date",
+            "title": "Date Entree",
+            "type": "string"
+          },
+          "date_sortie_prevue": {
+            "format": "date",
+            "title": "Date Sortie Prevue",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_sortie_reelle": {
+            "format": "date",
+            "title": "Date Sortie Reelle",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locataire_email": {
+            "title": "Locataire Email",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locataire_id": {
+            "title": "Locataire Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "locataire_nom": {
+            "title": "Locataire Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locataire_nom_affiche": {
+            "title": "Locataire Nom Affiche",
+            "type": "string"
+          },
+          "locataire_prenom": {
+            "title": "Locataire Prenom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locataire_telephone": {
+            "title": "Locataire Telephone",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lot_id": {
+            "title": "Lot Id",
+            "type": "integer"
+          },
+          "mis_a_jour_le": {
+            "format": "date-time",
+            "title": "Mis A Jour Le",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "objets": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ObjetOut"
+            },
+            "title": "Objets",
+            "type": "array"
+          },
+          "statut": {
+            "$ref": "#/components/schemas/StatutBail"
+          }
+        },
+        "required": [
+          "id",
+          "lot_id",
+          "locataire_id",
+          "locataire_nom",
+          "locataire_prenom",
+          "locataire_email",
+          "locataire_telephone",
+          "date_entree",
+          "date_sortie_prevue",
+          "date_sortie_reelle",
+          "statut",
+          "notes",
+          "cree_le",
+          "mis_a_jour_le",
+          "locataire_nom_affiche"
+        ],
+        "title": "BailArrivantOut",
         "type": "object"
       },
       "BailCreateMulti": {
@@ -28514,6 +28715,194 @@
         "summary": "Repondre",
         "tags": [
           "avis"
+        ]
+      }
+    },
+    "/bailleur/arrivants": {
+      "post": {
+        "description": "Le conseil enregistre le locataire arrivant de ces lots — et termine les baux qu'il remplace.",
+        "operationId": "post_bailleur_arrivants",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArrivantCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BailArrivantOut"
+                  },
+                  "title": "Response Post Bailleur Arrivants",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enregistrer Arrivant",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/arrivants/{bail_id}": {
+      "patch": {
+        "description": "Conseil / admin : corriger un bail, qu'il ait un bailleur ou non.",
+        "operationId": "patch_bailleur_arrivants_bail_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BailUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BailArrivantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Corriger Arrivant",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/arrivants/{bail_id}/terminer": {
+      "post": {
+        "description": "Conseil / admin : terminer un bail, qu'il ait un bailleur ou non.",
+        "operationId": "post_bailleur_arrivants_bail_id_terminer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BailTerminer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BailArrivantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Terminer Arrivant",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/baux-du-conseil": {
+      "get": {
+        "description": "Conseil / admin : TOUS les baux, ceux sans bailleur compris (tous statuts).",
+        "operationId": "get_bailleur_baux_du_conseil",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BailArrivantOut"
+                  },
+                  "title": "Response Get Bailleur Baux Du Conseil",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Baux Du Conseil",
+        "tags": [
+          "bailleur"
         ]
       }
     },
