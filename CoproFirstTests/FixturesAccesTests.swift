@@ -66,3 +66,59 @@ private struct AnyCodingKey: CodingKey {
     let lots = try FixturesAcces.lire([Components.Schemas.LotRead].self, json).map(LotDuCompte.init)
     #expect(lots.map(\.pastille) == ["Block A / Flat - A11", "— / Parking space - P01", "Block B / — - C02"])
 }
+
+// MARK: - La note du conseil pour l'occupant, le lot, la date (contrat 3.27.0, coprofirst#3849)
+
+/// Ce que `AccesPorteur` sert au-dessus du plancher se relit dans le corps servi : la note, blancs
+/// retirés, et la date de la dernière modification, à l'heure de Paris (23 h 30 UTC le 16, le 17 à
+/// Paris) ; servis à `null`, absents (une installation antérieure) ou blancs : aucune note. Le lot,
+/// au plancher, se lit par le type généré.
+@Test func laNoteEtLaDateSeRelisentAuDessusDuPlancher() throws {
+    let vigiks = Dictionary(uniqueKeysWithValues: try FixturesAcces.detenus(.vigik).map { ($0.id, $0) })
+    let note = try #require(vigiks[11])
+    #expect(note.noteOccupant == "Ouvre aussi le local vélos du Bât. B.")
+    #expect(note.lotLibelle == "Logement 15")
+    #expect(FormatsDuSite.dateCourte(note.modifieLe) == "17/12/2026")
+    #expect(vigiks[12]?.noteOccupant == nil && vigiks[12]?.modifieLe == nil)  // servis à null
+    #expect(vigiks[13]?.noteOccupant == nil && vigiks[13]?.modifieLe == nil)  // non servis
+    #expect(vigiks[14]?.noteOccupant == nil)  // que des blancs
+    #expect(FormatsDuSite.dateCourte(vigiks[14]?.modifieLe) == "01/09/2025")
+    // La personne extérieure, relue dans le MÊME corps, reste lue.
+    #expect(vigiks[12]?.personneExterieure?.nom == "Camille EXEMPLE")
+    let telecommande = try #require(try FixturesAcces.detenus(.telecommande).first)
+    #expect(telecommande.noteOccupant == "Ouvre les deux portails du parking.")
+    #expect(telecommande.lotLibelle == "Place 450")
+}
+
+/// Une date illisible n'éteint qu'elle-même : la note, la personne et le geste de la liste restent
+/// lus (la date se relit en texte, puis à la règle de l'app).
+@Test func uneDateIllisibleNEteintQuElleMeme() {
+    let corps = #"[{"id": 3, "modifie_le": "hier", "note_occupant": "Note", "peut_confier": true}]"#
+    let servis = AccesServisAuDessus(corps: Data(corps.utf8))
+    #expect(servis.modifieLe(3) == nil)
+    #expect(servis.noteOccupant(3) == "Note")
+    #expect(servis.peutConfier(3))
+}
+
+/// La date telle que le serveur l'écrit (microsecondes, avec ou sans fuseau : UTC) se lit, comme
+/// toute date du client généré (`TranscodeurDates`) : elle ne s'éteint pas en production.
+@Test(arguments: ["2026-12-16T23:30:00.123456", "2026-12-16T23:30:00.123456+00:00", "2026-12-16T23:30:00"])
+func laDateDuServeurSeLitSousSesFormes(_ iso: String) throws {
+    let corps = #"[{"id": 3, "modifie_le": "\#(iso)"}]"#
+    let date = try #require(AccesServisAuDessus(corps: Data(corps.utf8)).modifieLe(3))
+    #expect(FormatsDuSite.dateCourte(date) == "17/12/2026")
+}
+
+/// 🔴 Le commentaire du conseil ne se lit jamais dans Mes lots & accès (coprofirst#3701) : il est à
+/// lui seul. Servi par erreur, il ne devient ni la note ni rien d'autre de l'accès détenu.
+@Test func leCommentaireDuConseilNeSeLitJamaisChezLOccupant() throws {
+    let json = #"""
+        [{"id": 7, "code": "C0DE0007", "statut": "actif", "chez_locataire": false, "perimetre_cible": [],
+          "perimetre_libelle": "", "cree_le": "2025-01-10T09:00:00Z", "commentaire": "Réservé au conseil"}]
+        """#
+    let generes = try FixturesAcces.lire([Components.Schemas.AccesPorteur].self, json)
+    let acces = try #require(AccesDetenu.lus(.vigik, generes, corps: Data(json.utf8)).first)
+    #expect(acces.noteOccupant == nil)
+    let champs = Mirror(reflecting: acces).children.compactMap(\.label)
+    #expect(!champs.contains { $0.localizedCaseInsensitiveContains("commentaire") })
+}

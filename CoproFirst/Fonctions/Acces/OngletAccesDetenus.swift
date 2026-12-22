@@ -94,6 +94,7 @@ private struct ContenuAcces: View {
                                 if rang > 0 { Divider().padding(.vertical, 8) }
                                 LigneAcces(
                                     acces: acces, confiable: acces.confiable(dans: installation),
+                                    montrerRemise: !etat.droits.locataire,
                                     signaler: { aSignaler = acces }, confier: { aConfier = acces },
                                     reprendre: { aReprendre = acces })
                             }
@@ -191,11 +192,14 @@ private struct ContenuAcces: View {
 }
 
 /// Une ligne : le code en chasse fixe, son statut, et « Signaler perdu » s'il est actif ; sous
-/// elle, la personne extérieure qui l'a en main, et les gestes « Confier », « Modifier la
-/// personne », « Reprendre » quand le serveur les permet (#720, `MesAcces.svelte`).
+/// elle, « Chez le locataire », le lot et la date de modification (`DetailsAcces`), la personne
+/// extérieure qui l'a en main, la note du conseil pour l'occupant, et les gestes « Confier »,
+/// « Modifier la personne », « Reprendre » quand le serveur les permet (#720, `MesAcces.svelte`).
 private struct LigneAcces: View {
     let acces: AccesDetenu
     let confiable: Bool
+    /// Dire « Chez le locataire » : à qui n'est pas ce locataire (`montrerRemise` du site).
+    let montrerRemise: Bool
     let signaler: () -> Void
     let confier: () -> Void
     let reprendre: () -> Void
@@ -205,11 +209,13 @@ private struct LigneAcces: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ligne
+            DetailsAcces(acces: acces, montrerRemise: montrerRemise)
             if let personne = acces.personneExterieure {
                 MentionPersonneExterieure(personne: personne)
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("acces.personne.\(acces.id)")
             }
+            if let note = acces.noteOccupant { NoteDuConseil(note: note, id: acces.id) }
             if confiable {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 16) { gestes }

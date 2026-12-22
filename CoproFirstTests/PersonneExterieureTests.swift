@@ -72,9 +72,9 @@ private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool
 
     @Test func uneFicheSansNomOuIllisibleNEstPasUnePersonne() {
         let sansNom = #"[{"id": 3, "personne_exterieure": {"id": 1, "fonction": "Proche", "nom": ""}}]"#
-        #expect(ConfiablesServis(corps: Data(sansNom.utf8)).personne(3) == nil)
-        #expect(ConfiablesServis(corps: Data("pas du json".utf8)).personne(3) == nil)
-        #expect(!ConfiablesServis(corps: nil).peutConfier(3))
+        #expect(AccesServisAuDessus(corps: Data(sansNom.utf8)).personne(3) == nil)
+        #expect(AccesServisAuDessus(corps: Data("pas du json".utf8)).personne(3) == nil)
+        #expect(!AccesServisAuDessus(corps: nil).peutConfier(3))
     }
 
     @Test func leParcDuConseilLitLaPersonne() throws {

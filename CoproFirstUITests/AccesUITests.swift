@@ -158,6 +158,32 @@ final class AccesUITests: XCTestCase {
         XCTAssertFalse(app.elementAcces("acces.personne.12").exists)
         XCTAssertFalse(app.elementAcces("acces.confier.11").exists)
     }
+
+    /// Sous un badge : son lot, « Modifié le … » et la note du conseil pour l'occupant ; « Chez le
+    /// locataire » sur le badge remis, au copropriétaire (coprofirst#3849). Une note de blancs ne se
+    /// montre pas.
+    @MainActor
+    func testLaNoteDuConseilEtLaDateSousLeBadge() throws {
+        let app = ouvrirAcces()
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: app.libelleAcces("A4F21C07"))
+        XCTAssertTrue(app.elementDisant("acces.note.11", "Note du conseil syndical").apparait(), "la note")
+        XCTAssertTrue(app.elementDisant("acces.note.11", "local vélos").exists)
+        XCTAssertTrue(app.elementDisant("acces.modifie.11", "17/12/2026").exists, "la date, à Paris")
+        XCTAssertTrue(app.elementDisant("acces.lotDe.11", "Logement 15").exists, "le lot")
+        XCTAssertTrue(app.elementAcces("acces.locataire.14").exists, "remis au locataire")
+        XCTAssertFalse(app.elementAcces("acces.note.14").exists, "une note de blancs")
+        XCTAssertFalse(app.elementAcces("acces.locataire.11").exists)
+        app.capturerAcces("acces-badges-note-du-conseil", dans: self)
+    }
+
+    /// Le locataire ne lit pas « Chez le locataire » sur ses badges : tous le sont (`montrerRemise`).
+    @MainActor
+    func testLeLocataireNeLitPasChezLeLocataire() throws {
+        let app = ouvrirAcces(["-compte", "locataire"])
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: app.libelleAcces("A4F21C07"))
+        XCTAssertTrue(app.elementAcces("acces.note.11").apparait())
+        XCTAssertFalse(app.elementAcces("acces.locataire.14").exists)
+    }
 }
 
 /// Le conseil enregistre un arrivant, puis termine un bail sans bailleur (#723, coprofirst#3778) : la

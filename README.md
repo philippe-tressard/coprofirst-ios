@@ -313,6 +313,13 @@ un bail (« Corriger ») ou le termine (« Terminer », confirmé). L'onglet lit
 résidence, ceux sans bailleur inscrit compris ; un lot déjà loué voit son bail en cours se terminer à
 la date d'entrée. Une résidence plus ancienne ne le propose pas : les routes sont au-dessus du
 plancher, derrière leur porte.
+
+**La note du conseil pour l'occupant** (coprofirst v4.18.0, contrat 3.27.0, coprofirst#3849, coprofirst#3850) : dans Mes lots & accès,
+chaque badge et télécommande dit son lot, « Modifié le … » (la date de la dernière modification,
+sans son auteur) et, sous lui, « Note du conseil syndical : » et la note que le conseil écrit pour
+l'occupant ; un badge remis au locataire porte « Chez le locataire », sauf pour le locataire
+lui-même. Le commentaire du conseil reste à lui seul : l'app ne le lit jamais ici. Une résidence
+plus ancienne ne sert ni la note ni la date : l'écran s'en passe.
 L'accueil et la démo ne s'offrent qu'à un appareil qui n'a encore ouvert aucune
 résidence ; ensuite l'app rouvre la dernière : Face ID demandé d'emblée si la
 session est gardée, sinon la connexion avec l'adresse et le courriel retenus. La

@@ -3914,6 +3914,16 @@
         }
       }
     },
+    "Chez le locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the tenant"
+          }
+        }
+      }
+    },
     "Choisir ce mot de passe" : {
       "localizations" : {
         "en" : {
@@ -9830,6 +9840,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rating"
+          }
+        }
+      }
+    },
+    "Note du conseil syndical :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note from the co-owners' council:"
           }
         }
       }
