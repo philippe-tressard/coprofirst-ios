@@ -33,7 +33,7 @@ juger() {
 }
 
 autotest() {
-  local source racine epingle fautes=0 hors
+  local source racine epingle fautes=0 hors cas=0
   source=$(cd "$(dirname "$0")/.." && pwd -P)
   # Sous le hook, GIT_DIR et GIT_INDEX_FILE désignent CE dépôt : sans les ôter, le dépôt d'essai
   # serait le vrai, et son hook relancerait cet autotest.
@@ -59,8 +59,11 @@ autotest() {
 
   joue() {  # libellé, chemin de recherche, version simulée, code attendu, contrôles du dépôt joués ?
     local code=0 suite=non
+    cas=$((cas + 1))
     rm -f "$d/depot/depot.joue"
-    ( cd "$d/depot" && PATH="$2" VERSION_FACTICE="$3" bash .githooks/pre-commit ) >"$d/sortie" 2>&1 || code=$?
+    # Le retard sur l'amont (claude-config#836) : un ~/.claude factice, sans script sauf demande (CONFIG=).
+    ( cd "$d/depot" && PATH="$2" VERSION_FACTICE="$3" CLAUDE_CONFIG_DIR="${CONFIG:-$d/sans}" \
+        bash .githooks/pre-commit ) >"$d/sortie" 2>&1 || code=$?
     [ -f "$d/depot/depot.joue" ] && suite=oui
     [ "$code" = "$4" ] && [ "$suite" = "$5" ] && return 0
     echo "❌ $1 : sortie $code (attendu $4), contrôles du dépôt joués : $suite (attendu $5)" >&2
@@ -74,13 +77,27 @@ autotest() {
   joue "SwiftLint absent" "$d/sans:/usr/bin:/bin" "" 2 non
   printf %s "$faute" > "$d/depot/CoproFirst/Essai.swift"
   joue "faute indexée" "$faux" "$epingle" 1 non
-  local bilan="4 cas simulés — vrai SwiftLint $epingle absent, sa faute non rejouée"
+  # Le retard : le hook APPELLE le script partagé avec la branche de travail et en suit le verdict
+  # (le contrôle lui-même est éprouvé dans claude-config), et n'en garde aucune copie.
+  printf %s "$propre" > "$d/depot/CoproFirst/Essai.swift"
+  mkdir -p "$d/config/skills/nouveau-projet"
+  printf '#!/bin/sh\necho "$@" > "%s/appel"\necho "refus du faux script" >&2\nexit 1\n' "$d" \
+    > "$d/config/skills/nouveau-projet/retard-amont.sh"
+  chmod +x "$d/config/skills/nouveau-projet/retard-amont.sh"
+  CONFIG="$d/config" joue "retard : le script partagé refuse" "$faux" "$epingle" 1 non
+  grep -q "refus du faux script" "$d/sortie" && [ "$(cat "$d/appel" 2>/dev/null)" = main ] \
+    || { echo "❌ retard : le hook doit appeler le script avec « main » et en suivre le refus" >&2; fautes=$((fautes + 1)); }
+  if grep -vE '^[[:space:]]*#' "$source/.githooks/pre-commit" | grep -qE 'git[[:space:]]+fetch|rev-list[[:space:]]+--count|@\{u(pstream)?\}'; then
+    echo "❌ le hook mesure le retard lui-même : appeler retard-amont.sh, sans copie (claude-config#836)" >&2
+    fautes=$((fautes + 1)); fi
+  printf %s "$faute" > "$d/depot/CoproFirst/Essai.swift"
+  local bilan="$cas cas simulés — vrai SwiftLint $epingle absent, sa faute non rejouée"
   if [ "$(swiftlint version 2>/dev/null || true)" = "$epingle" ]; then
     joue "faute de #489, vrai SwiftLint" "$PATH" "" 1 non
     grep -q opening_brace "$d/sortie" || { echo "❌ vrai SwiftLint : refus sans opening_brace" >&2; fautes=$((fautes + 1)); }
     printf %s "$propre" > "$d/depot/CoproFirst/Essai.swift"
     joue "dépôt propre, vrai SwiftLint" "$PATH" "" 0 oui
-    bilan="6 cas, dont 2 au vrai SwiftLint $epingle"
+    bilan="$cas cas, dont 2 au vrai SwiftLint $epingle"
   fi
   [ "$fautes" -eq 0 ] && echo "✅ style-avant-commit : $bilan"
 }
