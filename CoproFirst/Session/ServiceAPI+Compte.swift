@@ -7,10 +7,14 @@ import Foundation
 /// Le compte dans une résidence : qui l'on y est, et en sortir.
 extension ServiceAPI {
     func profil(_ installation: Installation) async throws -> ProfilResidence {
-        let sortie = try await appeler { try await client(installation.adresse).getAuthMe() }
-        switch sortie {
+        // Le corps gardé : la passkey à enregistrer s'y relit au-dessus du plancher (#742).
+        let client = client(installation.adresse)
+        let servie = try await appeler { try await CorpsServi.garder { try await client.getAuthMe() } }
+        switch servie.sortie {
         case .ok(let ok):
-            return ProfilResidence(try ok.body.json)
+            var profil = ProfilResidence(try ok.body.json)
+            profil.passkeyAEnregistrer = PasskeyAEnregistrer.lu(corps: servie.corps)
+            return profil
         case .unprocessableContent:
             throw ErreurService.inattendue(422)
         case .undocumented(let statut, _):

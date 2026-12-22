@@ -144,6 +144,7 @@ enum LancementSimule {
     /// `-compte locataire` : un locataire, et son bail (`FixturesAcces.monBail`, #127).
     /// `-compte bailleur` : un copropriétaire qui loue son lot, hors du conseil (la vue par locataire, #722).
     /// `-compte temporaire` : un compte au mot de passe temporaire, mené à le choisir (#377).
+    /// `-compte passkey-a-enregistrer` : un administrateur sans passkey, mené à l'enregistrer (#742).
     /// `-logement-long` : un libellé qui ne tient pas dans la barre ; `-faceid-refuse` :
     /// Face ID annulé à chaque demande ; `-protection appareil|aucune` : la session gardée
     /// sans biométrie, sous le code de l'appareil ou sans rien (#84) ; `-delai-detail <ms>` :
@@ -207,6 +208,9 @@ enum LancementSimule {
         case "temporaire":
             // Un compte initial d'une installation neuve : son mot de passe est à changer (#377).
             simule.profilSimule.motDePasseAChanger = true
+        case "passkey-a-enregistrer":
+            // Un administrateur inscrit depuis v4.17.0, sans passkey encore (#742).
+            simule.exigerLaPasskey()
         case "operateur":
             // Le compte technique n'habite pas la résidence : l'administration seule.
             simule.profilSimule.statut = "admin_technique"

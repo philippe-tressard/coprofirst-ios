@@ -6064,6 +6064,16 @@
         }
       }
     },
+    "Enregistrer votre passkey" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Register your passkey"
+          }
+        }
+      }
+    },
     "Entrer dans la démonstration" : {
       "localizations" : {
         "en" : {
@@ -10475,6 +10485,16 @@
         }
       }
     },
+    "Ouvrir le site" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the site"
+          }
+        }
+      }
+    },
     "Ouvrir mon espace" : {
       "localizations" : {
         "en" : {
@@ -14281,6 +14301,16 @@
         }
       }
     },
+    "Une fois la passkey enregistrée, fermez la page : la résidence s’ouvre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once the passkey is registered, close the page: the residence opens."
+          }
+        }
+      }
+    },
     "Une question sur cette annonce ?" : {
       "localizations" : {
         "en" : {
@@ -14627,6 +14657,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your comment on this poll…"
+          }
+        }
+      }
+    },
+    "Votre compte d’administrateur se connecte avec une passkey. Elle s’enregistre sur le site de la résidence : ouvrez-le, connectez-vous, puis enregistrez-la." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator account signs in with a passkey. It is registered on the residence’s site: open it, sign in, then register it."
           }
         }
       }
