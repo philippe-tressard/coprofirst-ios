@@ -7,6 +7,7 @@ import XCTest
 /// l'appareil simulé dit ce qu'il en fait (`-passkey`). La résidence sert le contrat 3.20.0
 /// (`-contrat`) : la porte de la passkey y est ouverte. Captures : `LancementCaptures`.
 final class PasskeyUITests: XCTestCase {
+    @MainActor
     private static func lancer(_ issue: String, contrat: String? = "3.20.0") -> XCUIApplication {
         LancementCaptures.lancer(
             ecran: "connexion", arguments: ["-passkey", issue] + (contrat.map { ["-contrat", $0] } ?? []))

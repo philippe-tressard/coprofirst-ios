@@ -44,6 +44,12 @@ extension LectureGardee {
         Operations.PostAuthPasskeysConnexionDefi.id, Operations.PostAuthPasskeysConnexion.id,
     ]
 
+    /// Ce qui, accepté, OUVRE une session et referme la consultation — pas la déconnexion,
+    /// ni le défi d'une passkey, qui n'ouvre rien à lui seul (#725).
+    static let ouvrentLaSession: Set<String> = [
+        Operations.PostAuthRefresh.id, Operations.PostAuthLogin.id, Operations.PostAuthPasskeysConnexion.id,
+    ]
+
     /// La clé d'une lecture : sa route et son chemin servi (identifiant et requête compris).
     static func cle(_ operation: String, _ requete: HTTPRequest) -> String {
         "\(operation) \(requete.path ?? "")"
@@ -83,7 +89,7 @@ struct GarderLesLectures: ClientMiddleware {
             return (reponse, HTTPBody(lue.corps))
         }
         let (reponse, corps) = try await next(request, body, baseURL)
-        if session, reponse.status == .ok, operationID != Operations.PostAuthLogout.id {
+        if reponse.status == .ok, LectureGardee.ouvrentLaSession.contains(operationID) {
             lectures.quitterLaConsultation(hote)
         }
         guard let cle else { return (reponse, corps) }

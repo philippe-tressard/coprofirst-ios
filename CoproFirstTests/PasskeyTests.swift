@@ -183,10 +183,11 @@ private final class AppareilDeTest: PresentateurPasskey, @unchecked Sendable {
 /// passkey ; un 401 reste « identifiants incorrects », comme avant (#725).
 @Test func leMotDePasseSeulDUnAdministrateurDitDUtiliserLaPasskey() async throws {
     let phrase = "Ce compte d’administrateur se connecte avec sa passkey : utilisez « Se connecter avec une passkey »."
-    let refuse = #"{"detail": {"code": "passkey_exigee_a_la_connexion", "message": "\#(phrase)"}}"#
+    // La forme de `erreurs_globales.corps_du_refus` (coprofirst v4.19.0) : le code à côté de la phrase.
+    let refuse = #"{"detail": "\#(phrase)", "code": "passkey_exigee_a_la_connexion"}"#
     let serveur = ServeurParMethode(["POST /auth/login": (.forbidden, refuse)])
     let garde = await GardeHote(service: ServiceAPI(transport: { _ in serveur }), connues: { [residence] })
-    await #expect(throws: ErreurService.refus(.init(phrase: phrase, code: "passkey_exigee_a_la_connexion"))) {
+    await #expect(throws: ErreurService.refus(.init(phrase: phrase))) {
         _ = try await garde.connecter(residence, origine: .saisie, email: "alix@example.com", motDePasse: "x")
     }
     let incorrects = #"{"detail": "Identifiants incorrects."}"#

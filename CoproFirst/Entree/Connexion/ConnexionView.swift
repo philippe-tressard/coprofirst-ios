@@ -141,6 +141,7 @@ struct ConnexionView: View {
         .sensoryFeedback(.success, trigger: parcours.reconnue?.id) { _, nouvelle in nouvelle != nil }
         .sensoryFeedback(.error, trigger: erreur) { _, nouvelle in nouvelle != nil }
         .task(id: saisieResidence) { await reconnaitre() }
+        .task(id: parcours.reconnue?.adresse) { await relirePourLaPasskey() }
         .onAppear(perform: preremplir)
     }
 
@@ -213,6 +214,22 @@ struct ConnexionView: View {
         guard !Task.isCancelled else { return }
         withAnimation(.smooth(duration: 0.4)) { parcours.reconnue = installation }
         if installation != nil { await reprendreSiGardee() }
+    }
+
+    /// Une résidence CONNUE garde le contrat de sa dernière ouverture : d'avant la passkey,
+    /// elle n'offrirait pas « Se connecter avec une passkey » à l'administrateur qui en a
+    /// besoin pour entrer (#725). À un domaine où l'app la présente, GET /config se relit.
+    private func relirePourLaPasskey() async {
+        guard let installation = parcours.reconnue, reseau.enLigne,
+            !parcours.service.passkeysOffertes(installation),
+            PasskeysDeLApp.domaines.contains(installation.hote.lowercased()),
+            let servie = try? await parcours.service.decouvrir(installation.adresse),
+            parcours.reconnue?.adresse == installation.adresse
+        else { return }
+        parcours.connues.noterServie(servie, pour: installation)
+        var relue = installation
+        relue.versionContrat = servie.versionContrat
+        withAnimation(.snappy) { parcours.reconnue = relue }
     }
 
     /// Une session gardée au Trousseau : Face ID, puis le fil — sans mot de passe.
