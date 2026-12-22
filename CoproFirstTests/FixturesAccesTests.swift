@@ -67,7 +67,7 @@ private struct AnyCodingKey: CodingKey {
     #expect(lots.map(\.pastille) == ["Block A / Flat - A11", "— / Parking space - P01", "Block B / — - C02"])
 }
 
-// MARK: - La note du conseil pour l'occupant, le lot, la date (contrat 3.23.0, coprofirst#3849)
+// MARK: - La note du conseil pour l'occupant, le lot, la date (contrat 3.27.0, coprofirst#3849)
 
 /// Ce que `AccesPorteur` sert au-dessus du plancher se relit dans le corps servi : la note, blancs
 /// retirés, et la date de la dernière modification, à l'heure de Paris (23 h 30 UTC le 16, le 17 à
@@ -98,6 +98,15 @@ private struct AnyCodingKey: CodingKey {
     #expect(servis.modifieLe(3) == nil)
     #expect(servis.noteOccupant(3) == "Note")
     #expect(servis.peutConfier(3))
+}
+
+/// La date telle que le serveur l'écrit (microsecondes, avec ou sans fuseau : UTC) se lit, comme
+/// toute date du client généré (`TranscodeurDates`) : elle ne s'éteint pas en production.
+@Test(arguments: ["2026-12-16T23:30:00.123456", "2026-12-16T23:30:00.123456+00:00", "2026-12-16T23:30:00"])
+func laDateDuServeurSeLitSousSesFormes(_ iso: String) throws {
+    let corps = #"[{"id": 3, "modifie_le": "\#(iso)"}]"#
+    let date = try #require(AccesServisAuDessus(corps: Data(corps.utf8)).modifieLe(3))
+    #expect(FormatsDuSite.dateCourte(date) == "17/12/2026")
 }
 
 /// 🔴 Le commentaire du conseil ne se lit jamais dans Mes lots & accès (coprofirst#3701) : il est à

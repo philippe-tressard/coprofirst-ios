@@ -145,7 +145,7 @@ enum TextesBadgesCS {
     static func modification(le date: Date?, par auteur: String?) -> String? {
         guard let date else { return nil }
         let quand = FormatsDuSite.dateCourte(date)
-        guard let auteur else { return Langue.texte("Modifié le \(quand)") }
+        guard let auteur else { return TextesAcces.modifieLe(quand) }
         return Langue.texte("Modifié le \(quand) par \(auteur)")
     }
 

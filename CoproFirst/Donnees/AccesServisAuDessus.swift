@@ -8,7 +8,7 @@ import Foundation
 /// par liste, par numéro d'accès. Une liste à la fois : les numéros des badges et des
 /// télécommandes se chevauchent.
 /// - `personne_exterieure` et `peut_confier` (contrat 3.18.0, coprofirst#3777, #720) ;
-/// - `note_occupant` et `modifie_le` d'`AccesPorteur` (contrat 3.23.0, coprofirst#3849) : la
+/// - `note_occupant` et `modifie_le` d'`AccesPorteur` (contrat 3.27.0, coprofirst#3849) : la
 ///   note que le conseil écrit POUR l'occupant, et la date de la dernière modification, sans
 ///   son auteur.
 ///

@@ -49,7 +49,7 @@ enum FixturesAcces {
     /// GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit).
     /// Au-dessus du plancher (contrat 3.18.0, #720) : le badge 12 est en main d'une personne
     /// extérieure, et le compte, copropriétaire du lot, peut confier ses badges (`peut_confier`).
-    /// Au contrat 3.23.0 (coprofirst#3849) : le badge 11 porte une note du conseil pour l'occupant et
+    /// Au contrat 3.27.0 (coprofirst#3849) : le badge 11 porte une note du conseil pour l'occupant et
     /// sa date — 23 h 30 UTC, le 17 à Paris —, le 12 les sert à `null`, le 13 (perdu) ne les sert pas
     /// (une installation antérieure), le 14, remis au locataire, n'a que sa date.
     static let mesVigiks = #"""
@@ -89,10 +89,10 @@ enum FixturesAcces {
         schema: "AccesPorteur", champs: ["personne_exterieure", "peut_confier"], contrat: "3.18.0")
 
     /// La note du conseil pour l'occupant et la date de la dernière modification, sans son auteur :
-    /// servies au-dessus du plancher (contrat 3.23.0, coprofirst#3849). Jamais `commentaire`, qui
+    /// servies au-dessus du plancher (contrat 3.27.0, coprofirst#3849). Jamais `commentaire`, qui
     /// reste au conseil (`AccesAdminOut`).
     static let noteOccupant = AuDessusDuPlancher(
-        schema: "AccesPorteur", champs: ["note_occupant", "modifie_le"], contrat: "3.23.0")
+        schema: "AccesPorteur", champs: ["note_occupant", "modifie_le"], contrat: "3.27.0")
 
     /// GET /bailleur/tous-les-baux (le compte simulé est au conseil) → `[BailOut]`.
     static let baux = #"""
