@@ -13841,6 +13841,16 @@
         }
       }
     },
+    "Tous les baux de la résidence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All the leases of the residence"
+          }
+        }
+      }
+    },
     "Tous les comptes : statut, bâtiment, rôles, modification et suppression." : {
       "localizations" : {
         "en" : {

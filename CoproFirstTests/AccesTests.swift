@@ -29,13 +29,13 @@ import Testing
 @Test func leLocataireNeGerePasDeBaux() {
     let droits = DroitsAcces(ProfilResidence(statut: "locataire", roles: ["résident"]))
     #expect(droits.locataire)
-    #expect(droits.baux == nil)
+    #expect(!droits.coproprietaire)
     #expect(!droits.voitLocation(bauxTermines: 3))
 }
 
 @Test func leBailleurLitSesBauxEtVoitLaGestionLocative() {
     let droits = DroitsAcces(ProfilResidence(statut: "copropriétaire_bailleur", roles: ["propriétaire"]))
-    #expect(droits.baux == .siens)
+    #expect(droits.coproprietaire)
     #expect(droits.voitLocation(bauxTermines: 0))
 }
 
@@ -45,13 +45,19 @@ import Testing
     #expect(droits.voitLocation(bauxTermines: 1))
 }
 
-@Test func leConseilLitTousLesBauxSAilNEstPasCoproprietaire() {
+/// Les baux de la résidence ont quitté Mes lots pour l'Espace CS (#744, coprofirst#3918) : le conseil
+/// n'y voit que les siens, comme tout copropriétaire, et rien s'il ne loue rien.
+@Test func leConseilNeVoitPlusLaGestionLocativeDeLaResidence() {
     let conseil = DroitsAcces(ProfilResidence(statut: nil, roles: ["conseil_syndical"], estModerateur: true))
-    #expect(conseil.baux == .tous)
-    // Copropriétaire ET conseil : ses baux d'abord, comme `lireBaux` du site.
-    let lesDeux = DroitsAcces(
+    #expect(conseil.conseil)
+    #expect(!conseil.coproprietaire)
+    #expect(!conseil.voitLocation(bauxTermines: 3))
+    let resident = DroitsAcces(
+        ProfilResidence(statut: "copropriétaire_résident", roles: ["conseil_syndical"], estModerateur: true))
+    #expect(!resident.voitLocation(bauxTermines: 0))
+    let bailleur = DroitsAcces(
         ProfilResidence(statut: "copropriétaire_bailleur", roles: ["conseil_syndical"], estModerateur: true))
-    #expect(lesDeux.baux == .siens)
+    #expect(bailleur.voitLocation(bauxTermines: 0))
 }
 
 /// « Nouvel accès » n'est offert qu'à qui a un lot : la route exige qu'il soit le sien.

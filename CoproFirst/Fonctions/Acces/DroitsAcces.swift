@@ -29,20 +29,11 @@ struct DroitsAcces: Hashable, Sendable {
     /// `isCS` : conseil syndical ou administration.
     var conseil: Bool { onglet.cs }
 
-    /// Quels baux CE compte gère (`lireBaux` de `mon-lot`) : les siens
-    /// (copropriétaire), tous (conseil), aucun sinon (`nil`).
-    var baux: LectureBaux? {
-        if coproprietaire { return .siens }
-        if conseil { return .tous }
-        return nil
-    }
-
-    enum LectureBaux: Sendable { case siens, tous }
-
-    /// L'onglet « Gestion locative » (`peutGererLocation`) : bailleur, conseil, ou
-    /// copropriétaire résident qui a des baux terminés.
+    /// L'onglet « Gestion locative » (`peutGererLocation`) : le bailleur, et l'ancien bailleur
+    /// qui relit ses baux terminés — ses lots seuls, conseil compris : les baux de la résidence
+    /// sont en Espace CS › Baux (#744, coprofirst#3918).
     func voitLocation(bauxTermines: Int) -> Bool {
-        bailleur || conseil || (resident && bauxTermines > 0)
+        bailleur || (resident && bauxTermines > 0)
     }
 
     /// « + Nouvel accès » : POST /acces/commandes exige un lot rattaché au compte —

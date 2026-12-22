@@ -313,12 +313,13 @@ l'accès, dans Espace CS › Badges & télécommandes, où la confier se fait su
 s'offre que là où la résidence le permet (`peut_confier`) ; une résidence plus ancienne ne le
 propose pas : la route est au-dessus du plancher, derrière sa porte.
 **Enregistrer un arrivant** (coprofirst v4.9.0, contrat 3.19.0, #723, coprofirst#3778) : dans
-Mes lots & accès › Location, le conseil syndical enregistre le locataire qui emménage (« Nouvel
-arrivant » : ses lots, son nom, un courriel et un téléphone s'il le faut, la date d'entrée), corrige
-un bail (« Corriger ») ou le termine (« Terminer », confirmé). L'onglet lit tous les baux de la
-résidence, ceux sans bailleur inscrit compris ; un lot déjà loué voit son bail en cours se terminer à
-la date d'entrée. Une résidence plus ancienne ne le propose pas : les routes sont au-dessus du
-plancher, derrière leur porte.
+Espace CS › Baux (#744, coprofirst#3918 : les baux de la résidence ont quitté Mes lots, qui ne
+lit plus que ceux du compte et montre au conseil le chemin de l'Espace CS), le conseil syndical
+enregistre le locataire qui emménage (« Nouvel arrivant » : ses lots, son nom, un courriel et un
+téléphone s'il le faut, la date d'entrée), corrige un bail (« Corriger ») ou le termine
+(« Terminer », confirmé). L'onglet lit tous les baux de la résidence, ceux sans bailleur inscrit
+compris ; un lot déjà loué voit son bail en cours se terminer à la date d'entrée. Une résidence
+plus ancienne les montre en lecture : les routes sont au-dessus du plancher, derrière leur porte.
 
 **La note du conseil pour l'occupant** (coprofirst v4.18.0, contrat 3.27.0, coprofirst#3849, coprofirst#3850) : dans Mes lots & accès,
 chaque badge et télécommande dit son lot, « Modifié le … » (la date de la dernière modification,
