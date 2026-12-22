@@ -27,6 +27,8 @@ enum DescriptifsRelus {
             "« à tenir à jour et à exporter » ; l'app n'en est que la consultation (#355)",  // langue : interne
         "espace-cs.annonces-hall":
             "promet le PDF à la charte, qui reste au site",  // langue : interne
+        "espace-cs.baux":
+            "promet de corriger « ses accès », qui reste au site (#744)",  // langue : interne
 
         "admin.utilisateurs":
             "promet la modification d'un compte, qui reste au site",  // langue : interne

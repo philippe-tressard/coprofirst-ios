@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/pages.ts#PAGES, front/src/lib/annuaire.ts#CIVILITES (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/pages.ts#PAGES (de v4.22.0, au-dessus du plancher), front/src/lib/annuaire.ts#CIVILITES (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit de l'Espace conseil syndical et que le contrat ne sert pas.
@@ -17,6 +17,9 @@ enum TablesEspaceCS {
             "annonces-hall": Langue.texte("Créez une annonce à afficher dans le hall des bâtiments : PDF à la charte de la résidence, envoyé par mail aux membres du CS concernés, puis conservé dans l'historique."),
             "annuaire": Langue.texte("Coordonnées des membres du CS et du syndic."),
             "courriels": Langue.texte("Ce que le site a fait de chaque message reçu à l'adresse des dossiers — réponses du syndic, fils transférés par le conseil : ajouté à un dossier, refusé ou ignoré, et pourquoi. Un message refusé se corrige puis se transfère de nouveau."),
+            "fiches": Langue.texte("La fiche complète d'une personne ou d'un lot : identité, lots, baux, mandats, badges, dossiers, participation — et ce qui reste à vérifier. La recherche combine ses filtres : bâtiment, étage, nature du lot, lien, bail, badge."),
+            "baux": Langue.texte("Tous les baux de la résidence, actifs et terminés : enregistrer un nouvel arrivant, corriger un locataire, ses accès, la fin d’un bail."),
+            "plan-lots": Langue.texte("Où se trouve chaque lot : les bâtiments étage par étage, les sous-sols niveau par niveau, les places et les caves groupées par l’ascenseur ou l’escalier qui y mène. Un schéma, pas un plan à l’échelle."),
         ]
     }
     /// Les civilités d'une fiche de l'annuaire, dans l'ordre du site (`CIVILITES`).

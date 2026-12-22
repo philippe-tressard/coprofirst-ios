@@ -195,6 +195,25 @@ def _autotest_table_au_dessus() -> None:
             raise AssertionError("une table qui change une valeur du plancher doit être refusée")
         except SystemExit:
             pass
+        # Une table LISTE d'éléments à `id` (`pages`, #744) : un onglet ajouté se lit au-dessus ;
+        # un élément retiré, une valeur changée ou un ordre changé ne sont pas des ajouts.
+        page = {"id": "p", "titre": "P", "onglets": [{"id": "a", "libelle": "A"}]}
+        lues[_plancher.VERSION] = tables([page, {"id": "q", "titre": "Q"}])
+        ajout = {**page, "onglets": [{"id": "a", "libelle": "A"}, {"id": "b", "libelle": "B"}]}
+        lues[etiquette] = tables([ajout, {"id": "q", "titre": "Q"}, {"id": "r", "titre": "R"}])
+        assert ctx.table("commentaireAvis")[0]["onglets"][1]["id"] == "b", "un onglet ajouté : lu au-dessus"
+        for refus, haut in (
+            ("un élément retiré", [ajout]),
+            ("un libellé changé", [{**page, "onglets": [{"id": "a", "libelle": "Z"}]}, {"id": "q", "titre": "Q"}]),
+            ("un ordre changé", [{"id": "q", "titre": "Q"}, ajout]),
+            ("un onglet retiré", [{**page, "onglets": []}, {"id": "q", "titre": "Q"}]),
+        ):
+            lues[etiquette] = tables(haut)
+            try:
+                ctx.table("commentaireAvis")
+                raise AssertionError(f"une table liste avec {refus} doit être refusée")
+            except SystemExit:
+                pass
     finally:
         _commun._tables_clients, _commun._version = reel, reelle
         _plancher.TABLES_AU_DESSUS.clear()

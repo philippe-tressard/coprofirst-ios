@@ -135,8 +135,7 @@ class Contexte:
         haut = _tables_clients(_version(declaree[0]))
         avant, apres = (bas.get(nom) or {}).get("valeur"), (haut.get(nom) or {}).get("valeur")
         # Une table de build n'est lue que par un juge : sa valeur peut changer (#584).
-        if not de_build and avant is not None and not (isinstance(avant, dict) and isinstance(apres, dict)
-                                      and all(apres.get(cle) == valeur for cle, valeur in avant.items())):
+        if not de_build and avant is not None and not _ne_fait_qu_ajouter(avant, apres):
             raise SystemExit(f"❌ table {nom} : à {declaree[0]}, elle ne fait pas qu'ajouter à celle de "
                              f"{self.version.etiquette} — l'app ne peut la lire au-dessus du plancher")
         return haut, declaree[0]
@@ -215,6 +214,30 @@ def _version(etiquette: str) -> Version:
     if etiquette not in _VERSIONS:
         _VERSIONS[etiquette] = Version(etiquette)
     return _VERSIONS[etiquette]
+
+
+def _ne_fait_qu_ajouter(avant, apres) -> bool:
+    """La table publiée au-dessus garde tout ce qu'avait celle du plancher. Une table dict : chaque
+    clé garde sa valeur. Une table LISTE d'éléments à `id` (`pages`, #744) : chaque élément reste,
+    dans le même ordre, chacune de ses clés à sa valeur — sauf une liste d'éléments à `id` en
+    dessous (les onglets d'une page), qui suit la même règle. Rien d'autre ne s'admet."""
+    if isinstance(avant, dict) and isinstance(apres, dict):
+        return all(apres.get(cle) == valeur for cle, valeur in avant.items())
+    return _liste_qui_ajoute(avant, apres)
+
+
+def _liste_qui_ajoute(avant, apres) -> bool:
+    def a_id(liste):
+        return isinstance(liste, list) and all(isinstance(e, dict) and "id" in e for e in liste)
+    if not (a_id(avant) and a_id(apres)):
+        return False
+    ids_avant = [e["id"] for e in avant]
+    par_id = {e["id"]: e for e in apres}
+    if len(par_id) != len(apres) or [e["id"] for e in apres if e["id"] in ids_avant] != ids_avant:
+        return False
+    return all(cle in par_id[e["id"]] and (par_id[e["id"]][cle] == valeur
+                                            or _liste_qui_ajoute(valeur, par_id[e["id"]][cle]))
+               for e in avant for cle, valeur in e.items())
 
 
 def _tables_clients(version: Version) -> dict:

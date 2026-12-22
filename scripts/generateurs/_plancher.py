@@ -47,10 +47,15 @@ PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: Les TABLES publiées (`tables-clients.json`) lues au-dessus du plancher : table → (version
 #: publiée, raison). La table entière se lit à cette version — les autres restent au plancher —,
 #: à une condition que la génération vérifie : elle n'y fait qu'AJOUTER (chaque clé de la table
-#: au plancher y garde sa valeur). Même retrait que les pièces : au plancher, la génération s'arrête.
+#: au plancher y garde sa valeur ; une table liste garde chaque élément à `id`, dans son ordre, et
+#: n'ajoute qu'aux listes à `id` qu'il porte — `_commun._ne_fait_qu_ajouter`). Même retrait que les
+#: pièces : au plancher, la génération s'arrête.
 TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
     # commentaireAvis (v3.145.0) et catalogueAnglais (v3.149.0) : au plancher depuis v3.149.3 (#569),
     # retirées.
+    "pages": ("v4.22.0", "tables 1.47.0 : l'onglet « Baux » de l'Espace CS (coprofirst#3918, #3919, #744), "
+              "où passe la gestion des baux de la résidence ; « Fiches » et « Plan des lots » y arrivent "
+              "avec lui (tables 1.37.0 à 1.46.0), non portés : « Bientôt »"),
 }
 
 #: Les TABLES DE BUILD lues au-dessus du plancher : comme `TABLES_AU_DESSUS`, mais l'app n'en embarque

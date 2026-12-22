@@ -6614,6 +6614,16 @@
         }
       }
     },
+    "Fiches" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records"
+          }
+        }
+      }
+    },
     "Fil" : {
       "localizations" : {
         "en" : {
@@ -7630,6 +7640,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The request"
+          }
+        }
+      }
+    },
+    "La fiche complète d'une personne ou d'un lot : identité, lots, baux, mandats, badges, dossiers, participation — et ce qui reste à vérifier. La recherche combine ses filtres : bâtiment, étage, nature du lot, lien, bail, badge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The full record of a person or a unit: identity, units, leases, mandates, access fobs, cases, participation — and what still needs checking. The search combines its filters: block, floor, kind of unit, link, lease, access fob."
           }
         }
       }
@@ -10535,6 +10555,16 @@
         }
       }
     },
+    "Où se trouve chaque lot : les bâtiments étage par étage, les sous-sols niveau par niveau, les places et les caves groupées par l’ascenseur ou l’escalier qui y mène. Un schéma, pas un plan à l’échelle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where each unit is: the blocks floor by floor, the basements level by level, the parking spaces and cellars grouped by the lift or stairs that lead to them. A diagram, not a scale plan."
+          }
+        }
+      }
+    },
     "PLAN" : {
       "localizations" : {
         "en" : {
@@ -10871,6 +10901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attachments%@%lld"
+          }
+        }
+      }
+    },
+    "Plan des lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit map"
           }
         }
       }
@@ -13847,6 +13887,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All the leases of the residence"
+          }
+        }
+      }
+    },
+    "Tous les baux de la résidence, actifs et terminés : enregistrer un nouvel arrivant, corriger un locataire, ses accès, la fin d’un bail." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All the leases of the residence, current and ended: record a new arrival, correct a tenant, their access, the end of a lease."
           }
         }
       }
