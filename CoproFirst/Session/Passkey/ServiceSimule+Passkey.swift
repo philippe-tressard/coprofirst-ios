@@ -33,4 +33,19 @@ extension ServiceSimule {
         }
     }
 }
+
+/// La passkey à enregistrer simulée (#742) : le compte servi est celui de la fixture, relu par
+/// le MÊME branchement que le service réel (`PasskeyAEnregistrer.lu`).
+extension ServiceSimule {
+    /// `-compte passkey-a-enregistrer` : un administrateur inscrit depuis v4.17.0, sans passkey.
+    func exigerLaPasskey() {
+        profilSimule.roles.append("admin")
+        profilSimule.passkeyAEnregistrer = PasskeyAEnregistrer.lu(corps: Data(FixturesCompte.sansPasskey.utf8))
+    }
+
+    /// La passkey enregistrée sur le site simulé : le compte relu ne porte plus le drapeau.
+    func enregistrerLaPasskeySurLeSite() {
+        profilSimule.passkeyAEnregistrer = PasskeyAEnregistrer.lu(corps: Data(FixturesCompte.avecPasskey.utf8))
+    }
+}
 #endif

@@ -7,12 +7,10 @@ import SwiftUI
 /// comptes initiaux d'une installation neuve. Tant que le compte servi porte
 /// `mot_de_passe_a_changer`, `RacineView` n'ouvre que cet écran — le serveur refuse de
 /// toute façon les autres routes (403, `TablesProfil.motifMotDePasseAChanger`). Le
-/// formulaire est celui du Profil (`MotDePasseView`) ; la déconnexion reste à un toucher.
+/// formulaire est celui du Profil (`MotDePasseView`), dans le cadre commun des portes
+/// (`PorteDeResidence`) : la déconnexion reste à un toucher.
 struct MotDePasseTemporaireView: View {
     let installation: Installation
-    @Environment(Parcours.self) private var parcours
-    @Environment(\.palette) private var palette
-    @State private var geste: GesteDeSortie?
 
     /// Changé, mais le compte n'a pas encore été relu (réseau) : tirer vers le bas le relit.
     static var nonRelu: String {
@@ -21,17 +19,8 @@ struct MotDePasseTemporaireView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        PorteDeResidence(installation: installation) {
             MotDePasseView(installation: installation, temporaire: true)
-                .actualisable { await parcours.rafraichirProfil() }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Se déconnecter", role: .destructive) { geste = .deconnecter(installation) }
-                            .accessibilityIdentifier("residence.deconnecter")
-                    }
-                }
         }
-        .tint(palette.primary)
-        .confirmationDeSortie($geste, parcours: parcours)
     }
 }

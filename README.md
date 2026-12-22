@@ -233,7 +233,8 @@ connexion — l'activation dit ce qui garde la session : Face ID, ou le seul
 verrouillage de l'appareil quand la biométrie manque —, démo, puis le fil de la résidence, jour par jour, et ses dossiers.
 Un compte au mot de passe temporaire (les deux comptes initiaux d'une installation neuve,
 `mot_de_passe_a_changer`, #377) n'ouvre que « Choisir votre mot de passe » et la
-déconnexion ; choisi, la résidence s'ouvre. À la connexion, le compte se lit avant que la
+déconnexion ; choisi, la résidence s'ouvre. Un administrateur sans passkey (#742) n'ouvre que
+« Enregistrer votre passkey » : le site, dans l'app ; la page fermée, le compte relu ouvre la résidence. À la connexion, le compte se lit avant que la
 résidence s'ouvre (#405) : la porte vient seule, et la barre est celle du compte dès
 l'arrivée. « Se connecter avec une passkey » ouvre la même session, comme le site (#725), là où
 les droits déclarent le domaine (`PasskeysDeLApp`) ; l'AASA doit le permettre (coprofirst#3904).

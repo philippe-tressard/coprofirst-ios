@@ -26,4 +26,8 @@ enum CheminDuSite {
     /// La politique de confidentialité, hors du menu : la route du site,
     /// `routes/politique-de-confidentialite` — le lien du Profil (#606).
     static let politiqueDeConfidentialite = "/politique-de-confidentialite"
+
+    /// La page où l'administrateur enregistre sa passkey, hors du menu : la route du site,
+    /// `routes/auth/passkey-obligatoire` — la porte de la passkey à enregistrer (#742).
+    static let passkeyObligatoire = "/auth/passkey-obligatoire"
 }

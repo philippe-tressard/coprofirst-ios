@@ -43,6 +43,12 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// deux comptes initiaux d'une installation neuve. Tant qu'il tient, l'app n'ouvre que
     /// « Choisir votre mot de passe » (`MotDePasseTemporaireView`) ; `nil` vaut « non ».
     var motDePasseAChanger: Bool?
+    /// L'administrateur inscrit depuis coprofirst v4.17.0 n'a pas encore sa passkey
+    /// (`passkey_a_enregistrer` de `GET /auth/me`, contrat 3.25.0, coprofirst#3823, #742) : le
+    /// serveur lui refuse tout le reste (403), l'app n'ouvre que « Enregistrer votre passkey »
+    /// (`PortePasskeyAEnregistrer`). Servi au-dessus du plancher, relu dans le corps
+    /// (`PasskeyAEnregistrer`) ; `nil` (non servi, profil gardé d'avant) vaut « non ».
+    var passkeyAEnregistrer: Bool?
     /// La langue CHOISIE par le compte (`langue` de `GET /auth/me`, contrat 3.1.0,
     /// coprofirst#3296) : « fr », « en », ou `nil` — suivre l'appareil. Elle se garde avec le
     /// profil de CETTE résidence : un compte d'une autre résidence a son propre choix (#540).
@@ -75,6 +81,22 @@ extension ProfilResidence {
             saisieAffaire: moi.saisieAffaireEffective, estModerateur: moi.estModerateur, idCompte: moi.id,
             refusMesure: moi.optOutTelemetrie ?? false, motDePasseAChanger: moi.motDePasseAChanger ?? false,
             langue: moi.langue)
+    }
+}
+
+/// Ce qui tient la résidence ouverte derrière une porte, d'après le compte servi : le mot de
+/// passe temporaire d'abord (le serveur admet son changement avant tout, comme le site), puis
+/// la passkey à enregistrer — l'ordre de l'Android (#742).
+enum PorteDuCompte: Hashable, Sendable {
+    case motDePasse, passkey
+}
+
+extension ProfilResidence {
+    /// La porte que le compte impose, ou `nil` : la résidence s'ouvre.
+    var porte: PorteDuCompte? {
+        if motDePasseAChanger == true { return .motDePasse }
+        if passkeyAEnregistrer == true { return .passkey }
+        return nil
     }
 }
 
