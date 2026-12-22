@@ -7,7 +7,8 @@ import SwiftUI
 /// (`ProfilResidence.porte`), `RacineView` n'ouvre que son contenu et la déconnexion,
 /// confirmée comme ailleurs — le serveur refuse de toute façon le reste (403). Le mot de passe
 /// temporaire (#377) et la passkey à enregistrer (#742) en sont deux, comme `PorteDeResidence`
-/// de l'Android. Tirer vers le bas relit le compte : le drapeau tombé, la porte se lève.
+/// de l'Android. Son apparition et « tirer vers le bas » relisent le compte : le drapeau tombé,
+/// la porte se lève.
 struct PorteDeResidence<Contenu: View>: View {
     let installation: Installation
     @ViewBuilder let contenu: () -> Contenu
@@ -19,6 +20,10 @@ struct PorteDeResidence<Contenu: View>: View {
         NavigationStack {
             contenu()
                 .actualisable { await parcours.rafraichirProfil() }
+                // Rouverte sur la porte (Face ID, une résidence gardée), le compte se relit : le
+                // drapeau a pu tomber ailleurs — la passkey enregistrée depuis un ordinateur (#742).
+                // Le reste de l'app ne le relit pas : `OngletsView` n'est pas monté derrière une porte.
+                .task { await parcours.rafraichirProfil() }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Se déconnecter", role: .destructive) { geste = .deconnecter(installation) }
