@@ -65,8 +65,12 @@ extension LitLesRefus {
     /// en donne une, sinon le cas d'`ErreurService` que dit le statut. Une LECTURE
     /// refusée garde `ErreurService.depuisLecture` : « introuvable », sans la phrase.
     static func refus(_ statut: Int, _ reponse: UndocumentedPayload) async -> ErreurService {
-        let corps: Data? =
-            if let flux = reponse.body { try? await Data(collecting: flux, upTo: RefusDuServeur.plafond) } else { nil }
-        return ErreurService.depuisRefus(statut, corps: corps)
+        ErreurService.depuisRefus(statut, corps: await corpsRefuse(reponse))
+    }
+
+    /// Le corps d'une réponse refusée, lu jusqu'au plafond d'une phrase.
+    static func corpsRefuse(_ reponse: UndocumentedPayload) async -> Data? {
+        guard let flux = reponse.body else { return nil }
+        return try? await Data(collecting: flux, upTo: RefusDuServeur.plafond)
     }
 }

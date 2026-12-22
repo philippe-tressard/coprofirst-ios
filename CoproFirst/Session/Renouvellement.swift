@@ -68,7 +68,11 @@ struct RenouvelerSurRefus: ClientMiddleware {
     let renouvellement: Renouvellement
     let rafraichir: @Sendable () async throws -> Bool
 
-    static let horsRenouvellement: Set<String> = [Operations.PostAuthLogin.id, Operations.PostAuthRefresh.id]
+    static let horsRenouvellement: Set<String> = [
+        Operations.PostAuthLogin.id, Operations.PostAuthRefresh.id,
+        // Les deux routes publiques de la passkey (#725) : un 401 y dit une passkey refusée.
+        Operations.PostAuthPasskeysConnexionDefi.id, Operations.PostAuthPasskeysConnexion.id,
+    ]
 
     func intercept(
         _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String,

@@ -30,6 +30,8 @@ import Foundation
 /// `-contrat <version>` : le contrat que sert la résidence (une porte au-dessus du plancher,
 /// le jour où il y en a une ; #286, #313).
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
+/// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre (avec `-contrat 3.20.0`),
+/// et ce que l'appareil en fait (#725).
 /// Debug seul (#84) ; hors de ces arguments, `Lancement` parle aux vraies installations.
 enum LancementSimule {
     /// Sous `-api-simulee`, la vitrine est la copie embarquée, sans réseau ni cache.
@@ -53,6 +55,7 @@ enum LancementSimule {
         reglages.removePersistentDomain(forName: suite)
         let simule = ServiceSimule()
         compteSimule(arguments, simule)
+        simule.passkeySimulee = argument("-passkey", arguments).flatMap(IssuePasskeySimulee.init(rawValue:))
         // Le marque-page aussi dans ces réglages, vidés à chaque lancement : un test ne rouvre
         // pas sur la page où le précédent s'est arrêté (#119).
         let marques = MarquesPages(reglages: reglages)

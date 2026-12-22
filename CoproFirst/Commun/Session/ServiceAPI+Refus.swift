@@ -19,4 +19,11 @@ extension ServiceAPI: LitLesRefus {
         else { return nil }
         return .refus(refus)
     }
+
+    /// Le refus d'une ENTRÉE (mot de passe, passkey) : la phrase du serveur, même sur un 401,
+    /// qui dit ici des identifiants refusés et non une session expirée ; sans phrase, le cas
+    /// que dit le statut (`ErreurService.depuis(statut:)`).
+    static func refusALEntree(_ statut: Int, _ reponse: UndocumentedPayload) async -> ErreurService {
+        await corpsRefuse(reponse).flatMap(RefusDuServeur.lu).map(ErreurService.refus) ?? .depuis(statut: statut)
+    }
 }

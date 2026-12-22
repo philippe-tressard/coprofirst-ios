@@ -41,6 +41,7 @@ extension LectureGardee {
     /// au retour du réseau, ou la fermer (la déconnexion efface de toute façon).
     static let horsConsultation: Set<String> = [
         Operations.PostAuthRefresh.id, Operations.PostAuthLogin.id, Operations.PostAuthLogout.id,
+        Operations.PostAuthPasskeysConnexionDefi.id, Operations.PostAuthPasskeysConnexion.id,
     ]
 
     /// La clé d'une lecture : sa route et son chemin servi (identifiant et requête compris).
