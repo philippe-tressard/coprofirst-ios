@@ -15,9 +15,12 @@ struct VignetteDeNature: View {
     var body: some View {
         let nature = element.nature
         PictogrammeDuSite(nom: element.pictogramme, cote: trace)
-            .foregroundStyle(palette[keyPath: nature.couleur])
+            // Une carte effacée (#733) : la gouttière en gris, sur le fond neutre.
+            .foregroundStyle(element.effacee ? palette.textMuted : palette[keyPath: nature.couleur])
             .frame(width: cote, height: cote)
-            .background(palette[keyPath: nature.fond], in: .rect(cornerRadius: Mise.rayonTuile, style: .continuous))
+            .background(
+                element.effacee ? palette.neutreFond : palette[keyPath: nature.fond],
+                in: .rect(cornerRadius: Mise.rayonTuile, style: .continuous))
             // Une vignette ne grandit pas sans fin : la nature se lit aussi dans le libellé.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityHidden(true)

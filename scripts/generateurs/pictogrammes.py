@@ -71,11 +71,18 @@ def attributs_du_site(ctx) -> str:
     return " ".join(lus)
 
 
+#: Les tracés que la gouttière montre sans qu'aucune table ne les nomme : nom → raison. Le site
+#: les écrit dans `classeDuFlux` ; l'app les lit ici, et la génération échoue si le catalogue
+#: du site ne les a plus. « bug » : l'équivalent Lucide du 🐛 que la gouttière du site montre pour
+#: une affaire effacée au Fil (`meta.affaire.discret`, un Bug — coprofirst#3848, #733).
+EN_PLUS: dict[str, str] = {"bug": "la gouttière d'un Bug effacé au Fil (coprofirst#3848, #733)"}
+
+
 def noms(ctx) -> list[str]:
     """Les pictogrammes que la gouttière du fil peut montrer, triés."""
     rubriques = {icone for *_, icone in charte.natures_du_fil(ctx)}
     natures = {n["icone"] for n in ctx.table("naturesAffaire")}
-    return sorted(rubriques | natures)
+    return sorted(rubriques | natures | set(EN_PLUS))
 
 
 def generer(ctx) -> str:

@@ -58,6 +58,7 @@ struct CarteDuFil: View {
         .overlay {
             RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous).strokeBorder(palette.border, lineWidth: 1)
         }
+        .allureArchive(element.effacee)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(libelleVocal(nature))
     }
@@ -76,9 +77,9 @@ struct CarteDuFil: View {
             if element.echeance != nil || TextesSuites.aMontrer(element.suites) {
                 RangeesQuiPassent(espacement: 8) {
                     if let echeance = element.echeance {
-                        VignetteEcheance(echeance: echeance, teinte: palette[keyPath: nature.couleur])
+                        VignetteEcheance(echeance: echeance, teinte: teinteDeNature(nature))
                     }
-                    PastilleSuites(nombre: element.suites, teinte: palette[keyPath: nature.couleur])
+                    PastilleSuites(nombre: element.suites, teinte: teinteDeNature(nature))
                 }
             }
             Text(element.titre)
@@ -121,16 +122,31 @@ struct CarteDuFil: View {
     private func enTete(_ nature: NatureDuFil) -> some View {
         Text(element.urgent ? Langue.texte("Urgent") : nature.libelle)
             .font(.caption.weight(.bold))
-            .foregroundStyle(element.urgent ? palette.danger : palette[keyPath: nature.couleur])
+            .foregroundStyle(element.urgent ? palette.danger : teinteDeNature(nature))
         Text(FormatsDuSite.heure(element.date))
             .font(.caption.monospacedDigit())
             .foregroundStyle(palette.textMuted)
-        if let classe = element.natureEnPastille { PastilleNature(nature: classe) }
+        // Une carte effacée dit « Bug » à la place de sa nature (#733).
+        if let bug = element.classementBug {
+            PastilleDeClassement(libelle: bug, badge: "badge-gray")
+        } else if let classe = element.natureEnPastille {
+            PastilleNature(nature: classe)
+        }
+    }
+
+    /// La teinte de la rubrique : le texte secondaire d'une carte effacée (#733), la teinte de
+    /// la nature sinon.
+    private func teinteDeNature(_ nature: NatureDuFil) -> Color {
+        element.effacee ? palette.textMuted : palette[keyPath: nature.couleur]
     }
 
     private func libelleVocal(_ nature: NatureDuFil) -> Text {
         var morceaux = [element.urgent ? Langue.texte("Urgent") : nature.libelle, element.titre]
-        if let classe = element.natureEnPastille { morceaux.append(classe.libelle) }
+        if let bug = element.classementBug {
+            morceaux.append(bug)
+        } else if let classe = element.natureEnPastille {
+            morceaux.append(classe.libelle)
+        }
         morceaux.append(FormatsDuSite.heure(element.date))
         if let echeance = element.echeance { morceaux.append(echeance.enClair) }
         if TextesSuites.aMontrer(element.suites) { morceaux.append(TextesSuites.enClair(element.suites)) }

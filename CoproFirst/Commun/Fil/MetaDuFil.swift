@@ -31,6 +31,9 @@ struct MetaDuFil: Decodable {
         /// L'affaire presse (`TicketRead.urgente`, la pastille « ⚡ Urgent ») : le liseré rouge
         /// de sa carte (#700). Absent : non.
         let urgente: Bool?
+        /// Le serveur efface cette carte au Fil (`nature_affaire.discret_au_fil` : un Bug, #733) :
+        /// LU, jamais redérivé de la catégorie. Absent (installation plus ancienne) : pleine.
+        let discret: Bool?
         /// Le nombre de suites que CE lecteur voit (`nombre_suites`, coprofirst#3853) : la pastille
         /// de la gouttière (`PastilleSuites`). Absent (installation antérieure) : aucune ; illisible,
         /// il n'emporte pas le reste.
