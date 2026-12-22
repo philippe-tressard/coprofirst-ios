@@ -3924,6 +3924,16 @@
         }
       }
     },
+    "Chez le locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the tenant"
+          }
+        }
+      }
+    },
     "Choisir ce mot de passe" : {
       "localizations" : {
         "en" : {
@@ -9844,6 +9854,16 @@
         }
       }
     },
+    "Note du conseil syndical :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note from the co-owners' council:"
+          }
+        }
+      }
+    },
     "Noter" : {
       "localizations" : {
         "en" : {
@@ -13275,6 +13295,16 @@
         }
       }
     },
+    "Suites du dossier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow-ups on this case"
+          }
+        }
+      }
+    },
     "Suivi" : {
       "localizations" : {
         "en" : {
@@ -15397,6 +15427,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "no contractor"
+          }
+        }
+      }
+    },
+    "suite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "follow-up"
+          }
+        }
+      }
+    },
+    "suites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "follow-ups"
           }
         }
       }

@@ -55,6 +55,9 @@ struct Affaire: Identifiable, Hashable, Sendable {
     /// 📌 Épinglée, au sens du serveur (`TicketRead.epingle`) : la Liste la range sous
     /// « Épinglé », en tête (coprofirst#3713, #701).
     var epingle = false
+    /// Le nombre de suites que CE lecteur voit, servi (`nombre_suites`, coprofirst#3853) : la
+    /// pastille de la carte (`PastilleSuites`). 0 : non servi, ou aucune — rien d'affiché.
+    var suites = 0
 
     var estActualite: Bool { categorie == TablesAffaires.categorieActualite }
     /// La date qui range une affaire aux Archives : sa dernière activité.

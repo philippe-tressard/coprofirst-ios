@@ -49,14 +49,18 @@ enum FixturesAcces {
     /// GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit).
     /// Au-dessus du plancher (contrat 3.18.0, #720) : le badge 12 est en main d'une personne
     /// extérieure, et le compte, copropriétaire du lot, peut confier ses badges (`peut_confier`).
+    /// Au contrat 3.27.0 (coprofirst#3849) : le badge 11 porte une note du conseil pour l'occupant et
+    /// sa date — 23 h 30 UTC, le 17 à Paris —, le 12 les sert à `null`, le 13 (perdu) ne les sert pas
+    /// (une installation antérieure), le 14, remis au locataire, n'a que sa date.
     static let mesVigiks = #"""
         [
           {"id": 11, "code": "A4F21C07", "statut": "actif", "chez_locataire": false, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
-           "cree_le": "2025-01-10T09:00:00Z", "personne_exterieure": null, "peut_confier": true},
+           "cree_le": "2025-01-10T09:00:00Z", "personne_exterieure": null, "peut_confier": true,
+           "note_occupant": "  Ouvre aussi le local vélos du Bât. B.  ", "modifie_le": "2026-12-16T23:30:00Z"},
           {"id": 12, "code": "A4F21C08", "statut": "actif", "chez_locataire": false, "lot_id": 15,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
-           "cree_le": "2025-01-10T09:00:00Z", "peut_confier": true,
+           "cree_le": "2025-01-10T09:00:00Z", "peut_confier": true, "note_occupant": null, "modifie_le": null,
            "personne_exterieure": {"id": 4, "fonction": "Infirmière", "nom": "Camille EXEMPLE",
             "telephone": "01 99 00 00 12", "courriel": "camille.exemple@example.com"}},
           {"id": 13, "code": "9B0E33D1", "statut": "perdu", "chez_locataire": false, "lot_id": 15,
@@ -64,7 +68,8 @@ enum FixturesAcces {
            "cree_le": "2024-06-02T14:30:00Z", "personne_exterieure": null, "peut_confier": true},
           {"id": 14, "code": "A4F21C09", "statut": "actif", "chez_locataire": true, "bail_id": 3, "lot_id": 31,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 31",
-           "cree_le": "2025-09-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true}
+           "cree_le": "2025-09-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true,
+           "note_occupant": "   ", "modifie_le": "2025-09-01T10:00:00Z"}
         ]
         """#
 
@@ -73,7 +78,8 @@ enum FixturesAcces {
         [
           {"id": 21, "code": "TC-2048", "statut": "actif", "chez_locataire": false, "lot_id": 450,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 450",
-           "cree_le": "2025-03-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true}
+           "cree_le": "2025-03-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true,
+           "note_occupant": "Ouvre les deux portails du parking.", "modifie_le": "2026-11-05T09:15:00Z"}
         ]
         """#
 
@@ -81,6 +87,12 @@ enum FixturesAcces {
     /// coprofirst#3777, #720).
     static let auDessus = AuDessusDuPlancher(
         schema: "AccesPorteur", champs: ["personne_exterieure", "peut_confier"], contrat: "3.18.0")
+
+    /// La note du conseil pour l'occupant et la date de la dernière modification, sans son auteur :
+    /// servies au-dessus du plancher (contrat 3.27.0, coprofirst#3849). Jamais `commentaire`, qui
+    /// reste au conseil (`AccesAdminOut`).
+    static let noteOccupant = AuDessusDuPlancher(
+        schema: "AccesPorteur", champs: ["note_occupant", "modifie_le"], contrat: "3.27.0")
 
     /// GET /bailleur/tous-les-baux (le compte simulé est au conseil) → `[BailOut]`.
     static let baux = #"""

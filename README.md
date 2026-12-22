@@ -88,7 +88,7 @@ brew install xcodegen swiftlint
 ( . ./outillage.env && pipx install "reuse[charset-normalizer]==$REUSE_VERSION" )
 ```
 
-Armer le hook pre-commit, qui joue SwiftLint `--strict` (#491) puis rejoue `scripts/verifier-depot.sh` :
+Armer le hook pre-commit, qui refuse un commit en retard sur `origin/main` (le contrôle de retard partagé de claude-config, #738), joue SwiftLint `--strict` (#491) puis rejoue `scripts/verifier-depot.sh` :
 
 ```bash
 git config core.hooksPath .githooks
@@ -263,6 +263,9 @@ reste pleine. D'une résidence plus ancienne, la carte reste pleine.
 Un dossier ouvert se lit en fil, sur un rail : la demande, la suite, les comptes
 rendus, la synthèse — pastille pleine pour le réalisé ; un toucher ouvre une entrée
 quatre secondes, un double toucher ou un appui long la garde ouverte (#178).
+Fermé, il dit déjà combien de suites il porte : « 🕘 3 suites » sur sa carte, au Fil
+comme dans Dossiers, le nombre que le serveur compte pour le lecteur (coprofirst#3853) —
+rien sans suite, ni d'une résidence qui ne le sert pas encore.
 Un contrat résilié dit, sur sa carte, par qui il est remplacé et dès quand ; celui qui
 prend la suite dit qui il remplace (coprofirst v3.91.0, contrat 1.29.0, #185) — rien de
 plus d'une installation antérieure. La saisie d'un contrat reste au site.
@@ -314,6 +317,13 @@ un bail (« Corriger ») ou le termine (« Terminer », confirmé). L'onglet lit
 résidence, ceux sans bailleur inscrit compris ; un lot déjà loué voit son bail en cours se terminer à
 la date d'entrée. Une résidence plus ancienne ne le propose pas : les routes sont au-dessus du
 plancher, derrière leur porte.
+
+**La note du conseil pour l'occupant** (coprofirst v4.18.0, contrat 3.27.0, coprofirst#3849, coprofirst#3850) : dans Mes lots & accès,
+chaque badge et télécommande dit son lot, « Modifié le … » (la date de la dernière modification,
+sans son auteur) et, sous lui, « Note du conseil syndical : » et la note que le conseil écrit pour
+l'occupant ; un badge remis au locataire porte « Chez le locataire », sauf pour le locataire
+lui-même. Le commentaire du conseil reste à lui seul : l'app ne le lit jamais ici. Une résidence
+plus ancienne ne sert ni la note ni la date : l'écran s'en passe.
 L'accueil et la démo ne s'offrent qu'à un appareil qui n'a encore ouvert aucune
 résidence ; ensuite l'app rouvre la dernière : Face ID demandé d'emblée si la
 session est gardée, sinon la connexion avec l'adresse et le courriel retenus. La
