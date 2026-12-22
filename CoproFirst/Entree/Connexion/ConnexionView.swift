@@ -102,6 +102,12 @@ struct ConnexionView: View {
                 .disabled(parcours.reconnue == nil || email.isEmpty || motDePasse.isEmpty || enCours)
                 .accessibilityIdentifier("connexion.valider")
                 .id(Self.ancreValider)
+                if let installation = parcours.reconnue, parcours.service.passkeysOffertes(installation) {
+                    EntreeParPasskey(installation: installation, occupe: enCours) { email in
+                        await entrer(installation, email: email)
+                    }
+                    .transition(.opacity)
+                }
                 HStack(spacing: 4) {
                     Text("Pas encore de compte ?").foregroundStyle(palette.textMuted)
                     Button("Demander l'accès") { ouvrirSurLeSite("auth/inscription") }
@@ -135,6 +141,7 @@ struct ConnexionView: View {
         .sensoryFeedback(.success, trigger: parcours.reconnue?.id) { _, nouvelle in nouvelle != nil }
         .sensoryFeedback(.error, trigger: erreur) { _, nouvelle in nouvelle != nil }
         .task(id: saisieResidence) { await reconnaitre() }
+        .task(id: parcours.reconnue?.adresse) { await relirePourLaPasskey() }
         .onAppear(perform: preremplir)
     }
 
@@ -209,6 +216,22 @@ struct ConnexionView: View {
         if installation != nil { await reprendreSiGardee() }
     }
 
+    /// Une résidence CONNUE garde le contrat de sa dernière ouverture : d'avant la passkey,
+    /// elle n'offrirait pas « Se connecter avec une passkey » à l'administrateur qui en a
+    /// besoin pour entrer (#725). À un domaine où l'app la présente, GET /config se relit.
+    private func relirePourLaPasskey() async {
+        guard let installation = parcours.reconnue, reseau.enLigne,
+            !parcours.service.passkeysOffertes(installation),
+            PasskeysDeLApp.domaines.contains(installation.hote.lowercased()),
+            let servie = try? await parcours.service.decouvrir(installation.adresse),
+            parcours.reconnue?.adresse == installation.adresse
+        else { return }
+        parcours.connues.noterServie(servie, pour: installation)
+        var relue = installation
+        relue.versionContrat = servie.versionContrat
+        withAnimation(.snappy) { parcours.reconnue = relue }
+    }
+
     /// Une session gardée au Trousseau : Face ID, puis le fil — sans mot de passe.
     private func reprendreSiGardee() async {
         guard let installation = parcours.reconnue, parcours.service.aUneSessionGardee(installation) else { return }
@@ -240,18 +263,24 @@ struct ConnexionView: View {
                 try await parcours.garde.connecter(
                     installation, origine: origine, email: email, motDePasse: motDePasse)
             else { return }
-            reussite += 1
             motDePasse = ""
-            parcours.connues.retenirIdentifiant(email, pour: installation)
-            // Face ID déjà accepté ici (jeton périmé, visage changé) : la session neuve
-            // remplace l'ancienne au Trousseau, sans redemander.
-            if parcours.service.aUneSessionGardee(installation) {
-                _ = await parcours.service.activerFaceID(installation)
-            }
-            await parcours.ouvrirApresLeCompte(installation)
+            await entrer(installation, email: email)
         } catch {
             montrer(ErreurService.depuis(error))
         }
+    }
+
+    /// Ce qui suit une session ouverte, par le mot de passe ou par une passkey (#725) : le
+    /// même chemin, comme `entrer` sur le site.
+    private func entrer(_ installation: Installation, email: String?) async {
+        reussite += 1
+        if let email, !email.isEmpty { parcours.connues.retenirIdentifiant(email, pour: installation) }
+        // Face ID déjà accepté ici (jeton périmé, visage changé) : la session neuve
+        // remplace l'ancienne au Trousseau, sans redemander.
+        if parcours.service.aUneSessionGardee(installation) {
+            _ = await parcours.service.activerFaceID(installation)
+        }
+        await parcours.ouvrirApresLeCompte(installation)
     }
 
     private func ouvrirSurLeSite(_ chemin: String) {

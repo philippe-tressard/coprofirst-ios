@@ -44,6 +44,7 @@ CoproFirstUITests/HistoriqueUITests.swift
 CoproFirstUITests/PrestatairesAffaireUITests.swift
 CoproFirstUITests/PrestatairesUITests.swift
 CoproFirstUITests/HorsLigneUITests.swift CoproFirstUITests/ConnexionUITests.swift
+CoproFirstUITests/PasskeyUITests.swift
 CoproFirstUITests/BarreLateraleUITests.swift
 CoproFirstUITests/CartesDuFilUITests.swift CoproFirstUITests/SaisieAffaireUITests.swift
 CoproFirstUITests/MessagesAffaireUITests.swift

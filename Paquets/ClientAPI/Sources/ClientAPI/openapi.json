@@ -13480,6 +13480,20 @@
         "title": "ParticipantsRead",
         "type": "object"
       },
+      "PasskeyPresentee": {
+        "properties": {
+          "reponse": {
+            "additionalProperties": true,
+            "title": "Reponse",
+            "type": "object"
+          }
+        },
+        "required": [
+          "reponse"
+        ],
+        "title": "PasskeyPresentee",
+        "type": "object"
+      },
       "PasswordResetConfirm": {
         "properties": {
           "nouveau_mot_de_passe": {
@@ -28162,6 +28176,72 @@
           }
         },
         "summary": "Request Password Reset",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/passkeys/connexion": {
+      "post": {
+        "description": "Ouvre une session sur la preuve d'une passkey — la même que `POST /auth/login`.",
+        "operationId": "post_auth_passkeys_connexion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyPresentee"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Entrer Par Passkey",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/passkeys/connexion/defi": {
+      "post": {
+        "description": "Le défi d'une connexion — public, sans adresse : il ne dit rien de personne.",
+        "operationId": "post_auth_passkeys_connexion_defi",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Auth Passkeys Connexion Defi",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demander Un Defi De Connexion",
         "tags": [
           "auth"
         ]

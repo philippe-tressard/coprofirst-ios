@@ -3644,6 +3644,16 @@
         }
       }
     },
+    "Cet appareil n'a pas pu présenter de passkey pour cette résidence. Réessayez, ou connectez-vous sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device could not present a passkey for this residence. Try again, or sign in on the website."
+          }
+        }
+      }
+    },
     "Cet appareil ne peut pas lire de QR code. Saisissez l'adresse du site." : {
       "localizations" : {
         "en" : {
@@ -3800,6 +3810,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This answer includes a details field"
+          }
+        }
+      }
+    },
+    "Cette résidence demande la passkey d'une autre adresse : la connexion est refusée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This residence asks for the passkey of another address: sign-in is refused."
           }
         }
       }
@@ -4490,6 +4510,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign-in and footer"
+          }
+        }
+      }
+    },
+    "Connexion…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in…"
           }
         }
       }
@@ -12831,6 +12861,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in"
+          }
+        }
+      }
+    },
+    "Se connecter avec une passkey" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with a passkey"
           }
         }
       }

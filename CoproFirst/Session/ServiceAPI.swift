@@ -20,10 +20,16 @@ final class ServiceAPI: ServiceCoproFirst {
     let lectures: LecturesGardees
     /// Le transport d'un test (un serveur simulé) ; `nil` : la session HTTP de chaque hôte.
     private let transport: (@Sendable (URL) -> any ClientTransport)?
+    /// Le geste de l'appareil qui présente une passkey (#725) : la feuille d'iOS, ou celle d'un test.
+    let presentateur: any PresentateurPasskey
 
-    init(transport: (@Sendable (URL) -> any ClientTransport)? = nil, lectures: LecturesGardees = .appareil) {
+    init(
+        transport: (@Sendable (URL) -> any ClientTransport)? = nil, lectures: LecturesGardees = .appareil,
+        presentateur: (any PresentateurPasskey)? = nil
+    ) {
         self.transport = transport
         self.lectures = lectures
+        self.presentateur = presentateur ?? PresentateurSysteme()
         renouvellement = Renouvellement()
         // Inscrit le premier : le jeton mort et la lecture gardée partent avant le retour à
         // la connexion, qui proposerait sinon Face ID pour une session déjà refusée.
@@ -46,8 +52,10 @@ final class ServiceAPI: ServiceCoproFirst {
             break
         case .unprocessableContent:
             throw ErreurService.identifiantsRefuses
-        case .undocumented(let statut, _):
-            throw ErreurService.depuis(statut: statut)
+        case .undocumented(let statut, let reponse):
+            // 403 se dit par la phrase du serveur : l'administrateur qui entre par sa passkey
+            // (« utilisez « Se connecter avec une passkey » », #725), l'adresse à vérifier.
+            throw statut == 403 ? await Self.refusALEntree(statut, reponse) : ErreurService.depuis(statut: statut)
         }
     }
 

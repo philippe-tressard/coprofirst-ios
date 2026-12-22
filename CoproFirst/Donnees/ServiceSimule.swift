@@ -67,8 +67,23 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
         verrou.withLock { motsDePasseRecus.append(hote.installation.adresse) }
         try await Task.sleep(for: delai)
         if motDePasse == "refuse" { throw ErreurService.identifiantsRefuses }
-        _ = verrou.withLock { deconnectes.remove(hote.installation.hote) }
+        // L'administrateur qui entre par sa passkey (#725) : le 403 et la phrase du serveur.
+        if motDePasse == "passkey" { throw ErreurService.refus(.init(phrase: Self.passkeyExigee)) }
+        ouvrirSession(hote.installation)
     }
+
+    /// La phrase du serveur au mot de passe seul d'un administrateur qui a sa passkey.
+    static let passkeyExigee =
+        "Ce compte d’administrateur se connecte avec sa passkey : utilisez « Se connecter avec une passkey »."
+
+    /// La session de cet hôte s'ouvre — par le mot de passe ou par une passkey.
+    func ouvrirSession(_ installation: Installation) {
+        _ = verrou.withLock { deconnectes.remove(installation.hote) }
+    }
+
+    /// Ce que présente l'appareil simulé (`-passkey reussie|annulee|refusee`, #725) ; `nil` :
+    /// la connexion par passkey ne s'offre pas.
+    var passkeySimulee: IssuePasskeySimulee?
 
     /// Les adresses qui ont reçu un mot de passe, dans l'ordre (#82).
     var adressesAyantRecuUnMotDePasse: [URL] { verrou.withLock { motsDePasseRecus } }

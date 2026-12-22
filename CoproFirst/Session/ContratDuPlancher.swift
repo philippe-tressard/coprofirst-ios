@@ -14,6 +14,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : le locataire qui emménage, enregistré par le conseil — servi depuis v4.9.0 (contrat 3.19.0).
     static let arrivants = VersionContrat(3, 19, 0)
 
+    /// Au-dessus du plancher : la connexion par passkey — servi depuis v4.10.0 (contrat 3.20.0).
+    static let passkeys = VersionContrat(3, 20, 0)
+
     /// Au-dessus du plancher : un badge du lot confié à une personne extérieure — servi depuis v4.7.0 (contrat 3.18.0).
     static let personneExterieure = VersionContrat(3, 18, 0)
 

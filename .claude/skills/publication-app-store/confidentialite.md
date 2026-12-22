@@ -206,6 +206,8 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 |---|---|
 | `postAuthLogin` | `EmailAddress` `UserID` `OtherDataTypes` |
 | `postAuthRefresh` | `UserID` |
+| `postAuthPasskeysConnexionDefi` | — |
+| `postAuthPasskeysConnexion` | `UserID` `OtherDataTypes` |
 | `postAuthLogout` | — |
 | `postAuthChangePassword` | `OtherDataTypes` |
 | `patchAuthMe` | `Name` `EmailAddress` `PhoneNumber` `OtherDataTypes` |
@@ -308,6 +310,7 @@ contrôle.
 | `Charts` | Apple (iOS) | graphiques, dessinés sur l'appareil |
 | `Security` | Apple (iOS) | le Trousseau |
 | `LocalAuthentication` | Apple (iOS) | Face ID, vérifié par iOS |
+| `AuthenticationServices` | Apple (iOS) | la passkey présentée à la connexion (#725) : iOS la garde et la signe, l'app ne voit ni la clé ni le visage |
 | `Network` | Apple (iOS) | savoir si l'appareil est en ligne |
 | `CryptoKit` | Apple (iOS) | nommer le dossier d'une lecture gardée par l'empreinte de son hôte, sur l'appareil |
 | `UserNotifications` | Apple (iOS) | autorisation et réception des notifications |

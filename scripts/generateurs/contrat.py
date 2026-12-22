@@ -71,6 +71,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "arrivants": ("v4.9.0", "le locataire qui emménage, enregistré par le conseil",
                   ("/bailleur/baux-du-conseil", "/bailleur/arrivants", "/bailleur/arrivants/{bail_id}",
                    "/bailleur/arrivants/{bail_id}/terminer")),
+    # La connexion par passkey (coprofirst#3775), obligatoire pour l'administrateur inscrit depuis
+    # v4.17.0 (#725) : présentée par ASAuthorization, sur les seuls domaines des droits de l'app
+    # (`PasskeysDeLApp.domaines`).
+    "passkeys": ("v4.10.0", "la connexion par passkey",
+                 ("/auth/passkeys/connexion/defi", "/auth/passkeys/connexion")),
 }
 
 
