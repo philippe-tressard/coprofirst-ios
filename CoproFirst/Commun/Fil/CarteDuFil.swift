@@ -5,8 +5,8 @@ import SwiftUI
 
 /// Un élément du fil : sa gouttière (`VignetteDeNature`), le titre, une ligne.
 /// Une affaire urgente porte le liseré rouge à gauche, comme sa carte des affaires ; une affaire
-/// datée, sa vignette d'échéance sous le classement (`VignetteEcheance`, #75) ; une
-/// affaire, qui la lit et son lieu sous le texte (#129, #130). Ses pièces
+/// datée, sa vignette d'échéance sous le classement (`VignetteEcheance`, #75), puis le nombre
+/// de ses suites (`PastilleSuites`, coprofirst#3853) ; une affaire, qui la lit et son lieu sous le texte (#129, #130). Ses pièces
 /// jointes, une vignette à droite (`VignettePieces`, `FluxVignette` du site) : elle se lit
 /// avec la session de la résidence, et ne paraît donc pas sans elle (la vitrine).
 struct CarteDuFil: View {
@@ -71,9 +71,15 @@ struct CarteDuFil: View {
                 HStack(spacing: 6) { enTete(nature) }.fixedSize(horizontal: true, vertical: false)
                 VStack(alignment: .leading, spacing: 2) { enTete(nature) }
             }
-            // Une affaire datée dit quand elle a lieu, sous son classement (#75).
-            if let echeance = element.echeance {
-                VignetteEcheance(echeance: echeance, teinte: palette[keyPath: nature.couleur])
+            // Sous son classement, une affaire datée dit quand elle a lieu (#75), puis combien de
+            // suites elle porte (coprofirst#3853) : la gouttière du site, couchée en une ligne.
+            if element.echeance != nil || TextesSuites.aMontrer(element.suites) {
+                RangeesQuiPassent(espacement: 8) {
+                    if let echeance = element.echeance {
+                        VignetteEcheance(echeance: echeance, teinte: palette[keyPath: nature.couleur])
+                    }
+                    PastilleSuites(nombre: element.suites, teinte: palette[keyPath: nature.couleur])
+                }
             }
             Text(element.titre)
                 .font(.headline)
@@ -127,6 +133,7 @@ struct CarteDuFil: View {
         if let classe = element.natureEnPastille { morceaux.append(classe.libelle) }
         morceaux.append(FormatsDuSite.heure(element.date))
         if let echeance = element.echeance { morceaux.append(echeance.enClair) }
+        if TextesSuites.aMontrer(element.suites) { morceaux.append(TextesSuites.enClair(element.suites)) }
         if let lecture = Lecture.aMontrer(element.lecture) { morceaux.append(lecture.enClair()) }
         if let lieu = element.lieu { morceaux.append(lieu) }
         if let detail = element.detail { morceaux.append(TexteDuSite.apercu(detail)) }

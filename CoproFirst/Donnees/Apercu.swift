@@ -51,7 +51,8 @@ enum Apercu {
             element(
                 "44", "ticket_mis_a_jour", le(0, 7), t.ramonage, t.ramonageDetail, cible: .affaire(id: 44),
                 meta: metaAffaire(
-                    horloge, dans: 0, etat: "jour_j", libelle: t.jourJ, lecture: t.lectureCopros, lieu: t.batimentB)),
+                    horloge, dans: 0, etat: "jour_j", libelle: t.jourJ, lecture: t.lectureCopros, lieu: t.batimentB,
+                    suites: 1)),
         ]
     }
 
@@ -73,11 +74,11 @@ enum Apercu {
             element(
                 "38", "ticket_mis_a_jour", le(2, 10), "Ravalement de la façade côté rue",
                 "Le devis retenu sera présenté au conseil syndical.", meConcerne: true, cible: .affaire(id: 38),
-                meta: metaAffaire(horloge, dans: 8, jusquA: 10, etat: "a_venir", libelle: "J-8")),
+                meta: metaAffaire(horloge, dans: 8, jusquA: 10, etat: "a_venir", libelle: "J-8", suites: 12)),
             element(
                 "45", "ticket_mis_a_jour", le(3, 16), "Contrôle annuel de l'ascenseur",
                 "Le rapport du contrôleur est attendu.", cible: .affaire(id: 45),
-                meta: metaAffaire(horloge, dans: -3, etat: "passee", libelle: "Passé")),
+                meta: metaAffaire(horloge, dans: -3, etat: "passee", libelle: "Passé", suites: 0)),
             element(
                 "31", "ticket_resolu", le(4, 15), "Portail du garage remis en service",
                 "La carte électronique a été remplacée.", cible: .affaire(id: 31),
@@ -118,10 +119,11 @@ enum Apercu {
         .map(\.0)
     }
 
-    /// `meta` de l'affaire 41 : sa nature, ses quatre photos et son devis (`meta.photos_urls`,
-    /// `meta.fichiers_urls`), comme le serveur les sert.
+    /// `meta` de l'affaire 41 : sa nature, ses trois suites (coprofirst#3853), ses quatre photos
+    /// et son devis (`meta.photos_urls`, `meta.fichiers_urls`), comme le serveur les sert.
     private static func piecesDe41(_ parking: String) -> String {
-        #"{"affaire": {"natures": ["activite"], "urgente": true, \#(servi("reserve", lieu: parking))}, "#
+        #"{"affaire": {"natures": ["activite"], "urgente": true, "nombre_suites": 3, "#
+            + #"\#(servi("reserve", lieu: parking))}, "#
             + #""photos_urls": ["/uploads/tickets/41-1.jpg", "#
             + #""/uploads/tickets/41-2.jpg", "/uploads/tickets/41-3.jpg", "/uploads/tickets/41-4.jpg"], "#
             + #""fichiers_urls": ["/uploads/tickets/0123456789abcdef0123456789abcdef_Devis%20plombier.pdf"]}"#
@@ -133,7 +135,7 @@ enum Apercu {
     /// celles que `utils/nature_affaire` dérive (une actualité datée en porte deux).
     private static func metaAffaire(
         _ horloge: Horloge, dans: Int, jusquA: Int? = nil, etat: String, libelle: String?,
-        natures: [String] = ["calendrier"], lecture: String = "tous", lieu: String = ""
+        natures: [String] = ["calendrier"], lecture: String = "tous", lieu: String = "", suites: Int? = nil
     ) -> String {
         func iso(_ jours: Int, heure: Int) -> String {
             let instant = horloge.le(jours, a: heure)
@@ -144,12 +146,14 @@ enum Apercu {
         }
         let fin = jusquA.map { "\"\(iso($0, heure: 17))\"" } ?? "null"
         let delai = libelle.map { "\"\($0)\"" } ?? "null"
+        // `nombre_suites` (coprofirst#3853) : absent, comme d'une installation antérieure, si `nil`.
+        let compte = suites.map { #", "nombre_suites": \#($0)"# } ?? ""
         return #"""
             {"affaire": {"debut": "\#(iso(dans, heure: 9))",
              "fin": \#(fin), "echeance": {"etat": "\#(etat)", "jours": \#(dans), "libelle": \#(delai),
              "plusieurs_jours": \#(jusquA != nil)},
              "natures": [\#(natures.map { "\"\($0)\"" }.joined(separator: ", "))],
-             \#(servi(lecture, lieu: lieu))}}
+             \#(servi(lecture, lieu: lieu))\#(compte)}}
             """#
     }
 

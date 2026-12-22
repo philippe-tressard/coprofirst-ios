@@ -14,11 +14,7 @@ extension ElementDuFil {
     /// `natureDe` du site : une affaire peut en porter deux (une actualité datée) ; l'actualité
     /// prime, puis la date — l'ordre de la table. `nil` pour une rubrique sans nature
     /// (document, annonce, sondage…), que sa rubrique classe déjà.
-    var natureDeLAffaire: NatureAffaire? {
-        guard !natures.isEmpty else { return nil }
-        let table = TablesAffaires.natures
-        return table.first { natures.contains($0.code) } ?? table.last
-    }
+    var natureDeLAffaire: NatureAffaire? { NatureAffaire.de(natures) }
 
     /// Le pictogramme de la gouttière (`classeDuFlux` du site) : celui de la NATURE pour une
     /// affaire, celui de la rubrique sinon. « Affaire mise à jour » est déjà écrit sur la
@@ -33,6 +29,28 @@ extension ElementDuFil {
         let dejaDit = nature.libelle.range(
             of: classe.libelle, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil
         return dejaDit ? nil : classe
+    }
+}
+
+extension NatureAffaire {
+    /// `natureDe` du site, écrit une fois : l'actualité prime, puis la date — l'ordre de la
+    /// table ; `nil` sans nature servie. La carte du Fil et celle des Dossiers la lisent.
+    static func de(_ natures: [String]) -> NatureAffaire? {
+        guard !natures.isEmpty else { return nil }
+        let table = TablesAffaires.natures
+        return table.first { natures.contains($0.code) } ?? table.last
+    }
+
+    /// La teinte FORTE de la nature (`--nature-fort` du site, `[data-nature]` de `normes.css`),
+    /// par la classe de sa pastille : bleu → `info`, violet → `violet`, orange → `orange` ; le
+    /// primaire à défaut, comme le site. La pastille des suites d'un dossier la prend (#3853).
+    var teinte: KeyPath<Palette, Color> {
+        switch badge {
+        case "badge-blue": \.info
+        case "badge-purple": \.violet
+        case "badge-orange": \.orange
+        default: \.primary
+        }
     }
 }
 

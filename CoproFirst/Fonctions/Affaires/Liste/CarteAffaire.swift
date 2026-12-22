@@ -3,8 +3,8 @@
 
 import SwiftUI
 
-/// Une affaire dans la liste : date, titre, aperçu sur trois lignes, statut, qui la lit
-/// (#129), lieu, messages et épingle (#701). Une affaire urgente porte un liseré rouge à gauche ; une archivée
+/// Une affaire dans la liste : date, nombre de suites (coprofirst#3853), titre, aperçu sur trois
+/// lignes, statut, qui la lit (#129), lieu, messages et épingle (#701). Une affaire urgente porte un liseré rouge à gauche ; une archivée
 /// s'atténue (« allure d'archive » du site), sans perdre le contraste de son texte.
 struct CarteAffaire: View {
     @Environment(\.palette) private var palette
@@ -28,6 +28,9 @@ struct CarteAffaire: View {
                         .font(.caption.weight(.bold))
                         .foregroundStyle(palette.danger)
                 }
+                // Le nombre de suites, sur la ligne du classement : la gouttière du site, couchée
+                // en une ligne au téléphone (coprofirst#3853) — à la teinte de la nature du dossier.
+                PastilleSuites(nombre: affaire.suites, teinte: palette[keyPath: teinteDeLaNature])
                 if !tailleTexte.isAccessibilitySize { Spacer(minLength: 0) }
                 Text(affaire.numero)
                     .font(.caption.monospacedDigit())
@@ -90,6 +93,10 @@ struct CarteAffaire: View {
         .accessibilityLabel(libelleVocal)
     }
 
+    /// `--nature-fort` du site (`attributsNature`) : la teinte de la nature du dossier, le
+    /// primaire à défaut.
+    private var teinteDeLaNature: KeyPath<Palette, Color> { NatureAffaire.de(affaire.natures)?.teinte ?? \.primary }
+
     /// Ce que VoiceOver lit, dans l'ordre utile : l'urgence d'abord.
     private var libelleVocal: Text {
         var morceaux: [String] = []
@@ -98,6 +105,7 @@ struct CarteAffaire: View {
         morceaux.append(affaire.statutLibelle)
         if archive { morceaux.append(Langue.texte("archivée")) }
         morceaux.append(FormatsDuSite.relatif(affaire.creeLe))
+        if TextesSuites.aMontrer(affaire.suites) { morceaux.append(TextesSuites.enClair(affaire.suites)) }
         if let lieu = affaire.lieu { morceaux.append(lieu) }
         if let lecture = Lecture.aMontrer(affaire.lecture) { morceaux.append(lecture.enClair()) }
         if let messages = affaire.messages { morceaux.append("\(messages) messages") }
