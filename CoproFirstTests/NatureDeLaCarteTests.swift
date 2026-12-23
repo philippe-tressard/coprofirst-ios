@@ -3,6 +3,7 @@
 
 import ClientAPI
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import CoproFirst
@@ -130,13 +131,57 @@ private func discret(
     }
 }
 
-/// L'urgence ne s'efface jamais : une carte urgente garde « Urgent » et son liseré, même servie discrète.
-@Test func uneUrgenceNeSEffacePas() throws {
-    #expect(try !discret("true", registre: "urgent").effacee)
-    #expect(try discret("true", registre: "urgent").classementBug == nil)
-    var urgente = try discret("true")
+/// Un Bug URGENT s'efface comme un autre, à la règle servie (arbitrage n° 97 du site, #746) : la
+/// carte dit toujours « Urgent » et garde son liseré rouge, elle se classe « Bug ».
+@Test func unBugUrgentSEffaceEtResteDitUrgent() throws {
+    var urgente = try discret("true", registre: "urgent")
     urgente.poser(MetaDuFil(json: #"{"affaire": {"discret": true, "urgente": true}}"#))
-    #expect(urgente.lisereRouge && !urgente.effacee)
+    #expect(urgente.effacee && urgente.classementBug == "Bug" && urgente.pictogramme == "bug")
+    #expect(urgente.urgent && urgente.lisereRouge)
+    // Une urgence qui n'est pas un Bug reste pleine.
+    var pleine = try discret("false", registre: "urgent")
+    pleine.poser(MetaDuFil(json: #"{"affaire": {"discret": false, "urgente": true}}"#))
+    #expect(!pleine.effacee && pleine.classementBug == nil && pleine.lisereRouge)
+}
+
+/// Au rendu : l'effacement atténue la carte, jamais le rouge de l'urgence — ni le liseré, ni
+/// « Urgent ». Posé sur la carte entière, il les grisait.
+@MainActor
+@Test func leRougeDUnBugUrgentNeSAttenuePas() throws {
+    var urgente = try discret("true", registre: "urgent")
+    urgente.poser(MetaDuFil(json: #"{"affaire": {"discret": true, "urgente": true}}"#))
+    let rouges = try rougesDansLaCarte(urgente)
+    #expect(rouges.lisere > 0, "le liseré, rouge")
+    #expect(rouges.texte > 0, "« Urgent », rouge")
+    // Le témoin : un Bug qui ne presse pas n'a pas un point rouge.
+    let calme = try rougesDansLaCarte(discret("true"))
+    #expect(calme.lisere == 0 && calme.texte == 0)
+}
+
+/// Les points du rouge PLEIN de la charte (`palette.danger`, au clair) dans la carte rendue : au
+/// bord gauche (le liseré), puis au-delà (le texte).
+@MainActor
+private func rougesDansLaCarte(_ element: ElementDuFil) throws -> (lisere: Int, texte: Int) {
+    let vue = CarteDuFil(element: element).frame(width: 340).environment(\.colorScheme, .light)
+    let rendu = ImageRenderer(content: vue)
+    rendu.scale = 2
+    let image = try #require(rendu.cgImage)
+    let (largeur, hauteur) = (image.width, image.height)
+    var points = [UInt8](repeating: 0, count: largeur * hauteur * 4)
+    let espace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+    try points.withUnsafeMutableBytes { octets in
+        let contexte = try #require(CGContext(
+            data: octets.baseAddress, width: largeur, height: hauteur, bitsPerComponent: 8,
+            bytesPerRow: largeur * 4, space: espace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        contexte.draw(image, in: CGRect(x: 0, y: 0, width: largeur, height: hauteur))
+    }
+    var (lisere, texte) = (0, 0)
+    for point in 0..<(largeur * hauteur) {
+        let (rouge, vert, bleu) = (Int(points[point * 4]), Int(points[point * 4 + 1]), Int(points[point * 4 + 2]))
+        guard rouge > 170, rouge - vert > 100, rouge - bleu > 100 else { continue }
+        if point % largeur < Int(CarteDuFil.lisere) * 2 { lisere += 1 } else { texte += 1 }
+    }
+    return (lisere, texte)
 }
 
 /// « Bug » s'écrit pareil dans les deux langues (abrégé identique, coprofirst#3848).

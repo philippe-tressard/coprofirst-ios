@@ -50,7 +50,7 @@ struct CarteDuFil: View {
         }
         .padding(Self.marge)
         .padding(.leading, element.lisereRouge ? Self.lisere : 0)
-        .background(palette.surface)
+        .background { palette.surface.allureArchive(element.effacee) }
         .overlay(alignment: .leading) {
             if element.lisereRouge { palette.danger.frame(width: Self.lisere) }
         }
@@ -58,12 +58,11 @@ struct CarteDuFil: View {
         .overlay {
             RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous).strokeBorder(palette.border, lineWidth: 1)
         }
-        .allureArchive(element.effacee)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(libelleVocal(nature))
     }
 
-    /// Rubrique et heure, l'échéance, le titre, l'aperçu, qui la lit et où.
+    /// Rubrique et heure, puis le corps : l'échéance, le titre, l'aperçu, qui la lit et où.
     private func texte(_ nature: NatureDuFil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             // Rubrique, heure, puis nature : sur une ligne tant qu'elle tient, sinon l'une sous
@@ -72,6 +71,14 @@ struct CarteDuFil: View {
                 HStack(spacing: 6) { enTete(nature) }.fixedSize(horizontal: true, vertical: false)
                 VStack(alignment: .leading, spacing: 2) { enTete(nature) }
             }
+            corps(nature).allureArchive(element.effacee)
+        }
+    }
+
+    /// Sous la première ligne, dans l'allure d'une carte effacée : la première ligne, elle, est déjà
+    /// en teinte secondaire, et « Urgent » y reste rouge.
+    private func corps(_ nature: NatureDuFil) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             // Sous son classement, une affaire datée dit quand elle a lieu (#75), puis combien de
             // suites elle porte (coprofirst#3853) : la gouttière du site, couchée en une ligne.
             if element.echeance != nil || TextesSuites.aMontrer(element.suites) {
@@ -107,6 +114,7 @@ struct CarteDuFil: View {
     @ViewBuilder private var pieces: some View {
         if let installation, !element.pieces.vide {
             VignettePieces(pieces: element.pieces, installation: installation)
+                .allureArchive(element.effacee)
         }
     }
 

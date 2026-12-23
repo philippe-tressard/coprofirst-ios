@@ -260,8 +260,8 @@ quand la résidence en sert le droit — d'une résidence plus ancienne, le seul
 prestataire qu'elle sert, comme avant.
 Au Fil, la carte d'un dossier de catégorie Bug s'efface quand la résidence le dit
 (`meta.affaire.discret`, coprofirst#3848, #733) : l'allure d'une carte archivée, sa gouttière
-et son classement « Bug » en gris ; une urgence ne s'efface pas, et la liste des dossiers
-reste pleine. D'une résidence plus ancienne, la carte reste pleine.
+et son classement « Bug » en gris, urgent ou non (le liseré et « Urgent » restent rouges) ; la
+liste des dossiers reste pleine. D'une résidence plus ancienne, la carte reste pleine.
 Un dossier ouvert se lit en fil, sur un rail : la demande, la suite, les comptes
 rendus, la synthèse — pastille pleine pour le réalisé ; un toucher ouvre une entrée
 quatre secondes, un double toucher ou un appui long la garde ouverte (#178).
