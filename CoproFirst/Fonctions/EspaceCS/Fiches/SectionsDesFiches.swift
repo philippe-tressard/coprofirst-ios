@@ -207,6 +207,7 @@ struct SectionDossiers: View {
                 if let auteur = dossier.auteur { LigneFiche(libelle: TextesFiches.auteur, valeur: auteur) }
             }
             .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

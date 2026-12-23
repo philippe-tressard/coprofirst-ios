@@ -166,6 +166,8 @@ private struct CarteDuLotLie: View {
                     noms(TextesFiches.coproprietaire, lot.coproprietaires)
                 }
                 .multilineTextAlignment(.leading)
+                // Au très grand texte, la dernière ligne d'une carte-lien se coupait.
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .buttonStyle(StyleCarte())
