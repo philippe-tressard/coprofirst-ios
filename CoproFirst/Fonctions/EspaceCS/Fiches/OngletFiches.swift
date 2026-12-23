@@ -22,7 +22,7 @@ struct OngletFiches: OngletDePage {
             ListeEtFiche(selection: $choisie, memoire: "fiches") {
                 RechercheFiches(source: source, actualisation: contexte.actualisation)
             } fiche: { cible in
-                FicheDuConseilView(cible: cible, source: source)
+                SuiteDeFiches(depart: cible, source: source)
             }
         } else {
             MessageErreur(texte: TextesOnglets.serviceAbsent)

@@ -153,6 +153,10 @@ struct Bail: Hashable, Sendable, Identifiable {
     var objets: [ObjetRemis]
     /// `locataire_nom_affiche` servi (contrat 1.25.0, #135).
     var locataireNomServi: String?
+    /// La PERSONNE du locataire (`locataire_cle`, contrat 3.36.0, #754), opaque : ses baux font un bloc.
+    var cleServie: String?
+    /// Le conseil confie et reprend les badges de ce bail (`acces_par_le_conseil`) — absent : non.
+    var accesParLeConseil = false
 
     /// `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#444) reste
     /// avec les baux en cours : il ne sort ni des lots loués ni de la vue par locataire (#450).
@@ -165,8 +169,9 @@ struct Bail: Hashable, Sendable, Identifiable {
     var nomLocataire: String {
         FormatsDuSite.nom(servi: locataireNomServi)
     }
-    /// Le regroupement du site : un même locataire, ou ce bail seul (`ext_<id>`).
-    var cleLocataire: String { locataireId.map { "\($0)" } ?? "ext_\(id)" }
+    /// Le regroupement du site (`parPersonne`) : la clé servie ; d'une installation antérieure, un même
+    /// compte, ou ce bail seul (`ext_<id>`).
+    var cleLocataire: String { cleServie ?? locataireId.map { "\($0)" } ?? "ext_\(id)" }
 }
 
 extension [Bail] {

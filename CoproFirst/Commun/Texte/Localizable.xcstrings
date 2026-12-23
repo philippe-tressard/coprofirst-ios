@@ -1374,6 +1374,16 @@
         }
       }
     },
+    "Accès transférés au locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access transferred to the tenant"
+          }
+        }
+      }
+    },
     "Achetez, vendez ou donnez des objets entre résidents." : {
       "localizations" : {
         "en" : {
@@ -2104,6 +2114,16 @@
         }
       }
     },
+    "Aucun Vigik ni télécommande rattaché à ce lot." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Vigik access fob or remote control linked to this unit."
+          }
+        }
+      }
+    },
     "Aucun accès confié" : {
       "localizations" : {
         "en" : {
@@ -2180,6 +2200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No access fob or remote."
+          }
+        }
+      }
+    },
+    "Aucun badge remis ni repris pour ce bail." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No access fob handed over or taken back for this lease."
           }
         }
       }
@@ -4224,12 +4254,32 @@
         }
       }
     },
+    "Chez bailleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With landlord"
+          }
+        }
+      }
+    },
     "Chez le locataire" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "With the tenant"
+          }
+        }
+      }
+    },
+    "Chez locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With tenant"
           }
         }
       }
@@ -6204,6 +6254,16 @@
         }
       }
     },
+    "Déplie l’historique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expands the history"
+          }
+        }
+      }
+    },
     "Dépliée" : {
       "localizations" : {
         "en" : {
@@ -6270,6 +6330,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email"
+          }
+        }
+      }
+    },
+    "Effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
           }
         }
       }
@@ -9140,6 +9210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Changes to the user profile and block must be approved by the co-owners' council."
+          }
+        }
+      }
+    },
+    "Les notes, l'inventaire et la création d'un bail par un copropriétaire se font sur le site de la résidence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes, the inventory and the creation of a lease by a co-owner are done on the residence's website."
           }
         }
       }
@@ -12125,6 +12205,16 @@
         }
       }
     },
+    "Présélection recommandée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended preselection"
+          }
+        }
+      }
+    },
     "Publié le %@" : {
       "localizations" : {
         "en" : {
@@ -12391,6 +12481,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Once reclassified, it will be read by: %@."
+          }
+        }
+      }
+    },
+    "Recommandé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended"
           }
         }
       }
@@ -12735,6 +12835,16 @@
         }
       }
     },
+    "Replie l’historique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapses the history"
+          }
+        }
+      }
+    },
     "Repliée" : {
       "localizations" : {
         "en" : {
@@ -12945,6 +13055,16 @@
         }
       }
     },
+    "Retour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
     "Retrouvé dans le texte" : {
       "localizations" : {
         "en" : {
@@ -13051,6 +13171,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        }
+      }
+    },
+    "Récupérer (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back (%@)"
+          }
+        }
+      }
+    },
+    "Récupérer tous les accès confiés au locataire pour ce bail ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back all the access entrusted to the tenant for this lease?"
           }
         }
       }
@@ -13761,6 +13901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Services"
+          }
+        }
+      }
+    },
+    "Ses autres baux en cours prennent les mêmes coordonnées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their other current leases take the same contact details."
           }
         }
       }
@@ -14931,6 +15081,16 @@
         }
       }
     },
+    "Transférer (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer (%@)"
+          }
+        }
+      }
+    },
     "Transmis au conseil" : {
       "localizations" : {
         "en" : {
@@ -15087,6 +15247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A red edge on the card."
+          }
+        }
+      }
+    },
+    "Un copropriétaire est inscrit sur ce lot : il décide seul de ses badges." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A co-owner is registered on this unit: they alone decide on its access fobs."
           }
         }
       }
@@ -16371,12 +16541,32 @@
         }
       }
     },
+    "remis au locataire par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "handed to the tenant by %@"
+          }
+        }
+      }
+    },
     "remplace %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "replaces %@"
+          }
+        }
+      }
+    },
+    "rendu à la fin du bail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "returned at the end of the lease"
           }
         }
       }
@@ -16397,6 +16587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "collapsed"
+          }
+        }
+      }
+    },
+    "repris par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "taken back by %@"
           }
         }
       }
@@ -17335,6 +17535,16 @@
         }
       }
     },
+    "📁 Historique des badges" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📁 Access fob history"
+          }
+        }
+      }
+    },
     "📄 Sous contrat" : {
       "localizations" : {
         "en" : {
@@ -17501,6 +17711,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "🔍 Wanted"
+          }
+        }
+      }
+    },
+    "🔑 Accès" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🔑 Access"
           }
         }
       }

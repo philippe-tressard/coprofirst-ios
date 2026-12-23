@@ -84,7 +84,7 @@ enum FixturesFichesPersonne {
              "objets": [{"id": 1, "bail_id": 3, "type": "cle", "libelle": "Clé de la porte palière", "quantite": 2,
                          "reference": null, "statut": "en_possession", "remis_le": "2026-03-01", "rendu_le": null,
                          "notes": null, "cree_le": "2026-03-01T09:00:00Z"}],
-             "locataire_nom_affiche": "Dominique FICTIF", "locataire_cle": "compte-12",
+             "locataire_nom_affiche": "Dominique FICTIF", "locataire_cle": "compte:12",
              "lot_nom": "Logement 31", "statut_libelle": "Actif",
              "bailleur": {"id": 13, "nom": "Alix MODÈLE"},
              "locataire": {"id": 12, "nom": "Dominique FICTIF", "courriel": "dominique@example.com"}}

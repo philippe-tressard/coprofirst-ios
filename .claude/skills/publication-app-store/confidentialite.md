@@ -274,6 +274,8 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postBailleurArrivants` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
 | `patchBailleurArrivantsBailId` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
 | `postBailleurArrivantsBailIdTerminer` | — |
+| `postBailleurArrivantsBailIdRemettreAcces` | — |
+| `postBailleurArrivantsBailIdRendreAcces` | — |
 | `postDelegations` | `OtherUserContent` |
 | `postDelegationsDelegationIdAccepter` | — |
 | `postDelegationsDelegationIdRevoquer` | — |

@@ -93,7 +93,7 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
         var correction = CorrectionBail(bail)
         correction.telephone = ""
         correction.avecSortiePrevue = false
-        try await ServiceAPI(transport: { _ in serveur }).corriger(bail: 5, correction, dans: residence())
+        try await ServiceAPI(transport: { _ in serveur }).corriger(bail: 5, correction.envoyee, dans: residence())
         let lu = try objet(serveur.corps(de: route))
         #expect(lu["locataire_telephone"] is NSNull, "vidé : le serveur ne lit que les champs ENVOYÉS")
         #expect(lu["date_sortie_prevue"] is NSNull)
@@ -163,7 +163,7 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
     }
 }
 
-private extension String {
+extension String {
     /// Le premier objet d'un tableau JSON servi (`[{…}]` → `{…}`) : la réponse d'une route qui rend UN bail.
     func dropFirstLastObject() throws -> String {
         let lu = try JSONSerialization.jsonObject(with: Data(utf8))

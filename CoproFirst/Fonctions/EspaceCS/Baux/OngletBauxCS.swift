@@ -28,18 +28,26 @@ struct OngletBauxCS: OngletDePage {
                 }
             }
             .sheet(item: $feuille, onDismiss: { contexte.avis.feuilleFermee() }, content: { quoi in
-                if let arrivants { feuilleDe(quoi, arrivants).feuilleACrans() }
+                if let arrivants { feuilleDe(quoi, arrivants).feuilleACrans(pleine: quoi.pleine) }
             })
     }
 
     private var arrivants: (any ServiceArrivants)? { contexte.service as? any ServiceArrivants }
+
+    /// Les badges d'un bail (#754), derrière leur porte (contrat 3.36.0).
+    private var accesDuBail: (any ServiceAccesDuBail)? {
+        contexte.installation.sert(.accesDuBail) ? contexte.service as? any ServiceAccesDuBail : nil
+    }
 
     @ViewBuilder private var contenu: some View {
         if let lu {
             ListeDesBaux(
                 baux: lu.baux, lots: lu.lots,
                 gestes: lu.gestes
-                    ? GestesDeBail(corriger: { feuille = .corriger($0) }, terminer: { feuille = .terminer($0) })
+                    ? GestesDeBail(
+                        corriger: { feuille = .corriger($0) },
+                        acces: accesDuBail == nil ? nil : { feuille = .acces($0) },
+                        terminer: { feuille = .terminer($0) })
                     : nil)
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
@@ -59,8 +67,8 @@ struct OngletBauxCS: OngletDePage {
             .accessibilityIdentifier("baux.arrivant.nouveau")
     }
 
-    /// Les trois feuilles des baux : chacune relit les baux une fois le geste fait (le serveur a terminé
-    /// ceux que l'arrivant remplace, rendu les accès du bail terminé).
+    /// Les feuilles des baux : celles qui changent un bail relisent les baux une fois le geste fait (le
+    /// serveur a terminé ceux que l'arrivant remplace, rendu les accès du bail terminé).
     @ViewBuilder
     private func feuilleDe(_ quoi: FeuilleBail, _ arrivants: any ServiceArrivants) -> some View {
         let installation = contexte.installation
@@ -70,7 +78,12 @@ struct OngletBauxCS: OngletDePage {
         }
         switch quoi {
         case .corriger(let bail):
-            CorrigerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
+            CorrigerBailView(
+                bail: bail, baux: lu?.baux ?? [], installation: installation, service: arrivants, fait: fait)
+        case .acces(let bail):
+            if let accesDuBail {
+                AccesDuBailView(bail: bail, installation: installation, service: accesDuBail)
+            }
         case .terminer(let bail):
             TerminerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
         case .arrivant:
@@ -111,16 +124,23 @@ struct LectureBauxCS: Sendable {
     }
 }
 
-/// Les trois feuilles d'un bail que le conseil tient (#723).
+/// Les feuilles d'un bail que le conseil tient (#723, #754).
 enum FeuilleBail: Identifiable {
     case arrivant
     case corriger(Bail)
+    case acces(Bail)
     case terminer(Bail)
+
+    /// Les badges et leur historique tiennent mal dans une mi-hauteur.
+    var pleine: Bool {
+        if case .acces = self { true } else { false }
+    }
 
     var id: String {
         switch self {
         case .arrivant: "arrivant"
         case .corriger(let bail): "corriger-\(bail.id)"
+        case .acces(let bail): "acces-\(bail.id)"
         case .terminer(let bail): "terminer-\(bail.id)"
         }
     }

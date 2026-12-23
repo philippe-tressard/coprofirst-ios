@@ -119,9 +119,15 @@ import Testing
 }
 
 @Test func lesBauxSeGroupentParLocataire() throws {
-    let groupes = GroupesDeBaux.parLocataire(try FixturesAcces.bauxLus())
-    // Le bail 4 n'a pas de locataire inscrit : il fait groupe seul.
-    #expect(groupes.map(\.cle) == ["81", "ext_4", "80"])
+    let baux = try FixturesAcces.bauxLus()
+    #expect(GroupesDeBaux.parLocataire(baux).map(\.cle) == ["compte:81", "nom:locataire du lot 32", "compte:80"])
+    // Une installation antérieure ne sert pas la clé : le bail 4, sans compte, fait groupe seul.
+    let avant = baux.map { bail in
+        var ancien = bail
+        ancien.cleServie = nil
+        return ancien
+    }
+    #expect(GroupesDeBaux.parLocataire(avant).map(\.cle) == ["81", "ext_4", "80"])
 }
 
 @Test func laVueParLocataireRattacheLesObjetsConfies() throws {

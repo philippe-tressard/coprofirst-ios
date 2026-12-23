@@ -19,9 +19,7 @@ struct LigneVersFiche: View {
 
     var body: some View {
         if let cible, cible != lue {
-            NavigationLink {
-                FicheDuConseilView(cible: cible, source: source)
-            } label: {
+            LienDansLaFiche(etape: .fiche(cible), source: source) {
                 HStack(spacing: 8) {
                     LigneFiche(libelle: libelle, valeur: valeur)
                     Image(systemName: "chevron.forward")
@@ -145,9 +143,7 @@ struct SectionAcces: View {
         ) {
             ForEach(acces) { acces in
                 if let cible = cible(acces) {
-                    NavigationLink {
-                        FicheDuConseilView(cible: cible, source: source)
-                    } label: {
+                    LienDansLaFiche(etape: .fiche(cible), source: source) {
                         CarteAccesDuParc(acces: acces.acces).multilineTextAlignment(.leading)
                     }
                     .buttonStyle(StyleCarte())
@@ -178,9 +174,7 @@ struct SectionDossiers: View {
             messageVide: TextesFiches.aucunDossier
         ) {
             ForEach(dossiers) { dossier in
-                NavigationLink {
-                    DetailAffaireView(id: dossier.id, installation: source.installation)
-                } label: {
+                LienDansLaFiche(etape: .dossier(dossier.id), source: source) {
                     carte(dossier)
                 }
                 .buttonStyle(StyleCarte())

@@ -14,6 +14,9 @@ struct ListeDesBaux: View {
     let lots: [LotDuCompte]
     /// Les gestes du conseil sur un bail (#723) ; `nil` : lecture seule, les gestes restent au site.
     var gestes: GestesDeBail?
+    /// L'historique des badges d'un bail, sous son inventaire (#754) ; `nil` : la résidence ne le sert
+    /// pas, ou la feuille des accès le montre déjà (Espace CS).
+    var historique: (@MainActor (Bail) async throws -> [RemiseAcces])?
     @State private var archives = false
     @Environment(\.palette) private var palette
 
@@ -34,21 +37,26 @@ struct ListeDesBaux: View {
                     CarteDeLocataire(groupe: groupe, rendu: .location) { bail in
                         UnBail(
                             bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
-                            gestes: gestes)
+                            gestes: gestes, historique: historique)
                     }
                 }
             }
-            Text(gestes == nil ? TextesAcces.gestesLocationSurLeSite : TextesArrivants.gestesSurLeSite)
-                .font(.footnote)
-                .foregroundStyle(palette.textMuted)
-                .padding(.top, 4)
+            Text(
+                gestes.map { TextesArrivants.gestesSurLeSite(accesDansLApp: $0.acces != nil) }
+                    ?? TextesAcces.gestesLocationSurLeSite
+            )
+            .font(.footnote)
+            .foregroundStyle(palette.textMuted)
+            .padding(.top, 4)
         }
     }
 }
 
-/// Ce que le conseil fait d'un bail : le corriger, le terminer (#723).
+/// Ce que le conseil fait d'un bail : le corriger, ouvrir ses badges (#754), le terminer (#723).
 struct GestesDeBail {
     let corriger: (Bail) -> Void
+    /// `nil` : la résidence ne sert pas les badges d'un bail au conseil.
+    let acces: ((Bail) -> Void)?
     let terminer: (Bail) -> Void
 }
 
@@ -58,6 +66,7 @@ private struct UnBail: View {
     let lot: LotDuCompte?
     let plusieurs: Bool
     let gestes: GestesDeBail?
+    let historique: (@MainActor (Bail) async throws -> [RemiseAcces])?
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -85,20 +94,31 @@ private struct UnBail: View {
                     .tint(palette.primary)
             }
             Inventaire(objets: bail.objets)
-            if let gestes {
-                HStack(spacing: 16) {
-                    Button(TextesArrivants.corriger) { gestes.corriger(bail) }
-                        .accessibilityIdentifier("bail.corriger.\(bail.id)")
-                    if bail.enCours {
-                        Button(TextesArrivants.terminer, role: .destructive) { gestes.terminer(bail) }
-                            .accessibilityIdentifier("bail.terminer.\(bail.id)")
-                    }
-                }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: Mise.cible)
-            }
+            if let historique { HistoriqueDesBadges { try await historique(bail) } }
+            if let gestes { boutons(gestes) }
         }
     }
+}
+
+extension UnBail {
+    /// Les gestes du bail ; au grand texte, ils passent à la ligne.
+    private func boutons(_ gestes: GestesDeBail) -> some View {
+        RangeesQuiPassent(espacement: 16) {
+            Button { gestes.corriger(bail) } label: { cible(TextesArrivants.corriger) }
+                .accessibilityIdentifier("bail.corriger.\(bail.id)")
+            if bail.enCours {
+                if let acces = gestes.acces {
+                    Button { acces(bail) } label: { cible(TextesAccesDuBail.acces) }
+                        .accessibilityIdentifier("bail.acces.\(bail.id)")
+                }
+                Button(role: .destructive) { gestes.terminer(bail) } label: { cible(TextesArrivants.terminer) }
+                    .accessibilityIdentifier("bail.terminer.\(bail.id)")
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+    }
+
+    private func cible(_ titre: String) -> some View { Text(titre).frame(minHeight: Mise.cible) }
 }
 
 /// L'inventaire d'un bail (`InventaireBail.svelte`), en lecture.

@@ -81,6 +81,13 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # (`…/pdf`) reste au site.
     "fiches": ("v4.25.0", "les fiches des personnes et des lots, au conseil",
                ("/admin/fiches/recherche", "/admin/fiches/personnes/{compte_id}", "/admin/fiches/lots/{lot_id}")),
+    # Les badges d'un bail (coprofirst#3934, #754) : le conseil confie et reprend ceux du lot tant qu'aucun
+    # copropriétaire n'y est inscrit (`acces_par_le_conseil`, servi), et chacun relit qui a remis quoi.
+    # Le bailleur transfère les siens par le site : l'app ne lui en porte que l'historique.
+    "accesDuBail": ("v4.25.0", "les badges d'un bail, confiés par le conseil, et leur historique",
+                    ("/bailleur/arrivants/{bail_id}/acces", "/bailleur/arrivants/{bail_id}/remettre-acces",
+                     "/bailleur/arrivants/{bail_id}/rendre-acces", "/bailleur/arrivants/{bail_id}/acces/historique",
+                     "/bailleur/baux/{bail_id}/acces/historique")),
 }
 
 

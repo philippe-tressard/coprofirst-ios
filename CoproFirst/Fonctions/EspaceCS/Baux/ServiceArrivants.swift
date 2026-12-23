@@ -17,10 +17,27 @@ protocol ServiceArrivants: Sendable {
     func tousLesLots(_ installation: Installation) async throws -> [LotDuCompte]
     /// POST /bailleur/arrivants : un bail par lot ; les baux en cours qu'il remplace sont terminés.
     func enregistrer(_ arrivant: SaisieArrivant, dans installation: Installation) async throws -> [Bail]
-    /// PATCH /bailleur/arrivants/{bail_id} : corriger le locataire d'un bail.
-    func corriger(bail: Int, _ correction: CorrectionBail, dans installation: Installation) async throws
+    /// PATCH /bailleur/arrivants/{bail_id} : corriger UN bail (`corriger(_:_:parmi:dans:)` pour la personne).
+    func corriger(bail: Int, _ envoyee: CorrectionBail.Envoyee, dans installation: Installation) async throws
     /// POST /bailleur/arrivants/{bail_id}/terminer : `jour` (AAAA-MM-JJ), sinon le serveur prend aujourd'hui.
     func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws
+}
+
+extension ServiceArrivants {
+    /// Corriger un bail, et reporter les coordonnées changées sur les autres baux en cours de la même
+    /// personne (`sauvegarderLocataire` du site, #754) ; la sortie prévue reste propre à chaque bail.
+    /// Un échec en route laisse la feuille ouverte : recommencer renvoie les mêmes valeurs.
+    func corriger(
+        _ bail: Bail, _ correction: CorrectionBail, parmi baux: [Bail], dans installation: Installation
+    ) async throws {
+        let envoyee = correction.envoyee
+        try await corriger(bail: bail.id, envoyee, dans: installation)
+        guard let coordonnees = envoyee.coordonnees, coordonnees != CorrectionBail(bail).envoyee.coordonnees
+        else { return }
+        for autre in baux.autresDeLaPersonne(que: bail) {
+            try await corriger(bail: autre.id, .init(coordonnees: coordonnees), dans: installation)
+        }
+    }
 }
 
 extension Parcours {
@@ -99,10 +116,24 @@ struct CorrectionBail: Hashable, Sendable {
             sortiePrevue: avecSortiePrevue ? FormatsDuSite.jourISO(sortiePrevue) : nil)
     }
 
-    /// Ce qui part : `sortiePrevue` s'envoie toujours, `null` compris — décocher la date l'efface.
+    /// Ce qui part : `sortiePrevue` s'envoie, `null` compris — décocher la date l'efface —, sauf quand
+    /// seules les coordonnées se reportent (`avecLaSortie` faux).
     struct Envoyee: Equatable, Sendable {
         let coordonnees: CoordonneesDuBail?
         let sortiePrevue: String?
+        let avecLaSortie: Bool
+
+        init(coordonnees: CoordonneesDuBail?, sortiePrevue: String?) {
+            self.coordonnees = coordonnees
+            self.sortiePrevue = sortiePrevue
+            avecLaSortie = true
+        }
+
+        init(coordonnees: CoordonneesDuBail) {
+            self.coordonnees = coordonnees
+            sortiePrevue = nil
+            avecLaSortie = false
+        }
     }
 }
 

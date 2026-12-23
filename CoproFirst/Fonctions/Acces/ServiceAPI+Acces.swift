@@ -42,16 +42,16 @@ extension ServiceAPI: ServiceAcces {
     func baux(_ installation: Installation, tous: Bool) async throws -> [Bail] {
         let client = client(installation.adresse)
         if tous {
-            let sortie = try await appeler { try await client.getBailleurTousLesBaux() }
-            switch sortie {
-            case .ok(let ok): return try ok.body.json.map(Bail.init)
+            let servie = try await appeler { try await CorpsServi.garder { try await client.getBailleurTousLesBaux() } }
+            switch servie.sortie {
+            case .ok(let ok): return Bail.lus(try ok.body.json, corps: servie.corps)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
             }
         }
-        let sortie = try await appeler { try await client.getBailleurMesBaux() }
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map(Bail.init)
+        let servie = try await appeler { try await CorpsServi.garder { try await client.getBailleurMesBaux() } }
+        switch servie.sortie {
+        case .ok(let ok): return Bail.lus(try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }

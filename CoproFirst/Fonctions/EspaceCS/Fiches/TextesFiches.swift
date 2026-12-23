@@ -157,6 +157,9 @@ enum TextesFiches {
     static var aucuneAnnonce: String { Langue.texte("Aucune petite annonce.") }
     static var sensDesVotes: String { Langue.texte("Le sens des votes n’est jamais consulté.") }
 
+    /// Revenir à la fiche d'où l'on vient, dans la colonne de l'iPad.
+    static var retour: String { Langue.texte("Retour") }
+
     // Le pied
     static func pied(le jour: Date) -> String {
         Langue.texte("Fiche établie le \(FormatsDuSite.date(jour))") + Separateur.point

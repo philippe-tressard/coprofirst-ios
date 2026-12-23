@@ -45,6 +45,29 @@ final class ListeEtFicheUITests: XCTestCase {
         return numero.apparait() && app.elementAcces("affaire.partager").apparait()
     }
 
+    /// Une fiche du conseil en ouvre une autre DANS sa colonne (#746) : poussée, elle prenait toute la page
+    /// et la liste disparaissait. L'onglet ouvert reste à l'écran dans la barre rétrécie.
+    @MainActor
+    func testUneFicheEnOuvreUneAutreSansPerdreLaListe() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-api-simulee", "-ecran", "fil", "-contrat", "3.36.0"]
+        app.launch()
+        app.toucher(app.elementAcces("barre.espace-cs"), jusqua: app.elementAcces("onglet.validations"))
+        let personne = app.elementAcces("fiches.ligne.personne.11")
+        let onglet = app.elementAcces("onglet.fiches")
+        app.toucherLOnglet(onglet, jusqua: personne)
+        app.toucher(personne, jusqua: app.elementAcces("fiche.lien.lot.15"))
+        XCTAssertLessThan(onglet.frame.maxX, app.elementAcces("fiche.titre").frame.minX, "l'onglet ouvert se voit")
+
+        let retour = app.elementAcces("fiche.retour")
+        app.toucher(app.elementAcces("fiche.lien.lot.15"), jusqua: retour)
+        XCTAssertTrue(app.libelleAcces("Porte ou place").apparait(), "la fiche du lot")
+        XCTAssertTrue(personne.exists, "la liste reste à côté")
+        capture("fiches-lot-dans-la-colonne", app)
+        app.toucher(retour, jusqua: app.elementAcces("fiche.lien.lot.15"))
+        XCTAssertFalse(retour.exists, "revenu à la fiche de départ")
+    }
+
     @MainActor
     func testUneAffaireSOuvreACoteDeLaListe() throws {
         let app = lancer("affaires")

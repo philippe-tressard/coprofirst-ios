@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// Une fiche du conseil ouverte (`CadreFiche.svelte`, #746) : celle d'une personne ou d'un lot, chargée puis
-/// montrée. Une fiche en ouvre une autre dans la même pile ; le retour ramène à la précédente.
+/// montrée. Une fiche en ouvre une autre (`SuiteDeFiches`) ; le retour ramène à la précédente.
 struct FicheDuConseilView: View {
     let cible: FicheAOuvrir
     let source: SourceDesFiches

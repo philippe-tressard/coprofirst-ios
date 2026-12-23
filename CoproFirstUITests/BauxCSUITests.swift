@@ -22,6 +22,7 @@ final class BauxCSUITests: XCTestCase {
     func testLeConseilEnregistreUnArrivantPuisTermineUnBail() throws {
         let app = ouvrirLesBaux(["-contrat", "3.19.0"], jusqua: "Arrivant DU LOT 450")
         LancementCaptures.capturer("cs-baux-1-tous-les-baux")
+        XCTAssertFalse(app.elementAcces("bail.acces.5").exists, "3.19.0 : pas encore les badges d'un bail")
 
         let lot = app.elementAcces("arrivant.lot.31")
         app.toucher(app.elementAcces("baux.arrivant.nouveau"), jusqua: lot)
@@ -43,6 +44,39 @@ final class BauxCSUITests: XCTestCase {
         app.toucher(terminer, jusqua: app.elementAcces("bail.terminer.confirmer"))
         app.toucher(app.elementAcces("bail.terminer.confirmer"))
         XCTAssertTrue(terminer.disparait(), "le bail terminé n'est plus en cours")
+    }
+
+    /// Au contrat 3.36.0 (#754) : les baux d'une personne sans compte font UN bloc, et le conseil confie
+    /// puis reprend le badge du lot ; un lot à copropriétaires inscrits se lit sans geste.
+    @MainActor
+    func testLeConseilConfiePuisReprendUnBadge() throws {
+        let app = ouvrirLesBaux(["-contrat", "3.36.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        LancementCaptures.capturer("cs-baux-3-par-personne")
+
+        let transferer = app.elementAcces("bail.acces.transferer")
+        app.toucher(app.elementAcces("bail.acces.5"), jusqua: transferer)
+        LancementCaptures.capturer("cs-baux-4-acces")
+        // Le recommandé est déjà retenu : un seul toucher le confie.
+        let tout = app.elementAcces("bail.acces.tout")
+        app.toucher(transferer)
+        XCTAssertTrue(tout.apparait(), "le badge est chez le locataire")
+        XCTAssertTrue(transferer.disparait(), "plus rien à confier")
+        app.deplier(app.elementAcces("bail.historique"))
+        XCTAssertTrue(app.elementAcces("bail.historique.remis").apparait(), "la remise, à l'écran sans défiler")
+        LancementCaptures.capturer("cs-baux-5-historique")
+
+        let confirmer = app.elementAcces("bail.acces.tout.confirmer")
+        app.toucher(tout, jusqua: confirmer)
+        app.toucher(confirmer)
+        XCTAssertTrue(tout.disparait(), "plus rien chez le locataire")
+        XCTAssertTrue(app.elementAcces("bail.historique.rendu").apparait(), "l'historique ouvert se relit")
+        XCTAssertFalse(transferer.exists, "le badge repris n'est pas retenu d'office")
+        app.toucher(app.elementAcces("bail.acces.fermer"), jusqua: app.elementAcces("bail.acces.6"))
+
+        let encart = app.libelleAcces("Un copropriétaire est inscrit sur ce lot")
+        app.toucher(app.elementAcces("bail.acces.6"), jusqua: encart)
+        XCTAssertFalse(app.elementAcces("bail.acces.tout").exists, "le copropriétaire décide")
+        LancementCaptures.capturer("cs-baux-6-lecture-seule")
     }
 
     @MainActor

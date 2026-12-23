@@ -150,9 +150,7 @@ private struct CarteDuLotLie: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        NavigationLink {
-            FicheDuConseilView(cible: .lot(lot.id), source: source)
-        } label: {
+        LienDansLaFiche(etape: .fiche(.lot(lot.id)), source: source) {
             Carte {
                 VStack(alignment: .leading, spacing: 6) {
                     FlowCapsules {
