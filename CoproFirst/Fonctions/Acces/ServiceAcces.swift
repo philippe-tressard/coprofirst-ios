@@ -169,6 +169,13 @@ struct Bail: Hashable, Sendable, Identifiable {
     var cleLocataire: String { locataireId.map { "\($0)" } ?? "ext_\(id)" }
 }
 
+extension [Bail] {
+    /// Les baux en cours et les terminés : les deux sous-onglets d'un écran de baux, Mes lots comme
+    /// l'Espace CS (`bauxParEtat` du site, coprofirst#3918).
+    var enCours: [Bail] { filter(\.enCours) }
+    var termines: [Bail] { filter(\.termine) }
+}
+
 /// Un objet remis au locataire (`ObjetOut`).
 struct ObjetRemis: Hashable, Sendable, Identifiable {
     let id: Int

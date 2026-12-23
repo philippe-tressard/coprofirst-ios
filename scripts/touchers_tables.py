@@ -40,6 +40,8 @@ POINTS_COMMUNS = {
     r"cloche": "app.toucher(cloche, jusqua: ce que montre la feuille des notifications) (#708)",
     # #708 : « Tout sélectionner » perdu sous charge (run de 54c91c1), la sélection restée vide.
     r"notifications\.toutSelectionner": "app.basculerAuLibelle(bouton, vers: \"Tout désélectionner\") (AttenteEtat.swift, #708)",
+    # #744 : « Renouvellements » du Reporting perdu sous charge (run 51198984614), le mode resté.
+    r"reporting\.mode\.[\w-]+": "app.toucher(mode, jusqua: ce que montre le mode) (#744)",
 }
 #: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
 #: décide sur leur état (`app.retenir`) — ou, pour un menu, sur son choix (`app.choisir`).

@@ -1,0 +1,127 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import SwiftUI
+
+/// **Espace CS › Baux** (`OngletBauxConseil.svelte`, #744, coprofirst#3918) : tous les baux de la
+/// résidence, et l'arrivant que le conseil enregistre. Né de Mes lots & accès, où le conseil les
+/// tenait parmi ses propres lots — l'écran d'une personne, pour un travail de la copropriété.
+///
+/// La liste est celle de Mes lots (`ListeDesBaux`), avec les gestes du conseil : enregistrer un
+/// arrivant, corriger un bail, le terminer (#723) — derrière la porte `.arrivants`. Au-dessous, tous
+/// les baux en lecture, ce que Mon lot montrait au conseil d'une telle résidence.
+struct OngletBauxCS: OngletDePage {
+    let contexte: ContexteOnglet
+    @State private var lu: LectureBauxCS?
+    @State private var erreur: String?
+    @State private var feuille: FeuilleBail?
+    @Environment(\.palette) private var palette
+
+    init(contexte: ContexteOnglet) { self.contexte = contexte }
+
+    var body: some View {
+        contenu
+            .task(id: contexte.actualisation) { await charger() }
+            .toolbar {
+                if arrivants != nil, lu?.gestes == true {
+                    ToolbarItem(placement: .topBarLeading) { boutonArrivant }
+                }
+            }
+            .sheet(item: $feuille, onDismiss: { contexte.avis.feuilleFermee() }, content: { quoi in
+                if let arrivants { feuilleDe(quoi, arrivants).feuilleACrans() }
+            })
+    }
+
+    private var arrivants: (any ServiceArrivants)? { contexte.service as? any ServiceArrivants }
+
+    @ViewBuilder private var contenu: some View {
+        if let lu {
+            ListeDesBaux(
+                baux: lu.baux, lots: lu.lots,
+                gestes: lu.gestes
+                    ? GestesDeBail(corriger: { feuille = .corriger($0) }, terminer: { feuille = .terminer($0) })
+                    : nil)
+        } else if let erreur {
+            MessageErreur(texte: erreur) { Task { await charger() } }
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, minHeight: 120)
+                .accessibilityLabel(Text("Chargement"))
+        }
+    }
+
+    private var boutonArrivant: some View {
+        Button { feuille = .arrivant } label: { Image(systemName: "plus").font(.body.weight(.semibold)) }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.circle)
+            .tint(palette.primaryPlein)
+            .accessibilityLabel(TextesArrivants.nouvelArrivant)
+            .accessibilityIdentifier("baux.arrivant.nouveau")
+    }
+
+    /// Les trois feuilles des baux : chacune relit les baux une fois le geste fait (le serveur a terminé
+    /// ceux que l'arrivant remplace, rendu les accès du bail terminé).
+    @ViewBuilder
+    private func feuilleDe(_ quoi: FeuilleBail, _ arrivants: any ServiceArrivants) -> some View {
+        let installation = contexte.installation
+        let fait: (String) -> Void = { phrase in
+            contexte.avis.direApresFermeture(phrase)
+            Task { await charger() }
+        }
+        switch quoi {
+        case .corriger(let bail):
+            CorrigerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
+        case .terminer(let bail):
+            TerminerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
+        case .arrivant:
+            NouvelArrivantView(
+                installation: installation, service: arrivants, baux: lu?.baux.enCours ?? [], fait: fait)
+        }
+    }
+
+    /// Un échec garde la liste d'avant : la phrase ne remplace l'écran que s'il n'avait rien.
+    private func charger() async {
+        do {
+            lu = try await LectureBauxCS.lire(contexte.installation, avec: contexte.service)
+            erreur = nil
+        } catch {
+            if lu == nil { erreur = ErreurService.depuis(error).phrase }
+        }
+    }
+}
+
+/// Ce que l'onglet lit, et s'il offre les gestes du conseil.
+struct LectureBauxCS: Sendable {
+    let baux: [Bail]
+    let lots: [LotDuCompte]
+    let gestes: Bool
+
+    /// Au contrat 3.19.0 (`.arrivants`), la route du conseil — ceux sans bailleur compris — et les
+    /// lots de la résidence, qui nomment celui de chaque bail ; les gestes avec. Au-dessous, tous les
+    /// baux par la route du plancher, en lecture. Le serveur reste le juge (`require_cs_or_admin`).
+    static func lire(_ installation: Installation, avec service: any ServiceCoproFirst) async throws
+        -> LectureBauxCS {
+        if installation.sert(.arrivants), let arrivants = service as? any ServiceArrivants {
+            async let lots = arrivants.tousLesLots(installation)
+            let baux = try await arrivants.bauxDuConseil(installation)
+            return LectureBauxCS(baux: baux, lots: (try? await lots) ?? [], gestes: true)
+        }
+        guard let acces = service as? any ServiceAcces else { throw ErreurService.inattendue(501) }
+        return LectureBauxCS(baux: try await acces.baux(installation, tous: true), lots: [], gestes: false)
+    }
+}
+
+/// Les trois feuilles d'un bail que le conseil tient (#723).
+enum FeuilleBail: Identifiable {
+    case arrivant
+    case corriger(Bail)
+    case terminer(Bail)
+
+    var id: String {
+        switch self {
+        case .arrivant: "arrivant"
+        case .corriger(let bail): "corriger-\(bail.id)"
+        case .terminer(let bail): "terminer-\(bail.id)"
+        }
+    }
+}

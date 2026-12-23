@@ -24,15 +24,14 @@ final class EtatAcces {
     /// Une phrase brève après un geste (le « toast » du site) : seul l'avis la lit.
     let avis = AvisDuGeste()
 
-    var bauxActifs: [Bail] { baux.filter(\.enCours) }
-    var bauxTermines: [Bail] { baux.filter(\.termine) }
+    var bauxActifs: [Bail] { baux.enCours }
 
     /// Les onglets que ce compte ouvre (`OngletsDuSite.ouverts`), et « Gestion
     /// locative » masquée à qui ne la gère pas : ce masquage dépend des DONNÉES (des
     /// baux), seul l'écran le sait (`masques` de `BarreOnglets`, page `mon-lot`).
     var onglets: [OngletDuSite] {
         OngletsDuSite.ouverts(page: "mon-lot", droits: droits.onglet).filter {
-            $0.id != "location" || droits.voitLocation(bauxTermines: bauxTermines.count)
+            $0.id != "location" || droits.voitLocation(bauxTermines: baux.termines.count)
         }
     }
 
@@ -42,7 +41,7 @@ final class EtatAcces {
         async let lus = service.mesLots(installation)
         // Le bail et les baux ne bloquent pas l'écran : le site les toaste à part.
         if droits.locataire { bail = try? await service.monBail(installation) }
-        if droits.baux != nil { await relireBaux(installation, avec: service) }
+        if droits.coproprietaire { await relireBaux(installation, avec: service) }
         do {
             lots = try await lus
             phase = .pret
@@ -51,16 +50,12 @@ final class EtatAcces {
         }
     }
 
-    /// Les baux que ce compte gère. Le conseil les lit par la route qui sert AUSSI ceux sans bailleur
-    /// quand la résidence la sert (#723) — même s'il est aussi copropriétaire : c'est la lecture de la
-    /// gestion locative du site ; sinon par celle du plancher. Un échec garde la liste d'avant.
+    /// Les baux de CE compte (`lireBaux` de `mon-lot`) : les siens, s'il est copropriétaire — le
+    /// conseil compris, qui tient ceux de la résidence en Espace CS › Baux (#744, coprofirst#3918).
+    /// Un échec garde la liste d'avant.
     func relireBaux(_ installation: Installation, avec service: any ServiceAcces) async {
-        guard let lecture = droits.baux else { return }
-        if droits.conseil, installation.sert(.arrivants), let conseil = service as? any ServiceArrivants {
-            baux = (try? await conseil.bauxDuConseil(installation)) ?? baux
-        } else {
-            baux = (try? await service.baux(installation, tous: lecture == .tous)) ?? baux
-        }
+        guard droits.coproprietaire else { return }
+        baux = (try? await service.baux(installation, tous: false)) ?? baux
     }
 
     func annoncer(_ texte: String) { avis.dire(texte) }

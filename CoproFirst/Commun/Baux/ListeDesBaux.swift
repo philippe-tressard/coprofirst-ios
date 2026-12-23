@@ -3,23 +3,26 @@
 
 import SwiftUI
 
-/// L'onglet « Gestion locative » (`OngletGestionLocative.svelte`), en LECTURE :
-/// baux actifs ou archives, une carte par locataire, l'inventaire de chaque bail.
-/// Les gestes d'écriture restent sur le site, et l'écran le dit (coprofirst#2507).
-struct OngletLocation: View {
-    let etat: EtatAcces
+/// Des baux, actifs ou archives, une carte par locataire et l'inventaire de chaque bail
+/// (`OngletGestionLocative.svelte`). Écrite une fois pour les deux écrans du site qui l'emploient
+/// (#744, coprofirst#3918) : « Gestion locative » de Mes lots & accès, les baux de CE compte, en
+/// lecture (coprofirst#2507) ; « Baux » de l'Espace CS, ceux de la résidence, avec les gestes du
+/// conseil (`gestes`). Le mode est un paramètre, jamais le rôle de qui regarde — comme le site.
+struct ListeDesBaux: View {
+    let baux: [Bail]
+    /// Les lots que l'écran connaît, pour nommer celui d'un bail ; un lot inconnu ne se nomme pas.
+    let lots: [LotDuCompte]
     /// Les gestes du conseil sur un bail (#723) ; `nil` : lecture seule, les gestes restent au site.
     var gestes: GestesDeBail?
     @State private var archives = false
     @Environment(\.palette) private var palette
 
     var body: some View {
-        let baux = archives ? etat.bauxTermines : etat.bauxActifs
-        let groupes = GroupesDeBaux.parLocataire(baux)
+        let groupes = GroupesDeBaux.parLocataire(archives ? baux.termines : baux.enCours)
         VStack(alignment: .leading, spacing: 12) {
             Picker("Baux", selection: $archives.animation(.snappy(duration: 0.22))) {
-                Text(TextesAcces.bauxActifs(etat.bauxActifs.count)).tag(false)
-                Text(TextesAcces.archives(etat.bauxTermines.count)).tag(true)
+                Text(TextesAcces.bauxActifs(baux.enCours.count)).tag(false)
+                Text(TextesAcces.archives(baux.termines.count)).tag(true)
             }
             .pickerStyle(.segmented)
             .sensoryFeedback(.selection, trigger: archives)
@@ -30,7 +33,7 @@ struct OngletLocation: View {
                 ForEach(groupes, id: \.cle) { groupe in
                     CarteDeLocataire(groupe: groupe, rendu: .location) { bail in
                         UnBail(
-                            bail: bail, lot: etat.lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
+                            bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
                             gestes: gestes)
                     }
                 }

@@ -122,6 +122,8 @@ enum TextesAcces {
         n == 1 ? Langue.texte("Inventaire (1 objet)") : Langue.texte("Inventaire (\(String(n)) objets)")
     }
     static var aucunObjet: String { Langue.texte("Aucun objet enregistré.") }
+    /// Le chemin du conseil vers les baux de la résidence, en Espace CS (#744).
+    static var tousLesBauxDeLaResidence: String { Langue.texte("Tous les baux de la résidence") }
     static var gestesLocationSurLeSite: String {
         Langue.texte("""
             Créer ou terminer un bail, corriger un locataire, tenir l'inventaire : \

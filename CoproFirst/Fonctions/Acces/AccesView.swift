@@ -54,9 +54,6 @@ struct AccesView: View {
             if onglet == "badges" || onglet == "telecommandes" {
                 ToolbarItem(placement: .topBarLeading) { menuGestes }
             }
-            if onglet == "location", gereLesArrivants {
-                ToolbarItem(placement: .topBarLeading) { boutonArrivant }
-            }
         }
         .sheet(item: $feuille, onDismiss: { etat.avis.feuilleFermee() }, content: { quoi in
             feuilleDe(quoi, service: service)
@@ -87,14 +84,34 @@ struct AccesView: View {
                     type: onglet == "badges" ? .vigik : .telecommande, installation: contexte.installation,
                     service: service, etat: etat, version: versionAcces)
             case "location":
-                OngletLocation(
-                    etat: etat,
-                    gestes: gereLesArrivants
-                        ? GestesDeBail(corriger: { feuille = .corriger($0) }, terminer: { feuille = .terminer($0) })
-                        : nil)
+                VStack(alignment: .leading, spacing: 16) {
+                    versLesBauxDeLaResidence
+                    ListeDesBaux(baux: etat.baux, lots: etat.lots)
+                }
             default:
-                OngletLots(etat: etat)
+                VStack(alignment: .leading, spacing: 16) {
+                    versLesBauxDeLaResidence
+                    OngletLots(etat: etat)
+                }
             }
+        }
+    }
+
+    /// Les baux de la RÉSIDENCE vivent en Espace CS (#744, coprofirst#3918) : qui peut les lire y
+    /// trouve le chemin d'ici, l'administrateur seul compris, qui n'a pas l'Espace CS dans sa barre.
+    /// L'app ouvre la page, pas son onglet : la porte ne sait pas viser un onglet (divergence déclarée).
+    @ViewBuilder private var versLesBauxDeLaResidence: some View {
+        if etat.droits.conseil {
+            Button {
+                _ = parcours.suivre(
+                    Destination(adresse: contexte.installation.adresse, ecran: .page("espace-cs")), decouvrir: false)
+            } label: {
+                Label(TextesAcces.tousLesBauxDeLaResidence, systemImage: "list.clipboard")
+                    .frame(minHeight: Mise.cible, alignment: .leading)
+            }
+            .font(.subheadline.weight(.semibold))
+            .tint(palette.primary)
+            .accessibilityIdentifier("acces.versLesBaux")
         }
     }
 
@@ -119,21 +136,6 @@ struct AccesView: View {
         .accessibilityIdentifier("acces.gestes")
     }
 
-    /// Le conseil enregistre, corrige et termine les baux — ceux sans bailleur compris — dans une résidence
-    /// qui sert le contrat 3.19.0 (#723). Le serveur reste le juge (`require_cs_or_admin`).
-    private var gereLesArrivants: Bool {
-        etat.droits.conseil && contexte.installation.sert(.arrivants) && parcours.serviceArrivants != nil
-    }
-
-    private var boutonArrivant: some View {
-        Button { feuille = .arrivant } label: { Image(systemName: "plus").font(.body.weight(.semibold)) }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.circle)
-            .tint(palette.primaryPlein)
-            .accessibilityLabel(TextesArrivants.nouvelArrivant)
-            .accessibilityIdentifier("acces.arrivant.nouveau")
-    }
-
     @ViewBuilder
     private func feuilleDe(_ quoi: FeuilleAcces, service: any ServiceAcces) -> some View {
         switch quoi {
@@ -146,28 +148,6 @@ struct AccesView: View {
                 etat.avis.direApresFermeture($0)
                 versionAcces += 1
             }
-        case .arrivant, .corriger, .terminer:
-            if let arrivants = parcours.serviceArrivants { feuilleDuBail(quoi, arrivants, service: service) }
-        }
-    }
-
-    /// Les trois feuilles des baux : chacune relit les baux une fois le geste fait (le serveur a terminé
-    /// ceux que l'arrivant remplace, rendu les accès du bail terminé).
-    @ViewBuilder
-    private func feuilleDuBail(_ quoi: FeuilleAcces, _ arrivants: any ServiceArrivants, service: any ServiceAcces)
-        -> some View {
-        let installation = contexte.installation
-        let fait: (String) -> Void = { phrase in
-            etat.avis.direApresFermeture(phrase)
-            Task { await etat.relireBaux(installation, avec: service) }
-        }
-        switch quoi {
-        case .corriger(let bail):
-            CorrigerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
-        case .terminer(let bail):
-            TerminerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
-        default:
-            NouvelArrivantView(installation: installation, service: arrivants, baux: etat.bauxActifs, fait: fait)
         }
     }
 

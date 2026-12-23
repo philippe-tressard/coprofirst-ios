@@ -5,22 +5,11 @@ import SwiftUI
 
 /// Les deux gestes d'accès (`FormulairesAcces.svelte`), chacun dans sa feuille :
 /// « Nouvel accès » DEMANDE au syndic ce qu'on n'a pas, « Déclarer » SIGNALE ce
-/// qu'on détient déjà. Au conseil, « Gestion locative » en ajoute trois (#723) : enregistrer un
-/// arrivant, corriger un bail, le terminer.
-enum FeuilleAcces: Identifiable {
-    case demander, declarer, arrivant
-    case corriger(Bail)
-    case terminer(Bail)
+/// qu'on détient déjà.
+enum FeuilleAcces: String, Identifiable {
+    case demander, declarer
 
-    var id: String {
-        switch self {
-        case .demander: "demander"
-        case .declarer: "declarer"
-        case .arrivant: "arrivant"
-        case .corriger(let bail): "corriger-\(bail.id)"
-        case .terminer(let bail): "terminer-\(bail.id)"
-        }
-    }
+    var id: String { rawValue }
 }
 
 /// « Nouvelle demande d'accès » : type, un de SES lots, quantité, motif.

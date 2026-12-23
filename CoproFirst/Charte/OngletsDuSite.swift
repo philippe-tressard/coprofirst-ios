@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/pages.ts#PAGES, front/src/lib/roles.ts#ROLES_DU_DROIT, front/src/lib/roles.ts#STATUTS_DU_PROFIL (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/pages.ts#PAGES (de v4.22.0, au-dessus du plancher), front/src/lib/roles.ts#ROLES_DU_DROIT, front/src/lib/roles.ts#STATUTS_DU_PROFIL (tables-clients.json).
 
 /// Les onglets de chaque page du site, dans leur ordre, avec leur réserve (#29).
 /// La règle qui en décide l'ouverture : `OngletsDuSite.ouverts` (Navigation/OngletsOuverts.swift).
@@ -44,6 +44,9 @@ enum OngletsDuSite {
                 OngletDuSite(id: "annonces-hall", libelle: Langue.texte("Annonces Hall"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "annuaire", libelle: Langue.texte("Annuaire CS & Syndic"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "courriels", libelle: Langue.texte("Courriels dossiers"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "fiches", libelle: Langue.texte("Fiches"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "baux", libelle: Langue.texte("Baux"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "plan-lots", libelle: Langue.texte("Plan des lots"), reserve: nil, ouvertOperateur: false),
             ],
             "admin": [
                 OngletDuSite(id: "a_traiter", libelle: Langue.texte("À traiter"), reserve: nil, ouvertOperateur: false),

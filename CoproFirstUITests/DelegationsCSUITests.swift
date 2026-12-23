@@ -53,12 +53,14 @@ final class DelegationsCSUITests: XCTestCase {
         // Renouvellements (#56) : le relevé servi, ses compteurs et ses échéances.
         // Troisième pastille de la rangée : sur un écran de 402 pt, elle déborde à droite et
         // n'est touchable qu'en partie — sous iOS 26.5, le toucher s'y perdait (CI, #64).
-        // La rangée défile d'abord jusqu'à elle : la pastille est alors entière (#183).
+        // La rangée défile d'abord jusqu'à elle : la pastille est alors entière (#183). Elle se
+        // touche jusqu'à son effet : perdu sous charge, le toucher laissait le mode d'avant (#744).
         let renouvellements = app.elementAcces("reporting.mode.renouvellements")
         XCTAssertTrue(app.amenerDansSaRangee(renouvellements), "la pastille entière")
-        app.toucher(renouvellements)
+        let preavis = app.elementAcces("renouvellements.preavis")
+        app.toucher(renouvellements, jusqua: preavis)
         XCTAssertTrue(
-            app.elementAcces("renouvellements.preavis").apparait(),
+            preavis.apparait(),
             "les compteurs — arbre à l'échec :\n\(app.debugDescription)")
         XCTAssertTrue(app.elementAcces("renouvellements.contrat.11").exists, "le contrat en préavis")
         LancementCaptures.capturer("cs-reporting-2-renouvellements")

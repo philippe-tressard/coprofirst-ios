@@ -3,11 +3,11 @@
 
 import Foundation
 
-/// Ce que « Gestion locative » demande de plus au conseil syndical : enregistrer le locataire
-/// qui emménage, corriger ou terminer un bail, qu'il ait un bailleur inscrit ou non (#723,
-/// coprofirst#3778). Les routes `/bailleur/arrivants*` sont servies au contrat 3.19.0 (v4.9.0),
-/// au-dessus du plancher : `VersionContrat.arrivants` ouvre la porte, et le geste n'est offert
-/// qu'au conseil (`DroitsAcces.conseil`) — le serveur reste le juge (`require_cs_or_admin`).
+/// Ce qu'Espace CS › Baux demande au serveur (#744 ; dans Mes lots avant coprofirst#3918) : tous les
+/// baux, puis enregistrer le locataire qui emménage, corriger ou terminer un bail, qu'il ait un
+/// bailleur inscrit ou non (#723, coprofirst#3778). Les routes sont servies au contrat 3.19.0
+/// (v4.9.0), au-dessus du plancher : `VersionContrat.arrivants` ouvre la porte (`LectureBauxCS`) —
+/// le serveur reste le juge (`require_cs_or_admin`).
 ///
 /// Réalisé par `ServiceAPI` et `ServiceSimule`, dans ce dossier.
 protocol ServiceArrivants: Sendable {

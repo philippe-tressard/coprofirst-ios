@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 # Les onglets du site
 
 GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN.
-Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), `front/src/lib/pages.ts#PAGES` (tables-clients.json).
+Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), `front/src/lib/pages.ts#PAGES (de v4.22.0, au-dessus du plancher)` (tables-clients.json).
 
 Chaque ligne doit être classée dans [PARITE.md](PARITE.md) — `scripts/verifier-parite.py` refuse sinon. « — » : une page sans onglets.
 
@@ -38,6 +38,9 @@ Chaque ligne doit être classée dans [PARITE.md](PARITE.md) — `scripts/verifi
 | `espace-cs` | `annonces-hall` | Annonces Hall |
 | `espace-cs` | `annuaire` | Annuaire CS & Syndic |
 | `espace-cs` | `courriels` | Courriels dossiers |
+| `espace-cs` | `fiches` | Fiches |
+| `espace-cs` | `baux` | Baux |
+| `espace-cs` | `plan-lots` | Plan des lots |
 | `admin` | `a_traiter` | À traiter |
 | `admin` | `utilisateurs` | Utilisateurs |
 | `admin` | `audit_lots` | Audit lots |

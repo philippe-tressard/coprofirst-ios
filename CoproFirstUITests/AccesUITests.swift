@@ -48,7 +48,8 @@ final class AccesUITests: XCTestCase {
         app.toucher(app.elementAcces("onglet.telecommandes"), jusqua: app.libelleAcces("TC-2048"))  // les détenues
         app.capturerAcces("acces-3-telecommandes", dans: self)
 
-        // Le compte simulé est au conseil syndical : la gestion locative lui est ouverte.
+        // Le compte simulé est copropriétaire résident, avec des baux terminés : la gestion
+        // locative lui est ouverte, pour SES baux (le conseil n'y lit plus ceux de la résidence, #744).
         // L'onglet est hors de l'écran, à droite : `toucher` fait glisser la rangée (#183).
         app.toucher(app.elementAcces("onglet.location"), jusqua: app.libelleAcces("Locataire DU LOT 31"))  // un bail
         app.capturerAcces("acces-4-gestion-locative", dans: self)
@@ -186,45 +187,16 @@ final class AccesUITests: XCTestCase {
     }
 }
 
-/// Le conseil enregistre un arrivant, puis termine un bail sans bailleur (#723, coprofirst#3778) : la
-/// résidence sert le contrat 3.19.0 (`-contrat`) ; au-dessous, le geste ne s'offre pas.
+/// Les baux de la résidence vivent en Espace CS (#744, coprofirst#3918) : Mon lot n'offre plus au
+/// conseil de geste sur un bail, et lui montre le chemin de l'Espace CS.
 extension AccesUITests {
     @MainActor
-    func testLeConseilEnregistreUnArrivantPuisTermineUnBail() throws {
+    func testLeConseilTrouveLesBauxDeLaResidenceEnEspaceCS() throws {
         let app = ouvrirAcces(["-contrat", "3.19.0"])
-        let nouveau = app.elementAcces("acces.arrivant.nouveau")
-        app.toucher(app.elementAcces("onglet.location"), jusqua: app.libelleAcces("Arrivant DU LOT 450"))
-        app.capturerAcces("acces-9-baux-du-conseil", dans: self)
-
-        let lot = app.elementAcces("arrivant.lot.31")
-        app.toucher(nouveau, jusqua: lot)
-        // La feuille s'ouvre à mi-hauteur : la liste est paresseuse, le locataire n'existe pas encore
-        // sous les lots. On la tire vers le haut, comme un doigt, avant de saisir.
-        let poignee = app.buttons["Poignée de feuille"]
-        XCTAssertTrue(poignee.apparait(), "la poignée de la feuille")
-        poignee.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
-            forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)))
-        app.toucher(lot)
-        let nom = app.elementAcces("arrivant.nom")
-        app.toucher(nom)
-        nom.typeText("Inventé")
-        app.capturerAcces("acces-10-nouvel-arrivant", dans: self)
-        app.toucher(app.elementAcces("arrivant.enregistrer"), jusqua: app.libelleAcces("Bail créé"))
-        XCTAssertTrue(app.libelleAcces("INVENTÉ").apparait(), "le locataire entre, la liste est relue")
-
-        let terminer = app.elementAcces("bail.terminer.5")
-        app.toucher(terminer, jusqua: app.elementAcces("bail.terminer.confirmer"))
-        app.toucher(app.elementAcces("bail.terminer.confirmer"))
-        XCTAssertTrue(terminer.disparait(), "le bail terminé n'est plus en cours")
-    }
-
-    @MainActor
-    func testSousLaPorteLeConseilNEnregistrePasDArrivant() throws {
-        let app = ouvrirAcces()
-        app.toucher(app.elementAcces("onglet.location"), jusqua: app.libelleAcces("Locataire DU LOT 31"))
+        let vers = app.elementAcces("acces.versLesBaux")
+        XCTAssertTrue(vers.apparait(), "le chemin vers l'Espace CS")
         XCTAssertFalse(app.elementAcces("acces.arrivant.nouveau").exists)
-        XCTAssertFalse(app.elementAcces("bail.terminer.5").exists)
-        XCTAssertFalse(app.libelleAcces("Arrivant DU LOT 450").exists, "sans bailleur : absent au plancher")
+        app.toucher(vers, jusqua: app.elementAcces("onglet.validations"))
     }
 }
 
