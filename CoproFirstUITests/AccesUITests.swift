@@ -21,9 +21,7 @@ import XCTest
 final class AccesUITests: XCTestCase {
     @MainActor
     func ouvrirAcces(_ arguments: [String] = []) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-api-simulee", "-ecran", "fil", "-avis-durable"] + arguments
-        app.launch()
+        let app = LancementCaptures.lancer(arguments: arguments)
         let barre = app.tabBars.firstMatch
         XCTAssertTrue(barre.apparait())
         // Jusqu'au titre de la page : nu, ce toucher s'est perdu sur un simulateur froid, premier
@@ -125,7 +123,7 @@ final class AccesUITests: XCTestCase {
         let rendre = app.elementAcces("bail.badge.3.vigik-14.rendre")
         let remettre = app.elementAcces("bail.badge.3.vigik-14.remettre")
         app.toucher(app.elementAcces("onglet.location"), jusqua: rendre)
-        app.capturerAcces("acces-location-badges", dans: self)
+        LancementCaptures.capturer("acces-location-badges")
         app.toucher(rendre, jusqua: remettre)
         XCTAssertTrue(app.libelleAcces("A4F21C09 rendu au bailleur").apparait())
         app.toucher(app.elementAcces("bail.auto.3"), jusqua: rendre)
@@ -133,13 +131,13 @@ final class AccesUITests: XCTestCase {
 
         let logement = app.elementAcces("bail.acces.lot.15")
         app.toucher(app.elementAcces("bail.acces.3"), jusqua: logement)
-        app.capturerAcces("acces-location-feuille", dans: self)
+        LancementCaptures.capturer("acces-location-feuille")
         app.toucher(app.elementAcces("bail.acces.vigik-11"), jusqua: app.elementAcces("bail.acces.transferer"))
         app.retenir(app.elementAcces("bail.acces.lot.450"))
         XCTAssertTrue(app.elementAcces("bail.acces.vigik-11").disparait(), "caché par le filtre")
-        XCTAssertTrue(app.elementAcces("bail.acces.telecommande-21").exists, "celui du lot retenu")
+        XCTAssertTrue(app.amener(app.elementAcces("bail.acces.telecommande-21")), "celui du lot retenu")
         XCTAssertTrue(app.elementAcces("bail.acces.transferer").exists, "toujours retenu")
-        app.capturerAcces("acces-location-filtre", dans: self)
+        LancementCaptures.capturer("acces-location-filtre")
     }
 
     /// Au contrat 4.5.0 (#767), le bailleur lit sous chaque bail ce qui s'y est fait, et les baux supprimés aux
