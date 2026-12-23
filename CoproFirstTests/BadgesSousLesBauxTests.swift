@@ -178,6 +178,14 @@ private func acces(
         #expect(badges.etat == .illisibles)
     }
 
+    @MainActor
+    @Test func unBailAbsentDeLaLectureNEstPasSansBadge() {
+        let lus = BadgesDesBaux.Etat.lus([5: []])
+        #expect(lus.acces(5) == [], "lu, et vide : « aucun badge »")
+        #expect(lus.acces(6) == nil, "enregistré depuis : rien ne s'affiche")
+        #expect(BadgesDesBaux.Etat.illisibles.acces(5) == nil)
+    }
+
     @Test func laSimulationRendLeBadgeSansBailAuDessusSeulement() throws {
         let tout = BadgesDesignes([])
         #expect(try BadgesSimules().rendre(tout, bail: 5).isEmpty)

@@ -236,7 +236,9 @@ private let bailCinq = Bail(
         let confie = ChoixDesAcces(bail: cinq, lectureSeule: false, liste: try magasin.acces(bail: 5))
         #expect(confie.toutRecuperable && confie.aTransferer.isEmpty)
         _ = try magasin.rendre(BadgesDesignes([]), bail: 5)
-        #expect(try magasin.acces(bail: 5).allSatisfy { !$0.chezLocataire })
+        // Celui du lot chez le locataire sans bail (TC-4503) ne revient qu'au contrat 3.41.0 (#756).
+        #expect(try !magasin.acces(bail: 5).contains { $0.bailId == 5 })
+        #expect(try magasin.acces(bail: 5).filter(\.chezLocataire).map(\.code) == ["TC-4503"])
         #expect(try magasin.historique(bail: 5).map(\.geste) == ["rendu", "remis"])
     }
 }

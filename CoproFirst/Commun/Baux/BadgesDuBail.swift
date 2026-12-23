@@ -14,6 +14,12 @@ final class BadgesDesBaux {
         case nonLus
         case illisibles
         case lus([Int: [AccesDuBail]])
+
+        /// Ce que la dernière lecture dit de CE bail ; absent d'elle (enregistré depuis), `nil` : pas encore lu,
+        /// jamais « aucun badge ».
+        func acces(_ bail: Int) -> [AccesDuBail]? {
+            if case .lus(let parBail) = self { parBail[bail] } else { nil }
+        }
     }
 
     private(set) var etat = Etat.nonLus
@@ -85,14 +91,13 @@ struct BadgesDuBail: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        switch sous.badges.etat {
-        case .nonLus: EmptyView()
-        case .illisibles:
+        if sous.badges.etat == .illisibles {
             Text(TextesAccesDuBail.illisibles)
                 .font(.subheadline)
                 .foregroundStyle(palette.warningTexte)
                 .accessibilityIdentifier("bail.badges.illisibles.\(bail.id)")
-        case .lus(let parBail): liste(parBail[bail.id] ?? [])
+        } else if let acces = sous.badges.etat.acces(bail.id) {
+            liste(acces)
         }
     }
 
