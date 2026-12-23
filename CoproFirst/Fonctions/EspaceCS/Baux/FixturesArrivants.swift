@@ -79,8 +79,7 @@ enum FixturesArrivants {
 
     /// Tous les lots : ceux du compte, puis les autres.
     static func tousLesLots() throws -> [LotDuCompte] {
-        let autres = try FixturesAcces.lire([Components.Schemas.LotRead].self, autresLots).map(LotDuCompte.init)
-        return try FixturesAcces.lots() + autres
+        try FixturesAcces.lots() + FixturesAcces.lots(autresLots)
     }
 }
 

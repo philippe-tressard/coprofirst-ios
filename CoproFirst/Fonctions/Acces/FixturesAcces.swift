@@ -37,15 +37,21 @@ enum FixturesAcces {
            ]},
           {"id": 417, "numero": "417", "type": "cave", "etage": -1, "superficie": 4, "batiment_nom": "Bât. A",
            "type_lien": "propriétaire", "libelle_type": "Cave", "libelle_type_complet": "Cave",
-           "libelle_nature": "Cave", "nom_du_lot": "Cave 417", "etage_libelle": "SS 1",
+           "libelle_nature": "Cave", "nom_du_lot": "Local à vélos (lot 417)", "etage_libelle": "SS 1",
+           "nom_courant": "Local à vélos", "designation_reglement": "Remise",
            "perimetres": [{"code": "A-SS", "libelle": "Sous-sol A", "relation": "situe_dans"}], "alertes": []},
           {"id": 450, "numero": "450", "type": "parking", "etage": -2, "batiment_nom": "Bât. B",
            "type_lien": "propriétaire", "numero_usage": "5 & 6", "libelle_type": "Parking",
            "libelle_type_complet": "Parking", "libelle_nature": "Parking", "nom_du_lot": "Place 450",
-           "etage_libelle": "SS 2", "alertes": [],
+           "etage_libelle": "SS 2", "nom_courant": null, "designation_reglement": "", "alertes": [],
            "perimetres": [{"code": "B-P2", "libelle": "Parking niveau -2", "relation": "situe_dans"}]}
         ]
         """#
+
+    /// Le nom courant d'un lot et la désignation du règlement, au-dessus du plancher (contrat 4.1.0,
+    /// coprofirst#3959, #761) : le 417 a les deux, le 450 aucun, le 15 ne les sert pas.
+    static let lotsAuDessus = AuDessusDuPlancher(
+        schema: "LotRead", champs: ["nom_courant", "designation_reglement"], contrat: "4.1.0")
 
     /// GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit).
     /// Au-dessus du plancher (contrat 3.18.0, #720) : le badge 12 est en main d'une personne
@@ -166,8 +172,8 @@ enum FixturesAcces {
 
     // MARK: - Lues comme le client généré les lit
 
-    static func lots() throws -> [LotDuCompte] {
-        try lire([Components.Schemas.LotRead].self, mesLots).map(LotDuCompte.init)
+    static func lots(_ json: String = mesLots) throws -> [LotDuCompte] {
+        LotDuCompte.lus(try lire([Components.Schemas.LotRead].self, json), corps: Data(json.utf8))
     }
 
     static func detenus(_ type: TypeAcces) throws -> [AccesDetenu] {

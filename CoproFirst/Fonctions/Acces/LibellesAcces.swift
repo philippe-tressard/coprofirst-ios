@@ -39,8 +39,9 @@ extension LotDuCompte {
         return morceaux.isEmpty ? FormatsDuSite.tiret : morceaux.joined(separator: " ")
     }
 
-    /// La vignette du lot d'un bail (« Logement », « Cave », « Parking ») : la nature servie, sinon son type.
-    var natureLue: String { libelleNature?.nulSiVide ?? typeLu }
+    /// La vignette du lot d'un bail : son nom courant (« Local à vélos », #761), sinon la nature servie
+    /// (« Logement », « Cave », « Parking »), sinon son type.
+    var natureLue: String { nomCourant ?? libelleNature?.nulSiVide ?? typeLu }
 
     /// L'étage : le libellé que l'API calcule (`etage_libelle` — « 2ème », « RDC »),
     /// sinon le nombre brut ; `etageLabel` n'est jamais recopié.

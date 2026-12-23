@@ -40,6 +40,9 @@ final class AccesUITests: XCTestCase {
 
         app.toucher(app.elementAcces("acces.lot.417"))
         XCTAssertTrue(app.libelleAcces("Sous-sol A").apparait(), "le lot choisi s'affiche")
+        XCTAssertTrue(app.libelleAcces("Local à vélos").exists, "son nom courant (contrat 4.1.0, #761)")
+        XCTAssertTrue(app.libelleAcces("Remise").exists, "la désignation du règlement")
+        app.capturerAcces("acces-1-nom-courant", dans: self)
 
         // Un toucher d'onglet perdu sous charge se reprend, déclaré (#183).
         app.toucher(app.elementAcces("onglet.badges"), jusqua: app.libelleAcces("A4F21C07"))  // les badges détenus

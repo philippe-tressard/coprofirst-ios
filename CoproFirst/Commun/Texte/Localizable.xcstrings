@@ -6364,6 +6364,16 @@
         }
       }
     },
+    "Désignation du règlement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wording in the co-ownership rules"
+          }
+        }
+      }
+    },
     "E-mail" : {
       "localizations" : {
         "en" : {
@@ -10540,6 +10550,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "Nom courant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyday name"
           }
         }
       }

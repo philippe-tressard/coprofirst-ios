@@ -107,12 +107,14 @@ import Testing
 @Test func leLotEtLesNomsSAffichentCommeLApiLesSert() throws {
     let lots = try FixturesAcces.lots()
     #expect(lots[0].typeLu == "Appartement – T3")
-    #expect(lots.map(\.natureLue).suffix(2) == ["Cave", "Parking"], "la nature servie, pas le type du fichier")
+    #expect(lots.map(\.natureLue).suffix(2) == ["Local à vélos", "Parking"], "le nom courant, sinon la nature servie")
     #expect(lots[0].etageLu == "2ème")
     var sansLibelle = lots[1]
     sansLibelle.libelleTypeComplet = nil
     sansLibelle.etageLibelle = ""
     #expect(sansLibelle.typeLu == "cave")
+    sansLibelle.nomCourant = nil
+    #expect(sansLibelle.natureLue == "Cave")
     sansLibelle.libelleNature = nil
     #expect(sansLibelle.natureLue == "cave")
     #expect(sansLibelle.etageLu == "-1")

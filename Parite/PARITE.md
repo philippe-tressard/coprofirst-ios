@@ -83,7 +83,7 @@ Session parallèle. Dossiers : `Fonctions/Acces`, `Fonctions/Prestataires`.
 
 | Page | Onglet | État | Ticket | Note |
 |---|---|---|---|---|
-| `mon-lot` | `lots` | fait | #13 | `Fonctions/Acces` — locataire, bailleur, autres ; le tableau des charges renvoie au site (calculé dans son front) |
+| `mon-lot` | `lots` | fait | #13, #761 | `Fonctions/Acces` — locataire, bailleur, autres ; au contrat 4.1.0, le nom courant et la désignation du règlement ; le tableau des charges renvoie au site (calculé dans son front) |
 | `mon-lot` | `badges` | fait | #13, #720, coprofirst#3850 | Détenus (le lot, « Chez le locataire » sauf au locataire), signaler perdu, nouvel accès, déclarer ; accès confiés (locataire), vue par locataire (bailleur) ; au contrat 3.18.0, la personne extérieure qui a un badge en main, et « Confier », « Modifier la personne », « Reprendre » selon `peut_confier` servi (#720, coprofirst#3777) ; la note du conseil pour l'occupant et « Modifié le … », quand la résidence les sert (coprofirst#3849, coprofirst#3850) — jamais le commentaire du conseil |
 | `mon-lot` | `telecommandes` | fait | #13, #720, coprofirst#3850 | Comme les badges |
 | `mon-lot` | `location` | fait | #13, #744, #750, #754, #756 | En lecture, les baux de CE compte, conseil compris (un bloc par personne, baux actifs, archives, inventaire ; au contrat 3.36.0, l'historique des badges ; au contrat 3.41.0, les badges sous chaque bail, et l'entrée « non renseignée » quand personne ne la connaît) ; les baux de la résidence sont en Espace CS › Baux (coprofirst#3918), et le conseil y trouve son chemin, l'administrateur seul par la page du site (#750) ; le reste (notes, inventaire, bail d'un copropriétaire) : sur le site, et l'app le dit |

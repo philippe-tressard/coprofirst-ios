@@ -16,7 +16,7 @@ enum FixturesFiches {
         {
           "lignes": [
             {"type": "personne", "id": 11, "titre": "Camille EXEMPLE", "sous_titre": "Copropriétaire résident",
-             "liens": ["Logement 15", "Cave 417"], "sans_compte": false, "nb_a_verifier": 0},
+             "liens": ["Logement 15", "Local à vélos (lot 417)"], "sans_compte": false, "nb_a_verifier": 0},
             {"type": "personne", "id": 12, "titre": "Dominique FICTIF", "sous_titre": "Locataire",
              "liens": ["Logement 31"], "sans_compte": false, "nb_a_verifier": 1},
             {"type": "lot", "id": 31, "titre": "Désirée MODÈLE", "sous_titre": "Sans compte",

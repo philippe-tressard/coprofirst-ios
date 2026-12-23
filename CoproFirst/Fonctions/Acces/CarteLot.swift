@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Les caractéristiques d'un lot (`CaracteristiquesLot.svelte`), dans l'ordre du
 /// site : ce que la carte met avant, puis Type, Étage, Superficie, Porte ou place,
-/// Situé dans, Desservi par — puis ce que le propriétaire doit savoir.
+/// Nom courant, Désignation du règlement, Situé dans, Desservi par — puis ce que le propriétaire doit savoir.
 struct CaracteristiquesDuLot: View {
     let lot: LotDuCompte
     var avant: [(String, String)] = []
@@ -21,7 +21,7 @@ struct CaracteristiquesDuLot: View {
         }
     }
 
-    private var lignes: [(String, String)] {
+    var lignes: [(String, String)] {
         var lignes = avant
         if lot.type != nil { lignes.append((Langue.texte("Type"), lot.typeLu)) }
         if let etage = lot.etageLu { lignes.append((Langue.texte("Étage"), etage)) }
@@ -32,6 +32,10 @@ struct CaracteristiquesDuLot: View {
             lignes.append((Langue.texte("Superficie"), "\(FormatsDuSite.nombre(superficie)) m²"))
         }
         if let usage = lot.numeroUsage, !usage.isEmpty { lignes.append((Langue.texte("Porte ou place"), usage)) }
+        if let nom = lot.nomCourant { lignes.append((Langue.texte("Nom courant"), nom)) }
+        if let mention = lot.designationReglement {
+            lignes.append((Langue.texte("Désignation du règlement"), mention))
+        }
         if let situe = lot.perimetres("situe_dans") { lignes.append((Langue.texte("Situé dans"), situe)) }
         if let desservi = lot.perimetres("desservi_par") { lignes.append((Langue.texte("Desservi par"), desservi)) }
         return lignes

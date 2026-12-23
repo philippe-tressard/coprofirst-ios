@@ -66,11 +66,11 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
     # catalogueAnglais (v3.152.1, tables 1.28.0) : au plancher depuis v3.153.2 (#638), retirée.
     # catalogueAnglais (v3.157.0, tables 1.34.0, Badges & TC) : au plancher depuis v3.158.1 (#686), retirée.
-    "catalogueAnglais": ("v4.28.0", "tables 1.54.0 : l'anglais de l'encart de reclassement d'un dossier Bug "
+    "catalogueAnglais": ("v4.29.0", "tables 1.57.0 : l'anglais de l'encart de reclassement d'un dossier Bug "
                          "(coprofirst#3733, #717), de la personne extérieure d'un badge (coprofirst#3777, "
                          "#720), du locataire arrivant du conseil (coprofirst#3778, #723), des fiches du "
                          "conseil (coprofirst#3780, #746), du message de bienvenue d'un locataire "
-                         "(coprofirst#3935, #760) et des badges sous chaque bail (coprofirst#3955, "
-                         "#3956, #756), que traductions_site.py confronte au catalogue "
-                         "de l'app"),
+                         "(coprofirst#3935, #760), des badges sous chaque bail (coprofirst#3955, "
+                         "#3956, #756) et du nom courant d'un lot (coprofirst#3959, #761), que "
+                         "traductions_site.py confronte au catalogue de l'app"),
 }

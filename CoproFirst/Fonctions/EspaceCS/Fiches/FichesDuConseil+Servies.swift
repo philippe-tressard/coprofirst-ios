@@ -32,6 +32,7 @@ extension FicheDeLot {
     init(_ lu: Components.Schemas.FicheLot, corps: Data?) {
         let auDessus = FichesServiesAuDessus(corps: corps)
         var lot = LotDuCompte(lu.lot)
+        lot = LotServiAuDessus.deLaFiche(corps: corps)?.completer(lot) ?? lot
         // La fiche dit l'étage en entier (« 3ème étage »), comme le site ; Mes lots, « 3ème ».
         lot.etageLibelle = lu.lot.etageLibelleComplet?.nulSiVide ?? lot.etageLibelle
         self.init(

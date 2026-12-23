@@ -22,7 +22,7 @@ enum FixturesFichesLot {
           "personnes": [
             {"id": 11, "nom": "Camille EXEMPLE", "lien": "propriétaire", "lien_libelle": "Copropriétaire résident",
              "courriel": "camille@example.com", "telephone": "01 99 00 00 11",
-             "autres_lots": ["Cave 417"]},
+             "autres_lots": ["Local à vélos (lot 417)"]},
             {"id": 13, "nom": "Alix MODÈLE", "lien": "propriétaire", "lien_libelle": "Copropriétaire bailleur",
              "courriel": "alix@example.com", "autres_lots": ["Logement 31"]}
           ],
@@ -46,7 +46,7 @@ enum FixturesFichesLot {
             "superficie": 41.0, "batiment_id": 2, "batiment_nom": "Bât. B", "nature": "logement",
             "libelle_type": "Appartement", "libelle_type_complet": "Appartement – T2", "libelle_nature": "Logement",
             "nom_du_lot": "Logement 31", "etage_libelle": "3ème", "etage_libelle_complet": "3ème étage",
-            "perimetres": [], "alertes": []},
+            "nom_courant": null, "designation_reglement": "Appartement avec loggia", "perimetres": [], "alertes": []},
           "personnes": [
             {"id": 13, "nom": "Alix MODÈLE", "lien": "bailleur", "lien_libelle": "Copropriétaire bailleur",
              "courriel": "alix@example.com", "autres_lots": []},
