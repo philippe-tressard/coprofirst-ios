@@ -58,16 +58,31 @@ struct CadreAOnglets: View {
         return ailleurs.isEmpty ? portes : portes + [.surLeSite]
     }
 
+    /// L'onglet que la porte demande sur CETTE page (#750), tant que le cadre ne l'a pas pris :
+    /// lu dès le premier rendu, l'onglet d'avant ne se charge pas pour rien.
+    private var vise: String? {
+        guard let demande = parcours.porte.ongletVise, demande.page == page.id else { return nil }
+        return demande.onglet
+    }
+
+    /// L'onglet ouvert : celui qu'on demande s'il est dans la barre, le premier sinon.
+    static func actif(_ demande: String?, dans barre: [OngletDuSite]) -> OngletDuSite? {
+        barre.first { $0.id == demande } ?? barre.first
+    }
+
     var body: some View {
         Group {
-            if PagesOuvertes.ouverte(page.id, droits: droits),
-                let actif = barre.first(where: { $0.id == choisi }) ?? barre.first
-            {
+            if PagesOuvertes.ouverte(page.id, droits: droits), let actif = Self.actif(vise ?? choisi, dans: barre) {
                 contenu(actif)
             } else {
                 ContentUnavailableView(
                     contexte.page.titre, systemImage: "lock.shield", description: Text(page.reserve))
             }
+        }
+        .onChange(of: vise, initial: true) { _, demande in
+            guard let demande else { return }
+            choisi = demande
+            parcours.porte.ongletVise = nil
         }
         .background(palette.bg)
         .navigationTitle(contexte.page[keyPath: page.titre])

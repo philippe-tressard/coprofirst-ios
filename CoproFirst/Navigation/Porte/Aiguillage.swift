@@ -27,7 +27,7 @@ enum Aiguillage: Equatable {
             return rang < visibles ? id : idPlus
         }
         switch ecran {
-        case .page(let id):
+        case .page(let id, _):
             return .onglet(place(id) ?? OrdrePages.accueil(pages))
         case .affaire(let id, _):
             let affaires = CheminDuSite.affaires.flatMap(LienUniversel.idDeLaPage(route:))
