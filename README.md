@@ -260,8 +260,8 @@ quand la résidence en sert le droit — d'une résidence plus ancienne, le seul
 prestataire qu'elle sert, comme avant.
 Au Fil, la carte d'un dossier de catégorie Bug s'efface quand la résidence le dit
 (`meta.affaire.discret`, coprofirst#3848, #733) : l'allure d'une carte archivée, sa gouttière
-et son classement « Bug » en gris ; une urgence ne s'efface pas, et la liste des dossiers
-reste pleine. D'une résidence plus ancienne, la carte reste pleine.
+et son classement « Bug » en gris, urgent ou non (le liseré et « Urgent » restent rouges) ; la
+liste des dossiers reste pleine. D'une résidence plus ancienne, la carte reste pleine.
 Un dossier ouvert se lit en fil, sur un rail : la demande, la suite, les comptes
 rendus, la synthèse — pastille pleine pour le réalisé ; un toucher ouvre une entrée
 quatre secondes, un double toucher ou un appui long la garde ouverte (#178).
@@ -305,21 +305,22 @@ il se clôt. La fiche se relit et l'encart s'en va. Une résidence plus ancienne
 pas : la route est au-dessus du plancher, derrière sa porte.
 **Confier un badge à une personne extérieure** (coprofirst v4.7.0, contrat 3.18.0, #720,
 coprofirst#3777) : dans Mes lots & accès, le copropriétaire du lot confie un badge ou une
-télécommande à l'infirmière, au proche, à l'artisan qui n'a pas de compte — « Confier », sa
-fonction et son nom, un téléphone et un courriel s'il le faut —, corrige la fiche (« Modifier
-la personne ») ou la reprend (« Reprendre », confirmé : la fiche s'efface). La personne se lit
-sous le code, téléphone et courriel touchables ; le conseil la lit aussi sur la carte de
-l'accès, dans Espace CS › Badges & télécommandes, où la confier se fait sur le site. Le geste ne
-s'offre que là où la résidence le permet (`peut_confier`) ; une résidence plus ancienne ne le
-propose pas : la route est au-dessus du plancher, derrière sa porte.
+télécommande à qui n'a pas de compte (infirmière, proche, artisan) — « Confier », sa fonction et
+son nom, un téléphone et un courriel s'il le faut —, corrige la fiche ou la reprend (confirmé :
+la fiche s'efface). Le conseil la lit aussi dans Espace CS › Badges & télécommandes, où la
+confier se fait sur le site. Le geste ne s'offre que là où la résidence le permet
+(`peut_confier`), derrière la porte de sa route.
 **Enregistrer un arrivant** (coprofirst v4.9.0, contrat 3.19.0, #723, coprofirst#3778) : dans
-Espace CS › Baux (#744, coprofirst#3918 : les baux de la résidence ont quitté Mes lots, qui ne
-lit plus que ceux du compte et montre au conseil le chemin de cet onglet, à l'administrateur seul celui de la page du site, #750), le conseil syndical
-enregistre le locataire qui emménage (« Nouvel arrivant » : ses lots, son nom, un courriel et un
-téléphone s'il le faut, la date d'entrée), corrige un bail (« Corriger ») ou le termine
-(« Terminer », confirmé). L'onglet lit tous les baux de la résidence, ceux sans bailleur inscrit
-compris ; un lot déjà loué voit son bail en cours se terminer à la date d'entrée. Une résidence
-plus ancienne les montre en lecture : les routes sont au-dessus du plancher, derrière leur porte.
+Espace CS › Baux (#744, coprofirst#3918), le conseil syndical enregistre le locataire qui
+emménage (ses lots, son nom, la date d'entrée), corrige un bail ou le termine (confirmé).
+L'onglet lit tous les baux de la résidence ; un lot déjà loué voit le sien se terminer à la date
+d'entrée. Une résidence plus ancienne les montre en lecture. Mes lots y mène le conseil, et
+l'administrateur seul à la page du site (#750).
+**Les fiches du conseil** (coprofirst v4.25.0, contrat 3.36.0, #746, coprofirst#3780) : dans
+Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien,
+bail, badge, à vérifier) et lit sa fiche complète, d'où il ouvre le lot, l'occupant, le bailleur
+ou le dossier. En lecture ; le PDF reste au site. Une résidence plus ancienne le dit et renvoie
+à son site.
 
 **La note du conseil pour l'occupant** (coprofirst v4.18.0, contrat 3.27.0, coprofirst#3849, coprofirst#3850) : dans Mes lots & accès,
 chaque badge et télécommande dit son lot, « Modifié le … » (la date de la dernière modification,

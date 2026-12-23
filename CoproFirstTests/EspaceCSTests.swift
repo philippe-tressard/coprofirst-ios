@@ -44,12 +44,13 @@ private let toutes = PagesParDefaut.toutes
     #expect(OngletsEspaceCS.ecrans["validations"] == OngletComptesCS.self)
     #expect(OngletsEspaceCS.ecrans["badges"] == OngletBadgesCS.self)
     #expect(OngletsEspaceCS.ecrans["annuaire"] == OngletAnnuaireCS.self)
+    #expect(OngletsEspaceCS.ecrans["fiches"] == OngletFiches.self)
     #expect(OngletsEspaceCS.ecrans["baux"] == OngletBauxCS.self)
 }
 
 @Test func lesOngletsSuiventLOrdreDuSite() {
     let ids = OngletsDuSite.ouverts(page: "espace-cs", droits: droits(["conseil_syndical"])).map(\.id)
-    // Tables 1.47.0, lues au-dessus du plancher (#744) : « fiches » et « plan-lots » en « Bientôt » (#746).
+    // Tables 1.47.0, lues au-dessus du plancher (#744) : « plan-lots » reste en « Bientôt » (#746).
     let attendus = ["validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels"]
         + ["fiches", "baux", "plan-lots"]
     #expect(ids == attendus)

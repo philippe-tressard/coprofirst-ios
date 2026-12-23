@@ -76,6 +76,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # (`PasskeysDeLApp.domaines`).
     "passkeys": ("v4.10.0", "la connexion par passkey",
                  ("/auth/passkeys/connexion/defi", "/auth/passkeys/connexion")),
+    # Espace CS › Fiches (coprofirst#3780, #746), à v4.25.0 et non à la release qui l'a publié : `occupants`,
+    # tous les occupants d'un lot, y remplace `occupant`, déprécié (coprofirst#3946). Le PDF d'une fiche
+    # (`…/pdf`) reste au site.
+    "fiches": ("v4.25.0", "les fiches des personnes et des lots, au conseil",
+               ("/admin/fiches/recherche", "/admin/fiches/personnes/{compte_id}", "/admin/fiches/lots/{lot_id}")),
 }
 
 

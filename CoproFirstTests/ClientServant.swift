@@ -60,10 +60,18 @@ final class ServeurParMethode: ClientTransport, @unchecked Sendable {
     let servis: [String: (HTTPResponse.Status, String)]
     private let verrou = NSLock()
     private var recues: [(route: String, corps: Data?)] = []
+    /// « MÉTHODE chemin » → le chemin de la dernière requête, ses paramètres compris.
+    private var chemins: [String: String] = [:]
 
     init(_ servis: [String: (HTTPResponse.Status, String)]) { self.servis = servis }
 
     var routes: [String] { verrou.withLock { recues.map(\.route) } }
+    /// Les paramètres de la dernière requête faite à `route`, nom → valeur.
+    func parametres(de route: String) -> [String: String] {
+        let chemin = verrou.withLock { chemins[route] }
+        let elements = URLComponents(string: chemin ?? "")?.queryItems ?? []
+        return Dictionary(elements.map { ($0.name, $0.value ?? "") }) { $1 }
+    }
     func corps(de route: String) -> Data? { verrou.withLock { recues.last { $0.route == route }?.corps } }
 
     func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
@@ -71,7 +79,10 @@ final class ServeurParMethode: ClientTransport, @unchecked Sendable {
         let chemin = (request.path ?? "").split(separator: "?").first.map(String.init) ?? ""
         let route = "\(request.method.rawValue) \(chemin.hasPrefix("/api") ? String(chemin.dropFirst(4)) : chemin)"
         let corps = if let body { try await Data(collecting: body, upTo: 1 << 16) } else { Data?.none }
-        verrou.withLock { recues.append((route, corps)) }
+        verrou.withLock {
+            recues.append((route, corps))
+            chemins[route] = request.path
+        }
         guard let (statut, servi) = servis[route] else { return (HTTPResponse(status: .notFound), nil) }
         var reponse = HTTPResponse(status: statut)
         reponse.headerFields[.contentType] = "application/json"

@@ -1,0 +1,128 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import ClientAPI
+import Foundation
+import Testing
+
+@testable import CoproFirst
+
+/// Espace CS › Fiches (#746) : la porte du contrat, la requête de la recherche, et ce que les fiches lisent.
+@Suite struct FichesCSTests {
+    private func residence(contrat: String? = nil) -> Installation {
+        var residence = ServiceSimule.residence
+        residence.versionContrat = contrat
+        return residence
+    }
+
+    // Un oubli de conformité casse le build.
+    private let services: [any ServiceFiches] = [ServiceAPI(), ServiceSimule()]
+
+    @Test func laPorteSOuvreAuContratDesFiches() {
+        #expect(!residence().sert(.fiches), "contrat inconnu : fermée")
+        #expect(!residence(contrat: "3.32.0").sert(.fiches), "la démo en v4.22.0")
+        #expect(residence(contrat: "3.36.0").sert(.fiches))
+    }
+
+    // MARK: - La recherche
+
+    @Test func lesFiltresRetenusPartentEtEuxSeuls() async throws {
+        let route = "GET /admin/fiches/recherche"
+        let serveur = ServeurParMethode([route: (.ok, FixturesFiches.lots)])
+        let service = ServiceAPI(transport: { _ in serveur })
+        _ = try await service.rechercherFiches(CriteresFiches(), dans: residence())
+        #expect(serveur.parametres(de: route) == ["objet": "personnes", "a_verifier": "false"])
+
+        var criteres = CriteresFiches(objet: .lots)
+        criteres.batiment = "2"
+        criteres.etage = "-1"
+        criteres.nature = "logement"
+        criteres.lien = .bailleur
+        criteres.bail = false
+        criteres.badge = true
+        criteres.aVerifier = true
+        _ = try await service.rechercherFiches(criteres, dans: residence())
+        #expect(
+            serveur.parametres(de: route) == [
+                "objet": "lots", "batiment": "2", "etage": "-1", "nature": "logement", "lien": "bailleur",
+                "bail": "false", "badge": "true", "a_verifier": "true",
+            ])
+    }
+
+    @Test func effacerGardeCeQuOnCherche() {
+        var criteres = CriteresFiches(objet: .lots)
+        #expect(!criteres.filtres)
+        criteres.bail = false
+        #expect(criteres.filtres, "« Sans bail en cours » est un filtre, pas une absence")
+        criteres.effacer()
+        #expect(criteres == CriteresFiches(objet: .lots))
+    }
+
+    @Test func unePersonneSansCompteOuvreLaFicheDeSonLot() throws {
+        let lignes = try FixturesFiches.trouvees(.personnes).lignes
+        #expect(lignes.map(\.cible) == [.personne(11), .personne(12), .lot(31)])
+        #expect(lignes[2].sansCompte && lignes[2].sousTitre == nil, "la pastille le dit déjà")
+        #expect(FicheAOuvrir(type: "immeuble", id: 1) == nil, "un type inconnu ne s'ouvre pas")
+    }
+
+    @Test func laFrappeLitLeTitreEtLesLiens() throws {
+        let trouvees = try FixturesFiches.trouvees(.personnes)
+        #expect(trouvees.lignes(contenant: "modele 31").map(\.titre) == ["Désirée MODÈLE"])
+        #expect(trouvees.lignes(contenant: "").count == 3)
+        #expect(trouvees.lignes(contenant: "introuvable").isEmpty)
+    }
+
+    // MARK: - Les fiches
+
+    @Test func tousLesOccupantsDUnLotSeLisent() throws {
+        let fiche = try #require(try FixturesFichesPersonne.fiche(12))
+        let lot = try #require(fiche.lots.first)
+        #expect(lot.occupants.map(\.nom) == ["Dominique FICTIF", "Désirée MODÈLE"])
+        #expect(lot.occupants.map(\.sansCompte) == [false, true])
+        #expect(lot.occupants[1].nomSitue.contains(TextesBadgesCS.sansCompte))
+        #expect(lot.occupants[1].fiche == nil, "sans compte : rien à ouvrir")
+        #expect(fiche.demandeDeProfil)
+        #expect(fiche.compte.derniereConnexion == nil)
+    }
+
+    @Test func leBailDitSaPeriodeEtSesObjets() throws {
+        let bail = try #require(try FixturesFichesPersonne.fiche(12)?.baux.first)
+        #expect(bail.sortie == "2029-02-28", "pas de sortie réelle : la prévue")
+        #expect(bail.objetsEtNotes == "2 × Clé de la porte palière\nBail meublé.")
+        #expect(bail.bailleur.fiche == .personne(13))
+    }
+
+    @Test func lAccesALaCommunauteSeDitSurLeCodeServi() throws {
+        var compte = try #require(try FixturesFichesPersonne.fiche(12)).compte
+        #expect(TextesFiches.accesCommunaute(compte) == "Suspension jusqu’au 31 janv. 2027")
+        compte.exclusion = "definitif"
+        #expect(TextesFiches.accesCommunaute(compte) == "Exclusion définitive")
+        compte.exclusion = nil
+        #expect(TextesFiches.accesCommunaute(compte) == "Accès ouvert")
+        compte.exclusion = "autre"
+        #expect(TextesFiches.accesCommunaute(compte) == ReplisServis.etat)
+    }
+
+    @Test func unBadgeGardeSonLotEtCeQueLeConseilEnLit() throws {
+        let acces = try #require(try FixturesFichesPersonne.fiche(11)?.acces.first)
+        #expect(acces.lotId == 15)
+        #expect(acces.acces.type == .vigik)
+        #expect(acces.acces.exceptionCS)
+        #expect(acces.acces.commentaire == "Ouvre aussi le local vélos.")
+    }
+
+    @Test func leLotDitSonEtageEntierEtSesTantiemes() throws {
+        let fiche = try #require(try FixturesFichesLot.fiche(15))
+        #expect(fiche.situation == "Bât. A" + Separateur.point + "2ème étage")
+        #expect(fiche.tantiemes.count == 1)
+        #expect(fiche.tantiemes[0].hasPrefix("Charges générales : 120 / 10"))
+        #expect(try FixturesFichesLot.fiche(999) == nil)
+    }
+
+    @Test func leMandataireSansCompteEtLeCompteTechniqueNeSeConfondentPas() throws {
+        let mandat = try #require(try FixturesFichesLot.fiche(31)?.mandats.first)
+        #expect(mandat.mandataire.sansCompte)
+        // Ni compte ni source : un compte technique, que rien ne qualifie.
+        #expect(!PersonneDeFiche(Components.Schemas.PersonneLiee(nom: "Compte technique")).sansCompte)
+    }
+}
