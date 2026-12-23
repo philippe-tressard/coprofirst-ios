@@ -267,7 +267,7 @@ jobs:
         ${{ github.event_name == 'push' && format('ci-interface-main-{0}', matrix.lot)
         || format('ci-interface-{0}-{1}', github.run_id, matrix.lot) }}
       cancel-in-progress: false
-    # Les tests d'interface font ~187 min en médiane (23/12/2026) : six lots, chacun sous BUDGET_LOT.
+    # Les tests d'interface font ~204 min en médiane (23/12/2026) : six lots, chacun sous BUDGET_LOT.
     timeout-minutes: 70
     strategy:
       fail-fast: false
@@ -279,22 +279,24 @@ jobs:
       # (BarreLaterale, ListeEtFiche, Carnet) restent au dernier lot, où l'iPhone les saute :
       # elles se jouent dans l'échantillon iPad (job echantillons), que verifier-ci.py tient (#350).
       # Répartis sur la MÉDIANE de chaque classe (somme des médianes par lot), lue dans les
-      # journaux de dix runs verts du 21 au 23/12/2026 : 30, 31, 31, 32, 33 et 30 min. Les lots
-      # 3 et 6 pesaient 39 chacun, les lots 2 et 5 24 et 25 (#749) : PrestatairesAffaireUITests
-      # passe au lot 5, ApercusSaisieUITests au lot 2, PasskeyUITests au lot 4 ; l'équilibre se
-      # juge chaque jour (scripts/equilibre_lots.py). Avant : #243 à #492, #610 (git log -L).
+      # journaux de cinq runs verts du 23/12/2026 (un test neuf : sa durée au poste × 2,25, le
+      # rapport mesuré) : 36, 34, 32, 34, 34 et 33 min. Le lot 6 montait à 46, coupé sur la PR 769 :
+      # il recevait d'office les classes neuves de l'Espace CS (#749). FichesCSUITests et
+      # ReclassementUITests passent au lot 1, SondageUITests au lot 2, MessagesAffaireUITests au
+      # lot 4 ; l'équilibre se juge chaque jour (scripts/equilibre_lots.py). Avant : git log -L.
       # Un lot ajouté = une entrée de la matrice et un LOT_ de plus (#243).
       LOT_1: >-
         SuppressionCompteUITests DelegationsCSUITests NatureUITests LiensUITests EcheanceUITests
-        AffairesUITests SondageUITests
+        AffairesUITests FichesCSUITests ReclassementUITests
       LOT_2: >-
         SaisieAffaireUITests GrandTexteUITests ConfirmationHoteUITests
         LogoResidenceUITests PiecesJointesUITests TelevisionsUITests ApercusSaisieUITests
+        SondageUITests
       LOT_3: >-
         CartesDuFilUITests ParcoursUITests PushUITests VitrineUITests AccesUITests
       LOT_4: >-
         AdminUITests HistoriqueUITests AvisReglementUITests RetourUITests ProtectionUITests
-        ModerationUITests PasskeyUITests
+        ModerationUITests PasskeyUITests MessagesAffaireUITests
       LOT_5: >-
         PrestatairesUITests HorsLigneUITests ResidenceUITests ConnexionUITests EspaceCSUITests
         PrestatairesAffaireUITests
@@ -302,7 +304,7 @@ jobs:
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les tests, plus 5 à 7 min de mise en route (simulateur, app et
       # runner installés). Un runner lent étire les tests d'un lot jusqu'à 1,47 fois (#326) :
-      # 1,47 × 34 + 7 ≈ 57 pour le lot le plus lourd, sous 62, qui laisse 8 min sous la coupure
+      # 1,47 × 36 + 7 ≈ 60 pour le lot le plus lourd, sous 62, qui laisse 8 min sous la coupure
       # pour que le bilan s'écrive. Les lots ne ralentissent pas ensemble dans un même run
       # (#412) : un dépassement nomme d'abord un lot trop lourd, à rééquilibrer ici.
       BUDGET_LOT: 62

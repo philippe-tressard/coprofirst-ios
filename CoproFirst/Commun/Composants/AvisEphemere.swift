@@ -90,16 +90,23 @@ struct AvisEphemere: ViewModifier {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
+    /// Le texte et le fond de l'avis : ceux de l'écran, échangés. Les deux s'inversent avec le thème —
+    /// `textInverse` reste clair en sombre, où le fond `text` l'est aussi : 1,1:1 (#772).
+    static func teintes(_ palette: Palette) -> (texte: Color, fond: Color) {
+        (palette.bg, palette.text.opacity(0.92))
+    }
+
     func body(content: Content) -> some View {
+        let teintes = Self.teintes(palette)
         content
             .overlay(alignment: .bottom) {
                 if let texte = avis.texte {
                     Label(texte, systemImage: avis.ton.pictogramme)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(palette.textInverse)
+                        .foregroundStyle(teintes.texte)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
-                        .background(palette.text.opacity(0.92), in: .capsule)
+                        .background(teintes.fond, in: .capsule)
                         .padding(.bottom, 12)
                         .padding(.horizontal, Mise.marge)
                         .transition(mouvementReduit ? .opacity : .move(edge: .bottom).combined(with: .opacity))
