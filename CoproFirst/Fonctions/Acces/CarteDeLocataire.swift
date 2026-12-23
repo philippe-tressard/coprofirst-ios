@@ -16,6 +16,8 @@ struct CarteDeLocataire<Detail: View>: View {
 
     let groupe: GroupesDeBaux.Groupe
     let rendu: Rendu
+    /// Le geste du conseil qui vise la PERSONNE, sous son nom (#760) ; `nil` : aucun.
+    var accueillir: (() -> Void)?
     @ViewBuilder let detail: (Bail) -> Detail
     @Environment(\.palette) private var palette
 
@@ -30,6 +32,11 @@ struct CarteDeLocataire<Detail: View>: View {
                     PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: rendu == .bailleur)
                 }
                 CoordonneesView(email: premier.locataireEmail, telephone: premier.locataireTelephone)
+                if let accueillir {
+                    Button(action: accueillir) { Text(TextesBienvenue.bouton).frame(minHeight: Mise.cible) }
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("bail.bienvenue.\(premier.id)")
+                }
                 ForEach(groupe.baux) { bail in
                     if rendu == .location { Divider() }
                     detail(bail)

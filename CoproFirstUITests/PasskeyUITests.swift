@@ -69,11 +69,11 @@ final class PasskeyUITests: XCTestCase {
         app.toucher(motDePasse)
         motDePasse.typeText("passkey")
         app.toucherAuDessin(app.elementAcces("connexion.valider"))
-        ConfirmationHoteUITests.confirmer(app)
+        // La phrase du serveur, pas « identifiants incorrects ».
         let phrase = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@", "se connecte avec sa passkey")
         ).firstMatch
-        XCTAssertTrue(phrase.apparait(), "la phrase du serveur, pas « identifiants incorrects »")
+        ConfirmationHoteUITests.confirmer(app, jusqua: phrase)
         XCTAssertTrue(app.elementAcces("connexion.passkey").exists)
     }
 }

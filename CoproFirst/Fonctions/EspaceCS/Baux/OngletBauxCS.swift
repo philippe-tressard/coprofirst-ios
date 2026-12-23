@@ -8,7 +8,8 @@ import SwiftUI
 /// tenait parmi ses propres lots — l'écran d'une personne, pour un travail de la copropriété.
 ///
 /// La liste est celle de Mes lots (`ListeDesBaux`), avec les gestes du conseil : enregistrer un
-/// arrivant, corriger un bail, le terminer (#723) — derrière la porte `.arrivants`. Au-dessous, tous
+/// arrivant, corriger un bail, le terminer (#723) — derrière la porte `.arrivants` —, accueillir une personne
+/// (#760, porte `.bienvenue`). Au-dessous, tous
 /// les baux en lecture, ce que Mon lot montrait au conseil d'une telle résidence.
 struct OngletBauxCS: OngletDePage {
     let contexte: ContexteOnglet
@@ -47,7 +48,8 @@ struct OngletBauxCS: OngletDePage {
                     ? GestesDeBail(
                         corriger: { feuille = .corriger($0) },
                         acces: accesDuBail == nil ? nil : { feuille = .acces($0) },
-                        terminer: { feuille = .terminer($0) })
+                        terminer: { feuille = .terminer($0) },
+                        accueillir: contexte.installation.sert(.bienvenue) ? { feuille = .bienvenue($0) } : nil)
                     : nil)
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
@@ -72,10 +74,11 @@ struct OngletBauxCS: OngletDePage {
     @ViewBuilder
     private func feuilleDe(_ quoi: FeuilleBail, _ arrivants: any ServiceArrivants) -> some View {
         let installation = contexte.installation
-        let fait: (String) -> Void = { phrase in
+        let dire: (PhraseAvis) -> Void = { phrase in
             contexte.avis.direApresFermeture(phrase)
             Task { await charger() }
         }
+        let fait: (String) -> Void = { dire(PhraseAvis(texte: $0)) }
         switch quoi {
         case .corriger(let bail):
             CorrigerBailView(
@@ -86,6 +89,8 @@ struct OngletBauxCS: OngletDePage {
             }
         case .terminer(let bail):
             TerminerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
+        case .bienvenue(let bail):
+            BienvenueView(bail: bail, installation: installation, service: arrivants, fait: dire)
         case .arrivant:
             NouvelArrivantView(
                 installation: installation, service: arrivants, baux: lu?.baux.enCours ?? [], fait: fait)
@@ -124,12 +129,13 @@ struct LectureBauxCS: Sendable {
     }
 }
 
-/// Les feuilles d'un bail que le conseil tient (#723, #754).
+/// Les feuilles d'un bail que le conseil tient (#723, #754, #760).
 enum FeuilleBail: Identifiable {
     case arrivant
     case corriger(Bail)
     case acces(Bail)
     case terminer(Bail)
+    case bienvenue(Bail)
 
     /// Les badges et leur historique tiennent mal dans une mi-hauteur.
     var pleine: Bool {
@@ -142,6 +148,7 @@ enum FeuilleBail: Identifiable {
         case .corriger(let bail): "corriger-\(bail.id)"
         case .acces(let bail): "acces-\(bail.id)"
         case .terminer(let bail): "terminer-\(bail.id)"
+        case .bienvenue(let bail): "bienvenue-\(bail.id)"
         }
     }
 }

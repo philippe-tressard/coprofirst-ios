@@ -5,8 +5,8 @@ import ClientAPI
 import Foundation
 
 #if DEBUG
-/// Les fiches de lots de l'API simulée (`GET /admin/fiches/lots/{lot_id}`, #746) : le lot 15 de Camille, et le
-/// lot 31, loué, dont une occupante n'a pas de compte. Tout est inventé.
+/// Les fiches de lots de l'API simulée (`GET /admin/fiches/lots/{lot_id}`, #746) : le lot 15, que
+/// Camille et Alix partagent, son badge aussi, et le lot 31, loué, dont une occupante n'a pas de compte. Tout est inventé.
 enum FixturesFichesLot {
     typealias Reponse = ReponseSimulee
 
@@ -22,9 +22,19 @@ enum FixturesFichesLot {
           "personnes": [
             {"id": 11, "nom": "Camille EXEMPLE", "lien": "propriétaire", "lien_libelle": "Copropriétaire résident",
              "courriel": "camille@example.com", "telephone": "01 99 00 00 11",
-             "autres_lots": ["Cave 417"]}
+             "autres_lots": ["Cave 417"]},
+            {"id": 13, "nom": "Alix MODÈLE", "lien": "propriétaire", "lien_libelle": "Copropriétaire bailleur",
+             "courriel": "alix@example.com", "autres_lots": ["Logement 31"]}
           ],
-          "baux": [], "mandats": [], "acces": [], "affaires": [],
+          "baux": [], "mandats": [],
+          "acces": [
+            {"id": 11, "code": "A4F21C07", "type_acces": "vigik", "type_libelle": "Badge Vigik", "statut": "actif",
+             "statut_libelle": "Actif", "chez_locataire": false, "lot_id": 15, "lot_libelle": "Logement 15",
+             "porteur_id": 11, "porteur_nom": "Camille EXEMPLE, Alix MODÈLE", "porteur_rang": 1,
+             "porteurs": [{"id": 11, "nom": "Camille EXEMPLE"}, {"id": 13, "nom": "Alix MODÈLE"}],
+             "perimetre_libelle": "Bât. A", "cree_le": "2026-02-10T09:00:00Z"}
+          ],
+          "affaires": [],
           "documents": [{"id": 9, "titre": "Diagnostic du logement", "publie_le": "2026-05-04T09:00:00Z"}],
           "a_verifier": []
         }

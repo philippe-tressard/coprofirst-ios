@@ -52,6 +52,7 @@ final class BauxCSUITests: XCTestCase {
     func testLeConseilConfiePuisReprendUnBadge() throws {
         let app = ouvrirLesBaux(["-contrat", "3.36.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
         LancementCaptures.capturer("cs-baux-3-par-personne")
+        XCTAssertFalse(app.elementAcces("bail.bienvenue.5").exists, "3.36.0 : pas encore le message de bienvenue")
 
         let transferer = app.elementAcces("bail.acces.transferer")
         app.toucher(app.elementAcces("bail.acces.5"), jusqua: transferer)
@@ -77,6 +78,25 @@ final class BauxCSUITests: XCTestCase {
         app.toucher(app.elementAcces("bail.acces.6"), jusqua: encart)
         XCTAssertFalse(app.elementAcces("bail.acces.tout").exists, "le copropriétaire décide")
         LancementCaptures.capturer("cs-baux-6-lecture-seule")
+    }
+
+    /// Au contrat 3.38.0 (#760) : le message de bienvenue se publie une fois par personne, puis son bouton
+    /// disparaît ; en dessous, il ne s'offre pas.
+    @MainActor
+    func testLeConseilAccueilleUneFoisUnLocataire() throws {
+        let app = ouvrirLesBaux(["-contrat", "3.38.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        let bouton = app.elementAcces("bail.bienvenue.5")
+        XCTAssertFalse(app.elementAcces("bail.bienvenue.6").exists, "une personne, un bouton")
+        LancementCaptures.capturer("cs-baux-7-bienvenue")
+
+        let publier = app.elementAcces("bail.bienvenue.publier")
+        app.toucher(bouton, jusqua: publier)
+        XCTAssertTrue(
+            app.libelleAcces("Il annonce son nom et son bâtiment").apparait(), "ce qu'il annonce se dit avant")
+        LancementCaptures.capturer("cs-baux-8-bienvenue-feuille")
+        app.toucher(publier)
+        XCTAssertTrue(app.libelleAcces("Message de bienvenue publié").apparait())
+        XCTAssertTrue(bouton.disparait(), "il a servi")
     }
 
     @MainActor

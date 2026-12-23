@@ -157,6 +157,9 @@ struct Bail: Hashable, Sendable, Identifiable {
     var cleServie: String?
     /// Le conseil confie et reprend les badges de ce bail (`acces_par_le_conseil`) — absent : non.
     var accesParLeConseil = false
+    /// La personne a déjà son message de bienvenue, du conseil ou le sien (`bienvenue_publiee`, contrat
+    /// 3.38.0, #760) ; `nil` : la résidence ne le dit pas, et le geste se tait.
+    var bienvenuePubliee: Bool?
 
     /// `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#444) reste
     /// avec les baux en cours : il ne sort ni des lots loués ni de la vue par locataire (#450).

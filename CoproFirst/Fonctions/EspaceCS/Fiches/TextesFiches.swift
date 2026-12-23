@@ -102,6 +102,7 @@ enum TextesFiches {
     static var termine: String { Langue.texte("Terminé") }
     static var ouvertLe: String { Langue.texte("Ouvert le") }
     static var closLe: String { Langue.texte("Clos le") }
+    static var porteur: String { Langue.texte("Porteur") }
     static var auteur: String { Langue.texte("Auteur") }
     static var batiment: String { Langue.texte("Bâtiment") }
     static var tantiemes: String { Langue.texte("Tantièmes") }

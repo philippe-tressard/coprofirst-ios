@@ -276,6 +276,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postBailleurArrivantsBailIdTerminer` | — |
 | `postBailleurArrivantsBailIdRemettreAcces` | — |
 | `postBailleurArrivantsBailIdRendreAcces` | — |
+| `postBailleurArrivantsBailIdBienvenue` | — |
 | `postDelegations` | `OtherUserContent` |
 | `postDelegationsDelegationIdAccepter` | — |
 | `postDelegationsDelegationIdRevoquer` | — |

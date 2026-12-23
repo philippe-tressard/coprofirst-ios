@@ -24,14 +24,16 @@ enum FixturesArrivants {
            "locataire_nom_affiche": "Arrivant DU LOT 450", "locataire_telephone": "01 99 00 00 45",
            "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
            "notes": null, "cree_le": "2026-12-01T10:00:00Z", "mis_a_jour_le": "2026-12-01T10:00:00Z",
-           "objets": [], "locataire_cle": "nom:arrivant du lot 450", "acces_par_le_conseil": true},
+           "objets": [], "locataire_cle": "nom:arrivant du lot 450", "acces_par_le_conseil": true,
+           "bienvenue_publiee": false},
           {"id": 6, "lot_id": 15, "bailleur_id": null, "locataire_id": null, "locataire_nom": "du lot 450",
            "locataire_prenom": "Arrivant", "locataire_email": "arrivant.450@example.com",
            "locataire_nom_affiche": "Arrivant DU LOT 450", "locataire_telephone": "01 99 00 00 45",
            "date_entree": "2026-12-01", "date_sortie_prevue": "2027-11-30", "date_sortie_reelle": null,
            "statut": "actif", "notes": null, "cree_le": "2026-12-01T10:05:00Z",
            "mis_a_jour_le": "2026-12-01T10:05:00Z",
-           "objets": [], "locataire_cle": "nom:arrivant du lot 450", "acces_par_le_conseil": false}
+           "objets": [], "locataire_cle": "nom:arrivant du lot 450", "acces_par_le_conseil": false,
+           "bienvenue_publiee": false}
         ]
         """#
 
@@ -53,6 +55,10 @@ enum FixturesArrivants {
     /// 3.36.0, coprofirst#3934, #3936, #754).
     static let auDessus = AuDessusDuPlancher(
         schema: "BailArrivantOut", champs: ["locataire_cle", "acces_par_le_conseil"], contrat: "3.36.0")
+
+    /// La personne a déjà son message de bienvenue (contrat 3.38.0, coprofirst#3935, #760).
+    static let bienvenueAuDessus = AuDessusDuPlancher(
+        schema: "BailArrivantOut", champs: ["bienvenue_publiee"], contrat: "3.38.0")
 
     static let parSchema: [Reponse] = [
         Reponse(nom: "arrivantsSansBailleur", schema: "BailArrivantOut", json: sansBailleur),
@@ -83,7 +89,12 @@ final class BauxSimules: @unchecked Sendable {
 
     private func charges() throws -> [Bail] {
         if let baux { return baux }
-        let bailleurs = try FixturesAcces.bauxLus()
+        // La route du conseil dit de chaque bail si sa personne est accueillie ; celles du plancher le taisent.
+        let bailleurs = try FixturesAcces.bauxLus().map { bail in
+            var lu = bail
+            lu.bienvenuePubliee = false
+            return lu
+        }
         let orphelins = try FixturesArrivants.sansBailleurLus()
         sansBailleur = Set(orphelins.map(\.id))
         baux = orphelins + bailleurs
@@ -91,7 +102,13 @@ final class BauxSimules: @unchecked Sendable {
     }
 
     func plancher() throws -> [Bail] {
-        try verrou.withLock { try charges().filter { !sansBailleur.contains($0.id) } }
+        try verrou.withLock {
+            try charges().filter { !sansBailleur.contains($0.id) }.map { bail in
+                var lu = bail
+                lu.bienvenuePubliee = nil
+                return lu
+            }
+        }
     }
 
     func conseil() throws -> [Bail] { try verrou.withLock { try charges() } }
@@ -117,6 +134,7 @@ final class BauxSimules: @unchecked Sendable {
                     locataireNomServi: [arrivant.prenom, nom.uppercased()].compactMap { $0 }.joined(separator: " "))
                 neuf.poserLaCle()
                 neuf.accesParLeConseil = true
+                neuf.bienvenuePubliee = liste.accueillie(neuf)
                 prochain += 1
                 crees.append(neuf)
                 sansBailleur.insert(neuf.id)
@@ -153,6 +171,27 @@ final class BauxSimules: @unchecked Sendable {
             baux = liste
         }
     }
+
+    /// Une fois par PERSONNE, sur tous ses baux ; le second envoi est refusé, avec la phrase du serveur.
+    func accueillir(bail: Int) throws {
+        try verrou.withLock {
+            var liste = try charges()
+            guard let sien = liste.first(where: { $0.id == bail }) else { throw ErreurService.introuvable }
+            guard !liste.accueillie(sien) else {
+                throw ErreurService.refus(.init(phrase: "Le message de bienvenue de ce locataire a déjà été publié."))
+            }
+            for rang in liste.indices where liste[rang].cleLocataire == sien.cleLocataire {
+                liste[rang].bienvenuePubliee = true
+            }
+            baux = liste
+        }
+    }
+}
+
+extension [Bail] {
+    fileprivate func accueillie(_ bail: Bail) -> Bool {
+        contains { $0.cleLocataire == bail.cleLocataire && $0.bienvenuePubliee == true }
+    }
 }
 
 extension Bail {
@@ -163,14 +202,17 @@ extension Bail {
 }
 
 extension [Bail] {
-    /// Ce qu'une résidence sous le contrat 3.36.0 en sert : ni la personne, ni le geste (#754).
+    /// Ce qu'une résidence plus ancienne en sert : sous le contrat 3.36.0, ni la personne ni le geste sur ses
+    /// badges (#754) ; sous 3.38.0, rien de son message de bienvenue (#760).
     func servis(par installation: Installation) -> [Bail] {
-        guard !installation.sert(.accesDuBail) else { return self }
-        return map { bail in
-            var plancher = bail
-            plancher.cleServie = nil
-            plancher.accesParLeConseil = false
-            return plancher
+        map { bail in
+            var servi = bail
+            if !installation.sert(.accesDuBail) {
+                servi.cleServie = nil
+                servi.accesParLeConseil = false
+            }
+            if !installation.sert(.bienvenue) { servi.bienvenuePubliee = nil }
+            return servi
         }
     }
 }
@@ -202,6 +244,13 @@ extension ServiceSimule: ServiceArrivants {
         try await Task.sleep(for: .milliseconds(300))
         guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
         try BauxSimules.partage.terminer(bail: bail, le: jour)
+    }
+
+    func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool {
+        try await Task.sleep(for: .milliseconds(300))
+        guard installation.sert(.bienvenue) else { throw ErreurService.depuisLecture(404) }
+        try BauxSimules.partage.accueillir(bail: bail)
+        return auGroupe
     }
 }
 #endif

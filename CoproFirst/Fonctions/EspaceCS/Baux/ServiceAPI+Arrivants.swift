@@ -81,6 +81,18 @@ extension ServiceAPI: ServiceArrivants {
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }
     }
+
+    func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool {
+        let sortie = try await appeler {
+            try await client(installation.adresse).postBailleurArrivantsBailIdBienvenue(
+                path: .init(bailId: bail), body: .json(.init(partagerWhatsapp: auGroupe)))
+        }
+        switch sortie {
+        case .created(let cree): return try cree.body.json.whatsapp
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
 }
 
 /// Un bail tel que les deux familles de routes le servent : `BailOut` (bailleur et copropriétaire) et

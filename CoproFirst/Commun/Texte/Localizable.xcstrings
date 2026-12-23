@@ -3434,6 +3434,16 @@
         }
       }
     },
+    "Bienvenue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome"
+          }
+        }
+      }
+    },
     "Bientôt" : {
       "localizations" : {
         "en" : {
@@ -7574,6 +7584,16 @@
         }
       }
     },
+    "Il annonce son nom et son bâtiment à la résidence, sans courriel, téléphone ni numéro de lot. Il ne se publie qu'une fois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It announces their name and block to the residence, without e-mail, telephone or unit number. It can only be published once."
+          }
+        }
+      }
+    },
     "Il passera en « %@ » et sera lu comme les autres dossiers de cette catégorie, avec tout son fil : %@." : {
       "localizations" : {
         "en" : {
@@ -8670,6 +8690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The gold edge: a resolved case there feeds the maintenance log."
+          }
+        }
+      }
+    },
+    "Le message est publié sur le groupe WhatsApp de la copropriété." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The message is posted on the co-owned building's WhatsApp group."
           }
         }
       }
@@ -9960,6 +9990,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Message"
+          }
+        }
+      }
+    },
+    "Message de bienvenue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome message"
+          }
+        }
+      }
+    },
+    "Message de bienvenue publié" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome message published"
+          }
+        }
+      }
+    },
+    "Message de bienvenue publié. La diffusion WhatsApp est désactivée : rien n'y est parti." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome message published. WhatsApp sharing is turned off: nothing was sent there."
           }
         }
       }
@@ -11445,6 +11505,16 @@
         }
       }
     },
+    "Partager sur le groupe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share on the group"
+          }
+        }
+      }
+    },
     "Partager…" : {
       "localizations" : {
         "en" : {
@@ -11885,6 +11955,16 @@
         }
       }
     },
+    "Porteur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holder"
+          }
+        }
+      }
+    },
     "Poser la question" : {
       "localizations" : {
         "en" : {
@@ -12211,6 +12291,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recommended preselection"
+          }
+        }
+      }
+    },
+    "Publier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish"
+          }
+        }
+      }
+    },
+    "Publier le message de bienvenue de %@ dans le fil d'actualité ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish %@'s welcome message in the news feed?"
           }
         }
       }

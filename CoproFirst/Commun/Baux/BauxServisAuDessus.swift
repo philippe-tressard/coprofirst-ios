@@ -7,7 +7,9 @@ import Foundation
 /// Ce qu'un bail sert au-dessus du plancher, relu dans le corps servi (`CorpsServi.garder`) de
 /// `BailOut` et de `BailArrivantOut`, par numéro de bail (contrat 3.36.0, coprofirst#3934, #3936, #754) :
 /// - `locataire_cle` : la PERSONNE du locataire — ses baux forment un bloc, qu'il ait un compte ou non ;
-/// - `acces_par_le_conseil` (route du conseil seule) : le conseil confie et reprend les badges de ce bail.
+/// - `acces_par_le_conseil` (route du conseil seule) : le conseil confie et reprend les badges de ce bail ;
+/// - `bienvenue_publiee` (route du conseil seule, contrat 3.38.0, coprofirst#3935, #760) : la personne a déjà
+///   son message de bienvenue.
 struct BauxServisAuDessus: Sendable {
     private let parId: [Int: Champs]
 
@@ -20,11 +22,13 @@ struct BauxServisAuDessus: Sendable {
 
     func cle(_ id: Int) -> String? { parId[id]?.locataireCle?.nulSiVide }
     func accesParLeConseil(_ id: Int) -> Bool { parId[id]?.accesParLeConseil ?? false }
+    func bienvenuePubliee(_ id: Int) -> Bool? { parId[id]?.bienvenuePubliee }
 
     private struct Champs: Decodable, Sendable {
         let id: Int?
         let locataireCle: String?
         let accesParLeConseil: Bool?
+        let bienvenuePubliee: Bool?
     }
 }
 
@@ -37,6 +41,7 @@ extension Bail {
             var bail = Bail(servi)
             bail.cleServie = auDessus.cle(servi.id)
             bail.accesParLeConseil = auDessus.accesParLeConseil(servi.id)
+            bail.bienvenuePubliee = auDessus.bienvenuePubliee(servi.id)
             return bail
         }
     }

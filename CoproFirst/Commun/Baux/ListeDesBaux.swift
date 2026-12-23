@@ -34,7 +34,7 @@ struct ListeDesBaux: View {
                 NoteAcces(texte: archives ? TextesAcces.aucunBailTermine : TextesAcces.aucunBailActifPoint)
             } else {
                 ForEach(groupes, id: \.cle) { groupe in
-                    CarteDeLocataire(groupe: groupe, rendu: .location) { bail in
+                    CarteDeLocataire(groupe: groupe, rendu: .location, accueillir: accueil(groupe.baux[0])) { bail in
                         UnBail(
                             bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
                             gestes: gestes, historique: historique)
@@ -50,14 +50,23 @@ struct ListeDesBaux: View {
             .padding(.top, 4)
         }
     }
+
+    /// Accueillir la personne, au premier de ses baux : le serveur en déduit les autres.
+    private func accueil(_ premier: Bail) -> (() -> Void)? {
+        guard premier.aAccueillir, let accueillir = gestes?.accueillir else { return nil }
+        return { accueillir(premier) }
+    }
 }
 
-/// Ce que le conseil fait d'un bail : le corriger, ouvrir ses badges (#754), le terminer (#723).
+/// Ce que le conseil fait d'un bail : le corriger, ouvrir ses badges (#754), le terminer (#723) — et de sa
+/// personne : publier son message de bienvenue (#760).
 struct GestesDeBail {
     let corriger: (Bail) -> Void
     /// `nil` : la résidence ne sert pas les badges d'un bail au conseil.
     let acces: ((Bail) -> Void)?
     let terminer: (Bail) -> Void
+    /// `nil` : la résidence ne publie pas de message de bienvenue par le conseil.
+    var accueillir: ((Bail) -> Void)?
 }
 
 /// Un bail en entier, dans la carte de son locataire : statut, dates, notes, inventaire.

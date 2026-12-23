@@ -21,6 +21,9 @@ protocol ServiceArrivants: Sendable {
     func corriger(bail: Int, _ envoyee: CorrectionBail.Envoyee, dans installation: Installation) async throws
     /// POST /bailleur/arrivants/{bail_id}/terminer : `jour` (AAAA-MM-JJ), sinon le serveur prend aujourd'hui.
     func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws
+    /// POST /bailleur/arrivants/{bail_id}/bienvenue (porte `VersionContrat.bienvenue`) : publier le message de
+    /// bienvenue de la PERSONNE du bail, une fois. Rend s'il part au groupe : la case cochée n'est pas l'envoi.
+    func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool
 }
 
 extension ServiceArrivants {

@@ -21,7 +21,8 @@ import Testing
     @Test func laPorteSOuvreAuContratDesFiches() {
         #expect(!residence().sert(.fiches), "contrat inconnu : fermée")
         #expect(!residence(contrat: "3.32.0").sert(.fiches), "la démo en v4.22.0")
-        #expect(residence(contrat: "3.36.0").sert(.fiches))
+        #expect(!residence(contrat: "3.36.0").sert(.fiches), "sans l'auteur d'un dossier, requis (#755)")
+        #expect(residence(contrat: "3.38.0").sert(.fiches))
     }
 
     // MARK: - La recherche
@@ -109,6 +110,49 @@ import Testing
         #expect(acces.acces.type == .vigik)
         #expect(acces.acces.exceptionCS)
         #expect(acces.acces.commentaire == "Ouvre aussi le local vélos.")
+    }
+
+    // MARK: - Les personnes qu'une carte nomme (#755)
+
+    @Test func unLotPartageNommeSesCoproprietaires() throws {
+        let lot = try #require(try FixturesFichesPersonne.fiche(11)?.lots.first)
+        #expect(lot.coproprietaires.map(\.fiche) == [.personne(11), .personne(13)], "la personne comprise")
+        #expect(lot.noms.map(\.libelle).suffix(2) == [TextesFiches.coproprietaire, TextesFiches.coproprietaire])
+        #expect(NomDeFiche.ouvrables(lot.noms, depuis: .personne(11)))
+    }
+
+    /// Ni la personne qu'on lit, ni un nom sans compte ne s'ouvrent : la carte reste un seul lien.
+    @Test func ceQuiNeSOuvrePasLaisseLaCarteEntiere() {
+        let noms = [PersonneDeFiche(compte: 11, nom: "Camille EXEMPLE"), PersonneDeFiche(nom: "Désirée MODÈLE")]
+            .map { NomDeFiche(libelle: TextesFiches.occupant, personne: $0) }
+        #expect(!NomDeFiche.ouvrables(noms, depuis: .personne(11)))
+        #expect(NomDeFiche.ouvrables(noms, depuis: .lot(15)))
+        #expect(!NomDeFiche.ouvrables([], depuis: .lot(15)))
+    }
+
+    @Test func chaquePorteurDUnBadgeALaSienne() throws {
+        var acces = try #require(try FixturesFichesLot.fiche(15)?.acces.first)
+        #expect(acces.porteurs.map(\.nom) == ["Camille EXEMPLE", "Alix MODÈLE"])
+        #expect(acces.cible(.porteur) == nil, "à deux, la carte n'en choisit pas un")
+        #expect(acces.noms(.porteur).count == 2)
+        #expect(acces.cible(.lot) == .lot(15) && acces.noms(.lot).count == 2)
+
+        acces.porteurs = [PersonneDeFiche(compte: 13, nom: "Alix MODÈLE")]
+        #expect(acces.cible(.porteur) == .personne(13), "le seul nommé, pas celui de `porteur_id`")
+        #expect(acces.noms(.porteur).isEmpty)
+
+        acces.porteurs = []
+        #expect(acces.cible(.porteur) == .personne(11), "sans liste : `porteur_id`")
+        #expect(acces.noms(.lot).isEmpty, "le nom servi reste dans la carte")
+    }
+
+    @Test func lAuteurDUnDossierMeneASaFiche() throws {
+        let dossier = try #require(try FixturesFichesPersonne.fiche(11)?.dossiers.first)
+        #expect(dossier.auteur?.fiche == .personne(12))
+        let sansNom = Components.Schemas.AffaireFiche(
+            auteur: .init(nom: ""), auteurNom: "Désirée MODÈLE", creeLe: .now, id: 1, numero: "A-1",
+            statut: "ouvert", titre: "Fuite")
+        #expect(DossierDeFiche(sansNom).auteur == PersonneDeFiche(nom: "Désirée MODÈLE"), "le nom servi, sans lien")
     }
 
     @Test func leLotDitSonEtageEntierEtSesTantiemes() throws {

@@ -42,6 +42,8 @@ POINTS_COMMUNS = {
     r"notifications\.toutSelectionner": "app.basculerAuLibelle(bouton, vers: \"Tout désélectionner\") (AttenteEtat.swift, #708)",
     # #744 : « Renouvellements » du Reporting perdu sous charge (run 51198984614), le mode resté.
     r"reporting\.mode\.[\w-]+": "app.toucher(mode, jusqua: ce que montre le mode) (#744)",
+    # #762 : l'accord perdu sous charge (run 51320610027), la feuille restée et la connexion jamais partie.
+    r"confirmationHote\.confirmer": "ConfirmationHoteUITests.confirmer(app, jusqua: ce que montre la suite) (#762)",
 }
 #: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
 #: décide sur leur état (`app.retenir`) — ou, pour un menu, sur son choix (`app.choisir`).
