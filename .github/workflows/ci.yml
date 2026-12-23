@@ -267,7 +267,7 @@ jobs:
         ${{ github.event_name == 'push' && format('ci-interface-main-{0}', matrix.lot)
         || format('ci-interface-{0}-{1}', github.run_id, matrix.lot) }}
       cancel-in-progress: false
-    # Les tests d'interface font ~198 min en médiane (30/11/2026) : six lots, chacun sous BUDGET_LOT.
+    # Les tests d'interface font ~187 min en médiane (23/12/2026) : six lots, chacun sous BUDGET_LOT.
     timeout-minutes: 70
     strategy:
       fail-fast: false
@@ -279,25 +279,25 @@ jobs:
       # (BarreLaterale, ListeEtFiche, Carnet) restent au dernier lot, où l'iPhone les saute :
       # elles se jouent dans l'échantillon iPad (job echantillons), que verifier-ci.py tient (#350).
       # Répartis sur la MÉDIANE de chaque classe (somme des médianes par lot), lue dans les
-      # journaux de dix runs verts du 10 au 13/12/2026 : 27, 24, 26, 27, 25 et 24 min. Les lots
-      # 3, 4 et 6 pesaient 32, 32 et 29, les lots 1 et 5 16 et 20 (#610) : AffairesUITests et
-      # SondageUITests passent au lot 1, EspaceCSUITests au lot 5 ; l'équilibre se juge chaque
-      # jour (scripts/equilibre_lots.py). Avant : #243, #301, #286, #412, #492 (git log -L).
+      # journaux de dix runs verts du 21 au 23/12/2026 : 30, 31, 31, 32, 33 et 30 min. Les lots
+      # 3 et 6 pesaient 39 chacun, les lots 2 et 5 24 et 25 (#749) : PrestatairesAffaireUITests
+      # passe au lot 5, ApercusSaisieUITests au lot 2, PasskeyUITests au lot 4 ; l'équilibre se
+      # juge chaque jour (scripts/equilibre_lots.py). Avant : #243 à #492, #610 (git log -L).
       # Un lot ajouté = une entrée de la matrice et un LOT_ de plus (#243).
       LOT_1: >-
         SuppressionCompteUITests DelegationsCSUITests NatureUITests LiensUITests EcheanceUITests
         AffairesUITests SondageUITests
       LOT_2: >-
         SaisieAffaireUITests GrandTexteUITests ConfirmationHoteUITests
-        LogoResidenceUITests PiecesJointesUITests TelevisionsUITests
+        LogoResidenceUITests PiecesJointesUITests TelevisionsUITests ApercusSaisieUITests
       LOT_3: >-
-        CartesDuFilUITests PrestatairesAffaireUITests ParcoursUITests PushUITests VitrineUITests
-        AccesUITests
+        CartesDuFilUITests ParcoursUITests PushUITests VitrineUITests AccesUITests
       LOT_4: >-
         AdminUITests HistoriqueUITests AvisReglementUITests RetourUITests ProtectionUITests
-        ModerationUITests
+        ModerationUITests PasskeyUITests
       LOT_5: >-
         PrestatairesUITests HorsLigneUITests ResidenceUITests ConnexionUITests EspaceCSUITests
+        PrestatairesAffaireUITests
       # Minutes de l'étape de tests : sous le plafond du job (70), pour qu'un lot qui grossit
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les tests, plus 5 à 7 min de mise en route (simulateur, app et
