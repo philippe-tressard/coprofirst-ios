@@ -5,19 +5,19 @@ import SwiftUI
 
 /// Des baux, actifs ou archives, une carte par locataire et l'inventaire de chaque bail
 /// (`OngletGestionLocative.svelte`). Écrite une fois pour les deux écrans du site qui l'emploient
-/// (#744, coprofirst#3918) : « Gestion locative » de Mes lots & accès, les baux de CE compte, en
-/// lecture (coprofirst#2507) ; « Baux » de l'Espace CS, ceux de la résidence, avec les gestes du
+/// (#744, coprofirst#3918) : « Gestion locative » de Mes lots & accès, les baux de CE compte, dont il
+/// remet et reprend les badges (#770) ; « Baux » de l'Espace CS, ceux de la résidence, avec les gestes du
 /// conseil (`gestes`). Le mode est un paramètre, jamais le rôle de qui regarde — comme le site.
 struct ListeDesBaux: View {
     let baux: [Bail]
     /// Les lots que l'écran connaît, pour nommer celui d'un bail ; un lot inconnu ne se nomme pas.
     let lots: [LotDuCompte]
-    /// Les gestes du conseil sur un bail (#723) ; `nil` : lecture seule, les gestes restent au site.
+    /// Les gestes du conseil sur un bail (#723) ; `nil` : ils restent au site.
     var gestes: GestesDeBail?
     /// L'historique plié sous chaque bail (#754, #767) ; `nil` : la résidence ne le sert pas, ou la feuille des
     /// accès le montre déjà (Espace CS sous le contrat 4.5.0). Celui du bail ouvre aussi les baux supprimés.
     var historique: HistoriqueSousLeBail?
-    /// Les badges sous chaque bail en cours (#756) ; `nil` : l'écran ne les lit pas.
+    /// Les badges de chaque bail en cours, et leurs gestes (#756, #770) ; `nil` : la résidence ne les sert pas.
     var badges: BadgesSousLesBaux?
     @State private var archives = false
     @Environment(\.palette) private var palette
@@ -39,7 +39,8 @@ struct ListeDesBaux: View {
                     CarteDeBaux(locataire: groupe, rendu: .location, accueillir: accueil(groupe.baux[0])) { bail in
                         BlocDeBail(
                             bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
-                            gestes: gestes, historique: historique, badges: badges?.badges.etat.acces(bail.id)
+                            gestes: gestes, historique: historique, badges: badges?.badges.etat.acces(bail.id),
+                            confies: badges
                         ) {
                             if let badges, bail.enCours { BadgesDuBail(bail: bail, sous: badges) }
                         }
@@ -50,7 +51,7 @@ struct ListeDesBaux: View {
                 BauxSupprimes(historiques: historiques, version: baux.map(\.id))
             }
             Text(
-                gestes.map { TextesArrivants.gestesSurLeSite(accesDansLApp: $0.acces != nil) }
+                gestes.map { _ in TextesArrivants.gestesSurLeSite(accesDansLApp: badges != nil) }
                     ?? TextesAcces.gestesLocationSurLeSite
             )
             .font(.footnote)
@@ -66,12 +67,10 @@ struct ListeDesBaux: View {
     }
 }
 
-/// Ce que le conseil fait d'un bail : le corriger, ouvrir ses badges (#754), le terminer (#723) — et de sa
+/// Ce que le conseil fait d'un bail : le corriger, le terminer (#723) — et de sa
 /// personne : publier son message de bienvenue (#760).
 struct GestesDeBail {
     let corriger: (Bail) -> Void
-    /// `nil` : la résidence ne sert pas les badges d'un bail au conseil.
-    let acces: ((Bail) -> Void)?
     let terminer: (Bail) -> Void
     /// `nil` : la résidence ne publie pas de message de bienvenue par le conseil.
     var accueillir: ((Bail) -> Void)?
@@ -88,6 +87,8 @@ struct BlocDeBail<Details: View>: View {
     let historique: HistoriqueSousLeBail?
     /// Les badges que `details` affiche : l'historique resté ouvert se relit quand ils bougent.
     var badges: [AccesDuBail]?
+    /// Les badges et ce qu'en fait celui qui les tient ; `nil` au locataire : il les lit, sans geste.
+    var confies: BadgesSousLesBaux?
     @ViewBuilder let details: () -> Details
     @Environment(\.palette) private var palette
 
@@ -115,32 +116,35 @@ struct BlocDeBail<Details: View>: View {
             }
             details()
             Inventaire(objets: bail.objets)
-            if let historique { HistoriqueSousUnBail(bail: bail, historique: historique, badges: badges) }
-            if let gestes { boutons(gestes) }
+            if let historique {
+                HistoriqueSousUnBail(
+                    bail: bail, historique: historique, badges: badges,
+                    version: confies?.badges.version ?? 0)
+            }
+            if gestes != nil || (confies != nil && bail.enCours) { boutons }
         }
     }
 }
 
 extension BlocDeBail {
     /// Les gestes du bail ; au grand texte, ils passent à la ligne.
-    private func boutons(_ gestes: GestesDeBail) -> some View {
+    private var boutons: some View {
         RangeesQuiPassent(espacement: 16) {
-            Button { gestes.corriger(bail) } label: { cible(TextesArrivants.corriger) }
-                .accessibilityIdentifier("bail.corriger.\(bail.id)")
+            if let gestes {
+                Button { gestes.corriger(bail) } label: { LibelleDeGeste(titre: TextesArrivants.corriger) }
+                    .accessibilityIdentifier("bail.corriger.\(bail.id)")
+            }
             if bail.enCours {
-                if let acces = gestes.acces {
-                    Button { acces(bail) } label: { cible(TextesAccesDuBail.acces) }
-                        .accessibilityIdentifier("bail.acces.\(bail.id)")
-                }
-                Button(role: .destructive) { gestes.terminer(bail) } label: { cible(TextesArrivants.terminer) }
+                if let confies { BoutonsDesBadges(bail: bail, sous: confies) }
+                if let gestes {
+                    Button(role: .destructive) { gestes.terminer(bail) } label: {
+                        LibelleDeGeste(titre: TextesArrivants.terminer)
+                    }
                     .accessibilityIdentifier("bail.terminer.\(bail.id)")
+                }
             }
         }
         .font(.subheadline.weight(.semibold))
-    }
-
-    private func cible(_ titre: String) -> some View {
-        Text(titre).multilineTextAlignment(.leading).frame(minHeight: Mise.cible)
     }
 }
 

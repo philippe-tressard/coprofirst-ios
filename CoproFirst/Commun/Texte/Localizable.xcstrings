@@ -92,6 +92,26 @@
         }
       }
     },
+    "%@ accès affecté automatiquement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ access item assigned automatically"
+          }
+        }
+      }
+    },
+    "%@ accès affectés automatiquement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ access items assigned automatically"
+          }
+        }
+      }
+    },
     "%@ accès confié" : {
       "localizations" : {
         "en" : {
@@ -1584,6 +1604,16 @@
         }
       }
     },
+    "Affecter automatiquement les accès recommandés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assign the recommended access automatically"
+          }
+        }
+      }
+    },
     "Afficher le mot de passe" : {
       "localizations" : {
         "en" : {
@@ -2170,6 +2200,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your landlord has not entrusted any access to you yet."
+          }
+        }
+      }
+    },
+    "Aucun accès remis : la liste a changé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No access items handed over: the list has changed"
+          }
+        }
+      }
+    },
+    "Aucun accès à affecter automatiquement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No access to assign automatically"
           }
         }
       }
@@ -7210,6 +7260,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filter what needs checking"
+          }
+        }
+      }
+    },
+    "Filtrer lots source :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter source units:"
           }
         }
       }
@@ -18191,6 +18251,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "🛡️ Insurance"
+          }
+        }
+      }
+    },
+    "🪄 Auto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🪄 Auto"
           }
         }
       }

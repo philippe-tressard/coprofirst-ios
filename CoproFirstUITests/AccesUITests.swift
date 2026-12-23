@@ -117,13 +117,29 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(app.libelleAcces("A4F21C07").exists, "les autres accès restent là")
     }
 
-    /// Au contrat 3.41.0 (#756), le bailleur lit les badges sous chacun de ses baux, sans geste.
+    /// Au contrat 3.41.0 (#770), le bailleur reprend un badge sous son bail, « 🪄 Auto » le remet, et la feuille
+    /// « 🔑 Accès » montre ceux de tous ses lots, qu'un filtre cache sans les décocher.
     @MainActor
-    func testLeBailleurLitLesBadgesSousSesBaux() throws {
+    func testLeBailleurReprendEtRemetUnBadgeSousSonBail() throws {
         let app = ouvrirAcces(["-compte", "bailleur", "-contrat", "3.41.0"])
-        app.toucher(app.elementAcces("onglet.location"), jusqua: app.elementAcces("bail.badges.3"))
-        XCTAssertFalse(app.elementAcces("bail.badge.3.vigik-14.rendre").exists, "en lecture")
+        let rendre = app.elementAcces("bail.badge.3.vigik-14.rendre")
+        let remettre = app.elementAcces("bail.badge.3.vigik-14.remettre")
+        app.toucher(app.elementAcces("onglet.location"), jusqua: rendre)
         app.capturerAcces("acces-location-badges", dans: self)
+        app.toucher(rendre, jusqua: remettre)
+        XCTAssertTrue(app.libelleAcces("A4F21C09 rendu au bailleur").apparait())
+        app.toucher(app.elementAcces("bail.auto.3"), jusqua: rendre)
+        XCTAssertTrue(app.libelleAcces("1 accès affecté automatiquement").apparait(), "ce que le serveur a remis")
+
+        let logement = app.elementAcces("bail.acces.lot.15")
+        app.toucher(app.elementAcces("bail.acces.3"), jusqua: logement)
+        app.capturerAcces("acces-location-feuille", dans: self)
+        app.toucher(app.elementAcces("bail.acces.vigik-11"), jusqua: app.elementAcces("bail.acces.transferer"))
+        app.retenir(app.elementAcces("bail.acces.lot.450"))
+        XCTAssertTrue(app.elementAcces("bail.acces.vigik-11").disparait(), "caché par le filtre")
+        XCTAssertTrue(app.elementAcces("bail.acces.telecommande-21").exists, "celui du lot retenu")
+        XCTAssertTrue(app.elementAcces("bail.acces.transferer").exists, "toujours retenu")
+        app.capturerAcces("acces-location-filtre", dans: self)
     }
 
     /// Au contrat 4.5.0 (#767), le bailleur lit sous chaque bail ce qui s'y est fait, et les baux supprimés aux
@@ -227,6 +243,8 @@ extension AccesUITests {
         app.toucher(app.tabBars.firstMatch.buttons["Accès"], jusqua: app.elementAcces("bail.gestes.3"))
         LancementCaptures.capturer("acces-locataire-1-lots-loues")
         XCTAssertTrue(app.libelleAcces("Sacha EXEMPLE").exists, "son propriétaire")
+        XCTAssertFalse(app.elementAcces("bail.acces.3").exists, "le locataire lit ses badges, sans geste (#770)")
+        XCTAssertFalse(app.elementAcces("bail.auto.3").exists)
         let historique = app.elementAcces("bail.gestes.3")
         app.deplier(historique)
         XCTAssertTrue(app.elementDisant("bail.geste", "Bail corrigé").apparait())

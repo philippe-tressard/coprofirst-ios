@@ -114,21 +114,26 @@ enum FixturesHistoriqueDuBail {
 }
 
 extension ServiceSimule: ServiceHistoriqueDuBail {
-    /// Le bail 5 est celui dont le conseil déplace les badges : ses gestes sont ses remises, comme le serveur les
-    /// fond dans l'historique du bail — aucun tant que rien n'a bougé.
+    /// Les badges qu'on déplace s'écrivent en tête de l'historique du bail, comme le serveur les y fond : au conseil,
+    /// le bail 5 n'a que ses remises — aucune tant que rien n'a bougé ; au bailleur, elles précèdent ses gestes (#770).
     func historiqueDuBail(_ bail: Int, vuPar lecteur: LecteurDesBaux, dans installation: Installation) async throws
         -> [GesteDuBail] {
         try await repondreAuHistorique(installation)
         switch (lecteur, bail) {
-        case (.conseil, 5):
-            return try BadgesSimules.partage.historique(bail: bail).map { remise in
-                let type = remise.type == "vigik" ? "Vigik" : "Télécommande"
-                let fait = remise.geste == "remis" ? "remis au locataire" : "rendu"
-                return GesteDuBail(texte: "\(type) \(remise.code) : \(fait)", auteur: remise.auteur, le: remise.le)
-            }
+        case (.conseil, 5): return try remises(bail)
+        case (.bailleur, _):
+            return try remises(bail) + FixturesHistoriqueDuBail.lus(FixturesHistoriqueDuBail.gestes)
         case (.locataire, 3): return try FixturesHistoriqueDuBail.lus(FixturesHistoriqueDuBail.gestesDuLocataire)
         case (.locataire, _): return []
         default: return try FixturesHistoriqueDuBail.lus(FixturesHistoriqueDuBail.gestes)
+        }
+    }
+
+    private func remises(_ bail: Int) throws -> [GesteDuBail] {
+        try BadgesSimules.partage.historique(bail: bail).map { remise in
+            let type = remise.type == "vigik" ? "Vigik" : "Télécommande"
+            let fait = remise.geste == "remis" ? "remis au locataire" : "rendu"
+            return GesteDuBail(texte: "\(type) \(remise.code) : \(fait)", auteur: remise.auteur, le: remise.le)
         }
     }
 

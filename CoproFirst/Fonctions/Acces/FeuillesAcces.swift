@@ -6,10 +6,23 @@ import SwiftUI
 /// Les deux gestes d'accès (`FormulairesAcces.svelte`), chacun dans sa feuille :
 /// « Nouvel accès » DEMANDE au syndic ce qu'on n'a pas, « Déclarer » SIGNALE ce
 /// qu'on détient déjà.
-enum FeuilleAcces: String, Identifiable {
+enum FeuilleAcces: Identifiable {
     case demander, declarer
+    /// Les badges d'un bail du bailleur (#770).
+    case acces(Bail)
 
-    var id: String { rawValue }
+    /// Les badges et leur historique tiennent mal dans une mi-hauteur.
+    var pleine: Bool {
+        if case .acces = self { true } else { false }
+    }
+
+    var id: String {
+        switch self {
+        case .demander: "demander"
+        case .declarer: "declarer"
+        case .acces(let bail): "acces-\(bail.id)"
+        }
+    }
 }
 
 /// « Nouvelle demande d'accès » : type, un de SES lots, quantité, motif.

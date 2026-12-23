@@ -55,9 +55,9 @@ struct AccesView: View {
                 ToolbarItem(placement: .topBarLeading) { menuGestes }
             }
         }
-        .sheet(item: $feuille, onDismiss: { etat.avis.feuilleFermee() }, content: { quoi in
+        .sheet(item: $feuille, onDismiss: { feuilleFermee(service) }, content: { quoi in
             feuilleDe(quoi, service: service)
-                .feuilleACrans()
+                .feuilleACrans(pleine: quoi.pleine)
         })
         .avisEphemere(etat.avis)
         .task { await charger(service) }
@@ -87,8 +87,7 @@ struct AccesView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     versLesBauxDeLaResidence
                     ListeDesBaux(
-                        baux: etat.baux, lots: etat.lots, historique: historique,
-                        badges: BadgesSousLesBaux(badges: etat.badges, installation: contexte.installation))
+                        baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux)
                 }
             default:
                 VStack(alignment: .leading, spacing: 16) {
@@ -99,6 +98,20 @@ struct AccesView: View {
                 }
             }
         }
+    }
+
+    /// Les badges de ses baux, que le bailleur remet et reprend (#770), derrière leur porte (contrat 3.36.0).
+    private var accesDesBaux: BadgesSousLesBaux? {
+        BadgesSousLesBaux(
+            parcours.service, badges: etat.badges, tenusPar: .bailleur, dans: contexte.installation, avis: etat.avis
+        ) { feuille = .acces($0) }
+    }
+
+    /// Les badges se lisent sous les baux et se déplacent dans la feuille : elle fermée, ils se relisent.
+    private func feuilleFermee(_ service: any ServiceAcces) {
+        etat.avis.feuilleFermee()
+        guard onglet == "location" else { return }
+        Task { await etat.relireLesBadges(contexte.installation, avec: service) }
     }
 
     /// Ce qui s'est fait sur un bail (#767) ; d'une résidence qui ne le sert pas, qui a remis ou repris ses badges
@@ -164,6 +177,8 @@ struct AccesView: View {
                 etat.avis.direApresFermeture($0)
                 versionAcces += 1
             }
+        case .acces(let bail):
+            if let accesDesBaux { AccesDuBailView(bail: bail, sous: accesDesBaux) }
         }
     }
 

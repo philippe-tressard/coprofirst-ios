@@ -3,14 +3,16 @@
 
 import SwiftUI
 
-/// « Accès — … » (`ModaleAccesBail.svelte`, #754, coprofirst#3934) : les badges et télécommandes du lot
-/// d'un bail, que le conseil confie au locataire ou reprend, et leur historique. Les recommandés sont
-/// retenus d'office, comme « 🪄 Auto » du site : un toucher suffit. Un copropriétaire inscrit sur le lot
-/// décide seul : la feuille se lit alors sans geste (`acces_par_le_conseil`, servi).
+/// « Accès — … » (`ModaleAccesBail.svelte`, #754, #770, coprofirst#3934) : les badges et télécommandes qu'un bail
+/// peut recevoir, qu'on confie au locataire ou reprend, et leur historique. Le bailleur y choisit parmi TOUS ses
+/// lots, qu'il filtre ; le conseil, parmi ceux du lot. Les recommandés sont retenus d'office : un toucher suffit. Au
+/// conseil, un copropriétaire inscrit sur le lot décide seul : la feuille se lit alors sans geste
+/// (`LecteurDuBail.decide`).
 struct AccesDuBailView: View {
     let bail: Bail
-    let installation: Installation
-    let service: any ServiceAccesDuBail
+    let sous: BadgesSousLesBaux
+    /// Les lots retenus du filtre : ce qui s'AFFICHE, jamais ce qui est coché. Gardé d'une relecture à l'autre.
+    @State private var lots: Set<Int> = []
     @State private var choix: ChoixDesAcces?
     @State private var erreur: String?
     @State private var envoi = false
@@ -21,6 +23,9 @@ struct AccesDuBailView: View {
     @Environment(\.dismiss) private var fermer
     @Environment(\.palette) private var palette
 
+    private var service: any ServiceAccesDuBail { sous.service }
+    private var installation: Installation { sous.installation }
+
     var body: some View {
         FeuilleDeSaisie(titre: TextesAccesDuBail.titre(bail.nomLocataire), erreur: erreur) {
             if let choix {
@@ -30,7 +35,7 @@ struct AccesDuBailView: View {
             }
             Section {
                 HistoriqueDesBadges(version: version) {
-                    try await service.historique(bail: bail.id, vuPar: .conseil, dans: installation)
+                    try await service.historique(bail: bail.id, vuPar: sous.lecteur, dans: installation)
                 }
             }
         } barre: {
@@ -60,11 +65,12 @@ struct AccesDuBailView: View {
             }
             .listRowBackground(Color.clear)
         }
+        if choix.lotsSource.count > 1 { filtre(choix.lotsSource) }
         Section {
             if choix.liste.isEmpty {
                 Text(TextesAccesDuBail.aucun).font(.subheadline).foregroundStyle(palette.textMuted)
             }
-            ForEach(choix.liste) { acces in
+            ForEach(choix.visibles(lots)) { acces in
                 LigneACocher(
                     coche: choix.retenable(acces) ? choix.retenus.contains(acces.id) : nil,
                     identifiant: "bail.acces.\(acces.id)", basculer: { self.choix?.basculer(acces) },
@@ -89,6 +95,24 @@ struct AccesDuBailView: View {
         }
     }
 
+    /// « Filtrer lots source » : plusieurs à la fois, aucun les montre tous.
+    private func filtre(_ sources: [LotSource]) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(TextesAccesDuBail.filtrerLesLots).font(.subheadline).foregroundStyle(palette.textMuted)
+                FlowCapsules {
+                    ForEach(sources) { lot in
+                        Pastille(libelle: lot.libelle, retenue: lots.contains(lot.id)) {
+                            withAnimation(.snappy) { lots.formSymmetricDifference([lot.id]) }
+                        }
+                        .accessibilityIdentifier("bail.acces.lot.\(lot.id)")
+                    }
+                }
+            }
+            .sensoryFeedback(.selection, trigger: lots)
+        }
+    }
+
     /// Ce que la sélection permet, sous le pouce : récupérer, transférer.
     @ViewBuilder private var gestes: some View {
         if let aRecuperer = choix?.aRecuperer, !aRecuperer.isEmpty {
@@ -100,8 +124,10 @@ struct AccesDuBailView: View {
         if let aTransferer = choix?.aTransferer, !aTransferer.isEmpty {
             Button(TextesAccesDuBail.transferer(aTransferer.count)) {
                 agir {
-                    try await service.remettre(BadgesDesignes(aTransferer), bail: bail.id, dans: installation)
-                    return PhraseAvis(texte: TextesAccesDuBail.transferes)
+                    TextesAccesDuBail.transferes(
+                        try await service.remettre(
+                            BadgesDesignes(aTransferer), bail: bail.id, par: sous.lecteur, dans: installation
+                        ).count)
                 }
             }
             .fontWeight(.semibold)
@@ -111,7 +137,10 @@ struct AccesDuBailView: View {
     }
 
     private func rendre(_ badges: BadgesDesignes?) {
-        agir { TextesAcces.recuperes(try await service.rendre(badges, bail: bail.id, dans: installation).count) }
+        agir {
+            TextesAcces.recuperes(
+                try await service.rendre(badges, bail: bail.id, par: sous.lecteur, dans: installation).count)
+        }
     }
 
     /// Le geste, la phrase qui suit sa réponse, puis la relecture : la réponse du serveur ne redit pas ce qui reste
@@ -120,23 +149,19 @@ struct AccesDuBailView: View {
         envoi = true
         Task {
             defer { envoi = false }
-            do {
-                avis.dire(try await geste())
-                version += 1
-                await lire()
-            } catch {
-                avis.dire(ErreurService.depuis(error).phrase, ton: .error)
-            }
+            guard await avis.annoncer(geste) else { return }
+            version += 1
+            await lire()
         }
     }
 
     /// Un échec se dit AVANT le vide : « aucun badge » ne s'affirme que lu.
     private func lire() async {
         do {
-            let liste = try await service.accesDuLot(bail: bail.id, dans: installation)
+            let liste = try await service.acces(bail: bail.id, vuPar: sous.lecteur, dans: installation)
             withAnimation(.snappy) {
                 choix = ChoixDesAcces(
-                    bail: BailDesBadges(bail, dans: installation), lectureSeule: !bail.accesParLeConseil,
+                    bail: BailDesBadges(bail, dans: installation), lectureSeule: !sous.lecteur.decide(bail),
                     liste: liste, preselection: choix == nil)
                 erreur = nil
             }
@@ -146,7 +171,7 @@ struct AccesDuBailView: View {
     }
 }
 
-/// Un badge du lot : son code, le lot d'où il vient, son état, où il est.
+/// Un badge : son code, le lot d'où il vient, son état, où il est.
 private struct LigneAccesDuBail: View {
     let acces: AccesDuBail
     @Environment(\.palette) private var palette

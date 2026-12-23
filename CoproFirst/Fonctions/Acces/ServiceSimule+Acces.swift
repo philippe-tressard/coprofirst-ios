@@ -62,7 +62,9 @@ extension ServiceSimule: ServiceAcces {
 
     func recupererAcces(bail: Int, dans installation: Installation) async throws -> [AccesDetenu] {
         try await Task.sleep(for: .milliseconds(300))
-        return try AccesSimules.partage.recuperer(bail: bail)
+        let revenus = try AccesSimules.partage.recuperer(bail: bail)
+        try BadgesSimules.partage.noter(revenus, geste: "rendu", bail: bail)
+        return revenus
     }
 
     func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, dans installation: Installation)
@@ -132,28 +134,46 @@ final class AccesSimules: @unchecked Sendable {
         }
     }
 
-    /// « Tout récupérer » : les accès du bail reviennent au bailleur (`chez_locataire` retombe) — la
-    /// vue par locataire doit les voir partir (#722). Rend ceux qui sont revenus.
-    func recuperer(bail: Int) throws -> [AccesDetenu] {
-        let rendus = try (detenus(.vigik) + detenus(.telecommande)).filter { $0.bailId == bail }
-        for acces in rendus {
-            changer(acces) {
-                $0.chezLocataire = false
-                $0.bailId = nil
+    /// Les accès du bail reviennent au bailleur (`chez_locataire` retombe) — ceux que `designes` nomme, tous à
+    /// `nil` : la vue par locataire doit les voir partir (#722). Rend ceux qui sont revenus.
+    func recuperer(_ designes: BadgesDesignes? = nil, bail: Int) throws -> [AccesDetenu] {
+        try tous().filter { $0.bailId == bail && (designes?.contient($0.type, $0.id) ?? true) }
+            .map { acces in
+                changer(acces) {
+                    $0.chezLocataire = false
+                    $0.bailId = nil
+                }
+                var revenu = acces
+                revenu.chezLocataire = false
+                revenu.bailId = nil
+                return revenu
             }
-        }
-        return rendus
     }
+
+    /// Remis au locataire du bail (#770) : un accès qui ne peut pas partir est refusé, avec la raison du serveur.
+    func remettre(_ designes: BadgesDesignes, a bail: Bail) throws -> [AccesDetenu] {
+        let choisis = try tous().filter { designes.contient($0.type, $0.id) }
+        if let motif = choisis.lazy.compactMap({ AccesDuBail($0, pour: bail).motif }).first {
+            throw ErreurService.refus(.init(phrase: motif))
+        }
+        return choisis.map { acces in
+            var parti = acces
+            parti.chezLocataire = true
+            parti.bailId = bail.id
+            changer(acces) { $0 = parti }
+            return parti
+        }
+    }
+
+    /// Tous ses accès, de TOUS ses lots, jugés pour ce bail : « …/baux/{id}/acces » (#770).
+    func candidats(pour bail: Bail) throws -> [AccesDuBail] { try tous().map { AccesDuBail($0, pour: bail) } }
 
     /// Ceux d'un bail et ceux du lot, tels que « …/acces-des-baux » les sert sous lui (#756).
     func sousLeBail(_ bail: Bail) throws -> [AccesDuBail] {
-        try (detenus(.vigik) + detenus(.telecommande)).filter { $0.lotId == bail.lotId || $0.bailId == bail.id }.map {
-            AccesDuBail(
-                numero: $0.id, type: $0.type, code: $0.code, statut: $0.statut, lotId: $0.lotId, lot: $0.lotLibelle,
-                chezLocataire: $0.chezLocataire ?? false, bailId: $0.bailId, transferable: $0.statut == "actif",
-                recommande: false)
-        }
+        try candidats(pour: bail).filter { $0.lotId == bail.lotId || $0.bailId == bail.id }
     }
+
+    private func tous() throws -> [AccesDetenu] { try detenus(.vigik) + detenus(.telecommande) }
 
     /// Elle a rendu l'accès : sa fiche s'efface ; sans personne, rien (204 quand même).
     func reprendre(_ acces: AccesDetenu, porteOuverte: Bool) throws {
@@ -183,6 +203,20 @@ final class AccesSimules: @unchecked Sendable {
                 }
             }
         }
+    }
+}
+
+extension AccesDuBail {
+    /// Le jugement du serveur (`motif_non_transferable`, `recommande`) sur un accès du bailleur ; les baux simulés
+    /// portent sur des logements, qui reçoivent Vigik et télécommandes.
+    init(_ acces: AccesDetenu, pour bail: Bail) {
+        let chez = acces.chezLocataire ?? false
+        var motif = acces.statut == "actif" ? nil : "Accès inactif"
+        if motif == nil, chez, acces.bailId != bail.id { motif = "Déjà affecté à un autre bail" }
+        self.init(
+            numero: acces.id, type: acces.type, code: acces.code, statut: acces.statut, lotId: acces.lotId,
+            lot: acces.lotLibelle, chezLocataire: chez, bailId: acces.bailId, transferable: motif == nil,
+            recommande: motif == nil && !chez && (acces.lotId == nil || acces.lotId == bail.lotId), motif: motif)
     }
 }
 #endif

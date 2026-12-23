@@ -31,6 +31,19 @@ extension AvisDuGeste {
         }
     }
 
+    /// Un geste qui compose sa phrase d'après la RÉPONSE du serveur (les badges d'un bail, #770) ; un échec dit la
+    /// phrase du serveur.
+    @discardableResult
+    func annoncer(_ geste: () async throws -> PhraseAvis) async -> Bool {
+        do {
+            dire(try await geste())
+            return true
+        } catch {
+            dire(ErreurService.depuis(error).phrase, ton: .error)
+            return false
+        }
+    }
+
     /// Un geste d'une FILE à traiter (Espace CS › Comptes, Admin › À traiter), écrit une fois
     /// (#348) : réussite → l'annonce se dit et l'erreur de la page s'efface ; échec → la
     /// phrase du serveur va à la page (`echec`, au-dessus de la file), pas à l'avis.

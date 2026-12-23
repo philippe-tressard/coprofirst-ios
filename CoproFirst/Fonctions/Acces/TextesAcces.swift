@@ -92,8 +92,8 @@ enum TextesAcces {
     static var accesRecuperes: String { Langue.texte("Accès récupérés") }
     static var aucunARecuperer: String { Langue.texte("Aucun accès à récupérer pour ce bail") }
     /// L'avis suit la réponse : « Accès récupérés » ne se dit pas quand rien n'est revenu (coprofirst#3962).
-    static func recuperes(_ n: Int) -> PhraseAvis {
-        n > 0 ? PhraseAvis(texte: accesRecuperes) : PhraseAvis(texte: aucunARecuperer, ton: .warning)
+    static func recuperes(_ n: Int, reussite: String = accesRecuperes) -> PhraseAvis {
+        n > 0 ? PhraseAvis(texte: reussite) : PhraseAvis(texte: aucunARecuperer, ton: .warning)
     }
     /// Une clé par nombre : l'anglais a son pluriel, le français reste le même.
     static func accesConfiesCompte(_ n: Int) -> String {

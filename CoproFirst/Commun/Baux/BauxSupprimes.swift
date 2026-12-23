@@ -10,6 +10,8 @@ struct HistoriqueSousUnBail: View {
     let historique: HistoriqueSousLeBail
     /// Les badges affichés au-dessus : en déplacer un écrit une ligne ici.
     var badges: [AccesDuBail]?
+    /// Monte à chaque geste sur les badges, même quand la résidence ne les sert pas sous le bail.
+    var version = 0
 
     private struct Version: Hashable { let bail: Bail, badges: [AccesDuBail]? }
 
@@ -21,7 +23,7 @@ struct HistoriqueSousUnBail: View {
                 identifiant: "bail.gestes.\(bail.id)", version: Version(bail: bail, badges: badges),
                 charger: { try await historiques.gestes(bail.id) }, rangee: { LigneDeGeste(geste: $0) })
         case .desBadges(let lire):
-            HistoriqueDesBadges { try await lire(bail) }
+            HistoriqueDesBadges(version: version) { try await lire(bail) }
         }
     }
 }

@@ -120,7 +120,7 @@ private let bailCinq = Bail(
         #expect(residence().sert(.accesDuBail))
         #expect(!residence(.arrivants).sert(.accesDuBail))
         await #expect(throws: ErreurService.self) {
-            try await ServiceSimule(delai: .zero).accesDuLot(bail: 5, dans: residence(.arrivants))
+            try await ServiceSimule(delai: .zero).acces(bail: 5, vuPar: .conseil, dans: residence(.arrivants))
         }
     }
 
@@ -172,31 +172,54 @@ private let bailCinq = Bail(
     }
 }
 
+/// Le bailleur et le conseil, chacun par ses routes (#754, #770) : même corps, mêmes gardes, mêmes réponses.
 @Suite struct AccesDuBailRequetesTests {
-    private static let remettre = "POST /bailleur/arrivants/5/remettre-acces"
-    private static let rendre = "POST /bailleur/arrivants/5/rendre-acces"
+    private struct Routes { let lire: String, remettre: String, rendre: String }
 
-    @Test func lesBadgesPartentAuxNomsDuContrat() async throws {
-        let serveur = ServeurParMethode([Self.remettre: (.ok, "[]"), Self.rendre: (.ok, "[]")])
+    private static func routes(_ lecteur: LecteurDuBail) -> Routes {
+        switch lecteur {
+        case .conseil:
+            Routes(
+                lire: "GET /bailleur/arrivants/5/acces", remettre: "POST /bailleur/arrivants/5/remettre-acces",
+                rendre: "POST /bailleur/arrivants/5/rendre-acces")
+        case .bailleur:
+            Routes(
+                lire: "GET /bailleur/baux/5/acces", remettre: "POST /bailleur/baux/5/transferer-acces",
+                rendre: "POST /bailleur/baux/5/recuperer-acces")
+        }
+    }
+
+    @Test(arguments: LecteurDuBail.allCases)
+    func lesBadgesPartentAuxNomsDuContrat(_ lecteur: LecteurDuBail) async throws {
+        let routes = Self.routes(lecteur)
+        let servi = FixturesAccesDuBail.place450
+        let serveur = ServeurParMethode([
+            routes.lire: (.ok, servi), routes.remettre: (.ok, servi), routes.rendre: (.ok, servi),
+        ])
         let service = ServiceAPI(transport: { _ in serveur })
+        let lus = try await service.acces(bail: 5, vuPar: lecteur, dans: residence())
+        #expect(lus.map(\.recommande) == [true, false, false])
         let badges = BadgesDesignes([badge(7, "vigik"), badge(4)])
-        try await service.remettre(badges, bail: 5, dans: residence())
-        _ = try await service.rendre(badges, bail: 5, dans: residence())
-        for route in [Self.remettre, Self.rendre] {
+        #expect(try await service.remettre(badges, bail: 5, par: lecteur, dans: residence()) == lus, "ceux partis")
+        #expect(try await service.rendre(badges, bail: 5, par: lecteur, dans: residence()) == lus, "ceux revenus")
+        #expect(serveur.routes == [routes.lire, routes.remettre, routes.rendre])
+        for route in [routes.remettre, routes.rendre] {
             let lu = try objet(serveur.corps(de: route))
             #expect(lu["vigik_ids"] as? [Int] == [7] && lu["tc_ids"] as? [Int] == [4])
         }
     }
 
     /// 🔴 Une liste vide reprend TOUT : un choix vide ne part pas, seul « Tout récupérer » l'envoie.
-    @Test func unChoixVideNePartJamais() async throws {
-        let serveur = ServeurParMethode([Self.rendre: (.ok, "[]")])
+    @Test(arguments: LecteurDuBail.allCases)
+    func unChoixVideNePartJamais(_ lecteur: LecteurDuBail) async throws {
+        let rendre = Self.routes(lecteur).rendre
+        let serveur = ServeurParMethode([rendre: (.ok, "[]")])
         let service = ServiceAPI(transport: { _ in serveur })
-        _ = try await service.rendre(BadgesDesignes([]), bail: 5, dans: residence())
-        try await service.remettre(BadgesDesignes([]), bail: 5, dans: residence())
+        _ = try await service.rendre(BadgesDesignes([]), bail: 5, par: lecteur, dans: residence())
+        _ = try await service.remettre(BadgesDesignes([]), bail: 5, par: lecteur, dans: residence())
         #expect(serveur.routes.isEmpty)
-        _ = try await service.rendre(nil, bail: 5, dans: residence())
-        #expect(serveur.routes == [Self.rendre])
+        _ = try await service.rendre(nil, bail: 5, par: lecteur, dans: residence())
+        #expect(serveur.routes == [rendre])
     }
 
     @Test func chacunLitLHistoriqueParSaRoute() async throws {
@@ -213,14 +236,23 @@ private let bailCinq = Bail(
             lignes.map(TextesAccesDuBail.geste) == ["remis au locataire par Camille EXEMPLE", "rendu à la fin du bail"])
     }
 
-    @Test func leRefusDuServeurSeDit() async {
-        let serveur = ServeurParMethode([Self.remettre: (.badRequest, #"{"detail": "Accès inactif"}"#)])
-        do {
-            try await ServiceAPI(transport: { _ in serveur })
-                .remettre(BadgesDesignes([badge(4)]), bail: 5, dans: residence())
-            Issue.record("le refus doit remonter")
-        } catch {
-            #expect(ErreurService.depuis(error).phrase == "Accès inactif")
+    @Test(arguments: LecteurDuBail.allCases)
+    func leRefusDuServeurSeDit(_ lecteur: LecteurDuBail) async {
+        let routes = Self.routes(lecteur)
+        let refus = (HTTPResponse.Status.badRequest, #"{"detail": "Accès inactif"}"#)
+        let serveur = ServeurParMethode([routes.remettre: refus, routes.rendre: refus])
+        let service = ServiceAPI(transport: { _ in serveur })
+        let choix = BadgesDesignes([badge(4)])
+        for remettre in [true, false] {
+            do {
+                _ =
+                    try await remettre
+                    ? service.remettre(choix, bail: 5, par: lecteur, dans: residence())
+                    : service.rendre(choix, bail: 5, par: lecteur, dans: residence())
+                Issue.record("le refus doit remonter")
+            } catch {
+                #expect(ErreurService.depuis(error).phrase == "Accès inactif")
+            }
         }
     }
 }
@@ -232,7 +264,7 @@ private let bailCinq = Bail(
         let magasin = BadgesSimules()
         let depart = ChoixDesAcces(bail: cinq, lectureSeule: false, liste: try magasin.acces(bail: 5))
         #expect(depart.aTransferer.map(\.code) == ["TC-4501"])
-        try magasin.remettre(BadgesDesignes(depart.aTransferer), bail: 5)
+        _ = try magasin.remettre(BadgesDesignes(depart.aTransferer), bail: 5)
         let confie = ChoixDesAcces(bail: cinq, lectureSeule: false, liste: try magasin.acces(bail: 5))
         #expect(confie.toutRecuperable && confie.aTransferer.isEmpty)
         _ = try magasin.rendre(BadgesDesignes([]), bail: 5)

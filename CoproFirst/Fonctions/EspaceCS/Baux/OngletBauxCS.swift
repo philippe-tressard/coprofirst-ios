@@ -36,9 +36,11 @@ struct OngletBauxCS: OngletDePage {
 
     private var arrivants: (any ServiceArrivants)? { contexte.service as? any ServiceArrivants }
 
-    /// Les badges d'un bail (#754), derrière leur porte (contrat 3.36.0).
-    private var accesDuBail: (any ServiceAccesDuBail)? {
-        contexte.installation.sert(.accesDuBail) ? contexte.service as? any ServiceAccesDuBail : nil
+    /// Les badges d'un bail et leurs gestes (#754), derrière leur porte (contrat 3.36.0).
+    private var accesDesBaux: BadgesSousLesBaux? {
+        BadgesSousLesBaux(
+            contexte.service, badges: badges, tenusPar: .conseil, dans: contexte.installation, avis: contexte.avis
+        ) { feuille = .acces($0) }
     }
 
     @ViewBuilder private var contenu: some View {
@@ -48,14 +50,12 @@ struct OngletBauxCS: OngletDePage {
                 gestes: lu.gestes
                     ? GestesDeBail(
                         corriger: { feuille = .corriger($0) },
-                        acces: accesDuBail == nil ? nil : { feuille = .acces($0) },
                         terminer: { feuille = .terminer($0) },
                         accueillir: contexte.installation.sert(.bienvenue) ? { feuille = .bienvenue($0) } : nil)
                     : nil,
                 historique: HistoriquesDesBaux(contexte.service, vusPar: .conseil, dans: contexte.installation)
                     .map(HistoriqueSousLeBail.duBail),
-                badges: BadgesSousLesBaux(
-                    badges: badges, installation: contexte.installation, deplacer: lu.gestes ? deplacer : nil))
+                badges: accesDesBaux)
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
         } else {
@@ -71,16 +71,9 @@ struct OngletBauxCS: OngletDePage {
         Task { await relireLesBadges() }
     }
 
-    private func deplacer(_ geste: GesteDeBadge, _ acces: AccesDuBail, _ bail: Bail) async {
-        await contexte.avis.agir(avec: accesDuBail, reussite: geste.reussite(acces.code)) {
-            try await $0.deplacer(acces, geste, bail: bail.id, dans: contexte.installation)
-        }
-        await relireLesBadges()
-    }
-
     private func relireLesBadges() async {
         guard lu?.baux.enCours.isEmpty == false else { return }
-        await badges.relire(accesDuBail, vusPar: .conseil, dans: contexte.installation)
+        await accesDesBaux?.relire()
     }
 
     private var boutonArrivant: some View {
@@ -107,9 +100,7 @@ struct OngletBauxCS: OngletDePage {
             CorrigerBailView(
                 bail: bail, baux: lu?.baux ?? [], installation: installation, service: arrivants, fait: fait)
         case .acces(let bail):
-            if let accesDuBail {
-                AccesDuBailView(bail: bail, installation: installation, service: accesDuBail)
-            }
+            if let accesDesBaux { AccesDuBailView(bail: bail, sous: accesDesBaux) }
         case .terminer(let bail):
             TerminerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
         case .bienvenue(let bail):

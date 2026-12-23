@@ -22,7 +22,7 @@ final class EtatAcces {
     var bail: BailDuLocataire?
     var locations = LocationsLues.nonServies
     var baux: [Bail] = []
-    /// Les badges sous chacun de ses baux (#756), en lecture : les remettre reste au site.
+    /// Les badges sous chacun de ses baux (#756), qu'il remet et reprend (#770).
     let badges = BadgesDesBaux()
     var droits = DroitsAcces(nil)
     /// Une phrase brève après un geste (le « toast » du site) : seul l'avis la lit.
