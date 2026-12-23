@@ -93,7 +93,8 @@ import Testing
         let magasin = BauxSimules()
         try magasin.accueillir(bail: 5)
         let baux = try magasin.conseil()
-        #expect(baux.filter { !$0.aAccueillir && $0.enCours }.map(\.id).sorted() == [5, 6])
+        #expect(baux.filter { $0.bienvenuePubliee == true }.map(\.id).sorted() == [5, 6])
+        #expect(baux.filter { [5, 6].contains($0.id) }.allSatisfy { !$0.aAccueillir })
         #expect(throws: ErreurService.self) { try magasin.accueillir(bail: 6) }
         #expect(try magasin.plancher().allSatisfy { $0.bienvenuePubliee == nil }, "la gestion du bailleur l'ignore")
     }
