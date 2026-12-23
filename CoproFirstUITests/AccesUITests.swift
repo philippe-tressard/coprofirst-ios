@@ -124,20 +124,33 @@ final class AccesUITests: XCTestCase {
         let remettre = app.elementAcces("bail.badge.3.vigik-14.remettre")
         app.toucher(app.elementAcces("onglet.location"), jusqua: rendre)
         LancementCaptures.capturer("acces-location-badges")
-        app.toucher(rendre, jusqua: remettre)
+        // Des envois et un interrupteur : touchés une fois, jamais rejoués.
+        app.toucher(rendre)
+        XCTAssertTrue(remettre.apparait(), "revenu au bailleur")
         XCTAssertTrue(app.libelleAcces("A4F21C09 rendu au bailleur").apparait())
-        app.toucher(app.elementAcces("bail.auto.3"), jusqua: rendre)
+        app.toucher(app.elementAcces("bail.auto.3"))
+        XCTAssertTrue(rendre.apparait(), "de nouveau chez le locataire")
         XCTAssertTrue(app.libelleAcces("1 accès affecté automatiquement").apparait(), "ce que le serveur a remis")
 
         let logement = app.elementAcces("bail.acces.lot.15")
         app.toucher(app.elementAcces("bail.acces.3"), jusqua: logement)
         LancementCaptures.capturer("acces-location-feuille")
-        app.toucher(app.elementAcces("bail.acces.vigik-11"), jusqua: app.elementAcces("bail.acces.transferer"))
+        app.toucher(app.elementAcces("bail.acces.vigik-11"))
+        XCTAssertTrue(app.elementAcces("bail.acces.transferer").apparait(), "un badge retenu")
         app.retenir(app.elementAcces("bail.acces.lot.450"))
         XCTAssertTrue(app.elementAcces("bail.acces.vigik-11").disparait(), "caché par le filtre")
         XCTAssertTrue(app.amener(app.elementAcces("bail.acces.telecommande-21")), "celui du lot retenu")
         XCTAssertTrue(app.elementAcces("bail.acces.transferer").exists, "toujours retenu")
         LancementCaptures.capturer("acces-location-filtre")
+
+        let tout = app.elementAcces("bail.acces.tout")
+        let confirmer = app.elementAcces("bail.acces.tout.confirmer")
+        XCTAssertTrue(app.amener(tout), "sous la liste, au très grand texte")
+        app.toucher(tout, jusqua: confirmer)
+        app.toucher(confirmer)
+        XCTAssertTrue(tout.disparait(), "la feuille se relit : plus rien chez le locataire")
+        app.toucher(app.elementAcces("bail.acces.fermer"), jusqua: remettre)
+        XCTAssertFalse(rendre.exists, "la carte aussi s'est relue")
     }
 
     /// Au contrat 4.5.0 (#767), le bailleur lit sous chaque bail ce qui s'y est fait, et les baux supprimés aux
