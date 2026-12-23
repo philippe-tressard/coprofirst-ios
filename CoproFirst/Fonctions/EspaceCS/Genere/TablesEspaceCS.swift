@@ -22,6 +22,18 @@ enum TablesEspaceCS {
             "plan-lots": Langue.texte("Où se trouve chaque lot : les bâtiments étage par étage, les sous-sols niveau par niveau, les places et les caves groupées par l’ascenseur ou l’escalier qui y mène. Un schéma, pas un plan à l’échelle."),
         ]
     }
+    /// L'adresse de chaque onglet sur le site, sous celle de la résidence.
+    static let routes: [String: String] = [
+        "validations": "/espace-cs",
+        "badges": "/espace-cs/badges",
+        "reporting": "/espace-cs/reporting",
+        "annonces-hall": "/espace-cs/annonces-hall",
+        "annuaire": "/espace-cs/annuaire",
+        "courriels": "/espace-cs/courriels",
+        "fiches": "/espace-cs/fiches",
+        "baux": "/espace-cs/baux",
+        "plan-lots": "/espace-cs/plan-lots",
+    ]
     /// Les civilités d'une fiche de l'annuaire, dans l'ordre du site (`CIVILITES`).
     static let civilites: [String] = ["Mme", "Mlle", "Mr"]  // langue : valeur enregistrée de la fiche, pas un texte
 }

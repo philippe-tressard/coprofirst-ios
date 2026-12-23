@@ -188,7 +188,7 @@ final class AccesUITests: XCTestCase {
 }
 
 /// Les baux de la résidence vivent en Espace CS (#744, coprofirst#3918) : Mon lot n'offre plus au
-/// conseil de geste sur un bail, et lui montre le chemin de l'Espace CS.
+/// conseil de geste sur un bail, et lui montre le chemin de l'Espace CS, ouvert sur son onglet (#750).
 extension AccesUITests {
     @MainActor
     func testLeConseilTrouveLesBauxDeLaResidenceEnEspaceCS() throws {
@@ -196,7 +196,9 @@ extension AccesUITests {
         let vers = app.elementAcces("acces.versLesBaux")
         XCTAssertTrue(vers.apparait(), "le chemin vers l'Espace CS")
         XCTAssertFalse(app.elementAcces("acces.arrivant.nouveau").exists)
-        app.toucher(vers, jusqua: app.elementAcces("onglet.validations"))
+        app.toucher(vers, jusqua: app.elementRetenu("onglet.baux"))
+        // La demande est consommée : un autre onglet se choisit, et y reste.
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: app.elementRetenu("onglet.badges"))
     }
 }
 

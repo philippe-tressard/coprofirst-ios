@@ -99,12 +99,12 @@ struct AccesView: View {
 
     /// Les baux de la RÉSIDENCE vivent en Espace CS (#744, coprofirst#3918) : qui peut les lire y
     /// trouve le chemin d'ici, l'administrateur seul compris, qui n'a pas l'Espace CS dans sa barre.
-    /// L'app ouvre la page, pas son onglet : la porte ne sait pas viser un onglet (divergence déclarée).
+    /// La porte l'ouvre sur l'onglet, ou, à lui, sur la page du site (#750).
     @ViewBuilder private var versLesBauxDeLaResidence: some View {
         if etat.droits.conseil {
             Button {
-                _ = parcours.suivre(
-                    Destination(adresse: contexte.installation.adresse, ecran: .page("espace-cs")), decouvrir: false)
+                let baux = OngletVise(page: "espace-cs", onglet: "baux")
+                parcours.suivre(baux, auSite: TablesEspaceCS.routes[baux.onglet], dans: contexte.installation)
             } label: {
                 Label(TextesAcces.tousLesBauxDeLaResidence, systemImage: "list.clipboard")
                     .frame(minHeight: Mise.cible, alignment: .leading)

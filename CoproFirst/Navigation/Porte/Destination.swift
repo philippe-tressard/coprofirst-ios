@@ -14,8 +14,10 @@ struct Destination: Hashable, Sendable {
     enum Ecran: Hashable, Sendable {
         /// La résidence, à son premier écran (le fil).
         case accueil
-        /// Une page du menu, par son identifiant (`pages.ts`, `PagesParDefaut`).
-        case page(String)
+        /// Une page du menu, par son identifiant (`pages.ts`, `PagesParDefaut`) ; `onglet` : celui
+        /// sur lequel ouvrir une page à onglets (`espace-cs` › `baux`, #750), que `CadreAOnglets`
+        /// honore — un onglet que le compte n'a pas laisse le premier.
+        case page(String, onglet: String? = nil)
         /// Une affaire ; `message` : celui qu'un lien vise (`#msg-45`) — lu, pas encore
         /// montré (le détail ne défile pas jusqu'à un message).
         case affaire(id: Int, message: Int?)
@@ -51,6 +53,14 @@ struct EtatPorte: Equatable {
     /// L'affaire montrée en feuille, quand l'onglet des affaires n'est pas dans la barre.
     var affaireEnFeuille: AffaireEnFeuille?
     var pageWeb: PageWeb?
+    /// L'onglet demandé d'une page, jusqu'à ce que son cadre l'ouvre (`CadreAOnglets`, #750).
+    var ongletVise: OngletVise?
+}
+
+/// Un onglet du site, et la page qui le porte : `espace-cs` › `baux`.
+struct OngletVise: Hashable, Sendable {
+    let page: String
+    let onglet: String
 }
 
 struct AffaireEnFeuille: Identifiable, Hashable, Sendable {

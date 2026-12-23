@@ -90,6 +90,17 @@ private func lien(_ texte: String) throws -> Destination {
     #expect(Aiguillage.aiguiller(affaire, pages: ["tableau-de-bord"], visibles: 4) == .affaireEnFeuille(id: 41))
 }
 
+/// L'onglet du cadre : celui qu'on demande, le premier pour un onglet que le compte n'a pas (#750).
+@MainActor @Test func unOngletQueLeCompteNAPasLaisseLePremier() {
+    let barre = ["validations", "baux"].map {
+        OngletDuSite(id: $0, libelle: $0, reserve: nil, ouvertOperateur: false)
+    }
+    #expect(CadreAOnglets.actif("baux", dans: barre)?.id == "baux")
+    #expect(CadreAOnglets.actif("inconnu", dans: barre)?.id == "validations")
+    #expect(CadreAOnglets.actif(nil, dans: barre)?.id == "validations")
+    #expect(CadreAOnglets.actif("baux", dans: []) == nil)
+}
+
 // MARK: - La porte : résidence ouverte, connue, ou jamais vue
 
 @MainActor
@@ -201,6 +212,47 @@ private func parcoursDeTest(ouverte: Installation? = nil, connues: [Installation
     parcours.suivre(try lien("https://tilleuls.example.com/auth/connexion"))
     #expect(parcours.ouverte == tilleuls)
     #expect(parcours.onglet == OrdrePages.idFil)
+}
+
+/// Le compte ouvert, membre des publics `acces` du menu (`acces_menu` servi).
+@MainActor
+private func parcoursAuMenu(_ acces: [String], visibles: PresentationNavigation = .barreDuBas) throws -> Parcours {
+    let parcours = try parcoursDeTest(ouverte: tilleuls)
+    var profil = ServiceSimule().profilSimule
+    profil.accesMenu = acces
+    parcours.connues.noter(profil, pour: tilleuls)
+    parcours.presenter(visibles)
+    return parcours
+}
+
+private let baux = OngletVise(page: "espace-cs", onglet: "baux")
+
+/// D'un écran à l'onglet d'une autre page (#750) : dans « Plus » comme dans la barre latérale.
+@MainActor @Test(arguments: [PresentationNavigation.barreDuBas, .barreLaterale])
+func unOngletViseSuitSaPage(_ presentation: PresentationNavigation) throws {
+    let parcours = try parcoursAuMenu(["tous", "resident", "cs"], visibles: presentation)
+    parcours.suivre(baux, auSite: TablesEspaceCS.routes["baux"], dans: tilleuls)
+    #expect(parcours.porte.ongletVise == baux)
+    #expect(parcours.porte.pageWeb == nil)
+    if presentation == .barreLaterale {
+        #expect(parcours.onglet == "espace-cs")
+    } else {
+        #expect(parcours.onglet == Aiguillage.idPlus && parcours.ouverteDansPlus == "espace-cs")
+    }
+    // Un autre écran demandé avant que le cadre l'ait prise : la demande tombe.
+    parcours.suivre(Destination(adresse: tilleuls.adresse, ecran: .page("espace-cs")))
+    #expect(parcours.porte.ongletVise == nil)
+}
+
+/// L'administrateur seul n'a pas l'Espace CS à son menu : la page du site, qui la lui sert — la
+/// porte le menait au Fil (#750).
+@MainActor @Test func unePageHorsDuMenuSOuvreSurLeSite() throws {
+    let parcours = try parcoursAuMenu(["tous", "resident", "admin"])
+    parcours.onglet = "mon-lot"
+    parcours.suivre(baux, auSite: TablesEspaceCS.routes["baux"], dans: tilleuls)
+    #expect(parcours.porte.pageWeb?.url.absoluteString == "https://tilleuls.example.com/espace-cs/baux")
+    #expect(parcours.onglet == "mon-lot", "l'écran reste derrière")
+    #expect(parcours.porte.ongletVise == nil)
 }
 
 @MainActor @Test func unLienAJetonNeQuittePasLaResidence() throws {
