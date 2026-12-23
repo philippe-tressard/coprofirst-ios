@@ -7,7 +7,7 @@ import Testing
 
 @testable import CoproFirst
 
-/// Espace CS › Fiches (#746) : la porte du contrat, la requête de la recherche, et ce que les fiches lisent.
+/// Espace CS › Fiches (#746, #765) : la porte du contrat, la requête de la recherche, et ce que les fiches lisent.
 @Suite struct FichesCSTests {
     private func residence(contrat: String? = nil) -> Installation {
         var residence = ServiceSimule.residence
@@ -23,7 +23,8 @@ import Testing
         #expect(!residence(contrat: "3.32.0").sert(.fiches), "la démo en v4.22.0")
         #expect(!residence(contrat: "3.36.0").sert(.fiches), "sans l'auteur d'un dossier, requis (#755)")
         #expect(!residence(contrat: "3.41.0").sert(.fiches), "avant les champs que ses types portent (#764)")
-        #expect(residence(contrat: "4.1.0").sert(.fiches))
+        #expect(!residence(contrat: "4.1.0").sert(.fiches), "avant la fiche d'une personne sans compte (#765)")
+        #expect(residence(contrat: "4.4.0").sert(.fiches))
     }
 
     // MARK: - La recherche
@@ -60,11 +61,14 @@ import Testing
         #expect(criteres == CriteresFiches(objet: .lots))
     }
 
-    @Test func unePersonneSansCompteOuvreLaFicheDeSonLot() throws {
+    @Test func unePersonneSansCompteOuvreSaFiche() throws {
         let lignes = try FixturesFiches.trouvees(.personnes).lignes
-        #expect(lignes.map(\.cible) == [.personne(11), .personne(12), .lot(31)])
+        #expect(lignes.map(\.cible) == [.personne(11), .personne(12), .sansCompte("bail-8")])
         #expect(lignes[2].sansCompte && lignes[2].sousTitre == nil, "la pastille le dit déjà")
         #expect(FicheAOuvrir(type: "immeuble", id: 1) == nil, "un type inconnu ne s'ouvre pas")
+        let sansReference = Components.Schemas.LigneRecherche(
+            id: 31, sansCompte: true, titre: "Désirée MODÈLE", _type: "lot")
+        #expect(FicheTrouvee(sansReference).cible == .lot(31), "sans référence servie : le lot")
     }
 
     @Test func laFrappeLitLeTitreEtLesLiens() throws {
@@ -82,7 +86,7 @@ import Testing
         #expect(lot.occupants.map(\.nom) == ["Dominique FICTIF", "Désirée MODÈLE"])
         #expect(lot.occupants.map(\.sansCompte) == [false, true])
         #expect(lot.occupants[1].nomSitue.contains(TextesBadgesCS.sansCompte))
-        #expect(lot.occupants[1].fiche == nil, "sans compte : rien à ouvrir")
+        #expect(lot.occupants.map(\.fiche) == [.personne(12), .sansCompte("bail-8")])
         #expect(fiche.demandeDeProfil)
         #expect(fiche.compte.derniereConnexion == nil)
     }
@@ -122,7 +126,44 @@ import Testing
         #expect(NomDeFiche.ouvrables(lot.noms, depuis: .personne(11)))
     }
 
-    /// Ni la personne qu'on lit, ni un nom sans compte ne s'ouvrent : la carte reste un seul lien.
+    // MARK: - Une personne sans compte (#765)
+
+    @Test func laFicheSansCompteDitToutCeQuOnSait() async throws {
+        let route = "GET /admin/fiches/sans-compte/bail-8"
+        let serveur = ServeurParMethode([route: (.ok, FixturesFichesSansCompte.desiree)])
+        let fiche = try await ServiceAPI(transport: { _ in serveur }).ficheSansCompte("bail-8", dans: residence())
+        #expect(fiche.nomAffiche == "Désirée MODÈLE")
+        #expect(fiche.liens == ["Locataire", "Copropriétaire"])
+        #expect(fiche.courriels.count == 2 && fiche.telephones == ["01 99 00 00 31"])
+        #expect(fiche.sources.map(TextesFiches.source) == ["Un bail en cours", "Le fichier des lots"])
+        #expect(TextesFiches.source("autre") == ReplisServis.valeur)
+        #expect(fiche.avertissement?.hasPrefix("Lots réunis par le nom") == true)
+        #expect(fiche.lots.map(\.id) == [31, 450] && fiche.baux.map(\.id) == [8])
+    }
+
+    /// Inscrite, ou son bail terminé, sa référence ne répond plus : la phrase d'une fiche introuvable.
+    @Test func uneReferencePerimeeSeDit() async throws {
+        let serveur = ServeurParMethode([
+            "GET /admin/fiches/sans-compte/bail-9": (.notFound, #"{"detail": "Fiche introuvable"}"#)
+        ])
+        for service in [ServiceAPI(transport: { _ in serveur }), ServiceSimule(delai: .zero)] as [any ServiceFiches] {
+            do {
+                _ = try await service.ficheSansCompte("bail-9", dans: residence())
+                Issue.record("une référence périmée ne rend pas de fiche")
+            } catch {
+                #expect(ErreurService.depuis(error) == .introuvable)
+            }
+        }
+    }
+
+    /// Un compte passe avant la référence, comme sur le site ; sans l'un ni l'autre, le nom seul.
+    @Test func unePersonneNommeeMeneASaFiche() {
+        #expect(PersonneDeFiche(compte: 11, reference: "bail-8", nom: "A").fiche == .personne(11))
+        #expect(PersonneDeFiche(reference: "fichier-34", nom: "A").fiche == .sansCompte("fichier-34"))
+        #expect(PersonneDeFiche(nom: "A").fiche == nil)
+    }
+
+    /// Ni la personne qu'on lit, ni un nom sans fiche ne s'ouvrent : la carte reste un seul lien.
     @Test func ceQuiNeSOuvrePasLaisseLaCarteEntiere() {
         let noms = [PersonneDeFiche(compte: 11, nom: "Camille EXEMPLE"), PersonneDeFiche(nom: "Désirée MODÈLE")]
             .map { NomDeFiche(libelle: TextesFiches.occupant, personne: $0) }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
 import Testing
 
@@ -40,6 +41,19 @@ import Testing
         bail = try arrivant()
         bail.statut = "termine"
         #expect(!bail.aAccueillir, "bail terminé")
+    }
+
+    /// `arrivee_ancienne` (contrat 4.4.0, #768), relu du corps servi : vrai, le bouton disparaît ; faux ou absent
+    /// (une installation antérieure), il reste.
+    @Test(arguments: [("true", false), ("false", true), (nil, true)] as [(String?, Bool)])
+    func uneArriveeAncienneNeSAccueillePlus(servi: String?, offert: Bool) throws {
+        let champ = #", "arrivee_ancienne": false"#
+        #expect(FixturesArrivants.sansBailleur.contains(champ))
+        let json = FixturesArrivants.sansBailleur.replacingOccurrences(
+            of: champ, with: servi.map { #", "arrivee_ancienne": \#($0)"# } ?? "")
+        let baux = Bail.lus(
+            try FixturesAcces.lire([Components.Schemas.BailArrivantOut].self, json), corps: Data(json.utf8))
+        #expect(baux.count == 2 && baux.allSatisfy { $0.aAccueillir == offert })
     }
 
     @Test func leGroupeNEstJamaisDOffice() async throws {

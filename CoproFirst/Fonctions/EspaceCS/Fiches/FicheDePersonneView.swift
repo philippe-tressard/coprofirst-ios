@@ -24,13 +24,7 @@ struct FicheDePersonneView: View {
             }
         } sections: {
             SectionDeFiche(titre: TextesFiches.identite) { identite }
-            SectionDeFiche(
-                titre: TextesFiches.lotsEtLiens, compte: fiche.lots.count, vide: fiche.lots.isEmpty,
-                messageVide: TextesFiches.aucunLotRattache
-            ) {
-                ForEach(fiche.lots) { lot in CarteDuLotLie(lot: lot, source: source) }
-            }
-            SectionBaux(baux: fiche.baux, source: source)
+            SectionsLotsEtBaux(lots: fiche.lots, baux: fiche.baux, source: source)
             SectionDeFiche(
                 titre: TextesFiches.mandatsEtDelegations, compte: fiche.mandats.count + fiche.delegations.count
             ) {
@@ -141,45 +135,4 @@ struct FicheDePersonneView: View {
 extension CompteDeFiche {
     /// Le profil en clair, tel que servi.
     var profil: String { statutLibelle ?? RolesUtilisateur.libelleStatut(statut) }
-}
-
-/// Un lot de la personne : son nom ouvre la fiche du lot ; tous ses occupants et, quand il n'est pas à elle
-/// seule, ses copropriétaires s'y lisent et s'ouvrent.
-private struct CarteDuLotLie: View {
-    let lot: LotDeFiche
-    let source: SourceDesFiches
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        CarteQuiOuvre(
-            etape: .fiche(.lot(lot.id)), noms: lot.noms, source: source, identifiant: "fiche.lien.lot.\(lot.id)"
-        ) { avecNoms in
-            VStack(alignment: .leading, spacing: 6) {
-                FlowCapsules {
-                    Text(lot.nom).font(.headline).foregroundStyle(palette.text)
-                    if let lien = lot.lien { PastilleTeinte(libelle: lien, badge: "badge-blue", compacte: true) }
-                }
-                if let situation = SituationDeFiche.ligne(lot.type, lot.situation) {
-                    Text(situation).font(.subheadline).foregroundStyle(palette.textMuted)
-                }
-                if avecNoms {
-                    noms(TextesFiches.occupant, lot.occupants)
-                    noms(TextesFiches.coproprietaire, lot.coproprietaires)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private func noms(_ libelle: String, _ personnes: [PersonneDeFiche]) -> some View {
-        if !personnes.isEmpty {
-            LigneFiche(libelle: libelle, valeur: personnes.map(\.nomSitue).joined(separator: "\n"))
-        }
-    }
-}
-
-extension LotDeFiche {
-    var noms: [NomDeFiche] {
-        occupants.map { NomDeFiche(libelle: TextesFiches.occupant, personne: $0) }
-            + coproprietaires.map { NomDeFiche(libelle: TextesFiches.coproprietaire, personne: $0) }
-    }
 }

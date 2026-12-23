@@ -4,7 +4,7 @@
 import XCTest
 
 /// Espace CS › Fiches (#746), contre l'API simulée (un compte du conseil) : la recherche, la fiche d'une
-/// personne, puis d'une fiche à l'autre, quand la résidence sert le contrat 4.1.0 (`-contrat`) ; au-dessous,
+/// personne, puis d'une fiche à l'autre, quand la résidence sert le contrat 4.4.0 (`-contrat`) ; au-dessous,
 /// l'onglet le dit et renvoie au site.
 final class FichesCSUITests: XCTestCase {
     @MainActor
@@ -17,7 +17,7 @@ final class FichesCSUITests: XCTestCase {
 
     @MainActor
     func testDUnePersonneASonLotPuisAuProprietaire() throws {
-        let app = ouvrirLesFiches(["-contrat", "4.1.0"], jusqua: "fiches.ligne.personne.12")
+        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: "fiches.ligne.personne.12")
         LancementCaptures.capturer("cs-fiches-1-recherche")
 
         app.toucher(app.elementAcces("fiches.ligne.personne.12"), jusqua: app.elementAcces("fiche.titre"))
@@ -35,7 +35,7 @@ final class FichesCSUITests: XCTestCase {
     /// Un lot et un badge partagés, un dossier ouvert par un autre (#755) : chaque nom mène à sa fiche.
     @MainActor
     func testChaqueNomMeneASaFiche() throws {
-        let app = ouvrirLesFiches(["-contrat", "4.1.0"], jusqua: "fiches.ligne.personne.11")
+        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: "fiches.ligne.personne.11")
         let alix = app.elementAcces("fiche.lien.personne.13")
         app.toucher(app.elementAcces("fiches.ligne.personne.11"), jusqua: alix)
         LancementCaptures.capturer("cs-fiches-6-coproprietaires")
@@ -45,9 +45,21 @@ final class FichesCSUITests: XCTestCase {
         app.toucher(auteur, jusqua: app.libelleAcces("Suspension jusqu’au"))
     }
 
+    /// Une personne sans compte a sa fiche (#765) : depuis la recherche, puis depuis la carte de son lot.
+    @MainActor
+    func testUnePersonneSansCompteASaFiche() throws {
+        let ligne = "fiches.ligne.sans-compte.bail-8"
+        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: ligne)
+        app.toucher(app.elementAcces(ligne), jusqua: app.libelleAcces("Un bail en cours"))
+        LancementCaptures.capturer("cs-fiches-7-sans-compte")
+        app.toucher(app.elementAcces("fiche.lien.lot.31"), jusqua: app.libelleAcces("Agence de la Gare"))
+        app.toucher(
+            app.elementAcces("fiche.lien.sans-compte.bail-8"), jusqua: app.libelleAcces("Un bail en cours"))
+    }
+
     @MainActor
     func testLaRechercheFiltreEtChangeDObjet() throws {
-        let app = ouvrirLesFiches(["-contrat", "4.1.0"], jusqua: "fiches.ligne.personne.11")
+        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: "fiches.ligne.personne.11")
         let camille = app.elementAcces("fiches.ligne.personne.11")
         app.choisir(
             app.descendants(matching: .any)["À vérifier seulement"],

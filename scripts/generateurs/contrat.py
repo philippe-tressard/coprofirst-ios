@@ -81,10 +81,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Espace CS › Fiches (coprofirst#3780, #746), plus haut que la release qui l'a publié : `occupants`,
     # tous les occupants d'un lot, y remplace `occupant` (coprofirst#3946) ; `porteurs` d'un accès
     # et `auteur` d'un dossier y nomment chaque personne (coprofirst#3954, #755). Le PDF (`…/pdf`) reste au site.
-    # À v4.29.0 (#764), la release qui retire `occupant` (coprofirst#3944) : la date d'entrée inconnue, le
-    # locataire d'un badge (3.41.0), le nom courant et la désignation d'un lot (4.1.0) s'y lisent par leur type.
-    "fiches": ("v4.29.0", "les fiches des personnes et des lots, au conseil",
-               ("/admin/fiches/recherche", "/admin/fiches/personnes/{compte_id}", "/admin/fiches/lots/{lot_id}")),
+    # À v4.30.0 (#765), la release qui donne sa fiche à une personne sans compte (coprofirst#3972) : ce que les
+    # releases d'avant ont ajouté (3.41.0, 4.1.0, #764) s'y lit par son type.
+    "fiches": ("v4.30.0", "les fiches des personnes et des lots, au conseil",
+               ("/admin/fiches/recherche", "/admin/fiches/personnes/{compte_id}", "/admin/fiches/lots/{lot_id}",
+                "/admin/fiches/sans-compte/{reference}")),
     # Les badges d'un bail (coprofirst#3934, #754) : le conseil confie et reprend ceux du lot tant qu'aucun
     # copropriétaire n'y est inscrit (`acces_par_le_conseil`, servi), et chacun relit qui a remis quoi.
     # Le bailleur transfère les siens par le site : l'app ne lui en porte que l'historique.

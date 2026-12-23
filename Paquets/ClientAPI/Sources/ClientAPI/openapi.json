@@ -3218,6 +3218,11 @@
             "title": "Acces Par Le Conseil",
             "type": "boolean"
           },
+          "arrivee_ancienne": {
+            "default": false,
+            "title": "Arrivee Ancienne",
+            "type": "boolean"
+          },
           "bailleur": {
             "$ref": "#/components/schemas/PersonneLiee"
           },
@@ -10710,6 +10715,104 @@
         "title": "FichePersonne",
         "type": "object"
       },
+      "FicheSansCompte": {
+        "description": "Le dossier d'une personne SANS compte : ce que ses baux et le fichier des lots en\ndisent. Les sections qui n'existent que par un compte n'y sont pas.",
+        "properties": {
+          "a_verifier": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Constat"
+            },
+            "title": "A Verifier",
+            "type": "array"
+          },
+          "acces": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AccesFiche"
+            },
+            "title": "Acces",
+            "type": "array"
+          },
+          "avertissement": {
+            "title": "Avertissement",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baux": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BailFiche"
+            },
+            "title": "Baux",
+            "type": "array"
+          },
+          "comptes_du_meme_nom": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PersonneLiee"
+            },
+            "title": "Comptes Du Meme Nom",
+            "type": "array"
+          },
+          "courriels": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Courriels",
+            "type": "array"
+          },
+          "liens_libelles": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Liens Libelles",
+            "type": "array"
+          },
+          "lots": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LotDeLaPersonne"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "nom_affiche": {
+            "title": "Nom Affiche",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "telephones": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Telephones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reference",
+          "nom_affiche"
+        ],
+        "title": "FicheSansCompte",
+        "type": "object"
+      },
       "FiltreGestionnaire": {
         "properties": {
           "applique": {
@@ -12332,6 +12435,13 @@
             "default": "",
             "title": "Coproprietaire",
             "type": "string"
+          },
+          "fiche_sans_compte": {
+            "title": "Fiche Sans Compte",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "title": "Id",
@@ -15566,6 +15676,13 @@
           },
           "courriel": {
             "title": "Courriel",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fiche_sans_compte": {
+            "title": "Fiche Sans Compte",
             "type": [
               "string",
               "null"
@@ -26682,6 +26799,50 @@
           }
         },
         "summary": "Chercher une personne ou un lot par filtres combinés (CS/Admin)",
+        "tags": [
+          "admin",
+          "fiches-conseil"
+        ]
+      }
+    },
+    "/admin/fiches/sans-compte/{reference}": {
+      "get": {
+        "operationId": "get_admin_fiches_sans_compte_reference",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "pattern": "^(bail|fichier)-[0-9]{1,9}$",
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FicheSansCompte"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "La fiche d'une personne sans compte (CS/Admin)",
         "tags": [
           "admin",
           "fiches-conseil"

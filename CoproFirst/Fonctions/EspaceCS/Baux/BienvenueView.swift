@@ -52,9 +52,11 @@ struct BienvenueView: View {
 }
 
 extension Bail {
-    /// Le conseil peut accueillir la personne de ce bail (`aAccueillir` du site) : bail en cours, nommée, et sans
-    /// message déjà publié — ce que le serveur refuserait ne s'offre pas.
-    var aAccueillir: Bool { !termine && bienvenuePubliee == false && locataireNomServi?.nulSiVide != nil }
+    /// Le conseil peut accueillir la personne de ce bail (`aAccueillir` du site) : bail en cours, nommée, sans
+    /// message déjà publié, et entrée depuis moins de deux mois — ce que le serveur refuserait ne s'offre pas.
+    var aAccueillir: Bool {
+        !termine && bienvenuePubliee == false && !arriveeAncienne && locataireNomServi?.nulSiVide != nil
+    }
 }
 
 /// Les mots du message de bienvenue, ceux du site.

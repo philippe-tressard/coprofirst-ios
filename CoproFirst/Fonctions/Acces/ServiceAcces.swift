@@ -68,24 +68,27 @@ struct LotDuCompte: Hashable, Sendable, Identifiable {
     var alertes: [ConstatDuLot]?
     /// « Appartement – T3 », « 2ème » : les libellés que l'API calcule (#2507).
     var libelleTypeComplet: String?
-    /// « Appartement », « Flat » : le type dans la langue du lecteur (`libelle_type`,
-    /// coprofirst#3392), jamais le code de l'énumération (#660).
-    var libelleType: String?
     var etageLibelle: String?
-    /// « Logement », « Cave », « Parking » (`libelle_nature`) : la vignette du lot d'un bail (#756).
-    var libelleNature: String?
     /// « Local à vélos » (`nom_courant`) et la mention du règlement (« Remise », `designation_reglement`),
     /// servis depuis le contrat 4.1.0 (#761) ; `nil` d'une installation antérieure.
     var nomCourant: String?
     var designationReglement: String?
+    /// « Place 50 (lot 490) » (`nom_du_lot`) : le lot tel que le serveur le nomme partout, dans la langue du
+    /// lecteur (#766, coprofirst#3975).
+    var nomServi: String?
 
     var loue: Bool { typeLien == "locataire" }
-    /// « Bât. A / 12 » — l'en-tête de la carte d'un lot sur le site.
-    var intitule: String { "\(batimentNom ?? FormatsDuSite.tiret) / \(numero)" }
-    /// « Bât. A / Appartement - 15 », la pastille du choix du lot (`optionsLots` du site) :
-    /// le type SERVI ; sans lui, le tiret, comme pour le bâtiment (#660).
-    var pastille: String {
-        "\(batimentNom ?? FormatsDuSite.tiret) / \(libelleType?.nulSiVide ?? FormatsDuSite.tiret) - \(numero)"
+    /// « Bât. A / Logement 321 (lot 312) », « Place 50 (lot 490) » pour un lot sans bâtiment (`lotSitue` du
+    /// site, `nom-lot.ts`) : partout où l'app nomme un lot, jamais recomposé depuis `numero`. « Lot 12 » quand
+    /// la résidence ne sert pas le nom.
+    var intitule: String {
+        let nom = nomServi?.nulSiVide ?? TextesAcces.lot(numero)
+        return batimentNom?.nulSiVide.map { "\($0) / \(nom)" } ?? nom
+    }
+
+    /// Dans une liste à cocher, sa taille suit son nom (`lotsACocher` du site) : « … · T3 ».
+    var aCocher: String {
+        [intitule, typeAppartement?.nulSiVide].compactMap { $0 }.joined(separator: Separateur.point)
     }
 
     func perimetres(_ relation: String) -> String? {
@@ -128,7 +131,7 @@ struct AccesDetenu: Hashable, Sendable, Identifiable {
     var personneExterieure: PersonneExterieure?
     /// Le lecteur peut-il la confier ou la reprendre ? Le prédicat SERVI (`peut_confier`).
     var peutConfier = false
-    /// Le lot qu'il ouvre, nommé par le serveur (`lot_libelle`, « Logement 15 ») — au plancher.
+    /// Le lot qu'il ouvre, nommé par le serveur (`lot_libelle`, « Logement 21 (lot 15) ») — au plancher.
     var lotLibelle: String?
     /// La note que le conseil syndical écrit POUR l'occupant (`note_occupant`, contrat 3.27.0,
     /// coprofirst#3849), blancs retirés. Jamais le `commentaire` du conseil, qui reste à lui seul.
@@ -171,6 +174,8 @@ struct Bail: Hashable, Sendable, Identifiable {
     /// La personne a déjà son message de bienvenue, du conseil ou le sien (`bienvenue_publiee`, contrat
     /// 3.38.0, #760) ; `nil` : la résidence ne le dit pas, et le geste se tait.
     var bienvenuePubliee: Bool?
+    /// La personne est entrée depuis deux mois ou plus (`arrivee_ancienne`, contrat 4.4.0, #768) — absent : non.
+    var arriveeAncienne = false
 
     /// `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#444) reste
     /// avec les baux en cours : il ne sort ni des lots loués ni de la vue par locataire (#450).
@@ -213,6 +218,8 @@ struct BailDuLocataire: Hashable, Sendable {
     var statut: String
     var lotBatimentNom: String?
     var lotNumero: String?
+    /// Le nom du lot (`lot_nom`, contrat 4.4.0, #766) ; `nil` d'une installation antérieure.
+    var lotNom: String?
     var lotType: String?
     var lotTypeAppartement: String?
     var lotEtage: Int?

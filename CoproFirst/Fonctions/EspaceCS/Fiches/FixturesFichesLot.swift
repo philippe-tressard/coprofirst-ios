@@ -15,7 +15,7 @@ enum FixturesFichesLot {
           "lot": {"id": 15, "numero": "15", "type": "appartement", "type_appartement": "T3", "etage": 2,
             "superficie": 64.5, "batiment_id": 1, "batiment_nom": "Bât. A", "nature": "logement",
             "libelle_type": "Appartement", "libelle_type_complet": "Appartement – T3", "libelle_nature": "Logement",
-            "nom_du_lot": "Logement 15", "etage_libelle": "2ème", "etage_libelle_complet": "2ème étage",
+            "nom_du_lot": "Logement 21 (lot 15)", "etage_libelle": "2ème", "etage_libelle_complet": "2ème étage",
             "numero_usage": "21", "perimetres": [], "alertes": [],
             "quotes_parts": [{"cle": "generales", "libelle": "Charges générales", "numerateur": 120,
                               "denominateur": 10000}]},
@@ -24,12 +24,12 @@ enum FixturesFichesLot {
              "courriel": "camille@example.com", "telephone": "01 99 00 00 11",
              "autres_lots": ["Local à vélos (lot 417)"]},
             {"id": 13, "nom": "Alix MODÈLE", "lien": "propriétaire", "lien_libelle": "Copropriétaire bailleur",
-             "courriel": "alix@example.com", "autres_lots": ["Logement 31"]}
+             "courriel": "alix@example.com", "autres_lots": ["Logement (lot 31)"]}
           ],
           "baux": [], "mandats": [],
           "acces": [
             {"id": 11, "code": "A4F21C07", "type_acces": "vigik", "type_libelle": "Badge Vigik", "statut": "actif",
-             "statut_libelle": "Actif", "chez_locataire": false, "lot_id": 15, "lot_libelle": "Logement 15",
+             "statut_libelle": "Actif", "chez_locataire": false, "lot_id": 15, "lot_libelle": "Logement 21 (lot 15)",
              "porteur_id": 11, "porteur_nom": "Camille EXEMPLE, Alix MODÈLE", "porteur_rang": 1,
              "porteurs": [{"id": 11, "nom": "Camille EXEMPLE"}, {"id": 13, "nom": "Alix MODÈLE"}],
              "perimetre_libelle": "Bât. A", "cree_le": "2026-02-10T09:00:00Z"}
@@ -45,7 +45,7 @@ enum FixturesFichesLot {
           "lot": {"id": 31, "numero": "31", "type": "appartement", "type_appartement": "T2", "etage": 3,
             "superficie": 41.0, "batiment_id": 2, "batiment_nom": "Bât. B", "nature": "logement",
             "libelle_type": "Appartement", "libelle_type_complet": "Appartement – T2", "libelle_nature": "Logement",
-            "nom_du_lot": "Logement 31", "etage_libelle": "3ème", "etage_libelle_complet": "3ème étage",
+            "nom_du_lot": "Logement (lot 31)", "etage_libelle": "3ème", "etage_libelle_complet": "3ème étage",
             "nom_courant": null, "designation_reglement": "Appartement avec loggia", "perimetres": [], "alertes": []},
           "personnes": [
             {"id": 13, "nom": "Alix MODÈLE", "lien": "bailleur", "lien_libelle": "Copropriétaire bailleur",
@@ -53,11 +53,13 @@ enum FixturesFichesLot {
             {"id": 12, "nom": "Dominique FICTIF", "lien": "locataire", "lien_libelle": "Locataire",
              "courriel": "dominique@example.com", "autres_lots": []},
             {"id": null, "nom": "Désirée MODÈLE", "lien": "locataire", "lien_libelle": "Locataire",
-             "telephone": "01 99 00 00 31", "source": "bail", "autres_lots": []}
+             "telephone": "01 99 00 00 31", "source": "bail", "autres_lots": [],
+             "fiche_sans_compte": "bail-8"}
           ],
           "baux": [],
           "mandats": [
-            {"id": 2, "lot_id": 31, "lot_nom": "Logement 31", "type_mandat": "gestion", "date_debut": "2026-01-01",
+            {"id": 2, "lot_id": 31, "lot_nom": "Logement (lot 31)", "type_mandat": "gestion",
+             "date_debut": "2026-01-01",
              "date_fin": null, "actif": true,
              "mandataire": {"id": null, "nom": "Agence de la Gare", "courriel": "agence@example.com",
                             "source": "fichier"},
@@ -66,7 +68,7 @@ enum FixturesFichesLot {
           "acces": [
             {"id": 14, "code": "A4F21C31", "type_acces": "vigik", "type_libelle": "Badge Vigik", "statut": "perdu",
              "statut_libelle": "Perdu", "chez_locataire": true, "locataire_nom": "Dominique FICTIF", "lot_id": 31,
-             "lot_libelle": "Logement 31", "porteur_id": 13, "porteur_nom": "Alix MODÈLE", "porteur_rang": 2,
+             "lot_libelle": "Logement (lot 31)", "porteur_id": 13, "porteur_nom": "Alix MODÈLE", "porteur_rang": 2,
              "porteurs": [{"id": 13, "nom": "Alix MODÈLE"}], "perimetre_libelle": "Bât. B",
              "cree_le": "2025-09-01T10:00:00Z"}
           ],

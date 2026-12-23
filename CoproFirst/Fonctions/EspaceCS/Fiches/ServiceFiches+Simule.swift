@@ -26,5 +26,13 @@ extension ServiceSimule: ServiceFiches {
         guard let fiche = try FixturesFichesLot.fiche(lot) else { throw ErreurService.depuisLecture(404) }
         return fiche
     }
+
+    func ficheSansCompte(_ reference: String, dans installation: Installation) async throws -> FicheSansCompte {
+        try await Task.sleep(for: .milliseconds(300))
+        guard let fiche = try FixturesFichesSansCompte.fiche(reference) else {
+            throw ErreurService.depuisLecture(404)
+        }
+        return fiche
+    }
 }
 #endif

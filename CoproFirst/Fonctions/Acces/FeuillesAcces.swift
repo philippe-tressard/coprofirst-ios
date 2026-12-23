@@ -37,7 +37,7 @@ struct DemanderAccesView: View {
                 Picker(TextesAcces.lotConcerne, selection: $demande.lotId) {
                     Text(TextesAcces.selectionner).tag(Int?.none)
                     // Seuls SES lots : `/lots/mes-lots` ne sert jamais celui d'un voisin.
-                    ForEach(lots) { Text(TextesAcces.lot($0.numero)).tag(Int?.some($0.id)) }
+                    ForEach(lots) { Text($0.intitule).tag(Int?.some($0.id)) }
                 }
                 .accessibilityIdentifier("acces.demande.lot")
                 Stepper(value: $demande.quantite, in: 1...5) {

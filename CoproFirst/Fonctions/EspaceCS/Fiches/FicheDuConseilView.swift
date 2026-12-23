@@ -3,8 +3,8 @@
 
 import SwiftUI
 
-/// Une fiche du conseil ouverte (`CadreFiche.svelte`, #746) : celle d'une personne ou d'un lot, chargée puis
-/// montrée. Une fiche en ouvre une autre (`SuiteDeFiches`) ; le retour ramène à la précédente.
+/// Une fiche du conseil ouverte (`CadreFiche.svelte`, #746) : celle d'une personne, avec ou sans compte, ou d'un
+/// lot, chargée puis montrée. Une fiche en ouvre une autre (`SuiteDeFiches`) ; le retour ramène à la précédente.
 struct FicheDuConseilView: View {
     let cible: FicheAOuvrir
     let source: SourceDesFiches
@@ -23,6 +23,11 @@ struct FicheDuConseilView: View {
                 Chargement(
                     charger: { try await service.ficheLot(lot, dans: installation) },
                     contenu: { fiche, _ in FicheDeLotView(fiche: fiche, source: source) },
+                    squelette: { SqueletteDeFiche() })
+            case .sansCompte(let reference):
+                Chargement(
+                    charger: { try await service.ficheSansCompte(reference, dans: installation) },
+                    contenu: { fiche, _ in FicheSansCompteView(fiche: fiche, source: source) },
                     squelette: { SqueletteDeFiche() })
             }
         }

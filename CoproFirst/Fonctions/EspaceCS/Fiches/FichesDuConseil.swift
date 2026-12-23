@@ -4,7 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// La fiche complète d'une personne (`FichePersonne`, contrat 4.1.0, #746, #755, #764).
+/// La fiche complète d'une personne (`FichePersonne`, #746, #755, #764).
 struct FicheDePersonne: Hashable, Sendable {
     let compte: CompteDeFiche
     var lots: [LotDeFiche] = []
@@ -16,6 +16,24 @@ struct FicheDePersonne: Hashable, Sendable {
     var participation = ParticipationDeFiche()
     var commandes: [CommandeDeFiche] = []
     var demandeDeProfil = false
+    var aVerifier: [ConstatDuLot] = []
+}
+
+/// La fiche d'une personne SANS compte (`FicheSansCompte`, #765, coprofirst#3972) : le copropriétaire que seul le
+/// fichier des lots nomme, le locataire que seul un bail décrit. Ses lots sont réunis par son nom.
+struct FicheSansCompte: Hashable, Sendable {
+    let nomAffiche: String
+    var liens: [String] = []
+    var courriels: [String] = []
+    var telephones: [String] = []
+    /// Ce qui la nomme : `bail`, `fichier`.
+    var sources: [String] = []
+    var comptesDuMemeNom: [PersonneDeFiche] = []
+    /// Deux homonymes sans compte partagent la fiche : la phrase servie le dit.
+    var avertissement: String?
+    var lots: [LotDeFiche] = []
+    var baux: [BailDeFiche] = []
+    var acces: [AccesDeFiche] = []
     var aVerifier: [ConstatDuLot] = []
 }
 
@@ -73,6 +91,8 @@ struct CompteDeFiche: Hashable, Sendable {
 struct PersonneDeFiche: Hashable, Sendable {
     /// Le compte, s'il en a un : sa fiche s'ouvre.
     var compte: Int?
+    /// Sans compte, la référence de sa fiche (`fiche_sans_compte`, #765) ; rien : elle n'en a pas.
+    var reference: String?
     let nom: String
     var lien: String?
     var courriel: String?
@@ -82,7 +102,7 @@ struct PersonneDeFiche: Hashable, Sendable {
     var sansCompte = false
     var autresLots: [String] = []
 
-    var fiche: FicheAOuvrir? { compte.map(FicheAOuvrir.personne) }
+    var fiche: FicheAOuvrir? { compte.map(FicheAOuvrir.personne) ?? reference.map(FicheAOuvrir.sansCompte) }
 }
 
 /// Un lot de la personne (`LotDeLaPersonne`), avec TOUS ses occupants (`occupants`) : `occupant`, le

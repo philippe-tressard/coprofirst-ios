@@ -26,6 +26,18 @@ extension FicheDePersonne {
     }
 }
 
+extension FicheSansCompte {
+    init(_ lu: Components.Schemas.FicheSansCompte) {
+        self.init(
+            nomAffiche: FormatsDuSite.nom(servi: lu.nomAffiche), liens: lu.liensLibelles ?? [],
+            courriels: lu.courriels ?? [], telephones: lu.telephones ?? [], sources: lu.sources ?? [],
+            comptesDuMemeNom: (lu.comptesDuMemeNom ?? []).map(PersonneDeFiche.init),
+            avertissement: lu.avertissement?.nulSiVide, lots: (lu.lots ?? []).map(LotDeFiche.init),
+            baux: (lu.baux ?? []).map(BailDeFiche.init), acces: (lu.acces ?? []).compactMap(AccesDeFiche.init),
+            aVerifier: (lu.aVerifier ?? []).map(ConstatDuLot.init))
+    }
+}
+
 extension FicheDeLot {
     init(_ lu: Components.Schemas.FicheLot) {
         var lot = LotDuCompte(lu.lot)
@@ -64,7 +76,8 @@ extension CompteDeFiche {
 extension PersonneDeFiche {
     init(_ lu: Components.Schemas.PersonneLiee) {
         self.init(
-            compte: lu.id, nom: lu.nom, lien: lu.lienLibelle?.nulSiVide, courriel: lu.courriel?.nulSiVide,
+            compte: lu.id, reference: lu.ficheSansCompte?.nulSiVide, nom: lu.nom,
+            lien: lu.lienLibelle?.nulSiVide, courriel: lu.courriel?.nulSiVide,
             telephone: lu.telephone?.nulSiVide, sansCompte: lu.id == nil && lu.source?.nulSiVide != nil,
             autresLots: lu.autresLots ?? [])
     }

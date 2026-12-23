@@ -19,7 +19,6 @@ enum TextesAcces {
     }
     static var erreurLots: String { Langue.texte("Impossible d’afficher vos lots") }
     static var lotAffiche: String { Langue.texte("Lot affiché") }
-    static var caracteristiques: String { Langue.texte("Caractéristiques") }
     static var lotLoue: String { Langue.texte("🏠 Lot loué") }
     static var lotsLoues: String { Langue.texte("🏠 Lots loués") }
     static var lotsEnPropriete: String { Langue.texte("🏢 Lots en propriété") }

@@ -10,6 +10,8 @@ import Foundation
 /// - `acces_par_le_conseil` (route du conseil seule) : le conseil confie et reprend les badges de ce bail ;
 /// - `bienvenue_publiee` (route du conseil seule, contrat 3.38.0, coprofirst#3935, #760) : la personne a déjà
 ///   son message de bienvenue ;
+/// - `arrivee_ancienne` (route du conseil seule, contrat 4.4.0, coprofirst#3973, #768) : la personne est entrée
+///   depuis deux mois ou plus, il n'y a plus à l'accueillir ;
 /// - `date_entree_connue` (contrat 3.41.0, coprofirst#3956, #756) : faux, la date servie est celle de la saisie.
 struct BauxServisAuDessus: Sendable {
     private let parId: [Int: Champs]
@@ -24,6 +26,7 @@ struct BauxServisAuDessus: Sendable {
     func cle(_ id: Int) -> String? { parId[id]?.locataireCle?.nulSiVide }
     func accesParLeConseil(_ id: Int) -> Bool { parId[id]?.accesParLeConseil ?? false }
     func bienvenuePubliee(_ id: Int) -> Bool? { parId[id]?.bienvenuePubliee }
+    func arriveeAncienne(_ id: Int) -> Bool { parId[id]?.arriveeAncienne ?? false }
     func entreeConnue(_ id: Int) -> Bool { parId[id]?.dateEntreeConnue ?? true }
 
     private struct Champs: Decodable, Sendable {
@@ -31,6 +34,7 @@ struct BauxServisAuDessus: Sendable {
         let locataireCle: String?
         let accesParLeConseil: Bool?
         let bienvenuePubliee: Bool?
+        let arriveeAncienne: Bool?
         let dateEntreeConnue: Bool?
     }
 }
@@ -45,6 +49,7 @@ extension Bail {
             bail.cleServie = auDessus.cle(servi.id)
             bail.accesParLeConseil = auDessus.accesParLeConseil(servi.id)
             bail.bienvenuePubliee = auDessus.bienvenuePubliee(servi.id)
+            bail.arriveeAncienne = auDessus.arriveeAncienne(servi.id)
             bail.entreeConnue = auDessus.entreeConnue(servi.id)
             return bail
         }

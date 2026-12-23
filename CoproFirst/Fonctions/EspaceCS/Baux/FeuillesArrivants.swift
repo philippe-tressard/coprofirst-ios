@@ -89,7 +89,7 @@ struct NouvelArrivantView: View {
             if coche { saisie.lotIds.remove(lot.id) } else { saisie.lotIds.insert(lot.id) }
         } contenu: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(lot.pastille).foregroundStyle(palette.text)
+                Text(lot.aCocher).foregroundStyle(palette.text)
                 if let remplace {
                     Text(TextesArrivants.remplace(remplace.nomLocataire)).font(.footnote)
                         .foregroundStyle(palette.textMuted)

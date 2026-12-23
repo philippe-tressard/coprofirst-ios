@@ -10,7 +10,7 @@ struct NomDeFiche: Hashable {
 }
 
 /// Une carte d'une fiche — un lot, un badge, un dossier — et les personnes qu'elle nomme (#755). Un nom qui
-/// a un compte mène à sa fiche, sauf celui de la fiche qu'on lit (`PersonneFiche.svelte` du site) :
+/// a une fiche, avec ou sans compte, y mène, sauf celui de la fiche qu'on lit (`PersonneFiche.svelte` du site) :
 /// - aucun nom à ouvrir : la carte ENTIÈRE est le lien, les noms s'y lisent ;
 /// - un nom au moins : le lien prend le haut de la carte, puis chaque nom sa ligne — jamais une cible dans
 ///   une cible, qui se rate au doigt.
