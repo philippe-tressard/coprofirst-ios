@@ -11,7 +11,7 @@ final class FichesCSUITests: XCTestCase {
     private func ouvrirLesFiches(_ arguments: [String] = [], jusqua attendu: String) -> XCUIApplication {
         let app = LancementCaptures.lancer(arguments: arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
-        app.toucher(app.elementAcces("onglet.fiches"), jusqua: app.elementAcces(attendu))
+        app.toucherLOnglet(app.elementAcces("onglet.fiches"), jusqua: app.elementAcces(attendu))
         return app
     }
 
