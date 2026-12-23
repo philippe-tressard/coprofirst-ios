@@ -160,7 +160,9 @@ private struct Inventaire: View {
                 .padding(.top, 6)
             }
         } label: {
-            Text(TextesAcces.inventaire(objets.count)).font(.subheadline.weight(.semibold))
+            Text(TextesAcces.inventaire(objets.count))
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.leading)
         }
         .tint(palette.primary)
     }

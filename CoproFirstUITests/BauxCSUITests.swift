@@ -149,7 +149,11 @@ final class BauxCSUITests: XCTestCase {
 
         let supprimes = app.elementAcces("baux.supprimes")
         XCTAssertFalse(supprimes.exists, "aux Archives seulement")
-        app.toucher(app.libelleAcces("📁 Archives"), jusqua: supprimes)
+        // Remontées sous la barre du haut, jamais dessous : le toucher y partait sur la barre, sans effet.
+        let archives = app.libelleAcces("📁 Archives")
+        app.amener(archives)
+        XCTAssertTrue(app.amener(archives, sous: app.navigationBars.firstMatch), "le choix des Archives")
+        app.toucher(archives, jusqua: supprimes)
         app.deplier(supprimes)
         XCTAssertTrue(app.elementDisant("bail.geste", "Bail supprimé").apparait())
         LancementCaptures.capturer("cs-baux-13-supprimes")
