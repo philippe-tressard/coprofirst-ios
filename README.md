@@ -313,9 +313,9 @@ confier se fait sur le site. Le geste ne s'offre que là où la résidence le pe
 **Enregistrer un arrivant** (coprofirst v4.9.0, contrat 3.19.0, #723, coprofirst#3778) : dans
 Espace CS › Baux (#744, coprofirst#3918), le conseil syndical enregistre le locataire qui
 emménage (ses lots, son nom, la date d'entrée), corrige un bail ou le termine (confirmé).
-L'onglet lit tous les baux de la résidence, ceux sans bailleur inscrit compris ; un lot déjà
-loué voit son bail en cours se terminer à la date d'entrée. Une résidence plus ancienne les
-montre en lecture.
+L'onglet lit tous les baux de la résidence ; un lot déjà loué voit le sien se terminer à la date
+d'entrée. Une résidence plus ancienne les montre en lecture. Mes lots y mène le conseil, et
+l'administrateur seul à la page du site (#750).
 **Les fiches du conseil** (coprofirst v4.25.0, contrat 3.36.0, #746, coprofirst#3780) : dans
 Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien,
 bail, badge, à vérifier) et lit sa fiche complète, d'où il ouvre le lot, l'occupant, le bailleur

@@ -62,17 +62,35 @@ extension Parcours {
         return PagesOuvertes.filtrer(installation.pages, droits: DroitsOnglet(profil: profil))
     }
 
+    /// Mène d'un écran à l'ONGLET d'une autre page (#750). Le compte qui n'a pas cette page dans sa
+    /// barre (l'administrateur seul et l'Espace CS) la trouve sur le site, qui la lui sert : `route`,
+    /// l'adresse générée de l'onglet, s'ouvre dans Safari, au-dessus de l'app.
+    func suivre(_ vise: OngletVise, auSite route: String?, dans installation: Installation) {
+        var ecran = Destination.Ecran.page(vise.page, onglet: vise.onglet)
+        if !pagesDeLaBarre(installation).contains(where: { $0.id == vise.page }),
+            let lien = route.flatMap({ OngletSurLeSite.lien($0, sur: installation.adresse) })
+        {
+            ecran = .navigateur(lien)
+        }
+        suivre(Destination(adresse: installation.adresse, ecran: ecran), decouvrir: false)
+    }
+
     private func montrer(_ ecran: Destination.Ecran, dans installation: Installation) {
         let pages = pagesDeLaBarre(installation).map(\.id)
         let aiguillage = Aiguillage.aiguiller(ecran, pages: pages, visibles: presentation.visibles)
         // La cloche est une feuille : tout autre écran demandé la referme d'abord.
         clocheOuverte = aiguillage == .cloche
+        // L'onglet demandé suit sa page, dans la barre ou dans « Plus » ; une demande d'avant tombe.
+        porte.ongletVise = nil
+        if case .page(let page, let onglet?) = ecran, pages.contains(page) {
+            porte.ongletVise = OngletVise(page: page, onglet: onglet)
+        }
         switch aiguillage {
         case .onglet(let id):
             onglet = id
             // Une page au-delà de la barre du bas s'ouvre DANS « Plus » ; retenue, elle se
             // retrouve aussi si la barre latérale prend la place (lien reçu au lancement).
-            if id == Aiguillage.idPlus, case .page(let page) = ecran { ouverteDansPlus = page }
+            if id == Aiguillage.idPlus, case .page(let page, _) = ecran { ouverteDansPlus = page }
         case .affaireDansLOnglet(let id, let affaire):
             porte.affaireDansLOnglet = affaire
             onglet = id
