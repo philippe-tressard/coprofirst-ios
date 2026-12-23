@@ -106,7 +106,12 @@ private struct ContenuAcces: View {
             if etat.droits.bailleur, !etat.baux.isEmpty {
                 VueParLocataire(
                     baux: etat.baux, objets: donnees.vigiks + donnees.telecommandes, installation: installation,
-                    service: service, etat: etat, recharger: { Task { await relire() } })
+                    service: service, etat: etat, recharger: {
+                        Task {
+                            await relire()
+                            await etat.relireLesBadges(installation, avec: service)
+                        }
+                    })
             }
         }
         .confirmationDialog(

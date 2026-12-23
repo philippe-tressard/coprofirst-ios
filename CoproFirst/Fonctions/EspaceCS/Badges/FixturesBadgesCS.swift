@@ -35,7 +35,7 @@ enum FixturesBadgesCS {
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
            "lot_id": 21, "lot_libelle": "Logement 21", "perimetre_cible": ["copropriete", "bat_b"],
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
-           "cree_le": "2026-03-02T09:00:00Z"},
+           "locataire_nom": "Dominique FICTIF", "cree_le": "2026-03-02T09:00:00Z"},
           {"id": 6, "code": "5806", "porteur_id": null, "porteur_nom": "Désirée Modèle", "porteur_rang": 3,
            "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Logement 31",
            "perimetre_cible": ["copropriete", "bat_a"], "perimetre_libelle": "Bât. A", "statut": "actif",
@@ -108,6 +108,10 @@ enum FixturesBadgesCS {
     /// La personne extérieure qui a en main la télécommande TC-0007 (contrat 3.18.0, coprofirst#3777, #720).
     static let auDessus = AuDessusDuPlancher(
         schema: "AccesAdminOut", champs: ["personne_exterieure", "peut_confier"], contrat: "3.18.0")
+
+    /// Le locataire chez qui est le badge 417D5927 (contrat 3.41.0, coprofirst#3957, #758).
+    static let locataireAuDessus = AuDessusDuPlancher(
+        schema: "AccesAdminOut", champs: ["locataire_nom"], contrat: "3.41.0")
 
     /// Lu comme le client généré le lit, branché comme le service réel.
     static func parcLu() throws -> [AccesDuParc] {

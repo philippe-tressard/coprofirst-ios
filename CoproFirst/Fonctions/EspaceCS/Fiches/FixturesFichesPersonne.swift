@@ -82,7 +82,8 @@ enum FixturesFichesPersonne {
           "baux": [
             {"id": 3, "lot_id": 31, "bailleur_id": 13, "locataire_id": 12, "locataire_nom": "Fictif",
              "locataire_prenom": "Dominique", "locataire_email": "dominique@example.com",
-             "locataire_telephone": null, "date_entree": "2026-03-01", "date_sortie_prevue": "2029-02-28",
+             "locataire_telephone": null, "date_entree": "2026-03-01", "date_entree_connue": false,
+             "date_sortie_prevue": "2029-02-28",
              "date_sortie_reelle": null, "statut": "actif", "notes": "Bail meublé.",
              "cree_le": "2026-03-01T09:00:00Z", "mis_a_jour_le": "2026-03-01T09:00:00Z",
              "objets": [{"id": 1, "bail_id": 3, "type": "cle", "libelle": "Clé de la porte palière", "quantite": 2,
@@ -104,6 +105,10 @@ enum FixturesFichesPersonne {
         }
         """#
 
+    /// Personne ne connaît l'entrée du bail de Dominique (contrat 3.41.0, coprofirst#3956, #756).
+    static let auDessus = AuDessusDuPlancher(
+        schema: "BailFiche", champs: ["date_entree_connue"], contrat: "3.41.0")
+
     static let parSchema: [Reponse] = [
         Reponse(nom: "ficheCamille", schema: "FichePersonne", json: camille),
         Reponse(nom: "ficheDominique", schema: "FichePersonne", json: dominique),
@@ -112,7 +117,10 @@ enum FixturesFichesPersonne {
     /// La fiche d'un compte ; `nil` pour un compte que les données simulées ne décrivent pas.
     static func fiche(_ compte: Int) throws -> FicheDePersonne? {
         let json = [11: camille, 12: dominique][compte]
-        return try json.map { FicheDePersonne(try Relecture.generee(Components.Schemas.FichePersonne.self, json: $0)) }
+        return try json.map {
+            FicheDePersonne(
+                try Relecture.generee(Components.Schemas.FichePersonne.self, json: $0), corps: Data($0.utf8))
+        }
     }
 }
 #endif

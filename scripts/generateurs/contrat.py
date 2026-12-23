@@ -92,6 +92,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # serveur refuse le second (409). `bienvenue_publiee`, sur le bail, se relit dans le corps servi.
     "bienvenue": ("v4.27.0", "le message de bienvenue d'un locataire, publié par le conseil",
                   ("/bailleur/arrivants/{bail_id}/bienvenue",)),
+    # Où est chaque badge, sous son bail (coprofirst#3955, #756) : UNE lecture pour tous les baux en cours. La même
+    # release sert la date d'entrée inconnue (coprofirst#3956) et reprend aussi un badge du lot sans bail
+    # (coprofirst#3962) : une seule porte pour les trois.
+    "badgesDesBaux": ("v4.28.0", "les badges sous chaque bail, et sa date d'entrée facultative",
+                      ("/bailleur/acces-des-baux", "/bailleur/acces-des-baux-du-conseil")),
 }
 
 

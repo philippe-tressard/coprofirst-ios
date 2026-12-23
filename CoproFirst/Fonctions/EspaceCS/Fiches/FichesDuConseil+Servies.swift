@@ -7,12 +7,15 @@ import Foundation
 // Les fiches servies, par les types générés — le MÊME branchement pour le service réel et l'API simulée.
 
 extension FicheDePersonne {
-    init(_ lu: Components.Schemas.FichePersonne) {
+    /// `corps` : la fiche telle que servie, où se relit ce que son type ne sait pas encore.
+    init(_ lu: Components.Schemas.FichePersonne, corps: Data?) {
+        let auDessus = FichesServiesAuDessus(corps: corps)
         self.init(
             compte: CompteDeFiche(lu.compte), lots: (lu.lots ?? []).map(LotDeFiche.init),
-            baux: (lu.baux ?? []).map(BailDeFiche.init), mandats: (lu.mandats ?? []).map(MandatDeFiche.init),
+            baux: auDessus.completer((lu.baux ?? []).map(BailDeFiche.init)),
+            mandats: (lu.mandats ?? []).map(MandatDeFiche.init),
             delegations: (lu.delegations ?? []).map(Delegation.init),
-            acces: (lu.acces ?? []).compactMap(AccesDeFiche.init),
+            acces: auDessus.completer((lu.acces ?? []).compactMap(AccesDeFiche.init)),
             dossiers: (lu.affaires ?? []).map(DossierDeFiche.init),
             participation: lu.participation.map(ParticipationDeFiche.init) ?? ParticipationDeFiche(),
             commandes: (lu.commandes ?? []).map {
@@ -26,7 +29,8 @@ extension FicheDePersonne {
 }
 
 extension FicheDeLot {
-    init(_ lu: Components.Schemas.FicheLot) {
+    init(_ lu: Components.Schemas.FicheLot, corps: Data?) {
+        let auDessus = FichesServiesAuDessus(corps: corps)
         var lot = LotDuCompte(lu.lot)
         // La fiche dit l'étage en entier (« 3ème étage »), comme le site ; Mes lots, « 3ème ».
         lot.etageLibelle = lu.lot.etageLibelleComplet?.nulSiVide ?? lot.etageLibelle
@@ -37,8 +41,9 @@ extension FicheDeLot {
                 return TextesFiches.tantieme($0.libelle, part)
             },
             explication: lu.lot.explication?.nulSiVide, personnes: (lu.personnes ?? []).map(PersonneDeFiche.init),
-            baux: (lu.baux ?? []).map(BailDeFiche.init), mandats: (lu.mandats ?? []).map(MandatDeFiche.init),
-            acces: (lu.acces ?? []).compactMap(AccesDeFiche.init),
+            baux: auDessus.completer((lu.baux ?? []).map(BailDeFiche.init)),
+            mandats: (lu.mandats ?? []).map(MandatDeFiche.init),
+            acces: auDessus.completer((lu.acces ?? []).compactMap(AccesDeFiche.init)),
             dossiers: (lu.affaires ?? []).map(DossierDeFiche.init),
             documents: (lu.documents ?? []).map { ElementDate(id: $0.id, titre: $0.titre, date: $0.publieLe) },
             aVerifier: (lu.aVerifier ?? []).map(ConstatDuLot.init))

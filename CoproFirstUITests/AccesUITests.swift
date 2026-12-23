@@ -114,6 +114,15 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(app.libelleAcces("A4F21C07").exists, "les autres accès restent là")
     }
 
+    /// Au contrat 3.41.0 (#756), le bailleur lit les badges sous chacun de ses baux, sans geste.
+    @MainActor
+    func testLeBailleurLitLesBadgesSousSesBaux() throws {
+        let app = ouvrirAcces(["-compte", "bailleur", "-contrat", "3.41.0"])
+        app.toucher(app.elementAcces("onglet.location"), jusqua: app.elementAcces("bail.badges.3"))
+        XCTAssertFalse(app.elementAcces("bail.badge.3.vigik-14.rendre").exists, "en lecture")
+        app.capturerAcces("acces-location-badges", dans: self)
+    }
+
     /// Un badge du lot confié à une personne extérieure, puis repris (#720, coprofirst#3777) : la
     /// résidence sert le contrat 3.18.0 (`-contrat`), la porte de la route y est ouverte.
     @MainActor

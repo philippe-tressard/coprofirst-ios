@@ -139,6 +139,11 @@ enum TextesFiches {
         FormatsDuSite.date(debut) + Separateur.fleche + FormatsDuSite.date(fin)
     }
 
+    static func periode(_ bail: BailDeFiche) -> String {
+        EntreeDuBail.lue(bail.entree, connue: bail.entreeConnue) { FormatsDuSite.date($0) }
+            + Separateur.fleche + FormatsDuSite.date(bail.sortie)
+    }
+
     /// L'accès à la Communauté, sur le code servi (`communaute_exclusion`).
     static func accesCommunaute(_ compte: CompteDeFiche) -> String {
         switch compte.exclusion {

@@ -99,6 +99,28 @@ final class BauxCSUITests: XCTestCase {
         XCTAssertTrue(bouton.disparait(), "il a servi")
     }
 
+    /// Au contrat 3.41.0 (#756) : les badges se lisent sous leur bail, s'y remettent et s'y rendent ; une date
+    /// d'entrée que personne ne connaît se dit telle, et se renseigne dans « Corriger ».
+    @MainActor
+    func testLesBadgesEtLaDateInconnueSousLeurBail() throws {
+        let app = ouvrirLesBaux(["-contrat", "3.41.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        XCTAssertTrue(app.elementAcces("bail.badges.5").apparait(), "les badges du bail, sans ouvrir la feuille")
+        let remettre = app.elementAcces("bail.badge.5.telecommande-41.remettre")
+        let rendre = app.elementAcces("bail.badge.5.telecommande-41.rendre")
+        LancementCaptures.capturer("cs-baux-9-badges")
+        app.toucher(remettre, jusqua: rendre)
+        XCTAssertTrue(app.libelleAcces("TC-4501 remis au locataire").apparait())
+        app.toucher(rendre, jusqua: remettre)
+        XCTAssertTrue(app.libelleAcces("TC-4501 rendu au bailleur").apparait())
+
+        app.toucher(app.elementAcces("bail.corriger.6"), jusqua: app.elementAcces("bail.entree"))
+        XCTAssertFalse(app.elementAcces("bail.entree.date").exists, "le jour de la saisie ne se préremplit pas")
+        LancementCaptures.capturer("cs-baux-10-corriger-sans-date")
+        app.basculer(app.elementAcces("bail.entree"))
+        XCTAssertTrue(app.elementAcces("bail.entree.date").apparait())
+        LancementCaptures.capturer("cs-baux-11-corriger-avec-date")
+    }
+
     @MainActor
     func testSousLaPorteLeConseilLitLesBauxSansLesGerer() throws {
         let app = ouvrirLesBaux(jusqua: "Locataire DU LOT 31")

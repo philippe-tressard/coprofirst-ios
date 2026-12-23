@@ -37,12 +37,13 @@ enum FixturesAcces {
            ]},
           {"id": 417, "numero": "417", "type": "cave", "etage": -1, "superficie": 4, "batiment_nom": "Bât. A",
            "type_lien": "propriétaire", "libelle_type": "Cave", "libelle_type_complet": "Cave",
-           "nom_du_lot": "Cave 417", "etage_libelle": "SS 1",
+           "libelle_nature": "Cave", "nom_du_lot": "Cave 417", "etage_libelle": "SS 1",
            "perimetres": [{"code": "A-SS", "libelle": "Sous-sol A", "relation": "situe_dans"}], "alertes": []},
           {"id": 450, "numero": "450", "type": "parking", "etage": -2, "batiment_nom": "Bât. B",
            "type_lien": "propriétaire", "numero_usage": "5 & 6", "libelle_type": "Parking",
-           "libelle_type_complet": "Parking", "nom_du_lot": "Place 450", "etage_libelle": "SS 2",
-           "perimetres": [{"code": "B-P2", "libelle": "Parking niveau -2", "relation": "situe_dans"}], "alertes": []}
+           "libelle_type_complet": "Parking", "libelle_nature": "Parking", "nom_du_lot": "Place 450",
+           "etage_libelle": "SS 2", "alertes": [],
+           "perimetres": [{"code": "B-P2", "libelle": "Parking niveau -2", "relation": "situe_dans"}]}
         ]
         """#
 
@@ -98,6 +99,10 @@ enum FixturesAcces {
     static let cleDuLocataire = AuDessusDuPlancher(
         schema: "BailOut", champs: ["locataire_cle"], contrat: "3.36.0")
 
+    /// Faux, personne ne connaît la date d'entrée (contrat 3.41.0, coprofirst#3956, #756).
+    static let entreeAuDessus = AuDessusDuPlancher(
+        schema: "BailOut", champs: ["date_entree_connue"], contrat: "3.41.0")
+
     /// GET /bailleur/tous-les-baux (le compte simulé est au conseil) → `[BailOut]`.
     static let baux = #"""
         [
@@ -119,8 +124,8 @@ enum FixturesAcces {
           {"id": 4, "lot_id": 32, "bailleur_id": 71, "locataire_id": null, "locataire_nom": "du lot 32",
            "locataire_prenom": "Locataire", "locataire_email": null, "locataire_telephone": null,
            "locataire_nom_affiche": "Locataire DU LOT 32", "locataire_cle": "nom:locataire du lot 32",
-           "date_entree": "2023-02-15", "date_sortie_prevue": "2026-11-30", "date_sortie_reelle": null,
-           "statut": "en_cours_sortie", "notes": null, "cree_le": "2023-02-01T10:00:00Z",
+           "date_entree": "2023-02-01", "date_entree_connue": false, "date_sortie_prevue": "2026-11-30",
+           "date_sortie_reelle": null, "statut": "en_cours_sortie", "notes": null, "cree_le": "2023-02-01T10:00:00Z",
            "mis_a_jour_le": "2026-10-01T10:00:00Z", "objets": []},
           {"id": 2, "lot_id": 31, "bailleur_id": 70, "locataire_id": 80, "locataire_nom": "du lot 31",
            "locataire_prenom": "Ancien locataire", "locataire_email": null, "locataire_telephone": null,
@@ -176,7 +181,8 @@ enum FixturesAcces {
     }
 
     static func monBailLu() throws -> BailDuLocataire {
-        BailDuLocataire(try lire(Components.Schemas.BailLocataireOut.self, monBail))
+        BailDuLocataire.lu(
+            try lire(Components.Schemas.BailLocataireOut.self, monBail), corps: Data(monBail.utf8))
     }
 
     /// Le décodage du client généré : clés du contrat, dates par `TranscodeurDates`.

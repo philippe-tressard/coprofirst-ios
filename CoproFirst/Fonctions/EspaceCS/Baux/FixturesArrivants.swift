@@ -22,15 +22,16 @@ enum FixturesArrivants {
           {"id": 5, "lot_id": 450, "bailleur_id": null, "locataire_id": null, "locataire_nom": "du lot 450",
            "locataire_prenom": "Arrivant", "locataire_email": "arrivant.450@example.com",
            "locataire_nom_affiche": "Arrivant DU LOT 450", "locataire_telephone": "01 99 00 00 45",
-           "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
-           "notes": null, "cree_le": "2026-12-01T10:00:00Z", "mis_a_jour_le": "2026-12-01T10:00:00Z",
+           "date_entree": "2026-12-01", "date_entree_connue": true, "date_sortie_prevue": null,
+           "date_sortie_reelle": null, "statut": "actif", "notes": null, "cree_le": "2026-12-01T10:00:00Z",
+           "mis_a_jour_le": "2026-12-01T10:00:00Z",
            "objets": [], "locataire_cle": "nom:arrivant du lot 450", "acces_par_le_conseil": true,
            "bienvenue_publiee": false},
           {"id": 6, "lot_id": 15, "bailleur_id": null, "locataire_id": null, "locataire_nom": "du lot 450",
            "locataire_prenom": "Arrivant", "locataire_email": "arrivant.450@example.com",
            "locataire_nom_affiche": "Arrivant DU LOT 450", "locataire_telephone": "01 99 00 00 45",
-           "date_entree": "2026-12-01", "date_sortie_prevue": "2027-11-30", "date_sortie_reelle": null,
-           "statut": "actif", "notes": null, "cree_le": "2026-12-01T10:05:00Z",
+           "date_entree": "2026-12-03", "date_entree_connue": false, "date_sortie_prevue": "2027-11-30",
+           "date_sortie_reelle": null, "statut": "actif", "notes": null, "cree_le": "2026-12-01T10:05:00Z",
            "mis_a_jour_le": "2026-12-01T10:05:00Z",
            "objets": [], "locataire_cle": "nom:arrivant du lot 450", "acces_par_le_conseil": false,
            "bienvenue_publiee": false}
@@ -42,12 +43,12 @@ enum FixturesArrivants {
         [
           {"id": 31, "numero": "31", "type": "appartement", "type_appartement": "T2", "etage": 3,
            "superficie": 41.0, "batiment_id": 2, "batiment_nom": "Bât. B", "libelle_type": "Appartement",
-           "libelle_type_complet": "Appartement – T2", "nom_du_lot": "Logement 31", "etage_libelle": "3ème",
-           "perimetres": [], "alertes": []},
+           "libelle_type_complet": "Appartement – T2", "libelle_nature": "Logement",
+           "nom_du_lot": "Logement 31", "etage_libelle": "3ème", "perimetres": [], "alertes": []},
           {"id": 32, "numero": "32", "type": "appartement", "type_appartement": "T4", "etage": 3,
            "superficie": 88.5, "batiment_id": 2, "batiment_nom": "Bât. B", "libelle_type": "Appartement",
-           "libelle_type_complet": "Appartement – T4", "nom_du_lot": "Logement 32", "etage_libelle": "3ème",
-           "perimetres": [], "alertes": []}
+           "libelle_type_complet": "Appartement – T4", "libelle_nature": "Logement",
+           "nom_du_lot": "Logement 32", "etage_libelle": "3ème", "perimetres": [], "alertes": []}
         ]
         """#
 
@@ -59,6 +60,11 @@ enum FixturesArrivants {
     /// La personne a déjà son message de bienvenue (contrat 3.38.0, coprofirst#3935, #760).
     static let bienvenueAuDessus = AuDessusDuPlancher(
         schema: "BailArrivantOut", champs: ["bienvenue_publiee"], contrat: "3.38.0")
+
+    /// Faux, personne ne connaît la date d'entrée : `date_entree` est celle de la saisie (contrat 3.41.0,
+    /// coprofirst#3956, #756).
+    static let entreeAuDessus = AuDessusDuPlancher(
+        schema: "BailArrivantOut", champs: ["date_entree_connue"], contrat: "3.41.0")
 
     static let parSchema: [Reponse] = [
         Reponse(nom: "arrivantsSansBailleur", schema: "BailArrivantOut", json: sansBailleur),
@@ -157,6 +163,15 @@ final class BauxSimules: @unchecked Sendable {
                     .compactMap { $0 }.joined(separator: " ")
                 liste[rang].poserLaCle()
             }
+            switch correction.entree {
+            case .inchangee: break
+            case .inconnue:
+                liste[rang].entreeConnue = false
+                liste[rang].dateEntree = FormatsDuSite.jourISO(.now)
+            case .le(let jour):
+                liste[rang].entreeConnue = true
+                liste[rang].dateEntree = jour
+            }
             if correction.avecLaSortie { liste[rang].dateSortiePrevue = correction.sortiePrevue }
             baux = liste
         }
@@ -203,7 +218,8 @@ extension Bail {
 
 extension [Bail] {
     /// Ce qu'une résidence plus ancienne en sert : sous le contrat 3.36.0, ni la personne ni le geste sur ses
-    /// badges (#754) ; sous 3.38.0, rien de son message de bienvenue (#760).
+    /// badges (#754) ; sous 3.38.0, rien de son message de bienvenue (#760) ; sous 3.41.0, une date d'entrée
+    /// inconnue n'est pas dite (#756).
     func servis(par installation: Installation) -> [Bail] {
         map { bail in
             var servi = bail
@@ -212,6 +228,7 @@ extension [Bail] {
                 servi.accesParLeConseil = false
             }
             if !installation.sert(.bienvenue) { servi.bienvenuePubliee = nil }
+            if !installation.sert(.badgesDesBaux) { servi.entreeConnue = true }
             return servi
         }
     }

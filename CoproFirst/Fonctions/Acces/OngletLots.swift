@@ -117,7 +117,7 @@ struct LotsDuLocataire: View {
             id: bail.id, numero: bail.lotNumero ?? FormatsDuSite.tiret, type: bail.lotType,
             typeAppartement: bail.lotTypeAppartement, etage: bail.lotEtage, superficie: bail.lotSuperficie,
             batimentNom: bail.lotBatimentNom, etageLibelle: bail.lotEtageLibelle)
-        var apres = [(Langue.texte("Entrée"), FormatsDuSite.dateCourte(bail.dateEntree))]
+        var apres = [(Langue.texte("Entrée"), EntreeDuBail.lue(bail.dateEntree, connue: bail.entreeConnue))]
         if bail.dateSortiePrevue != nil {
             apres.append((Langue.texte("Sortie prévue"), FormatsDuSite.dateCourte(bail.dateSortiePrevue)))
         }
@@ -199,7 +199,7 @@ private struct PeriodeDuBail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let lot {
-                Text("\(lot.intitule)\(Separateur.point)\(lot.typeLu)")
+                Text("\(lot.intitule)\(Separateur.point)\(lot.natureLue)")
                     .font(.subheadline.weight(.medium))
             }
             Text(periode(bail)).font(.subheadline).foregroundStyle(palette.textMuted)
@@ -207,7 +207,10 @@ private struct PeriodeDuBail: View {
     }
 
     private func periode(_ bail: Bail) -> String {
-        var texte = Langue.texte("Depuis le \(FormatsDuSite.dateCourte(bail.dateEntree))")
+        var texte =
+            bail.entreeConnue
+            ? Langue.texte("Depuis le \(FormatsDuSite.dateCourte(bail.dateEntree))")
+            : "\(TextesAcces.entree) \(TextesAcces.nonRenseignee)"
         if bail.dateSortiePrevue != nil {
             let sortie = FormatsDuSite.dateCourte(bail.dateSortiePrevue)
             texte += Separateur.point + Langue.texte("Sortie prévue \(sortie)")

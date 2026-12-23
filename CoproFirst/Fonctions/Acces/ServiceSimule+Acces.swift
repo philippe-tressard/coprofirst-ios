@@ -60,9 +60,9 @@ extension ServiceSimule: ServiceAcces {
         AccesSimules.partage.signalerPerdu(acces)
     }
 
-    func recupererAcces(bail: Int, dans installation: Installation) async throws {
+    func recupererAcces(bail: Int, dans installation: Installation) async throws -> [AccesDetenu] {
         try await Task.sleep(for: .milliseconds(300))
-        AccesSimules.partage.recuperer(bail: bail)
+        return try AccesSimules.partage.recuperer(bail: bail)
     }
 
     func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, dans installation: Installation)
@@ -133,18 +133,25 @@ final class AccesSimules: @unchecked Sendable {
     }
 
     /// « Tout récupérer » : les accès du bail reviennent au bailleur (`chez_locataire` retombe) — la
-    /// vue par locataire doit les voir partir (#722).
-    func recuperer(bail: Int) {
-        _ = try? detenus(.vigik)
-        _ = try? detenus(.telecommande)
-        verrou.withLock {
-            for (type, liste) in parType {
-                parType[type] = liste.map { lu in
-                    var change = lu
-                    if lu.bailId == bail { change.chezLocataire = false; change.bailId = nil }
-                    return change
-                }
+    /// vue par locataire doit les voir partir (#722). Rend ceux qui sont revenus.
+    func recuperer(bail: Int) throws -> [AccesDetenu] {
+        let rendus = try (detenus(.vigik) + detenus(.telecommande)).filter { $0.bailId == bail }
+        for acces in rendus {
+            changer(acces) {
+                $0.chezLocataire = false
+                $0.bailId = nil
             }
+        }
+        return rendus
+    }
+
+    /// Ceux d'un bail et ceux du lot, tels que « …/acces-des-baux » les sert sous lui (#756).
+    func sousLeBail(_ bail: Bail) throws -> [AccesDuBail] {
+        try (detenus(.vigik) + detenus(.telecommande)).filter { $0.lotId == bail.lotId || $0.bailId == bail.id }.map {
+            AccesDuBail(
+                numero: $0.id, type: $0.type, code: $0.code, statut: $0.statut, lotId: $0.lotId, lot: $0.lotLibelle,
+                chezLocataire: $0.chezLocataire ?? false, bailId: $0.bailId, transferable: $0.statut == "actif",
+                recommande: false)
         }
     }
 

@@ -16,6 +16,7 @@ struct OngletBauxCS: OngletDePage {
     @State private var lu: LectureBauxCS?
     @State private var erreur: String?
     @State private var feuille: FeuilleBail?
+    @State private var badges = BadgesDesBaux()
     @Environment(\.palette) private var palette
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
@@ -28,7 +29,7 @@ struct OngletBauxCS: OngletDePage {
                     ToolbarItem(placement: .topBarLeading) { boutonArrivant }
                 }
             }
-            .sheet(item: $feuille, onDismiss: { contexte.avis.feuilleFermee() }, content: { quoi in
+            .sheet(item: $feuille, onDismiss: feuilleFermee, content: { quoi in
                 if let arrivants { feuilleDe(quoi, arrivants).feuilleACrans(pleine: quoi.pleine) }
             })
     }
@@ -50,7 +51,9 @@ struct OngletBauxCS: OngletDePage {
                         acces: accesDuBail == nil ? nil : { feuille = .acces($0) },
                         terminer: { feuille = .terminer($0) },
                         accueillir: contexte.installation.sert(.bienvenue) ? { feuille = .bienvenue($0) } : nil)
-                    : nil)
+                    : nil,
+                badges: BadgesSousLesBaux(
+                    badges: badges, installation: contexte.installation, deplacer: lu.gestes ? deplacer : nil))
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
         } else {
@@ -58,6 +61,24 @@ struct OngletBauxCS: OngletDePage {
                 .frame(maxWidth: .infinity, minHeight: 120)
                 .accessibilityLabel(Text("Chargement"))
         }
+    }
+
+    /// Les badges se lisent sous la liste et se déplacent dans la feuille : elle fermée, ils se relisent.
+    private func feuilleFermee() {
+        contexte.avis.feuilleFermee()
+        Task { await relireLesBadges() }
+    }
+
+    private func deplacer(_ geste: GesteDeBadge, _ acces: AccesDuBail, _ bail: Bail) async {
+        await contexte.avis.agir(avec: accesDuBail, reussite: geste.reussite(acces.code)) {
+            try await $0.deplacer(acces, geste, bail: bail.id, dans: contexte.installation)
+        }
+        await relireLesBadges()
+    }
+
+    private func relireLesBadges() async {
+        guard lu?.baux.enCours.isEmpty == false else { return }
+        await badges.relire(accesDuBail, vusPar: .conseil, dans: contexte.installation)
     }
 
     private var boutonArrivant: some View {
@@ -93,7 +114,7 @@ struct OngletBauxCS: OngletDePage {
             BienvenueView(bail: bail, installation: installation, service: arrivants, fait: dire)
         case .arrivant:
             NouvelArrivantView(
-                installation: installation, service: arrivants, baux: lu?.baux.enCours ?? [], fait: fait)
+                installation: installation, service: arrivants, baux: lu?.baux.enCours ?? [], fait: dire)
         }
     }
 
@@ -102,6 +123,7 @@ struct OngletBauxCS: OngletDePage {
         do {
             lu = try await LectureBauxCS.lire(contexte.installation, avec: contexte.service)
             erreur = nil
+            await relireLesBadges()
         } catch {
             if lu == nil { erreur = ErreurService.depuis(error).phrase }
         }

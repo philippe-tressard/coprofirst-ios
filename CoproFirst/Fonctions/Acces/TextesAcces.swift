@@ -84,6 +84,11 @@ enum TextesAcces {
     static var toutRecuperer: String { Langue.texte("↩ Tout récupérer") }
     static var toutRecupererQuestion: String { Langue.texte("Récupérer tous les accès confiés à ce locataire ?") }
     static var accesRecuperes: String { Langue.texte("Accès récupérés") }
+    static var aucunARecuperer: String { Langue.texte("Aucun accès à récupérer pour ce bail") }
+    /// L'avis suit la réponse : « Accès récupérés » ne se dit pas quand rien n'est revenu (coprofirst#3962).
+    static func recuperes(_ n: Int) -> PhraseAvis {
+        n > 0 ? PhraseAvis(texte: accesRecuperes) : PhraseAvis(texte: aucunARecuperer, ton: .warning)
+    }
     /// Une clé par nombre : l'anglais a son pluriel, le français reste le même.
     static func accesConfiesCompte(_ n: Int) -> String {
         n > 1 ? Langue.texte("\(String(n)) accès confiés") : Langue.texte("\(String(n)) accès confié")
@@ -116,6 +121,8 @@ enum TextesAcces {
     static func archives(_ n: Int) -> String { Langue.texte("📁 Archives (\(String(n)))") }
     static var aucunBailTermine: String { Langue.texte("Aucun bail terminé.") }
     static var entree: String { Langue.texte("Entrée :") }
+    /// La date d'entrée que personne ne connaît (`entreeDuBail` du site, #756).
+    static var nonRenseignee: String { Langue.texte("non renseignée") }
     static var sortiePrevue: String { Langue.texte("Sortie prévue :") }
     static var sortieReelle: String { Langue.texte("Sortie réelle :") }
     static func inventaire(_ n: Int) -> String {

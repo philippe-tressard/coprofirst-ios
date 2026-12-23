@@ -9,7 +9,8 @@ import Foundation
 /// - `locataire_cle` : la PERSONNE du locataire — ses baux forment un bloc, qu'il ait un compte ou non ;
 /// - `acces_par_le_conseil` (route du conseil seule) : le conseil confie et reprend les badges de ce bail ;
 /// - `bienvenue_publiee` (route du conseil seule, contrat 3.38.0, coprofirst#3935, #760) : la personne a déjà
-///   son message de bienvenue.
+///   son message de bienvenue ;
+/// - `date_entree_connue` (contrat 3.41.0, coprofirst#3956, #756) : faux, la date servie est celle de la saisie.
 struct BauxServisAuDessus: Sendable {
     private let parId: [Int: Champs]
 
@@ -23,12 +24,14 @@ struct BauxServisAuDessus: Sendable {
     func cle(_ id: Int) -> String? { parId[id]?.locataireCle?.nulSiVide }
     func accesParLeConseil(_ id: Int) -> Bool { parId[id]?.accesParLeConseil ?? false }
     func bienvenuePubliee(_ id: Int) -> Bool? { parId[id]?.bienvenuePubliee }
+    func entreeConnue(_ id: Int) -> Bool { parId[id]?.dateEntreeConnue ?? true }
 
     private struct Champs: Decodable, Sendable {
         let id: Int?
         let locataireCle: String?
         let accesParLeConseil: Bool?
         let bienvenuePubliee: Bool?
+        let dateEntreeConnue: Bool?
     }
 }
 
@@ -42,22 +45,48 @@ extension Bail {
             bail.cleServie = auDessus.cle(servi.id)
             bail.accesParLeConseil = auDessus.accesParLeConseil(servi.id)
             bail.bienvenuePubliee = auDessus.bienvenuePubliee(servi.id)
+            bail.entreeConnue = auDessus.entreeConnue(servi.id)
             return bail
         }
     }
 }
 
+/// La date d'entrée d'un bail (`entreeDuBail` du site, coprofirst#3956, #756) : « non renseignée » quand personne
+/// ne la connaît — la date servie est alors celle de la saisie, et ne s'affiche JAMAIS. Un seul endroit le dit.
+enum EntreeDuBail {
+    static func lue(_ jour: String?, connue: Bool, format: (String?) -> String = { FormatsDuSite.dateCourte($0) })
+        -> String {
+        connue ? format(jour) : TextesAcces.nonRenseignee
+    }
+
+    /// `date_entree_connue` d'UN bail servi seul (`mon-bail`) ; absent, la date est connue.
+    static func connue(corps: Data?) -> Bool {
+        Relecture.auDessusDuPlancher(Champ.self, corps: corps)?.dateEntreeConnue ?? true
+    }
+
+    private struct Champ: Decodable { let dateEntreeConnue: Bool? }
+}
+
 extension [Bail] {
-    /// Les AUTRES baux en cours de la même personne, qu'une correction de ses coordonnées doit suivre —
-    /// sinon corriger un nom couperait son bloc en deux (`bauxDeLaPersonne` du site). Sans compte, le même
-    /// nom fait la même clé, mais deux homonymes ne sont pas une personne : seuls suivent les baux dont la
-    /// saisie était identique. Un compte se lit de son compte : rien à reporter.
-    func autresDeLaPersonne(que cible: Bail) -> [Bail] {
-        guard cible.locataireId == nil, let cle = cible.cleServie else { return [] }
+    /// Les AUTRES baux en cours de la même personne (`bauxDeLaPersonne` du site) : d'un compte, tous les siens.
+    /// Sans compte, le même nom fait la même clé, mais deux homonymes ne sont pas une personne : seuls en sont
+    /// les baux dont la saisie était identique.
+    func autresBaux(que cible: Bail) -> [Bail] {
+        guard let cle = cible.cleServie else { return [] }
         return filter {
-            $0.id != cible.id && $0.enCours && $0.cleServie == cle && $0.saisieDuLocataire == cible.saisieDuLocataire
+            $0.id != cible.id && $0.enCours && $0.cleServie == cle
+                && (cible.locataireId != nil || $0.saisieDuLocataire == cible.saisieDuLocataire)
         }
     }
+
+    /// Ceux qu'une correction de ses coordonnées doit suivre — sinon corriger un nom couperait son bloc en deux.
+    /// Un compte se lit de son compte : rien à reporter.
+    func autresDeLaPersonne(que cible: Bail) -> [Bail] {
+        cible.locataireId == nil ? autresBaux(que: cible) : []
+    }
+
+    /// Ceux dont l'entrée, inconnue, prend celle qu'on saisit ; une date connue ne bouge pas (#756).
+    func autresSansEntree(que cible: Bail) -> [Bail] { autresBaux(que: cible).filter { !$0.entreeConnue } }
 }
 
 extension Bail {

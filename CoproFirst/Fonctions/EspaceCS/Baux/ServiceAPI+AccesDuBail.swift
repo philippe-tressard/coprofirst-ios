@@ -31,17 +31,37 @@ extension ServiceAPI: ServiceAccesDuBail {
         }
     }
 
-    func rendre(_ badges: BadgesDesignes?, bail: Int, dans installation: Installation) async throws {
+    func rendre(_ badges: BadgesDesignes?, bail: Int, dans installation: Installation) async throws
+        -> [AccesDuBail] {
         // Des listes vides reprennent TOUT : seul `nil`, « Tout récupérer », les envoie.
-        if let badges, badges.vide { return }
+        if let badges, badges.vide { return [] }
         let sortie = try await appeler {
             try await client(installation.adresse).postBailleurArrivantsBailIdRendreAcces(
                 path: .init(bailId: bail), body: .json(.init(badges ?? BadgesDesignes([]))))
         }
         switch sortie {
-        case .ok: return
+        case .ok(let ok): return try ok.body.json.map(AccesDuBail.init)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
+
+    func badgesDesBaux(vusPar lecteur: LecteurDuBail, dans installation: Installation) async throws
+        -> [Int: [AccesDuBail]] {
+        let client = client(installation.adresse)
+        switch lecteur {
+        case .conseil:
+            switch try await appeler({ try await client.getBailleurAccesDesBauxDuConseil() }) {
+            case .ok(let ok): return AccesDuBail.parBail(try ok.body.json)
+            case .unprocessableContent: throw ErreurService.inattendue(422)
+            case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
+            }
+        case .bailleur:
+            switch try await appeler({ try await client.getBailleurAccesDesBaux() }) {
+            case .ok(let ok): return AccesDuBail.parBail(try ok.body.json)
+            case .unprocessableContent: throw ErreurService.inattendue(422)
+            case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
+            }
         }
     }
 
@@ -81,10 +101,15 @@ extension AccesDuBail {
     /// Un badge servi — le MÊME branchement pour le service réel et l'API simulée.
     init(_ acces: Components.Schemas.AccesOut) {
         self.init(
-            numero: acces.id, type: acces._type, code: acces.code, statut: acces.statut.brute, lot: acces.lotLabel,
-            typeDuLot: acces.lotLibelleType, chezLocataire: acces.chezLocataire, bailId: acces.bailId,
-            transferable: acces.eligibleTransfert ?? false, recommande: acces.recommande ?? false,
-            motif: acces.motifNonEligible)
+            numero: acces.id, type: acces._type, code: acces.code, statut: acces.statut.brute,
+            lotId: acces.lotId, lot: acces.lotLabel, typeDuLot: acces.lotLibelleType,
+            chezLocataire: acces.chezLocataire, bailId: acces.bailId, transferable: acces.eligibleTransfert ?? false,
+            recommande: acces.recommande ?? false, motif: acces.motifNonEligible)
+    }
+
+    static func parBail(_ servis: [Components.Schemas.AccesDuBailOut]) -> [Int: [AccesDuBail]] {
+        Dictionary(
+            servis.map { ($0.bailId, $0.acces.map(AccesDuBail.init)) }, uniquingKeysWith: { premier, _ in premier })
     }
 }
 

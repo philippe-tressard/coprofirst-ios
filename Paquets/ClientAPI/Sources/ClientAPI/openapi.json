@@ -252,6 +252,28 @@
         "title": "AccesAdminOut",
         "type": "object"
       },
+      "AccesDuBailOut": {
+        "description": "Les badges à montrer sous un bail : ceux de son lot, et ceux qu'il a déjà reçus.",
+        "properties": {
+          "acces": {
+            "items": {
+              "$ref": "#/components/schemas/AccesOut"
+            },
+            "title": "Acces",
+            "type": "array"
+          },
+          "bail_id": {
+            "title": "Bail Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bail_id",
+          "acces"
+        ],
+        "title": "AccesDuBailOut",
+        "type": "object"
+      },
       "AccesFiche": {
         "description": "Un badge ou une télécommande sur la fiche : la vue du conseil, et son type.",
         "properties": {
@@ -30462,6 +30484,78 @@
         "summary": "Repondre",
         "tags": [
           "avis"
+        ]
+      }
+    },
+    "/bailleur/acces-des-baux": {
+      "get": {
+        "description": "Bailleur : sous chacun de ses baux en cours, les badges de son lot (#3955).",
+        "operationId": "get_bailleur_acces_des_baux",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccesDuBailOut"
+                  },
+                  "title": "Response Get Bailleur Acces Des Baux",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acces Des Baux",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/acces-des-baux-du-conseil": {
+      "get": {
+        "description": "Conseil / admin : sous chaque bail en cours, les badges de son lot (#3955).",
+        "operationId": "get_bailleur_acces_des_baux_du_conseil",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccesDuBailOut"
+                  },
+                  "title": "Response Get Bailleur Acces Des Baux Du Conseil",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acces Des Baux Du Conseil",
+        "tags": [
+          "bailleur"
         ]
       }
     },

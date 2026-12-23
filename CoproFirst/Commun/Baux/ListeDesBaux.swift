@@ -17,6 +17,8 @@ struct ListeDesBaux: View {
     /// L'historique des badges d'un bail, sous son inventaire (#754) ; `nil` : la résidence ne le sert
     /// pas, ou la feuille des accès le montre déjà (Espace CS).
     var historique: (@MainActor (Bail) async throws -> [RemiseAcces])?
+    /// Les badges sous chaque bail en cours (#756) ; `nil` : l'écran ne les lit pas.
+    var badges: BadgesSousLesBaux?
     @State private var archives = false
     @Environment(\.palette) private var palette
 
@@ -37,7 +39,7 @@ struct ListeDesBaux: View {
                     CarteDeLocataire(groupe: groupe, rendu: .location, accueillir: accueil(groupe.baux[0])) { bail in
                         UnBail(
                             bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
-                            gestes: gestes, historique: historique)
+                            gestes: gestes, historique: historique, badges: badges)
                     }
                 }
             }
@@ -76,6 +78,7 @@ private struct UnBail: View {
     let plusieurs: Bool
     let gestes: GestesDeBail?
     let historique: (@MainActor (Bail) async throws -> [RemiseAcces])?
+    let badges: BadgesSousLesBaux?
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -84,7 +87,7 @@ private struct UnBail: View {
                 if let lot {
                     Text(lot.intitule).font(.subheadline.weight(.semibold))
                     PastilleTeinte(
-                        libelle: lot.typeLu, badge: "badge-gray",
+                        libelle: lot.natureLue, badge: "badge-gray",
                         compacte: true)
                 }
                 if plusieurs {
@@ -92,7 +95,8 @@ private struct UnBail: View {
                     PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
                 }
             }
-            LigneFiche(libelle: TextesAcces.entree, valeur: FormatsDuSite.dateCourte(bail.dateEntree))
+            LigneFiche(
+                libelle: TextesAcces.entree, valeur: EntreeDuBail.lue(bail.dateEntree, connue: bail.entreeConnue))
             LigneFiche(libelle: TextesAcces.sortiePrevue, valeur: FormatsDuSite.dateCourte(bail.dateSortiePrevue))
             if bail.dateSortieReelle != nil {
                 LigneFiche(libelle: TextesAcces.sortieReelle, valeur: FormatsDuSite.dateCourte(bail.dateSortieReelle))
@@ -102,6 +106,7 @@ private struct UnBail: View {
                     .font(.subheadline)
                     .tint(palette.primary)
             }
+            if let badges, bail.enCours { BadgesDuBail(bail: bail, sous: badges) }
             Inventaire(objets: bail.objets)
             if let historique { HistoriqueDesBadges { try await historique(bail) } }
             if let gestes { boutons(gestes) }

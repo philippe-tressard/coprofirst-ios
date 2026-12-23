@@ -27,18 +27,36 @@ protocol ServiceArrivants: Sendable {
 }
 
 extension ServiceArrivants {
-    /// Corriger un bail, et reporter les coordonnées changées sur les autres baux en cours de la même
-    /// personne (`sauvegarderLocataire` du site, #754) ; la sortie prévue reste propre à chaque bail.
+    /// Corriger un bail, et reporter sur les autres baux en cours de la même personne ses coordonnées changées
+    /// (`sauvegarderLocataire` du site, #754), et la date d'entrée saisie quand personne ne connaissait la leur
+    /// (#756) ; la sortie prévue reste propre à chaque bail.
     /// Un échec en route laisse la feuille ouverte : recommencer renvoie les mêmes valeurs.
     func corriger(
         _ bail: Bail, _ correction: CorrectionBail, parmi baux: [Bail], dans installation: Installation
     ) async throws {
         let envoyee = correction.envoyee
         try await corriger(bail: bail.id, envoyee, dans: installation)
-        guard let coordonnees = envoyee.coordonnees, coordonnees != CorrectionBail(bail).envoyee.coordonnees
-        else { return }
-        for autre in baux.autresDeLaPersonne(que: bail) {
-            try await corriger(bail: autre.id, .init(coordonnees: coordonnees), dans: installation)
+        let coordonnees = envoyee.coordonnees == CorrectionBail(bail).envoyee.coordonnees ? nil : envoyee.coordonnees
+        for autre in baux.autresBaux(que: bail) {
+            var entree = EntreeEnvoyee.inchangee
+            if case .le = envoyee.entree, !autre.entreeConnue { entree = envoyee.entree }
+            guard coordonnees != nil || entree != .inchangee else { continue }
+            try await corriger(bail: autre.id, .init(report: coordonnees, entree: entree), dans: installation)
+        }
+    }
+
+    /// Enregistrer un arrivant dont personne ne connaît la date d'entrée (contrat 3.41.0, coprofirst#3956, #756) :
+    /// la création du plancher l'exige, elle part donc à la date du jour, que la correction efface aussitôt. Un
+    /// échec de la seconde ne redemande pas la première (un bail de plus) : la phrase dit ce qui reste à faire.
+    func accueillirAuLot(_ saisie: SaisieArrivant, dans installation: Installation) async throws -> PhraseAvis {
+        let crees = try await enregistrer(saisie, dans: installation)
+        do {
+            for bail in crees where !saisie.entreeConnue {
+                try await corriger(bail: bail.id, .init(report: nil, entree: .inconnue), dans: installation)
+            }
+            return PhraseAvis(texte: TextesArrivants.crees(crees.count))
+        } catch {
+            return PhraseAvis(texte: TextesArrivants.creeAuJour, ton: .warning)
         }
     }
 }
@@ -59,6 +77,8 @@ struct SaisieArrivant: Hashable, Sendable {
     var courriel = ""
     var telephone = ""
     var entree = Date.now
+    /// Faux : personne ne connaît la date (#756) ; `entree` porte alors le jour, que la création exige.
+    var entreeConnue = true
     var avecSortiePrevue = false
     var sortiePrevue = Date.now
 
@@ -69,7 +89,7 @@ struct SaisieArrivant: Hashable, Sendable {
     var envoye: Envoye {
         Envoye(
             lotIds: lotIds.sorted(), prenom: prenom.nulSiVide, nom: nom.nulSiVide, courriel: courriel.nulSiVide,
-            telephone: telephone.nulSiVide, entree: FormatsDuSite.jourISO(entree),
+            telephone: telephone.nulSiVide, entree: FormatsDuSite.jourISO(entreeConnue ? entree : .now),
             sortiePrevue: avecSortiePrevue ? FormatsDuSite.jourISO(sortiePrevue) : nil)
     }
 
@@ -86,15 +106,19 @@ struct SaisieArrivant: Hashable, Sendable {
 
 /// La correction d'un bail (`BailUpdate`) : le locataire saisi à la main, et sa sortie prévue. Le
 /// locataire d'un compte se lit de son compte : ses coordonnées ne se corrigent pas ici. Les notes
-/// (du texte riche sur le site) et la date d'entrée restent au site.
+/// (du texte riche sur le site) restent au site. La date d'entrée ne part que si le conseil y a touché : inconnue,
+/// celle que le serveur sert est le jour de la saisie, et ne se préremplit ni ne se renvoie (#756).
 struct CorrectionBail: Hashable, Sendable {
     var parUnCompte: Bool
     var prenom: String
     var nom: String
     var courriel: String
     var telephone: String
+    var entreeConnue: Bool
+    var entree: Date
     var avecSortiePrevue: Bool
     var sortiePrevue: Date
+    private var entreeDeDepart = EntreeEnvoyee.inchangee
 
     init(_ bail: Bail) {
         parUnCompte = bail.locataireId != nil
@@ -102,9 +126,14 @@ struct CorrectionBail: Hashable, Sendable {
         nom = bail.locataireNom ?? ""
         courriel = bail.locataireEmail ?? ""
         telephone = bail.locataireTelephone ?? ""
+        entreeConnue = bail.entreeConnue
+        entree = (bail.entreeConnue ? FormatsDuSite.lire(bail.dateEntree) : nil) ?? .now
         avecSortiePrevue = bail.dateSortiePrevue != nil
         sortiePrevue = FormatsDuSite.lire(bail.dateSortiePrevue) ?? .now
+        entreeDeDepart = entreeSaisie
     }
+
+    private var entreeSaisie: EntreeEnvoyee { entreeConnue ? .le(FormatsDuSite.jourISO(entree)) : .inconnue }
 
     /// Sans compte, le nom reste exigé : un bail sans locataire nommé n'a plus rien à dire.
     var incomplete: Bool { !parUnCompte && nom.nulSiVide == nil }
@@ -116,28 +145,39 @@ struct CorrectionBail: Hashable, Sendable {
                 : .init(
                     prenom: prenom.nulSiVide, nom: nom.nulSiVide, courriel: courriel.nulSiVide,
                     telephone: telephone.nulSiVide),
-            sortiePrevue: avecSortiePrevue ? FormatsDuSite.jourISO(sortiePrevue) : nil)
+            sortiePrevue: avecSortiePrevue ? FormatsDuSite.jourISO(sortiePrevue) : nil,
+            entree: entreeSaisie == entreeDeDepart ? .inchangee : entreeSaisie)
     }
 
-    /// Ce qui part : `sortiePrevue` s'envoie, `null` compris — décocher la date l'efface —, sauf quand
-    /// seules les coordonnées se reportent (`avecLaSortie` faux).
+    /// Ce qui part : `sortiePrevue` s'envoie, `null` compris — décocher la date l'efface —, sauf dans un report
+    /// (`avecLaSortie` faux).
     struct Envoyee: Equatable, Sendable {
         let coordonnees: CoordonneesDuBail?
         let sortiePrevue: String?
         let avecLaSortie: Bool
+        let entree: EntreeEnvoyee
 
-        init(coordonnees: CoordonneesDuBail?, sortiePrevue: String?) {
+        init(coordonnees: CoordonneesDuBail?, sortiePrevue: String?, entree: EntreeEnvoyee = .inchangee) {
             self.coordonnees = coordonnees
             self.sortiePrevue = sortiePrevue
+            self.entree = entree
             avecLaSortie = true
         }
 
-        init(coordonnees: CoordonneesDuBail) {
+        /// Ce qui se reporte sur un autre bail de la personne, ou corrige sa seule date d'entrée.
+        init(report coordonnees: CoordonneesDuBail?, entree: EntreeEnvoyee = .inchangee) {
             self.coordonnees = coordonnees
+            self.entree = entree
             sortiePrevue = nil
             avecLaSortie = false
         }
     }
+}
+
+/// La date d'entrée d'une correction : pas touchée, rien ne part ; inconnue, un `null` explicite.
+enum EntreeEnvoyee: Hashable, Sendable {
+    case inchangee, inconnue
+    case le(String)
 }
 
 /// Le locataire saisi à la main d'un bail, tel qu'il part (champs vides : `nil`).
