@@ -143,40 +143,43 @@ extension CompteDeFiche {
     var profil: String { statutLibelle ?? RolesUtilisateur.libelleStatut(statut) }
 }
 
-/// Un lot de la personne : la carte entière ouvre la fiche du lot. Tous ses occupants s'y lisent.
+/// Un lot de la personne : son nom ouvre la fiche du lot ; tous ses occupants et, quand il n'est pas à elle
+/// seule, ses copropriétaires s'y lisent et s'ouvrent.
 private struct CarteDuLotLie: View {
     let lot: LotDeFiche
     let source: SourceDesFiches
     @Environment(\.palette) private var palette
 
     var body: some View {
-        NavigationLink {
-            FicheDuConseilView(cible: .lot(lot.id), source: source)
-        } label: {
-            Carte {
-                VStack(alignment: .leading, spacing: 6) {
-                    FlowCapsules {
-                        Text(lot.nom).font(.headline).foregroundStyle(palette.text)
-                        if let lien = lot.lien { PastilleTeinte(libelle: lien, badge: "badge-blue", compacte: true) }
-                    }
-                    if let situation = SituationDeFiche.ligne(lot.type, lot.situation) {
-                        Text(situation).font(.subheadline).foregroundStyle(palette.textMuted)
-                    }
+        CarteQuiOuvre(
+            etape: .fiche(.lot(lot.id)), noms: lot.noms, source: source, identifiant: "fiche.lien.lot.\(lot.id)"
+        ) { avecNoms in
+            VStack(alignment: .leading, spacing: 6) {
+                FlowCapsules {
+                    Text(lot.nom).font(.headline).foregroundStyle(palette.text)
+                    if let lien = lot.lien { PastilleTeinte(libelle: lien, badge: "badge-blue", compacte: true) }
+                }
+                if let situation = SituationDeFiche.ligne(lot.type, lot.situation) {
+                    Text(situation).font(.subheadline).foregroundStyle(palette.textMuted)
+                }
+                if avecNoms {
                     noms(TextesFiches.occupant, lot.occupants)
                     noms(TextesFiches.coproprietaire, lot.coproprietaires)
                 }
-                .multilineTextAlignment(.leading)
-                // Au très grand texte, la dernière ligne d'une carte-lien se coupait.
-                .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .buttonStyle(StyleCarte())
-        .accessibilityIdentifier("fiche.lien.lot.\(lot.id)")
     }
 
     @ViewBuilder private func noms(_ libelle: String, _ personnes: [PersonneDeFiche]) -> some View {
         if !personnes.isEmpty {
             LigneFiche(libelle: libelle, valeur: personnes.map(\.nomSitue).joined(separator: "\n"))
         }
+    }
+}
+
+extension LotDeFiche {
+    var noms: [NomDeFiche] {
+        occupants.map { NomDeFiche(libelle: TextesFiches.occupant, personne: $0) }
+            + coproprietaires.map { NomDeFiche(libelle: TextesFiches.coproprietaire, personne: $0) }
     }
 }

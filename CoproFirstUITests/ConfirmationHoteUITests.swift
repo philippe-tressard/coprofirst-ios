@@ -18,8 +18,7 @@ final class ConfirmationHoteUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("confirmationHote.reconnue").apparait(), "la preuve lue")
         LancementCaptures.capturer("confirmation-hote-1-reconnue")
 
-        Self.confirmer(app)
-        XCTAssertTrue(app.buttons["faceid.plusTard"].apparait(), "la connexion part après l'accord")
+        Self.confirmer(app, jusqua: app.buttons["faceid.plusTard"])
     }
 
     @MainActor
@@ -49,8 +48,7 @@ final class ConfirmationHoteUITests: XCTestCase {
         app.basculer(secondAccord, auLibelle: true)
         XCTAssertTrue(Self.etat(app, "confirmationHote.confirmer", actif: true), "le second accord ouvre la connexion")
         LancementCaptures.capturer("confirmation-hote-3-second-accord")
-        app.toucher(app.elementAcces("confirmationHote.confirmer"))
-        XCTAssertTrue(app.buttons["faceid.plusTard"].apparait())
+        Self.confirmer(app, jusqua: app.buttons["faceid.plusTard"])
     }
 
     @MainActor
@@ -65,11 +63,16 @@ final class ConfirmationHoteUITests: XCTestCase {
     }
 
     /// « Me connecter à cette adresse », une fois la preuve lue — pour les tests qui
-    /// passent par une première connexion.
+    /// passent par une première connexion. Touché jusqu'à ce que la connexion montre ensuite
+    /// (#762) : perdu sous charge, le toucher laissait la feuille ouverte. Le rejeu est sûr, il
+    /// s'arrête dès que la feuille est partie.
     @MainActor
-    static func confirmer(_ app: XCUIApplication) {
-        XCTAssertTrue(etat(app, "confirmationHote.confirmer", actif: true), "la preuve est lue")
-        app.toucher(app.elementAcces("confirmationHote.confirmer"))
+    static func confirmer(
+        _ app: XCUIApplication, jusqua effet: XCUIElement, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        XCTAssertTrue(
+            etat(app, "confirmationHote.confirmer", actif: true), "la preuve est lue", file: file, line: line)
+        app.toucher(app.elementAcces("confirmationHote.confirmer"), jusqua: effet, file: file, line: line)
     }
 
     /// L'état d'un bouton. Un conteneur qui porte l'identifiant est toujours actif : seul

@@ -72,28 +72,17 @@ struct NouvelArrivantView: View {
     private func ligne(_ lot: LotDuCompte) -> some View {
         let coche = saisie.lotIds.contains(lot.id)
         let remplace = baux.first { $0.lotId == lot.id && $0.enCours }
-        return Button {
+        return LigneACocher(coche: coche, identifiant: "arrivant.lot.\(lot.id)") {
             if coche { saisie.lotIds.remove(lot.id) } else { saisie.lotIds.insert(lot.id) }
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: coche ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(coche ? palette.primary : palette.textMuted)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(lot.pastille).foregroundStyle(palette.text)
-                    if let remplace {
-                        Text(TextesArrivants.remplace(remplace.nomLocataire)).font(.footnote)
-                            .foregroundStyle(palette.textMuted)
-                    }
+        } contenu: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(lot.pastille).foregroundStyle(palette.text)
+                if let remplace {
+                    Text(TextesArrivants.remplace(remplace.nomLocataire)).font(.footnote)
+                        .foregroundStyle(palette.textMuted)
                 }
-                Spacer(minLength: 0)
             }
-            .frame(minHeight: Mise.cible)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(coche ? .isSelected : [])
-        .accessibilityIdentifier("arrivant.lot.\(lot.id)")
     }
 
     private func lireLesLots() async {
@@ -126,6 +115,8 @@ struct NouvelArrivantView: View {
 /// prévue. Celui d'un compte se lit de son compte, et les notes (du texte riche) restent au site.
 struct CorrigerBailView: View {
     let bail: Bail
+    /// Ceux de la liste : les autres baux de la même personne prennent ses coordonnées (#754).
+    let baux: [Bail]
     let installation: Installation
     let service: any ServiceArrivants
     let fait: (String) -> Void
@@ -134,8 +125,12 @@ struct CorrigerBailView: View {
     @State private var erreur: String?
     @Environment(\.dismiss) private var fermer
 
-    init(bail: Bail, installation: Installation, service: any ServiceArrivants, fait: @escaping (String) -> Void) {
+    init(
+        bail: Bail, baux: [Bail], installation: Installation, service: any ServiceArrivants,
+        fait: @escaping (String) -> Void
+    ) {
         self.bail = bail
+        self.baux = baux
         self.installation = installation
         self.service = service
         self.fait = fait
@@ -151,7 +146,7 @@ struct CorrigerBailView: View {
                     Text(TextesArrivants.leCompteFaitFoi)
                 }
             } else {
-                Section(TextesArrivants.locataire) {
+                Section {
                     TextField(TextesArrivants.prenom, text: $correction.prenom)
                         .textContentType(.givenName)
                         .accessibilityIdentifier("bail.prenom")
@@ -166,6 +161,10 @@ struct CorrigerBailView: View {
                     TextField(TextesArrivants.telephone, text: $correction.telephone)
                         .keyboardType(.phonePad)
                         .accessibilityIdentifier("bail.telephone")
+                } header: {
+                    Text(TextesArrivants.locataire)
+                } footer: {
+                    if !baux.autresDeLaPersonne(que: bail).isEmpty { Text(TextesArrivants.autresBauxSuivent) }
                 }
             }
             Section {
@@ -189,7 +188,7 @@ struct CorrigerBailView: View {
         envoi = true
         defer { envoi = false }
         do {
-            try await service.corriger(bail: bail.id, correction, dans: installation)
+            try await service.corriger(bail, correction, parmi: baux, dans: installation)
             fait(TextesArrivants.corrige)
             fermer()
         } catch {
@@ -270,7 +269,19 @@ enum TextesArrivants {
     static var leCompteFaitFoi: String {
         Langue.texte("Ce locataire a un compte : ses coordonnées se lisent de son compte.")
     }
-    static var gestesSurLeSite: String {
+    static var autresBauxSuivent: String {
+        Langue.texte("Ses autres baux en cours prennent les mêmes coordonnées.")
+    }
+    /// La résidence confie les badges d'un bail par l'app (#754) : il en reste moins au site.
+    static func gestesSurLeSite(accesDansLApp: Bool) -> String {
+        accesDansLApp
+            ? Langue.texte("""
+                Les notes, l'inventaire et la création d'un bail par un copropriétaire se font sur le site \
+                de la résidence.
+                """)
+            : gestesSurLeSite
+    }
+    private static var gestesSurLeSite: String {
         Langue.texte("""
             Les notes, l'inventaire, les accès d'un bail et la création d'un bail par un copropriétaire \
             se font sur le site de la résidence.

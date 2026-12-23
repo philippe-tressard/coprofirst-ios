@@ -8,9 +8,11 @@ import Foundation
 /// déclarées au-dessus du plancher (`AU_DESSUS_DU_PLANCHER`, porte `VersionContrat.arrivants`).
 extension ServiceAPI: ServiceArrivants {
     func bauxDuConseil(_ installation: Installation) async throws -> [Bail] {
-        let sortie = try await appeler { try await client(installation.adresse).getBailleurBauxDuConseil() }
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map(Bail.init)
+        let servie = try await appeler {
+            try await CorpsServi.garder { try await client(installation.adresse).getBailleurBauxDuConseil() }
+        }
+        switch servie.sortie {
+        case .ok(let ok): return Bail.lus(try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -41,8 +43,7 @@ extension ServiceAPI: ServiceArrivants {
         }
     }
 
-    func corriger(bail: Int, _ correction: CorrectionBail, dans installation: Installation) async throws {
-        let envoyee = correction.envoyee
+    func corriger(bail: Int, _ envoyee: CorrectionBail.Envoyee, dans installation: Installation) async throws {
         let corps = Components.Schemas.BailUpdate(
             dateSortiePrevue: envoyee.sortiePrevue, locataireEmail: envoyee.coordonnees?.courriel,
             locataireNom: envoyee.coordonnees?.nom, locatairePrenom: envoyee.coordonnees?.prenom,
@@ -50,7 +51,7 @@ extension ServiceAPI: ServiceArrivants {
         // Le serveur ne lit que les champs ENVOYÉS (`model_fields_set`) et le type généré tait un champ
         // `nil` : un champ vidé ou une sortie décochée part en `null` explicite, comme le site.
         var nuls: [String: String?] = [:]
-        if envoyee.sortiePrevue == nil { nuls["date_sortie_prevue"] = .some(nil) }
+        if envoyee.avecLaSortie, envoyee.sortiePrevue == nil { nuls["date_sortie_prevue"] = .some(nil) }
         if let coordonnees = envoyee.coordonnees {
             if coordonnees.prenom == nil { nuls["locataire_prenom"] = .some(nil) }
             if coordonnees.courriel == nil { nuls["locataire_email"] = .some(nil) }
@@ -76,6 +77,18 @@ extension ServiceAPI: ServiceArrivants {
         }
         switch sortie {
         case .ok: return
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
+
+    func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool {
+        let sortie = try await appeler {
+            try await client(installation.adresse).postBailleurArrivantsBailIdBienvenue(
+                path: .init(bailId: bail), body: .json(.init(partagerWhatsapp: auGroupe)))
+        }
+        switch sortie {
+        case .created(let cree): return try cree.body.json.whatsapp
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }

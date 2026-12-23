@@ -28,11 +28,8 @@ final class ConnexionUITests: XCTestCase {
         // Un toucher là où le bouton est dessiné, comme un doigt, une fois le clavier posé.
         app.toucherAuDessin(valider)
         // Un hôte jamais vu sur cet appareil : l'adresse se confirme d'abord (#82).
-        ConfirmationHoteUITests.confirmer(app)
-
-        XCTAssertTrue(
-            app.buttons["faceid.plusTard"].apparait(),
-            "la résidence s'ouvre dès la réponse du serveur, sans second toucher")
+        // Puis la résidence s'ouvre dès la réponse du serveur, sans second toucher sur « Se connecter ».
+        ConfirmationHoteUITests.confirmer(app, jusqua: app.buttons["faceid.plusTard"])
         XCTAssertFalse(valider.exists, "l'écran de connexion n'est plus affiché")
     }
 
@@ -104,9 +101,9 @@ final class ConnexionUITests: XCTestCase {
         app.toucher(motDePasse)
         motDePasse.typeText("temporaire1")
         app.toucherAuDessin(app.buttons["connexion.valider"])
-        ConfirmationHoteUITests.confirmer(app)
+        // La porte, dès l'ouverture.
+        ConfirmationHoteUITests.confirmer(app, jusqua: app.secureTextFields["motDePasse.actuel"])
 
-        XCTAssertTrue(app.secureTextFields["motDePasse.actuel"].apparait(), "la porte, dès l'ouverture")
         XCTAssertFalse(app.buttons["pastille.residence"].exists, "le Fil ne s'est pas ouvert avant elle")
         XCTAssertFalse(app.buttons["faceid.plusTard"].exists, "Face ID attend que la porte se lève")
     }

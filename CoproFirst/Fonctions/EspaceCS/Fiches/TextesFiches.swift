@@ -102,6 +102,7 @@ enum TextesFiches {
     static var termine: String { Langue.texte("Terminé") }
     static var ouvertLe: String { Langue.texte("Ouvert le") }
     static var closLe: String { Langue.texte("Clos le") }
+    static var porteur: String { Langue.texte("Porteur") }
     static var auteur: String { Langue.texte("Auteur") }
     static var batiment: String { Langue.texte("Bâtiment") }
     static var tantiemes: String { Langue.texte("Tantièmes") }
@@ -156,6 +157,9 @@ enum TextesFiches {
     static var aucuneIdee: String { Langue.texte("Aucune idée proposée.") }
     static var aucuneAnnonce: String { Langue.texte("Aucune petite annonce.") }
     static var sensDesVotes: String { Langue.texte("Le sens des votes n’est jamais consulté.") }
+
+    /// Revenir à la fiche d'où l'on vient, dans la colonne de l'iPad.
+    static var retour: String { Langue.texte("Retour") }
 
     // Le pied
     static func pied(le jour: Date) -> String {

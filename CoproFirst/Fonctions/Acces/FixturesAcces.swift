@@ -94,12 +94,16 @@ enum FixturesAcces {
     static let noteOccupant = AuDessusDuPlancher(
         schema: "AccesPorteur", champs: ["note_occupant", "modifie_le"], contrat: "3.27.0")
 
+    /// La personne du locataire, servie au-dessus du plancher (contrat 3.36.0, coprofirst#3936, #754).
+    static let cleDuLocataire = AuDessusDuPlancher(
+        schema: "BailOut", champs: ["locataire_cle"], contrat: "3.36.0")
+
     /// GET /bailleur/tous-les-baux (le compte simulé est au conseil) → `[BailOut]`.
     static let baux = #"""
         [
           {"id": 3, "lot_id": 31, "bailleur_id": 70, "locataire_id": 81, "locataire_nom": "du lot 31",
            "locataire_prenom": "Locataire", "locataire_email": "locataire.31@example.com",
-           "locataire_nom_affiche": "Locataire DU LOT 31",
+           "locataire_nom_affiche": "Locataire DU LOT 31", "locataire_cle": "compte:81",
            "locataire_telephone": "01 99 00 00 31", "date_entree": "2025-09-01", "date_sortie_prevue": null,
            "date_sortie_reelle": null, "statut": "actif",
            "notes": "<p>Préavis d'<strong>un mois</strong> (zone tendue).</p>",
@@ -114,13 +118,13 @@ enum FixturesAcces {
            ]},
           {"id": 4, "lot_id": 32, "bailleur_id": 71, "locataire_id": null, "locataire_nom": "du lot 32",
            "locataire_prenom": "Locataire", "locataire_email": null, "locataire_telephone": null,
-           "locataire_nom_affiche": "Locataire DU LOT 32",
+           "locataire_nom_affiche": "Locataire DU LOT 32", "locataire_cle": "nom:locataire du lot 32",
            "date_entree": "2023-02-15", "date_sortie_prevue": "2026-11-30", "date_sortie_reelle": null,
            "statut": "en_cours_sortie", "notes": null, "cree_le": "2023-02-01T10:00:00Z",
            "mis_a_jour_le": "2026-10-01T10:00:00Z", "objets": []},
           {"id": 2, "lot_id": 31, "bailleur_id": 70, "locataire_id": 80, "locataire_nom": "du lot 31",
            "locataire_prenom": "Ancien locataire", "locataire_email": null, "locataire_telephone": null,
-           "locataire_nom_affiche": "Ancien locataire DU LOT 31",
+           "locataire_nom_affiche": "Ancien locataire DU LOT 31", "locataire_cle": "compte:80",
            "date_entree": "2021-03-01", "date_sortie_prevue": "2025-06-30", "date_sortie_reelle": "2025-07-02",
            "statut": "termine", "notes": null, "cree_le": "2021-02-15T10:00:00Z",
            "mis_a_jour_le": "2025-07-02T10:00:00Z",
@@ -168,7 +172,7 @@ enum FixturesAcces {
     }
 
     static func bauxLus() throws -> [Bail] {
-        try lire([Components.Schemas.BailOut].self, baux).map(Bail.init)
+        Bail.lus(try lire([Components.Schemas.BailOut].self, baux), corps: Data(baux.utf8))
     }
 
     static func monBailLu() throws -> BailDuLocataire {

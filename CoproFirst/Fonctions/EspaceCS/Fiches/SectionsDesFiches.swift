@@ -14,23 +14,12 @@ struct LigneVersFiche: View {
     let valeur: String
     let cible: FicheAOuvrir?
     let source: SourceDesFiches
-    @Environment(\.palette) private var palette
     @Environment(\.ficheLue) private var lue
 
     var body: some View {
         if let cible, cible != lue {
-            NavigationLink {
-                FicheDuConseilView(cible: cible, source: source)
-            } label: {
-                HStack(spacing: 8) {
-                    LigneFiche(libelle: libelle, valeur: valeur)
-                    Image(systemName: "chevron.forward")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(palette.primary)
-                        .accessibilityHidden(true)
-                }
-                .frame(minHeight: Mise.cible)
-                .contentShape(.rect)
+            LienDansLaFiche(etape: .fiche(cible), source: source) {
+                AvecChevron { LigneFiche(libelle: libelle, valeur: valeur) }
             }
             .buttonStyle(StyleAppui())
             .accessibilityIdentifier("fiche.lien.\(cible.identifiant)")
@@ -131,8 +120,8 @@ struct CartesDesMandats: View {
     }
 }
 
-/// Les badges et télécommandes, par la carte du parc : un toucher ouvre le lot depuis la fiche d'une
-/// personne, le porteur depuis celle d'un lot.
+/// Les badges et télécommandes, par le contenu de la carte du parc : un toucher ouvre le lot depuis la fiche
+/// d'une personne, le porteur depuis celle d'un lot — chacun par sa ligne quand ils sont plusieurs (#755).
 struct SectionAcces: View {
     enum Vers { case lot, porteur }
     let acces: [AccesDeFiche]
@@ -144,25 +133,32 @@ struct SectionAcces: View {
             titre: TextesFiches.acces, compte: acces.count, vide: acces.isEmpty, messageVide: TextesFiches.aucunAcces
         ) {
             ForEach(acces) { acces in
-                if let cible = cible(acces) {
-                    NavigationLink {
-                        FicheDuConseilView(cible: cible, source: source)
-                    } label: {
-                        CarteAccesDuParc(acces: acces.acces).multilineTextAlignment(.leading)
-                    }
-                    .buttonStyle(StyleCarte())
-                } else {
-                    CarteAccesDuParc(acces: acces.acces)
+                CarteQuiOuvre(
+                    etape: acces.cible(vers).map(EtapeDeFiche.fiche), noms: acces.noms(vers), source: source,
+                    identifiant: "fiche.acces.\(acces.id)"
+                ) { avecNoms in
+                    ContenuAccesDuParc(acces: acces.acces, avecPorteur: avecNoms)
                 }
             }
         }
     }
+}
 
-    private func cible(_ acces: AccesDeFiche) -> FicheAOuvrir? {
+extension AccesDeFiche {
+    /// La fiche que la carte ouvre : le lot, ou le porteur — le seul nommé, sinon celui de `porteur_id` ; à
+    /// plusieurs, aucune : chacun a sa ligne.
+    func cible(_ vers: SectionAcces.Vers) -> FicheAOuvrir? {
         switch vers {
-        case .lot: acces.lotId.map(FicheAOuvrir.lot)
-        case .porteur: acces.acces.porteurId.map(FicheAOuvrir.personne)
+        case .lot: lotId.map(FicheAOuvrir.lot)
+        case .porteur where porteurs.isEmpty: acces.porteurId.map(FicheAOuvrir.personne)
+        case .porteur: porteurs.count == 1 ? porteurs[0].fiche : nil
         }
+    }
+
+    /// Les porteurs à nommer sous la carte ; aucun quand elle ouvre déjà le seul.
+    func noms(_ vers: SectionAcces.Vers) -> [NomDeFiche] {
+        if vers == .porteur, porteurs.count == 1 { return [] }
+        return porteurs.map { NomDeFiche(libelle: TextesFiches.porteur, personne: $0) }
     }
 }
 
@@ -178,36 +174,34 @@ struct SectionDossiers: View {
             messageVide: TextesFiches.aucunDossier
         ) {
             ForEach(dossiers) { dossier in
-                NavigationLink {
-                    DetailAffaireView(id: dossier.id, installation: source.installation)
-                } label: {
-                    carte(dossier)
+                CarteQuiOuvre(
+                    etape: .dossier(dossier.id),
+                    noms: dossier.auteur.map { [NomDeFiche(libelle: TextesFiches.auteur, personne: $0)] } ?? [],
+                    source: source, identifiant: "fiche.dossier.\(dossier.id)"
+                ) { avecNoms in
+                    contenu(dossier, avecAuteur: avecNoms)
                 }
-                .buttonStyle(StyleCarte())
-                .accessibilityIdentifier("fiche.dossier.\(dossier.id)")
             }
         }
     }
 
-    private func carte(_ dossier: DossierDeFiche) -> some View {
-        Carte {
-            VStack(alignment: .leading, spacing: 6) {
-                FlowCapsules {
-                    Text(dossier.numero).font(.footnote.monospaced()).foregroundStyle(palette.textMuted)
-                    PastilleTeinte(
-                        libelle: dossier.etat ?? ReplisServis.etat, badge: dossier.clos ? "badge-gray" : "badge-blue",
-                        compacte: true)
-                }
-                Text(dossier.titre).font(.headline).foregroundStyle(palette.text)
-                if !sansLot, let lot = dossier.lotNom { LigneFiche(libelle: TextesFiches.lot, valeur: lot) }
-                LigneFiche(libelle: TextesFiches.ouvertLe, valeur: FormatsDuSite.date(dossier.ouvertLe))
-                if let closLe = dossier.closLe {
-                    LigneFiche(libelle: TextesFiches.closLe, valeur: FormatsDuSite.date(closLe))
-                }
-                if let auteur = dossier.auteur { LigneFiche(libelle: TextesFiches.auteur, valeur: auteur) }
+    private func contenu(_ dossier: DossierDeFiche, avecAuteur: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            FlowCapsules {
+                Text(dossier.numero).font(.footnote.monospaced()).foregroundStyle(palette.textMuted)
+                PastilleTeinte(
+                    libelle: dossier.etat ?? ReplisServis.etat, badge: dossier.clos ? "badge-gray" : "badge-blue",
+                    compacte: true)
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+            Text(dossier.titre).font(.headline).foregroundStyle(palette.text)
+            if !sansLot, let lot = dossier.lotNom { LigneFiche(libelle: TextesFiches.lot, valeur: lot) }
+            LigneFiche(libelle: TextesFiches.ouvertLe, valeur: FormatsDuSite.date(dossier.ouvertLe))
+            if let closLe = dossier.closLe {
+                LigneFiche(libelle: TextesFiches.closLe, valeur: FormatsDuSite.date(closLe))
+            }
+            if avecAuteur, let auteur = dossier.auteur {
+                LigneFiche(libelle: TextesFiches.auteur, valeur: auteur.nomSitue)
+            }
         }
     }
 }

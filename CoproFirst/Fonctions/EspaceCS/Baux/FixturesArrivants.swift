@@ -14,8 +14,9 @@ import Foundation
 enum FixturesArrivants {
     typealias Reponse = ReponseSimulee
 
-    /// GET /bailleur/baux-du-conseil → `[BailArrivantOut]` : ici le seul bail SANS bailleur ; le conseil
-    /// lit aussi ceux de `FixturesAcces.baux`, qui ont leur bailleur.
+    /// GET /bailleur/baux-du-conseil → `[BailArrivantOut]` : ici les baux SANS bailleur ; le conseil
+    /// lit aussi ceux de `FixturesAcces.baux`, qui ont leur bailleur. Les deux sont d'UNE personne sans
+    /// compte (#754) : le conseil décide des badges du premier, le lot du second a ses copropriétaires.
     static let sansBailleur = #"""
         [
           {"id": 5, "lot_id": 450, "bailleur_id": null, "locataire_id": null, "locataire_nom": "du lot 450",
@@ -23,7 +24,16 @@ enum FixturesArrivants {
            "locataire_nom_affiche": "Arrivant DU LOT 450", "locataire_telephone": "01 99 00 00 45",
            "date_entree": "2026-12-01", "date_sortie_prevue": null, "date_sortie_reelle": null, "statut": "actif",
            "notes": null, "cree_le": "2026-12-01T10:00:00Z", "mis_a_jour_le": "2026-12-01T10:00:00Z",
-           "objets": []}
+           "objets": [], "locataire_cle": "nom:arrivant du lot 450", "acces_par_le_conseil": true,
+           "bienvenue_publiee": false},
+          {"id": 6, "lot_id": 15, "bailleur_id": null, "locataire_id": null, "locataire_nom": "du lot 450",
+           "locataire_prenom": "Arrivant", "locataire_email": "arrivant.450@example.com",
+           "locataire_nom_affiche": "Arrivant DU LOT 450", "locataire_telephone": "01 99 00 00 45",
+           "date_entree": "2026-12-01", "date_sortie_prevue": "2027-11-30", "date_sortie_reelle": null,
+           "statut": "actif", "notes": null, "cree_le": "2026-12-01T10:05:00Z",
+           "mis_a_jour_le": "2026-12-01T10:05:00Z",
+           "objets": [], "locataire_cle": "nom:arrivant du lot 450", "acces_par_le_conseil": false,
+           "bienvenue_publiee": false}
         ]
         """#
 
@@ -41,6 +51,15 @@ enum FixturesArrivants {
         ]
         """#
 
+    /// La personne du locataire et le geste du conseil sur ses badges, au-dessus du plancher (contrat
+    /// 3.36.0, coprofirst#3934, #3936, #754).
+    static let auDessus = AuDessusDuPlancher(
+        schema: "BailArrivantOut", champs: ["locataire_cle", "acces_par_le_conseil"], contrat: "3.36.0")
+
+    /// La personne a déjà son message de bienvenue (contrat 3.38.0, coprofirst#3935, #760).
+    static let bienvenueAuDessus = AuDessusDuPlancher(
+        schema: "BailArrivantOut", champs: ["bienvenue_publiee"], contrat: "3.38.0")
+
     static let parSchema: [Reponse] = [
         Reponse(nom: "arrivantsSansBailleur", schema: "BailArrivantOut", json: sansBailleur),
         Reponse(nom: "autresLots", schema: "LotRead", json: autresLots),
@@ -48,7 +67,8 @@ enum FixturesArrivants {
 
     /// Lus comme le client généré les lit, branchés comme le service réel.
     static func sansBailleurLus() throws -> [Bail] {
-        try FixturesAcces.lire([Components.Schemas.BailArrivantOut].self, sansBailleur).map(Bail.init)
+        let servis = try FixturesAcces.lire([Components.Schemas.BailArrivantOut].self, sansBailleur)
+        return Bail.lus(servis, corps: Data(sansBailleur.utf8))
     }
 
     /// Tous les lots : ceux du compte, puis les autres.
@@ -58,7 +78,7 @@ enum FixturesArrivants {
     }
 }
 
-/// Les baux simulés du conseil : ceux de `FixturesAcces`, l'arrivant sans bailleur de `FixturesArrivants`,
+/// Les baux simulés du conseil : ceux de `FixturesAcces`, les arrivants sans bailleur de `FixturesArrivants`,
 /// puis ce que les gestes changent. Les routes du plancher ne servent JAMAIS un bail sans bailleur
 /// (`/bailleur/tous-les-baux` le filtre) : `plancher()` le tait, `conseil()` le rend.
 final class BauxSimules: @unchecked Sendable {
@@ -69,7 +89,12 @@ final class BauxSimules: @unchecked Sendable {
 
     private func charges() throws -> [Bail] {
         if let baux { return baux }
-        let bailleurs = try FixturesAcces.bauxLus()
+        // La route du conseil dit de chaque bail si sa personne est accueillie ; celles du plancher le taisent.
+        let bailleurs = try FixturesAcces.bauxLus().map { bail in
+            var lu = bail
+            lu.bienvenuePubliee = false
+            return lu
+        }
         let orphelins = try FixturesArrivants.sansBailleurLus()
         sansBailleur = Set(orphelins.map(\.id))
         baux = orphelins + bailleurs
@@ -77,7 +102,13 @@ final class BauxSimules: @unchecked Sendable {
     }
 
     func plancher() throws -> [Bail] {
-        try verrou.withLock { try charges().filter { !sansBailleur.contains($0.id) } }
+        try verrou.withLock {
+            try charges().filter { !sansBailleur.contains($0.id) }.map { bail in
+                var lu = bail
+                lu.bienvenuePubliee = nil
+                return lu
+            }
+        }
     }
 
     func conseil() throws -> [Bail] { try verrou.withLock { try charges() } }
@@ -95,12 +126,15 @@ final class BauxSimules: @unchecked Sendable {
                     liste[rang].dateSortieReelle = arrivant.entree
                 }
                 let nom = arrivant.nom ?? ""
-                let neuf = Bail(
+                var neuf = Bail(
                     id: prochain, lotId: lot, statut: "actif", locataireId: nil, locatairePrenom: arrivant.prenom,
                     locataireNom: nom, locataireEmail: arrivant.courriel, locataireTelephone: arrivant.telephone,
                     dateEntree: arrivant.entree, dateSortiePrevue: arrivant.sortiePrevue, dateSortieReelle: nil,
                     notes: nil, objets: [],
                     locataireNomServi: [arrivant.prenom, nom.uppercased()].compactMap { $0 }.joined(separator: " "))
+                neuf.poserLaCle()
+                neuf.accesParLeConseil = true
+                neuf.bienvenuePubliee = liste.accueillie(neuf)
                 prochain += 1
                 crees.append(neuf)
                 sansBailleur.insert(neuf.id)
@@ -121,8 +155,9 @@ final class BauxSimules: @unchecked Sendable {
                 liste[rang].locataireTelephone = coordonnees.telephone
                 liste[rang].locataireNomServi = [coordonnees.prenom, coordonnees.nom?.uppercased()]
                     .compactMap { $0 }.joined(separator: " ")
+                liste[rang].poserLaCle()
             }
-            liste[rang].dateSortiePrevue = correction.sortiePrevue
+            if correction.avecLaSortie { liste[rang].dateSortiePrevue = correction.sortiePrevue }
             baux = liste
         }
     }
@@ -136,12 +171,56 @@ final class BauxSimules: @unchecked Sendable {
             baux = liste
         }
     }
+
+    /// Une fois par PERSONNE, sur tous ses baux ; le second envoi est refusé, avec la phrase du serveur.
+    func accueillir(bail: Int) throws {
+        try verrou.withLock {
+            var liste = try charges()
+            guard let sien = liste.first(where: { $0.id == bail }) else { throw ErreurService.introuvable }
+            guard !liste.accueillie(sien) else {
+                throw ErreurService.refus(.init(phrase: "Le message de bienvenue de ce locataire a déjà été publié."))
+            }
+            for rang in liste.indices where liste[rang].cleLocataire == sien.cleLocataire {
+                liste[rang].bienvenuePubliee = true
+            }
+            baux = liste
+        }
+    }
+}
+
+extension [Bail] {
+    fileprivate func accueillie(_ bail: Bail) -> Bool {
+        contains { $0.cleLocataire == bail.cleLocataire && $0.bienvenuePubliee == true }
+    }
+}
+
+extension Bail {
+    /// La clé qu'un locataire sans compte reçoit du serveur : son nom complet, sans casse ni accents.
+    fileprivate mutating func poserLaCle() {
+        cleServie = "nom:" + nomLocataire.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
+}
+
+extension [Bail] {
+    /// Ce qu'une résidence plus ancienne en sert : sous le contrat 3.36.0, ni la personne ni le geste sur ses
+    /// badges (#754) ; sous 3.38.0, rien de son message de bienvenue (#760).
+    func servis(par installation: Installation) -> [Bail] {
+        map { bail in
+            var servi = bail
+            if !installation.sert(.accesDuBail) {
+                servi.cleServie = nil
+                servi.accesParLeConseil = false
+            }
+            if !installation.sert(.bienvenue) { servi.bienvenuePubliee = nil }
+            return servi
+        }
+    }
 }
 
 extension ServiceSimule: ServiceArrivants {
     func bauxDuConseil(_ installation: Installation) async throws -> [Bail] {
         try await Task.sleep(for: .milliseconds(300))
-        return try BauxSimules.partage.conseil()
+        return try BauxSimules.partage.conseil().servis(par: installation)
     }
 
     func tousLesLots(_ installation: Installation) async throws -> [LotDuCompte] {
@@ -155,16 +234,23 @@ extension ServiceSimule: ServiceArrivants {
         return try BauxSimules.partage.enregistrer(arrivant.envoye)
     }
 
-    func corriger(bail: Int, _ correction: CorrectionBail, dans installation: Installation) async throws {
+    func corriger(bail: Int, _ correction: CorrectionBail.Envoyee, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
         guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
-        try BauxSimules.partage.corriger(bail: bail, correction.envoyee)
+        try BauxSimules.partage.corriger(bail: bail, correction)
     }
 
     func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
         guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
         try BauxSimules.partage.terminer(bail: bail, le: jour)
+    }
+
+    func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool {
+        try await Task.sleep(for: .milliseconds(300))
+        guard installation.sert(.bienvenue) else { throw ErreurService.depuisLecture(404) }
+        try BauxSimules.partage.accueillir(bail: bail)
+        return auGroupe
     }
 }
 #endif

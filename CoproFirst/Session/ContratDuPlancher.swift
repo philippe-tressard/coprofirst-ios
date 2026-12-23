@@ -11,11 +11,17 @@ extension VersionContrat {
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(3, 16, 0)
 
+    /// Au-dessus du plancher : les badges d'un bail, confiés par le conseil, et leur historique — servi depuis v4.25.0 (contrat 3.36.0).
+    static let accesDuBail = VersionContrat(3, 36, 0)
+
     /// Au-dessus du plancher : le locataire qui emménage, enregistré par le conseil — servi depuis v4.9.0 (contrat 3.19.0).
     static let arrivants = VersionContrat(3, 19, 0)
 
-    /// Au-dessus du plancher : les fiches des personnes et des lots, au conseil — servi depuis v4.25.0 (contrat 3.36.0).
-    static let fiches = VersionContrat(3, 36, 0)
+    /// Au-dessus du plancher : le message de bienvenue d'un locataire, publié par le conseil — servi depuis v4.27.0 (contrat 3.38.0).
+    static let bienvenue = VersionContrat(3, 38, 0)
+
+    /// Au-dessus du plancher : les fiches des personnes et des lots, au conseil — servi depuis v4.27.0 (contrat 3.38.0).
+    static let fiches = VersionContrat(3, 38, 0)
 
     /// Au-dessus du plancher : la connexion par passkey — servi depuis v4.10.0 (contrat 3.20.0).
     static let passkeys = VersionContrat(3, 20, 0)

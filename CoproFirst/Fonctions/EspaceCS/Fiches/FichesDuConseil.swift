@@ -4,7 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// La fiche complète d'une personne (`FichePersonne`, contrat 3.36.0, #746).
+/// La fiche complète d'une personne (`FichePersonne`, contrat 3.38.0, #746, #755).
 struct FicheDePersonne: Hashable, Sendable {
     let compte: CompteDeFiche
     var lots: [LotDeFiche] = []
@@ -94,6 +94,7 @@ struct LotDeFiche: Hashable, Sendable, Identifiable {
     var situation: String?
     var lien: String?
     var occupants: [PersonneDeFiche] = []
+    /// Ceux d'un lot partagé, la personne comprise ; vide quand il n'est qu'à elle (coprofirst#3954).
     var coproprietaires: [PersonneDeFiche] = []
 }
 
@@ -126,6 +127,9 @@ struct MandatDeFiche: Hashable, Sendable, Identifiable {
 struct AccesDeFiche: Hashable, Sendable, Identifiable {
     let acces: AccesDuParc
     var lotId: Int?
+    /// Les porteurs qui ont un compte, un par un ; vide (stock, fichier des lots, prestataire) : `porteurNom`
+    /// dit le reste (coprofirst#3954, #755).
+    var porteurs: [PersonneDeFiche] = []
     var id: String { acces.id }
 }
 
@@ -136,7 +140,7 @@ struct DossierDeFiche: Hashable, Sendable, Identifiable {
     var etat: String?
     var clos = false
     var lotNom: String?
-    var auteur: String?
+    var auteur: PersonneDeFiche?
     var ouvertLe: Date
     var closLe: Date?
 }

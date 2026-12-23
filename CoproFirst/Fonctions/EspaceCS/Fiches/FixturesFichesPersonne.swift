@@ -5,8 +5,9 @@ import ClientAPI
 import Foundation
 
 #if DEBUG
-/// Les fiches de personnes de l'API simulée (`GET /admin/fiches/personnes/{compte_id}`, #746) : Camille (11),
-/// copropriétaire résident du conseil, et Dominique (12), locataire d'un lot à DEUX occupants (`occupants`).
+/// Les fiches de personnes de l'API simulée (`GET /admin/fiches/personnes/{compte_id}`, #746, #755) : Camille
+/// (11), du conseil, copropriétaire d'un lot PARTAGÉ avec Alix (13) — le badge aussi —, et Dominique (12),
+/// locataire d'un lot à DEUX occupants (`occupants`), auteur du dossier 41.
 /// Le dossier 41 est celui que sert le détail simulé d'une affaire. Tout est inventé.
 enum FixturesFichesPersonne {
     typealias Reponse = ReponseSimulee
@@ -24,7 +25,8 @@ enum FixturesFichesPersonne {
              "libelle_type_complet": "Appartement – T3", "batiment_nom": "Bât. A",
              "etage_libelle_complet": "2ème étage", "type_lien": "propriétaire",
              "type_lien_libelle": "Copropriétaire résident",
-             "occupants": [{"id": 11, "nom": "Camille EXEMPLE"}], "coproprietaires": []}
+             "occupants": [{"id": 11, "nom": "Camille EXEMPLE"}],
+             "coproprietaires": [{"id": 11, "nom": "Camille EXEMPLE"}, {"id": 13, "nom": "Alix MODÈLE"}]}
           ],
           "baux": [], "mandats": [],
           "delegations": [
@@ -36,14 +38,16 @@ enum FixturesFichesPersonne {
           "acces": [
             {"id": 11, "code": "A4F21C07", "type_acces": "vigik", "type_libelle": "Badge Vigik", "statut": "actif",
              "statut_libelle": "Actif", "chez_locataire": false, "lot_id": 15, "lot_libelle": "Logement 15",
-             "porteur_id": 11, "porteur_nom": "Camille EXEMPLE", "porteur_rang": 1,
+             "porteur_id": 11, "porteur_nom": "Camille EXEMPLE, Alix MODÈLE", "porteur_rang": 1,
+             "porteurs": [{"id": 11, "nom": "Camille EXEMPLE"}, {"id": 13, "nom": "Alix MODÈLE"}],
              "perimetre_libelle": "Bât. A", "exception_cs": true,
              "commentaire": "Ouvre aussi le local vélos.", "cree_le": "2026-02-10T09:00:00Z"}
           ],
           "affaires": [
             {"id": 41, "numero": "A-0041", "titre": "Fuite d’eau au plafond du parking", "statut": "ouvert",
              "etat_libelle": "Ouvert", "close": false, "lot_id": 15, "lot_nom": "Logement 15",
-             "auteur_nom": "Camille EXEMPLE", "cree_le": "2026-12-02T08:30:00Z", "ferme_le": null}
+             "auteur_nom": "Dominique FICTIF", "auteur": {"id": 12, "nom": "Dominique FICTIF"},
+             "cree_le": "2026-12-02T08:30:00Z", "ferme_le": null}
           ],
           "participation": {"sondages_votes": 1, "idees": 1, "annonces": 0,
             "sondages": [{"id": 1, "titre": "Couleur de la porte du hall", "date": "2026-11-04T18:00:00Z",
@@ -84,7 +88,7 @@ enum FixturesFichesPersonne {
              "objets": [{"id": 1, "bail_id": 3, "type": "cle", "libelle": "Clé de la porte palière", "quantite": 2,
                          "reference": null, "statut": "en_possession", "remis_le": "2026-03-01", "rendu_le": null,
                          "notes": null, "cree_le": "2026-03-01T09:00:00Z"}],
-             "locataire_nom_affiche": "Dominique FICTIF", "locataire_cle": "compte-12",
+             "locataire_nom_affiche": "Dominique FICTIF", "locataire_cle": "compte:12",
              "lot_nom": "Logement 31", "statut_libelle": "Actif",
              "bailleur": {"id": 13, "nom": "Alix MODÈLE"},
              "locataire": {"id": 12, "nom": "Dominique FICTIF", "courriel": "dominique@example.com"}}

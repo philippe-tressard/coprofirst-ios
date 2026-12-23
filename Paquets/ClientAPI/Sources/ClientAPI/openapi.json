@@ -369,6 +369,14 @@
             "title": "Porteur Sans Compte",
             "type": "boolean"
           },
+          "porteurs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PersonneLiee"
+            },
+            "title": "Porteurs",
+            "type": "array"
+          },
           "prestataire_id": {
             "title": "Prestataire Id",
             "type": [
@@ -885,6 +893,9 @@
       "AffaireFiche": {
         "description": "Un dossier (affaire) sur la fiche : de quoi le reconnaître et l'ouvrir.",
         "properties": {
+          "auteur": {
+            "$ref": "#/components/schemas/PersonneLiee"
+          },
           "auteur_nom": {
             "default": "",
             "title": "Auteur Nom",
@@ -949,6 +960,7 @@
           "numero",
           "titre",
           "statut",
+          "auteur",
           "cree_le"
         ],
         "title": "AffaireFiche",
@@ -3187,6 +3199,11 @@
               "null"
             ]
           },
+          "bienvenue_publiee": {
+            "default": false,
+            "title": "Bienvenue Publiee",
+            "type": "boolean"
+          },
           "cree_le": {
             "format": "date-time",
             "title": "Cree Le",
@@ -3913,6 +3930,35 @@
           "noeud"
         ],
         "title": "BattementTache",
+        "type": "object"
+      },
+      "BienvenueIn": {
+        "properties": {
+          "partager_whatsapp": {
+            "default": false,
+            "title": "Partager Whatsapp",
+            "type": "boolean"
+          }
+        },
+        "title": "BienvenueIn",
+        "type": "object"
+      },
+      "BienvenueOut": {
+        "properties": {
+          "ticket_id": {
+            "title": "Ticket Id",
+            "type": "integer"
+          },
+          "whatsapp": {
+            "title": "Whatsapp",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "whatsapp"
+        ],
+        "title": "BienvenueOut",
         "type": "object"
       },
       "BilanCarnet": {
@@ -17594,6 +17640,43 @@
         "title": "ReleveUpdate",
         "type": "object"
       },
+      "RemiseAccesOut": {
+        "description": "Une remise ou un retour d'un badge du bail, et son auteur (#3934).",
+        "properties": {
+          "auteur": {
+            "title": "Auteur",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "geste": {
+            "title": "Geste",
+            "type": "string"
+          },
+          "le": {
+            "format": "date-time",
+            "title": "Le",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "code",
+          "geste",
+          "le"
+        ],
+        "title": "RemiseAccesOut",
+        "type": "object"
+      },
       "RendezVous": {
         "description": "Le prochain rendez-vous de l'agenda : une affaire DATÉE, visible de qui lit.\n\nLa pastille « Calendrier » de l'accueil le montre — date et titre — et mène à\nl'affaire (#2397). Une affaire porte sa date dans `debut` (section « Quand »,\n#1092) ; c'est ce qui la range sous le filtre Calendrier (`nature_affaire.natures`).",
         "properties": {
@@ -30481,6 +30564,270 @@
         ]
       }
     },
+    "/bailleur/arrivants/{bail_id}/acces": {
+      "get": {
+        "description": "Conseil / admin : les badges du lot du bail, et ce qui les rend transférables.",
+        "operationId": "get_bailleur_arrivants_bail_id_acces",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccesOut"
+                  },
+                  "title": "Response Get Bailleur Arrivants Bail Id Acces",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acces Du Lot",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/arrivants/{bail_id}/acces/historique": {
+      "get": {
+        "description": "Conseil / admin : qui a remis ou repris les badges de ce bail, et quand.",
+        "operationId": "get_bailleur_arrivants_bail_id_acces_historique",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RemiseAccesOut"
+                  },
+                  "title": "Response Get Bailleur Arrivants Bail Id Acces Historique",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Historique Du Lot",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/arrivants/{bail_id}/bienvenue": {
+      "post": {
+        "description": "Conseil / admin : publier le message de bienvenue du locataire — une fois par personne.",
+        "operationId": "post_bailleur_arrivants_bail_id_bienvenue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BienvenueIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BienvenueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publier Bienvenue",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/arrivants/{bail_id}/remettre-acces": {
+      "post": {
+        "description": "Conseil / admin : remettre des badges du lot au locataire — sans copropriétaire inscrit.",
+        "operationId": "post_bailleur_arrivants_bail_id_remettre_acces",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransfertAccesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccesOut"
+                  },
+                  "title": "Response Post Bailleur Arrivants Bail Id Remettre Acces",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remettre Acces",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/arrivants/{bail_id}/rendre-acces": {
+      "post": {
+        "description": "Conseil / admin : les badges du bail reviennent au lot — sans copropriétaire inscrit.",
+        "operationId": "post_bailleur_arrivants_bail_id_rendre_acces",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransfertAccesIn",
+                "default": {
+                  "tc_ids": [],
+                  "vigik_ids": []
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccesOut"
+                  },
+                  "title": "Response Post Bailleur Arrivants Bail Id Rendre Acces",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rendre Acces",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
     "/bailleur/arrivants/{bail_id}/terminer": {
       "post": {
         "description": "Conseil / admin : terminer un bail, qu'il ait un bailleur ou non.",
@@ -30784,6 +31131,53 @@
           }
         },
         "summary": "Acces Du Bail",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/baux/{bail_id}/acces/historique": {
+      "get": {
+        "description": "Qui a remis ou repris les badges de ce bail, et quand — le conseil compris (#3934).",
+        "operationId": "get_bailleur_baux_bail_id_acces_historique",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RemiseAccesOut"
+                  },
+                  "title": "Response Get Bailleur Baux Bail Id Acces Historique",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Historique Des Acces",
         "tags": [
           "bailleur"
         ]

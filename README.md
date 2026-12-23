@@ -310,17 +310,17 @@ son nom, un téléphone et un courriel s'il le faut —, corrige la fiche ou la 
 la fiche s'efface). Le conseil la lit aussi dans Espace CS › Badges & télécommandes, où la
 confier se fait sur le site. Le geste ne s'offre que là où la résidence le permet
 (`peut_confier`), derrière la porte de sa route.
-**Enregistrer un arrivant** (coprofirst v4.9.0, contrat 3.19.0, #723, coprofirst#3778) : dans
-Espace CS › Baux (#744, coprofirst#3918), le conseil syndical enregistre le locataire qui
-emménage (ses lots, son nom, la date d'entrée), corrige un bail ou le termine (confirmé).
-L'onglet lit tous les baux de la résidence ; un lot déjà loué voit le sien se terminer à la date
-d'entrée. Une résidence plus ancienne les montre en lecture. Mes lots y mène le conseil, et
-l'administrateur seul à la page du site (#750).
-**Les fiches du conseil** (coprofirst v4.25.0, contrat 3.36.0, #746, coprofirst#3780) : dans
-Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien,
-bail, badge, à vérifier) et lit sa fiche complète, d'où il ouvre le lot, l'occupant, le bailleur
-ou le dossier. En lecture ; le PDF reste au site. Une résidence plus ancienne le dit et renvoie
-à son site.
+**Enregistrer un arrivant** (coprofirst v4.9.0, contrat 3.19.0, #723, #744, coprofirst#3918) : dans
+Espace CS › Baux, le conseil syndical enregistre le locataire qui emménage (le bail en cours du lot se
+termine à la date d'entrée), corrige un bail ou le termine. Au contrat 3.36.0 (v4.25.0, #754), les baux
+d'une personne font un bloc et « 🔑 Accès » lui confie ou reprend les badges du lot, sauf si un
+copropriétaire y est inscrit ; leur historique se lit là et dans Mes lots. Au contrat 3.38.0 (v4.27.0, #760),
+« 👋 Message de bienvenue » l'annonce au fil, et au groupe WhatsApp si on le coche, une seule fois. Une résidence
+plus ancienne montre les baux en lecture. Mes lots y mène le conseil, l'administrateur seul au site (#750).
+**Les fiches du conseil** (coprofirst v4.27.0, contrat 3.38.0, #746, #755, coprofirst#3780) : dans
+Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien, bail, badge, à
+vérifier) et lit sa fiche complète, d'où il ouvre le lot, le dossier et chaque personne nommée qui a un compte.
+En lecture ; le PDF reste au site. Une résidence plus ancienne le dit et renvoie à son site.
 
 **La note du conseil pour l'occupant** (coprofirst v4.18.0, contrat 3.27.0, coprofirst#3849, coprofirst#3850) : dans Mes lots & accès,
 chaque badge et télécommande dit son lot, « Modifié le … » (la date de la dernière modification,

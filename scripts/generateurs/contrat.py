@@ -76,11 +76,22 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # (`PasskeysDeLApp.domaines`).
     "passkeys": ("v4.10.0", "la connexion par passkey",
                  ("/auth/passkeys/connexion/defi", "/auth/passkeys/connexion")),
-    # Espace CS › Fiches (coprofirst#3780, #746), à v4.25.0 et non à la release qui l'a publié : `occupants`,
-    # tous les occupants d'un lot, y remplace `occupant`, déprécié (coprofirst#3946). Le PDF d'une fiche
-    # (`…/pdf`) reste au site.
-    "fiches": ("v4.25.0", "les fiches des personnes et des lots, au conseil",
+    # Espace CS › Fiches (coprofirst#3780, #746), à v4.27.0 et non à la release qui l'a publié : `occupants`,
+    # tous les occupants d'un lot, y remplace `occupant`, déprécié (coprofirst#3946) ; `porteurs` d'un accès
+    # et `auteur` d'un dossier y nomment chaque personne (coprofirst#3954, #755). Le PDF (`…/pdf`) reste au site.
+    "fiches": ("v4.27.0", "les fiches des personnes et des lots, au conseil",
                ("/admin/fiches/recherche", "/admin/fiches/personnes/{compte_id}", "/admin/fiches/lots/{lot_id}")),
+    # Les badges d'un bail (coprofirst#3934, #754) : le conseil confie et reprend ceux du lot tant qu'aucun
+    # copropriétaire n'y est inscrit (`acces_par_le_conseil`, servi), et chacun relit qui a remis quoi.
+    # Le bailleur transfère les siens par le site : l'app ne lui en porte que l'historique.
+    "accesDuBail": ("v4.25.0", "les badges d'un bail, confiés par le conseil, et leur historique",
+                    ("/bailleur/arrivants/{bail_id}/acces", "/bailleur/arrivants/{bail_id}/remettre-acces",
+                     "/bailleur/arrivants/{bail_id}/rendre-acces", "/bailleur/arrivants/{bail_id}/acces/historique",
+                     "/bailleur/baux/{bail_id}/acces/historique")),
+    # Le message de bienvenue d'un nouveau locataire (coprofirst#3935, #760) : une fois par personne, le
+    # serveur refuse le second (409). `bienvenue_publiee`, sur le bail, se relit dans le corps servi.
+    "bienvenue": ("v4.27.0", "le message de bienvenue d'un locataire, publié par le conseil",
+                  ("/bailleur/arrivants/{bail_id}/bienvenue",)),
 }
 
 

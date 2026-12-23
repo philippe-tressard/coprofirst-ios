@@ -86,7 +86,7 @@ struct AccesView: View {
             case "location":
                 VStack(alignment: .leading, spacing: 16) {
                     versLesBauxDeLaResidence
-                    ListeDesBaux(baux: etat.baux, lots: etat.lots)
+                    ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historiqueDesBadges)
                 }
             default:
                 VStack(alignment: .leading, spacing: 16) {
@@ -95,6 +95,14 @@ struct AccesView: View {
                 }
             }
         }
+    }
+
+    /// Qui a remis ou repris les badges d'un bail (#754, coprofirst#3934), derrière sa porte.
+    private var historiqueDesBadges: (@MainActor (Bail) async throws -> [RemiseAcces])? {
+        let installation = contexte.installation
+        guard installation.sert(.accesDuBail), let service = parcours.service as? any ServiceAccesDuBail
+        else { return nil }
+        return { try await service.historique(bail: $0.id, vuPar: .bailleur, dans: installation) }
     }
 
     /// Les baux de la RÉSIDENCE vivent en Espace CS (#744, coprofirst#3918) : qui peut les lire y

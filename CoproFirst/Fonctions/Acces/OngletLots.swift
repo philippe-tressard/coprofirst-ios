@@ -216,8 +216,8 @@ private struct PeriodeDuBail: View {
     }
 }
 
-/// Le regroupement des baux par locataire, comme le site le fait
-/// (`locataire_id`, sinon le bail seul).
+/// Le regroupement des baux par locataire, comme le site le fait (`parPersonne`) : un bloc par
+/// personne, ses lots dedans (`Bail.cleLocataire`).
 enum GroupesDeBaux {
     struct Groupe: Hashable {
         let cle: String

@@ -122,15 +122,18 @@ extension AccesDeFiche {
                         id: $0.id, fonction: $0.fonction, nom: $0.nom, telephone: $0.telephone, courriel: $0.courriel)
                 }, modifieLe: lu.modifieLe,
                 modifiePar: lu.modifieParNom?.nulSiVide),
-            lotId: lu.lotId)
+            lotId: lu.lotId, porteurs: (lu.porteurs ?? []).map(PersonneDeFiche.init))
     }
 }
 
 extension DossierDeFiche {
     init(_ lu: Components.Schemas.AffaireFiche) {
+        let auteur = PersonneDeFiche(lu.auteur)
         self.init(
             id: lu.id, numero: lu.numero, titre: lu.titre, etat: lu.etatLibelle?.nulSiVide, clos: lu.close ?? false,
-            lotNom: lu.lotNom?.nulSiVide, auteur: lu.auteurNom?.nulSiVide, ouvertLe: lu.creeLe, closLe: lu.fermeLe)
+            lotNom: lu.lotNom?.nulSiVide,
+            auteur: auteur.nom.nulSiVide == nil ? lu.auteurNom?.nulSiVide.map { PersonneDeFiche(nom: $0) } : auteur,
+            ouvertLe: lu.creeLe, closLe: lu.fermeLe)
     }
 }
 

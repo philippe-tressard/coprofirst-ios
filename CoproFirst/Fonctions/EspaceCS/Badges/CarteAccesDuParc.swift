@@ -7,54 +7,63 @@ import SwiftUI
 /// extérieure qui l'a en main (#720) —, pour quel lot, et ce qu'il ouvre.
 struct CarteAccesDuParc: View {
     let acces: AccesDuParc
+
+    var body: some View {
+        Carte { ContenuAccesDuParc(acces: acces) }
+            .accessibilityIdentifier("cs.badge.\(acces.id)")
+    }
+}
+
+/// Ce que la carte dit, sans sa surface : une fiche du conseil la compose avec ses liens (`CarteQuiOuvre`).
+struct ContenuAccesDuParc: View {
+    let acces: AccesDuParc
+    /// Faux quand la fiche nomme les porteurs un par un, dessous (#755).
+    var avecPorteur = true
     @Environment(\.palette) private var palette
 
     var body: some View {
         let ouvre = acces.lieu
-        Carte {
-            VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) { entete }
+                VStack(alignment: .leading, spacing: 4) { entete }
+            }
+            if avecPorteur, !acces.porteurNom.isEmpty {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline) { entete }
-                    VStack(alignment: .leading, spacing: 4) { entete }
-                }
-                if !acces.porteurNom.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) { porteur }
-                        VStack(alignment: .leading, spacing: 4) { porteur }
-                    }
-                }
-                if let personne = acces.personneExterieure {
-                    // La personne extérieure à qui le lot l'a confié (#720) : sous le porteur, comme
-                    // dans la colonne Porteur du site (`TableParcAcces.svelte`).
-                    MentionPersonneExterieure(personne: personne)
-                }
-                if let lot = acces.lotLibelle {
-                    Label(lot, systemImage: "house").font(.subheadline).foregroundStyle(palette.textMuted)
-                }
-                if ouvre != nil || acces.exceptionCS {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) { lieu(ouvre) }
-                        VStack(alignment: .leading, spacing: 4) { lieu(ouvre) }
-                    }
-                }
-                if acces.chezLocataire {
-                    Text(TextesBadgesCS.chezLocataire).font(.footnote).foregroundStyle(palette.textMuted)
-                }
-                if let modification = TextesBadgesCS.modification(le: acces.modifieLe, par: acces.modifiePar) {
-                    // La dernière modification, comme la colonne du site (`TableParcAcces.svelte`, #719).
-                    Text(modification).font(.footnote).foregroundStyle(palette.textMuted)
-                }
-                if let commentaire = acces.commentaire {
-                    // Le commentaire du conseil — lu par lui seul (`TableParcAcces.svelte`).
-                    Label(commentaire, systemImage: "text.bubble")
-                        .font(.footnote).foregroundStyle(palette.textMuted)
-                        .accessibilityLabel(TextesBadgesCS.commentaire)
-                        .accessibilityValue(commentaire)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { porteur }
+                    VStack(alignment: .leading, spacing: 4) { porteur }
                 }
             }
-            .accessibilityElement(children: .combine)
+            if let personne = acces.personneExterieure {
+                // La personne extérieure à qui le lot l'a confié (#720) : sous le porteur, comme
+                // dans la colonne Porteur du site (`TableParcAcces.svelte`).
+                MentionPersonneExterieure(personne: personne)
+            }
+            if let lot = acces.lotLibelle {
+                Label(lot, systemImage: "house").font(.subheadline).foregroundStyle(palette.textMuted)
+            }
+            if ouvre != nil || acces.exceptionCS {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) { lieu(ouvre) }
+                    VStack(alignment: .leading, spacing: 4) { lieu(ouvre) }
+                }
+            }
+            if acces.chezLocataire {
+                Text(TextesBadgesCS.chezLocataire).font(.footnote).foregroundStyle(palette.textMuted)
+            }
+            if let modification = TextesBadgesCS.modification(le: acces.modifieLe, par: acces.modifiePar) {
+                // La dernière modification, comme la colonne du site (`TableParcAcces.svelte`, #719).
+                Text(modification).font(.footnote).foregroundStyle(palette.textMuted)
+            }
+            if let commentaire = acces.commentaire {
+                // Le commentaire du conseil — lu par lui seul (`TableParcAcces.svelte`).
+                Label(commentaire, systemImage: "text.bubble")
+                    .font(.footnote).foregroundStyle(palette.textMuted)
+                    .accessibilityLabel(TextesBadgesCS.commentaire)
+                    .accessibilityValue(commentaire)
+            }
         }
-        .accessibilityIdentifier("cs.badge.\(acces.id)")
+        .accessibilityElement(children: .combine)
     }
 
     /// Le nom servi, et « Sans compte » (#659) ou « Prestataire » (coprofirst-ios#690) en

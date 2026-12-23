@@ -39,8 +39,8 @@ final class ParcoursUITests: XCTestCase {
         let motDePasse = app.secureTextFields["connexion.motDePasse"]
         motDePasse.typeText("refuse\n")
         // Saisie à la main, jamais vue : l'adresse se confirme avant le mot de passe (#82).
-        ConfirmationHoteUITests.confirmer(app)
-        XCTAssertTrue(app.staticTexts["Adresse électronique ou mot de passe incorrect."].apparait())
+        ConfirmationHoteUITests.confirmer(
+            app, jusqua: app.staticTexts["Adresse électronique ou mot de passe incorrect."])
 
         email.tap()
         email.typeText("\n")
