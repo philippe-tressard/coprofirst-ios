@@ -42,8 +42,10 @@ final class ClocheMontreUITests: XCTestCase {
     @MainActor
     func testUneAlerteSOuvreEnEntier() {
         let app = lancer(["-api-simulee", "-cloche", "10"])
-        app.toucher(element(app, "montre.alerte.4"))
-        XCTAssertTrue(element(app, "montre.detail.4").apparait())
+        // Le toucher ouvre une page : perdu par le simulateur, il se rejoue et se déclare (#752).
+        let detail = element(app, "montre.detail.4")
+        app.toucher(element(app, "montre.alerte.4"), jusqua: detail)
+        XCTAssertTrue(detail.apparait())
         XCTAssertTrue(element(app, "montre.corps").apparait(), "le corps de l'alerte en entier")
     }
 
