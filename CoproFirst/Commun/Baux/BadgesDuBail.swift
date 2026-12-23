@@ -150,7 +150,7 @@ struct BadgesDuBail: View {
                     envoi = false
                 }
             } label: {
-                Text(geste.libelle).frame(minHeight: Mise.cible)
+                Text(geste.libelle).multilineTextAlignment(.leading).frame(minHeight: Mise.cible)
             }
             .font(.subheadline.weight(.semibold))
             .disabled(envoi)

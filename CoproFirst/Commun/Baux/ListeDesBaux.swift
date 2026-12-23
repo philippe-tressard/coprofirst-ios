@@ -132,7 +132,9 @@ extension UnBail {
         .font(.subheadline.weight(.semibold))
     }
 
-    private func cible(_ titre: String) -> some View { Text(titre).frame(minHeight: Mise.cible) }
+    private func cible(_ titre: String) -> some View {
+        Text(titre).multilineTextAlignment(.leading).frame(minHeight: Mise.cible)
+    }
 }
 
 /// L'inventaire d'un bail (`InventaireBail.svelte`), en lecture.
