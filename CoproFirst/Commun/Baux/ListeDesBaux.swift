@@ -14,9 +14,9 @@ struct ListeDesBaux: View {
     let lots: [LotDuCompte]
     /// Les gestes du conseil sur un bail (#723) ; `nil` : lecture seule, les gestes restent au site.
     var gestes: GestesDeBail?
-    /// L'historique des badges d'un bail, sous son inventaire (#754) ; `nil` : la résidence ne le sert
-    /// pas, ou la feuille des accès le montre déjà (Espace CS).
-    var historique: (@MainActor (Bail) async throws -> [RemiseAcces])?
+    /// L'historique plié sous chaque bail (#754, #767) ; `nil` : la résidence ne le sert pas, ou la feuille des
+    /// accès le montre déjà (Espace CS sous le contrat 4.5.0). Celui du bail ouvre aussi les baux supprimés.
+    var historique: HistoriqueSousLeBail?
     /// Les badges sous chaque bail en cours (#756) ; `nil` : l'écran ne les lit pas.
     var badges: BadgesSousLesBaux?
     @State private var archives = false
@@ -36,12 +36,18 @@ struct ListeDesBaux: View {
                 NoteAcces(texte: archives ? TextesAcces.aucunBailTermine : TextesAcces.aucunBailActifPoint)
             } else {
                 ForEach(groupes, id: \.cle) { groupe in
-                    CarteDeLocataire(groupe: groupe, rendu: .location, accueillir: accueil(groupe.baux[0])) { bail in
-                        UnBail(
+                    CarteDeBaux(locataire: groupe, rendu: .location, accueillir: accueil(groupe.baux[0])) { bail in
+                        BlocDeBail(
                             bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
-                            gestes: gestes, historique: historique, badges: badges)
+                            gestes: gestes, historique: historique, badges: badges?.badges.etat.acces(bail.id)
+                        ) {
+                            if let badges, bail.enCours { BadgesDuBail(bail: bail, sous: badges) }
+                        }
                     }
                 }
+            }
+            if archives, let historiques = historique?.historiques {
+                BauxSupprimes(historiques: historiques, version: baux.map(\.id))
             }
             Text(
                 gestes.map { TextesArrivants.gestesSurLeSite(accesDansLApp: $0.acces != nil) }
@@ -71,14 +77,18 @@ struct GestesDeBail {
     var accueillir: ((Bail) -> Void)?
 }
 
-/// Un bail en entier, dans la carte de son locataire : statut, dates, notes, inventaire.
-private struct UnBail: View {
+/// Un bail en entier, dans la carte de sa personne (`BlocBail.svelte`) : lot, statut, dates, notes, puis ce que
+/// l'écran y ajoute (`details` : les badges, les caractéristiques du lot), l'inventaire et l'historique. Un seul
+/// bloc pour l'Espace CS, le bailleur et le locataire (#767) : ils ne diffèrent que par ce qu'on y peut faire.
+struct BlocDeBail<Details: View>: View {
     let bail: Bail
     let lot: LotDuCompte?
     let plusieurs: Bool
-    let gestes: GestesDeBail?
-    let historique: (@MainActor (Bail) async throws -> [RemiseAcces])?
-    let badges: BadgesSousLesBaux?
+    var gestes: GestesDeBail?
+    let historique: HistoriqueSousLeBail?
+    /// Les badges que `details` affiche : l'historique resté ouvert se relit quand ils bougent.
+    var badges: [AccesDuBail]?
+    @ViewBuilder let details: () -> Details
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -103,15 +113,15 @@ private struct UnBail: View {
                     .font(.subheadline)
                     .tint(palette.primary)
             }
-            if let badges, bail.enCours { BadgesDuBail(bail: bail, sous: badges) }
+            details()
             Inventaire(objets: bail.objets)
-            if let historique { HistoriqueDesBadges { try await historique(bail) } }
+            if let historique { HistoriqueSousUnBail(bail: bail, historique: historique, badges: badges) }
             if let gestes { boutons(gestes) }
         }
     }
 }
 
-extension UnBail {
+extension BlocDeBail {
     /// Les gestes du bail ; au grand texte, ils passent à la ligne.
     private func boutons(_ gestes: GestesDeBail) -> some View {
         RangeesQuiPassent(espacement: 16) {

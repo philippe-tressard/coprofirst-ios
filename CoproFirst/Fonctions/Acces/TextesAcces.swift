@@ -41,6 +41,13 @@ enum TextesAcces {
         Langue.texte("Les questions sur votre location se répondent sur le site de la résidence.")
     }
     static var proprietaire: String { Langue.texte("🏢 Propriétaire :") }
+    // Ses baux, par propriétaire (`LotsLocataire`, contrat 4.5.0, #767)
+    static var votreProprietaire: String { Langue.texte("Votre propriétaire") }
+    static var proprietaireSansCompte: String { Langue.texte("Propriétaire sans compte") }
+    static var bailIllisible: String { Langue.texte("Impossible de charger votre bail") }
+    static var aucunBadgeConfie: String {
+        Langue.texte("Aucun Vigik ni télécommande ne vous a été confié pour ce lot.")
+    }
     static var charges: String { Langue.texte("Mes charges selon le règlement") }
     /// L'app ne porte pas ce tableau : il est calculé dans le front du site
     /// (`charges-lots.ts`), et le coprofirst#2507 demande à l'API de le servir.

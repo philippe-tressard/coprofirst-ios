@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// La liste est celle de Mes lots (`ListeDesBaux`), avec les gestes du conseil : enregistrer un
 /// arrivant, corriger un bail, le terminer (#723) — derrière la porte `.arrivants` —, accueillir une personne
-/// (#760, porte `.bienvenue`). Au-dessous, tous
+/// (#760, porte `.bienvenue`), relire ce qui s'est fait d'un bail (#767, porte `.historiqueDuBail`). Au-dessous, tous
 /// les baux en lecture, ce que Mon lot montrait au conseil d'une telle résidence.
 struct OngletBauxCS: OngletDePage {
     let contexte: ContexteOnglet
@@ -52,6 +52,8 @@ struct OngletBauxCS: OngletDePage {
                         terminer: { feuille = .terminer($0) },
                         accueillir: contexte.installation.sert(.bienvenue) ? { feuille = .bienvenue($0) } : nil)
                     : nil,
+                historique: HistoriquesDesBaux(contexte.service, vusPar: .conseil, dans: contexte.installation)
+                    .map(HistoriqueSousLeBail.duBail),
                 badges: BadgesSousLesBaux(
                     badges: badges, installation: contexte.installation, deplacer: lu.gestes ? deplacer : nil))
         } else if let erreur {

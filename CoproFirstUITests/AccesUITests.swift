@@ -126,6 +126,26 @@ final class AccesUITests: XCTestCase {
         app.capturerAcces("acces-location-badges", dans: self)
     }
 
+    /// Au contrat 4.5.0 (#767), le bailleur lit sous chaque bail ce qui s'y est fait, et les baux supprimés aux
+    /// Archives.
+    @MainActor
+    func testLeBailleurLitLHistoriqueDeSesBaux() throws {
+        let app = ouvrirAcces(["-compte", "bailleur", "-contrat", "4.5.0"])
+        let historique = app.elementAcces("bail.gestes.3")
+        app.toucher(app.elementAcces("onglet.location"), jusqua: historique)
+        XCTAssertFalse(app.elementAcces("bail.historique").exists, "un seul historique sous un bail")
+        XCTAssertFalse(app.elementAcces("bail.geste").exists, "replié")
+        app.deplier(historique)
+        XCTAssertTrue(app.elementDisant("bail.geste", "Date d'entrée : 01/08/2025").apparait(), "ses précisions")
+        app.capturerAcces("acces-location-historique", dans: self)
+        let supprimes = app.elementAcces("baux.supprimes")
+        XCTAssertFalse(supprimes.exists, "aux Archives seulement")
+        app.toucher(app.libelleAcces("📁 Archives"), jusqua: supprimes)
+        app.deplier(supprimes)
+        XCTAssertTrue(app.elementDisant("bail.geste", "Bail supprimé").apparait())
+        app.capturerAcces("acces-location-supprimes", dans: self)
+    }
+
     /// Un badge du lot confié à une personne extérieure, puis repris (#720, coprofirst#3777) : la
     /// résidence sert le contrat 3.18.0 (`-contrat`), la porte de la route y est ouverte.
     @MainActor
@@ -196,6 +216,45 @@ final class AccesUITests: XCTestCase {
         app.toucher(app.elementAcces("onglet.badges"), jusqua: app.libelleAcces("A4F21C07"))
         XCTAssertTrue(app.elementAcces("acces.note.11").apparait())
         XCTAssertFalse(app.elementAcces("acces.locataire.14").exists)
+    }
+}
+
+/// Les lots loués du locataire (#767, contrat 4.5.0) : une carte par propriétaire, en lecture.
+extension AccesUITests {
+    @MainActor
+    func testLeLocataireLitTousSesLotsLoues() throws {
+        let app = LancementCaptures.lancer(arguments: ["-compte", "locataire", "-contrat", "4.5.0"])
+        app.toucher(app.tabBars.firstMatch.buttons["Accès"], jusqua: app.elementAcces("bail.gestes.3"))
+        LancementCaptures.capturer("acces-locataire-1-lots-loues")
+        XCTAssertTrue(app.libelleAcces("Sacha EXEMPLE").exists, "son propriétaire")
+        let historique = app.elementAcces("bail.gestes.3")
+        app.deplier(historique)
+        XCTAssertTrue(app.elementDisant("bail.geste", "Bail corrigé").apparait())
+        LancementCaptures.capturer("acces-locataire-2-historique")
+
+        let sansCompte = app.libelleAcces("Propriétaire sans compte")
+        XCTAssertTrue(app.amener(sansCompte), "la carte d'un propriétaire sans compte")
+        LancementCaptures.capturer("acces-locataire-3-sans-compte")
+        let vide = app.elementAcces("bail.gestes.8")
+        XCTAssertTrue(app.amener(vide))
+        app.deplier(vide)
+        XCTAssertTrue(app.elementAcces("bail.gestes.8.vide").apparait(), "aucun geste se dit")
+
+        let archives = app.elementAcces("acces.locations.archives")
+        XCTAssertTrue(app.amener(archives))
+        XCTAssertFalse(app.elementAcces("bail.gestes.2").exists, "le bail terminé, replié")
+        app.deplier(archives)
+        XCTAssertTrue(app.elementAcces("bail.gestes.2").apparait())
+        XCTAssertFalse(app.elementAcces("baux.supprimes").exists, "aucun bail supprimé : rien ne se dit")
+        LancementCaptures.capturer("acces-locataire-4-archives")
+    }
+
+    /// Une résidence sous le contrat 4.5.0 : son bail unique, comme avant.
+    @MainActor
+    func testSousLaPorteLeLocataireGardeSonBail() throws {
+        let app = ouvrirAcces(["-compte", "locataire", "-contrat", "3.41.0"])
+        XCTAssertTrue(app.libelleAcces("🏠 Lot loué").apparait())
+        XCTAssertFalse(app.elementAcces("bail.gestes.3").exists)
     }
 }
 

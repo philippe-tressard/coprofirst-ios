@@ -133,6 +133,28 @@ final class BauxCSUITests: XCTestCase {
         LancementCaptures.capturer("cs-baux-11-corriger-avec-date")
     }
 
+    /// Au contrat 4.5.0 (#767) : un historique resté ouvert se relit quand un badge bouge ; les baux supprimés sont aux Archives.
+    @MainActor
+    func testLeConseilRelitLHistoriqueDUnBail() throws {
+        let app = ouvrirLesBaux(["-contrat", "4.5.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        let historique = app.elementAcces("bail.gestes.5")
+        XCTAssertTrue(app.amener(historique))
+        app.deplier(historique)
+        XCTAssertTrue(app.elementAcces("bail.gestes.5.vide").apparait(), "aucun geste encore")
+        app.toucher(
+            app.elementAcces("bail.badge.5.telecommande-41.remettre"),
+            jusqua: app.elementAcces("bail.badge.5.telecommande-41.rendre"))
+        XCTAssertTrue(app.elementDisant("bail.geste", "TC-4501 : remis au locataire").apparait(), "relu, ouvert")
+        LancementCaptures.capturer("cs-baux-12-historique")
+
+        let supprimes = app.elementAcces("baux.supprimes")
+        XCTAssertFalse(supprimes.exists, "aux Archives seulement")
+        app.toucher(app.libelleAcces("📁 Archives"), jusqua: supprimes)
+        app.deplier(supprimes)
+        XCTAssertTrue(app.elementDisant("bail.geste", "Bail supprimé").apparait())
+        LancementCaptures.capturer("cs-baux-13-supprimes")
+    }
+
     @MainActor
     func testSousLaPorteLeConseilLitLesBauxSansLesGerer() throws {
         let app = ouvrirLesBaux(jusqua: "Locataire DU LOT 31")

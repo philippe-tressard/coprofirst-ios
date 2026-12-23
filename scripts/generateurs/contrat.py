@@ -102,6 +102,13 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # (coprofirst#3962) : une seule porte pour les trois.
     "badgesDesBaux": ("v4.28.0", "les badges sous chaque bail, et sa date d'entrée facultative",
                       ("/bailleur/acces-des-baux", "/bailleur/acces-des-baux-du-conseil")),
+    # Qui a fait quoi sur un bail, et quand (coprofirst#3974, #767) : chacun par sa route, bailleur, conseil,
+    # locataire, baux supprimés compris. Le locataire y lit TOUS ses baux, `mon-bail` n'en sert qu'un.
+    "historiqueDuBail": ("v4.31.0", "l'historique d'un bail, et tous les baux du locataire",
+                         ("/bailleur/baux/{bail_id}/historique", "/bailleur/arrivants/{bail_id}/historique",
+                          "/bailleur/mes-locations/{bail_id}/historique", "/bailleur/mes-locations",
+                          "/bailleur/baux-supprimes", "/bailleur/baux-supprimes-du-conseil",
+                          "/bailleur/mes-locations-supprimees")),
 }
 
 

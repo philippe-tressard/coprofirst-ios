@@ -97,17 +97,52 @@ struct BadgesDuBail: View {
                 .foregroundStyle(palette.warningTexte)
                 .accessibilityIdentifier("bail.badges.illisibles.\(bail.id)")
         } else if let acces = sous.badges.etat.acces(bail.id) {
-            liste(acces)
+            LignesDeBadges(bail: bail.id, acces: acces, vide: TextesAccesDuBail.aucun) { badge in
+                if let deplacer = sous.deplacer, bail.accesParLeConseil { gestes(badge, deplacer) }
+            }
         }
     }
 
-    private func liste(_ acces: [AccesDuBail]) -> some View {
+    @ViewBuilder
+    private func gestes(
+        _ acces: AccesDuBail, _ deplacer: @escaping @MainActor (GesteDeBadge, AccesDuBail, Bail) async -> Void
+    ) -> some View {
+        let cible = BailDesBadges(bail, dans: sous.installation)
+        ForEach(GesteDeBadge.allCases.filter { $0.sOffre(acces, bail: cible) }, id: \.self) { geste in
+            Button {
+                envoi = true
+                Task {
+                    await deplacer(geste, acces, bail)
+                    envoi = false
+                }
+            } label: {
+                Text(geste.libelle).multilineTextAlignment(.leading).frame(minHeight: Mise.cible)
+            }
+            .font(.subheadline.weight(.semibold))
+            .disabled(envoi)
+            .gesteEnLigne()
+            .accessibilityLabel(geste.annonce(acces.code))
+            .accessibilityIdentifier("bail.badge.\(bail.id).\(acces.id).\(geste.rawValue)")
+        }
+    }
+}
+
+/// Les badges d'un bail, en lignes ; `geste` : ce qui se fait de chacun, rien pour qui lit seulement.
+struct LignesDeBadges<Geste: View>: View {
+    let bail: Int
+    let acces: [AccesDuBail]
+    /// Ce que dit la liste vide : celle du lot, ou celle du locataire.
+    let vide: String
+    @ViewBuilder let geste: (AccesDuBail) -> Geste
+    @Environment(\.palette) private var palette
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(TextesAccesDuBail.badges)
                 .font(.subheadline.weight(.semibold))
-                .accessibilityIdentifier("bail.badges.\(bail.id)")
+                .accessibilityIdentifier("bail.badges.\(bail)")
             if acces.isEmpty {
-                Text(TextesAccesDuBail.aucun).font(.subheadline).foregroundStyle(palette.textMuted)
+                Text(vide).font(.subheadline).foregroundStyle(palette.textMuted)
             }
             ForEach(acces) { badge in
                 Divider()
@@ -133,30 +168,7 @@ struct BadgesDuBail: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            if let deplacer = sous.deplacer, bail.accesParLeConseil { gestes(acces, deplacer) }
-        }
-    }
-
-    @ViewBuilder
-    private func gestes(
-        _ acces: AccesDuBail, _ deplacer: @escaping @MainActor (GesteDeBadge, AccesDuBail, Bail) async -> Void
-    ) -> some View {
-        let cible = BailDesBadges(bail, dans: sous.installation)
-        ForEach(GesteDeBadge.allCases.filter { $0.sOffre(acces, bail: cible) }, id: \.self) { geste in
-            Button {
-                envoi = true
-                Task {
-                    await deplacer(geste, acces, bail)
-                    envoi = false
-                }
-            } label: {
-                Text(geste.libelle).multilineTextAlignment(.leading).frame(minHeight: Mise.cible)
-            }
-            .font(.subheadline.weight(.semibold))
-            .disabled(envoi)
-            .gesteEnLigne()
-            .accessibilityLabel(geste.annonce(acces.code))
-            .accessibilityIdentifier("bail.badge.\(bail.id).\(acces.id).\(geste.rawValue)")
+            geste(acces)
         }
     }
 }

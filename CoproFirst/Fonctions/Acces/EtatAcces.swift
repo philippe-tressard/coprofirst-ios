@@ -18,7 +18,9 @@ final class EtatAcces {
 
     var phase = Phase.chargement
     var lots: [LotDuCompte] = []
+    /// Le bail du locataire d'une résidence sous le contrat 4.5.0 ; au-dessus, tous les siens (`locations`).
     var bail: BailDuLocataire?
+    var locations = LocationsLues.nonServies
     var baux: [Bail] = []
     /// Les badges sous chacun de ses baux (#756), en lecture : les remettre reste au site.
     let badges = BadgesDesBaux()
@@ -42,7 +44,7 @@ final class EtatAcces {
         if lots.isEmpty { phase = .chargement }
         async let lus = service.mesLots(installation)
         // Le bail et les baux ne bloquent pas l'écran : le site les toaste à part.
-        if droits.locataire { bail = try? await service.monBail(installation) }
+        if droits.locataire { await relireSesLocations(installation, avec: service) }
         if droits.coproprietaire { await relireBaux(installation, avec: service) }
         do {
             lots = try await lus
@@ -51,6 +53,23 @@ final class EtatAcces {
             phase = .erreur(ErreurService.depuis(error).phrase)
         }
         await relireLesBadges(installation, avec: service)
+    }
+
+    /// Tous ses baux quand la résidence les sert (#767), son bail sinon. Un échec garde ce qui était lu, et se dit
+    /// quand rien ne l'était : jamais « Aucun bail actif » pour une lecture qui n'a pas abouti.
+    private func relireSesLocations(_ installation: Installation, avec service: any ServiceAcces) async {
+        guard installation.sert(.historiqueDuBail), let service = service as? any ServiceHistoriqueDuBail else {
+            locations = .nonServies
+            bail = try? await service.monBail(installation)
+            return
+        }
+        do {
+            locations = .lues(try await service.mesLocations(installation))
+        } catch {
+            if Task.isCancelled { return }
+            if case .lues = locations { return }
+            locations = .illisibles(ErreurService.depuis(error).phrase)
+        }
     }
 
     func relireLesBadges(_ installation: Installation, avec service: any ServiceAcces) async {

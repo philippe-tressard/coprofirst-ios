@@ -2134,6 +2134,16 @@
         }
       }
     },
+    "Aucun Vigik ni télécommande ne vous a été confié pour ce lot." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Vigik access fob or remote control has been handed to you for this unit."
+          }
+        }
+      }
+    },
     "Aucun Vigik ni télécommande rattaché à ce lot." : {
       "localizations" : {
         "en" : {
@@ -2490,6 +2500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No supplier"
+          }
+        }
+      }
+    },
+    "Aucun geste enregistré. Ceux d’avant la mise en service de cet historique n’y figurent pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No action recorded. Actions taken before this history was introduced are not shown."
           }
         }
       }
@@ -7764,6 +7784,16 @@
         }
       }
     },
+    "Impossible de charger votre bail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load your lease"
+          }
+        }
+      }
+    },
     "Impossible de joindre cette adresse. Vérifiez-la, ou réessayez dans un instant." : {
       "localizations" : {
         "en" : {
@@ -7790,6 +7820,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not read the access fobs of this unit."
+          }
+        }
+      }
+    },
+    "Impossible de lire les baux supprimés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load the deleted leases"
           }
         }
       }
@@ -12265,6 +12305,16 @@
         }
       }
     },
+    "Propriétaire sans compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner without an account"
+          }
+        }
+      }
+    },
     "Protégée par %@" : {
       "localizations" : {
         "en" : {
@@ -16101,6 +16151,16 @@
         }
       }
     },
+    "Votre propriétaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your landlord"
+          }
+        }
+      }
+    },
     "Votre propriétaire doit vous rattacher depuis la section Gestion locative de son espace." : {
       "localizations" : {
         "en" : {
@@ -16781,6 +16841,16 @@
         }
       }
     },
+    "par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        }
+      }
+    },
     "pièces fournies" : {
       "localizations" : {
         "en" : {
@@ -16947,6 +17017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "follow-ups"
+          }
+        }
+      }
+    },
+    "supprimé le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deleted on %@"
           }
         }
       }
@@ -17815,12 +17895,32 @@
         }
       }
     },
+    "📁 Baux supprimés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📁 Deleted leases"
+          }
+        }
+      }
+    },
     "📁 Historique des badges" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "📁 Access fob history"
+          }
+        }
+      }
+    },
+    "📁 Historique du bail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📁 Lease history"
           }
         }
       }

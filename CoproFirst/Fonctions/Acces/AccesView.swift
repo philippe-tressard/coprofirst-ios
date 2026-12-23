@@ -87,24 +87,30 @@ struct AccesView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     versLesBauxDeLaResidence
                     ListeDesBaux(
-                        baux: etat.baux, lots: etat.lots, historique: historiqueDesBadges,
+                        baux: etat.baux, lots: etat.lots, historique: historique,
                         badges: BadgesSousLesBaux(badges: etat.badges, installation: contexte.installation))
                 }
             default:
                 VStack(alignment: .leading, spacing: 16) {
                     versLesBauxDeLaResidence
-                    OngletLots(etat: etat)
+                    OngletLots(etat: etat, installation: contexte.installation, service: service) {
+                        await charger(service)
+                    }
                 }
             }
         }
     }
 
-    /// Qui a remis ou repris les badges d'un bail (#754, coprofirst#3934), derrière sa porte.
-    private var historiqueDesBadges: (@MainActor (Bail) async throws -> [RemiseAcces])? {
+    /// Ce qui s'est fait sur un bail (#767) ; d'une résidence qui ne le sert pas, qui a remis ou repris ses badges
+    /// (#754, coprofirst#3934), chacun derrière sa porte.
+    private var historique: HistoriqueSousLeBail? {
         let installation = contexte.installation
+        if let historiques = HistoriquesDesBaux(parcours.service, vusPar: .bailleur, dans: installation) {
+            return .duBail(historiques)
+        }
         guard installation.sert(.accesDuBail), let service = parcours.service as? any ServiceAccesDuBail
         else { return nil }
-        return { try await service.historique(bail: $0.id, vuPar: .bailleur, dans: installation) }
+        return .desBadges { try await service.historique(bail: $0.id, vuPar: .bailleur, dans: installation) }
     }
 
     /// Les baux de la RÉSIDENCE vivent en Espace CS (#744, coprofirst#3918) : qui peut les lire y
