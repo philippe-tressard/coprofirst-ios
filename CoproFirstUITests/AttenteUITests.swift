@@ -56,6 +56,20 @@ final class AttenteUITests: XCTestCase {
         XCTAssertEqual(Attente.glisses(nil, dans: rangee, fenetre: fenetre, essais: 6), 6, "pas encore créé")
     }
 
+    /// Une page plus longue que dix glissés (#767), et un élément resté au-dessus : la géométrie des deux rouges.
+    func testUnePageLongueSeParcourtDuBonCote() {
+        let fenetre = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let loin = Attente.defilement(
+            CGRect(x: 36, y: 4909.7, width: 330, height: 182.7), fenetre: fenetre, essais: 10)
+        XCTAssertFalse(loin.remonte)
+        XCTAssertEqual(loin.glisses, 22)
+        let dessus = Attente.defilement(
+            CGRect(x: 36, y: -605.7, width: 253, height: 116.7), fenetre: fenetre, essais: 10)
+        XCTAssertTrue(dessus.remonte)
+        XCTAssertEqual(dessus.glisses, 10)
+        XCTAssertFalse(Attente.defilement(nil, fenetre: fenetre, essais: 10).remonte, "pas encore créé : on descend")
+    }
+
     /// Un bouton passé ENTIER derrière la barre d'onglets flottante n'en est pas un onglet (#590).
     /// La géométrie est celle du rouge de main 21651bf (run 48924691630) : `avis.9.retirer` de
     /// y 813,3 à 847, la barre de 791 à 874. Contenu dans son cadre, il passait pour l'un de ses

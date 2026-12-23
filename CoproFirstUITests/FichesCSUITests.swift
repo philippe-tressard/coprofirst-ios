@@ -49,7 +49,9 @@ final class FichesCSUITests: XCTestCase {
     @MainActor
     func testUnePersonneSansCompteASaFiche() throws {
         let ligne = "fiches.ligne.sans-compte.bail-8"
-        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: ligne)
+        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: "fiches.compte")
+        // La liste ne crée ses lignes qu'en approchant : au très grand texte, celle-ci est sous le pli.
+        XCTAssertTrue(app.amener(app.elementAcces(ligne), essais: 20), "la personne sans compte")
         app.toucher(app.elementAcces(ligne), jusqua: app.libelleAcces("Un bail en cours"))
         LancementCaptures.capturer("cs-fiches-7-sans-compte")
         app.toucher(app.elementAcces("fiche.lien.lot.31"), jusqua: app.libelleAcces("Agence de la Gare"))
