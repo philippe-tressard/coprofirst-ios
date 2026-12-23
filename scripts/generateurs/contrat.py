@@ -17,7 +17,8 @@ main. Seule la copie de l'app est normalisée, jamais le contrat publié.
 
 Une route servie AU-DESSUS du plancher (#286) se déclare dans `AU_DESSUS_DU_PLANCHER` :
 elle se prend telle que la publie la release qui l'introduit, avec les schémas qu'elle
-nomme, et s'AJOUTE au contrat du plancher — rien de ce qu'il porte ne change. L'app ne
+nomme, et s'AJOUTE au contrat du plancher — rien de ce qu'il porte ne change ; un schéma du
+plancher y gagne au plus des champs facultatifs, déclaré (`SCHEMAS_COMPLETES`, #764). L'app ne
 l'appelle que derrière sa PORTE, générée ici dans `ContratDuPlancher.swift` à la version
 du contrat de cette release : `installation.sert(.<porte>)`.
 """
@@ -28,8 +29,9 @@ import json
 import pathlib
 import re
 
-from generateurs import _plancher
+from generateurs import _greffe, _plancher
 from generateurs._commun import refuser_au_plancher
+from generateurs._greffe import schemas_nommes
 from generateurs._source import Version
 
 SOURCES: list[str] = []  # tout vient du contrat publié (#237)
@@ -76,10 +78,12 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # (`PasskeysDeLApp.domaines`).
     "passkeys": ("v4.10.0", "la connexion par passkey",
                  ("/auth/passkeys/connexion/defi", "/auth/passkeys/connexion")),
-    # Espace CS › Fiches (coprofirst#3780, #746), à v4.27.0 et non à la release qui l'a publié : `occupants`,
-    # tous les occupants d'un lot, y remplace `occupant`, déprécié (coprofirst#3946) ; `porteurs` d'un accès
+    # Espace CS › Fiches (coprofirst#3780, #746), plus haut que la release qui l'a publié : `occupants`,
+    # tous les occupants d'un lot, y remplace `occupant` (coprofirst#3946) ; `porteurs` d'un accès
     # et `auteur` d'un dossier y nomment chaque personne (coprofirst#3954, #755). Le PDF (`…/pdf`) reste au site.
-    "fiches": ("v4.27.0", "les fiches des personnes et des lots, au conseil",
+    # À v4.29.0 (#764), la release qui retire `occupant` (coprofirst#3944) : la date d'entrée inconnue, le
+    # locataire d'un badge (3.41.0), le nom courant et la désignation d'un lot (4.1.0) s'y lisent par leur type.
+    "fiches": ("v4.29.0", "les fiches des personnes et des lots, au conseil",
                ("/admin/fiches/recherche", "/admin/fiches/personnes/{compte_id}", "/admin/fiches/lots/{lot_id}")),
     # Les badges d'un bail (coprofirst#3934, #754) : le conseil confie et reprend ceux du lot tant qu'aucun
     # copropriétaire n'y est inscrit (`acces_par_le_conseil`, servi), et chacun relit qui a remis quoi.
@@ -97,6 +101,16 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # (coprofirst#3962) : une seule porte pour les trois.
     "badgesDesBaux": ("v4.28.0", "les badges sous chaque bail, et sa date d'entrée facultative",
                       ("/bailleur/acces-des-baux", "/bailleur/acces-des-baux-du-conseil")),
+}
+
+
+#: Les schémas du PLANCHER qu'une route greffée sert avec des champs de plus, et pourquoi (#764). Admis si la
+#: release ne fait qu'AJOUTER des champs facultatifs (`_greffe.champs_ajoutes`) ; refusé sinon, et refusé
+#: quand plus aucune greffe ne le complète. Chaque route du plancher qui sert ce schéma lit alors ces champs
+#: par le type généré, `nil` d'une installation antérieure.
+SCHEMAS_COMPLETES: dict[str, str] = {
+    "LotRead": "le lot d'une fiche du conseil ; `nom_courant` et `designation_reglement` (contrat 4.1.0, "
+               "coprofirst#3959, #761) s'ajoutent à celui de Mes lots",
 }
 
 
@@ -271,67 +285,9 @@ def conformites_swift(ctx, noms: list[str]) -> str:
     return corps
 
 
-def schemas_nommes(noeud, schemas: dict, vus: set[str] | None = None) -> set[str]:
-    """Les schémas que `noeud` nomme (`#/components/schemas/X`), et ceux qu'ils nomment."""
-    vus = set() if vus is None else vus
-    if isinstance(noeud, dict):
-        ref = noeud.get("$ref")
-        if isinstance(ref, str) and ref.startswith("#/components/schemas/"):
-            nom = ref.rsplit("/", 1)[-1]
-            if nom not in vus:
-                vus.add(nom)
-                schemas_nommes(schemas.get(nom), schemas, vus)
-        for valeur in noeud.values():
-            schemas_nommes(valeur, schemas, vus)
-    elif isinstance(noeud, list):
-        for valeur in noeud:
-            schemas_nommes(valeur, schemas, vus)
-    return vus
-
-
-def ajouter_routes(base: dict, publie: dict, chemins, origine: str) -> list[str]:
-    """Ajoute à `base` les `chemins` du contrat `publie` et les schémas qu'ils nomment.
-
-    Ajout SEULEMENT : un chemin que `base` sert déjà, absent de `publie`, ou un schéma
-    homonyme d'une autre forme arrête la génération — le client du plancher ne change
-    jamais en silence. Rend les schémas ajoutés."""
-    schemas = publie.get("components", {}).get("schemas", {})
-    cibles = base.setdefault("components", {}).setdefault("schemas", {})
-    ajoutes = []
-    for chemin in chemins:
-        if chemin in base.get("paths", {}):
-            raise SystemExit(f"❌ {chemin} : le plancher le sert déjà — retirer sa déclaration "
-                             "(AU_DESSUS_DU_PLANCHER) et sa porte")
-        if chemin not in publie.get("paths", {}):
-            raise SystemExit(f"❌ {chemin} : absent du contrat de {origine}")
-        base["paths"][chemin] = publie["paths"][chemin]
-        for nom in sorted(schemas_nommes(publie["paths"][chemin], schemas)):
-            if nom not in schemas:
-                raise SystemExit(f"❌ {chemin} nomme le schéma {nom}, absent du contrat de {origine}")
-            if nom in cibles:
-                if cibles[nom] != schemas[nom]:
-                    raise SystemExit(f"❌ schéma {nom} : sa forme diffère entre le plancher et {origine}")
-                continue
-            cibles[nom] = schemas[nom]
-            ajoutes.append(nom)
-    return ajoutes
-
-
 def autotest() -> None:
-    """Un chemin déjà servi, absent ou un schéma qui change de forme sont refusés ; le reste s'ajoute."""
-    publie = {"paths": {"/b": {"get": {"r": {"$ref": "#/components/schemas/B"}}}},
-              "components": {"schemas": {"B": {"properties": {"c": {"$ref": "#/components/schemas/C"}}},
-                                         "C": {"type": "string"}}}}
-    base = {"paths": {"/a": {}}, "components": {"schemas": {"C": {"type": "string"}}}}
-    if ajouter_routes(base, publie, ["/b"], "t") != ["B"] or "/b" not in base["paths"]:
-        raise SystemExit("❌ autotest contrat : une route au-dessus du plancher ne s'ajoute pas")
-    for cas, chemins in ((base, ["/b"]), ({"paths": {}}, ["/z"]),
-                         ({"paths": {}, "components": {"schemas": {"C": {"type": "integer"}}}}, ["/b"])):
-        try:
-            ajouter_routes(json.loads(json.dumps(cas)), publie, chemins, "t")
-        except SystemExit:
-            continue
-        raise SystemExit(f"❌ autotest contrat : {chemins} aurait dû être refusé")
+    """La greffe d'une route (`_greffe`), puis les énumérations ouvertes."""
+    _greffe.autotest()
     autotest_enumerations()
 
 
@@ -420,7 +376,7 @@ def generer(ctx) -> str:
     except ValueError as erreur:
         raise SystemExit(f"❌ openapi.json de {ctx.version.etiquette} illisible : {erreur}") from erreur
     version = version_du_contrat(ctx, schema)
-    portes, ajouts = {}, []
+    portes, ajouts, completes = {}, [], {}
     for porte, (etiquette, ouvre, chemins) in AU_DESSUS_DU_PLANCHER.items():
         refuser_au_plancher(f"porte {porte}", etiquette, "contrat.AU_DESSUS_DU_PLANCHER")
         publiee = Version(etiquette)
@@ -429,11 +385,15 @@ def generer(ctx) -> str:
         portes[porte] = (contrat, etiquette, ouvre)
         if all(c in schema.get("paths", {}) for c in chemins) and ctx.version.etiquette != _plancher.VERSION:
             continue  # une version plus récente que le plancher les sert déjà (concordance --montee)
-        nommes = ajouter_routes(schema, publie, chemins, etiquette)
+        nommes = _greffe.ajouter_routes(schema, publie, chemins, etiquette, SCHEMAS_COMPLETES, completes)
         # Une porte sans chemin dit un comportement servi sur une route du plancher (`mesureParJeton`).
         quoi = (f"`{'`, `'.join(chemins)}` et {', '.join(f'`{n}`' for n in nommes) or 'aucun schéma'}"
                 if chemins else f"{ouvre}, sur une route du plancher")
         ajouts.append(f"{quoi}, de {etiquette} (contrat {contrat}) — porte `VersionContrat.{porte}`")
+    if ctx.version.etiquette == _plancher.VERSION:
+        _greffe.refuser_les_inutiles(SCHEMAS_COMPLETES, completes)
+    ajouts += [f"`{nom}` complété de {', '.join(f'`{c}`' for c in champs)}, facultatifs"
+               for nom, champs in sorted(completes.items())]
     schema = enumerations_ouvertes(sans_cookies(nullable(schema)))
     if fermees := enumerations_fermees_servies(schema):
         raise SystemExit(f"❌ énumération servie restée fermée : {', '.join(fermees)} (#444)")
@@ -442,4 +402,4 @@ def generer(ctx) -> str:
                conformites_swift(ctx, types_ouverts(schema)))
     ctx.ecrire(CLIENT / "PROVENANCE-OPENAPI.md", provenance(ctx, version, ajouts))
     ctx.ecrire(PLANCHER_SWIFT, plancher_swift(ctx, version, portes))
-    return f"contrat {version}, {len(schema.get('paths', {}))} chemins, {len(ajouts)} porte(s) au-dessus"
+    return f"contrat {version}, {len(schema.get('paths', {}))} chemins, {len(portes)} porte(s) au-dessus"

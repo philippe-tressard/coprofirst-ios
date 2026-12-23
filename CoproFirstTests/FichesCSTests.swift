@@ -22,7 +22,8 @@ import Testing
         #expect(!residence().sert(.fiches), "contrat inconnu : fermée")
         #expect(!residence(contrat: "3.32.0").sert(.fiches), "la démo en v4.22.0")
         #expect(!residence(contrat: "3.36.0").sert(.fiches), "sans l'auteur d'un dossier, requis (#755)")
-        #expect(residence(contrat: "3.38.0").sert(.fiches))
+        #expect(!residence(contrat: "3.41.0").sert(.fiches), "avant les champs que ses types portent (#764)")
+        #expect(residence(contrat: "4.1.0").sert(.fiches))
     }
 
     // MARK: - La recherche

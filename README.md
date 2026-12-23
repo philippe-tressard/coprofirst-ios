@@ -317,7 +317,7 @@ et « 🔑 Accès » lui confie ou reprend les badges du lot, sauf si un copropr
 là et dans Mes lots. Au contrat 3.38.0 (v4.27.0, #760), « 👋 Message de bienvenue » l'annonce, une seule fois. Au contrat
 3.41.0 (v4.28.0, #756, #758), les badges se lisent sous leur bail, la date d'entrée peut rester inconnue, un badge remis
 nomme son locataire. Au contrat 4.1.0 (v4.29.0, #761), un lot dit son nom courant et la désignation du règlement. Une résidence plus ancienne montre les baux en lecture. Mes lots y mène le conseil (#750).
-**Les fiches du conseil** (coprofirst v4.27.0, contrat 3.38.0, #746, #755, coprofirst#3780) : dans
+**Les fiches du conseil** (coprofirst v4.29.0, contrat 4.1.0, #746, #755, #764, coprofirst#3780) : dans
 Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien, bail, badge, à
 vérifier) et lit sa fiche complète, d'où il ouvre le lot, le dossier et chaque personne nommée qui a un compte.
 En lecture ; le PDF reste au site. Une résidence plus ancienne le dit et renvoie à son site.

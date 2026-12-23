@@ -313,6 +313,13 @@
             "title": "Id",
             "type": "integer"
           },
+          "locataire_nom": {
+            "title": "Locataire Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "lot_id": {
             "title": "Lot Id",
             "type": [
@@ -3235,6 +3242,11 @@
             "format": "date",
             "title": "Date Entree",
             "type": "string"
+          },
+          "date_entree_connue": {
+            "default": true,
+            "title": "Date Entree Connue",
+            "type": "boolean"
           },
           "date_sortie_prevue": {
             "format": "date",
@@ -12502,6 +12514,13 @@
             "title": "Coproprietaires",
             "type": "array"
           },
+          "designation_reglement": {
+            "title": "Designation Reglement",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "est_logement_de_reference": {
             "default": false,
             "title": "Est Logement De Reference",
@@ -12557,6 +12576,13 @@
               "null"
             ]
           },
+          "nom_courant": {
+            "title": "Nom Courant",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "nom_du_lot": {
             "default": "",
             "title": "Nom Du Lot",
@@ -12572,9 +12598,6 @@
               "string",
               "null"
             ]
-          },
-          "occupant": {
-            "$ref": "#/components/schemas/PersonneLiee"
           },
           "occupants": {
             "default": [],
@@ -12844,6 +12867,13 @@
           "circulation": {
             "$ref": "#/components/schemas/PerimetreDuLot"
           },
+          "designation_reglement": {
+            "title": "Designation Reglement",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "est_logement_de_reference": {
             "default": false,
             "title": "Est Logement De Reference",
@@ -12894,6 +12924,13 @@
           },
           "nature": {
             "title": "Nature",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nom_courant": {
+            "title": "Nom Courant",
             "type": [
               "string",
               "null"

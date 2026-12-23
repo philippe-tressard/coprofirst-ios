@@ -105,10 +105,6 @@ enum FixturesFichesPersonne {
         }
         """#
 
-    /// Personne ne connaît l'entrée du bail de Dominique (contrat 3.41.0, coprofirst#3956, #756).
-    static let auDessus = AuDessusDuPlancher(
-        schema: "BailFiche", champs: ["date_entree_connue"], contrat: "3.41.0")
-
     static let parSchema: [Reponse] = [
         Reponse(nom: "ficheCamille", schema: "FichePersonne", json: camille),
         Reponse(nom: "ficheDominique", schema: "FichePersonne", json: dominique),
@@ -117,10 +113,7 @@ enum FixturesFichesPersonne {
     /// La fiche d'un compte ; `nil` pour un compte que les données simulées ne décrivent pas.
     static func fiche(_ compte: Int) throws -> FicheDePersonne? {
         let json = [11: camille, 12: dominique][compte]
-        return try json.map {
-            FicheDePersonne(
-                try Relecture.generee(Components.Schemas.FichePersonne.self, json: $0), corps: Data($0.utf8))
-        }
+        return try json.map { FicheDePersonne(try Relecture.generee(Components.Schemas.FichePersonne.self, json: $0)) }
     }
 }
 #endif

@@ -4,7 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// La fiche complète d'une personne (`FichePersonne`, contrat 3.38.0, #746, #755).
+/// La fiche complète d'une personne (`FichePersonne`, contrat 4.1.0, #746, #755, #764).
 struct FicheDePersonne: Hashable, Sendable {
     let compte: CompteDeFiche
     var lots: [LotDeFiche] = []

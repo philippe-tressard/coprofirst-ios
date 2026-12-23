@@ -4,7 +4,7 @@
 import XCTest
 
 /// Espace CS › Fiches (#746), contre l'API simulée (un compte du conseil) : la recherche, la fiche d'une
-/// personne, puis d'une fiche à l'autre, quand la résidence sert le contrat 3.38.0 (`-contrat`) ; au-dessous,
+/// personne, puis d'une fiche à l'autre, quand la résidence sert le contrat 4.1.0 (`-contrat`) ; au-dessous,
 /// l'onglet le dit et renvoie au site.
 final class FichesCSUITests: XCTestCase {
     @MainActor
@@ -17,7 +17,7 @@ final class FichesCSUITests: XCTestCase {
 
     @MainActor
     func testDUnePersonneASonLotPuisAuProprietaire() throws {
-        let app = ouvrirLesFiches(["-contrat", "3.38.0"], jusqua: "fiches.ligne.personne.12")
+        let app = ouvrirLesFiches(["-contrat", "4.1.0"], jusqua: "fiches.ligne.personne.12")
         LancementCaptures.capturer("cs-fiches-1-recherche")
 
         app.toucher(app.elementAcces("fiches.ligne.personne.12"), jusqua: app.elementAcces("fiche.titre"))
@@ -35,7 +35,7 @@ final class FichesCSUITests: XCTestCase {
     /// Un lot et un badge partagés, un dossier ouvert par un autre (#755) : chaque nom mène à sa fiche.
     @MainActor
     func testChaqueNomMeneASaFiche() throws {
-        let app = ouvrirLesFiches(["-contrat", "3.38.0"], jusqua: "fiches.ligne.personne.11")
+        let app = ouvrirLesFiches(["-contrat", "4.1.0"], jusqua: "fiches.ligne.personne.11")
         let alix = app.elementAcces("fiche.lien.personne.13")
         app.toucher(app.elementAcces("fiches.ligne.personne.11"), jusqua: alix)
         LancementCaptures.capturer("cs-fiches-6-coproprietaires")
@@ -47,7 +47,7 @@ final class FichesCSUITests: XCTestCase {
 
     @MainActor
     func testLaRechercheFiltreEtChangeDObjet() throws {
-        let app = ouvrirLesFiches(["-contrat", "3.38.0"], jusqua: "fiches.ligne.personne.11")
+        let app = ouvrirLesFiches(["-contrat", "4.1.0"], jusqua: "fiches.ligne.personne.11")
         let camille = app.elementAcces("fiches.ligne.personne.11")
         app.choisir(
             app.descendants(matching: .any)["À vérifier seulement"],

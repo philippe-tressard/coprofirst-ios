@@ -219,6 +219,5 @@ private func acces(
     @Test func laFicheDuLotAussi() throws {
         let badge = try #require(try FixturesFichesLot.fiche(31)?.acces.first)
         #expect(badge.acces.chezQui?.hasSuffix("Dominique FICTIF") == true)
-        #expect(FichesServiesAuDessus(corps: nil).completer([badge]).first?.acces.locataireNom == nil)
     }
 }

@@ -37,7 +37,7 @@ struct SourceDesFiches {
     let installation: Installation
 }
 
-/// La résidence sert un contrat antérieur aux fiches (3.38.0) : l'onglet le dit, et mène à l'Espace CS du site.
+/// La résidence sert un contrat antérieur aux fiches lues ici (4.1.0) : l'onglet le dit, et mène à l'Espace CS du site.
 private struct FichesPlusTard: View {
     let installation: Installation
     @Environment(\.palette) private var palette

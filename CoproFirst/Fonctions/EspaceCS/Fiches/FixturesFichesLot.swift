@@ -78,10 +78,6 @@ enum FixturesFichesLot {
         }
         """#
 
-    /// Le locataire chez qui est le badge du lot 31 (contrat 3.41.0, coprofirst#3957, #758).
-    static let auDessus = AuDessusDuPlancher(
-        schema: "AccesFiche", champs: ["locataire_nom"], contrat: "3.41.0")
-
     static let parSchema: [Reponse] = [
         Reponse(nom: "ficheLot15", schema: "FicheLot", json: lot15),
         Reponse(nom: "ficheLot31", schema: "FicheLot", json: lot31),
@@ -90,9 +86,7 @@ enum FixturesFichesLot {
     /// La fiche d'un lot ; `nil` pour un lot que les données simulées ne décrivent pas.
     static func fiche(_ lot: Int) throws -> FicheDeLot? {
         let json = [15: lot15, 31: lot31][lot]
-        return try json.map {
-            FicheDeLot(try Relecture.generee(Components.Schemas.FicheLot.self, json: $0), corps: Data($0.utf8))
-        }
+        return try json.map { FicheDeLot(try Relecture.generee(Components.Schemas.FicheLot.self, json: $0)) }
     }
 }
 #endif

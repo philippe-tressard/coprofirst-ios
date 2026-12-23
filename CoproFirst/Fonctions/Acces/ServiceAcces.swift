@@ -74,8 +74,8 @@ struct LotDuCompte: Hashable, Sendable, Identifiable {
     var etageLibelle: String?
     /// « Logement », « Cave », « Parking » (`libelle_nature`) : la vignette du lot d'un bail (#756).
     var libelleNature: String?
-    /// « Local à vélos » (`nom_courant`) et la mention du règlement (« Remise », `designation_reglement`) :
-    /// au-dessus du plancher, `LotServiAuDessus` (#761).
+    /// « Local à vélos » (`nom_courant`) et la mention du règlement (« Remise », `designation_reglement`),
+    /// servis depuis le contrat 4.1.0 (#761) ; `nil` d'une installation antérieure.
     var nomCourant: String?
     var designationReglement: String?
 

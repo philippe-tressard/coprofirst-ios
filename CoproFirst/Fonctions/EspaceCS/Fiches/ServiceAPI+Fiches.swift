@@ -23,26 +23,22 @@ extension ServiceAPI: ServiceFiches {
     }
 
     func fichePersonne(_ compte: Int, dans installation: Installation) async throws -> FicheDePersonne {
-        let servie = try await appeler {
-            try await CorpsServi.garder {
-                try await client(installation.adresse).getAdminFichesPersonnesCompteId(path: .init(compteId: compte))
-            }
+        let sortie = try await appeler {
+            try await client(installation.adresse).getAdminFichesPersonnesCompteId(path: .init(compteId: compte))
         }
-        switch servie.sortie {
-        case .ok(let ok): return FicheDePersonne(try ok.body.json, corps: servie.corps)
+        switch sortie {
+        case .ok(let ok): return FicheDePersonne(try ok.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
     }
 
     func ficheLot(_ lot: Int, dans installation: Installation) async throws -> FicheDeLot {
-        let servie = try await appeler {
-            try await CorpsServi.garder {
-                try await client(installation.adresse).getAdminFichesLotsLotId(path: .init(lotId: lot))
-            }
+        let sortie = try await appeler {
+            try await client(installation.adresse).getAdminFichesLotsLotId(path: .init(lotId: lot))
         }
-        switch servie.sortie {
-        case .ok(let ok): return FicheDeLot(try ok.body.json, corps: servie.corps)
+        switch sortie {
+        case .ok(let ok): return FicheDeLot(try ok.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }

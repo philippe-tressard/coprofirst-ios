@@ -5,7 +5,7 @@ import ClientAPI
 import Foundation
 
 #if DEBUG
-/// Les recherches que l'API simulée sert à « Fiches » (#746, contrat 3.38.0) : le JSON de
+/// Les recherches que l'API simulée sert à « Fiches » (#746, contrat 4.1.0) : le JSON de
 /// `GET /admin/fiches/recherche`, pour les personnes et pour les lots. Les fiches elles-mêmes sont dans
 /// `FixturesFichesPersonne` et `FixturesFichesLot`. Tout est inventé ; Camille (11) est le compte du parcours
 /// simulé. Une personne sans compte porte `type: "lot"` et le numéro de son lot, comme le serveur.

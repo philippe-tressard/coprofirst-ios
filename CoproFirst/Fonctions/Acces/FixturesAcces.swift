@@ -48,11 +48,6 @@ enum FixturesAcces {
         ]
         """#
 
-    /// Le nom courant d'un lot et la désignation du règlement, au-dessus du plancher (contrat 4.1.0,
-    /// coprofirst#3959, #761) : le 417 a les deux, le 450 aucun, le 15 ne les sert pas.
-    static let lotsAuDessus = AuDessusDuPlancher(
-        schema: "LotRead", champs: ["nom_courant", "designation_reglement"], contrat: "4.1.0")
-
     /// GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit).
     /// Au-dessus du plancher (contrat 3.18.0, #720) : le badge 12 est en main d'une personne
     /// extérieure, et le compte, copropriétaire du lot, peut confier ses badges (`peut_confier`).
@@ -173,7 +168,7 @@ enum FixturesAcces {
     // MARK: - Lues comme le client généré les lit
 
     static func lots(_ json: String = mesLots) throws -> [LotDuCompte] {
-        LotDuCompte.lus(try lire([Components.Schemas.LotRead].self, json), corps: Data(json.utf8))
+        try lire([Components.Schemas.LotRead].self, json).map(LotDuCompte.init)
     }
 
     static func detenus(_ type: TypeAcces) throws -> [AccesDetenu] {
