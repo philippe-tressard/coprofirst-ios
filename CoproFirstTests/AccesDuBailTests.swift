@@ -31,6 +31,10 @@ private func badge(
         transferable: transferable, recommande: recommande)
 }
 
+/// Le bail 5 de l'API simulée, sur le lot 450.
+private let bailCinq = Bail(
+    id: 5, lotId: 450, statut: "actif", dateEntree: "2026-12-01", objets: [])
+
 @Suite struct BauxParPersonneTests {
     /// Les trois lectures passent par le corps servi : la clé et le geste y sont relus.
     @Test func laCleEtLeGesteSeLisentDuCorpsServi() async throws {
@@ -102,7 +106,7 @@ private func badge(
         var correction = CorrectionBail(depart[0])
         correction.nom = "AUTRE"
         let coordonnees = try #require(correction.envoyee.coordonnees)
-        for bail in [5, 6] { try magasin.corriger(bail: bail, .init(coordonnees: coordonnees)) }
+        for bail in [5, 6] { try magasin.corriger(bail: bail, .init(report: coordonnees)) }
         let apres = try magasin.conseil().filter { [5, 6].contains($0.id) }
         #expect(GroupesDeBaux.parLocataire(apres).count == 1)
         #expect(apres[1].dateSortiePrevue == "2027-11-30", "la sortie prévue du second reste")
@@ -110,6 +114,8 @@ private func badge(
 }
 
 @Suite struct ChoixDesAccesTests {
+    private let cinq = BailDesBadges(bailCinq, dans: residence())
+
     @Test func laPorteSeFermeSousLeContrat() async {
         #expect(residence().sert(.accesDuBail))
         #expect(!residence(.arrivants).sert(.accesDuBail))
@@ -120,7 +126,7 @@ private func badge(
 
     @Test func lesRecommandesSontRetenusDOffice() {
         var choix = ChoixDesAcces(
-            bail: 5, lectureSeule: false,
+            bail: cinq, lectureSeule: false,
             liste: [badge(1, recommande: true), badge(2), badge(3, transferable: false), badge(4, chez: 9)])
         #expect(choix.aTransferer.map(\.numero) == [1])
         choix.basculer(badge(2))
@@ -136,21 +142,21 @@ private func badge(
     /// Relu après un geste, rien n'est retenu : le badge repris ne repart pas au toucher suivant.
     @Test func apresUnGesteRienNEstRetenu() {
         let choix = ChoixDesAcces(
-            bail: 5, lectureSeule: false, liste: [badge(1, recommande: true)], preselection: false)
+            bail: cinq, lectureSeule: false, liste: [badge(1, recommande: true)], preselection: false)
         #expect(choix.retenus.isEmpty && choix.recommandes)
     }
 
-    /// Le serveur ne reprend que les badges de CE bail : ni celui d'un autre, ni celui qui n'en a pas.
+    /// Sous 3.41.0, le serveur ne reprend que les badges de CE bail : ni celui d'un autre, ni celui sans bail.
     @Test func toutRecupererNeVautQuePourCeBail() {
         var sansBail = badge(1)
         sansBail.chezLocataire = true
-        #expect(!ChoixDesAcces(bail: 5, lectureSeule: false, liste: [sansBail, badge(2, chez: 9)]).toutRecuperable)
-        #expect(ChoixDesAcces(bail: 5, lectureSeule: false, liste: [sansBail, badge(3, chez: 5)]).toutRecuperable)
+        #expect(!ChoixDesAcces(bail: cinq, lectureSeule: false, liste: [sansBail, badge(2, chez: 9)]).toutRecuperable)
+        #expect(ChoixDesAcces(bail: cinq, lectureSeule: false, liste: [sansBail, badge(3, chez: 5)]).toutRecuperable)
     }
 
     /// Un badge et une télécommande de même numéro sont deux accès.
     @Test func leTypeDepartageDeuxNumerosEgaux() {
-        var choix = ChoixDesAcces(bail: 5, lectureSeule: false, liste: [badge(1, "vigik"), badge(1, chez: 5)])
+        var choix = ChoixDesAcces(bail: cinq, lectureSeule: false, liste: [badge(1, "vigik"), badge(1, chez: 5)])
         choix.basculer(badge(1, "vigik"))
         #expect(BadgesDesignes(choix.aTransferer) == BadgesDesignes([badge(1, "vigik")]))
         #expect(choix.aRecuperer.isEmpty)
@@ -159,7 +165,8 @@ private func badge(
     }
 
     @Test func enLectureSeuleRienNeSeRetient() {
-        var choix = ChoixDesAcces(bail: 5, lectureSeule: true, liste: [badge(1, recommande: true), badge(2, chez: 5)])
+        var choix = ChoixDesAcces(
+            bail: cinq, lectureSeule: true, liste: [badge(1, recommande: true), badge(2, chez: 5)])
         choix.basculer(badge(1, recommande: true))
         #expect(choix.retenus.isEmpty && !choix.toutRecuperable && !choix.recommandes)
     }
@@ -174,7 +181,7 @@ private func badge(
         let service = ServiceAPI(transport: { _ in serveur })
         let badges = BadgesDesignes([badge(7, "vigik"), badge(4)])
         try await service.remettre(badges, bail: 5, dans: residence())
-        try await service.rendre(badges, bail: 5, dans: residence())
+        _ = try await service.rendre(badges, bail: 5, dans: residence())
         for route in [Self.remettre, Self.rendre] {
             let lu = try objet(serveur.corps(de: route))
             #expect(lu["vigik_ids"] as? [Int] == [7] && lu["tc_ids"] as? [Int] == [4])
@@ -185,10 +192,10 @@ private func badge(
     @Test func unChoixVideNePartJamais() async throws {
         let serveur = ServeurParMethode([Self.rendre: (.ok, "[]")])
         let service = ServiceAPI(transport: { _ in serveur })
-        try await service.rendre(BadgesDesignes([]), bail: 5, dans: residence())
+        _ = try await service.rendre(BadgesDesignes([]), bail: 5, dans: residence())
         try await service.remettre(BadgesDesignes([]), bail: 5, dans: residence())
         #expect(serveur.routes.isEmpty)
-        try await service.rendre(nil, bail: 5, dans: residence())
+        _ = try await service.rendre(nil, bail: 5, dans: residence())
         #expect(serveur.routes == [Self.rendre])
     }
 
@@ -219,15 +226,19 @@ private func badge(
 }
 
 @Suite struct BadgesSimulesTests {
+    private let cinq = BailDesBadges(bailCinq, dans: residence())
+
     @Test func confierPuisToutReprendre() throws {
         let magasin = BadgesSimules()
-        let depart = ChoixDesAcces(bail: 5, lectureSeule: false, liste: try magasin.acces(bail: 5))
+        let depart = ChoixDesAcces(bail: cinq, lectureSeule: false, liste: try magasin.acces(bail: 5))
         #expect(depart.aTransferer.map(\.code) == ["TC-4501"])
         try magasin.remettre(BadgesDesignes(depart.aTransferer), bail: 5)
-        let confie = ChoixDesAcces(bail: 5, lectureSeule: false, liste: try magasin.acces(bail: 5))
+        let confie = ChoixDesAcces(bail: cinq, lectureSeule: false, liste: try magasin.acces(bail: 5))
         #expect(confie.toutRecuperable && confie.aTransferer.isEmpty)
-        try magasin.rendre(BadgesDesignes([]), bail: 5)
-        #expect(try magasin.acces(bail: 5).allSatisfy { !$0.chezLocataire })
+        _ = try magasin.rendre(BadgesDesignes([]), bail: 5)
+        // Celui du lot chez le locataire sans bail (TC-4503) ne revient qu'au contrat 3.41.0 (#756).
+        #expect(try !magasin.acces(bail: 5).contains { $0.bailId == 5 })
+        #expect(try magasin.acces(bail: 5).filter(\.chezLocataire).map(\.code) == ["TC-4503"])
         #expect(try magasin.historique(bail: 5).map(\.geste) == ["rendu", "remis"])
     }
 }

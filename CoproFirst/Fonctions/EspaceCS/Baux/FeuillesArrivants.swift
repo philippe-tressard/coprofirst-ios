@@ -10,13 +10,24 @@ struct NouvelArrivantView: View {
     let installation: Installation
     let service: any ServiceArrivants
     let baux: [Bail]
-    let fait: (String) -> Void
-    @State private var saisie = SaisieArrivant()
+    let fait: (PhraseAvis) -> Void
+    @State private var saisie: SaisieArrivant
     @State private var lots: [LotDuCompte]?
     @State private var envoi = false
     @State private var erreur: String?
     @Environment(\.dismiss) private var fermer
     @Environment(\.palette) private var palette
+
+    init(
+        installation: Installation, service: any ServiceArrivants, baux: [Bail], fait: @escaping (PhraseAvis) -> Void
+    ) {
+        self.installation = installation
+        self.service = service
+        self.baux = baux
+        self.fait = fait
+        // Facultative, elle part vide, comme sur le site : le jour de la saisie n'est pas celui de l'entrée.
+        _saisie = State(initialValue: SaisieArrivant(entreeConnue: !installation.sert(.badgesDesBaux)))
+    }
 
     var body: some View {
         FeuilleDeSaisie(titre: TextesArrivants.nouvelArrivant, erreur: erreur) {
@@ -50,12 +61,14 @@ struct NouvelArrivantView: View {
                     .accessibilityIdentifier("arrivant.telephone")
             }
             Section {
-                DatePicker(TextesArrivants.dateEntree, selection: $saisie.entree, displayedComponents: .date)
+                ChampEntree(
+                    connue: $saisie.entreeConnue, entree: $saisie.entree,
+                    facultative: installation.sert(.badgesDesBaux), identifiant: "arrivant.entree")
                 Toggle(TextesArrivants.sortiePrevue, isOn: $saisie.avecSortiePrevue.animation(.snappy))
                 if saisie.avecSortiePrevue {
                     DatePicker(
-                        TextesArrivants.sortiePrevue, selection: $saisie.sortiePrevue, in: saisie.entree...,
-                        displayedComponents: .date)
+                        TextesArrivants.sortiePrevue, selection: $saisie.sortiePrevue,
+                        in: (saisie.entreeConnue ? saisie.entree : .distantPast)..., displayedComponents: .date)
                 }
             } footer: {
                 Text(TextesArrivants.aide)
@@ -102,11 +115,34 @@ struct NouvelArrivantView: View {
         envoi = true
         defer { envoi = false }
         do {
-            let crees = try await service.enregistrer(saisie, dans: installation)
-            fait(TextesArrivants.crees(crees.count))
+            fait(try await service.accueillirAuLot(saisie, dans: installation))
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
+        }
+    }
+}
+
+/// La date d'entrée, que l'interrupteur dit connue ou non ; sous le contrat 3.41.0, elle est exigée (#756).
+private struct ChampEntree: View {
+    @Binding var connue: Bool
+    @Binding var entree: Date
+    let facultative: Bool
+    let identifiant: String
+
+    var body: some View {
+        if facultative {
+            Toggle(isOn: $connue.animation(.snappy)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(TextesArrivants.dateEntree)
+                    if !connue { Text(TextesAcces.nonRenseignee).font(.footnote).foregroundStyle(.secondary) }
+                }
+            }
+            .accessibilityIdentifier(identifiant)
+        }
+        if connue {
+            DatePicker(TextesArrivants.dateEntree, selection: $entree, displayedComponents: .date)
+                .accessibilityIdentifier("\(identifiant).date")
         }
     }
 }
@@ -165,6 +201,17 @@ struct CorrigerBailView: View {
                     Text(TextesArrivants.locataire)
                 } footer: {
                     if !baux.autresDeLaPersonne(que: bail).isEmpty { Text(TextesArrivants.autresBauxSuivent) }
+                }
+            }
+            if installation.sert(.badgesDesBaux) {
+                Section {
+                    ChampEntree(
+                        connue: $correction.entreeConnue, entree: $correction.entree, facultative: true,
+                        identifiant: "bail.entree")
+                } footer: {
+                    if !bail.entreeConnue, correction.entreeConnue, !baux.autresSansEntree(que: bail).isEmpty {
+                        Text(TextesArrivants.memeEntree)
+                    }
                 }
             }
             Section {
@@ -254,6 +301,13 @@ enum TextesArrivants {
     static func confirmerLaFin(_ nom: String) -> String { Langue.texte("Confirmer la fin du bail de \(nom) ?") }
     static func crees(_ n: Int) -> String {
         n > 1 ? Langue.texte("\(String(n)) baux créés") : Langue.texte("Bail créé")
+    }
+    /// La création est faite, sa date n'a pas pu s'effacer (`accueillirAuLot`).
+    static var creeAuJour: String {
+        Langue.texte("Bail créé, mais daté d'aujourd'hui : corrigez-le pour retirer sa date d'entrée.")
+    }
+    static var memeEntree: String {
+        Langue.texte("Ses autres baux sans date d'entrée prennent la même.")
     }
     static var nomRequis: String { Langue.texte("Renseignez le nom du locataire") }
     static var choisirUnLot: String { Langue.texte("Sélectionnez au moins un lot") }

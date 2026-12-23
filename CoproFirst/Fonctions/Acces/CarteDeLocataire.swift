@@ -33,9 +33,11 @@ struct CarteDeLocataire<Detail: View>: View {
                 }
                 CoordonneesView(email: premier.locataireEmail, telephone: premier.locataireTelephone)
                 if let accueillir {
-                    Button(action: accueillir) { Text(TextesBienvenue.bouton).frame(minHeight: Mise.cible) }
-                        .font(.subheadline.weight(.semibold))
-                        .accessibilityIdentifier("bail.bienvenue.\(premier.id)")
+                    Button(action: accueillir) {
+                        Text(TextesBienvenue.bouton).multilineTextAlignment(.leading).frame(minHeight: Mise.cible)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityIdentifier("bail.bienvenue.\(premier.id)")
                 }
                 ForEach(groupe.baux) { bail in
                     if rendu == .location { Divider() }

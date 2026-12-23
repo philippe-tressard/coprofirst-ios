@@ -17,7 +17,7 @@ struct VueParLocataire: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        let groupes = GroupeAcces.grouper(baux.filter(\.enCours), objets: objets)
+        let groupes = GroupeAcces.grouper(baux.filter(\.enCours), objets: objets, dans: installation)
         VStack(alignment: .leading, spacing: 12) {
             Intertitre(titre: TextesAcces.vueParLocataire)
             if let erreur { MessageErreur(texte: erreur) }
@@ -53,7 +53,7 @@ struct VueParLocataire: View {
                             compacte: true)
                         Spacer(minLength: 8)
                         Button(TextesAcces.toutRecuperer) { aRecuperer = groupe }
-                            .accessibilityIdentifier("acces.recuperer.\(groupe.bauxIds.first ?? 0)")
+                            .accessibilityIdentifier("acces.recuperer.\(groupe.baux.first?.id ?? 0)")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(palette.primary)
                             .frame(minHeight: Mise.cible)
@@ -79,9 +79,12 @@ struct VueParLocataire: View {
     private func recuperer(_ groupe: GroupeAcces) async {
         aRecuperer = nil
         do {
-            for bail in groupe.bauxIds { try await service.recupererAcces(bail: bail, dans: installation) }
+            var revenus = 0
+            for bail in groupe.baux {
+                revenus += try await service.recupererAcces(bail: bail.id, dans: installation).count
+            }
             erreur = nil
-            etat.annoncer(TextesAcces.accesRecuperes)
+            etat.avis.dire(TextesAcces.recuperes(revenus))
             recharger()
         } catch {
             erreur = ErreurService.depuis(error).phrase
@@ -94,27 +97,32 @@ struct GroupeAcces: Identifiable, Hashable {
     let id: String
     let nom: String
     let email: String?
-    var bauxIds: [Int]
+    var baux: [BailDesBadges]
     var objets: [AccesDetenu]
 
     /// Le groupement du site : courriel normalisé, sinon « prénom|nom » ; les objets
-    /// d'un groupe sont ceux confiés (`chez_locataire`) au titre de l'un de ses baux.
-    static func grouper(_ baux: [Bail], objets: [AccesDetenu]) -> [GroupeAcces] {
+    /// d'un groupe sont ceux que « Tout récupérer » reprend : en main par l'un de ses baux (`BailDesBadges.rend`).
+    static func grouper(_ baux: [Bail], objets: [AccesDetenu], dans installation: Installation) -> [GroupeAcces] {
         var groupes: [GroupeAcces] = []
         for bail in baux {
             let email = bail.locataireEmail?.trimmingCharacters(in: .whitespaces).lowercased() ?? ""
             let cle = email.isEmpty ? "\(bail.locatairePrenom ?? "")|\(bail.locataireNom ?? "")" : email
             if let i = groupes.firstIndex(where: { $0.id == cle }) {
-                groupes[i].bauxIds.append(bail.id)
+                groupes[i].baux.append(BailDesBadges(bail, dans: installation))
             } else {
                 groupes.append(
                     GroupeAcces(
-                        id: cle, nom: bail.nomLocataire, email: bail.locataireEmail, bauxIds: [bail.id], objets: []))
+                        id: cle, nom: bail.nomLocataire, email: bail.locataireEmail,
+                        baux: [BailDesBadges(bail, dans: installation)], objets: []))
             }
         }
         for i in groupes.indices {
-            let ids = Set(groupes[i].bauxIds)
-            groupes[i].objets = objets.filter { ($0.chezLocataire ?? false) && ids.contains($0.bailId ?? -1) }
+            let siens = groupes[i].baux
+            groupes[i].objets = objets.filter { objet in
+                siens.contains {
+                    $0.rend(chezLocataire: objet.chezLocataire ?? false, bail: objet.bailId, lot: objet.lotId)
+                }
+            }
         }
         return groupes
     }

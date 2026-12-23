@@ -29,7 +29,8 @@ protocol ServiceAcces: Sendable {
     /// PATCH /acces/{vigiks|telecommandes}/{id}/perdu.
     func signalerPerdu(_ acces: AccesDetenu, dans installation: Installation) async throws
     /// POST /bailleur/baux/{id}/recuperer-acces : reprendre ce qu'on a confié.
-    func recupererAcces(bail: Int, dans installation: Installation) async throws
+    /// Rend ceux qui sont REVENUS : l'avis suit la réponse (coprofirst#3962, #756).
+    func recupererAcces(bail: Int, dans installation: Installation) async throws -> [AccesDetenu]
     /// PUT /acces/{vigik|telecommande}/{id}/personne-exterieure : confier l'accès à une personne
     /// extérieure, ou corriger sa fiche (#720, contrat 3.18.0, derrière sa porte).
     func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, dans installation: Installation)
@@ -71,6 +72,12 @@ struct LotDuCompte: Hashable, Sendable, Identifiable {
     /// coprofirst#3392), jamais le code de l'énumération (#660).
     var libelleType: String?
     var etageLibelle: String?
+    /// « Logement », « Cave », « Parking » (`libelle_nature`) : la vignette du lot d'un bail (#756).
+    var libelleNature: String?
+    /// « Local à vélos » (`nom_courant`) et la mention du règlement (« Remise », `designation_reglement`) :
+    /// au-dessus du plancher, `LotServiAuDessus` (#761).
+    var nomCourant: String?
+    var designationReglement: String?
 
     var loue: Bool { typeLien == "locataire" }
     /// « Bât. A / 12 » — l'en-tête de la carte d'un lot sur le site.
@@ -115,6 +122,7 @@ struct AccesDetenu: Hashable, Sendable, Identifiable {
     var type: String
     var chezLocataire: Bool?
     var bailId: Int?
+    var lotId: Int?
     /// La personne extérieure qui l'a en main (`personne_exterieure`, contrat 3.18.0, #720) —
     /// servie au conseil et aux copropriétaires du lot seulement.
     var personneExterieure: PersonneExterieure?
@@ -147,6 +155,9 @@ struct Bail: Hashable, Sendable, Identifiable {
     var locataireEmail: String?
     var locataireTelephone: String?
     var dateEntree: String
+    /// Faux : personne ne connaît la date, `dateEntree` porte le jour de la SAISIE (`date_entree_connue`,
+    /// contrat 3.41.0, #756) — elle se lit par `EntreeDuBail`.
+    var entreeConnue = true
     var dateSortiePrevue: String?
     var dateSortieReelle: String?
     var notes: String?
@@ -207,6 +218,8 @@ struct BailDuLocataire: Hashable, Sendable {
     var lotEtage: Int?
     var lotSuperficie: Double?
     var dateEntree: String
+    /// `date_entree_connue`, comme d'un bail lu par son bailleur (`Bail.entreeConnue`).
+    var entreeConnue = true
     var dateSortiePrevue: String?
     var bailleurPrenom: String
     var bailleurNom: String

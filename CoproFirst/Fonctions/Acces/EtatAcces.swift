@@ -20,6 +20,8 @@ final class EtatAcces {
     var lots: [LotDuCompte] = []
     var bail: BailDuLocataire?
     var baux: [Bail] = []
+    /// Les badges sous chacun de ses baux (#756), en lecture : les remettre reste au site.
+    let badges = BadgesDesBaux()
     var droits = DroitsAcces(nil)
     /// Une phrase brève après un geste (le « toast » du site) : seul l'avis la lit.
     let avis = AvisDuGeste()
@@ -48,6 +50,12 @@ final class EtatAcces {
         } catch {
             phase = .erreur(ErreurService.depuis(error).phrase)
         }
+        await relireLesBadges(installation, avec: service)
+    }
+
+    func relireLesBadges(_ installation: Installation, avec service: any ServiceAcces) async {
+        guard !bauxActifs.isEmpty else { return }
+        await badges.relire(service as? any ServiceAccesDuBail, vusPar: .bailleur, dans: installation)
     }
 
     /// Les baux de CE compte (`lireBaux` de `mon-lot`) : les siens, s'il est copropriétaire — le

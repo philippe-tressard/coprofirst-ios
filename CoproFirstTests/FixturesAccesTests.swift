@@ -63,7 +63,7 @@ private struct AnyCodingKey: CodingKey {
          {"id": 12, "numero": "P01", "type": "parking", "libelle_type": "Parking space"},
          {"id": 13, "numero": "C02", "type": "cave", "batiment_nom": "Block B"}]
         """#
-    let lots = try FixturesAcces.lire([Components.Schemas.LotRead].self, json).map(LotDuCompte.init)
+    let lots = try FixturesAcces.lots(json)
     #expect(lots.map(\.pastille) == ["Block A / Flat - A11", "— / Parking space - P01", "Block B / — - C02"])
 }
 

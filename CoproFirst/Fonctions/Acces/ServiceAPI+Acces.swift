@@ -9,9 +9,10 @@ import OpenAPIRuntime
 /// le contrat 1.5.0 (coprofirst v3.66.0, #2507) : plus aucune relecture à la main.
 extension ServiceAPI: ServiceAcces {
     func mesLots(_ installation: Installation) async throws -> [LotDuCompte] {
-        let sortie = try await appeler { try await client(installation.adresse).getLotsMesLots() }
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map(LotDuCompte.init)
+        let client = client(installation.adresse)
+        let servie = try await appeler { try await CorpsServi.garder { try await client.getLotsMesLots() } }
+        switch servie.sortie {
+        case .ok(let ok): return LotDuCompte.lus(try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -19,9 +20,10 @@ extension ServiceAPI: ServiceAcces {
 
     func monBail(_ installation: Installation) async throws -> BailDuLocataire? {
         do {
-            let sortie = try await client(installation.adresse).getBailleurMonBail()
-            switch sortie {
-            case .ok(let ok): return BailDuLocataire(try ok.body.json)
+            // Le corps gardé : la date d'entrée inconnue s'y relit au-dessus du plancher (contrat 3.41.0, #756).
+            let servie = try await CorpsServi.garder { try await client(installation.adresse).getBailleurMonBail() }
+            switch servie.sortie {
+            case .ok(let ok): return BailDuLocataire.lu(try ok.body.json, corps: servie.corps)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _):
                 if statut == 404 { return nil }
@@ -148,13 +150,13 @@ extension ServiceAPI: ServiceAcces {
         if let statut { throw ErreurService.inattendue(statut) }
     }
 
-    func recupererAcces(bail: Int, dans installation: Installation) async throws {
+    func recupererAcces(bail: Int, dans installation: Installation) async throws -> [AccesDetenu] {
         let sortie = try await appeler {
             try await client(installation.adresse).postBailleurBauxBailIdRecupererAcces(
                 path: .init(bailId: bail))
         }
         switch sortie {
-        case .ok: return
+        case .ok(let ok): return try ok.body.json.map(AccesDetenu.init)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }
@@ -186,7 +188,8 @@ extension LotDuCompte {
             numeroUsage: lu.numeroUsage,
             perimetres: (lu.perimetres ?? []).map { PerimetreDuLot(libelle: $0.libelle, relation: $0.relation) },
             alertes: (lu.alertes ?? []).map(ConstatDuLot.init),
-            libelleTypeComplet: lu.libelleTypeComplet, libelleType: lu.libelleType, etageLibelle: lu.etageLibelle)
+            libelleTypeComplet: lu.libelleTypeComplet, libelleType: lu.libelleType, etageLibelle: lu.etageLibelle,
+            libelleNature: lu.libelleNature)
     }
 }
 
@@ -196,7 +199,7 @@ extension AccesDetenu {
     init(_ acces: Components.Schemas.AccesPorteur, type: TypeAcces) {
         self.init(
             id: acces.id, code: acces.code, statut: acces.statut.brute, type: type.rawValue,
-            chezLocataire: acces.chezLocataire, bailId: acces.bailId, lotLibelle: acces.lotLibelle)
+            chezLocataire: acces.chezLocataire, bailId: acces.bailId, lotId: acces.lotId, lotLibelle: acces.lotLibelle)
     }
 
     /// Une liste DÉTENUE, par le type généré — le MÊME branchement pour le service réel et
@@ -220,7 +223,7 @@ extension AccesDetenu {
     init(_ acces: Components.Schemas.AccesOut) {
         self.init(
             id: acces.id, code: acces.code, statut: acces.statut.brute, type: acces._type,
-            chezLocataire: acces.chezLocataire, bailId: acces.bailId)
+            chezLocataire: acces.chezLocataire, bailId: acces.bailId, lotId: acces.lotId)
     }
 }
 
@@ -236,5 +239,12 @@ extension BailDuLocataire {
             bailleurNom: bail.bailleurNom, bailleurEmail: bail.bailleurEmail,
             bailleurTelephone: bail.bailleurTelephone, lotEtageLibelle: bail.lotEtageLibelle,
             bailleurNomServi: bail.bailleurNomAffiche)
+    }
+
+    /// Le bail servi, et ce que son corps dit au-dessus du plancher.
+    static func lu(_ servi: Components.Schemas.BailLocataireOut, corps: Data?) -> BailDuLocataire {
+        var bail = BailDuLocataire(servi)
+        bail.entreeConnue = EntreeDuBail.connue(corps: corps)
+        return bail
     }
 }

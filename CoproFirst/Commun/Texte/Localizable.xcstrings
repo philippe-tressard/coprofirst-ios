@@ -584,6 +584,26 @@
         }
       }
     },
+    "%@ remis au locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ handed over to the tenant"
+          }
+        }
+      }
+    },
+    "%@ rendu au bailleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ returned to the landlord"
+          }
+        }
+      }
+    },
     "%@ réautorisé à la communauté." : {
       "localizations" : {
         "en" : {
@@ -2144,6 +2164,16 @@
         }
       }
     },
+    "Aucun accès à récupérer pour ce bail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No access items to take back for this lease"
+          }
+        }
+      }
+    },
     "Aucun avis en cours" : {
       "localizations" : {
         "en" : {
@@ -3330,6 +3360,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lease created"
+          }
+        }
+      }
+    },
+    "Bail créé, mais daté d'aujourd'hui : corrigez-le pour retirer sa date d'entrée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lease created, but dated today: edit it to remove its move-in date."
           }
         }
       }
@@ -4864,16 +4904,6 @@
         }
       }
     },
-    "Confié au locataire" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrusted to the tenant"
-          }
-        }
-      }
-    },
     "Conformément au RGPD, vous pouvez exercer vos droits d'accès, rectification, portabilité et effacement en contactant le responsable de traitement à l'adresse indiquée dans la politique de confidentialité." : {
       "localizations" : {
         "en" : {
@@ -6334,6 +6364,16 @@
         }
       }
     },
+    "Désignation du règlement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wording in the co-ownership rules"
+          }
+        }
+      }
+    },
     "E-mail" : {
       "localizations" : {
         "en" : {
@@ -7720,6 +7760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unable to read the status of your request: %@"
+          }
+        }
+      }
+    },
+    "Impossible de lire les badges de ce lot." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read the access fobs of this unit."
           }
         }
       }
@@ -10504,6 +10554,16 @@
         }
       }
     },
+    "Nom courant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyday name"
+          }
+        }
+      }
+    },
     "Nom de l'ancien occupant…" : {
       "localizations" : {
         "en" : {
@@ -12735,6 +12795,26 @@
         }
       }
     },
+    "Remettre %@ au locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand over %@ to the tenant"
+          }
+        }
+      }
+    },
+    "Remettre au locataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand over to the tenant"
+          }
+        }
+      }
+    },
     "Remis le %@" : {
       "localizations" : {
         "en" : {
@@ -12771,6 +12851,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replaced by"
+          }
+        }
+      }
+    },
+    "Rendre %@ au bailleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return %@ to the landlord"
+          }
+        }
+      }
+    },
+    "Rendre au bailleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return to the landlord"
           }
         }
       }
@@ -14011,6 +14111,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Their other current leases take the same contact details."
+          }
+        }
+      }
+    },
+    "Ses autres baux sans date d'entrée prennent la même." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their other leases with no move-in date take the same one."
           }
         }
       }
@@ -15641,6 +15751,16 @@
         }
       }
     },
+    "Vigik et télécommandes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigik access fobs and remote controls"
+          }
+        }
+      }
+    },
     "Voir la semaine" : {
       "localizations" : {
         "en" : {
@@ -16597,6 +16717,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "not rated"
+          }
+        }
+      }
+    },
+    "non renseignée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not provided"
           }
         }
       }

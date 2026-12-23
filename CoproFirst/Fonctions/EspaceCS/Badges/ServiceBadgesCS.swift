@@ -40,6 +40,8 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     var lotLibelle: String?
     var statut: String
     var chezLocataire: Bool
+    /// Ce locataire, nommé par le serveur (`locataire_nom`, contrat 3.41.0, au-dessus du plancher, #758).
+    var locataireNom: String?
     /// Ce qu'il ouvre, nommé par le serveur (`perimetre_libelle`, contrat 1.24.0, #130).
     var perimetreLibelle: String?
     /// Détenu par un prestataire du carnet (`prestataire_id`, contrat 3.14.0, au-dessus du
@@ -63,6 +65,12 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
 
     /// Ce que l'accès ouvre, à montrer : le lieu servi (`""` → rien).
     var lieu: String? { LieuServi.lieu(perimetreLibelle) }
+
+    /// « Chez le locataire — Prénom NOM », sans le nom quand le serveur ne le sert pas ; rien ailleurs.
+    var chezQui: String? {
+        guard chezLocataire else { return nil }
+        return [TextesAcces.chezLeLocataire, locataireNom].compactMap { $0 }.joined(separator: Separateur.tiret)
+    }
 
     var id: String { "\(type.rawValue)-\(numero)" }
 
@@ -156,6 +164,7 @@ extension AccesDuParc {
         return generes.map { lu in
             var acces = AccesDuParc(type, lu)
             acces.personneExterieure = servis.personne(lu.id)
+            acces.locataireNom = servis.locataireNom(lu.id)
             return acces
         }
     }
@@ -166,11 +175,11 @@ extension ServiceSimule: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         try await Task.sleep(for: .milliseconds(350))
         let parc = try FixturesBadgesCS.parcLu()
-        // Une résidence sous le contrat 3.18.0 ne sert pas la personne extérieure (#720).
-        guard !installation.sert(.personneExterieure) else { return parc }
+        // Sous le contrat 3.18.0, pas de personne extérieure (#720) ; sous 3.41.0, pas de nom du locataire (#758).
         return parc.map { acces in
             var plancher = acces
-            plancher.personneExterieure = nil
+            if !installation.sert(.personneExterieure) { plancher.personneExterieure = nil }
+            if !installation.sert(.badgesDesBaux) { plancher.locataireNom = nil }
             return plancher
         }
     }

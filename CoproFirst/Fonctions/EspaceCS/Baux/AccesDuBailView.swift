@@ -99,8 +99,9 @@ struct AccesDuBailView: View {
         Spacer()
         if let aTransferer = choix?.aTransferer, !aTransferer.isEmpty {
             Button(TextesAccesDuBail.transferer(aTransferer.count)) {
-                agir(TextesAccesDuBail.transferes) {
+                agir {
                     try await service.remettre(BadgesDesignes(aTransferer), bail: bail.id, dans: installation)
+                    return PhraseAvis(texte: TextesAccesDuBail.transferes)
                 }
             }
             .fontWeight(.semibold)
@@ -110,20 +111,17 @@ struct AccesDuBailView: View {
     }
 
     private func rendre(_ badges: BadgesDesignes?) {
-        agir(TextesAcces.accesRecuperes) {
-            try await service.rendre(badges, bail: bail.id, dans: installation)
-        }
+        agir { TextesAcces.recuperes(try await service.rendre(badges, bail: bail.id, dans: installation).count) }
     }
 
-    /// Le geste, sa phrase, puis la relecture : la réponse du serveur ne redit pas ce qui reste
+    /// Le geste, la phrase qui suit sa réponse, puis la relecture : la réponse du serveur ne redit pas ce qui reste
     /// transférable (`eligible_transfert` y vaut faux), la liste si.
-    private func agir(_ reussite: String, _ geste: @escaping () async throws -> Void) {
+    private func agir(_ geste: @escaping () async throws -> PhraseAvis) {
         envoi = true
         Task {
             defer { envoi = false }
             do {
-                try await geste()
-                avis.dire(reussite)
+                avis.dire(try await geste())
                 version += 1
                 await lire()
             } catch {
@@ -138,7 +136,8 @@ struct AccesDuBailView: View {
             let liste = try await service.accesDuLot(bail: bail.id, dans: installation)
             withAnimation(.snappy) {
                 choix = ChoixDesAcces(
-                    bail: bail.id, lectureSeule: !bail.accesParLeConseil, liste: liste, preselection: choix == nil)
+                    bail: BailDesBadges(bail, dans: installation), lectureSeule: !bail.accesParLeConseil,
+                    liste: liste, preselection: choix == nil)
                 erreur = nil
             }
         } catch {
@@ -163,9 +162,7 @@ private struct LigneAccesDuBail: View {
                 .foregroundStyle(palette.textMuted)
             FlowCapsules {
                 PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
-                PastilleTeinte(
-                    libelle: acces.chezLocataire ? TextesAccesDuBail.chezLocataire : TextesAccesDuBail.chezBailleur,
-                    badge: acces.chezLocataire ? "badge-yellow" : "badge-blue", compacte: true)
+                PastilleDuDetenteur(acces: acces)
                 if acces.recommande {
                     PastilleTeinte(libelle: TextesAccesDuBail.recommande, badge: "badge-green", compacte: true)
                 }

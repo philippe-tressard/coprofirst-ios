@@ -22,7 +22,7 @@ enum FixturesFichesLot {
           "personnes": [
             {"id": 11, "nom": "Camille EXEMPLE", "lien": "propriétaire", "lien_libelle": "Copropriétaire résident",
              "courriel": "camille@example.com", "telephone": "01 99 00 00 11",
-             "autres_lots": ["Cave 417"]},
+             "autres_lots": ["Local à vélos (lot 417)"]},
             {"id": 13, "nom": "Alix MODÈLE", "lien": "propriétaire", "lien_libelle": "Copropriétaire bailleur",
              "courriel": "alix@example.com", "autres_lots": ["Logement 31"]}
           ],
@@ -46,7 +46,7 @@ enum FixturesFichesLot {
             "superficie": 41.0, "batiment_id": 2, "batiment_nom": "Bât. B", "nature": "logement",
             "libelle_type": "Appartement", "libelle_type_complet": "Appartement – T2", "libelle_nature": "Logement",
             "nom_du_lot": "Logement 31", "etage_libelle": "3ème", "etage_libelle_complet": "3ème étage",
-            "perimetres": [], "alertes": []},
+            "nom_courant": null, "designation_reglement": "Appartement avec loggia", "perimetres": [], "alertes": []},
           "personnes": [
             {"id": 13, "nom": "Alix MODÈLE", "lien": "bailleur", "lien_libelle": "Copropriétaire bailleur",
              "courriel": "alix@example.com", "autres_lots": []},
@@ -63,13 +63,24 @@ enum FixturesFichesLot {
                             "source": "fichier"},
              "bailleur": {"id": 13, "nom": "Alix MODÈLE"}}
           ],
-          "acces": [], "affaires": [], "documents": [],
+          "acces": [
+            {"id": 14, "code": "A4F21C31", "type_acces": "vigik", "type_libelle": "Badge Vigik", "statut": "perdu",
+             "statut_libelle": "Perdu", "chez_locataire": true, "locataire_nom": "Dominique FICTIF", "lot_id": 31,
+             "lot_libelle": "Logement 31", "porteur_id": 13, "porteur_nom": "Alix MODÈLE", "porteur_rang": 2,
+             "porteurs": [{"id": 13, "nom": "Alix MODÈLE"}], "perimetre_libelle": "Bât. B",
+             "cree_le": "2025-09-01T10:00:00Z"}
+          ],
+          "affaires": [], "documents": [],
           "a_verifier": [
             {"code": "locataire_sans_badge", "gravite": "avertissement",
              "message": "Aucun badge n’est enregistré pour ce locataire.", "lots": ["31"], "objets": []}
           ]
         }
         """#
+
+    /// Le locataire chez qui est le badge du lot 31 (contrat 3.41.0, coprofirst#3957, #758).
+    static let auDessus = AuDessusDuPlancher(
+        schema: "AccesFiche", champs: ["locataire_nom"], contrat: "3.41.0")
 
     static let parSchema: [Reponse] = [
         Reponse(nom: "ficheLot15", schema: "FicheLot", json: lot15),
@@ -79,7 +90,9 @@ enum FixturesFichesLot {
     /// La fiche d'un lot ; `nil` pour un lot que les données simulées ne décrivent pas.
     static func fiche(_ lot: Int) throws -> FicheDeLot? {
         let json = [15: lot15, 31: lot31][lot]
-        return try json.map { FicheDeLot(try Relecture.generee(Components.Schemas.FicheLot.self, json: $0)) }
+        return try json.map {
+            FicheDeLot(try Relecture.generee(Components.Schemas.FicheLot.self, json: $0), corps: Data($0.utf8))
+        }
     }
 }
 #endif

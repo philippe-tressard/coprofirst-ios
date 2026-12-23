@@ -106,6 +106,8 @@ struct BailDeFiche: Hashable, Sendable, Identifiable {
     let bailleur: PersonneDeFiche
     var statut: String
     var entree: String
+    /// Faux : personne ne connaît la date, `entree` porte celle de la saisie (`Bail.entreeConnue`).
+    var entreeConnue = true
     /// La sortie réelle, sinon la sortie prévue.
     var sortie: String?
     var objets: [ObjetRemis] = []
@@ -125,7 +127,7 @@ struct MandatDeFiche: Hashable, Sendable, Identifiable {
 
 /// Un badge ou une télécommande de la fiche : l'accès du parc (Badges & télécommandes), et son lot.
 struct AccesDeFiche: Hashable, Sendable, Identifiable {
-    let acces: AccesDuParc
+    var acces: AccesDuParc
     var lotId: Int?
     /// Les porteurs qui ont un compte, un par un ; vide (stock, fichier des lots, prestataire) : `porteurNom`
     /// dit le reste (coprofirst#3954, #755).

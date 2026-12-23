@@ -10,7 +10,8 @@ import Foundation
 /// - `personne_exterieure` et `peut_confier` (contrat 3.18.0, coprofirst#3777, #720) ;
 /// - `note_occupant` et `modifie_le` d'`AccesPorteur` (contrat 3.27.0, coprofirst#3849) : la
 ///   note que le conseil écrit POUR l'occupant, et la date de la dernière modification, sans
-///   son auteur.
+///   son auteur ;
+/// - `locataire_nom` d'`AccesAdminOut` (contrat 3.41.0, coprofirst#3957, #758) : chez qui est le badge remis.
 ///
 /// 🔴 `commentaire` ne se lit pas ici, et ne s'y ajoute jamais : le commentaire du conseil est à
 /// lui seul (coprofirst#3701) — un texte libre parle de personnes. L'occupant lit la note, l'AUTRE
@@ -35,6 +36,8 @@ struct AccesServisAuDessus: Sendable {
                                   courriel: lue.courriel)
     }
 
+    func locataireNom(_ id: Int) -> String? { parId[id]?.locataireNom?.nulSiVide }
+
     /// Le prédicat du geste, SERVI (`auth/appartenance.peut_confier_badge`) — absent : non.
     func peutConfier(_ id: Int) -> Bool { parId[id]?.peutConfier ?? false }
 
@@ -56,6 +59,7 @@ struct AccesServisAuDessus: Sendable {
         let peutConfier: Bool?
         let noteOccupant: String?
         let modifieLe: String?
+        let locataireNom: String?
     }
 
     private struct PersonneLue: Decodable, Sendable {

@@ -48,8 +48,8 @@ struct ContenuAccesDuParc: View {
                     VStack(alignment: .leading, spacing: 4) { lieu(ouvre) }
                 }
             }
-            if acces.chezLocataire {
-                Text(TextesBadgesCS.chezLocataire).font(.footnote).foregroundStyle(palette.textMuted)
+            if let chezQui = acces.chezQui {
+                Text(chezQui).font(.footnote).foregroundStyle(palette.textMuted)
             }
             if let modification = TextesBadgesCS.modification(le: acces.modifieLe, par: acces.modifiePar) {
                 // La dernière modification, comme la colonne du site (`TableParcAcces.svelte`, #719).

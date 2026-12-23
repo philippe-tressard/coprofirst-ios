@@ -86,7 +86,9 @@ struct AccesView: View {
             case "location":
                 VStack(alignment: .leading, spacing: 16) {
                     versLesBauxDeLaResidence
-                    ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historiqueDesBadges)
+                    ListeDesBaux(
+                        baux: etat.baux, lots: etat.lots, historique: historiqueDesBadges,
+                        badges: BadgesSousLesBaux(badges: etat.badges, installation: contexte.installation))
                 }
             default:
                 VStack(alignment: .leading, spacing: 16) {

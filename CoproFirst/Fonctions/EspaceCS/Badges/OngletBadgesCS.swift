@@ -134,7 +134,6 @@ enum TextesBadgesCS {
         Langue.texte("Les badges apparaissent ici une fois l’import Excel résolu, ou déclarés par leurs porteurs.")
     }
     static var aucunResultat: String { Langue.texte("Aucun badge ne correspond à cette recherche.") }
-    static var chezLocataire: String { Langue.texte("Confié au locataire") }
     static var sansCompte: String { Langue.texte("Sans compte") }
     static var prestataire: String { Langue.texte("Prestataire") }
     static var exceptionCS: String { Langue.texte("Exception CS") }

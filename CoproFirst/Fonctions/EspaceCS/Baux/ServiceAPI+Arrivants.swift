@@ -19,9 +19,10 @@ extension ServiceAPI: ServiceArrivants {
     }
 
     func tousLesLots(_ installation: Installation) async throws -> [LotDuCompte] {
-        let sortie = try await appeler { try await client(installation.adresse).getLotsAdminTous() }
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map(LotDuCompte.init)
+        let client = client(installation.adresse)
+        let servie = try await appeler { try await CorpsServi.garder { try await client.getLotsAdminTous() } }
+        switch servie.sortie {
+        case .ok(let ok): return LotDuCompte.lus(try ok.body.json, corps: servie.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -48,16 +49,7 @@ extension ServiceAPI: ServiceArrivants {
             dateSortiePrevue: envoyee.sortiePrevue, locataireEmail: envoyee.coordonnees?.courriel,
             locataireNom: envoyee.coordonnees?.nom, locatairePrenom: envoyee.coordonnees?.prenom,
             locataireTelephone: envoyee.coordonnees?.telephone)
-        // Le serveur ne lit que les champs ENVOYÉS (`model_fields_set`) et le type généré tait un champ
-        // `nil` : un champ vidé ou une sortie décochée part en `null` explicite, comme le site.
-        var nuls: [String: String?] = [:]
-        if envoyee.avecLaSortie, envoyee.sortiePrevue == nil { nuls["date_sortie_prevue"] = .some(nil) }
-        if let coordonnees = envoyee.coordonnees {
-            if coordonnees.prenom == nil { nuls["locataire_prenom"] = .some(nil) }
-            if coordonnees.courriel == nil { nuls["locataire_email"] = .some(nil) }
-            if coordonnees.telephone == nil { nuls["locataire_telephone"] = .some(nil) }
-        }
-        let sortie = try await CorpsEnvoye.completer(avec: nuls) {
+        let sortie = try await CorpsEnvoye.completer(avec: envoyee.ajouts) {
             try await appeler {
                 try await client(installation.adresse).patchBailleurArrivantsBailId(
                     path: .init(bailId: bail), body: .json(corps))
@@ -128,5 +120,26 @@ extension Bail {
             dateEntree: bail.dateEntree, dateSortiePrevue: bail.dateSortiePrevue,
             dateSortieReelle: bail.dateSortieReelle, notes: bail.notes,
             objets: (bail.objets ?? []).map(ObjetRemis.init), locataireNomServi: bail.locataireNomAffiche)
+    }
+}
+
+extension CorrectionBail.Envoyee {
+    /// Ce que le type généré du corps tait. Le serveur ne lit que les champs ENVOYÉS (`model_fields_set`) : un champ
+    /// vidé ou une sortie décochée part en `null` explicite, comme le site. La date d'entrée est au-dessus du type
+    /// (contrat 3.41.0, #756) : l'écran ne la touche que derrière la porte.
+    fileprivate var ajouts: [String: String?] {
+        var ajouts: [String: String?] = [:]
+        switch entree {
+        case .inchangee: break
+        case .inconnue: ajouts["date_entree"] = .some(nil)
+        case .le(let jour): ajouts["date_entree"] = jour
+        }
+        if avecLaSortie, sortiePrevue == nil { ajouts["date_sortie_prevue"] = .some(nil) }
+        if let coordonnees {
+            if coordonnees.prenom == nil { ajouts["locataire_prenom"] = .some(nil) }
+            if coordonnees.courriel == nil { ajouts["locataire_email"] = .some(nil) }
+            if coordonnees.telephone == nil { ajouts["locataire_telephone"] = .some(nil) }
+        }
+        return ajouts
     }
 }

@@ -73,7 +73,7 @@ struct SectionBaux: View {
                         LigneVersFiche(libelle: TextesFiches.locataire, personne: bail.locataire, source: source)
                         CoordonneesDePersonne(personne: bail.locataire)
                         LigneVersFiche(libelle: TextesFiches.bailleur, personne: bail.bailleur, source: source)
-                        LigneFiche(libelle: TextesFiches.periode, valeur: TextesFiches.duAu(bail.entree, bail.sortie))
+                        LigneFiche(libelle: TextesFiches.periode, valeur: TextesFiches.periode(bail))
                         if let objets = bail.objetsEtNotes {
                             LigneFiche(libelle: TextesFiches.objets, valeur: objets)
                         }

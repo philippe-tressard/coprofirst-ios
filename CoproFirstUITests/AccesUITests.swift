@@ -40,6 +40,9 @@ final class AccesUITests: XCTestCase {
 
         app.toucher(app.elementAcces("acces.lot.417"))
         XCTAssertTrue(app.libelleAcces("Sous-sol A").apparait(), "le lot choisi s'affiche")
+        XCTAssertTrue(app.libelleAcces("Local à vélos").exists, "son nom courant (contrat 4.1.0, #761)")
+        XCTAssertTrue(app.libelleAcces("Remise").exists, "la désignation du règlement")
+        app.capturerAcces("acces-1-nom-courant", dans: self)
 
         // Un toucher d'onglet perdu sous charge se reprend, déclaré (#183).
         app.toucher(app.elementAcces("onglet.badges"), jusqua: app.libelleAcces("A4F21C07"))  // les badges détenus
@@ -112,6 +115,15 @@ final class AccesUITests: XCTestCase {
         app.toucher(app.elementAcces("acces.recuperer.confirmer"))
         XCTAssertTrue(recuperer.disparait(), "plus rien n'est confié à ce locataire : le bouton s'efface")
         XCTAssertTrue(app.libelleAcces("A4F21C07").exists, "les autres accès restent là")
+    }
+
+    /// Au contrat 3.41.0 (#756), le bailleur lit les badges sous chacun de ses baux, sans geste.
+    @MainActor
+    func testLeBailleurLitLesBadgesSousSesBaux() throws {
+        let app = ouvrirAcces(["-compte", "bailleur", "-contrat", "3.41.0"])
+        app.toucher(app.elementAcces("onglet.location"), jusqua: app.elementAcces("bail.badges.3"))
+        XCTAssertFalse(app.elementAcces("bail.badge.3.vigik-14.rendre").exists, "en lecture")
+        app.capturerAcces("acces-location-badges", dans: self)
     }
 
     /// Un badge du lot confié à une personne extérieure, puis repris (#720, coprofirst#3777) : la
