@@ -108,7 +108,10 @@ extension XCUIApplication {
             element.exists
                 && Attente.entier(element.frame, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame)
         }
-        Attente.repeter(auPlus: essais, tantQue: !arrive()) {
+        let glisses = Attente.glisses(
+            element.exists ? element.frame : nil, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame,
+            essais: essais)
+        Attente.repeter(auPlus: glisses, tantQue: !arrive()) {
             let repere = element.exists ? element : (rangee ?? element)
             let hauteur = repere.frame.midY - fenetre.frame.minY
             let largeur = fenetre.frame.width
