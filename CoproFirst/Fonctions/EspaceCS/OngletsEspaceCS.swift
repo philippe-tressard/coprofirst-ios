@@ -27,6 +27,8 @@ enum OngletsEspaceCS {
 
         "courriels": OngletCourriels.self,
 
+        "fiches": OngletFiches.self,
+
         "baux": OngletBauxCS.self,
     ]
 }

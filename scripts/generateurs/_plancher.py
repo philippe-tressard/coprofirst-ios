@@ -54,8 +54,8 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
     # commentaireAvis (v3.145.0) et catalogueAnglais (v3.149.0) : au plancher depuis v3.149.3 (#569),
     # retirées.
     "pages": ("v4.22.0", "tables 1.47.0 : l'onglet « Baux » de l'Espace CS (coprofirst#3918, #3919, #744), "
-              "où passe la gestion des baux de la résidence ; « Fiches » et « Plan des lots » y arrivent "
-              "avec lui (tables 1.37.0 à 1.46.0), non portés : « Bientôt »"),
+              "où passe la gestion des baux de la résidence ; « Fiches » (porté, #746) et « Plan des lots » "
+              "(« Bientôt ») y arrivent avec lui (tables 1.37.0 à 1.46.0)"),
 }
 
 #: Les TABLES DE BUILD lues au-dessus du plancher : comme `TABLES_AU_DESSUS`, mais l'app n'en embarque
@@ -66,8 +66,9 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
     # catalogueAnglais (v3.152.1, tables 1.28.0) : au plancher depuis v3.153.2 (#638), retirée.
     # catalogueAnglais (v3.157.0, tables 1.34.0, Badges & TC) : au plancher depuis v3.158.1 (#686), retirée.
-    "catalogueAnglais": ("v4.9.0", "tables 1.39.0 : l'anglais de l'encart de reclassement d'un dossier Bug "
+    "catalogueAnglais": ("v4.25.0", "tables 1.50.0 : l'anglais de l'encart de reclassement d'un dossier Bug "
                          "(coprofirst#3733, #717), de la personne extérieure d'un badge (coprofirst#3777, "
-                         "#720) et du locataire arrivant du conseil (coprofirst#3778, #723), que "
-                         "traductions_site.py confronte au catalogue de l'app"),
+                         "#720), du locataire arrivant du conseil (coprofirst#3778, #723) et des fiches du "
+                         "conseil (coprofirst#3780, #746), que traductions_site.py confronte au catalogue "
+                         "de l'app"),
 }
