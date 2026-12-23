@@ -85,8 +85,8 @@ extension BailDeFiche {
         self.init(
             id: lu.id, lotId: lu.lotId, lotNom: lu.lotNom?.nulSiVide ?? FormatsDuSite.tiret,
             locataire: PersonneDeFiche(lu.locataire), bailleur: PersonneDeFiche(lu.bailleur),
-            statut: lu.statut.brute, entree: lu.dateEntree, sortie: lu.dateSortieReelle ?? lu.dateSortiePrevue,
-            entreeConnue: lu.dateEntreeConnue ?? true,
+            statut: lu.statut.brute, entree: lu.dateEntree,
+            entreeConnue: lu.dateEntreeConnue ?? true, sortie: lu.dateSortieReelle ?? lu.dateSortiePrevue,
             objets: (lu.objets ?? []).map(ObjetRemis.init), notes: lu.notes?.nulSiVide)
     }
 }
