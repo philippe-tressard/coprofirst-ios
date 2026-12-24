@@ -11,14 +11,24 @@ import SwiftUI
 /// celui du focus — ni courriel, ni mot de passe, ni résidence ne peuvent y entrer. `verifier-simule.py`
 /// la refuse hors de `#if DEBUG`, `trace_focus.py archive` dans une archive.
 @MainActor
-enum TraceDuFocus {
-    enum Moment: String { case apparition, affectation, changement, clavier, releve }
+struct TraceDuFocus {
+    /// `prevue` : l'écran est prérempli, le focus ira au mot de passe ; `affectation` : juste avant de le poser.
+    enum Moment: String { case prevue, affectation, changement, clavier, releve, disparition }
     enum Champ: String { case aucun, courriel, motDePasse }
 
-    private static let active = ProcessInfo.processInfo.arguments.contains("-api-simulee")
+    fileprivate static let active = ProcessInfo.processInfo.arguments.contains("-api-simulee")
+    private static var dernier = 0
 
-    static func noter(_ moment: Moment, _ champ: Champ) {
-        guard active else { return }
+    /// Une connexion réussie en reconstruit une, préremplie, derrière elle : chaque écran a son numéro.
+    private let ecran: Int
+
+    init() {
+        Self.dernier += 1
+        ecran = Self.dernier
+    }
+
+    func noter(_ moment: Moment, _ champ: Champ) {
+        guard Self.active else { return }
         let app =
             switch UIApplication.shared.applicationState {
             case .active: "active"
@@ -27,23 +37,10 @@ enum TraceDuFocus {
             @unknown default: "inconnue"
             }
         let fenetres = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-        let premier = fenetres.contains(where: portePremierRepondant) ? "oui" : "non"
+        let premier = fenetres.contains(where: Self.portePremierRepondant) ? "oui" : "non"
         NSLog(
-            "Trace du focus : %@ champ=%@ app=%@ premier=%@",  // langue : une ligne de journal, jamais affichée
-            moment.rawValue, champ.rawValue, app, premier)
-    }
-
-    /// L'apparition, puis un relevé après 1, 5 et 15 s : un focus jamais pris ne change rien, et
-    /// ne se verrait pas autrement.
-    static func suivre(_ champ: @escaping @MainActor () -> Champ) {
-        guard active else { return }
-        noter(.apparition, champ())
-        Task {
-            for attente in [1, 4, 10] {
-                try? await Task.sleep(for: .seconds(attente))
-                noter(.releve, champ())
-            }
-        }
+            "Trace du focus : %@ ecran=%d champ=%@ app=%@ premier=%@",  // langue : au journal, jamais affiché
+            moment.rawValue, ecran, champ.rawValue, app, premier)
     }
 
     private static func portePremierRepondant(_ vue: UIView) -> Bool {
@@ -51,12 +48,27 @@ enum TraceDuFocus {
     }
 }
 
-extension View {
-    /// Chaque changement du focus, et chaque arrivée du clavier.
-    func traceDuFocus(_ champ: TraceDuFocus.Champ) -> some View {
-        onChange(of: champ) { _, nouveau in TraceDuFocus.noter(.changement, nouveau) }
+/// Chaque changement du focus, chaque arrivée du clavier, la disparition de l'écran, et un relevé
+/// après 1, 5 et 15 s : un focus jamais pris ne change rien, et ne se verrait pas autrement.
+struct SuiviDuFocus: ViewModifier {
+    let trace: TraceDuFocus
+    let champ: TraceDuFocus.Champ
+    @State private var releves = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: champ) { _, nouveau in trace.noter(.changement, nouveau) }
+            .onChange(of: releves) { trace.noter(.releve, champ) }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-                TraceDuFocus.noter(.clavier, champ)
+                trace.noter(.clavier, champ)
+            }
+            .onDisappear { trace.noter(.disparition, champ) }
+            .task {
+                guard TraceDuFocus.active else { return }
+                for attente in [1, 4, 10] {
+                    guard (try? await Task.sleep(for: .seconds(attente))) != nil else { return }
+                    releves += 1
+                }
             }
     }
 }

@@ -30,7 +30,7 @@ import portee  # noqa: E402  (la liste des dossiers, #341)
 # -api-simulee… ; `Fixtures` les jeux de données servis par la simulation. Le
 # `simultaneousGesture` de SwiftUI n'est pas la simulation (#119).
 # `TraceDuFocus` : la trace des builds de test (#736), qui ne part pas davantage.
-SYMBOLE = re.compile(r"(?i:simul(?!taneous))|\bFixtures[A-Z]|\bTraceDuFocus\b")
+SYMBOLE = re.compile(r"(?i:simul(?!taneous))|\bFixtures[A-Z]|\b(?:Trace|Suivi)DuFocus\b")
 
 
 class NonRefermé(Exception):
@@ -84,7 +84,8 @@ def autotest() -> bool:
         "#if os(iOS)\nlet f = FixturesAcces.lus()\n#endif\n": 1,
         "#if DEBUG\n#endif\nextension ServiceSimule: X {}\n": 1,
         "let simultane = MagasinSimule()\n": 1,
-        "TraceDuFocus.noter(.clavier, .aucun)\n": 1,
+        "let trace = TraceDuFocus()\n": 1,
+        ".modifier(SuiviDuFocus(trace: trace, champ: .aucun))\n": 1,
         # Conformes.
         "#if DEBUG\nlet s = ServiceSimule()\n#endif\n": 0,
         "#if DEBUG\n#if os(iOS)\nlet f = FixturesAcces.lus()\n#endif\n#endif\n": 0,

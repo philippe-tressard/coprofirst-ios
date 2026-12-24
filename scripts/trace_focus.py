@@ -6,9 +6,10 @@
 Sur un runner lent, le curseur n'attend parfois pas dans le mot de passe ; le poste ne le reproduit
 pas. L'app le dit donc au journal du simulateur (`TraceDuFocus.swift`, Debug et `-api-simulee`).
 
-- `lire <journal>` — une ligne par ouverture de la connexion qui n'est pas saine, et ce qu'elle
-  veut dire (`SENS`) ; `--tout` : toutes. Une information : elle ne change jamais le verdict du
-  passage, et sort toujours en 0. Un journal illisible se dit INCONNU.
+- `lire <journal>` — une ligne par écran de connexion prérempli, et ce qu'elle veut dire (`SENS`),
+  pour les seuls lancements dont un écran est anormal (ses autres écrans compris : on y voit une
+  reconstruction) ; `--tout` : tous. Une information : elle ne change jamais le verdict du passage,
+  et sort toujours en 0. Un journal illisible se dit INCONNU.
 - `archive <dossier>` — les binaires d'un `.xcarchive` (ou d'une app) ne portent pas la trace.
   Sortie 0 absente ; 1 présente ; 2 (INCONNU) si le témoin, un texte que l'app livrée porte
   toujours, ne s'y trouve pas : rien n'a été lu.
@@ -24,14 +25,15 @@ import tempfile
 from datetime import datetime
 
 LIGNE = re.compile(
-    r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+).*?\[(\d+):.*?Trace du focus : (\w+) champ=(\w+) app=([\w-]+) premier=(\w+)")
-MARQUES = (b"Trace du focus", b"TraceDuFocus")
+    r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+).*?\[(\d+):.*?Trace du focus : (\w+) ecran=(\d+) champ=(\w+) app=([\w-]+) premier=(\w+)")
+MARQUES = (b"Trace du focus", b"TraceDuFocus", b"SuiviDuFocus")
 TEMOIN = b"connexion.motDePasse"
-JUGEABLE = 5.0  # secondes : le deuxième relevé ; avant, l'écran a pu être quitté
+JUGEABLE = 4.8  # secondes : le deuxième relevé, à 5 s de l'apparition ; avant, rien ne se juge
 
 SENS = {
     "sain": "le clavier est venu et le focus est resté",
-    "écran quitté tôt": "moins de 5 s : rien à juger",
+    "écran quitté tôt": "l'app a retiré cet écran avant 5 s ; un autre écran du même lancement l'a peut-être remplacé",
+    "app arrêtée tôt": "le lancement a fini avant 5 s : rien à juger",
     "focus déjà ailleurs": "un champ l'avait avant l'affectation : l'app n'y touche pas",
     "jamais affecté": "la tâche de 450 ms n'a pas repris : chercher un fil principal bloqué, pas le focus",
     "affecté, jamais pris": "SwiftUI a ignoré l'affectation : attendre l'état qui manquait (l'app active ?), pas un délai",
@@ -39,45 +41,42 @@ SENS = {
     "pris, sans clavier": "le focus est juste, le clavier du simulateur n'est pas venu : le test juge le système",
     "clavier venu, puis focus rendu": "normal après un envoi ; sinon, perdu après coup",
 }
-ORDINAIRES = {"sain", "écran quitté tôt", "focus déjà ailleurs", "clavier venu, puis focus rendu"}
+ORDINAIRES = {"sain", "écran quitté tôt", "app arrêtée tôt", "focus déjà ailleurs", "clavier venu, puis focus rendu"}
 
+#: (quand, moment, champ, état de l'app, un premier répondant ?)
 Evenement = tuple[datetime, str, str, str, str]
 
 
-def ouvertures(texte: str) -> list[list[Evenement]]:
-    """Les événements de chaque ouverture : un lancement (son pid), coupé à chaque apparition."""
-    par_pid: dict[str, list[list[Evenement]]] = {}
+def ouvertures(texte: str) -> list[tuple[str, list[Evenement]]]:
+    """Les événements de chaque écran prérempli : (pid du lancement, événements), dans l'ordre."""
+    ecrans: dict[tuple[str, str], list[Evenement]] = {}
     for ligne in texte.splitlines():
         lu = LIGNE.match(ligne)
-        if not lu:
-            continue
-        quand, pid, moment, champ, app, premier = lu.groups()
-        siennes = par_pid.setdefault(pid, [])
-        if moment == "apparition":
-            siennes.append([])
-        if siennes:  # avant toute apparition : une connexion sans courriel retenu, hors du sujet
-            siennes[-1].append((datetime.fromisoformat(quand), moment, champ, app, premier))
-    return sorted((o for siennes in par_pid.values() for o in siennes), key=lambda o: o[0][0])
+        if lu:
+            quand, pid, moment, ecran, champ, app, premier = lu.groups()
+            ecrans.setdefault((pid, ecran), []).append((datetime.fromisoformat(quand), moment, champ, app, premier))
+    # Sans `prevue`, la connexion n'est pas préremplie : le curseur n'y est pas attendu.
+    return sorted(((pid, e) for (pid, _), e in ecrans.items() if any(p[1] == "prevue" for p in e)),
+                  key=lambda o: o[1][0][0])
 
 
 def cas(ouverture: list[Evenement]) -> str:
     debut = ouverture[0][0]
-    releves = [e for e in ouverture if e[1] == "releve"]
-    affectation = next((e for e in ouverture if e[1] == "affectation"), None)
-    pris = any(e[1] == "changement" and e[2] == "motDePasse" for e in ouverture)
-    clavier = any(e[1] == "clavier" for e in ouverture)
-    tardif = bool(releves) and (releves[-1][0] - debut).total_seconds() >= JUGEABLE
+    vus = [e for e in ouverture if e[1] != "disparition"]
+    tardifs = [e for e in vus if e[1] == "releve" and (e[0] - debut).total_seconds() >= JUGEABLE]
+    affectation = next((e for e in vus if e[1] == "affectation"), None)
+    pris = any(e[1] == "changement" and e[2] == "motDePasse" for e in vus)
     if affectation and affectation[2] != "aucun":
         return "focus déjà ailleurs"
-    if clavier and pris:
-        return "clavier venu, puis focus rendu" if ouverture[-1][2] == "aucun" else "sain"
-    if not tardif:
-        return "écran quitté tôt"
+    if pris and any(e[1] == "clavier" for e in vus):
+        return "clavier venu, puis focus rendu" if vus[-1][2] == "aucun" else "sain"
+    if not tardifs:
+        return "écran quitté tôt" if len(vus) < len(ouverture) else "app arrêtée tôt"
     if not affectation:
         return "jamais affecté"
     if not pris:
         return "affecté, jamais pris"
-    return "pris, sans clavier" if releves[-1][2] == "motDePasse" else "pris puis perdu, sans clavier"
+    return "pris, sans clavier" if tardifs[-1][2] == "motDePasse" else "pris puis perdu, sans clavier"
 
 
 def raconter(ouverture: list[Evenement]) -> str:
@@ -93,7 +92,9 @@ def lire(journal: pathlib.Path, tout: bool) -> list[str]:
         texte = journal.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return [f"Focus de la connexion (#736) : INCONNU — journal illisible ({journal})"]
-    return [raconter(o) for o in ouvertures(texte) if tout or cas(o) not in ORDINAIRES]
+    lues = ouvertures(texte)
+    anormaux = {pid for pid, o in lues if cas(o) not in ORDINAIRES}
+    return [f"{raconter(o)} (lancement {pid})" for pid, o in lues if tout or pid in anormaux]
 
 
 def archive(dossier: pathlib.Path) -> tuple[int, str]:
@@ -116,31 +117,36 @@ def archive(dossier: pathlib.Path) -> tuple[int, str]:
 
 
 def autotest() -> bool:
-    def journal(*pas: tuple[float, str], pid: int = 7) -> str:
-        return "".join(f"2026-12-24 11:10:{s:06.3f} Df CoproFirst[{pid}:5be] (Foundation) Trace du focus : {suite}\n"
-                       for s, suite in pas)
-    apparu = (2.0, "apparition champ=aucun app=inactive premier=non")
+    def journal(*pas: tuple[float, str], pid: int = 7, ecran: int = 1) -> str:
+        return "".join(f"2026-12-24 11:10:{s:06.3f} Df CoproFirst[{pid}:5be] (Foundation) Trace du focus : "
+                       f"{suite.replace(' ', f' ecran={ecran} ', 1)}\n" for s, suite in pas)
+
+    def lus(texte: str) -> list[str]:
+        return [cas(o) for _, o in ouvertures(texte)]
+    prevue = (2.0, "prevue champ=aucun app=inactive premier=non")
     affecte = (2.5, "affectation champ=aucun app=active premier=non")
     pris = (2.6, "changement champ=motDePasse app=active premier=oui")
     clavier = (2.8, "clavier champ=motDePasse app=active premier=oui")
     reste = (7.1, "releve champ=motDePasse app=active premier=oui")
     vide = (7.1, "releve champ=aucun app=active premier=non")
+    parti = (3.1, "disparition champ=aucun app=active premier=non")
     attendus = {
-        "sain": journal(apparu, affecte, pris, clavier, reste),
-        "écran quitté tôt": journal(apparu, affecte, (3.0, "releve champ=aucun app=active premier=non")),
-        "focus déjà ailleurs": journal(apparu, (2.5, "affectation champ=courriel app=active premier=oui"), vide),
-        "jamais affecté": journal(apparu, vide),
-        "affecté, jamais pris": journal(apparu, affecte, vide),
-        "pris puis perdu, sans clavier": journal(apparu, affecte, pris, vide),
-        "pris, sans clavier": journal(apparu, affecte, pris, reste),
-        "clavier venu, puis focus rendu": journal(apparu, affecte, pris, clavier, vide),
+        "sain": journal(prevue, affecte, pris, clavier, reste),
+        "écran quitté tôt": journal(prevue, affecte, pris, parti),
+        "app arrêtée tôt": journal(prevue, affecte, (3.0, "releve champ=aucun app=active premier=non")),
+        "focus déjà ailleurs": journal(prevue, (2.5, "affectation champ=courriel app=active premier=oui"), vide),
+        "jamais affecté": journal(prevue, vide),
+        "affecté, jamais pris": journal(prevue, affecte, vide),
+        "pris puis perdu, sans clavier": journal(prevue, affecte, pris, vide),
+        "pris, sans clavier": journal(prevue, affecte, pris, reste),
+        "clavier venu, puis focus rendu": journal(prevue, affecte, pris, clavier, vide),
     }
     ok = set(attendus) == set(SENS) and ORDINAIRES <= set(SENS)
-    ok = ok and all([cas(o) for o in ouvertures(t)] == [nom] for nom, t in attendus.items())
-    # Deux lancements mêlés ne se confondent pas ; deux apparitions d'un même lancement se séparent.
-    meles = journal(apparu, affecte, vide) + journal(apparu, affecte, pris, clavier, reste, pid=8)
-    ok = ok and sorted(cas(o) for o in ouvertures(meles)) == ["affecté, jamais pris", "sain"]
-    ok = ok and len(ouvertures(journal(apparu, vide, apparu, vide))) == 2 and ouvertures(journal(pris)) == []
+    ok = ok and all(lus(t) == [nom] for nom, t in attendus.items())
+    # Deux écrans mêlés d'un même lancement ne se confondent pas ; un écran sans courriel retenu ne se juge pas.
+    remplace = journal(prevue, affecte, parti) + journal(prevue, affecte, vide, ecran=2)
+    ok = ok and lus(remplace) == ["écran quitté tôt", "affecté, jamais pris"] and lus(journal(pris, clavier)) == []
+    meles = remplace + journal(prevue, affecte, pris, clavier, reste, pid=8)
     with tempfile.TemporaryDirectory() as d:
         app = pathlib.Path(d) / "Products"
         ok = ok and archive(app)[0] == 2
@@ -155,7 +161,7 @@ def autotest() -> bool:
         j = pathlib.Path(d) / "j.log"
         ok = ok and "INCONNU" in lire(j, False)[0]
         j.write_text(meles, encoding="utf-8")
-        ok = ok and len(lire(j, False)) == 1 and len(lire(j, True)) == 2
+        ok = ok and len(lire(j, False)) == 2 and len(lire(j, True)) == 3
     return ok
 
 

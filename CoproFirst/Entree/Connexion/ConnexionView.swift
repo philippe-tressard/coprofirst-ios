@@ -24,6 +24,9 @@ struct ConnexionView: View {
     /// toujours avant le mot de passe (#82). Une autre adresse retombe sur la saisie.
     @State private var adresseAConfirmer: (adresse: URL, origine: OrigineAdresse)?
     @FocusState private var champ: Champ?
+    #if DEBUG
+    @State private var trace = TraceDuFocus()
+    #endif
 
     private enum Champ { case email, motDePasse }
 
@@ -144,7 +147,7 @@ struct ConnexionView: View {
         .task(id: parcours.reconnue?.adresse) { await relirePourLaPasskey() }
         .onAppear(perform: preremplir)
         #if DEBUG
-        .traceDuFocus(champTrace)
+        .modifier(SuiviDuFocus(trace: trace, champ: champTrace))
         #endif
     }
 
@@ -194,13 +197,13 @@ struct ConnexionView: View {
         email = preremplissage.email.isEmpty ? retenu : preremplissage.email
         guard installation != nil, !email.isEmpty else { return }
         #if DEBUG
-        TraceDuFocus.suivre { champTrace }
+        trace.noter(.prevue, champTrace)
         #endif
         Task {
             // Le champ ne prend le focus qu'une fois l'écran posé (poussé ou racine).
             try? await Task.sleep(for: .milliseconds(450))
             #if DEBUG
-            TraceDuFocus.noter(.affectation, champTrace)
+            trace.noter(.affectation, champTrace)
             #endif
             // Une résidence ouverte : cet écran n'est plus que celui que l'entrée reconstruit derrière
             // elle après une connexion réussie — il ne prend pas le focus (#787).
