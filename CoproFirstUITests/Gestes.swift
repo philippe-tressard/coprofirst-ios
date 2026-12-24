@@ -424,12 +424,13 @@ extension XCUIApplication {
     /// sort. Le centre du × d'un prestataire tombait à côté : la feuille se fermait sans rien retirer (#776).
     /// Sur l'iPhone, une feuille descend jusqu'en bas : aucune requête de plus.
     private func dansSaListe(_ element: XCUIElement) -> CGRect {
-        guard frame.width >= Attente.fenetreLarge, element.exists, !element.identifier.isEmpty else { return frame }
+        let ecran = frame
+        guard ecran.width >= Attente.fenetreLarge, element.exists, !element.identifier.isEmpty else { return ecran }
         let types = [XCUIElement.ElementType.collectionView, .scrollView, .table].map(\.rawValue)
         let liste = descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", types))
             .containing(.any, identifier: element.identifier).firstMatch
         // La sienne, pas celle d'un homonyme (l'autre colonne, l'écran sous la feuille) : lu, jamais supposé.
-        return liste.exists && porte(liste, element) ? frame.intersection(liste.frame) : frame
+        return liste.exists && porte(liste, element) ? ecran.intersection(liste.frame) : ecran
     }
 
     /// `element` est-il porté par le clavier ouvert (`Attente.porte`, #590) : une touche, son
