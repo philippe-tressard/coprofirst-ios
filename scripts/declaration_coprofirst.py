@@ -133,10 +133,11 @@ def juger(lues: Declarations | None, raison: str, etiquette: str, plancher: str,
     return OK, f"{etiquette} déclarée : plancher {plancher}, commit {sha[:7]}, à étiqueter avant le {echeance}"
 
 
-def a_proposer(etat: str, porte: str | None, sha: str) -> bool:
-    """Une déclaration ne se propose que pour une version pas encore étiquetée ailleurs : sinon
-    le texte réécrirait l'entrée de la version en magasin, à un autre plancher."""
-    return etat == ROUGE and porte in (None, sha)
+def a_proposer(etat: str, clone: str, porte: str | None, sha: str) -> bool:
+    """Une déclaration ne se propose que pour une version pas encore étiquetée ailleurs (sinon
+    le texte réécrirait l'entrée de la version en magasin, à un autre plancher), et sur un clone
+    jugé bon (sinon le commit proposé n'est pas celui qui se soumettra)."""
+    return etat == ROUGE and clone == OK and porte in (None, sha)
 
 
 def a_declarer(etiquette: str, plancher: str, sha: str, greffes: dict | None = None) -> str:
@@ -148,7 +149,7 @@ def a_declarer(etiquette: str, plancher: str, sha: str, greffes: dict | None = N
     return (f"→ À déclarer dans {DEPOT}, sur main, AVANT l'étiquette : « contrat figé de {APP} {version} "
             f"au plancher {plancher} » — son entrée dans `EN_CIRCULATION` (étiquette {etiquette}), son "
             f"contrat figé et ses greffes (`--figer-greffes`{' — ' + routes if routes else ''}), puis une "
-            f"`Annonce` (app/contrat/annonces.py) : {APP}, {etiquette}, commit {sha}, le jour. "
+            f"`Annonce` (app/contrat/annonces.py) : {APP}, {etiquette}, commit {sha} (celui de l'archive), le jour. "
             "L'étiquette se pose ensuite sur ce même commit, sous le délai d'annonces.py.")
 
 
@@ -199,8 +200,10 @@ def autotest() -> int:
             pass
     for etat, porte, attendu in [(ROUGE, None, True), (ROUGE, a, True), (ROUGE, b, False),
                                  (OK, None, False), (INCONNU, None, False)]:
-        if a_proposer(etat, porte, a) != attendu:
+        if a_proposer(etat, OK, porte, a) != attendu:
             rate.append(f"à proposer {etat} porte={porte and porte[:7]} : {attendu} attendu")
+    if a_proposer(ROUGE, ROUGE, None, a):
+        rate.append("à proposer sur un clone refusé : rien attendu")
     texte = a_declarer("v1.5.0", "v4.0.0", a, {"p": ("v4.6.0", "quoi", ("/x", "/y"))})
     if not all(m in texte for m in ("coprofirst-ios 1.5 au plancher v4.0.0", "EN_CIRCULATION", "v1.5.0",
                                     "--figer-greffes", "v4.6.0 : /x, /y", "`Annonce`", a)):

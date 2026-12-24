@@ -190,7 +190,8 @@ def etiqueter(etiquette: str, sha: str, relire=juger_declaration, faire=lancer) 
     if etat != OK:
         return (1 if etat == ROUGE else 2), f"{etat} étiquette {etiquette} non posée : {detail}"
     code, texte = faire("git", "tag", "-a", etiquette, sha, "-m", f"Version {etiquette[1:]} soumise (contrôle #205)")
-    code = code or faire("git", "push", "origin", etiquette)[0]
+    if code == 0:
+        code, texte = faire("git", "push", "origin", etiquette)
     return (0, f"Étiquette {etiquette} posée et poussée.") if code == 0 else (1, f"❌ étiquette : {texte}")
 
 
@@ -324,6 +325,10 @@ def autotest() -> int:
         code, _ = etiqueter("v1.5.0", a, lambda *_: (etat, "x"), lambda *c: (jouees.append(c), (0, ""))[1])
         if (code, len(jouees)) != (attendu, commandes):
             rate.append(f"étiquette sur {etat} : sortie {code}, {len(jouees)} commandes")
+    code, texte = etiqueter("v1.5.0", a, lambda *_: (OK, "x"),
+                            lambda *c: (1, "refusé par origin") if c[1] == "push" else (0, ""))
+    if code != 1 or "refusé par origin" not in texte:
+        rate.append(f"poussée refusée : son erreur est attendue, {code} {texte}")
     for etats, attendu in [([OK, OK], 0), ([OK, INCONNU], 2), ([INCONNU, ROUGE], 1), ([], 2)]:
         if verdict([("x", e, "") for e in etats]) != attendu:
             rate.append(f"verdict {etats} : {attendu} attendu")
@@ -358,8 +363,9 @@ def main() -> int:
     if sortie == 0 and args.etiqueter and etiquette:
         sortie, compte_rendu = etiqueter(etiquette, sha)
         lignes.append(compte_rendu)
-    etat = next((e for n, e, _ in faites if n == "déclaration coprofirst"), None)
-    if etiquette and coprofirst.a_proposer(etat, porteur(etiquette), sha):
+    etats = {n: e for n, e, _ in faites}
+    if etiquette and coprofirst.a_proposer(etats.get("déclaration coprofirst"), etats.get("clone"),
+                                           porteur(etiquette), sha):
         lignes.append(coprofirst.a_declarer(etiquette, _plancher.VERSION, sha))
     lignes.append("Parité avec l'Android : une occasion de sortir ensemble, pas une condition (18/11/2026) — "
                   "matrice coprofirst-android#12.")
