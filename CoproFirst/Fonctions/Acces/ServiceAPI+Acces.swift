@@ -150,15 +150,7 @@ extension ServiceAPI: ServiceAcces {
     }
 
     func recupererAcces(bail: Int, dans installation: Installation) async throws -> [AccesDetenu] {
-        let sortie = try await appeler {
-            try await client(installation.adresse).postBailleurBauxBailIdRecupererAcces(
-                path: .init(bailId: bail))
-        }
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map(AccesDetenu.init)
-        case .unprocessableContent: throw ErreurService.inattendue(422)
-        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
-        }
+        try await recuperer(nil, bail: bail, dans: installation).map(AccesDetenu.init)
     }
 }
 

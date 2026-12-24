@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 #
 # CI : garde-fous du dépôt et REUSE (Linux) ; UN build de l'app iPhone (#408, #461), que jouent
-# les tests unitaires (avec SwiftLint), l'échantillon iPad et les tests d'interface en six lots ;
+# les tests unitaires (avec SwiftLint), l'échantillon iPad et les tests d'interface en sept lots ;
 # l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui ne
 # touche que la documentation ou l'outillage hors build n'occupe aucun exécutant macOS (#204, #486) ;
 # une PR d'une seule cible (Apple TV, montre, iPhone) ne joue que ses jobs (#459).
@@ -213,7 +213,7 @@ jobs:
         uses: ./.github/actions/alerte-rouge
 
   construire:
-    # Un build pour les six lots d'interface (#408, option A de #397) : chacun construisait l'app
+    # Un build pour tous les lots d'interface (#408, option A de #397) : chacun construisait l'app
     # lui-même, ~16 min hors tests sur 42 (lot 4 de 45492408940), six builds identiques par
     # exécution. Les produits passent aux lots en archive tar (l'artefact perd les bits
     # d'exécution) ; la relance d'un lot reprend l'artefact de son exécution, et un build rejoué
@@ -267,44 +267,45 @@ jobs:
         ${{ github.event_name == 'push' && format('ci-interface-main-{0}', matrix.lot)
         || format('ci-interface-{0}-{1}', github.run_id, matrix.lot) }}
       cancel-in-progress: false
-    # Les tests d'interface font ~204 min en médiane (23/12/2026) : six lots, chacun sous BUDGET_LOT.
+    # Les tests d'interface font ~212 min en médiane (23/12/2026) : sept lots, chacun sous BUDGET_LOT.
     timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        lot: [1, 2, 3, 4, 5, 6]
+        lot: [1, 2, 3, 4, 5, 6, 7]
     env:
-      # Les lots 1 à 5, nommés classe par classe ; le DERNIER lot joue TOUT le reste — une
+      # Les lots 1 à 6, nommés classe par classe ; le DERNIER lot joue TOUT le reste — une
       # classe neuve y tombe d'office, aucune n'est oubliée. Les classes de l'iPad seul
       # (BarreLaterale, ListeEtFiche, Carnet) restent au dernier lot, où l'iPhone les saute :
       # elles se jouent dans l'échantillon iPad (job echantillons), que verifier-ci.py tient (#350).
       # Répartis sur la MÉDIANE de chaque classe (somme des médianes par lot), lue dans les
       # journaux de cinq runs verts du 23/12/2026 (un test neuf : sa durée au poste × 2,25, le
-      # rapport mesuré) : 36, 34, 32, 34, 34 et 33 min. Le lot 6 montait à 46, coupé sur la PR 769 :
-      # il recevait d'office les classes neuves de l'Espace CS (#749). FichesCSUITests et
-      # ReclassementUITests passent au lot 1, SondageUITests au lot 2, MessagesAffaireUITests au
-      # lot 4 ; l'équilibre se juge chaque jour (scripts/equilibre_lots.py). Avant : git log -L.
+      # rapport mesuré) : 30, 30, 30, 31, 32, 31 et 30 min. À six lots, les plus lourds montaient à
+      # 36 et le dernier, qui reçoit d'office les classes neuves, avait été coupé à 46 sur la PR 769
+      # (#749) ; un septième rend la marge (#770). L'équilibre se juge chaque jour
+      # (scripts/equilibre_lots.py). Avant : git log -L.
       # Un lot ajouté = une entrée de la matrice et un LOT_ de plus (#243).
       LOT_1: >-
-        SuppressionCompteUITests DelegationsCSUITests NatureUITests LiensUITests EcheanceUITests
-        AffairesUITests FichesCSUITests ReclassementUITests
+        AffairesUITests DelegationsCSUITests FichesCSUITests EcheanceUITests LiensUITests
+        NatureUITests
       LOT_2: >-
-        SaisieAffaireUITests GrandTexteUITests ConfirmationHoteUITests
-        LogoResidenceUITests PiecesJointesUITests TelevisionsUITests ApercusSaisieUITests
-        SondageUITests
+        SaisieAffaireUITests ApercusSaisieUITests TelevisionsUITests GrandTexteUITests
+        ConfirmationHoteUITests LogoResidenceUITests PiecesJointesUITests
       LOT_3: >-
-        CartesDuFilUITests ParcoursUITests PushUITests VitrineUITests AccesUITests
+        AccesUITests ParcoursUITests PushUITests ResidenceUITests VitrineUITests
       LOT_4: >-
-        AdminUITests HistoriqueUITests AvisReglementUITests RetourUITests ProtectionUITests
-        ModerationUITests PasskeyUITests MessagesAffaireUITests
+        AdminUITests HistoriqueUITests AvisReglementUITests MessagesAffaireUITests
+        ReclassementUITests RetourUITests ProtectionUITests
       LOT_5: >-
-        PrestatairesUITests HorsLigneUITests ResidenceUITests ConnexionUITests EspaceCSUITests
-        PrestatairesAffaireUITests
+        PrestatairesUITests PrestatairesAffaireUITests EspaceCSUITests SuppressionCompteUITests
+        PasskeyUITests
+      LOT_6: >-
+        BauxCSUITests CartesDuFilUITests SondageUITests
       # Minutes de l'étape de tests : sous le plafond du job (70), pour qu'un lot qui grossit
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les tests, plus 5 à 7 min de mise en route (simulateur, app et
       # runner installés). Un runner lent étire les tests d'un lot jusqu'à 1,47 fois (#326) :
-      # 1,47 × 36 + 7 ≈ 60 pour le lot le plus lourd, sous 62, qui laisse 8 min sous la coupure
+      # 1,47 × 32 + 7 ≈ 54 pour le lot le plus lourd, sous 62, qui laisse 8 min sous la coupure
       # pour que le bilan s'écrive. Les lots ne ralentissent pas ensemble dans un même run
       # (#412) : un dépassement nomme d'abord un lot trop lourd, à rééquilibrer ici.
       BUDGET_LOT: 62

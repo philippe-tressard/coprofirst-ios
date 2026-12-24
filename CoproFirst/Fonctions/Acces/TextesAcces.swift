@@ -41,6 +41,13 @@ enum TextesAcces {
         Langue.texte("Les questions sur votre location se répondent sur le site de la résidence.")
     }
     static var proprietaire: String { Langue.texte("🏢 Propriétaire :") }
+    // Ses baux, par propriétaire (`LotsLocataire`, contrat 4.5.0, #767)
+    static var votreProprietaire: String { Langue.texte("Votre propriétaire") }
+    static var proprietaireSansCompte: String { Langue.texte("Propriétaire sans compte") }
+    static var bailIllisible: String { Langue.texte("Impossible de charger votre bail") }
+    static var aucunBadgeConfie: String {
+        Langue.texte("Aucun Vigik ni télécommande ne vous a été confié pour ce lot.")
+    }
     static var charges: String { Langue.texte("Mes charges selon le règlement") }
     /// L'app ne porte pas ce tableau : il est calculé dans le front du site
     /// (`charges-lots.ts`), et le coprofirst#2507 demande à l'API de le servir.
@@ -85,8 +92,8 @@ enum TextesAcces {
     static var accesRecuperes: String { Langue.texte("Accès récupérés") }
     static var aucunARecuperer: String { Langue.texte("Aucun accès à récupérer pour ce bail") }
     /// L'avis suit la réponse : « Accès récupérés » ne se dit pas quand rien n'est revenu (coprofirst#3962).
-    static func recuperes(_ n: Int) -> PhraseAvis {
-        n > 0 ? PhraseAvis(texte: accesRecuperes) : PhraseAvis(texte: aucunARecuperer, ton: .warning)
+    static func recuperes(_ n: Int, reussite: String = accesRecuperes) -> PhraseAvis {
+        n > 0 ? PhraseAvis(texte: reussite) : PhraseAvis(texte: aucunARecuperer, ton: .warning)
     }
     /// Une clé par nombre : l'anglais a son pluriel, le français reste le même.
     static func accesConfiesCompte(_ n: Int) -> String {

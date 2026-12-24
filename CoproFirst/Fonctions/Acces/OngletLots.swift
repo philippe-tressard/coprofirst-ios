@@ -7,6 +7,9 @@ import SwiftUI
 /// (`mon-lot/+page.svelte`) — locataire, bailleur, ou la vue de tous les autres.
 struct OngletLots: View {
     let etat: EtatAcces
+    let installation: Installation
+    let service: any ServiceAcces
+    let relire: () async -> Void
 
     var body: some View {
         if etat.lots.isEmpty && !etat.droits.locataire {
@@ -15,7 +18,9 @@ struct OngletLots: View {
                 texte: "\(TextesAcces.aucunLotDetail)\n\n\(TextesAcces.aucunLotAide)",
                 pictogramme: "house")
         } else if etat.droits.locataire {
-            LotsDuLocataire(bail: etat.bail, lots: etat.lots)
+            LotsDuLocataire(
+                locations: etat.locations, bail: etat.bail, lots: etat.lots,
+                historiques: HistoriquesDesBaux(service, vusPar: .locataire, dans: installation), relire: relire)
         } else if etat.droits.bailleur {
             LotsDuBailleur(lots: etat.lots, bauxActifs: etat.bauxActifs)
         } else {
@@ -25,7 +30,7 @@ struct OngletLots: View {
 }
 
 /// La note qui tient la place du tableau des charges (calculé dans le front du site).
-private struct ChargesSurLeSite: View {
+struct ChargesSurLeSite: View {
     var body: some View {
         NoteAcces(titre: TextesAcces.charges, texte: TextesAcces.chargesSurLeSite, pictogramme: "chart.pie")
     }
@@ -81,71 +86,6 @@ struct LotsStandard: View {
     private var selection: LotDuCompte? { lots.first { $0.id == choisi } ?? lots.first }
 }
 
-/// Vue locataire (`LotsLocataire.svelte`) : le lot loué par bail, puis ses lots.
-struct LotsDuLocataire: View {
-    let bail: BailDuLocataire?
-    let lots: [LotDuCompte]
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        let loues = lots.filter(\.loue)
-        let possedes = lots.filter { !$0.loue }
-        VStack(alignment: .leading, spacing: 12) {
-            if let bail {
-                Intertitre(titre: TextesAcces.lotLoue)
-                carteDuBail(bail)
-            } else if loues.isEmpty {
-                NoteAcces(
-                    titre: TextesAcces.aucunBailActif,
-                    texte: "\(TextesAcces.aucunBailActifAide)\n\n\(TextesAcces.questionsLocationSurLeSite)",
-                    pictogramme: "key")
-            }
-            if bail == nil, !loues.isEmpty {
-                Intertitre(titre: TextesAcces.lotsLoues, compte: loues.count)
-                ForEach(loues) { CarteLot(lot: $0) }
-            }
-            if !possedes.isEmpty {
-                Intertitre(titre: TextesAcces.lotsEnPropriete, compte: possedes.count)
-                ChargesSurLeSite()
-                ForEach(possedes) { CarteLot(lot: $0) }
-            }
-        }
-    }
-
-    private func carteDuBail(_ bail: BailDuLocataire) -> some View {
-        let lot = LotDuCompte(
-            id: bail.id, numero: bail.lotNumero ?? FormatsDuSite.tiret, type: bail.lotType,
-            typeAppartement: bail.lotTypeAppartement, etage: bail.lotEtage, superficie: bail.lotSuperficie,
-            batimentNom: bail.lotBatimentNom, etageLibelle: bail.lotEtageLibelle, nomServi: bail.lotNom)
-        var apres = [(Langue.texte("Entrée"), EntreeDuBail.lue(bail.dateEntree, connue: bail.entreeConnue))]
-        if bail.dateSortiePrevue != nil {
-            apres.append((Langue.texte("Sortie prévue"), FormatsDuSite.dateCourte(bail.dateSortiePrevue)))
-        }
-        let statut = LibellesAcces.statutBail(bail.statut)
-        let proprietaire = bail.nomBailleur
-        return Carte {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(lot.intitule).font(.headline).foregroundStyle(palette.text)
-                    Spacer(minLength: 8)
-                    PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
-                }
-                CaracteristiquesDuLot(
-                    lot: lot, avant: [(Langue.texte("Bâtiment"), bail.lotBatimentNom ?? FormatsDuSite.tiret)])
-                ForEach(Array(apres.enumerated()), id: \.offset) { _, ligne in
-                    LigneFiche(libelle: ligne.0, valeur: ligne.1)
-                }
-                if proprietaire != FormatsDuSite.tiret {
-                    Divider()
-                    CoordonneesView(
-                        titre: "\(TextesAcces.proprietaire) \(proprietaire)", email: bail.bailleurEmail,
-                        telephone: bail.bailleurTelephone)
-                }
-            }
-        }
-    }
-}
-
 /// Vue bailleur (`LotsBailleur.svelte`) : ses lots, occupés ou vacants, et ses locataires.
 struct LotsDuBailleur: View {
     let lots: [LotDuCompte]
@@ -175,7 +115,7 @@ struct LotsDuBailleur: View {
             if !groupes.isEmpty {
                 Intertitre(titre: TextesAcces.locataires, compte: groupes.count)
                 ForEach(groupes, id: \.cle) { groupe in
-                    CarteDeLocataire(groupe: groupe, rendu: .bailleur) { bail in
+                    CarteDeBaux(locataire: groupe, rendu: .bailleur) { bail in
                         PeriodeDuBail(bail: bail, lot: lots.first { $0.id == bail.lotId })
                     }
                 }
@@ -215,27 +155,6 @@ private struct PeriodeDuBail: View {
             texte += Separateur.point + Langue.texte("Sortie prévue \(sortie)")
         }
         return texte
-    }
-}
-
-/// Le regroupement des baux par locataire, comme le site le fait (`parPersonne`) : un bloc par
-/// personne, ses lots dedans (`Bail.cleLocataire`).
-enum GroupesDeBaux {
-    struct Groupe: Hashable {
-        let cle: String
-        var baux: [Bail]
-    }
-
-    static func parLocataire(_ baux: [Bail]) -> [Groupe] {
-        var groupes: [Groupe] = []
-        for bail in baux {
-            if let i = groupes.firstIndex(where: { $0.cle == bail.cleLocataire }) {
-                groupes[i].baux.append(bail)
-            } else {
-                groupes.append(Groupe(cle: bail.cleLocataire, baux: [bail]))
-            }
-        }
-        return groupes
     }
 }
 

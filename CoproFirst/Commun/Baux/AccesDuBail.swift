@@ -3,18 +3,21 @@
 
 import Foundation
 
-/// Les badges et télécommandes d'un bail (#754, coprofirst#3934) : ceux du lot, que le conseil confie et
-/// reprend tant qu'aucun copropriétaire n'y est inscrit, et l'historique que lisent le conseil et le
-/// bailleur. Routes au-dessus du plancher, derrière `VersionContrat.accesDuBail` (contrat 3.36.0) ; le
-/// serveur reste le juge.
+/// Les badges et télécommandes d'un bail (#754, #770, coprofirst#3934) : le bailleur confie et reprend les siens,
+/// de TOUS ses lots ; le conseil, ceux du lot, tant qu'aucun copropriétaire n'y est inscrit. Chacun par ses routes
+/// (`acces-bail.ts` du site), derrière `VersionContrat.accesDuBail` (contrat 3.36.0) ; le serveur reste le juge.
+/// Un geste rend les badges PARTIS : l'avis suit la réponse, jamais la demande (coprofirst#3962).
 protocol ServiceAccesDuBail: Sendable {
-    /// GET /bailleur/arrivants/{bail_id}/acces : les badges du lot, et ce qui les rend transférables.
-    func accesDuLot(bail: Int, dans installation: Installation) async throws -> [AccesDuBail]
-    /// POST /bailleur/arrivants/{bail_id}/remettre-acces : les confier au locataire.
-    func remettre(_ badges: BadgesDesignes, bail: Int, dans installation: Installation) async throws
-    /// POST /bailleur/arrivants/{bail_id}/rendre-acces : les reprendre ; `nil`, TOUS ceux du bail. Rend ceux
-    /// qui sont REVENUS : l'avis suit la réponse (coprofirst#3962).
-    func rendre(_ badges: BadgesDesignes?, bail: Int, dans installation: Installation) async throws -> [AccesDuBail]
+    /// GET /bailleur/baux/{bail_id}/acces, ou …/arrivants/… (conseil) : les badges, et ce qui les rend transférables.
+    func acces(bail: Int, vuPar lecteur: LecteurDuBail, dans installation: Installation) async throws
+        -> [AccesDuBail]
+    /// POST …/baux/{bail_id}/transferer-acces, ou …/arrivants/{bail_id}/remettre-acces : les confier au locataire.
+    func remettre(_ badges: BadgesDesignes, bail: Int, par lecteur: LecteurDuBail, dans installation: Installation)
+        async throws -> [AccesDuBail]
+    /// POST …/baux/{bail_id}/recuperer-acces, ou …/arrivants/{bail_id}/rendre-acces : les reprendre ; `nil`, TOUS
+    /// ceux du bail.
+    func rendre(_ badges: BadgesDesignes?, bail: Int, par lecteur: LecteurDuBail, dans installation: Installation)
+        async throws -> [AccesDuBail]
     /// GET /bailleur/acces-des-baux, ou …-du-conseil : ceux de tous les baux en cours, par bail, en UNE lecture
     /// (porte `VersionContrat.badgesDesBaux`, contrat 3.41.0, #756).
     func badgesDesBaux(vusPar lecteur: LecteurDuBail, dans installation: Installation) async throws
@@ -24,8 +27,17 @@ protocol ServiceAccesDuBail: Sendable {
         -> [RemiseAcces]
 }
 
-/// Qui lit les badges d'un bail : l'ÉCRAN le dit, jamais le rôle de qui regarde.
-enum LecteurDuBail: Sendable { case conseil, bailleur }
+/// Qui tient les badges d'un bail : l'ÉCRAN le dit, jamais le rôle de qui regarde.
+enum LecteurDuBail: CaseIterable, Sendable {
+    case conseil, bailleur
+
+    /// Il remet et reprend les badges de ce bail (`peutConfier` du site) : le bailleur, ceux de ses baux en cours ;
+    /// le conseil, tant qu'aucun copropriétaire n'est inscrit sur le lot (`acces_par_le_conseil`, servi). Sinon, il
+    /// les lit.
+    func decide(_ bail: Bail) -> Bool {
+        bail.enCours && (self == .bailleur || bail.accesParLeConseil)
+    }
+}
 
 /// Un badge ou une télécommande, candidat pour un bail (`AccesOut`).
 struct AccesDuBail: Hashable, Sendable, Identifiable {
@@ -137,6 +149,22 @@ struct ChoixDesAcces: Hashable, Sendable {
         retenus.formSymmetricDifference([acces.id])
     }
 
+    /// Les lots d'où viennent les badges, dans l'ordre de la liste : « Filtrer lots source », dès deux lots.
+    var lotsSource: [LotSource] {
+        var vus: Set<Int> = []
+        return liste.compactMap { acces in
+            guard let lot = acces.lotId, vus.insert(lot).inserted else { return nil }
+            return LotSource(id: lot, libelle: acces.lot ?? FormatsDuSite.tiret)
+        }
+    }
+
+    /// Ceux des lots `filtres`, tous si aucun ne l'est. Le filtre CACHE, il ne décoche pas : ce qui est retenu part,
+    /// montré ou non.
+    func visibles(_ filtres: Set<Int>) -> [AccesDuBail] {
+        let retenus = filtres.intersection(lotsSource.map(\.id))
+        return retenus.isEmpty ? liste : liste.filter { $0.lotId.map(retenus.contains) ?? false }
+    }
+
     var aTransferer: [AccesDuBail] { liste.filter { retenus.contains($0.id) && !$0.chezLocataire } }
     var aRecuperer: [AccesDuBail] { liste.filter { retenus.contains($0.id) && $0.chezLocataire } }
     /// « Tout récupérer » : un badge au moins se rend — l'ensemble que le serveur reprend —, et le conseil en
@@ -145,9 +173,20 @@ struct ChoixDesAcces: Hashable, Sendable {
     var recommandes: Bool { liste.contains { retenable($0) && $0.recommande } }
 }
 
+/// Un lot d'où viennent des badges, dans le filtre de la feuille des accès.
+struct LotSource: Hashable, Sendable, Identifiable {
+    let id: Int
+    let libelle: String
+}
+
 /// Les mots des badges d'un bail : ceux du site (`ModaleAccesBail`, `BadgesDuBail`, `HistoriqueAccesBail`).
 enum TextesAccesDuBail {
     static var acces: String { Langue.texte("🔑 Accès") }
+    static var auto: String { Langue.texte("🪄 Auto") }
+    static var autoAide: String { Langue.texte("Affecter automatiquement les accès recommandés") }
+    static var rienAAffecter: String { Langue.texte("Aucun accès à affecter automatiquement") }
+    static var filtrerLesLots: String { Langue.texte("Filtrer lots source :") }
+    static var aucunRemis: String { Langue.texte("Aucun accès remis : la liste a changé") }
     static func titre(_ nom: String) -> String { Langue.texte("Accès") + Separateur.tiret + nom }
     static var leCoproprietaireDecide: String {
         Langue.texte("Un copropriétaire est inscrit sur ce lot : il décide seul de ses badges.")
@@ -165,7 +204,22 @@ enum TextesAccesDuBail {
     static var toutRecupererQuestion: String {
         Langue.texte("Récupérer tous les accès confiés au locataire pour ce bail ?")
     }
-    static var transferes: String { Langue.texte("Accès transférés au locataire") }
+    /// « Transférer (n) » : ce que le serveur dit parti.
+    static func transferes(_ n: Int) -> PhraseAvis {
+        remis(n, reussite: Langue.texte("Accès transférés au locataire"))
+    }
+    /// « 🪄 Auto ». Une clé par nombre : l'anglais a son pluriel.
+    static func affectes(_ n: Int) -> PhraseAvis {
+        remis(
+            n,
+            reussite: n > 1
+                ? Langue.texte("\(String(n)) accès affectés automatiquement")
+                : Langue.texte("\(String(n)) accès affecté automatiquement"))
+    }
+    /// Rien n'est parti : la liste a changé depuis sa lecture, une réussite ne se dit pas.
+    static func remis(_ n: Int, reussite: String) -> PhraseAvis {
+        n > 0 ? PhraseAvis(texte: reussite) : PhraseAvis(texte: aucunRemis, ton: .warning)
+    }
     static var badges: String { Langue.texte("Vigik et télécommandes") }
     static var illisibles: String { Langue.texte("Impossible de lire les badges de ce lot.") }
     static var remettre: String { Langue.texte("Remettre au locataire") }

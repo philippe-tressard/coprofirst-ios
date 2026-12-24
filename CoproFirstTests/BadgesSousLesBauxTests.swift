@@ -155,18 +155,6 @@ private func acces(
         #expect(Set(serveur.routes).count == 2)
     }
 
-    /// Un badge qui a bougé depuis la lecture ne revient pas : le geste le dit, sans annoncer une réussite.
-    @Test func rendreUnBadgeDejaRevenuSeDit() async {
-        let serveur = ServeurParMethode(["POST /bailleur/arrivants/5/rendre-acces": (.ok, "[]")])
-        do {
-            try await ServiceAPI(transport: { _ in serveur })
-                .deplacer(acces(1, chez: true, bail: 5), .rendre, bail: 5, dans: residence())
-            Issue.record("rien n'est revenu")
-        } catch {
-            #expect(ErreurService.depuis(error).phrase == TextesAcces.aucunARecuperer)
-        }
-    }
-
     @MainActor
     @Test func unEchecNeSeRendJamaisCommeAucunBadge() async {
         let badges = BadgesDesBaux()

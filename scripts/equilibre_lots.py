@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 """L'équilibre des lots d'interface (#610) : leurs durées sur les dernières exécutions vertes.
 
-Les six lots de `ci.yml` se répartissent à la main sur la médiane de chaque classe, et la même
+Les lots de `ci.yml` se répartissent à la main sur la médiane de chaque classe, et la même
 notion s'est défaite quatre fois (#243, #301, #492, #610) : une classe neuve tombe d'office au
 dernier lot, une classe grossit, et rien ne le dit tant qu'un lot n'est pas coupé. Ce juge, joué
 chaque jour par `.github/workflows/sante-main.yml`, lit la durée de l'étape de tests de chaque
@@ -73,7 +73,10 @@ def minutes(etape: dict) -> float | None:
 
 
 def durees(executions: list[dict]) -> tuple[dict[int, list[float]], int | None]:
-    """Les minutes de l'étape de tests par lot, et le nombre de lots déclaré par les noms."""
+    """Les minutes de l'étape de tests par lot, et le nombre de lots déclaré par les noms.
+
+    Les exécutions vont de la plus récente à la plus ancienne : au premier changement du nombre de lots
+    (six puis sept, #770), les plus anciennes ne se comparent plus et ne comptent pas."""
     par_lot: dict[int, list[float]] = {}
     total = None
     for execution in executions[:FENETRE]:
@@ -81,7 +84,9 @@ def durees(executions: list[dict]) -> tuple[dict[int, list[float]], int | None]:
             nom = JOB.match(job.get("name", ""))
             if not nom or job.get("conclusion") != "success":
                 continue
-            total = int(nom.group(2))
+            total = total or int(nom.group(2))
+            if int(nom.group(2)) != total:
+                return par_lot, total
             etape = next((e for e in job.get("steps", []) if e.get("name", "").startswith(ETAPE)), None)
             duree = minutes(etape) if etape else None
             if duree is not None:
@@ -116,7 +121,7 @@ def rapport(b: Bilan) -> str:
               f"vertes de `ci.yml` sur `main` (budget {b.budget} min) — verdict : {b.verdict}.", "",
               f"{b.raison}.", "", "| Lot | Médiane (min) | Pire (min) |", "|---|---|---|"]
     lignes += [f"| {lot} | {b.medianes[lot]} | {b.maximums[lot]} |" for lot in b.medianes]
-    lignes += ["", "Rééquilibrer `LOT_1` à `LOT_5` de `ci.yml` sur la médiane de chaque classe, lue dans les "
+    lignes += ["", "Rééquilibrer les `LOT_` de `ci.yml` sur la médiane de chaque classe, lue dans les "
                "journaux de dix exécutions vertes, et redater le commentaire de répartition (#243, #610)."]
     return "\n".join(lignes) + "\n"
 
@@ -136,6 +141,11 @@ def autotest() -> bool:
     cas = [
         (bilan(egal, 62, False), ("vert", "rien")),
         (bilan(egal, 62, True), ("vert", "fermer")),
+        # Un lot de plus (#770) : les exécutions d'avant ne se mêlent pas aux nouvelles, ni pour juger
+        # ni pour atteindre le minimum.
+        (bilan([execution(30, 31, 30, 31, 30, 31, 30)] * 6 + [execution(9, 9, 9, 9, 9, 46)] * 4, 62, True),
+         ("vert", "fermer")),
+        (bilan([execution(30, 31, 30, 31, 30, 31, 30)] * 2 + egal[:8], 62, True), ("inconnu", "rien")),
         (bilan([execution(22, 30, 38, 39, 26, 35)] * 10, 62, False), ("rouge", "ouvrir")),  # #610 : écart
         (bilan([execution(50, 50, 50, 50, 50, 51)] * 10, 62, True), ("rouge", "mettre-a-jour")),  # trop lourd
         (bilan(egal[:5], 62, True), ("inconnu", "rien")),                                     # trop peu
@@ -145,7 +155,7 @@ def autotest() -> bool:
     ]
     ok = all((b.verdict, b.ticket) == attendu for b, attendu in cas)
     ok = ok and budget_lu("env:\n      BUDGET_LOT: 62\n") == 62 and budget_lu("BUDGET_LOT: 6\nBUDGET_LOT: 7") is None
-    ok = ok and "| 3 | 38.0 | 38.0 |" in rapport(cas[2][0]) and budget_lu(CI.read_text(encoding="utf-8")) is not None
+    ok = ok and "| 3 | 38.0 | 38.0 |" in rapport(cas[4][0]) and budget_lu(CI.read_text(encoding="utf-8")) is not None
     return ok and choisir([{"number": 5, "title": "autre"}, {"number": 9, "title": TITRE}]) == "9"
 
 
