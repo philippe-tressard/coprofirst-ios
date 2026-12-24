@@ -75,7 +75,7 @@ final class ListeEtFicheUITests: XCTestCase {
         app.toucher(app.elementAcces("barre.mes-demandes"), jusqua: app.elementAcces("affaires.carte.A-0041"))
         XCTAssertTrue(app.staticTexts["Aucune sélection"].apparait(), "rien de choisi : la fiche vide")
 
-        app.toucher(app.elementAcces("affaires.carte.A-0041"))
+        app.toucher(app.elementAcces("affaires.carte.A-0041"), jusqua: app.elementDisant("affaire.numero", "A-0041"))
         XCTAssertTrue(ficheAffaire("A-0041", dans: app))
         XCTAssertTrue(app.elementAcces("affaires.carte.A-0040").exists, "la liste reste à côté")
         XCTAssertTrue(app.navigationBars["Mes dossiers"].exists, "la page garde son titre")
@@ -88,7 +88,7 @@ final class ListeEtFicheUITests: XCTestCase {
         capture("affaires-liste-et-fiche", app)
 
         // Une autre affaire dont l'API simulée sert le détail (FixturesDetailAffaire).
-        app.toucher(app.elementAcces("affaires.carte.A-0038"))
+        app.toucher(app.elementAcces("affaires.carte.A-0038"), jusqua: app.elementDisant("affaire.numero", "A-0038"))
         XCTAssertTrue(ficheAffaire("A-0038", dans: app), "une autre carte remplace la fiche")
         XCTAssertTrue(app.elementRetenu("affaires.carte.A-0038").apparait())
     }
@@ -99,7 +99,7 @@ final class ListeEtFicheUITests: XCTestCase {
     func testLAffaireOuverteSeRetrouveEnRevenantALaPage() throws {
         let app = lancer("affaires")
         app.toucher(app.elementAcces("barre.mes-demandes"), jusqua: app.elementAcces("affaires.carte.A-0041"))
-        app.toucher(app.elementAcces("affaires.carte.A-0041"))
+        app.toucher(app.elementAcces("affaires.carte.A-0041"), jusqua: app.elementDisant("affaire.numero", "A-0041"))
         XCTAssertTrue(ficheAffaire("A-0041", dans: app))
 
         app.toucher(app.elementAcces("barre.faq"), jusqua: app.navigationBars["FAQ"])
@@ -112,16 +112,16 @@ final class ListeEtFicheUITests: XCTestCase {
     func testLeFilGardeSaListeAuToucherDUneCarte() throws {
         let app = lancer("fil")
         let affaire = app.buttons["fil.ticket_ouvert:41"]
-        app.toucher(affaire)
+        app.toucher(affaire, jusqua: app.elementDisant("affaire.numero", "A-0041"))
         XCTAssertTrue(ficheAffaire("A-0041", dans: app))
         XCTAssertTrue(affaire.exists, "le fil reste à côté")
         XCTAssertTrue(app.navigationBars["Fil d'activité"].exists, "le fil garde son titre")
         XCTAssertTrue(app.elementRetenu("fil.ticket_ouvert:41").apparait())
         capture("fil-liste-et-fiche", app)
 
-        app.toucher(app.buttons["fil.sondage_ouvert:3"])
         // La question, en tête de fiche : les résultats provisoires passent au-dessus du vote (#257).
-        XCTAssertTrue(app.elementAcces("sondage.question").apparait(), "le sondage remplace l'affaire")
+        app.toucher(app.buttons["fil.sondage_ouvert:3"], jusqua: app.elementAcces("sondage.question"))
+        XCTAssertFalse(app.elementAcces("affaire.numero").exists, "le sondage remplace l'affaire")
         XCTAssertTrue(affaire.exists)
     }
 
@@ -131,8 +131,8 @@ final class ListeEtFicheUITests: XCTestCase {
         let app = lancer("fil")
         let syndic = app.elementAcces("residence.syndic")
         app.toucher(app.elementAcces("barre.residence"), jusqua: syndic)
-        app.toucher(syndic)
         let appeler = app.elementAcces("annuaire.appeler")
+        app.toucher(syndic, jusqua: appeler)
         XCTAssertTrue(appeler.apparait(), "l'annuaire du syndic dans la colonne")
         XCTAssertTrue(app.staticTexts["AA0-000-000"].exists, "la Fiche reste à côté")
         XCTAssertGreaterThan(appeler.frame.minX, syndic.frame.maxX, "à droite de la Fiche")
@@ -157,8 +157,8 @@ final class ListeEtFicheUITests: XCTestCase {
         app.toucher(app.elementAcces("barre.communaute"), jusqua: ongletAnnonces)
         let annonce = app.elementAcces("annonce.21")
         app.toucher(ongletAnnonces, jusqua: annonce)
-        app.toucher(annonce)
         let contact = app.elementAcces("annonce.contact")
+        app.toucher(annonce, jusqua: contact)
         XCTAssertTrue(contact.apparait(), "l'annonce dans la colonne")
         XCTAssertTrue(annonce.exists, "la liste reste à côté")
         XCTAssertGreaterThan(contact.frame.minX, annonce.frame.maxX, "à droite de la liste")
@@ -174,7 +174,7 @@ final class ListeEtFicheUITests: XCTestCase {
     func testUnDocumentACoteDuFilPorteSonTitre() throws {
         let app = lancer("fil")
         let document = app.buttons["fil.document:7"]
-        app.toucher(document)
+        app.toucher(document, jusqua: app.elementAcces("document.titre"))
         XCTAssertTrue(app.elementAcces("document.titre").apparait(), "le titre en tête de la colonne")
         XCTAssertTrue(document.exists, "le fil reste à côté")
         capture("fil-document-a-cote", app)
@@ -196,13 +196,13 @@ final class ListeEtFicheUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("affaires.nouvelle").exists, "le « + » reste visible en portrait")
         capture("affaires-portrait-liste", app)
 
-        app.toucher(carte)
+        app.toucher(carte, jusqua: app.navigationBars["A-0041"])
         XCTAssertTrue(app.navigationBars["A-0041"].apparait(), "la fiche poussée, son numéro en barre")
         XCTAssertTrue(app.elementAcces("affaire.partager").apparait())
         XCTAssertFalse(app.elementAcces("affaires.carte.A-0040").exists, "la liste est sous la fiche")
         capture("affaires-portrait-fiche", app)
 
-        app.toucher(app.navigationBars["A-0041"].buttons.firstMatch)
+        app.toucher(app.navigationBars["A-0041"].buttons.firstMatch, jusqua: app.elementAcces("affaires.carte.A-0040"))
         XCTAssertTrue(app.elementAcces("affaires.carte.A-0040").apparait(), "le retour rend la liste")
     }
 
@@ -215,12 +215,13 @@ final class ListeEtFicheUITests: XCTestCase {
         let affaire = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(affaire.apparait())
         capture("fil-portrait", app)
-        app.toucher(affaire)
+        // Touchée sans effet le 24/12/2026 (run 51541820111) : la fiche jamais poussée, 30 s d'attente.
+        app.toucher(affaire, jusqua: app.navigationBars["A-0041"])
         XCTAssertTrue(app.navigationBars["A-0041"].apparait(), "la fiche poussée par-dessus le fil")
         XCTAssertFalse(affaire.exists, "le fil est sous la fiche")
 
-        app.toucher(app.elementAcces("affaire.repondre"))
         let texte = app.elementAcces("repondre.texte")
+        app.toucher(app.elementAcces("affaire.repondre"), jusqua: texte)
         XCTAssertTrue(texte.apparait())
         texte.typeText("Merci.")
         app.toucher(app.elementAcces("repondre.envoyer"))

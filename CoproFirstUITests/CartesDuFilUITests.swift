@@ -204,21 +204,19 @@ final class CartesDuFilUITests: XCTestCase {
         let app = lancer()
         let sondage = app.buttons["fil.sondage_ouvert:3"]
         XCTAssertTrue(sondage.apparait())
-        app.toucher(sondage)
         // La question, en tête de fiche : les choix du vote peuvent être sous l'écran, les
         // résultats provisoires au-dessus d'eux (#257), et une liste ne garde que ses rangées visibles.
-        XCTAssertTrue(app.elementAcces("sondage.question").apparait())
+        app.toucher(sondage, jusqua: app.elementAcces("sondage.question"))
         revenirAuFil(app)
 
         let document = app.buttons["fil.document:7"]
         XCTAssertTrue(document.apparait())
-        app.toucher(document)
         // Poussé (iPhone) : son titre à la barre ; à côté du fil (iPad, #222) : sa carte choisie.
         let ouvert =
             app.ficheACote
             ? app.elementRetenu("fil.document:7")
             : app.navigationBars["Procès-verbal de l'assemblée générale"]
-        XCTAssertTrue(ouvert.apparait())
+        app.toucher(document, jusqua: ouvert)
         revenirAuFil(app)
 
         let point = app.buttons["fil.point_conseil:2"]
