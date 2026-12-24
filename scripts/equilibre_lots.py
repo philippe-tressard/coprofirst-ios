@@ -15,10 +15,11 @@ décide, sur une fonction pure :
   basse : ticket ouvert, ou tenu à jour ;
 - sinon : le ticket ouvert se ferme ;
 - moins de `MINIMUM` exécutions mesurées, un lot sans mesure, ou un budget illisible : INCONNU —
-  rien ne se ferme.
+  rien ne se ferme. Sauf RODAGE (#781) : le nombre de lots vient de changer, et les mesures
+  s'accumulent. Ni vert ni alerte, rien ne se ferme ; au-delà de `RODAGE_JOURS`, INCONNU de nouveau.
 
 Usage :
-  (pour chaque exécution : gh run view ID --json databaseId,jobs) | jq -s . \\
+  (pour chaque exécution : gh run view ID --json databaseId,headSha,createdAt,jobs) | jq -s . \\
       | equilibre_lots.py decider N_TICKET [--rapport FICHIER]   (sortie `cle=valeur`)
   gh issue list --label equilibre-lots --json number,title | equilibre_lots.py choisir
   equilibre_lots.py titre
@@ -33,13 +34,14 @@ import re
 import statistics
 import sys
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 FENETRE = 10
 MINIMUM = 6
 PART_BUDGET = 0.8
 ECART_MAX = 10.0
+RODAGE_JOURS = 7
 ETIQUETTE = "equilibre-lots"
 TITRE = "ci : les lots de tests d'interface ne sont plus équilibrés"
 JOB = re.compile(r"^Interface \((\d+)/(\d+)\)$")
@@ -49,7 +51,7 @@ CI = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "ci.yml"
 
 @dataclass(frozen=True)
 class Bilan:
-    verdict: str  # vert | rouge | inconnu
+    verdict: str  # vert | rouge | rodage | inconnu
     ticket: str  # ouvrir | mettre-a-jour | fermer | rien
     medianes: dict[int, float]
     maximums: dict[int, float]
@@ -72,13 +74,14 @@ def minutes(etape: dict) -> float | None:
     return (fin - debut).total_seconds() / 60 if fin > debut else None
 
 
-def durees(executions: list[dict]) -> tuple[dict[int, list[float]], int | None]:
-    """Les minutes de l'étape de tests par lot, et le nombre de lots déclaré par les noms.
+def durees(executions: list[dict]) -> tuple[dict[int, list[float]], int | None, dict | None]:
+    """Les minutes de l'étape de tests par lot, le nombre de lots déclaré par les noms, et la première
+    exécution de cette répartition — `None` si la fenêtre ne montre pas la précédente.
 
     Les exécutions vont de la plus récente à la plus ancienne : au premier changement du nombre de lots
     (six puis sept, #770), les plus anciennes ne se comparent plus et ne comptent pas."""
     par_lot: dict[int, list[float]] = {}
-    total = None
+    total = premiere = None
     for execution in executions[:FENETRE]:
         for job in execution.get("jobs", []):
             nom = JOB.match(job.get("name", ""))
@@ -86,22 +89,42 @@ def durees(executions: list[dict]) -> tuple[dict[int, list[float]], int | None]:
                 continue
             total = total or int(nom.group(2))
             if int(nom.group(2)) != total:
-                return par_lot, total
+                return par_lot, total, premiere
+            premiere = execution
             etape = next((e for e in job.get("steps", []) if e.get("name", "").startswith(ETAPE)), None)
             duree = minutes(etape) if etape else None
             if duree is not None:
                 par_lot.setdefault(int(nom.group(1)), []).append(duree)
-    return par_lot, total
+    return par_lot, total, None
 
 
-def bilan(executions: list[dict], budget: int | None, ticket_ouvert: bool) -> Bilan:
-    par_lot, total = durees(executions)
+def en_rodage(premiere: dict | None, mesurees: int, maintenant: datetime) -> str | None:
+    """La phrase du rodage, ou `None` : répartition pas neuve, trop vieille, ou date illisible."""
+    try:
+        debut = datetime.fromisoformat(premiere["createdAt"].replace("Z", "+00:00"))
+        commit = premiere["headSha"][:8]
+    except (TypeError, KeyError, AttributeError, ValueError):
+        return None
+    if maintenant - debut > timedelta(days=RODAGE_JOURS):
+        return None
+    return (f"rodage : {mesurees} mesure(s) sur {MINIMUM} depuis {commit} "
+            f"(nouvelle répartition ; alerte après {RODAGE_JOURS} jours)")
+
+
+def bilan(executions: list[dict], budget: int | None, ticket_ouvert: bool,
+          maintenant: datetime | None = None) -> Bilan:
+    par_lot, total, premiere = durees(executions)
     mesurees = min((len(v) for v in par_lot.values()), default=0)
     medianes = {lot: round(statistics.median(v), 1) for lot, v in sorted(par_lot.items())}
     maximums = {lot: round(max(v), 1) for lot, v in sorted(par_lot.items())}
     if budget is None:
         return Bilan("inconnu", "rien", medianes, maximums, budget, mesurees, "BUDGET_LOT illisible dans ci.yml")
-    if total is None or set(medianes) != set(range(1, total + 1)) or mesurees < MINIMUM:
+    complets = total is not None and set(medianes) == set(range(1, total + 1))
+    if complets and mesurees < MINIMUM:
+        rodage = en_rodage(premiere, mesurees, maintenant or datetime.now(timezone.utc))
+        if rodage:
+            return Bilan("rodage", "rien", medianes, maximums, budget, mesurees, rodage)
+    if not complets or mesurees < MINIMUM:
         raison = f"{mesurees} exécution(s) mesurée(s) pour le lot le moins vu, {MINIMUM} au moins"
         return Bilan("inconnu", "rien", medianes, maximums, budget, mesurees, raison)
     lourds = [lot for lot, m in medianes.items() if m > PART_BUDGET * budget]
@@ -131,13 +154,17 @@ def choisir(tickets: list[dict]) -> str:
 
 
 def autotest() -> bool:
-    def execution(*durees_lots: float, conclusion: str = "success") -> dict:
+    def execution(*durees_lots: float, conclusion: str = "success", jour: int = 13) -> dict:
         jobs = [{"name": f"Interface ({i}/{len(durees_lots)})", "conclusion": conclusion,
                  "steps": [{"name": f"{ETAPE}, sans build (lot {i})", "startedAt": "2026-12-13T10:00:00Z",
                             "completedAt": f"2026-12-13T10:{int(d):02d}:00Z"}]}
                 for i, d in enumerate(durees_lots, 1)]
-        return {"databaseId": 1, "jobs": jobs + [{"name": "Dépôt", "conclusion": "success", "steps": []}]}
+        return {"databaseId": 1, "headSha": f"{jour:02d}abcdef0123", "createdAt": f"2026-12-{jour:02d}T09:00:00Z",
+                "jobs": jobs + [{"name": "Dépôt", "conclusion": "success", "steps": []}]}
+    def le(jour: int) -> datetime:
+        return datetime(2026, 12, jour, 12, tzinfo=timezone.utc)
     egal = [execution(30, 32, 31, 33, 30, 34)] * 10
+    neuves = [execution(30, 31, 30, 31, 30, 31, 30, jour=j) for j in (19, 14)]
     cas = [
         (bilan(egal, 62, False), ("vert", "rien")),
         (bilan(egal, 62, True), ("vert", "fermer")),
@@ -145,7 +172,17 @@ def autotest() -> bool:
         # ni pour atteindre le minimum.
         (bilan([execution(30, 31, 30, 31, 30, 31, 30)] * 6 + [execution(9, 9, 9, 9, 9, 46)] * 4, 62, True),
          ("vert", "fermer")),
-        (bilan([execution(30, 31, 30, 31, 30, 31, 30)] * 2 + egal[:8], 62, True), ("inconnu", "rien")),
+        # Une répartition neuve (#781) : rodage tant que sa PREMIÈRE exécution a 7 jours au plus, même si
+        # la dernière est d'hier ; INCONNU au-delà, sans date, ou avec un lot sans mesure.
+        (bilan(neuves + egal[:8], 62, True, le(20)), ("rodage", "rien")),
+        (bilan(neuves + egal[:8], 62, True, le(21)), ("inconnu", "rien")),
+        (bilan([{**e, "createdAt": None} for e in neuves] + egal[:8], 62, True, le(20)), ("inconnu", "rien")),
+        (bilan([{**e, "jobs": e["jobs"][1:]} for e in neuves] + egal[:8], 62, True, le(20)), ("inconnu", "rien")),
+        # Assez de mesures : le déséquilibre se dit, le rodage ne le couvre pas ; l'équilibre ferme.
+        (bilan([execution(20, 31, 30, 31, 30, 31, 45, jour=14)] * 6 + egal[:4], 62, False, le(15)),
+         ("rouge", "ouvrir")),
+        (bilan([execution(30, 31, 30, 31, 30, 31, 30, jour=14)] * 6 + egal[:4], 62, True, le(15)),
+         ("vert", "fermer")),
         (bilan([execution(22, 30, 38, 39, 26, 35)] * 10, 62, False), ("rouge", "ouvrir")),  # #610 : écart
         (bilan([execution(50, 50, 50, 50, 50, 51)] * 10, 62, True), ("rouge", "mettre-a-jour")),  # trop lourd
         (bilan(egal[:5], 62, True), ("inconnu", "rien")),                                     # trop peu
@@ -155,7 +192,9 @@ def autotest() -> bool:
     ]
     ok = all((b.verdict, b.ticket) == attendu for b, attendu in cas)
     ok = ok and budget_lu("env:\n      BUDGET_LOT: 62\n") == 62 and budget_lu("BUDGET_LOT: 6\nBUDGET_LOT: 7") is None
-    ok = ok and "| 3 | 38.0 | 38.0 |" in rapport(cas[4][0]) and budget_lu(CI.read_text(encoding="utf-8")) is not None
+    ok = ok and "rodage : 2 mesure(s) sur 6 depuis 14abcdef" in rapport(cas[3][0])
+    ecarte = next(b for b, _ in cas if b.medianes.get(3) == 38.0)
+    ok = ok and "| 3 | 38.0 | 38.0 |" in rapport(ecarte) and budget_lu(CI.read_text(encoding="utf-8")) is not None
     return ok and choisir([{"number": 5, "title": "autre"}, {"number": 9, "title": TITRE}]) == "9"
 
 
