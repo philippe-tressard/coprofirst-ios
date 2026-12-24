@@ -18,9 +18,11 @@ Ce qu'elle juge, sur le commit EXACT qui sera soumis (le `HEAD`, égal à `origi
    mesure chaque installation connue) ;
 5. le contrôle du dépôt (`verifier-depot.sh` : confidentialité déclarée = code, licences…) ;
 6. aucun ticket ouvert marqué `bloque-soumission` (le label manquant : INCONNU) ;
-7. les écrans principaux en SOMBRE et en très grand texte (`GrandTexteUITests`, au
+7. la version DÉCLARÉE dans coprofirst, sur `main` : entrée, plancher et commit annoncé
+   (`declaration_coprofirst.py`, #789) — sans elle, le compte rendu dit quoi déclarer ;
+8. les écrans principaux en SOMBRE et en très grand texte (`GrandTexteUITests`, au
    simulateur, captures dans `.build/Soumission/`) ;
-8. ce que seul Philippe voit — captures déposées (iPhone ; iPad 13 pouces), notes de
+9. ce que seul Philippe voit — captures déposées (iPhone ; iPad 13 pouces), notes de
    version, étiquette App Privacy saisie, rendu validé — se CONFIRME par `--confirme`,
    nommément ; sans confirmation : INCONNU.
 
@@ -29,10 +31,10 @@ ensemble est une occasion, plus une règle (décision de Philippe, 18/11/2026). 
 rendu la rappelle, sans rien juger.
 
 `--etiqueter` pose et pousse l'étiquette annotée `vX.Y.Z` sur ce commit, et seulement si
-tout est vert. Rien ne se soumet ici : la soumission reste le geste de Philippe (skill
-`publication-app-store`). L'étiquette posée, le compte rendu dit la déclaration à faire
-dans coprofirst (`declaration`, #354) : la CI du serveur refuse toute étiquette de l'app
-qui n'est pas dans `EN_CIRCULATION` (`check_versions_en_circulation.py`, coprofirst#3023).
+tout est vert — la déclaration relue juste avant : déclarer, puis étiqueter, puis soumettre
+(la CI du serveur refuse toute étiquette de l'app qu'il ne déclare pas, coprofirst#4008).
+Rien ne se soumet ici : la soumission reste le geste de Philippe (skill
+`publication-app-store`).
 
 Usage : python3 scripts/avant_soumission.py [--confirme a,b,…] [--etiqueter] [--rapport F.md]
                  [--commit-archive SHA --archive CHEMIN.xcarchive]
@@ -43,6 +45,7 @@ Sortie : 0 tout vert, 1 un rouge, 2 un INCONNU.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import plistlib
 import pathlib
@@ -52,6 +55,7 @@ import sys
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
+import declaration_coprofirst as coprofirst  # noqa: E402  (déclarée avant d'être étiquetée, #789)
 from generateurs import _plancher  # noqa: E402  (la version sur laquelle l'app se génère)
 OK, ROUGE, INCONNU = "✅", "❌", "❓"
 LABEL = "bloque-soumission"
@@ -168,13 +172,27 @@ def lire_archive(chemin: pathlib.Path) -> dict | None:
         return None
 
 
-def declaration(etiquette: str, plancher: str) -> str:
-    """Ce que la version étiquetée doit trouver dans coprofirst (#354, coprofirst#3023)."""
-    version = ".".join(etiquette.lstrip("v").split(".")[:2])
-    return (f"→ À déclarer dans philippe-tressard/coprofirst : « contrat figé de coprofirst-ios {version} au "
-            f"plancher {plancher} » — son entrée dans `EN_CIRCULATION` (étiquette {etiquette}) et son contrat "
-            "figé. Sans elle, `check_versions_en_circulation.py` rougit toute PR du serveur ; le ticket de "
-            "version ne se ferme pas avant.")
+def porteur(etiquette: str) -> str | None:
+    """Le commit qui porte déjà l'étiquette (après `git fetch --tags`), ou None."""
+    code, porte = lancer("git", "rev-list", "-n", "1", etiquette)
+    return porte if code == 0 else None
+
+
+def juger_declaration(etiquette: str, sha: str) -> tuple[str, str]:
+    """Relu à chaque appel : `main` de coprofirst, et l'étiquette locale."""
+    return coprofirst.juger(*coprofirst.lire(), etiquette, _plancher.VERSION, sha, porteur(etiquette),
+                            datetime.date.today())
+
+
+def etiqueter(etiquette: str, sha: str, relire=juger_declaration, faire=lancer) -> tuple[int, str]:
+    """Pose et pousse l'étiquette, la déclaration RELUE juste avant : le simulateur a joué depuis."""
+    etat, detail = relire(etiquette, sha)
+    if etat != OK:
+        return (1 if etat == ROUGE else 2), f"{etat} étiquette {etiquette} non posée : {detail}"
+    code, texte = faire("git", "tag", "-a", etiquette, sha, "-m", f"Version {etiquette[1:]} soumise (contrôle #205)")
+    if code == 0:
+        code, texte = faire("git", "push", "origin", etiquette)
+    return (0, f"Étiquette {etiquette} posée et poussée.") if code == 0 else (1, f"❌ étiquette : {texte}")
 
 
 def verdict(etapes: list[tuple[str, str, str]]) -> int:
@@ -185,7 +203,7 @@ def verdict(etapes: list[tuple[str, str, str]]) -> int:
 
 def etapes(confirmees: set[str], commit_archive: str | None = None,
            archive: pathlib.Path | None = None) -> tuple[list[tuple[str, str, str]], str | None, str]:
-    """Les huit jugements (neuf avec l'archive), le numéro de version (s'il se lit) et le commit."""
+    """Les neuf jugements (dix avec l'archive), le numéro de version (s'il se lit) et le commit."""
     faites: list[tuple[str, str, str]] = []
     _, sha = lancer("git", "rev-parse", "HEAD")
     code_f, _ = lancer("git", "fetch", "--quiet", "--tags", "origin", "main")
@@ -244,6 +262,9 @@ def etapes(confirmees: set[str], commit_archive: str | None = None,
     faites.append(("sombre et très grand texte", OK if code == 0 else INCONNU if code == 2 else ROUGE,
                    "GrandTexteUITests vert, captures dans .build/Soumission" if code == 0 else sortie[-160:]))
 
+    faites.append(("déclaration coprofirst", *juger_declaration(etiquette, sha)) if etiquette
+                  else ("déclaration coprofirst", INCONNU, "version illisible"))
+
     manquantes = [c for c in CONFIRMATIONS if c not in confirmees]
     faites.append(("vu par Philippe", OK if not manquantes else INCONNU,
                    "tout confirmé" if not manquantes
@@ -298,9 +319,16 @@ def autotest() -> int:
                           ((("1.2.0", "3"), "v1.2.0", None, "v1.1.0", None), INCONNU)]:
         if juger_version(*args)[0] != attendu:
             rate.append(f"version {args} : {attendu} attendu")
-    texte = declaration("v1.2.0", "v3.121.2")
-    if not all(m in texte for m in ("coprofirst-ios 1.2 au plancher v3.121.2", "EN_CIRCULATION", "v1.2.0")):
-        rate.append(f"déclaration : {texte}")
+    # Sans déclaration (rouge ou INCONNU), AUCUNE commande git : ni posée, ni poussée (#789).
+    for etat, attendu, commandes in [(ROUGE, 1, 0), (INCONNU, 2, 0), (OK, 0, 2)]:
+        jouees: list[tuple] = []
+        code, _ = etiqueter("v1.5.0", a, lambda *_: (etat, "x"), lambda *c: (jouees.append(c), (0, ""))[1])
+        if (code, len(jouees)) != (attendu, commandes):
+            rate.append(f"étiquette sur {etat} : sortie {code}, {len(jouees)} commandes")
+    code, texte = etiqueter("v1.5.0", a, lambda *_: (OK, "x"),
+                            lambda *c: (1, "refusé par origin") if c[1] == "push" else (0, ""))
+    if code != 1 or "refusé par origin" not in texte:
+        rate.append(f"poussée refusée : son erreur est attendue, {code} {texte}")
     for etats, attendu in [([OK, OK], 0), ([OK, INCONNU], 2), ([INCONNU, ROUGE], 1), ([], 2)]:
         if verdict([("x", e, "") for e in etats]) != attendu:
             rate.append(f"verdict {etats} : {attendu} attendu")
@@ -333,12 +361,12 @@ def main() -> int:
     lignes = [f"## Contrôle avant soumission — {etiquette or '?'} sur {sha[:7]}", "", "| Étape | État | Détail |",
               "|---|---|---|", *(f"| {n} | {e} | {d.replace('|', '/')} |" for n, e, d in faites), ""]
     if sortie == 0 and args.etiqueter and etiquette:
-        code, texte = lancer("git", "tag", "-a", etiquette, sha, "-m", f"Version {etiquette[1:]} soumise (contrôle #205)")
-        code = code or lancer("git", "push", "origin", etiquette)[0]
-        lignes.append(f"Étiquette {etiquette} posée et poussée." if code == 0 else f"❌ étiquette : {texte}")
-        if code == 0:
-            lignes.append(declaration(etiquette, _plancher.VERSION))
-        sortie = sortie if code == 0 else 1
+        sortie, compte_rendu = etiqueter(etiquette, sha)
+        lignes.append(compte_rendu)
+    etats = {n: e for n, e, _ in faites}
+    if etiquette and coprofirst.a_proposer(etats.get("déclaration coprofirst"), etats.get("clone"),
+                                           porteur(etiquette), sha):
+        lignes.append(coprofirst.a_declarer(etiquette, _plancher.VERSION, sha))
     lignes.append("Parité avec l'Android : une occasion de sortir ensemble, pas une condition (18/11/2026) — "
                   "matrice coprofirst-android#12.")
     lignes.append({0: "✅ tout est vert : la soumission peut être proposée à Philippe.",
