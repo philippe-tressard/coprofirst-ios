@@ -66,7 +66,7 @@ final class PasskeyUITests: XCTestCase {
         app.saisir("admin@example.com", dans: email)
         let motDePasse = app.elementAcces("connexion.motDePasse")
         app.saisir("passkey", dans: motDePasse)
-        app.toucherAuDessin(app.elementAcces("connexion.valider"))
+        ConfirmationHoteUITests.valider(app)
         // La phrase du serveur, pas « identifiants incorrects ».
         let phrase = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@", "se connecte avec sa passkey")

@@ -61,6 +61,18 @@ final class ConfirmationHoteUITests: XCTestCase {
         XCTAssertFalse(app.buttons["faceid.plusTard"].sonde(), "rien ne s'est ouvert")
     }
 
+    /// « Se connecter », touché jusqu'à la confirmation de l'hôte (#788) : le 24/12/2026 (PR #782, iPad),
+    /// un toucher sur le bouton visible n'a rien fait bouger, ni clavier ni feuille. Le rejeu est sûr : devant
+    /// un hôte jamais vu, la garde ouvre la feuille et rien n'est envoyé (#82). Qu'UN toucher suffise se
+    /// prouve dans `ConnexionUITests.testUnSeulToucherSurSeConnecterOuvreLaResidence` (#47), jamais ici.
+    @MainActor
+    static func valider(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let bouton = app.buttons["connexion.valider"]
+        XCTAssertTrue(
+            bouton.attendre("isEnabled == true"), "la saisie complète rend le bouton actif", file: file, line: line)
+        app.toucher(bouton, jusqua: app.elementAcces("confirmationHote.confirmer"), file: file, line: line)
+    }
+
     /// « Me connecter à cette adresse », une fois la preuve lue — pour les tests qui
     /// passent par une première connexion. Touché jusqu'à ce que la connexion montre ensuite
     /// (#762) : perdu sous charge, le toucher laissait la feuille ouverte. Le rejeu est sûr, il
@@ -81,7 +93,9 @@ final class ConfirmationHoteUITests: XCTestCase {
         let inactif = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND isEnabled == false", identifiant)).firstMatch
         guard actif else { return inactif.apparait() }
-        XCTAssertTrue(app.elementAcces(identifiant).apparait())
+        XCTAssertTrue(
+            app.elementAcces(identifiant).apparait(),
+            "\(identifiant) absent — arbre à l'échec :\n\(app.debugDescription)")
         return inactif.disparait()
     }
 

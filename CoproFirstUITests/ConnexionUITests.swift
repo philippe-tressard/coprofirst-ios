@@ -22,6 +22,7 @@ final class ConnexionUITests: XCTestCase {
         // Le champ mot de passe a le focus : le bouton doit se voir au-dessus du clavier.
         let valider = app.buttons["connexion.valider"]
         XCTAssertTrue(valider.attendre("isHittable == true"), "le bouton se voit au-dessus du clavier")
+        XCTAssertTrue(valider.attendre("isEnabled == true"), "la saisie complète rend le bouton actif")
 
         // Un toucher là où le bouton est dessiné, comme un doigt, une fois le clavier posé.
         app.toucherAuDessin(valider)
@@ -93,7 +94,7 @@ final class ConnexionUITests: XCTestCase {
         app.saisir("resident@example.com", dans: email)
         let motDePasse = app.secureTextFields["connexion.motDePasse"]
         app.saisir("temporaire1", dans: motDePasse)
-        app.toucherAuDessin(app.buttons["connexion.valider"])
+        ConfirmationHoteUITests.valider(app)
         // La porte, dès l'ouverture.
         ConfirmationHoteUITests.confirmer(app, jusqua: app.secureTextFields["motDePasse.actuel"])
 

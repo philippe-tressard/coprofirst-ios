@@ -358,7 +358,9 @@ seule la CI le dit.
    de `project.yml`). Un ONGLET s'y touche toujours ; trouvé par son libellé, il se
    range dans une variable nommée `onglet…` — le juge (`scripts/touchers_onglets.py`, #334)
    ne reconnaît un onglet qu'à son identifiant et à ce nom. Un toucher voulu aux COORDONNÉES (sans le défilement
-   d'XCUITest, #47) : `app.toucherAuDessin(élément)`, une fois son cadre immobile.
+   d'XCUITest, #47) : `app.toucherAuDessin(élément)`, une fois son cadre immobile — un seul toucher, donc
+   réservé au test qui prouve qu'un seul suffit ; ailleurs, « Se connecter » se touche par
+   `ConfirmationHoteUITests.valider(app)`, jusqu'à la confirmation de l'hôte (#788).
 5. **Une suite lente ou rouge seulement en tête de passage** : le simulateur sortait à
    peine de son démarrage. `scripts/tests-simulateur.sh` le démarre AVANT le build et
    attend la fin de son démarrage (`simctl bootstatus -b`) ; l'autotest refuse un test

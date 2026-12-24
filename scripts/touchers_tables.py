@@ -16,6 +16,10 @@ EXCEPTIONS = {
         "le « ⋯ » d'une entrée est un MENU (`BoutonDesGestes`) : une reprise le refermerait ; "
         "l'appelant lit le geste du menu — 09/12/2026, #532"
     ),
+    ("CoproFirstUITests/ConnexionUITests.swift", "toucherAuDessin(valider)"): (
+        "ce test PROUVE qu'un seul toucher suffit (#47) : une reprise cacherait le bouton sous le "
+        "clavier — 24/12/2026, #788"
+    ),
 }
 
 #: motif entier de l'identifiant d'un toucher → son point commun, qui attend l'effet.
@@ -51,6 +55,8 @@ POINTS_COMMUNS = {
         "app.toucher(carte, jusqua: ce que montre sa fiche) (#788)"),
     r"notification\.(?:\d+|\\\(\w+\))": (
         'app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(n)")) (#788)'),
+    # #788 : « Se connecter » touché au dessin, sans effet (PR #782, iPad) : ni clavier ni feuille n'ont bougé.
+    r"connexion\.valider": "ConfirmationHoteUITests.valider(app) — jusqu'à la confirmation de l'hôte (#788)",
     # #788 : « Tout marquer lu » touché après 18 s de gel, le bouton resté (run 51577868927). Son effet
     # est une DISPARITION : `jusqua:` attend un élément qui apparaît, il ne la lit pas.
     r"notifications\.toutMarquerLu": "app.toucherJusquaDisparition(tout) (AttenteEtat.swift, #788)",
