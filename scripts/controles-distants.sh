@@ -23,6 +23,8 @@
 # Régime mesuré le 18/11/2026 au poste : plancher 4 s, logo 1 s, `reuse lint` 1 à 7 s
 # (copie principale, 13 worktrees et 7 Go de .build ignorés). Les limites gardent au moins
 # quarante fois ce régime : elles coupent une attente sans fin, jamais un réseau lent.
+# Une 502, 503 ou 504 se réessaie (#778, generateurs/_source.py) : aucun essai ne part après
+# 150 s par passage, le dernier en prend 60 au plus — sous la limite de 300 s du plancher.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source outillage.env
@@ -47,7 +49,8 @@ etape() {
   duree=$(grep -F "⏱ $libelle : " <<< "$sortie" | tail -1)
   DUREES+=("${duree:+${duree##* : }}")
   [ -n "${DUREES[${#DUREES[@]}-1]}" ] || DUREES[${#DUREES[@]}-1]="durée INCONNUE"
-  [ "$code" -eq 0 ] || grep -v '^⏱ ' <<< "$sortie"
+  # Au vert, seuls les réessais d'une lecture (« ↻ », #778) se disent ; sinon toute la sortie.
+  if [ "$code" -eq 0 ]; then grep '^↻' <<< "$sortie"; else grep -v '^⏱ ' <<< "$sortie"; fi
   juger "$libelle" "$code"
 }
 

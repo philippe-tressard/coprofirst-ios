@@ -9924,6 +9924,16 @@
         }
       }
     },
+    "Mandataire (gestion)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letting agent (management)"
+          }
+        }
+      }
+    },
     "Mandats de gestion" : {
       "localizations" : {
         "en" : {
