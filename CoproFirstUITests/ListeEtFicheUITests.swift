@@ -212,8 +212,7 @@ final class ListeEtFicheUITests: XCTestCase {
 
         let texte = app.elementAcces("repondre.texte")
         app.toucher(app.elementAcces("affaire.repondre"), jusqua: texte)
-        XCTAssertTrue(texte.apparait())
-        texte.typeText("Merci.")
+        app.saisirAuFocus("Merci.", dans: texte)
         app.toucher(app.elementAcces("repondre.envoyer"))
         XCTAssertTrue(app.elementAcces("affaire.repondre").apparait(), "la feuille se referme sur la fiche")
         XCTAssertTrue(app.navigationBars["A-0041"].exists, "la fiche est restée poussée")

@@ -11,11 +11,9 @@ final class ParcoursUITests: XCTestCase {
         app.launchArguments = ["-api-simulee"]
         app.launch()
 
-        app.buttons["accueil.entrer"].tap()
         let residence = app.textFields["connexion.residence"]
-        XCTAssertTrue(residence.apparait())
-        residence.tap()
-        residence.typeText("inconnue.example.com")
+        app.toucher(app.buttons["accueil.entrer"], jusqua: residence)
+        app.saisir("inconnue.example.com", dans: residence)
         XCTAssertTrue(
             app.staticTexts[
                 "Cette adresse répond, mais aucune résidence n'y est installée. "
@@ -23,33 +21,31 @@ final class ParcoursUITests: XCTestCase {
             ].apparait(),
             "un hôte inconnu (421) se dit en une phrase")
 
-        residence.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + "ancienne.example.com")
+        let effacer = String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30)
+        app.saisirAuFocus(effacer + "ancienne.example.com", dans: residence)
         XCTAssertTrue(
             app.staticTexts[
                 "Cette résidence doit être mise à jour pour s'ouvrir dans l'app. Prévenez son administrateur."
             ].apparait(),
             "une résidence sous le plancher le dit (#83)")
 
-        residence.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + "tilleuls.example.com")
+        app.saisirAuFocus(effacer + "tilleuls.example.com", dans: residence)
         XCTAssertTrue(app.staticTexts["Résidence Les Tilleuls"].apparait(), "reconnue")
 
         let email = app.textFields["connexion.email"]
-        email.tap()
-        email.typeText("resident@example.com\n")
+        app.saisir("resident@example.com\n", dans: email)
         let motDePasse = app.secureTextFields["connexion.motDePasse"]
-        motDePasse.typeText("refuse\n")
+        app.saisirAuFocus("refuse\n", dans: motDePasse)
         // Saisie à la main, jamais vue : l'adresse se confirme avant le mot de passe (#82).
         ConfirmationHoteUITests.confirmer(
             app, jusqua: app.staticTexts["Adresse électronique ou mot de passe incorrect."])
 
-        email.tap()
-        email.typeText("\n")
-        motDePasse.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10) + "secret\n")
+        app.saisir("\n", dans: email)
+        app.saisirAuFocus(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10) + "secret\n", dans: motDePasse)
 
         let plusTard = app.buttons["faceid.plusTard"]
         XCTAssertTrue(plusTard.apparait(), "Face ID proposé après la 1ʳᵉ connexion")
-        plusTard.tap()
-        XCTAssertTrue(app.staticTexts["Fuite d'eau au plafond du parking"].apparait())
+        app.toucher(plusTard, jusqua: app.staticTexts["Fuite d'eau au plafond du parking"])
         XCTAssertTrue(app.buttons["pastille.residence"].exists)
     }
 
@@ -59,11 +55,9 @@ final class ParcoursUITests: XCTestCase {
         app.launchArguments = ["-api-simulee"]
         app.launch()
 
-        app.buttons["accueil.demo"].tap()
         let conseil = app.buttons["demo.user-cs"]
-        XCTAssertTrue(conseil.apparait())
-        conseil.tap()
-        XCTAssertTrue(app.staticTexts["Fuite d'eau au plafond du parking"].apparait())
+        app.toucher(app.buttons["accueil.demo"], jusqua: conseil)
+        app.toucher(conseil, jusqua: app.staticTexts["Fuite d'eau au plafond du parking"])
     }
 
     @MainActor
@@ -77,8 +71,8 @@ final class ParcoursUITests: XCTestCase {
             XCTAssertTrue(barre.buttons[libelle].exists, "« \(libelle) » dans la barre")
         }
         XCTAssertFalse(barre.buttons["Mes lots & accès"].exists)
-        barre.buttons["Accès"].tap()
-        XCTAssertTrue(app.navigationBars["Mes lots & accès"].apparait(), "l'écran garde son titre")
+        // Jusqu'au titre : l'écran garde le sien.
+        app.toucher(barre.buttons["Accès"], jusqua: app.navigationBars["Mes lots & accès"])
     }
 
     @MainActor
@@ -133,7 +127,7 @@ final class ParcoursUITests: XCTestCase {
         XCTAssertTrue(app.buttons["cloche"].isHittable, "la cloche aussi")
         XCTAssertLessThan(logement.frame.maxX, residence.frame.minX)
 
-        logement.tap()
+        app.toucher(logement, jusqua: app.navigationBars["Mes lots & accès"])
         // Le geste ouvre Mes lots & accès : l'onglet est retenu (attendu, la barre s'anime).
         XCTAssertTrue(app.tabBars.buttons["Accès"].attendre("isSelected == true"), "l'onglet Accès est retenu")
     }

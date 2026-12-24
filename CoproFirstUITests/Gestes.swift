@@ -185,9 +185,8 @@ extension XCUIApplication {
         let saisie = present && Self.saisies.contains(element.elementType)
         toucherUneFois(element, essais: essais, file: file, line: line)
         guard saisie else { return }
-        let focus = "hasKeyboardFocus == true"
         for reprise in 1...Attente.reprises {
-            if element.attendre(focus, pendant: Attente.effet) { return }
+            if element.attendre(Self.focus, pendant: Attente.effet) { return }
             // Les cadres au journal : le prochain rouge se lit sans le rejouer (#699).
             let clavier = keyboards.firstMatch.exists ? "\(keyboards.firstMatch.frame)" : "absent"
             let cadres = "champ \(element.frame), clavier \(clavier)"
@@ -195,7 +194,8 @@ extension XCUIApplication {
             toucherUneFois(element, essais: essais, file: file, line: line)
         }
         XCTAssertTrue(
-            element.attendre(focus), "toucher de \(element) \(Attente.reprises + 1) fois, sans le focus du clavier",
+            element.attendre(Self.focus),
+            "toucher de \(element) \(Attente.reprises + 1) fois, sans le focus du clavier",
             file: file, line: line)
     }
 

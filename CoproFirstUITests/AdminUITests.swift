@@ -23,7 +23,7 @@ final class AdminUITests: XCTestCase {
         Attente.repeter(auPlus: 8, tantQue: !demande.sonde() || !demande.isHittable) { app.swipeUp() }
         XCTAssertTrue(demande.exists, "les demandes de profil")
         LancementCaptures.capturer("admin-1-a-traiter")
-        app.elementAcces("admin.demande.41.approuver").tap()
+        app.toucher(app.elementAcces("admin.demande.41.approuver"))
         XCTAssertTrue(demande.disparait(), "la demande quitte la file")
 
         lesUtilisateurs(app)
@@ -45,7 +45,7 @@ final class AdminUITests: XCTestCase {
         XCTAssertTrue(parExploitant.exists, "le texte, à la place du geste")
         XCTAssertFalse(app.elementAcces("admin.fiche.role.operateur").exists, "aucun geste non servi")
         LancementCaptures.capturer("admin-3-fiche-operateur-exploitant")
-        app.elementAcces("admin.fiche.fermer").tap()
+        app.toucherJusquaDisparition(app.elementAcces("admin.fiche.fermer"))
 
         ouvrirLaFiche("camille", 11, app)
         let retirerCS = app.elementAcces("admin.fiche.role.conseil_syndical")
@@ -77,14 +77,11 @@ final class AdminUITests: XCTestCase {
         let camille = app.elementAcces("admin.utilisateur.11")
         XCTAssertTrue(camille.apparait(), "la liste des comptes")
         LancementCaptures.capturer("admin-2-utilisateurs")
-        let recherche = app.elementAcces("admin.utilisateurs.recherche")
-        recherche.tap()
-        recherche.typeText("dominique")
+        app.saisir("dominique", dans: app.elementAcces("admin.utilisateurs.recherche"))
         let dominique = app.elementAcces("admin.utilisateur.12")
         XCTAssertTrue(dominique.apparait())
-        XCTAssertFalse(camille.exists, "la recherche filtre")
-        dominique.tap()
-        XCTAssertTrue(app.elementAcces("admin.fiche.fermer").apparait(), "la fiche")
+        XCTAssertTrue(camille.disparait(), "la recherche filtre")
+        app.toucher(dominique, jusqua: app.elementAcces("admin.fiche.fermer"))
         LancementCaptures.capturer("admin-3-fiche")
         // Les gestes sont au bas du formulaire, dont les cellules naissent au défilement.
         let communaute = app.elementAcces("admin.fiche.communaute")
@@ -93,7 +90,7 @@ final class AdminUITests: XCTestCase {
         XCTAssertTrue(supprimer.exists, "l'administrateur peut supprimer")
         XCTAssertTrue(communaute.exists, "l'administrateur peut interdire la communauté")
         LancementCaptures.capturer("admin-3-fiche-gestes")
-        communaute.tap()
+        app.toucher(communaute)
         XCTAssertTrue(communaute.disparait(), "le geste ferme la fiche")
         lesGestesDeRole(app)
     }
@@ -102,12 +99,7 @@ final class AdminUITests: XCTestCase {
     /// le conseil syndical ; le geste confirmé ferme la fiche.
     @MainActor
     private func lesGestesDeRole(_ app: XCUIApplication) {
-        let recherche = app.elementAcces("admin.utilisateurs.recherche")
-        recherche.tap()
-        recherche.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + "alix")
-        let alix = app.elementAcces("admin.utilisateur.13")
-        XCTAssertTrue(alix.apparait())
-        alix.tap()
+        ouvrirLaFiche("alix", 13, app)
         let ajouterCS = app.elementAcces("admin.fiche.role.conseil_syndical")
         Attente.repeter(auPlus: 6, tantQue: !ajouterCS.exists) { app.swipeUp() }
         XCTAssertTrue(ajouterCS.exists, "« + CS », servi par le serveur")
@@ -127,8 +119,8 @@ final class AdminUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("admin.telemetrie.indicateurs").apparait(), "les nombres clés")
         XCTAssertTrue(app.elementAcces("admin.telemetrie.filtre").exists, "le filtre que le serveur propose")
         LancementCaptures.capturer("admin-4-telemetrie-jour")
-        app.elementAcces("admin.telemetrie.vue.annee").tap()
-        XCTAssertTrue(app.elementAcces("admin.telemetrie.graphe").apparait(), "le graphe")
+        app.toucher(
+            app.elementAcces("admin.telemetrie.vue.annee"), jusqua: app.elementAcces("admin.telemetrie.graphe"))
         XCTAssertFalse(app.elementAcces("admin.telemetrie.filtre").exists, "rien à écarter sur douze mois")
         LancementCaptures.capturer("admin-5-telemetrie-annee")
         // L'accès, site ou application, servi au-dessus du plancher (coprofirst#2726), sous le graphe.
@@ -171,8 +163,7 @@ final class AdminUITests: XCTestCase {
     private func ouvrirLaFiche(_ recherche: String, _ id: Int, _ app: XCUIApplication) {
         let champ = app.elementAcces("admin.utilisateurs.recherche")
         XCTAssertTrue(champ.apparait(), "la liste des comptes")
-        champ.tap()
-        champ.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + recherche)
+        app.saisir(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + recherche, dans: champ)
         let ligne = app.elementAcces("admin.utilisateur.\(id)")
         XCTAssertTrue(ligne.apparait())
         // Jusqu'à la fiche (#534) : nu, un toucher perdu sous charge n'était pas rejoué, et la fiche

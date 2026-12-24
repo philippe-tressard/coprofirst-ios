@@ -63,11 +63,9 @@ final class PasskeyUITests: XCTestCase {
     func testLeMotDePasseSeulDitDUtiliserLaPasskey() throws {
         let app = Self.lancer("reussie")
         let email = app.elementAcces("connexion.email")
-        app.toucher(email)
-        email.typeText("admin@example.com")
+        app.saisir("admin@example.com", dans: email)
         let motDePasse = app.elementAcces("connexion.motDePasse")
-        app.toucher(motDePasse)
-        motDePasse.typeText("passkey")
+        app.saisir("passkey", dans: motDePasse)
         app.toucherAuDessin(app.elementAcces("connexion.valider"))
         // La phrase du serveur, pas « identifiants incorrects ».
         let phrase = app.descendants(matching: .any).matching(

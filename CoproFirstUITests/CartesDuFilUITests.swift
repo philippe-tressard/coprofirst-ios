@@ -41,8 +41,7 @@ final class CartesDuFilUITests: XCTestCase {
         XCTAssertTrue(bulle(502, "Le conseil syndical"), "auteur_nom servi")
         app.toucher(app.elementAcces("affaire.repondre"))
         let texte = app.elementAcces("repondre.texte")
-        XCTAssertTrue(texte.apparait())
-        texte.typeText("Merci, je contourne la zone.")
+        app.saisirAuFocus("Merci, je contourne la zone.", dans: texte)
         app.toucher(app.elementAcces("repondre.envoyer"))
         XCTAssertTrue(app.elementAcces("affaire.repondre").apparait(), "la feuille se referme")
         // La réponse est un MESSAGE (comme sur le site), pas une suite de l'Historique.
@@ -90,8 +89,7 @@ final class CartesDuFilUITests: XCTestCase {
         app.toucher(suite)
         let texte = app.elementAcces("suite.texte")
         XCTAssertTrue(texte.apparait())
-        app.toucher(texte)
-        texte.typeText("Le plombier est passé.")
+        app.saisir("Le plombier est passé.", dans: texte)
         app.toucher(app.elementAcces("suite.enregistrer"))
         let ajoutee = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Le plombier est passé.")).firstMatch
@@ -126,8 +124,7 @@ final class CartesDuFilUITests: XCTestCase {
         XCTAssertTrue(app.amener(titre), "le titre du dossier, sous les catégories")
         let enregistrer = app.buttons["modifier.enregistrer"]
         XCTAssertFalse(enregistrer.isEnabled, "rien n'a changé : rien à enregistrer")
-        app.toucher(titre)
-        titre.typeText(" nord")
+        app.saisir(" nord", dans: titre)
         app.toucher(enregistrer)
 
         let modifiee = app.descendants(matching: .any)

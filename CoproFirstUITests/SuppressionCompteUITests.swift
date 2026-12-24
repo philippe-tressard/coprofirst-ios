@@ -43,8 +43,7 @@ final class SuppressionCompteUITests: XCTestCase {
         LancementCaptures.capturer("suppression-2-confirmation")
 
         // Un mot de passe refusé par le serveur : la phrase du serveur, la feuille reste.
-        app.toucher(motDePasse, essais: 40)
-        motDePasse.typeText("refuse")
+        app.saisir("refuse", dans: motDePasse, essais: 40)
         // « Confirmer », bouton de la barre de la feuille : `toucher` attend qu'il soit
         // touchable avant tout défilement — en faire défiler la feuille la fermait (#232, #217).
         app.toucher(confirmer)
@@ -53,10 +52,10 @@ final class SuppressionCompteUITests: XCTestCase {
         LancementCaptures.capturer("suppression-3-refus")
 
         // Le bon mot de passe : la demande part, la feuille se ferme.
-        app.toucher(motDePasse, essais: 40)
         // Efface « refuse » touche par touche : le menu « Tout sélectionner » dépend de la langue.
-        motDePasse.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "refuse".count))
-        motDePasse.typeText("secret")
+        let effacer = String(repeating: XCUIKeyboardKey.delete.rawValue, count: "refuse".count)
+        app.saisir(effacer, dans: motDePasse, essais: 40)
+        app.saisirAuFocus("secret", dans: motDePasse)
         app.toucher(confirmer)
         let retirer = app.elementAcces("profil.suppression.retirer")
         XCTAssertTrue(retirer.apparait(), "la demande est envoyée : on peut la retirer")

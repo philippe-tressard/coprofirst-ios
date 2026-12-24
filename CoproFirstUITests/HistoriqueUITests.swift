@@ -65,8 +65,7 @@ final class HistoriqueUITests: XCTestCase {
         app.toucher(app.elementAcces("affaire.suite"))
         let texte = app.elementAcces("suite.texte")
         XCTAssertTrue(texte.apparait())
-        app.toucher(texte)
-        texte.typeText("Le plombier est passé.")
+        app.saisir("Le plombier est passé.", dans: texte)
         app.toucher(app.elementAcces("suite.enregistrer"))
         XCTAssertTrue(entree("Le plombier est passé.", dans: app).apparait(), "la suite rejoint l'Historique")
 
@@ -85,8 +84,7 @@ final class HistoriqueUITests: XCTestCase {
         XCTAssertTrue(servi.apparait(), "le texte servi")
         XCTAssertTrue(enregistrerEteint(app), "rien n'a changé : rien à enregistrer")
         let corrige = app.elementAcces("suite.texte")
-        app.toucher(corrige)
-        corrige.typeText(" Jeudi")
+        app.saisir(" Jeudi", dans: corrige)
         LancementCaptures.capturer("historique-2-modifier-la-suite")
         app.toucher(app.elementAcces("suite.enregistrer"))
 

@@ -32,8 +32,7 @@ final class MessagesAffaireUITests: XCTestCase {
         let texte = app.elementAcces("repondre.texte")
         XCTAssertTrue(texte.apparait())
         XCTAssertTrue((texte.value as? String)?.contains("le seau est presque plein") == true, "le texte servi")
-        app.toucher(texte)
-        texte.typeText(" Vidé ce matin.")
+        app.saisir(" Vidé ce matin.", dans: texte)
         LancementCaptures.capturer("messages-2-modifier")
         app.toucher(app.elementAcces("repondre.envoyer"))
 

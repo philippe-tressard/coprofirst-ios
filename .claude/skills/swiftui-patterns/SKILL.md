@@ -326,6 +326,11 @@ seule la CI le dit.
    faisait rien, sans erreur (#217). Les `tap()` directs restants sont une dette au
    plafond décroissant (`scripts/verifier-touchers.sh`) : une classe touchée par un lot se
    convertit entière et s'ajoute à `CLASSES_TOUCHER`, et le plafond baisse d'autant.
+   Une **frappe** passe par `app.saisir(texte, dans: champ)` (`Saisie.swift`, le seul fichier où
+   `typeText` s'écrit, le juge refuse tout autre) : le toucher commun, rejoué et déclaré jusqu'au focus
+   du clavier, puis la frappe, jamais rejouée. Là où l'app donne elle-même le focus (une feuille de
+   réponse, une alerte, le mot de passe d'une connexion préremplie), `app.saisirAuFocus(texte, dans:)`
+   l'attend sans rien toucher : un focus qui manque y est un défaut de l'app, pas un toucher perdu (#788).
    Un toucher qui OUVRE une page (idempotent) et peut se perdre sous charge passe par
    `app.toucher(élément, jusqua: effet)` : rejoué au plus `Attente.reprises` fois, chaque
    reprise déclarée au résumé du run (`bilan_tests_ui.py`, #282) — jamais pour un

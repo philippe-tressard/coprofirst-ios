@@ -48,8 +48,7 @@ final class RetourUITests: XCTestCase {
 
         let motDePasse = element(app, "connexion.motDePasse")
         // Le curseur attend dans le mot de passe : on tape sans toucher le champ.
-        XCTAssertTrue(motDePasse.attendre("hasKeyboardFocus == true"), "le curseur attend dans le mot de passe")
-        motDePasse.typeText("secret\n")
+        app.saisirAuFocus("secret\n", dans: motDePasse)
         XCTAssertTrue(app.staticTexts["Fuite d'eau au plafond du parking"].apparait(), "le fil")
     }
 }

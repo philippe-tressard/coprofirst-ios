@@ -28,8 +28,7 @@ final class ConfirmationHoteUITests: XCTestCase {
         app.toucher(app.elementAcces("accueil.entrer"), jusqua: app.elementAcces("connexion.residence"))
         let residence = app.elementAcces("connexion.residence")
         XCTAssertTrue(residence.apparait())
-        app.toucher(residence)
-        residence.typeText("imitation.example.com")
+        app.saisir("imitation.example.com", dans: residence)
         XCTAssertTrue(app.staticTexts["Résidence Les Tilleuls"].apparait(), "l'imitation répond")
         Self.saisirIdentifiants(app)
 
@@ -91,8 +90,7 @@ final class ConfirmationHoteUITests: XCTestCase {
     static func saisirIdentifiants(_ app: XCUIApplication) {
         let email = app.elementAcces("connexion.email")
         XCTAssertTrue(email.apparait())
-        app.toucher(email)
-        email.typeText("resident@example.com\n")
-        app.elementAcces("connexion.motDePasse").typeText("secret\n")
+        app.saisir("resident@example.com\n", dans: email)
+        app.saisirAuFocus("secret\n", dans: app.elementAcces("connexion.motDePasse"))
     }
 }

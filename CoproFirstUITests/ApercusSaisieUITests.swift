@@ -25,8 +25,7 @@ final class ApercusSaisieUITests: XCTestCase {
         XCTAssertEqual(titre.label, "Informations personnelles", "le titre de la feuille, entier")
         XCTAssertFalse(app.navigationBars.staticTexts["Informations personnelles"].exists, "aucun titre dans la barre")
         let prenom = app.elementAcces("profil.identite.prenom")
-        app.toucher(prenom)
-        prenom.typeText("e")
+        app.saisir("e", dans: prenom)
         XCTAssertTrue(
             app.elementDisant("profil.identite.nom-affiche", "Camille EXEMPLE").apparait(),
             "la saisie changée, le nom que le serveur en rend")
@@ -45,11 +44,9 @@ final class ApercusSaisieUITests: XCTestCase {
         app.toucher(ajouter)
         let prenom = app.elementAcces("cs.feuille.prenom")
         XCTAssertTrue(prenom.apparait(), "la feuille d'une fiche neuve")
-        app.toucher(prenom)
-        prenom.typeText("Camille")
+        app.saisir("Camille", dans: prenom)
         let nom = app.elementAcces("cs.feuille.nom")
-        app.toucher(nom)
-        nom.typeText("Exemple")
+        app.saisir("Exemple", dans: nom)
         XCTAssertTrue(
             app.elementDisant("cs.feuille.nom-affiche", "Camille EXEMPLE").apparait(),
             "le nom affiché, rendu par le serveur")
