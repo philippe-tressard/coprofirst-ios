@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 """La simulation ne part pas en production (#84) : dans le code de l'app (ses quatre cibles, `portee.CODE`),
 tout ce qui nomme la simulation — `ServiceSimule`, ses magasins, ses jeux de données
-(`Fixtures…`), l'argument `-api-simulee` — se trouve dans un bloc `#if DEBUG`.
+(`Fixtures…`), l'argument `-api-simulee` — se trouve dans un bloc `#if DEBUG` ; de même la trace
+du focus de la connexion (`TraceDuFocus`, #736), que `trace_focus.py archive` refuse aussi au binaire.
 
 Les tests d'interface tournent en Debug : ils gardent l'API simulée ; un build Release
 ne la compile pas, et l'exécutable n'en contient plus les données.
@@ -28,7 +29,8 @@ import portee  # noqa: E402  (la liste des dossiers, #341)
 # `simul` couvre ServiceSimule, MagasinSimuleCS, AccesSimules, profilSimule,
 # -api-simulee… ; `Fixtures` les jeux de données servis par la simulation. Le
 # `simultaneousGesture` de SwiftUI n'est pas la simulation (#119).
-SYMBOLE = re.compile(r"(?i:simul(?!taneous))|\bFixtures[A-Z]")
+# `TraceDuFocus` : la trace des builds de test (#736), qui ne part pas davantage.
+SYMBOLE = re.compile(r"(?i:simul(?!taneous))|\bFixtures[A-Z]|\bTraceDuFocus\b")
 
 
 class NonRefermé(Exception):
@@ -82,6 +84,7 @@ def autotest() -> bool:
         "#if os(iOS)\nlet f = FixturesAcces.lus()\n#endif\n": 1,
         "#if DEBUG\n#endif\nextension ServiceSimule: X {}\n": 1,
         "let simultane = MagasinSimule()\n": 1,
+        "TraceDuFocus.noter(.clavier, .aucun)\n": 1,
         # Conformes.
         "#if DEBUG\nlet s = ServiceSimule()\n#endif\n": 0,
         "#if DEBUG\n#if os(iOS)\nlet f = FixturesAcces.lus()\n#endif\n#endif\n": 0,

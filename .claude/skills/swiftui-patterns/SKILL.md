@@ -304,6 +304,8 @@ seule la CI le dit.
    qu'à un test rouge (#123). Un état autre que la présence — le focus du clavier, un
    onglet retenu — s'attend par `element.attendre("hasKeyboardFocus == true")`, la seule
    attente par prédicat : `verifier-depot.sh` refuse `expectation(for:` dans les tests.
+   Le focus de la connexion laisse sa trace au résumé du job (`TraceDuFocus`, builds de test
+   seulement ; `scripts/trace_focus.py` dit ce que veut dire chaque cas, #736).
    Un état **passager** ne s'attend pas contre la montre, même avec un long délai :
    l'avis qui suit un geste dure 4 s, et il est reparti avant d'être lu par un runner
    qui met 30 s à une requête. Le test le rend durable (`-avis-durable`, lu par

@@ -143,6 +143,9 @@ struct ConnexionView: View {
         .task(id: saisieResidence) { await reconnaitre() }
         .task(id: parcours.reconnue?.adresse) { await relirePourLaPasskey() }
         .onAppear(perform: preremplir)
+        #if DEBUG
+        .traceDuFocus(champTrace)
+        #endif
     }
 
     @ViewBuilder
@@ -190,9 +193,15 @@ struct ConnexionView: View {
         let retenu = installation.flatMap(parcours.connues.identifiant) ?? ""
         email = preremplissage.email.isEmpty ? retenu : preremplissage.email
         guard installation != nil, !email.isEmpty else { return }
+        #if DEBUG
+        TraceDuFocus.suivre { champTrace }
+        #endif
         Task {
             // Le champ ne prend le focus qu'une fois l'écran posé (poussé ou racine).
             try? await Task.sleep(for: .milliseconds(450))
+            #if DEBUG
+            TraceDuFocus.noter(.affectation, champTrace)
+            #endif
             // Une résidence ouverte : cet écran n'est plus que celui que l'entrée reconstruit derrière
             // elle après une connexion réussie — il ne prend pas le focus (#787).
             if champ == nil, parcours.ouverte == nil { champ = .motDePasse }
@@ -216,22 +225,6 @@ struct ConnexionView: View {
         guard !Task.isCancelled else { return }
         withAnimation(.smooth(duration: 0.4)) { parcours.reconnue = installation }
         if installation != nil { await reprendreSiGardee() }
-    }
-
-    /// Une résidence CONNUE garde le contrat de sa dernière ouverture : d'avant la passkey,
-    /// elle n'offrirait pas « Se connecter avec une passkey » à l'administrateur qui en a
-    /// besoin pour entrer (#725). À un domaine où l'app la présente, GET /config se relit.
-    private func relirePourLaPasskey() async {
-        guard let installation = parcours.reconnue, reseau.enLigne,
-            !parcours.service.passkeysOffertes(installation),
-            PasskeysDeLApp.domaines.contains(installation.hote.lowercased()),
-            let servie = try? await parcours.service.decouvrir(installation.adresse),
-            parcours.reconnue?.adresse == installation.adresse
-        else { return }
-        parcours.connues.noterServie(servie, pour: installation)
-        var relue = installation
-        relue.versionContrat = servie.versionContrat
-        withAnimation(.snappy) { parcours.reconnue = relue }
     }
 
     /// Une session gardée au Trousseau : Face ID, puis le fil — sans mot de passe.
@@ -318,3 +311,34 @@ private struct AideDemo: View {
         .background(palette.primaryLight, in: .rect(cornerRadius: Mise.rayon, style: .continuous))
     }
 }
+
+extension ConnexionView {
+    /// Une résidence CONNUE garde le contrat de sa dernière ouverture : d'avant la passkey,
+    /// elle n'offrirait pas « Se connecter avec une passkey » à l'administrateur qui en a
+    /// besoin pour entrer (#725). À un domaine où l'app la présente, GET /config se relit.
+    private func relirePourLaPasskey() async {
+        guard let installation = parcours.reconnue, reseau.enLigne,
+            !parcours.service.passkeysOffertes(installation),
+            PasskeysDeLApp.domaines.contains(installation.hote.lowercased()),
+            let servie = try? await parcours.service.decouvrir(installation.adresse),
+            parcours.reconnue?.adresse == installation.adresse
+        else { return }
+        parcours.connues.noterServie(servie, pour: installation)
+        var relue = installation
+        relue.versionContrat = servie.versionContrat
+        withAnimation(.snappy) { parcours.reconnue = relue }
+    }
+}
+
+#if DEBUG
+extension ConnexionView {
+    /// Le focus, en valeur fermée, pour la trace des builds de test (#736).
+    private var champTrace: TraceDuFocus.Champ {
+        switch champ {
+        case .email: .courriel
+        case .motDePasse: .motDePasse
+        case nil: .aucun
+        }
+    }
+}
+#endif
