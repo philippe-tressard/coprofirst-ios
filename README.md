@@ -44,9 +44,9 @@ Philippe :
    l'envoie à App Store Connect, juge le rendu (simulateur, son iPhone, TestFlight
    interne), puis la soumet — rien ne part en revue sans son « oui » écrit pour cette
    version ;
-4. l'étiquette posée, la version se déclare dans coprofirst (`EN_CIRCULATION` et son contrat
-   figé, coprofirst#3023) : la CI du serveur refuse une étiquette de l'app non déclarée. Le
-   contrôle avant soumission dit la ligne à ouvrir (#354).
+4. **avant** son étiquette, la version se déclare dans coprofirst, sur `main` (coprofirst#4008) :
+   la CI du serveur refuse une étiquette non déclarée, et le contrôle avant soumission refuse de
+   la poser (#789). Il dit la ligne à ouvrir (#354) : déclarer, puis étiqueter, puis soumettre ;
 5. une étiquette dit « soumise », jamais « publiée » : la version n'est publiée que lorsque
    l'App Store la sert, constaté par `python3 scripts/verifier_publication.py` (#426), qui
    refuse de dire « publiée » avant — et que le passage planifié « Publication constatée »

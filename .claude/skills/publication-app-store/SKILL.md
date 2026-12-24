@@ -78,9 +78,9 @@ le disait : la procédure s'arrêtait à « Philippe la soumet ».
 | 2 | Archives Release depuis un worktree épinglé sur `origin/main` : iPhone avec `ARCHIVE_AVEC_MONTRE=true` ; Apple TV à part, quand la version l'embarque (`PLATEFORMES` de `verifier_publication.py`, tableau plus bas) ; « Validate App » | moi | `scripts/verifier-archive-montre.sh` vert sur l'archive ; l'Organizer valide |
 | 3 | Envoyer chaque archive (Organizer › Distribute App › App Store Connect) | Philippe | `Distributions › uploadEvent › state = success` dans le plist de l'archive |
 | 4 | Attendre le traitement d'Apple (un courriel ITMS dit un refus) ; installer par TestFlight **interne** pour juger le rendu | Philippe | App Store Connect › TestFlight : le build X « Prêt à tester » |
-| 5 | Dans App Store Connect › Distribution, créer la version X.Y **iOS** et, si la version embarque l'Apple TV, la version X.Y **tvOS** ; y rattacher le build ; Nouveautés, description, notes de revue, **en français et en anglais** depuis la 1.4 ([`fiche-anglaise.md`](fiche-anglaise.md)) ; captures iPhone, iPad 13 pouces, **Apple Watch** (iOS, depuis la 1.2) et, le cas échéant, **Apple TV** (tvOS) ; App Privacy ; **choisir la publication** (manuelle ou automatique : le bouton radio, voir « Publication ») | Philippe | ce qu'il voit, confirmé au pas 6 par `--confirme` |
-| 6 | `python3 scripts/avant_soumission.py --confirme …` vert sur le commit des archives, puis `--etiqueter` (pose `vX.Y.Z`) — **après** le « oui » écrit de Philippe pour CETTE version. Au plus tôt, `HEAD` = `origin/main` ; si `main` a avancé depuis l'archive, dans un worktree détaché au commit de l'archive, avec `--commit-archive <sha> --archive <chemin.xcarchive>` : le commit doit être un ancêtre de `origin/main`, et l'archive porter sa version et son build (#482) | moi | sortie 0, étiquette poussée |
-| 7 | Déclarer la version dans coprofirst (contrat figé, `EN_CIRCULATION`) — la ligne que dit le compte rendu du pas 6 | moi | le ticket ou la PR de coprofirst |
+| 5 | Dans App Store Connect › Distribution, créer la version X.Y **iOS** et, si la version embarque l'Apple TV, la version X.Y **tvOS** ; y rattacher le build ; Nouveautés, description, notes de revue, **en français et en anglais** depuis la 1.4 ([`fiche-anglaise.md`](fiche-anglaise.md)) ; captures iPhone, iPad 13 pouces, **Apple Watch** (iOS, depuis la 1.2) et, le cas échéant, **Apple TV** (tvOS) ; App Privacy ; **choisir la publication** (manuelle ou automatique : le bouton radio, voir « Publication ») | Philippe | ce qu'il voit, confirmé au pas 7 par `--confirme` |
+| 6 | **Déclarer** la version dans coprofirst, **avant** son étiquette (coprofirst#4008) : `python3 scripts/avant_soumission.py` (sans `--etiqueter`) dit la ligne à ouvrir, commit compris ; un ticket coprofirst la porte (entrée `EN_CIRCULATION`, contrat figé, greffes `--figer-greffes`, `Annonce` au commit entier de l'archive), jusqu'à sa branche `main` | moi | l'étape « déclaration coprofirst » du contrôle est verte |
+| 7 | `python3 scripts/avant_soumission.py --confirme …` vert sur le commit des archives, puis `--etiqueter` (pose `vX.Y.Z` sur ce commit annoncé, sous 14 jours) — **après** le « oui » écrit de Philippe pour CETTE version. Au plus tôt, `HEAD` = `origin/main` ; si `main` a avancé depuis l'archive, dans un worktree détaché au commit de l'archive, avec `--commit-archive <sha> --archive <chemin.xcarchive>` : le commit doit être un ancêtre de `origin/main`, et l'archive porter sa version et son build (#482) | moi | sortie 0, étiquette poussée |
 | 8 | « Ajouter pour vérification », puis soumettre (iOS, et tvOS s'il y a lieu) | Philippe | état « En attente de vérification », puis « Prêt à la distribution » |
 | 9 | Constater la publication : `python3 scripts/verifier_publication.py` — la fiche publique du magasin, iPhone et iPad, la montre parmi ses appareils, et la fiche tvOS pour l'Apple TV quand `PLATEFORMES["tv"]` dit la version qui l'embarque | moi | sortie 0, collée dans le ticket de la version, qui se ferme alors |
 
@@ -144,7 +144,7 @@ Nouveautés de la 1.2 (*What's New in This Version*), collées par Philippe le 2
   l'approbation, la politique du site doit décrire la TV (coprofirst-site#189) : elle disait
   « pas publiée ». ⚠️ Les pas 6 et 7 n'ont été joués qu'après l'envoi : `main` avait avancé
   depuis l'archive, et `avant_soumission.py` exigeait `HEAD` = `origin/main` — depuis #482,
-  `--commit-archive` et `--archive` jugent le commit de l'archive (pas 6). Une version sur
+  `--commit-archive` et `--archive` jugent le commit de l'archive (pas 7). Une version sur
   l'Apple TV seule s'inscrit dans `TV_SEULE` de `verifier_publication.py`.
   Le champ « Nouveautés » a disparu de la page après l'enregistrement : rien à coller.
   S'il revient, ce texte, sans écran de hall ni conseil :
@@ -212,16 +212,17 @@ la suppression est une **demande** traitée par l'administration (arbitrage du 1
 `python3 scripts/avant_soumission.py` juge le commit exact à soumettre (`HEAD` =
 `origin/main`, ou le commit de l'archive donné par `--commit-archive`, avec `--archive` : #482) et refuse sur le moindre rouge comme sur un INCONNU : CI complète verte
 (interface comprise), concordance avec le contrat servi en production, contrôle du dépôt,
-aucun ticket `bloque-soumission` ouvert, écrans principaux en sombre et en très grand
+aucun ticket `bloque-soumission` ouvert,
+version **déclarée** sur `main` de coprofirst (plancher et commit annoncé, #789 : absente, rouge ; coprofirst
+illisible, INCONNU), écrans principaux en sombre et en très grand
 texte au simulateur (captures dans `.build/Soumission/`). Ce que seul Philippe voit —
 captures déposées, notes de version, étiquette App Privacy, rendu validé — se confirme
 nommément par `--confirme`. La liste fait foi dans le script
-(`CONFIRMATIONS`), elle ne se recopie pas ici. Tout vert, `--etiqueter` pose et pousse
-`vX.Y.Z` ; le compte rendu (`--rapport`) va dans la note de publication. **Dans la foulée de
-l'étiquette**, la version se déclare dans coprofirst, comme le compte rendu le dit : ticket ou
-PR « contrat figé de coprofirst-ios X.Y au plancher vA.B.C » (son entrée `EN_CIRCULATION` et
-son contrat figé, coprofirst#3023). Sans elle, la CI du serveur refuse l'étiquette et rougit
-toutes ses PR ; le ticket de la version ne se ferme qu'avec ce renvoi (#354). Une version
+(`CONFIRMATIONS`), elle ne se recopie pas ici. Tout vert, `--etiqueter` relit la
+déclaration puis pose et pousse `vX.Y.Z` ; le compte rendu (`--rapport`) va dans la note de publication. L'ordre
+est **déclarer, puis étiqueter, puis soumettre** : une étiquette que coprofirst ne déclare pas rougit la CI de
+toutes ses PR (24/12/2026, app Android). Une annonce laissée sans étiquette plus de 14 jours la rougit aussi :
+redater l'`Annonce`, ou retirer l'entrée si la version ne sort pas. Une version
 refusée à la revue garde son étiquette : elle se déclare de même, ou sort par `SORTIES`. La parité avec
 l'Android n'en est pas une condition (18/11/2026 : sortir ensemble est une occasion). La
 soumission reste le geste de Philippe. Une étiquette dit « soumise », jamais « publiée » :
