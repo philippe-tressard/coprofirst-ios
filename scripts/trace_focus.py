@@ -11,8 +11,8 @@ pas. L'app le dit donc au journal du simulateur (`TraceDuFocus.swift`, Debug et 
   reconstruction) ; `--tout` : tous. Une information : elle ne change jamais le verdict du passage,
   et sort toujours en 0. Un journal illisible se dit INCONNU.
 - `archive <dossier>` — les binaires d'un `.xcarchive` (ou d'une app) ne portent pas la trace.
-  Sortie 0 absente ; 1 présente ; 2 (INCONNU) si le témoin, un texte que l'app livrée porte
-  toujours, ne s'y trouve pas : rien n'a été lu.
+  Sortie 0 absente ; 1 présente ; 2 (INCONNU) si aucun témoin (`TEMOINS`), un texte que l'app
+  livrée porte toujours, ne s'y trouve : rien n'a été lu.
 - `--autotest`.
 """
 
@@ -24,10 +24,13 @@ import sys
 import tempfile
 from datetime import datetime
 
+RACINE = pathlib.Path(__file__).resolve().parents[1]
 LIGNE = re.compile(
     r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+).*?\[(\d+):.*?Trace du focus : (\w+) ecran=(\d+) champ=(\w+) app=([\w-]+) premier=(\w+)")
 MARQUES = (b"Trace du focus", b"TraceDuFocus", b"SuiviDuFocus")
-TEMOIN = b"connexion.motDePasse"
+#: Un identifiant d'écran par app livrée seule, et son source : l'iPhone, l'Apple TV.
+TEMOINS = {b"connexion.motDePasse": "CoproFirst/Entree/Connexion/ConnexionView.swift",
+           b"hall.a-propos.version": "CoproFirstTV/APropos/AProposTVView.swift"}
 JUGEABLE = 4.8  # secondes : le deuxième relevé, à 5 s de l'apparition ; avant, rien ne se juge
 
 SENS = {
@@ -110,13 +113,13 @@ def archive(dossier: pathlib.Path) -> tuple[int, str]:
             octets = f.read_bytes()
         except OSError as erreur:
             return 2, f"INCONNU — {f} illisible ({erreur.strerror}) : la trace du focus ne se juge pas"
-        temoin = temoin or TEMOIN in octets
+        temoin = temoin or any(t in octets for t in TEMOINS)
         if any(m in octets for m in MARQUES):
             portent.append(f.relative_to(dossier).as_posix())
     if portent:
         return 1, f"la trace du focus (#736) est dans {', '.join(portent)} : elle ne part que dans un build de test"
     if not temoin:
-        return 2, f"INCONNU — « {TEMOIN.decode()} » introuvable dans {dossier} : l'app n'a pas été lue"
+        return 2, f"INCONNU — aucun texte de l'app reconnu dans {dossier} : elle n'a pas été lue"
     return 0, "la trace du focus (#736) n'est pas dans l'archive"
 
 
@@ -153,13 +156,17 @@ def autotest() -> bool:
     remplace = journal(prevue, affecte, parti) + journal(prevue, affecte, vide, ecran=2)
     ok = ok and lus(remplace) == ["écran quitté tôt", "affecté, jamais pris"] and lus(journal(pris, clavier)) == []
     meles = remplace + journal(prevue, affecte, pris, clavier, reste, pid=8)
+    # Un témoin renommé dans l'app rendrait toute archive INCONNUE le jour de la soumission.
+    ok = ok and all(b'"' + t + b'"' in (RACINE / source).read_bytes() for t, source in TEMOINS.items())
     with tempfile.TemporaryDirectory() as d:
         app = pathlib.Path(d) / "Products"
         ok = ok and archive(app)[0] == 2
         app.mkdir()
         (app / "autre").write_bytes(b"rien")
         ok = ok and archive(app)[0] == 2
-        (app / "CoproFirst").write_bytes(b"\0" + TEMOIN + b"\0")
+        (app / "CoproFirst").write_bytes(b"\0connexion.motDePasse\0")
+        ok = ok and archive(app)[0] == 0
+        (app / "CoproFirst").write_bytes(b"\0hall.a-propos.version\0")  # l'archive de l'Apple TV seule
         ok = ok and archive(app)[0] == 0
         for marque in MARQUES:
             (app / "autre").write_bytes(b"\0" + marque + b"\0")
