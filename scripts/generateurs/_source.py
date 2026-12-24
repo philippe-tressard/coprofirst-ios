@@ -20,7 +20,8 @@ fichier. Ce module est le SEUL à toucher coprofirst et coprofirst-site :
   ne génère rien.
 
 Aucun clone, aucun chemin du poste : le runner de la CI lit exactement comme lui.
-Toute lecture impossible lève `SourceIllisible`, que la concordance rend INCONNU.
+Toute lecture impossible lève `SourceIllisible`, que la concordance rend INCONNU ; une 502,
+503 ou 504 (un serveur qui bascule) se réessaie d'abord, chaque essai au journal (#778).
 """
 
 from __future__ import annotations
@@ -30,8 +31,10 @@ import json
 import os
 import pathlib
 import re
+import sys
 import tarfile
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -53,9 +56,47 @@ class SourceIllisible(Exception):
 DELAI_APPEL = 60
 DELAI_SOCKET = 30
 
+#: Les réponses d'un serveur qui bascule (#778, la bascule nocturne) : réessayées, elles seules.
+PASSAGERES = (502, 503, 504)
+#: Le temps que les réessais prennent au plus, COMMUN à tout le passage, et la pause entre deux
+#: essais. Sous la limite de l'étape (`controles-distants.sh`, 300 s) : la borne ne les coupe pas.
+DUREE_REESSAIS = 150
+PAUSE_REESSAI = 15
+_echeance: float | None = None
+
+
+class _Passagere(SourceIllisible):
+    """Une 502, 503 ou 504 : à réessayer tant que le budget du passage le permet."""
+
+
+def oublier_reessais() -> None:
+    """Rend au passage son budget de réessais — pour l'autotest."""
+    global _echeance  # noqa: PLW0603
+    _echeance = None
+
 
 def _lire(url: str, delai: float = DELAI_APPEL) -> bytes:
-    """Le corps de `url`, lu en `delai` secondes au plus ; sinon SourceIllisible, qui la nomme."""
+    """Le corps de `url` ; sinon SourceIllisible, qui la nomme. Une réponse passagère se relit
+    jusqu'à l'échéance du passage, chaque essai manqué écrit au journal (« ↻ », sortie d'erreur) :
+    rien n'est gardé d'un passage d'avant, et rien ne se suppose."""
+    global _echeance  # noqa: PLW0603
+    essai = 1
+    while True:
+        try:
+            return _lire_une_fois(url, delai)
+        except _Passagere as erreur:
+            _echeance = _echeance or time.monotonic() + DUREE_REESSAIS
+            encore = time.monotonic() + PAUSE_REESSAI < _echeance
+            suite = f"nouvel essai dans {PAUSE_REESSAI:g} s" if encore else "plus d'essai"
+            print(f"↻ essai {essai} : {erreur} — {suite}", file=sys.stderr, flush=True)
+            if not encore:
+                raise
+            time.sleep(PAUSE_REESSAI)
+            essai += 1
+
+
+def _lire_une_fois(url: str, delai: float) -> bytes:
+    """Un essai : le corps de `url`, lu en `delai` secondes au plus."""
     resultat: list = []
 
     def lire() -> None:
@@ -86,6 +127,9 @@ def _lire_sans_delai(url: str) -> bytes:
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=entetes), timeout=DELAI_SOCKET) as reponse:
             return reponse.read()
+    except urllib.error.HTTPError as erreur:
+        famille = _Passagere if erreur.code in PASSAGERES else SourceIllisible
+        raise famille(f"{url} : {erreur}") from erreur
     except (urllib.error.URLError, TimeoutError, OSError) as erreur:
         raise SourceIllisible(f"{url} : {erreur}") from erreur
 
