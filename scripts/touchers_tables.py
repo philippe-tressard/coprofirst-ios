@@ -55,7 +55,7 @@ POINTS_COMMUNS = {
         "app.toucher(carte, jusqua: ce que montre sa fiche) (#788)"),
     r"notification\.(?:\d+|\\\(\w+\))": (
         'app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(n)")) (#788)'),
-    # #788 : « Se connecter » touché au dessin, sans effet (PR #782, iPad) : ni clavier ni feuille n'ont bougé.
+    # #788 : « Se connecter » touché au dessin (PR #782, iPad), la feuille absente 30 s plus tard ; cause non établie.
     r"connexion\.valider": "ConfirmationHoteUITests.valider(app) — jusqu'à la confirmation de l'hôte (#788)",
     # #788 : « Tout marquer lu » touché après 18 s de gel, le bouton resté (run 51577868927). Son effet
     # est une DISPARITION : `jusqua:` attend un élément qui apparaît, il ne la lit pas.

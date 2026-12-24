@@ -62,7 +62,7 @@ final class ConfirmationHoteUITests: XCTestCase {
     }
 
     /// « Se connecter », touché jusqu'à la confirmation de l'hôte (#788) : le 24/12/2026 (PR #782, iPad),
-    /// un toucher sur le bouton visible n'a rien fait bouger, ni clavier ni feuille. Le rejeu est sûr : devant
+    /// le bouton visible touché, la feuille n'est pas venue en 30 s ; cause non établie. Le rejeu est sûr : devant
     /// un hôte jamais vu, la garde ouvre la feuille et rien n'est envoyé (#82). Qu'UN toucher suffise se
     /// prouve dans `ConnexionUITests.testUnSeulToucherSurSeConnecterOuvreLaResidence` (#47), jamais ici.
     @MainActor
