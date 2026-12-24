@@ -173,7 +173,7 @@ enum FixturesAcces {
     // MARK: - Lues comme le client généré les lit
 
     static func lots(_ json: String = mesLots) throws -> [LotDuCompte] {
-        try lire([Components.Schemas.LotRead].self, json).map(LotDuCompte.init)
+        try lire([Components.Schemas.LotRead].self, json).map { LotDuCompte($0, nommeParSaPorte: true) }
     }
 
     static func detenus(_ type: TypeAcces) throws -> [AccesDetenu] {

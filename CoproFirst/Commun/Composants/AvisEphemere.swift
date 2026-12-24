@@ -94,6 +94,18 @@ struct AvisEphemere: ViewModifier {
     let avis: AvisDuGeste
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
+    @ScaledMetric(relativeTo: .subheadline) private var hauteurDeLigne = Self.ligne
+
+    static let margeHorizontale: CGFloat = 16
+    static let margeVerticale: CGFloat = 12
+    /// La ligne de texte de l'avis, avant la mise à l'échelle de `@ScaledMetric`.
+    static let ligne: CGFloat = 22
+
+    /// Une capsule tant que la phrase tient sur une ligne ; sur plusieurs, l'arrondi s'arrête à celui
+    /// d'une ligne, sinon les coins du texte et le pictogramme sortaient de la bulle (#784).
+    static func forme(ligne: CGFloat) -> FormeDePastille {
+        FormeDePastille(borne: max(Mise.cible, ligne + 2 * margeVerticale) / 2)
+    }
 
     /// Le texte, le fond et le filet du ton, ceux de l'avis du site (`.toast-…` de `Toast.svelte`, #773).
     /// Opaques : la page ne transparaît pas sous la phrase.
@@ -108,16 +120,17 @@ struct AvisEphemere: ViewModifier {
 
     func body(content: Content) -> some View {
         let teintes = Self.teintes(avis.ton, palette)
+        let forme = Self.forme(ligne: hauteurDeLigne)
         content
             .overlay(alignment: .bottom) {
                 if let texte = avis.texte {
                     Label(texte, systemImage: avis.ton.pictogramme)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(teintes.texte)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .background(teintes.fond, in: .capsule)
-                        .overlay { Capsule().strokeBorder(teintes.filet, lineWidth: 1) }
+                        .padding(.horizontal, Self.margeHorizontale)
+                        .padding(.vertical, Self.margeVerticale)
+                        .background(teintes.fond, in: forme)
+                        .overlay { forme.strokeBorder(teintes.filet, lineWidth: 1) }
                         .padding(.bottom, 12)
                         .padding(.horizontal, Mise.marge)
                         .transition(mouvementReduit ? .opacity : .move(edge: .bottom).combined(with: .opacity))
