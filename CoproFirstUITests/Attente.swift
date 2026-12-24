@@ -85,6 +85,10 @@ enum Attente {
     /// Au plus deux reprises : au-delà, ce n'est plus un toucher perdu, c'est un défaut.
     static let reprises = 2
 
+    /// Le focus du clavier, attendu d'un champ touché (`toucher`) et avant toute frappe (`Saisie.swift`, #788).
+    /// Ici : la montre compile `Gestes.swift`, pas `Saisie.swift`.
+    static let focus = "hasKeyboardFocus == true"
+
     /// Le geste répété TANT QUE `condition` tient, au plus `essais` fois, et ARRÊTÉ dès qu'elle
     /// ne tient plus (#494). La seule boucle de gestes des tests : `for _ in 0..<n where …`
     /// FILTRE les tours sans sortir de la boucle — l'élément arrivé, la condition (une requête

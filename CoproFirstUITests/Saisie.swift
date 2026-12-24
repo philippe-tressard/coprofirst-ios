@@ -28,19 +28,16 @@ extension XCUIApplication {
     func saisirAuFocus(
         _ texte: String, dans champ: XCUIElement? = nil, file: StaticString = #filePath, line: UInt = #line
     ) {
-        let cible = champ ?? descendants(matching: .any).matching(NSPredicate(format: Self.focus)).firstMatch
+        let cible = champ ?? descendants(matching: .any).matching(NSPredicate(format: Attente.focus)).firstMatch
         XCTAssertTrue(cible.apparait(), "à saisir : \(cible) absent", file: file, line: line)
         XCTAssertTrue(
-            Self.aLeFocus(cible) || cible.attendre(Self.focus), "à saisir : \(cible) n'a pas le focus du clavier",
+            Self.aLeFocus(cible) || cible.attendre(Attente.focus), "à saisir : \(cible) n'a pas le focus du clavier",
             file: file, line: line)
         cible.typeText(texte)
     }
 
-    /// Le focus du clavier, que `toucher` attend aussi d'un champ.
-    static let focus = "hasKeyboardFocus == true"
-
     @MainActor
     private static func aLeFocus(_ champ: XCUIElement) -> Bool {
-        NSPredicate(format: focus).evaluate(with: champ)
+        NSPredicate(format: Attente.focus).evaluate(with: champ)
     }
 }

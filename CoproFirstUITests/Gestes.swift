@@ -186,7 +186,7 @@ extension XCUIApplication {
         toucherUneFois(element, essais: essais, file: file, line: line)
         guard saisie else { return }
         for reprise in 1...Attente.reprises {
-            if element.attendre(Self.focus, pendant: Attente.effet) { return }
+            if element.attendre(Attente.focus, pendant: Attente.effet) { return }
             // Les cadres au journal : le prochain rouge se lit sans le rejouer (#699).
             let clavier = keyboards.firstMatch.exists ? "\(keyboards.firstMatch.frame)" : "absent"
             let cadres = "champ \(element.frame), clavier \(clavier)"
@@ -194,7 +194,7 @@ extension XCUIApplication {
             toucherUneFois(element, essais: essais, file: file, line: line)
         }
         XCTAssertTrue(
-            element.attendre(Self.focus),
+            element.attendre(Attente.focus),
             "toucher de \(element) \(Attente.reprises + 1) fois, sans le focus du clavier",
             file: file, line: line)
     }
