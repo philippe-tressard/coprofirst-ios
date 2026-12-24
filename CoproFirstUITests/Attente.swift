@@ -67,6 +67,10 @@ enum Attente {
         cadre.maxY > barre.minY && !porte(cadre, barre: barre, membre: membre) && auPremierPlan()
     }
 
+    /// La largeur, en points, d'où une feuille ne remplit plus la fenêtre (l'iPad, le pliable ouvert) :
+    /// ses bords comptent alors dans la zone utile (`dansSaListe`, #776). Au-dessus de tout iPhone debout.
+    static let fenetreLarge: CGFloat = 600
+
     /// Le délai d'une SONDE : l'élément est-il déjà là ? Pour ce qui peut légitimement
     /// manquer — une boucle qui fait défiler jusqu'à lui, un chemin facultatif, une
     /// absence à prouver une fois l'écran posé. Jamais pour affirmer une présence :

@@ -399,8 +399,9 @@ extension XCUIApplication {
     ///   TOUT l'écran pour cadre (iOS 26 et 27) : son bord se lit sur ses boutons du bas ;
     /// - le clavier ouvert, barre des prédictions comprise (`couvertParLeClavier`), sauf pour ce
     ///   qui est DANS le clavier (ses touches, son retour).
+    /// Et, sur une fenêtre large, dans la liste qui porte l'élément (`dansSaListe`, #776).
     private func zoneUtile(pour element: XCUIElement) -> CGRect {
-        var zone = frame
+        var zone = dansSaListe(element)
         if let couvert = couvertParLeClavier(), !dansLeClavier(element, couvert) {
             zone.size.height = max(0, min(zone.maxY, couvert.minY) - zone.minY)
         }
@@ -416,6 +417,19 @@ extension XCUIApplication {
             if let haut = hauts.min() { zone.size.height = max(0, min(zone.maxY, haut) - zone.minY) }
         }
         return zone
+    }
+
+    /// L'écran, réduit à la vue qui défile et porte `element` quand la fenêtre est large : sur l'iPad, une
+    /// feuille s'arrête avant le bas de l'écran, et une rangée à cheval sur son bord garde un cadre qui en
+    /// sort. Le centre du × d'un prestataire tombait à côté : la feuille se fermait sans rien retirer (#776).
+    /// Sur l'iPhone, une feuille descend jusqu'en bas : aucune requête de plus.
+    private func dansSaListe(_ element: XCUIElement) -> CGRect {
+        guard frame.width >= Attente.fenetreLarge, element.exists, !element.identifier.isEmpty else { return frame }
+        let types = [XCUIElement.ElementType.collectionView, .scrollView, .table].map(\.rawValue)
+        let liste = descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", types))
+            .containing(.any, identifier: element.identifier).firstMatch
+        // La sienne, pas celle d'un homonyme (l'autre colonne, l'écran sous la feuille) : lu, jamais supposé.
+        return liste.exists && porte(liste, element) ? frame.intersection(liste.frame) : frame
     }
 
     /// `element` est-il porté par le clavier ouvert (`Attente.porte`, #590) : une touche, son
