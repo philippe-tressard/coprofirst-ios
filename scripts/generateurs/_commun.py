@@ -343,7 +343,7 @@ def dictionnaire(nom: str, doc: str, entrees: dict, traduits: bool = False) -> s
     """Une valeur par code servi ; `traduits` : des textes affichés, recalculés à chaque lecture."""
     if traduits:
         return f"    /// {doc}\n" + tableau_calcule(nom, "[String: String]", [
-            f"            {chaine(c)}: {texte(v)},\n" for c, v in entrees.items()])
+            f"            {chaine(c)}: {texte(v)},{marque_code(c)}\n" for c, v in entrees.items()])
     lignes = "".join(f"        {chaine(c)}: {chaine(v)},\n" for c, v in entrees.items())
     return f"    /// {doc}\n    static let {nom}: [String: String] = [\n{lignes}    ]\n"
 

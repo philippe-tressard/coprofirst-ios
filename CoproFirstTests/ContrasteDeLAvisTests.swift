@@ -7,10 +7,10 @@ import UIKit
 
 @testable import CoproFirst
 
-// L'avis éphémère se lit dans les deux thèmes, sous chaque palette (#772) : son texte clair sur un fond devenu
-// clair en sombre tombait à 1,1:1. Le contraste est celui de WCAG, sur les teintes que la vue emploie.
+// L'avis éphémère dit le résultat par sa couleur, comme l'avis du site (#773), et se lit dans les deux thèmes,
+// sous chaque palette (#772). Le contraste est celui de WCAG, sur les teintes que la vue emploie.
 
-@Suite struct ContrasteDeLAvisTests {
+@MainActor @Suite struct ContrasteDeLAvisTests {
     private struct Composantes { var rouge: CGFloat = 0, vert: CGFloat = 0, bleu: CGFloat = 0, alpha: CGFloat = 1 }
 
     private static func composantes(_ couleur: Color, _ theme: UIUserInterfaceStyle) -> Composantes {
@@ -18,12 +18,6 @@ import UIKit
         UIColor(couleur).resolvedColor(with: UITraitCollection(userInterfaceStyle: theme))
             .getRed(&lue.rouge, green: &lue.vert, blue: &lue.bleu, alpha: &lue.alpha)
         return lue
-    }
-
-    /// `dessus` posée sur un gris opaque : le fond de l'avis laisse voir l'écran à travers lui.
-    private static func posee(_ dessus: Composantes, sur gris: CGFloat) -> Composantes {
-        func melange(_ valeur: CGFloat) -> CGFloat { valeur * dessus.alpha + gris * (1 - dessus.alpha) }
-        return Composantes(rouge: melange(dessus.rouge), vert: melange(dessus.vert), bleu: melange(dessus.bleu))
     }
 
     private static func luminance(_ couleur: Composantes) -> CGFloat {
@@ -45,12 +39,31 @@ import UIKit
     }
 
     @Test(arguments: Palette.parCode.keys.sorted(), [UIUserInterfaceStyle.light, .dark])
-    func lAvisSeLitDansLesDeuxThemes(_ code: String, _ theme: UIUserInterfaceStyle) throws {
-        let teintes = AvisEphemere.teintes(try #require(Palette.parCode[code]))
-        let texte = Self.composantes(teintes.texte, theme), fond = Self.composantes(teintes.fond, theme)
-        for gris in [CGFloat(0), 1] {
-            let mesure = Self.contraste(texte, Self.posee(fond, sur: gris))
-            #expect(mesure >= 4.5, "\(code), \(theme == .dark ? "sombre" : "clair"), sur \(gris) : \(mesure)")
+    func chaqueTonSeLitDansLesDeuxThemes(_ code: String, _ theme: UIUserInterfaceStyle) throws {
+        let palette = try #require(Palette.parCode[code])
+        for ton in TonAvis.allCases {
+            let teintes = AvisEphemere.teintes(ton, palette)
+            let fond = Self.composantes(teintes.fond, theme)
+            let mesure = Self.contraste(Self.composantes(teintes.texte, theme), fond)
+            let ou = "\(code), \(theme == .dark ? "sombre" : "clair"), \(ton.rawValue)"
+            #expect(mesure >= 4.5, "\(ou) : \(mesure)")
+            #expect(fond.alpha == 1, "\(ou) : la page transparaîtrait")
+        }
+    }
+
+    /// La table du site (`.toast-…` de `Toast.svelte`) : le texte, le fond et le filet de chaque état.
+    @Test(arguments: Palette.parCode.keys.sorted())
+    func laCouleurDitLeResultat(_ code: String) throws {
+        let palette = try #require(Palette.parCode[code])
+        let attendues: [TonAvis: [Color]] = [
+            .success: [palette.successTexte, palette.successFond, palette.success],
+            .error: [palette.danger, palette.dangerFond, palette.danger],
+            .warning: [palette.warningTexte, palette.warningFond, palette.warning],
+            .info: [palette.primaryDark, palette.primaryLight, palette.primary],
+        ]
+        for ton in TonAvis.allCases {
+            let teintes = AvisEphemere.teintes(ton, palette)
+            #expect([teintes.texte, teintes.fond, teintes.filet] == attendues[ton], "\(ton.rawValue)")
         }
     }
 }

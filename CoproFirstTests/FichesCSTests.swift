@@ -52,6 +52,12 @@ import Testing
             ])
     }
 
+    /// Le filtre « Lien » dit les mots du site (table `typesLien`, #771), dans chaque valeur du contrat.
+    @MainActor @Test func leFiltreLienDitLesMotsDuSite() {
+        let dits = Components.Schemas.TypeLien.allCases.map { FiltresFiches.libelle($0) }
+        #expect(dits == ["Copropriétaire résident", "Copropriétaire bailleur", "Locataire", "Mandataire (gestion)"])
+    }
+
     @Test func effacerGardeCeQuOnCherche() {
         var criteres = CriteresFiches(objet: .lots)
         #expect(!criteres.filtres)
