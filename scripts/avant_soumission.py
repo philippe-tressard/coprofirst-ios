@@ -172,11 +172,16 @@ def lire_archive(chemin: pathlib.Path) -> dict | None:
         return None
 
 
-def juger_declaration(etiquette: str, sha: str) -> tuple[str, str]:
-    """Relu à chaque appel : `main` de coprofirst, et l'étiquette locale (après `git fetch --tags`)."""
+def porteur(etiquette: str) -> str | None:
+    """Le commit qui porte déjà l'étiquette (après `git fetch --tags`), ou None."""
     code, porte = lancer("git", "rev-list", "-n", "1", etiquette)
-    return coprofirst.juger(*coprofirst.lire(), etiquette, _plancher.VERSION, sha,
-                            code == 0 and porte == sha, datetime.date.today())
+    return porte if code == 0 else None
+
+
+def juger_declaration(etiquette: str, sha: str) -> tuple[str, str]:
+    """Relu à chaque appel : `main` de coprofirst, et l'étiquette locale."""
+    return coprofirst.juger(*coprofirst.lire(), etiquette, _plancher.VERSION, sha, porteur(etiquette),
+                            datetime.date.today())
 
 
 def etiqueter(etiquette: str, sha: str, relire=juger_declaration, faire=lancer) -> tuple[int, str]:
@@ -353,7 +358,8 @@ def main() -> int:
     if sortie == 0 and args.etiqueter and etiquette:
         sortie, compte_rendu = etiqueter(etiquette, sha)
         lignes.append(compte_rendu)
-    if etiquette and any(n == "déclaration coprofirst" and e != OK for n, e, _ in faites):
+    etat = next((e for n, e, _ in faites if n == "déclaration coprofirst"), None)
+    if etiquette and coprofirst.a_proposer(etat, porteur(etiquette), sha):
         lignes.append(coprofirst.a_declarer(etiquette, _plancher.VERSION, sha))
     lignes.append("Parité avec l'Android : une occasion de sortir ensemble, pas une condition (18/11/2026) — "
                   "matrice coprofirst-android#12.")

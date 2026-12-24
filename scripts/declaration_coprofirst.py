@@ -27,8 +27,6 @@ import sys
 from dataclasses import dataclass
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from generateurs.contrat import AU_DESSUS_DU_PLANCHER  # noqa: E402  (les greffes à déclarer)
-
 OK, ROUGE, INCONNU = "✅", "❌", "❓"
 APP = "coprofirst-ios"
 DEPOT = "philippe-tressard/coprofirst"
@@ -102,9 +100,11 @@ def lire() -> tuple[Declarations | None, str]:
 
 
 def juger(lues: Declarations | None, raison: str, etiquette: str, plancher: str, sha: str,
-          posee: bool, jour: datetime.date) -> tuple[str, str]:
-    """Fonction pure : l'app, la version, le plancher et le commit. `posee` : l'étiquette est
-    déjà sur ce commit, l'annonce n'est alors plus attendue."""
+          porte: str | None, jour: datetime.date) -> tuple[str, str]:
+    """Fonction pure : l'app, la version, le plancher et le commit. `porte` : le commit qui porte
+    déjà l'étiquette ; sur le commit jugé, l'annonce n'est plus attendue."""
+    if porte not in (None, sha):
+        return ROUGE, f"{etiquette} déjà posée sur {porte[:7]} : monter MARKETING_VERSION"
     if lues is None:
         return INCONNU, raison
     cle = (APP, etiquette)
@@ -119,7 +119,7 @@ def juger(lues: Declarations | None, raison: str, etiquette: str, plancher: str,
     if ailleurs:
         return ROUGE, (f"{etiquette} annoncée au commit {ailleurs[0][:7]}, le commit jugé est {sha[:7]} "
                        "(--commit-archive si main a avancé depuis l'archive)")
-    if posee:
+    if porte == sha:
         return OK, f"{etiquette} déclarée au plancher {plancher}, étiquette déjà posée sur ce commit"
     if not annonces:
         return ROUGE, f"{etiquette} sans `Annonce` sur main de coprofirst : rien ne dit son commit"
@@ -133,9 +133,16 @@ def juger(lues: Declarations | None, raison: str, etiquette: str, plancher: str,
     return OK, f"{etiquette} déclarée : plancher {plancher}, commit {sha[:7]}, à étiqueter avant le {echeance}"
 
 
-def a_declarer(etiquette: str, plancher: str, sha: str,
-               greffes: dict = AU_DESSUS_DU_PLANCHER) -> str:
+def a_proposer(etat: str, porte: str | None, sha: str) -> bool:
+    """Une déclaration ne se propose que pour une version pas encore étiquetée ailleurs : sinon
+    le texte réécrirait l'entrée de la version en magasin, à un autre plancher."""
+    return etat == ROUGE and porte in (None, sha)
+
+
+def a_declarer(etiquette: str, plancher: str, sha: str, greffes: dict | None = None) -> str:
     """Ce que coprofirst doit déclarer AVANT l'étiquette, prêt à coller (#354, #789)."""
+    if greffes is None:  # lu ici seulement : le passage « Publication constatée » n'en a pas l'usage
+        from generateurs.contrat import AU_DESSUS_DU_PLANCHER as greffes
     version = etiquette.lstrip("v").removesuffix(".0")
     routes = " ; ".join(f"{release} : {', '.join(chemins)}" for release, _, chemins in greffes.values())
     return (f"→ À déclarer dans {DEPOT}, sur main, AVANT l'étiquette : « contrat figé de {APP} {version} "
@@ -159,27 +166,28 @@ def autotest() -> int:
 
     vide = 'DELAI_ANNONCE_JOURS = 14\nANNONCEES: tuple[Annonce, ...] = ()\n'
     rate = []
-    cas = [  # (annonces, étiquette, plancher, posée, attendu)
-        (annonces(), "v1.5.0", "v4.0.0", False, OK),
-        (annonces(), "v1.6.0", "v4.0.0", False, ROUGE),                      # absente
-        (annonces(), "v1.6.0", "v4.0.0", True, ROUGE),                       # absente, même étiquetée
-        (annonces(), "v1.5.0", "v4.1.0", False, ROUGE),                      # autre plancher
-        (annonces(commit=b), "v1.5.0", "v4.0.0", False, ROUGE),              # autre commit
-        (annonces(commit=a[:7]), "v1.5.0", "v4.0.0", False, ROUGE),          # commit abrégé
-        (annonces(app="coprofirst-android"), "v1.5.0", "v4.0.0", False, ROUGE),
-        (vide, "v1.5.0", "v4.0.0", False, ROUGE),                            # entrée sans annonce
-        (vide, "v1.5.0", "v4.0.0", True, OK),                                # déjà étiquetée
-        (annonces(commit=b), "v1.5.0", "v4.0.0", True, ROUGE),
-        (annonces(le="2026-12-10"), "v1.5.0", "v4.0.0", False, OK),          # dernier jour
-        (annonces(le="2026-12-09"), "v1.5.0", "v4.0.0", False, ROUGE),       # échue
-        (annonces(le="2026-12-25"), "v1.5.0", "v4.0.0", False, ROUGE),       # à venir
-        (annonces(le="demain"), "v1.5.0", "v4.0.0", False, ROUGE),
+    cas = [  # (annonces, étiquette, plancher, commit de l'étiquette, attendu)
+        (annonces(), "v1.5.0", "v4.0.0", None, OK),
+        (annonces(), "v1.6.0", "v4.0.0", None, ROUGE),                      # absente
+        (annonces(), "v1.6.0", "v4.0.0", a, ROUGE),                       # absente, même étiquetée
+        (annonces(), "v1.5.0", "v4.1.0", None, ROUGE),                      # autre plancher
+        (annonces(commit=b), "v1.5.0", "v4.0.0", None, ROUGE),              # autre commit
+        (annonces(commit=a[:7]), "v1.5.0", "v4.0.0", None, ROUGE),          # commit abrégé
+        (annonces(app="coprofirst-android"), "v1.5.0", "v4.0.0", None, ROUGE),
+        (vide, "v1.5.0", "v4.0.0", None, ROUGE),                            # entrée sans annonce
+        (vide, "v1.5.0", "v4.0.0", a, OK),                                # déjà étiquetée
+        (annonces(commit=b), "v1.5.0", "v4.0.0", a, ROUGE),
+        (annonces(le="2026-12-10"), "v1.5.0", "v4.0.0", None, OK),          # dernier jour
+        (annonces(le="2026-12-09"), "v1.5.0", "v4.0.0", None, ROUGE),       # échue
+        (annonces(le="2026-12-25"), "v1.5.0", "v4.0.0", None, ROUGE),       # à venir
+        (annonces(le="demain"), "v1.5.0", "v4.0.0", None, ROUGE),
+        (annonces(), "v1.5.0", "v4.0.0", b, ROUGE),                         # étiquetée ailleurs
     ]
-    for texte, etiquette, plancher, posee, attendu in cas:
-        rendu = juger(analyser(versions, texte), "", etiquette, plancher, a, posee, jour)
+    for texte, etiquette, plancher, porte, attendu in cas:
+        rendu = juger(analyser(versions, texte), "", etiquette, plancher, a, porte, jour)
         if rendu[0] != attendu:
-            rate.append(f"{etiquette} {plancher} posée={posee} : {attendu} attendu, {rendu}")
-    if juger(None, "réseau", "v1.5.0", "v4.0.0", a, False, jour) != (INCONNU, "réseau"):
+            rate.append(f"{etiquette} {plancher} porte={porte and porte[:7]} : {attendu} attendu, {rendu}")
+    if juger(None, "réseau", "v1.5.0", "v4.0.0", a, None, jour) != (INCONNU, "réseau"):
         rate.append("coprofirst injoignable : INCONNU attendu")
     for v, an in [("", vide), (versions, ""), ("EN_CIRCULATION = tuple(AUTRES)\n", vide),
                   ("EN_CIRCULATION = (CONSTANTE,)\n", vide), (versions, "ANNONCEES = ()\n"),
@@ -189,6 +197,10 @@ def autotest() -> int:
             rate.append(f"forme illisible acceptée : {v[:40]!r} / {an[:40]!r}")
         except (ValueError, SyntaxError):
             pass
+    for etat, porte, attendu in [(ROUGE, None, True), (ROUGE, a, True), (ROUGE, b, False),
+                                 (OK, None, False), (INCONNU, None, False)]:
+        if a_proposer(etat, porte, a) != attendu:
+            rate.append(f"à proposer {etat} porte={porte and porte[:7]} : {attendu} attendu")
     texte = a_declarer("v1.5.0", "v4.0.0", a, {"p": ("v4.6.0", "quoi", ("/x", "/y"))})
     if not all(m in texte for m in ("coprofirst-ios 1.5 au plancher v4.0.0", "EN_CIRCULATION", "v1.5.0",
                                     "--figer-greffes", "v4.6.0 : /x, /y", "`Annonce`", a)):
