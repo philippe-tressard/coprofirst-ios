@@ -31,7 +31,8 @@ restées, main 67be1cd), puis une entrée de la barre latérale, une catégorie 
 « Retirer cet avis » (#390 : trois touchers perdus sous charge, l'effet jamais lu). Pour eux, une variable qui REÇOIT l'identifiant (`let retirer =
 app.elementAcces("modifier.prestataire.2.retirer")`) est jugée comme lui : c'est par elle que
 le rouge de #390 passait. « ⭐ Noter » se touche jusqu'à sa feuille (#699), une carte du Fil, d'un
-dossier ou d'une annonce jusqu'à sa fiche, et une alerte à choisir jusqu'au compte du bouton (#788). Une pastille qui BASCULE (`BASCULES` : le choix des périmètres, #681)
+dossier ou d'une annonce jusqu'à sa fiche, une alerte à choisir jusqu'au compte du bouton,
+et « Tout marquer lu » jusqu'à sa disparition (#788). Une pastille qui BASCULE (`BASCULES` : le choix des périmètres, #681)
 se touche par `app.retenir`, et `jusqua:` ne l'excuse pas : rejouée sur un effet lent, elle se défait.
 « Tout sélectionner » des notifications de même (#708) : il devient « Tout désélectionner », et se
 touche par `app.basculerAuLibelle`.
@@ -384,6 +385,7 @@ def autotest() -> int:
         "mode du reporting nu (#744)": 'app.toucher(app.elementAcces("reporting.mode.renouvellements"))',
         "carte du Fil nue (#788)": 'let c = app.buttons["fil.ticket_ouvert:41"]\napp.toucher(c)',
         "carte d'un dossier nue (#788)": 'app.toucher(app.elementAcces("affaires.carte.A-0041"))',
+        "tout marquer lu nu (#788)": 'let tout = el(app, "notifications.toutMarquerLu")\napp.toucher(tout)',
         "alerte choisie nue (#788)": 'let ligne = el(app, "notification.\\(id)")\napp.toucher(ligne)',
         "détail ouvert nu": 'app.toucher(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
         "détail ouvert par un tap": 'carte.tap()\n\n    XCTAssertTrue(app.attendreDetailAffaire("A-0031"), "x")',
@@ -419,6 +421,7 @@ def autotest() -> int:
         "noter jusqu'à la feuille (#699)": 'app.toucher(app.elementAcces("contrat.3.noter"), jusqua: e)',
         "mode du reporting jusqu'à son effet (#744)": 'app.toucher(app.elementAcces("reporting.mode.suivi"), jusqua: e)',
         "carte du Fil jusqu'à sa fiche (#788)": 'app.toucher(app.buttons["fil.document:7"], jusqua: titre)',
+        "tout marquer lu jusqu'à sa disparition (#788)": 'let t = el(app, "notifications.toutMarquerLu")\napp.toucherJusquaDisparition(t)',
         "mot voisin": 'app.toucher(app.elementAcces("ongletsx.y"))',
         "déclaration": "func toucher(_ onglet: XCUIElement)",
         "point commun": 'app.toucherLOnglet(app.elementAcces("onglet.badges"))',

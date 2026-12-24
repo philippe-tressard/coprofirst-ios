@@ -118,7 +118,7 @@ final class CommunauteUITests: XCTestCase {
         let modifier = el(app, "notifications.modifier")
         XCTAssertTrue(modifier.attendre("isHittable == true"), "« Modifier » se voit et se touche, en haut")
         capture("8-notifications")
-        app.toucher(tout)
+        app.toucherJusquaDisparition(tout)
         XCTAssertTrue(tout.disparait(), "plus rien à marquer")
         app.toucher(el(app, "notifications.ok"))
         XCTAssertFalse(lu(app, "cloche", contient: "12", sonde: true), "la cloche n'a plus de pastille")

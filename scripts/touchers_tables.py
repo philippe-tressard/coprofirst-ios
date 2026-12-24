@@ -51,6 +51,9 @@ POINTS_COMMUNS = {
         "app.toucher(carte, jusqua: ce que montre sa fiche) (#788)"),
     r"notification\.(?:\d+|\\\(\w+\))": (
         'app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(n)")) (#788)'),
+    # #788 : « Tout marquer lu » touché après 18 s de gel, le bouton resté (run 51577868927). Son effet
+    # est une DISPARITION : `jusqua:` attend un élément qui apparaît, il ne la lit pas.
+    r"notifications\.toutMarquerLu": "app.toucherJusquaDisparition(tout) (AttenteEtat.swift, #788)",
 }
 #: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
 #: décide sur leur état (`app.retenir`) — ou, pour un menu, sur son choix (`app.choisir`).

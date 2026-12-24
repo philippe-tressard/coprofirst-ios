@@ -345,7 +345,9 @@ seule la CI le dit.
    (« 0 » ↔ « 1 ») et ne rejoue qu'à valeur inchangée, comme un dépliage (#468) ;
    `app.toucher` refuse un interrupteur sans le toucher. Une PASTILLE qui bascule (le choix des
    périmètres) se retient par `app.retenir(pastille)` : elle attend le trait `isSelected` et ne
-   rejoue qu'à état inchangé ; le juge refuse tout autre toucher, `jusqua:` compris (#681). Ces gestes à valeur sont dans
+   rejoue qu'à état inchangé ; le juge refuse tout autre toucher, `jusqua:` compris (#681). Un bouton que son effet RETIRE
+   (« Tout marquer lu ») se touche par `app.toucherJusquaDisparition(bouton)`, rejoué tant qu'il est là
+   (#788) ; jamais un envoi. Ces gestes à valeur sont dans
    `AttenteEtat.swift`, seul fichier avec `Gestes.swift` (le toucher commun, sorti d'`Attente.swift`,
    #611) à garder des `tap()` hors du plafond ; la montre compile les deux (`CoproFirstWatchUITests`
    de `project.yml`). Un ONGLET s'y touche toujours ; trouvé par son libellé, il se

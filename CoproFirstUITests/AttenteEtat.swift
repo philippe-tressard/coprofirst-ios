@@ -113,6 +113,25 @@ extension XCUIApplication {
         toucherJusqua(bouton, dit, essais: 10, file: file, line: line)
     }
 
+    /// TOUCHER un bouton que son propre effet RETIRE (#788) — « Tout marquer lu » s'en va dès que plus
+    /// rien n'attend —, jusqu'à sa DISPARITION. Le 24/12/2026 (run 51577868927), il a été touché au
+    /// sortir de 18 s de gel et il est resté. `toucher(_:jusqua:)` attend un élément qui apparaît :
+    /// ici rien n'apparaît. Rejoué au plus `Attente.reprises` fois, chaque reprise au journal, et
+    /// seulement tant que le bouton est là. Pour un geste idempotent, jamais pour un envoi.
+    @MainActor
+    func toucherJusquaDisparition(_ bouton: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        toucher(bouton, file: file, line: line)
+        for reprise in 1...Attente.reprises {
+            guard bouton.demeure(Attente.effet), bouton.exists else { return }
+            tracerReprise("toucher", reprise, bouton, "sa disparition")
+            toucher(bouton, file: file, line: line)
+        }
+        XCTAssertTrue(
+            bouton.disparait(),
+            "toucher de \(bouton) sans effet : il est encore là — arbre à l'échec :\n\(debugDescription)",
+            file: file, line: line)
+    }
+
     /// Le toucher commun de `element`, jusqu'à l'état `etat` (`jusquaLaValeur`) — rien n'est
     /// touché s'il y est déjà : un geste qui n'est pas idempotent se déferait.
     @MainActor
