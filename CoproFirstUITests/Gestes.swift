@@ -185,9 +185,8 @@ extension XCUIApplication {
         let saisie = present && Self.saisies.contains(element.elementType)
         toucherUneFois(element, essais: essais, file: file, line: line)
         guard saisie else { return }
-        let focus = "hasKeyboardFocus == true"
         for reprise in 1...Attente.reprises {
-            if element.attendre(focus, pendant: Attente.effet) { return }
+            if element.attendre(Attente.focus, pendant: Attente.effet) { return }
             // Les cadres au journal : le prochain rouge se lit sans le rejouer (#699).
             let clavier = keyboards.firstMatch.exists ? "\(keyboards.firstMatch.frame)" : "absent"
             let cadres = "champ \(element.frame), clavier \(clavier)"
@@ -195,7 +194,8 @@ extension XCUIApplication {
             toucherUneFois(element, essais: essais, file: file, line: line)
         }
         XCTAssertTrue(
-            element.attendre(focus), "toucher de \(element) \(Attente.reprises + 1) fois, sans le focus du clavier",
+            element.attendre(Attente.focus),
+            "toucher de \(element) \(Attente.reprises + 1) fois, sans le focus du clavier",
             file: file, line: line)
     }
 
@@ -217,17 +217,21 @@ extension XCUIApplication {
             }
         }
         immobile(element)
-        if visible(element, pendant: Attente.sonde) == nil {
-            // Hors de l'écran sur le côté (un onglet d'une rangée, #183 : main 4d9c5ac, un
-            // `swipeLeft()` perdu et 90 s de glissés verticaux sans effet) : glissés horizontaux.
-            if deCote(element) {
-                amenerDansSaRangee(element, essais: essais)
-            } else {
-                amener(element, essais: essais) { visible(element) != nil }
+        // Lu UNE fois s'il est visible du premier coup ; sinon relu, une fois l'élément arrêté (#780).
+        var point = visible(element)
+        if point == nil {
+            if visible(element, pendant: Attente.sonde) == nil {
+                // Hors de l'écran sur le côté (un onglet d'une rangée, #183) : glissés horizontaux.
+                if deCote(element) {
+                    amenerDansSaRangee(element, essais: essais)
+                } else {
+                    amener(element, essais: essais) { visible(element) != nil }
+                }
             }
             immobile(element)
+            point = visible(element)
         }
-        guard let point = visible(element) else {
+        guard let point else {
             XCTFail("à toucher : \(element) hors de l'écran (\(element.frame) dans \(frame))", file: file, line: line)
             return
         }
@@ -422,15 +426,27 @@ extension XCUIApplication {
     /// L'écran, réduit à la vue qui défile et porte `element` quand la fenêtre est large : sur l'iPad, une
     /// feuille s'arrête avant le bas de l'écran, et une rangée à cheval sur son bord garde un cadre qui en
     /// sort. Le centre du × d'un prestataire tombait à côté : la feuille se fermait sans rien retirer (#776).
-    /// Sur l'iPhone, une feuille descend jusqu'en bas : aucune requête de plus.
+    /// Sur l'iPhone, elle descend jusqu'en bas : rien de plus à lire. Ailleurs, DEUX instantanés : neuf
+    /// requêtes à la place, et l'échantillon iPad prenait 14 min de plus (#780).
     private func dansSaListe(_ element: XCUIElement) -> CGRect {
         let ecran = frame
-        guard ecran.width >= Attente.fenetreLarge, element.exists, !element.identifier.isEmpty else { return ecran }
-        let types = [XCUIElement.ElementType.collectionView, .scrollView, .table].map(\.rawValue)
-        let liste = descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", types))
-            .containing(.any, identifier: element.identifier).firstMatch
-        // La sienne, pas celle d'un homonyme (l'autre colonne, l'écran sous la feuille) : lu, jamais supposé.
-        return liste.exists && porte(liste, element) ? ecran.intersection(liste.frame) : ecran
+        guard ecran.width >= Attente.fenetreLarge, let vu = try? element.snapshot(), !vu.identifier.isEmpty,
+              let arbre = try? snapshot(), let liste = Self.liste(portant: vu, dans: arbre) else { return ecran }
+        return ecran.intersection(liste)
+    }
+
+    /// Le cadre de la vue qui défile au-dessus de `vu` dans `arbre` : la sienne, pas celle d'un homonyme
+    /// (l'autre colonne, l'écran sous la feuille) — même identifiant ET même cadre. `nil` : aucune.
+    private static func liste(
+        portant vu: XCUIElementSnapshot, dans arbre: XCUIElementSnapshot, sous liste: CGRect? = nil
+    ) -> CGRect? {
+        if let liste, arbre.identifier == vu.identifier, arbre.frame == vu.frame { return liste }
+        let defile = [.collectionView, .scrollView, .table].contains(arbre.elementType)
+        let laSienne = liste ?? (defile ? arbre.frame : nil)
+        for enfant in arbre.children {
+            if let trouvee = Self.liste(portant: vu, dans: enfant, sous: laSienne) { return trouvee }
+        }
+        return nil
     }
 
     /// `element` est-il porté par le clavier ouvert (`Attente.porte`, #590) : une touche, son

@@ -82,11 +82,9 @@ final class DelegationsCSUITests: XCTestCase {
         let titre = app.elementAcces("nouvelle-annonce-hall.titre")
         app.toucherLOnglet(app.elementAcces("onglet.annonces-hall"), jusqua: titre)
         XCTAssertTrue(titre.apparait(), "le formulaire")
-        app.toucher(titre)
-        titre.typeText("Ascenseur à l'arrêt")
+        app.saisir("Ascenseur à l'arrêt", dans: titre)
         let message = app.elementAcces("nouvelle-annonce-hall.message")
-        app.toucher(message)
-        message.typeText("Intervention prévue lundi matin.")
+        app.saisir("Intervention prévue lundi matin.", dans: message)
         // Le périmètre : une tête, puis l'un de ses espaces — « Bâtiment A › Toit ». Sous le
         // clavier resté ouvert, `toucher` l'amène au-dessus de ce qu'il couvre (#379). Chaque
         // pastille bascule : elle se retient jusqu'à son état, jamais rejouée au-delà (#681).

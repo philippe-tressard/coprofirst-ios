@@ -9,7 +9,8 @@
 #   chaque lot sur les dernières exécutions vertes, un ticket « equilibre-lots » quand un lot
 #   dépasse 80 % de BUDGET_LOT ou que les médianes s'écartent de plus de 10 min.
 # Revenu sous le seuil, le ticket se ferme en citant le run ; un INCONNU ne ferme rien et rend
-# le run rouge. Ticket et verdict : scripts/alerte_planifiee.sh. Léger : Linux, gh seul.
+# le run rouge. Une répartition neuve est en RODAGE, sans alerte, 7 jours au plus (#781).
+# Ticket et verdict : scripts/alerte_planifiee.sh. Léger : Linux, gh seul.
 # Actions épinglées par SHA de commit : une étiquette se déplace, un SHA non.
 name: Santé de main
 
@@ -76,7 +77,7 @@ jobs:
       ETIQUETTE: equilibre-lots
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Autotest (un écart ou un lot trop lourd ouvre, l'équilibre ferme, trop peu est INCONNU)
+      - name: Autotest (un écart ou un lot trop lourd ouvre, l'équilibre ferme, trop peu est un rodage borné ou INCONNU)
         run: python3 -I scripts/equilibre_lots.py --autotest
       - name: Décision (scripts/equilibre_lots.py)
         id: decision
@@ -85,7 +86,7 @@ jobs:
             --json number,title | python3 -I scripts/equilibre_lots.py choisir)
           gh run list --repo "$GITHUB_REPOSITORY" --branch main --workflow ci.yml --status success --limit 10 \
             --json databaseId --jq '.[].databaseId' \
-            | while read -r id; do gh run view "$id" --repo "$GITHUB_REPOSITORY" --json databaseId,jobs; done \
+            | while read -r id; do gh run view "$id" --repo "$GITHUB_REPOSITORY" --json databaseId,headSha,createdAt,jobs; done \
             | jq -s . | python3 -I scripts/equilibre_lots.py decider "$TICKET" --rapport "$RUNNER_TEMP/$ETIQUETTE.md" \
             | tee -a "$GITHUB_OUTPUT"
           echo "numero=$TICKET" >> "$GITHUB_OUTPUT"

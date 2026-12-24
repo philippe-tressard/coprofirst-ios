@@ -16,6 +16,10 @@ EXCEPTIONS = {
         "le « ⋯ » d'une entrée est un MENU (`BoutonDesGestes`) : une reprise le refermerait ; "
         "l'appelant lit le geste du menu — 09/12/2026, #532"
     ),
+    ("CoproFirstUITests/ConnexionUITests.swift", "toucherAuDessin(valider)"): (
+        "ce test PROUVE qu'un seul toucher suffit (#47) : une reprise cacherait le bouton sous le "
+        "clavier — 24/12/2026, #788"
+    ),
 }
 
 #: motif entier de l'identifiant d'un toucher → son point commun, qui attend l'effet.
@@ -44,6 +48,18 @@ POINTS_COMMUNS = {
     r"reporting\.mode\.[\w-]+": "app.toucher(mode, jusqua: ce que montre le mode) (#744)",
     # #762 : l'accord perdu sous charge (run 51320610027), la feuille restée et la connexion jamais partie.
     r"confirmationHote\.confirmer": "ConfirmationHoteUITests.confirmer(app, jusqua: ce que montre la suite) (#762)",
+    # #788 : une carte touchée sans effet, sa fiche jamais ouverte ; trois alertes touchées, « (3) »
+    # jamais dit. Choisir une alerte BASCULE, mais hors de BASCULES : son effet EST son état, le compte
+    # du bouton — la reprise ne part que s'il n'a pas bougé.
+    r"fil\.(?:ticket|sondage)_\w+:\d+|fil\.document:\d+|affaires\.carte\.[\w-]+|annonce\.\d+": (
+        "app.toucher(carte, jusqua: ce que montre sa fiche) (#788)"),
+    r"notification\.(?:\d+|\\\(\w+\))": (
+        'app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(n)")) (#788)'),
+    # #788 : « Se connecter » touché au dessin (PR #782, iPad), la feuille absente 30 s plus tard ; cause non établie.
+    r"connexion\.valider": "ConfirmationHoteUITests.valider(app) — jusqu'à la confirmation de l'hôte (#788)",
+    # #788 : « Tout marquer lu » touché après 18 s de gel, le bouton resté (run 51577868927). Son effet
+    # est une DISPARITION : `jusqua:` attend un élément qui apparaît, il ne la lit pas.
+    r"notifications\.toutMarquerLu": "app.toucherJusquaDisparition(tout) (AttenteEtat.swift, #788)",
 }
 #: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
 #: décide sur leur état (`app.retenir`) — ou, pour un menu, sur son choix (`app.choisir`).

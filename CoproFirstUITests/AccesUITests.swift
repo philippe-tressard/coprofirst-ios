@@ -72,8 +72,7 @@ final class AccesUITests: XCTestCase {
         app.toucher(app.elementAcces("acces.geste.declarer"))
         // Touché jusqu'au focus : sans lui, la saisie a échoué sous charge (PR #595, run 49110147492).
         let code = app.elementAcces("acces.declarer.code")
-        app.toucher(code)
-        code.typeText("TC-7777")
+        app.saisir("TC-7777", dans: code)
         app.capturerAcces("acces-5-declarer", dans: self)
         // Jusqu'à son effet (#685) : parti sans effet, l'avis jamais lu (PR #645, run 49776136511).
         app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: app.libelleAcces("Accès enregistré"))
@@ -190,11 +189,9 @@ final class AccesUITests: XCTestCase {
             NSPredicate(format: "identifier == %@ AND isEnabled == false", "acces.personne.enregistrer")
         ).firstMatch
         XCTAssertTrue(enregistrer.exists, "sans fonction ni nom, rien ne part")
-        app.toucher(fonction)
-        fonction.typeText("Proche")
+        app.saisir("Proche", dans: fonction)
         let nom = app.elementAcces("acces.personne.nom")
-        app.toucher(nom)
-        nom.typeText("Sacha EXEMPLE")
+        app.saisir("Sacha EXEMPLE", dans: nom)
         app.capturerAcces("acces-8-confier", dans: self)
         app.toucher(app.elementAcces("acces.personne.enregistrer"), jusqua: app.libelleAcces("Badge confié"))
         // La mention est un conteneur (`.contain`) : son nom se lit dans ses descendants.

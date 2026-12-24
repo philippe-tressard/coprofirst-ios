@@ -28,17 +28,21 @@
 # `for … in … where …` dans les tests d'interface (iPhone, TV, montre). `where` FILTRE les tours
 # sans sortir de la boucle — l'élément arrivé, la condition se réévaluait à chaque tour restant
 # (≈ 77 min sur 249 des tests d'interface, main bea1d9c).
+# Une FRAPPE passe par `app.saisir(texte, dans: champ)` (#788) : un champ touché NU sous charge
+# restait sans focus, et la frappe arrêtait le test (« Neither element nor any descendant has
+# keyboard focus », run 51603548643). `typeText` ne s'écrit que dans Saisie.swift, sans exception.
 # Appelé par scripts/verifier-depot.sh. Sortie : 0 conforme, 1 refus.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-PLAFOND_TAP=35
+PLAFOND_TAP=17
 POINT_ATTENTE=CoproFirstUITests/Attente.swift
 # Les points communs eux-mêmes, seuls à toucher par `tap()` : Attente.swift, ses gestes
 # (Gestes.swift, #611) et les gestes à valeur (AttenteEtat.swift, #468).
 POINTS_COMMUNS_TAP="$POINT_ATTENTE
 CoproFirstUITests/Gestes.swift
 CoproFirstUITests/AttenteEtat.swift"
+POINT_SAISIE=CoproFirstUITests/Saisie.swift
 CLASSES_TOUCHER="CoproFirstUITests/AccesUITests.swift CoproFirstUITests/SuppressionCompteUITests.swift
 CoproFirstUITests/HistoriqueUITests.swift
 CoproFirstUITests/PrestatairesAffaireUITests.swift
@@ -51,13 +55,16 @@ CoproFirstUITests/MessagesAffaireUITests.swift
 CoproFirstUITests/DelegationsCSUITests.swift CoproFirstUITests/EspaceCSUITests.swift
 CoproFirstUITests/ApercusSaisieUITests.swift CoproFirstUITests/CommunauteUITests.swift
 CoproFirstUITests/AffairesUITests.swift CoproFirstUITests/ConfirmationHoteUITests.swift
-CoproFirstUITests/BauxCSUITests.swift"
+CoproFirstUITests/BauxCSUITests.swift
+CoproFirstUITests/AdminUITests.swift CoproFirstUITests/ParcoursUITests.swift"
 
 # $@ : les fichiers à lire. Rend le nombre de `tap()` directs hors commentaires.
 compter_tap() { cat "$@" /dev/null | grep -E '\.tap\(\)' | grep -vcE '^[[:space:]]*///?' ; }
 compter_balayages() { cat "$@" /dev/null | grep -E '\.swipe(Left|Right)\(\)' | grep -vcE '^[[:space:]]*///?' ; }
 # $@ : les fichiers à lire. Rend leurs lignes `for … in … where …`, hors commentaires, nommées.
 boucles_where() { grep -nHE '(^|[^[:alnum:]_])for [^{]* in [^{]* where ' "$@" /dev/null | grep -vE '^[^:]+:[0-9]+:[[:space:]]*///?' ; }
+# $@ : les fichiers à lire. Rend leurs lignes qui nomment `typeText`, hors commentaires.
+frappes_nues() { grep -nHE '(^|[^[:alnum:]_])typeText([^[:alnum:]_]|$)' "$@" /dev/null | grep -vE '^[^:]+:[0-9]+:[[:space:]]*///?' ; }
 
 autotest() {
   local d ok=0
@@ -71,6 +78,10 @@ autotest() {
   printf '        Attente.repeter(auPlus: 6, tantQue: !x.isHittable) { app.swipeUp() }\n        for y in ys { }\n' > "$d/e"
   [ "$(boucles_where "$d/c" | wc -l | tr -d ' ')" = 1 ] || ok=1
   [ -z "$(boucles_where "$d/e")" ] || ok=1
+  printf '        champ.tap()\n        champ.typeText("x")\n        app.typeText("y")\n        champ\n            .typeText(z)\n' > "$d/f"
+  printf '        app.saisir("x", dans: champ)\n        // jamais champ.typeText("x")\n        app.saisirAuFocus("y")\n' > "$d/g"
+  [ "$(frappes_nues "$d/f" | wc -l | tr -d ' ')" = 3 ] || ok=1
+  [ -z "$(frappes_nues "$d/g")" ] || ok=1
   rm -rf "${d:?}"
   return $ok
 }
@@ -101,6 +112,14 @@ WHERE=$(boucles_where $BOUCLES)
 [ -z "$WHERE" ] || {
   echo "$WHERE"
   echo "❌ boucle for … where dans les tests d'interface : elle ne s'arrête pas à l'arrivée — Attente.repeter(auPlus:tantQue:_:), $POINT_ATTENTE (#494)"
+  fautes=1
+}
+[ -f "$POINT_SAISIE" ] || { echo "❌ INCONNU : $POINT_SAISIE, le point commun des frappes, n'existe pas"; fautes=1; }
+# shellcheck disable=SC2046,SC2086
+FRAPPES=$(frappes_nues $(printf '%s\n' $BOUCLES | grep -vxF "$POINT_SAISIE"))
+[ -z "$FRAPPES" ] || {
+  echo "$FRAPPES"
+  echo "❌ typeText hors du point commun — app.saisir(texte, dans: champ), ou app.saisirAuFocus(texte, dans: champ) quand l'app donne elle-même le focus ($POINT_SAISIE, #788)"
   fautes=1
 }
 # Son autotest est joué par verifier-depot.sh, comme celui de tout script à `--autotest`.

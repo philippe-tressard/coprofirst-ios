@@ -32,11 +32,9 @@ final class TelevisionsUITests: XCTestCase {
         // Un code inconnu : la phrase du serveur, dans la feuille.
         let code = app.elementAcces("televisions.feuille.code")
         app.toucher(appairer, jusqua: code)
-        app.toucher(code)
-        code.typeText("zzzz-zzzz")
+        app.saisir("zzzz-zzzz", dans: code)
         let nom = app.elementAcces("televisions.feuille.nom")
-        app.toucher(nom)
-        nom.typeText("Bureau")
+        app.saisir("Bureau", dans: nom)
         let enregistrer = app.elementAcces("televisions.feuille.enregistrer")
         app.toucher(enregistrer)
         XCTAssertTrue(
@@ -45,8 +43,7 @@ final class TelevisionsUITests: XCTestCase {
             "la phrase du serveur")
 
         // Le code affiché par la TV : la feuille se ferme, la TV entre dans la liste à la relecture.
-        app.toucher(code)
-        code.typeText(XCUIKeyboardKey.delete.rawValue.repeating(9) + "bcdfghjk")
+        app.saisir(XCUIKeyboardKey.delete.rawValue.repeating(9) + "bcdfghjk", dans: code)
         LancementCaptures.capturer("televisions-2-appairer")
         app.toucher(enregistrer)
         XCTAssertTrue(code.disparait(), "la feuille se ferme sur l'appairage")

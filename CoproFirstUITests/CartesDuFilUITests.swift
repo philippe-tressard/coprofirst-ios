@@ -41,8 +41,7 @@ final class CartesDuFilUITests: XCTestCase {
         XCTAssertTrue(bulle(502, "Le conseil syndical"), "auteur_nom servi")
         app.toucher(app.elementAcces("affaire.repondre"))
         let texte = app.elementAcces("repondre.texte")
-        XCTAssertTrue(texte.apparait())
-        texte.typeText("Merci, je contourne la zone.")
+        app.saisirAuFocus("Merci, je contourne la zone.", dans: texte)
         app.toucher(app.elementAcces("repondre.envoyer"))
         XCTAssertTrue(app.elementAcces("affaire.repondre").apparait(), "la feuille se referme")
         // La réponse est un MESSAGE (comme sur le site), pas une suite de l'Historique.
@@ -90,8 +89,7 @@ final class CartesDuFilUITests: XCTestCase {
         app.toucher(suite)
         let texte = app.elementAcces("suite.texte")
         XCTAssertTrue(texte.apparait())
-        app.toucher(texte)
-        texte.typeText("Le plombier est passé.")
+        app.saisir("Le plombier est passé.", dans: texte)
         app.toucher(app.elementAcces("suite.enregistrer"))
         let ajoutee = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "Le plombier est passé.")).firstMatch
@@ -126,8 +124,7 @@ final class CartesDuFilUITests: XCTestCase {
         XCTAssertTrue(app.amener(titre), "le titre du dossier, sous les catégories")
         let enregistrer = app.buttons["modifier.enregistrer"]
         XCTAssertFalse(enregistrer.isEnabled, "rien n'a changé : rien à enregistrer")
-        app.toucher(titre)
-        titre.typeText(" nord")
+        app.saisir(" nord", dans: titre)
         app.toucher(enregistrer)
 
         let modifiee = app.descendants(matching: .any)
@@ -204,21 +201,19 @@ final class CartesDuFilUITests: XCTestCase {
         let app = lancer()
         let sondage = app.buttons["fil.sondage_ouvert:3"]
         XCTAssertTrue(sondage.apparait())
-        app.toucher(sondage)
         // La question, en tête de fiche : les choix du vote peuvent être sous l'écran, les
         // résultats provisoires au-dessus d'eux (#257), et une liste ne garde que ses rangées visibles.
-        XCTAssertTrue(app.elementAcces("sondage.question").apparait())
+        app.toucher(sondage, jusqua: app.elementAcces("sondage.question"))
         revenirAuFil(app)
 
         let document = app.buttons["fil.document:7"]
         XCTAssertTrue(document.apparait())
-        app.toucher(document)
         // Poussé (iPhone) : son titre à la barre ; à côté du fil (iPad, #222) : sa carte choisie.
         let ouvert =
             app.ficheACote
             ? app.elementRetenu("fil.document:7")
             : app.navigationBars["Procès-verbal de l'assemblée générale"]
-        XCTAssertTrue(ouvert.apparait())
+        app.toucher(document, jusqua: ouvert)
         revenirAuFil(app)
 
         let point = app.buttons["fil.point_conseil:2"]

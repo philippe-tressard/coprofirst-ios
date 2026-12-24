@@ -44,8 +44,7 @@ final class PrestatairesUITests: XCTestCase {
         // La feuille est un `Form` : ses rangées n'existent qu'à l'écran — on la parcourt
         // de haut en bas.
         let recherche = app.elementAcces("avis.affaire.recherche")
-        app.toucher(recherche)
-        recherche.typeText("toiture")
+        app.saisir("toiture", dans: recherche)
         XCTAssertTrue(app.elementAcces("avis.affaire.52").apparait(), "les dossiers à noter, filtrés")
         // La liste filtre APRÈS la frappe : l'absence s'attend (#699).
         XCTAssertTrue(app.elementAcces("avis.affaire.45").disparait(), "le titre ne correspond pas")
@@ -157,13 +156,12 @@ final class PrestatairesUITests: XCTestCase {
         app.capturerAcces("prestataires-2-fiche", dans: self)
 
         let recherche = app.elementAcces("prestataires.recherche")
-        app.toucher(recherche)
-        recherche.typeText("incendie controles")
+        app.saisir("incendie controles", dans: recherche)
         XCTAssertTrue(app.elementAcces("prestataire.2").apparait())
         // `prestataire.2` était déjà là : l'absence de l'autre s'attend, la liste filtre APRÈS la
         // frappe (#699, main 5e6cf46).
         XCTAssertTrue(app.elementAcces("prestataire.1").disparait(), "la recherche filtre, sans accents ni ordre")
-        recherche.typeText(XCUIKeyboardKey.delete.rawValue)
+        app.saisirAuFocus(XCUIKeyboardKey.delete.rawValue, dans: recherche)
 
         // Changer d'onglet, déplier le contrat : un toucher perdu sous charge se reprend, déclaré
         // (#183, #299) ; le contrat dit son état, comme la fiche (#601).

@@ -11,7 +11,8 @@ rend la main d'emblée, comme `.exists` ; présente, elle a le plafond commun po
 
 Ce juge lit les instructions ENTIÈRES (une instruction coupée sur plusieurs lignes se lit
 d'un bloc) et refuse un `XCTAssertFalse(… .exists …)` dont l'instruction précédente, les
-constats (`XCTAssert…`) mis à part, porte un `typeText(`. Hors de sa vue, et dit : une absence
+constats (`XCTAssert…`) et les liaisons (`let x = …`) mis à part, est une frappe : `saisir(` ou
+`saisirAuFocus(`, le point commun (Saisie.swift, #788), ou `typeText(`. Hors de sa vue, et dit : une absence
 lue après un autre geste (toucher, balayage) — elle y affirme le plus souvent « pas encore
 là » sur une page déjà prouvée, que `disparait()` affaiblirait en tolérant un passage.
 
@@ -34,7 +35,9 @@ import tempfile
 #: Une chaîne littérale d'une ligne : ses parenthèses ne comptent pas.
 CHAINE = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 ABSENCE = re.compile(r"^XCTAssertFalse\(.*\.exists\b", re.S)
-FRAPPE = re.compile(r"\.typeText\(")
+FRAPPE = re.compile(r"(?<!func )\b(?:typeText|saisir(?:AuFocus)?)\(")
+#: Une instruction qui n'agit pas sur l'app : un constat, une liaison sans geste.
+SANS_GESTE = re.compile(r"XCTAssert|let \w+ = ")
 CONSEIL = "XCTAssertTrue(élément.disparait(), …) : la liste filtre après la frappe (#699)"
 
 
@@ -66,7 +69,7 @@ def fautes(texte: str) -> tuple[list[int], int | None]:
         if not ABSENCE.match(instruction):
             continue
         j = i - 1
-        while j >= 0 and lues[j][1].startswith("XCTAssert"):
+        while j >= 0 and SANS_GESTE.match(lues[j][1]):
             j -= 1
         if j >= 0 and FRAPPE.search(lues[j][1]):
             refus.append(numero)
@@ -95,6 +98,13 @@ def autotest() -> int:
         "absence coupée sur deux lignes, juste après la frappe": (
             'recherche.typeText("toiture")\n'
             'XCTAssertFalse(\n    app.elementAcces("avis.affaire.45").exists, "le titre (ne) correspond pas")\n'),
+        "absence après la frappe du point commun (#788)": (
+            'app.saisir("alix", dans: recherche)\nXCTAssertFalse(app.elementAcces("x").exists)\n'),
+        "absence après une frappe sans toucher": (
+            'app.saisirAuFocus("alix", dans: recherche)\nXCTAssertFalse(app.elementAcces("x").exists)\n'),
+        "absence après la frappe, une liaison entre (AdminUITests)": (
+            'app.saisir("dominique", dans: recherche)\nlet d = app.elementAcces("admin.utilisateur.12")\n'
+            'XCTAssertTrue(d.apparait())\nXCTAssertFalse(camille.exists, "la recherche filtre")\n'),
     }
     admis = {
         "absence attendue": (
@@ -102,6 +112,8 @@ def autotest() -> int:
             'XCTAssertTrue(app.elementAcces("avis.affaire.45").disparait(), "le titre ne correspond pas")\n'),
         "absence après un toucher (hors de vue)": (
             'app.toucher(gestes)\nXCTAssertFalse(app.elementAcces("x").exists)\n'),
+        "aide de frappe déclarée, puis une absence": (
+            'func saisir(_ texte: String) {\nXCTAssertFalse(app.elementAcces("x").exists)\n'),
         "absence sondée après la frappe": (
             'champ.typeText("a")\nXCTAssertFalse(app.elementAcces("x").sonde())\n'),
         "frappe suivie d'un geste, puis l'absence": (

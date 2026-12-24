@@ -55,9 +55,7 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(codes.apparait(), "les codes remis")
         // L'alerte monte encore : saisir avant que le champ ait le focus échouait en CI
         // (« Neither element nor any descendant has keyboard focus », #264).
-        app.toucher(codes)
-        XCTAssertTrue(codes.attendre("hasKeyboardFocus == true"), "le curseur attend dans les codes")
-        codes.typeText("4521")
+        app.saisir("4521", dans: codes)
         app.toucher(app.descendants(matching: .any)["Accepter"].firstMatch)
         XCTAssertTrue(commande.disparait(), "la commande quitte la file")
     }
@@ -73,12 +71,11 @@ final class EspaceCSUITests: XCTestCase {
         app.deplier(app.elementAcces("cs.badges.ecarts.vigik.entete"))
         XCTAssertTrue(app.elementAcces("cs.badges.ecarts.telecommande").apparait(), "au plancher depuis #686")
         LancementCaptures.capturer("cs-3-badges")
-        app.toucher(recherche)
-        recherche.typeText("alix")
+        app.saisir("alix", dans: recherche)
         let badge = app.elementAcces("cs.badge.vigik-1")
         XCTAssertTrue(badge.apparait())
         XCTAssertTrue(badge.label.contains("Exception CS"), "l'exception du conseil, servie au plancher")
-        XCTAssertFalse(app.elementAcces("cs.badge.vigik-4").exists, "la recherche filtre")
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-4").disparait(), "la recherche filtre")
     }
 
     @MainActor

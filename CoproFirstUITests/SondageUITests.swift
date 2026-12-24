@@ -154,8 +154,8 @@ final class SondageUITests: XCTestCase {
     @MainActor
     private func saisir(_ texte: String, dans identifiant: String, _ app: XCUIApplication) {
         let champ = app.elementAcces(identifiant)
-        toucher(champ, dans: app)
-        champ.typeText(texte)
+        XCTAssertNotNil(ramener(champ, dans: app), "\(champ) ne se voit pas")
+        app.saisir(texte, dans: champ)
         fermerLeClavier(app)
     }
 
@@ -243,7 +243,7 @@ final class SondageUITests: XCTestCase {
         let alerte = app.elementAcces("Signaler au conseil syndical")
         XCTAssertTrue(alerte.apparait(), "le motif est demandé")
         LancementCaptures.capturer("5-sondage-signaler")
-        app.typeText("Hors sujet")
+        app.saisirAuFocus("Hors sujet")
         app.alerts.firstMatch.descendants(matching: .any)["Signaler"].tap()
         XCTAssertTrue(alerte.disparait())
         XCTAssertTrue(app.elementAcces("Signalement transmis au conseil syndical").apparait())

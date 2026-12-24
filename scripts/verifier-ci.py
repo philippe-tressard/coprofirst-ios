@@ -172,6 +172,14 @@ def nommees_sur_ipad(texte: str) -> set[str]:
     return nommees
 
 
+def parties_ipad(texte: str) -> tuple[set[str], set[str]]:
+    """Les `PARTIE_n` écrites dans les étapes de l'iPad, et celles que joue la matrice (`partie: [1, 2]`)."""
+    ecrites = {n for e in etapes(texte) if re.search(r"^\s+APPAREIL:\s*ipad\s*$", e, re.M)
+               for n in re.findall(r"^\s+PARTIE_(\d+):", e, re.M)}
+    matrice = re.search(r"^\s+partie:\s*\[([\d, ]+)\]\s*$", texte, re.M)
+    return ecrites, set(re.findall(r"\d+", matrice.group(1))) if matrice else set()
+
+
 def classes_ipad_seul(racine: Path = RACINE) -> list[str]:
     """`<cible>/<Classe>` de chaque classe de tests qui se saute hors de l'iPad."""
     trouvees = []
@@ -187,6 +195,10 @@ def refus_ipad(texte: str, classes: list[str]) -> tuple[int, list[str]]:
     """Règle 3 — chaque classe de l'iPad seul est nommée dans l'échantillon iPad."""
     if not classes:
         return 2, ["❓ INCONNU : aucune classe de l'iPad seul lue (BarreLaterale, ListeEtFiche, Carnet…)"]
+    ecrites, jouees = parties_ipad(texte)
+    if ecrites != jouees:
+        return 1, [f"❌ échantillon iPad : parties écrites {sorted(ecrites)}, parties jouées {sorted(jouees)} — "
+                   "une partie hors de la matrice ne se joue nulle part (#780)"]
     nommees = nommees_sur_ipad(texte)
     manquantes = [c for c in classes if c not in nommees]
     if manquantes:
@@ -322,6 +334,10 @@ def autotest() -> int:
     ]
     etape = "      - name: iPad\n        env:\n          APPAREIL: ipad\n        run: >-\n          bash t.sh\n"
     ipad = conforme.replace("      - run: x\n  " + AGREGAT, etape + "          -only-testing:UI/CarnetUITests\n  " + AGREGAT)
+    parties = ("          APPAREIL: ipad\n          PARTIE_1: >-\n            -only-testing:UI/VitrineUITests\n"
+               "          PARTIE_2: >-\n            -only-testing:UI/CarnetUITests\n        run: bash t.sh\n")
+    en_deux = "strategy:\n        partie: [1, 2]\n" + conforme.replace(
+        "      - run: x\n  " + AGREGAT, "      - name: iPad\n        env:\n" + parties + "  " + AGREGAT)
     ko = [nom for texte, code, nom in cas if refus(texte)[0] != code]
     cas_ipad = [
         (ipad, ["UI/CarnetUITests"], 0, "une classe de l'iPad seul nommée"),
@@ -329,6 +345,9 @@ def autotest() -> int:
         (ipad.replace("CarnetUITests", "CarnetUITests/testUn"), ["UI/CarnetUITests"], 1, "un seul de ses tests nommé"),
         (ipad.replace("APPAREIL: ipad", "APPAREIL: tv"), ["UI/CarnetUITests"], 1, "nommée sur l'Apple TV"),
         (ipad, [], 2, "aucune classe lue"),
+        (en_deux, ["UI/CarnetUITests"], 0, "l'échantillon iPad en deux parties"),
+        (en_deux.replace("[1, 2]", "[1]"), ["UI/CarnetUITests"], 1, "une partie hors de la matrice"),
+        (en_deux.replace("PARTIE_2", "AUTRE_2"), ["UI/CarnetUITests"], 1, "une partie jouée sans être écrite"),
     ]
     ko += [nom for texte, classes, code, nom in cas_ipad if refus_ipad(texte, classes)[0] != code]
     tv = "      - env:\n          APPAREIL: tv\n        run: bash scripts/tests-simulateur.sh\n"

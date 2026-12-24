@@ -15,15 +15,14 @@ final class ConnexionUITests: XCTestCase {
         app.launch()
 
         let email = app.textFields["connexion.email"]
-        app.toucher(email)
-        email.typeText("resident@example.com")
+        app.saisir("resident@example.com", dans: email)
         let motDePasse = app.secureTextFields["connexion.motDePasse"]
-        app.toucher(motDePasse)
-        motDePasse.typeText("secret")
+        app.saisir("secret", dans: motDePasse)
 
         // Le champ mot de passe a le focus : le bouton doit se voir au-dessus du clavier.
         let valider = app.buttons["connexion.valider"]
         XCTAssertTrue(valider.attendre("isHittable == true"), "le bouton se voit au-dessus du clavier")
+        XCTAssertTrue(valider.attendre("isEnabled == true"), "la saisie complète rend le bouton actif")
 
         // Un toucher là où le bouton est dessiné, comme un doigt, une fois le clavier posé.
         app.toucherAuDessin(valider)
@@ -46,14 +45,11 @@ final class ConnexionUITests: XCTestCase {
         XCTAssertFalse(residence.exists, "la résidence ne s'ouvre pas encore")
         XCTAssertTrue(app.buttons["residence.deconnecter"].exists, "la déconnexion reste offerte")
 
-        app.toucher(actuel)
-        actuel.typeText("temporaire1")
+        app.saisir("temporaire1", dans: actuel)
         let nouveau = app.secureTextFields["motDePasse.nouveau"]
-        app.toucher(nouveau)
-        nouveau.typeText("choisi-2026")
+        app.saisir("choisi-2026", dans: nouveau)
         let confirmation = app.secureTextFields["motDePasse.confirmation"]
-        app.toucher(confirmation)
-        confirmation.typeText("choisi-2026")
+        app.saisir("choisi-2026", dans: confirmation)
         app.toucher(app.buttons["motDePasse.valider"], jusqua: residence)
         XCTAssertFalse(actuel.exists, "la porte se lève : la résidence s'ouvre")
     }
@@ -95,12 +91,10 @@ final class ConnexionUITests: XCTestCase {
         app.launch()
 
         let email = app.textFields["connexion.email"]
-        app.toucher(email)
-        email.typeText("resident@example.com")
+        app.saisir("resident@example.com", dans: email)
         let motDePasse = app.secureTextFields["connexion.motDePasse"]
-        app.toucher(motDePasse)
-        motDePasse.typeText("temporaire1")
-        app.toucherAuDessin(app.buttons["connexion.valider"])
+        app.saisir("temporaire1", dans: motDePasse)
+        ConfirmationHoteUITests.valider(app)
         // La porte, dès l'ouverture.
         ConfirmationHoteUITests.confirmer(app, jusqua: app.secureTextFields["motDePasse.actuel"])
 

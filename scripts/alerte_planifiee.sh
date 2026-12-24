@@ -7,8 +7,8 @@
 # scripts/equilibre_lots.py), chacun avec son étiquette et son titre.
 #   alerte_planifiee.sh ticket   — DECISION (ouvrir | mettre-a-jour | fermer | rien), NUMERO,
 #                                  ETIQUETTE, COULEUR, DESCRIPTION, TITRE, FERMETURE (« Fermé par … »)
-#   alerte_planifiee.sh verdict  — VERDICT (vert | rouge | inconnu), ETIQUETTE : rouge et
-#                                  INCONNU rendent le pas rouge
+#   alerte_planifiee.sh verdict  — VERDICT (vert | rouge | rodage | inconnu), ETIQUETTE : rouge
+#                                  et INCONNU rendent le pas rouge ; un rodage (#781), non
 # Le rapport du juge, écrit dans $RUNNER_TEMP/$ETIQUETTE.md, est le corps du ticket (le lien du
 # run y est ajouté) et s'affiche au verdict.
 set -euo pipefail
@@ -34,6 +34,8 @@ case "${1:-}" in
     cat "$RAPPORT"
     case "$VERDICT" in
       vert) echo "✅ sous le seuil" ;;
+      # Borné par son juge (RODAGE_JOURS d'equilibre_lots.py) : au-delà, il rend INCONNU.
+      rodage) echo "::notice::⏳ pas encore jugé, ce n'est pas un vert — $(grep -m1 '^rodage' "$RAPPORT")" ;;
       rouge) echo "❌ au-delà du seuil — ticket « $ETIQUETTE »"; exit 1 ;;
       *) echo "❓ INCONNU — trop peu de mesures, ou une mesure illisible : ce n'est pas un vert"; exit 1 ;;
     esac ;;

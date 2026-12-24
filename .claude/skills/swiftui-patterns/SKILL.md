@@ -326,11 +326,18 @@ seule la CI le dit.
    faisait rien, sans erreur (#217). Les `tap()` directs restants sont une dette au
    plafond décroissant (`scripts/verifier-touchers.sh`) : une classe touchée par un lot se
    convertit entière et s'ajoute à `CLASSES_TOUCHER`, et le plafond baisse d'autant.
+   Une **frappe** passe par `app.saisir(texte, dans: champ)` (`Saisie.swift`, le seul fichier où
+   `typeText` s'écrit, le juge refuse tout autre) : le toucher commun, rejoué et déclaré jusqu'au focus
+   du clavier, puis la frappe, jamais rejouée. Là où l'app donne elle-même le focus (une feuille de
+   réponse, une alerte, le mot de passe d'une connexion préremplie), `app.saisirAuFocus(texte, dans:)`
+   l'attend sans rien toucher : un focus qui manque y est un défaut de l'app, pas un toucher perdu (#788).
    Un toucher qui OUVRE une page (idempotent) et peut se perdre sous charge passe par
    `app.toucher(élément, jusqua: effet)` : rejoué au plus `Attente.reprises` fois, chaque
    reprise déclarée au résumé du run (`bilan_tests_ui.py`, #282) — jamais pour un
    interrupteur ni un envoi, sauf l'« Enregistrer » d'une feuille, que `BoutonsFeuille` retire pendant
-   l'envoi (#685). Le CHOIX d'un menu se fait par `app.choisir(choix, dans: menu, jusqua: effet)`
+   l'envoi (#685). Une CARTE qui ouvre sa fiche (Fil, dossier, annonce) ne se touche que
+   par lui, jusqu'à ce que montre la fiche ; une alerte à choisir, jusqu'au compte du bouton
+   « Supprimer (n) » : le juge refuse leur toucher nu (#788). Le CHOIX d'un menu se fait par `app.choisir(choix, dans: menu, jusqua: effet)`
    (`ChoixDuMenu.swift`) : il retouche un choix sans effet et rouvre un menu refermé, pour un menu qui
    ne propose que ce qui n'est pas pris ; le juge refuse tout autre toucher de ce menu (#685). Une aide `ouvrir…` ne finit pas par un geste nu, même suivi d'un
    `XCTAssert…` de son effet : le juge (`scripts/touchers_onglets.py`) la refuse, un menu y est
@@ -343,13 +350,17 @@ seule la CI le dit.
    (« 0 » ↔ « 1 ») et ne rejoue qu'à valeur inchangée, comme un dépliage (#468) ;
    `app.toucher` refuse un interrupteur sans le toucher. Une PASTILLE qui bascule (le choix des
    périmètres) se retient par `app.retenir(pastille)` : elle attend le trait `isSelected` et ne
-   rejoue qu'à état inchangé ; le juge refuse tout autre toucher, `jusqua:` compris (#681). Ces gestes à valeur sont dans
+   rejoue qu'à état inchangé ; le juge refuse tout autre toucher, `jusqua:` compris (#681). Un bouton que son effet RETIRE
+   (« Tout marquer lu ») se touche par `app.toucherJusquaDisparition(bouton)`, rejoué tant qu'il est là
+   (#788) ; jamais un envoi. Ces gestes à valeur sont dans
    `AttenteEtat.swift`, seul fichier avec `Gestes.swift` (le toucher commun, sorti d'`Attente.swift`,
    #611) à garder des `tap()` hors du plafond ; la montre compile les deux (`CoproFirstWatchUITests`
    de `project.yml`). Un ONGLET s'y touche toujours ; trouvé par son libellé, il se
    range dans une variable nommée `onglet…` — le juge (`scripts/touchers_onglets.py`, #334)
    ne reconnaît un onglet qu'à son identifiant et à ce nom. Un toucher voulu aux COORDONNÉES (sans le défilement
-   d'XCUITest, #47) : `app.toucherAuDessin(élément)`, une fois son cadre immobile.
+   d'XCUITest, #47) : `app.toucherAuDessin(élément)`, une fois son cadre immobile — un seul toucher, donc
+   réservé au test qui prouve qu'un seul suffit ; ailleurs, « Se connecter » se touche par
+   `ConfirmationHoteUITests.valider(app)`, jusqu'à la confirmation de l'hôte (#788).
 5. **Une suite lente ou rouge seulement en tête de passage** : le simulateur sortait à
    peine de son démarrage. `scripts/tests-simulateur.sh` le démarre AVANT le build et
    attend la fin de son démarrage (`simctl bootstatus -b`) ; l'autotest refuse un test

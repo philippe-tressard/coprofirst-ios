@@ -68,7 +68,7 @@ final class CarnetUITests: XCTestCase {
         let dHier = app.buttons["fil.sondage_ouvert:3"]
         XCTAssertTrue(dHier.apparait(), "la veille : ses cartes")
         XCTAssertTrue(duJour.disparait(), "une journée à la fois")
-        app.toucher(dHier)
+        app.toucher(dHier, jusqua: app.elementAcces("sondage.option.1"))
         XCTAssertTrue(app.elementAcces("sondage.option.1").apparait(), "la fiche sur la page de droite")
 
         app.toucher(app.elementAcces("carnet.lendemain"))
@@ -134,7 +134,7 @@ final class CarnetUITests: XCTestCase {
 
         pincerLaPageDuJour(app)
         XCTAssertTrue(semaine.apparait(), "la semaine, de nouveau")
-        app.toucher(duJour)
+        app.toucher(duJour, jusqua: app.elementAcces("carnet.veille"))
         XCTAssertTrue(app.elementAcces("carnet.veille").apparait(), "une carte touchée : la page de son jour")
         XCTAssertTrue(semaine.disparait())
     }

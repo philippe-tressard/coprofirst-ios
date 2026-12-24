@@ -81,7 +81,7 @@ final class CommunauteUITests: XCTestCase {
         app.amener(annonce)
         XCTAssertTrue(annonce.exists)
         capture("4-communaute-annonces")
-        app.toucher(annonce)
+        app.toucher(annonce, jusqua: app.navigationBars["Annonce"])
         XCTAssertTrue(app.amener(el(app, "annonce.contact")), "le contact est un lien")
         capture("5-annonce")
         app.toucher(app.navigationBars.buttons.firstMatch)
@@ -118,7 +118,7 @@ final class CommunauteUITests: XCTestCase {
         let modifier = el(app, "notifications.modifier")
         XCTAssertTrue(modifier.attendre("isHittable == true"), "« Modifier » se voit et se touche, en haut")
         capture("8-notifications")
-        app.toucher(tout)
+        app.toucherJusquaDisparition(tout)
         XCTAssertTrue(tout.disparait(), "plus rien à marquer")
         app.toucher(el(app, "notifications.ok"))
         XCTAssertFalse(lu(app, "cloche", contient: "12", sonde: true), "la cloche n'a plus de pastille")
@@ -135,8 +135,11 @@ final class CommunauteUITests: XCTestCase {
         app.toucher(el(app, "cloche"), jusqua: modifier)
         XCTAssertTrue(modifier.apparait())
         XCTAssertTrue(modifier.isHittable, "« Modifier » se voit et se touche, en haut")
+        let supprimer = el(app, "notifications.supprimerSelection")
+        // Une bascule, sous le même identifiant : rejouée sur une barre lente, elle refermerait l'édition.
         app.toucher(modifier)
-        for id in [5, 4, 3] {
+        XCTAssertTrue(supprimer.apparait(), "le mode édition : la barre de suppression")
+        for (rang, id) in [5, 4, 3].enumerated() {
             // Un cran à la fois : en très grand texte, une ligne vaut un écran, et un
             // balayage rapide sortirait la voisine de la liste.
             let ligne = el(app, "notification.\(id)")
@@ -147,9 +150,10 @@ final class CommunauteUITests: XCTestCase {
             }
             // Le point commun touche le milieu de ce qui se voit : une ligne en très grand texte
             // dépasse l'écran, et son centre peut tomber sous une barre.
-            app.toucher(ligne)
+            // Choisir BASCULE : c'est le compte du bouton qui dit la ligne prise, et le toucher ne se
+            // rejoue que tant qu'il n'a pas bougé (24/12/2026, #788 : « (3) » jamais venu).
+            app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(\(rang + 1))"))
         }
-        let supprimer = el(app, "notifications.supprimerSelection")
         XCTAssertTrue(supprimer.apparait())
         XCTAssertTrue(supprimer.isHittable, "la suppression se voit, au bas de la liste")
         XCTAssertTrue(lu(app, "notifications.supprimerSelection", contient: "(3)"), "trois alertes choisies")
