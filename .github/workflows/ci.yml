@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 #
 # CI : garde-fous du dépôt et REUSE (Linux) ; UN build de l'app iPhone (#408, #461), que jouent
-# les tests unitaires (avec SwiftLint), l'échantillon iPad et les tests d'interface en sept lots ;
+# les tests unitaires (avec SwiftLint), l'échantillon iPad en deux parties et les tests d'interface en sept lots ;
 # l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui ne
 # touche que la documentation ou l'outillage hors build n'occupe aucun exécutant macOS (#204, #486) ;
 # une PR d'une seule cible (Apple TV, montre, iPhone) ne joue que ses jobs (#459).
@@ -360,29 +360,28 @@ jobs:
         uses: ./.github/actions/alerte-rouge
 
   echantillons:
-    # Hors du job Unitaires depuis #288 : l'iPad construisait pour sa destination, sans rien
-    # réutiliser du build iPhone — les y laisser poussait Unitaires à
-    # 67 min sur 70. Un exécutant macOS de plus par run (#204), décidé le 18/11/2026 : un
-    # dépassement coûte une relance de 70 min. Seul, sans build iPhone à réutiliser : 27 min
-    # sur #289 (iPad 22,6 + Apple TV 4,1), puis coupé à 40 sur un runner ~1,35 fois plus lent
-    # (iPad 32,2 min, dont 13,8 de tests ; Apple TV encore au build à 7,7). Au pire mesuré,
-    # ~42 min ; plafond à 1,5 fois : 65. Le 23/11/2026, coupé à 65 sans test rouge (#364, run
-    # 45256597018 : échantillon iPad 62 min, Apple TV interrompue) ; six runs verts de main : 26 à
-    # 59. Avec CarnetUITests (#350, ~3,5 min ; 127 s au poste) : 77 mesurées (run 45903270698) ; 85.
-    # L'Apple TV a son job depuis #420 (`ecran-de-hall`).
-    # Depuis #461, l'iPad ne bâtit plus : il joue les produits du job `construire`, bâtis pour
-    # l'iPhone avec TOUTES les images (`ENABLE_ONLY_ACTIVE_RESOURCES=NO`, scripts/produits-tests.sh) —
-    # 12,5 min de build en moins sur 57 et 66 min de job (runs 46208238266 et 46258761868). La
-    # limite ne bouge pas tant que la forme neuve n'est pas mesurée sur plusieurs runs.
-    name: Échantillon (iPad)
+    # Hors du job Unitaires depuis #288, sans l'Apple TV depuis #420, sans build depuis #461 :
+    # l'iPad joue les produits du job `construire`, bâtis pour l'iPhone avec TOUTES les images
+    # (`ENABLE_ONLY_ACTIVE_RESOURCES=NO`, scripts/produits-tests.sh).
+    # EN DEUX PARTIES depuis le 24/12/2026 (#780) : seul, il montait à 69 min sur un runner lent
+    # (run 51097519098) et à 72 quand l'app ne s'était pas lancée au premier passage (run
+    # 51362897861) ; les deux à la fois dépasseraient la coupure, à 80. Réparties sur la médiane de
+    # chaque classe (neuf runs verts, 22 au 24/12) : 23 et 22 min de tests, plus ~10 de mise en route.
+    name: Échantillon (iPad ${{ matrix.partie }}/${{ strategy.job-total }})
     needs: [detection, construire]
     if: contains(fromJSON(needs.detection.outputs.jouer), 'echantillons')
     runs-on: macos-latest
-    # Sur main, sa file à lui (voir `unitaires`, #397).
+    # Sur main, une file par partie (voir `unitaires`, #397).
     concurrency:
-      group: ${{ github.event_name == 'push' && 'ci-echantillons-main' || format('ci-echantillons-{0}', github.run_id) }}
+      group: >-
+        ${{ github.event_name == 'push' && format('ci-echantillons-main-{0}', matrix.partie)
+        || format('ci-echantillons-{0}-{1}', github.run_id, matrix.partie) }}
       cancel-in-progress: false
     timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/preparer-macos
@@ -396,32 +395,38 @@ jobs:
         # sur iPad, où la barre latérale les remplace (BarreLateraleUITests, #221).
         # ModerationUITests : le seul test du Profil, qui prouve `ouvrirLeProfil` par la barre
         # latérale (#336). L'autre test de la classe, qui ne passe pas par la navigation de
-        # l'iPad, reste au poste : ce job a déjà atteint 65 min (#350).
+        # l'iPad, reste au poste : ce job a sa limite (#350).
         # CarnetUITests (#350) : le carnet de l'iPhone pliable, joué en classe régulière
         # (`-posture deplie`) ; il ne se jouait nulle part en CI. Chaque classe de l'iPad seul
         # est nommée ici en entier, scripts/verifier-ci.py le tient.
         env:
           APPAREIL: ipad
           SANS_BUILD: oui
-        run: >-
-          bash scripts/tests-simulateur.sh
-          -only-testing:CoproFirstTests/ConformiteAppStoreTests
-          -only-testing:CoproFirstUITests/ParcoursUITests/testDeLAccueilAuFilParLaConnexion
-          -only-testing:CoproFirstUITests/ParcoursUITests/testEnTresGrandTexteLeLogementPasseSousLeTitre
-          -only-testing:CoproFirstUITests/ParcoursUITests/testLaDemoSOuvreDUnToucher
-          -only-testing:CoproFirstUITests/ParcoursUITests/testLaPastilleMontreLesRolesEtSeDeconnecte
-          -only-testing:CoproFirstUITests/VitrineUITests
-          -only-testing:CoproFirstUITests/ConnexionUITests
-          -only-testing:CoproFirstUITests/BarreLateraleUITests
-          -only-testing:CoproFirstTests/PresentationNavigationTests
-          -only-testing:CoproFirstUITests/ListeEtFicheUITests
-          -only-testing:CoproFirstUITests/CarnetUITests
-          -only-testing:CoproFirstTests/ListeEtFicheTests
-          -only-testing:CoproFirstUITests/AffairesUITests/testCommandeNOuvreUneNouvelleAffaire
-          -only-testing:CoproFirstUITests/PrestatairesAffaireUITests
-          -only-testing:CoproFirstUITests/CartesDuFilUITests/testLeConseilModifieLAffaireDepuisLeBandeau
-          -only-testing:CoproFirstUITests/SondageUITests
-          -only-testing:CoproFirstUITests/ModerationUITests/testLeProfilListeLesPersonnesMasqueesEtLesDemasque
+          PARTIE: PARTIE_${{ matrix.partie }}
+          PARTIE_1: >-
+            -only-testing:CoproFirstTests/ConformiteAppStoreTests
+            -only-testing:CoproFirstUITests/ParcoursUITests/testDeLAccueilAuFilParLaConnexion
+            -only-testing:CoproFirstUITests/VitrineUITests
+            -only-testing:CoproFirstUITests/ConnexionUITests
+            -only-testing:CoproFirstUITests/BarreLateraleUITests
+            -only-testing:CoproFirstTests/PresentationNavigationTests
+            -only-testing:CoproFirstUITests/ListeEtFicheUITests
+            -only-testing:CoproFirstUITests/CarnetUITests
+            -only-testing:CoproFirstTests/ListeEtFicheTests
+          PARTIE_2: >-
+            -only-testing:CoproFirstUITests/ParcoursUITests/testEnTresGrandTexteLeLogementPasseSousLeTitre
+            -only-testing:CoproFirstUITests/ParcoursUITests/testLaDemoSOuvreDUnToucher
+            -only-testing:CoproFirstUITests/ParcoursUITests/testLaPastilleMontreLesRolesEtSeDeconnecte
+            -only-testing:CoproFirstUITests/AffairesUITests/testCommandeNOuvreUneNouvelleAffaire
+            -only-testing:CoproFirstUITests/PrestatairesAffaireUITests
+            -only-testing:CoproFirstUITests/CartesDuFilUITests/testLeConseilModifieLAffaireDepuisLeBandeau
+            -only-testing:CoproFirstUITests/SondageUITests
+            -only-testing:CoproFirstUITests/ModerationUITests/testLeProfilListeLesPersonnesMasqueesEtLesDemasque
+        run: |
+          # Une partie vide jouerait TOUTE la suite : INCONNU, rien ne se joue.
+          read -ra filtres <<< "${!PARTIE:-}"
+          [ ${#filtres[@]} -gt 0 ] || { echo "::error::$PARTIE absente ou vide"; exit 2; }
+          bash scripts/tests-simulateur.sh "${filtres[@]}"
       - if: failure() || cancelled()
         uses: ./.github/actions/alerte-rouge
 
