@@ -40,7 +40,8 @@ extension FicheSansCompte {
 
 extension FicheDeLot {
     init(_ lu: Components.Schemas.FicheLot) {
-        var lot = LotDuCompte(lu.lot)
+        // Les fiches ne s'ouvrent qu'à partir de 4.4.0 (porte `fiches`), où le nom servi dit la porte.
+        var lot = LotDuCompte(lu.lot, nommeParSaPorte: true)
         // La fiche dit l'étage en entier (« 3ème étage »), comme le site ; Mes lots, « 3ème ».
         lot.etageLibelle = lu.lot.etageLibelleComplet?.nulSiVide ?? lot.etageLibelle
         self.init(

@@ -11,7 +11,7 @@ extension ServiceAPI: ServiceAcces {
     func mesLots(_ installation: Installation) async throws -> [LotDuCompte] {
         let sortie = try await appeler { try await client(installation.adresse).getLotsMesLots() }
         switch sortie {
-        case .ok(let ok): return try ok.body.json.map(LotDuCompte.init)
+        case .ok(let ok): return try ok.body.json.map { LotDuCompte($0, nommeParSaPorte: installation.sert(.nomDuLot)) }
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -172,7 +172,9 @@ extension ConstatDuLot {
 }
 
 extension LotDuCompte {
-    init(_ lu: Components.Schemas.LotRead) {
+    /// `nommeParSaPorte` : sous le contrat 4.4.0, `nom_du_lot` est servi mais dit le numéro de l'acte,
+    /// « Place 490 » (coprofirst#3975) — il ne se lit pas, et `intitule` dit « Lot 490 » (#783).
+    init(_ lu: Components.Schemas.LotRead, nommeParSaPorte: Bool) {
         self.init(
             id: lu.id, numero: lu.numero, type: lu._type, typeAppartement: lu.typeAppartement, etage: lu.etage,
             superficie: lu.superficie, batimentNom: lu.batimentNom, typeLien: lu.typeLien,
@@ -181,7 +183,8 @@ extension LotDuCompte {
             alertes: (lu.alertes ?? []).map(ConstatDuLot.init),
             libelleTypeComplet: lu.libelleTypeComplet, etageLibelle: lu.etageLibelle,
             nomCourant: lu.nomCourant?.nulSiVide,
-            designationReglement: lu.designationReglement?.nulSiVide, nomServi: lu.nomDuLot?.nulSiVide)
+            designationReglement: lu.designationReglement?.nulSiVide,
+            nomServi: nommeParSaPorte ? lu.nomDuLot?.nulSiVide : nil)
     }
 }
 
