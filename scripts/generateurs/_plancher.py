@@ -56,6 +56,7 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
     "pages": ("v4.22.0", "tables 1.47.0 : l'onglet « Baux » de l'Espace CS (coprofirst#3918, #3919, #744), "
               "où passe la gestion des baux de la résidence ; « Fiches » (porté, #746) et « Plan des lots » "
               "(« Bientôt ») y arrivent avec lui (tables 1.37.0 à 1.46.0)"),
+    "typesLien": ("v4.29.0", "tables 1.57.0 : les libellés du filtre « Lien » des fiches (coprofirst#3951, #771)"),
 }
 
 #: Les TABLES DE BUILD lues au-dessus du plancher : comme `TABLES_AU_DESSUS`, mais l'app n'en embarque

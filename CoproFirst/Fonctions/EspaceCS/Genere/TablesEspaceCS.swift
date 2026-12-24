@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/pages.ts#PAGES (de v4.22.0, au-dessus du plancher), front/src/lib/annuaire.ts#CIVILITES (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/pages.ts#PAGES (de v4.22.0, au-dessus du plancher), front/src/lib/annuaire.ts#CIVILITES, front/src/lib/liens-lot.ts#TYPES_LIEN (de v4.29.0, au-dessus du plancher) (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit de l'Espace conseil syndical et que le contrat ne sert pas.
@@ -36,5 +36,14 @@ enum TablesEspaceCS {
     ]
     /// Les civilités d'une fiche de l'annuaire, dans l'ordre du site (`CIVILITES`).
     static let civilites: [String] = ["Mme", "Mlle", "Mr"]  // langue : valeur enregistrée de la fiche, pas un texte
+    /// Le libellé de chaque lien d'une personne à un lot, par son code (`TYPES_LIEN`).
+    static var liens: [String: String] {
+        [
+            "propriétaire": Langue.texte("Copropriétaire résident"),  // langue : code servi, pas un texte
+            "bailleur": Langue.texte("Copropriétaire bailleur"),
+            "locataire": Langue.texte("Locataire"),
+            "mandataire": Langue.texte("Mandataire (gestion)"),
+        ]
+    }
 }
 // swiftlint:enable line_length

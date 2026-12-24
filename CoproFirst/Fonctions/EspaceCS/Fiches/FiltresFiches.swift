@@ -56,15 +56,9 @@ struct FiltresFiches: View {
 
     private func servies(_ choix: [ChoixDeFiltre]) -> [(String, String)] { choix.map { ($0.valeur, $0.libelle) } }
 
-    /// Le lien au lot, par les libellés GÉNÉRÉS des statuts : la table `TYPES_LIEN` du site n'est pas publiée,
-    /// et dit les mêmes mots, sauf « Mandataire (gestion) » (divergence déclarée, `ux-patterns-ios`).
+    /// Le lien au lot, aux mots du site : sa table `TYPES_LIEN`, générée (`typesLien`, #771).
     static func libelle(_ lien: Components.Schemas.TypeLien) -> String {
-        switch lien {
-        case .propriétaire: RolesUtilisateur.libelleStatut("copropriétaire_résident")
-        case .bailleur: RolesUtilisateur.libelleStatut("copropriétaire_bailleur")
-        case .locataire: RolesUtilisateur.libelleStatut("locataire")
-        case .mandataire: RolesUtilisateur.libelleStatut("mandataire")
-        }
+        TablesEspaceCS.liens[lien.rawValue] ?? ReplisServis.valeur
     }
 }
 
@@ -77,7 +71,6 @@ private struct MenuDeFiltre<Valeur: Hashable>: View {
     let options: [(Valeur, String)]
     @Binding var valeur: Valeur?
     let code: String
-    @Environment(\.palette) private var palette
 
     var body: some View {
         Menu {
@@ -88,15 +81,7 @@ private struct MenuDeFiltre<Valeur: Hashable>: View {
         } label: {
             Label(retenu, systemImage: "chevron.down")
                 .labelStyle(TitreAvantIcone(policeIcone: .caption2.weight(.semibold)))
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 14)
-                .frame(minHeight: Mise.cible)
-                .foregroundStyle(valeur == nil ? palette.text : palette.surPlein)
-                .background(valeur == nil ? palette.surface : palette.primaryPlein, in: .capsule)
-                .overlay {
-                    if valeur == nil { Capsule().strokeBorder(palette.border, lineWidth: 1) }
-                }
-                .contentShape(.capsule)
+                .habitDePastille(retenue: valeur != nil)
         }
         .accessibilityLabel(libelle)
         .accessibilityValue(retenu)

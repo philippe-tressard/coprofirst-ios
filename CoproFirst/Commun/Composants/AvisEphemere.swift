@@ -55,7 +55,7 @@ final class AvisDuGeste {
 
 /// Le ton d'un avis, celui du site (`success | warning | error | info`) : l'`annonce`
 /// d'un geste le sert (validation d'un compte, #55) — un avertissement s'y lit comme tel.
-enum TonAvis: String, Hashable, Sendable {
+enum TonAvis: String, Hashable, Sendable, CaseIterable {
     case success, warning, error, info
 
     var pictogramme: String {
@@ -83,6 +83,11 @@ struct PhraseAvis: Hashable, Sendable {
     var ton = TonAvis.success
 }
 
+/// Les trois couleurs d'un avis : son texte (et son pictogramme), son fond, son filet.
+struct TeintesDeLAvis {
+    let texte, fond, filet: Color
+}
+
 /// L'avis : il monte du bas, reste le temps du site (`AvisDuSite.duree`, généré), et se
 /// retire — un fondu seul quand le mouvement est réduit.
 struct AvisEphemere: ViewModifier {
@@ -90,14 +95,19 @@ struct AvisEphemere: ViewModifier {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
-    /// Le texte et le fond de l'avis : ceux de l'écran, échangés. Les deux s'inversent avec le thème —
-    /// `textInverse` reste clair en sombre, où le fond `text` l'est aussi : 1,1:1 (#772).
-    static func teintes(_ palette: Palette) -> (texte: Color, fond: Color) {
-        (palette.bg, palette.text.opacity(0.92))
+    /// Le texte, le fond et le filet du ton, ceux de l'avis du site (`.toast-…` de `Toast.svelte`, #773).
+    /// Opaques : la page ne transparaît pas sous la phrase.
+    static func teintes(_ ton: TonAvis, _ palette: Palette) -> TeintesDeLAvis {
+        switch ton {
+        case .success: TeintesDeLAvis(texte: palette.successTexte, fond: palette.successFond, filet: palette.success)
+        case .warning: TeintesDeLAvis(texte: palette.warningTexte, fond: palette.warningFond, filet: palette.warning)
+        case .error: TeintesDeLAvis(texte: palette.danger, fond: palette.dangerFond, filet: palette.danger)
+        case .info: TeintesDeLAvis(texte: palette.primaryDark, fond: palette.primaryLight, filet: palette.primary)
+        }
     }
 
     func body(content: Content) -> some View {
-        let teintes = Self.teintes(palette)
+        let teintes = Self.teintes(avis.ton, palette)
         content
             .overlay(alignment: .bottom) {
                 if let texte = avis.texte {
@@ -107,6 +117,7 @@ struct AvisEphemere: ViewModifier {
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                         .background(teintes.fond, in: .capsule)
+                        .overlay { Capsule().strokeBorder(teintes.filet, lineWidth: 1) }
                         .padding(.bottom, 12)
                         .padding(.horizontal, Mise.marge)
                         .transition(mouvementReduit ? .opacity : .move(edge: .bottom).combined(with: .opacity))

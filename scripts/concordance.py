@@ -20,7 +20,8 @@ dérive du serveur se surveille chaque jour). Deux verdicts, jamais confondus :
    MESURÉ : jusqu'à quelle release il peut monter, d'après le plus ancien contrat servi.
    Sortie 0 si la dernière version EST le plancher.
 
-Une version, une archive ou une table illisible : INCONNU (sortie 2), jamais vert.
+Une version, une archive ou une table illisible : INCONNU (sortie 2), jamais vert. Une 502, 503 ou
+504 se réessaie d'abord 2 à 3 minutes (#778, `generateurs/_source.py`).
 
 Usage : python3 scripts/concordance.py [--plancher | --montee | --autotest]
                                        [--rapport FICHIER.md] [--simuler-ecart]
@@ -29,14 +30,18 @@ Usage : python3 scripts/concordance.py [--plancher | --montee | --autotest]
 from __future__ import annotations
 
 import argparse
+import contextlib
 import difflib
+import http.server
 import importlib.util
+import io
 import json
 import pathlib
 import re
 import socket
 import sys
 import tempfile
+import threading
 import time
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
@@ -298,8 +303,9 @@ def autotest() -> None:
         raise SystemExit(f"❌ autotest : exigences d'une montée ({exigences(ancien, nouveau)})")
     _autotest_mesure()
     _autotest_delai()
+    _autotest_reessais()
     print("✅ autotest : cas zéro, version seule, écart posé exprès, orphelin, exigences d'une montée, "
-          "plancher mesuré, appel figé coupé")
+          "plancher mesuré, appel figé coupé, 502/503/504 réessayée")
 
 
 def _autotest_delai() -> None:
@@ -329,6 +335,73 @@ def _autotest_delai() -> None:
             mesurer = vraie
     if code != 2 or "INCONNU" not in texte or "délai de 0.5 s dépassé" not in texte:
         raise SystemExit(f"❌ autotest : un appel coupé doit rendre la concordance INCONNU ({code}, {texte!r})")
+
+
+def _autotest_reessais() -> None:
+    """Une bascule de serveur (#778) : 503 puis 200 se lit ; 503 sans fin rend INCONNU après
+    plusieurs essais, chacun au journal ; 404 rend INCONNU au premier. Serveur local, sans réseau."""
+    codes: list[int] = []
+    recus: list[str] = []
+
+    class Serveur(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802 — le nom qu'attend http.server
+            recus.append(self.path)
+            self.send_response(codes.pop(0) if len(codes) > 1 else codes[0])
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, *arguments):
+            pass
+
+    def lire(*reponses: int) -> tuple[bytes | None, str, str, int]:
+        codes[:] = reponses
+        recus.clear()
+        journal = io.StringIO()
+        with contextlib.redirect_stderr(journal):
+            try:
+                corps, motif = _source._lire(url), ""
+            except SourceIllisible as erreur:
+                corps, motif = None, str(erreur)
+        return corps, motif, journal.getvalue(), len(recus)
+
+    vraies = (_source.PAUSE_REESSAI, _source.DUREE_REESSAIS)
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Serveur) as serveur:
+        threading.Thread(target=serveur.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{serveur.server_address[1]}/api/config"
+        _source.PAUSE_REESSAI, _source.DUREE_REESSAIS = 0.05, 0.3
+        try:
+            for passagere in (502, 503, 504):
+                _source.oublier_reessais()
+                corps, motif, journal, essais = lire(passagere, 200)
+                if corps != b"ok" or essais != 2 or journal.count("↻") != 1 or str(passagere) not in journal:
+                    raise SystemExit(f"❌ autotest : {passagere} puis 200 doit se lire ({corps}, {motif}, {journal!r})")
+            _source.oublier_reessais()
+            corps, motif, journal, essais = lire(503)
+            if corps is not None or essais < 3 or journal.count("↻") != essais or "503" not in motif:
+                raise SystemExit(f"❌ autotest : 503 sans fin doit rendre INCONNU, chaque essai dit "
+                                 f"({essais} essais, {motif!r}, {journal!r})")
+            # Le budget est celui du PASSAGE : épuisé, une autre lecture n'attend plus.
+            if lire(503)[3] != 1:
+                raise SystemExit("❌ autotest : le budget de réessais est commun à tout le passage")
+            global mesurer  # noqa: PLW0603 — remis en place ci-dessous
+            vraie = mesurer
+            mesurer = lambda: _source._lire(url)  # noqa: E731
+            try:
+                with contextlib.redirect_stderr(io.StringIO()):
+                    code, texte = executer("plancher", False)
+            finally:
+                mesurer = vraie
+            if code != 2 or "INCONNU" not in texte:
+                raise SystemExit(f"❌ autotest : 503 sans fin doit rendre la concordance INCONNU ({code})")
+            _source.oublier_reessais()
+            corps, motif, journal, essais = lire(404, 200)
+            if corps is not None or essais != 1 or journal or "404" not in motif:
+                raise SystemExit(f"❌ autotest : 404 rend INCONNU au premier essai ({essais}, {motif!r}, {journal!r})")
+        finally:
+            _source.PAUSE_REESSAI, _source.DUREE_REESSAIS = vraies
+            _source.oublier_reessais()
+            serveur.shutdown()
 
 
 def _autotest_mesure() -> None:
