@@ -320,7 +320,9 @@ seule la CI le dit.
    vérifie l'EFFET. Le clavier couvre PLUS que son cadre : la barre des prédictions est
    au-dessus, et `toucher` la retranche de la zone utile. Un clavier que la barre de
    navigation ne ferme pas reste donc ouvert sans dommage ; un test ne le ferme pas lui-même
-   par un retour (`typeText("…\n")`) pour atteindre le champ suivant (#379). Un `tap()` direct partait sur une feuille qui montait encore et ne
+   par un retour (`typeText("…\n")`) pour atteindre le champ suivant (#379). Sur l'iPad, une feuille
+   s'arrête avant le bas de l'écran : `toucher` borne la partie visible à la liste qui porte l'élément,
+   sans quoi le toucher tombait à côté de la feuille et la fermait (#776). Un `tap()` direct partait sur une feuille qui montait encore et ne
    faisait rien, sans erreur (#217). Les `tap()` directs restants sont une dette au
    plafond décroissant (`scripts/verifier-touchers.sh`) : une classe touchée par un lot se
    convertit entière et s'ajoute à `CLASSES_TOUCHER`, et le plafond baisse d'autant.

@@ -33,6 +33,26 @@ final class PrestatairesAffaireUITests: XCTestCase {
             .matching(NSPredicate(format: "label == %@ AND identifier != %@", nom, ligne)).firstMatch
     }
 
+    /// `rangee` à cheval sur le bas de la liste qui porte aussi `voisine` : son haut se voit, son centre est
+    /// dehors. Sur l'iPad, le défilement l'y laissait à un point près : le toucher tombait à côté de la
+    /// feuille « Modifier » et la fermait (PR #777, #776). Provoqué ici, jamais laissé au hasard.
+    @MainActor
+    private func poserACheval(_ app: XCUIApplication, _ rangee: String, sur voisine: String) {
+        let element = app.elementAcces(rangee)
+        XCTAssertTrue(app.amener(element))
+        let liste = app.collectionViews.containing(.any, identifier: voisine).firstMatch
+        let aCheval = { element.frame.midY > liste.frame.maxY + 2 && element.frame.minY < liste.frame.maxY - 8 }
+        Attente.repeter(auPlus: 6, tantQue: !aCheval()) {
+            let ecart = liste.frame.maxY + 7 - element.frame.midY
+            let depart = liste.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+            // Lent et tenu à la fin : aucun élan. Le système mange les premiers points du glissé.
+            depart.press(
+                forDuration: 0.05, thenDragTo: depart.withOffset(CGVector(dx: 0, dy: ecart + (ecart > 0 ? 10 : -10))),
+                withVelocity: 150, thenHoldForDuration: 0.3)
+        }
+        XCTAssertTrue(aCheval(), "\(rangee) à cheval sur le bord : \(element.frame), liste \(liste.frame)")
+    }
+
     /// A-0045 est servie à la forme du contrat 1.28.0 avec deux prestataires ; le conseil
     /// retire le second, ajoute un troisième, et la fiche relue le montre.
     @MainActor
@@ -46,6 +66,7 @@ final class PrestatairesAffaireUITests: XCTestCase {
         app.ouvrirModificationAffaire()
         let enregistrer = app.buttons["modifier.enregistrer"]
         XCTAssertTrue(enregistrer.apparait())
+        poserACheval(app, "modifier.prestataire.2.retirer", sur: "modifier.prestataire.1")
         app.retirerPrestataire(2)
         XCTAssertTrue(app.elementAcces("modifier.prestataire.2").disparait())
         XCTAssertTrue(enregistrer.isEnabled, "la liste a changé : elle part")
