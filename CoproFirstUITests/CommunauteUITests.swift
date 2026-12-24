@@ -136,7 +136,9 @@ final class CommunauteUITests: XCTestCase {
         XCTAssertTrue(modifier.apparait())
         XCTAssertTrue(modifier.isHittable, "« Modifier » se voit et se touche, en haut")
         let supprimer = el(app, "notifications.supprimerSelection")
-        app.toucher(modifier, jusqua: supprimer)
+        // Une bascule, sous le même identifiant : rejouée sur une barre lente, elle refermerait l'édition.
+        app.toucher(modifier)
+        XCTAssertTrue(supprimer.apparait(), "le mode édition : la barre de suppression")
         for (rang, id) in [5, 4, 3].enumerated() {
             // Un cran à la fois : en très grand texte, une ligne vaut un écran, et un
             // balayage rapide sortirait la voisine de la liste.
@@ -149,7 +151,7 @@ final class CommunauteUITests: XCTestCase {
             // Le point commun touche le milieu de ce qui se voit : une ligne en très grand texte
             // dépasse l'écran, et son centre peut tomber sous une barre.
             // Choisir BASCULE : c'est le compte du bouton qui dit la ligne prise, et le toucher ne se
-            // rejoue que tant qu'il n'a pas bougé (24/12/2026, run 51541820111 : « (3) » jamais venu).
+            // rejoue que tant qu'il n'a pas bougé (24/12/2026, #788 : « (3) » jamais venu).
             app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(\(rang + 1))"))
         }
         XCTAssertTrue(supprimer.apparait())

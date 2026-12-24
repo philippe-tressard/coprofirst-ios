@@ -44,12 +44,13 @@ POINTS_COMMUNS = {
     r"reporting\.mode\.[\w-]+": "app.toucher(mode, jusqua: ce que montre le mode) (#744)",
     # #762 : l'accord perdu sous charge (run 51320610027), la feuille restée et la connexion jamais partie.
     r"confirmationHote\.confirmer": "ConfirmationHoteUITests.confirmer(app, jusqua: ce que montre la suite) (#762)",
-    # 24/12/2026 (run 51541820111, deux lots) : une carte touchée sans effet, sa fiche jamais ouverte ;
-    # trois alertes touchées, « (3) » jamais dit.
+    # #788 : une carte touchée sans effet, sa fiche jamais ouverte ; trois alertes touchées, « (3) »
+    # jamais dit. Choisir une alerte BASCULE, mais hors de BASCULES : son effet EST son état, le compte
+    # du bouton — la reprise ne part que s'il n'a pas bougé.
     r"fil\.(?:ticket|sondage)_\w+:\d+|fil\.document:\d+|affaires\.carte\.[\w-]+|annonce\.\d+": (
-        "app.toucher(carte, jusqua: ce que montre sa fiche) (#780)"),
+        "app.toucher(carte, jusqua: ce que montre sa fiche) (#788)"),
     r"notification\.(?:\d+|\\\(\w+\))": (
-        'app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(n)")) (#780)'),
+        'app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(n)")) (#788)'),
 }
 #: Les motifs de POINTS_COMMUNS qui BASCULENT : `jusqua:` ne les excuse pas, leur reprise se
 #: décide sur leur état (`app.retenir`) — ou, pour un menu, sur son choix (`app.choisir`).

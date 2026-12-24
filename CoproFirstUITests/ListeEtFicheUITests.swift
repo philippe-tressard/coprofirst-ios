@@ -37,14 +37,6 @@ final class ListeEtFicheUITests: XCTestCase {
         add(piece)
     }
 
-    /// La fiche d'une affaire, chargée, dans la colonne de fiche : sans barre à elle, son
-    /// numéro est dans l'en-tête (`affaire.numero`), et son bandeau au bas de la colonne.
-    private func ficheAffaire(_ numero: String, dans app: XCUIApplication) -> Bool {
-        let numero = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier == 'affaire.numero' AND label == %@", numero)).firstMatch
-        return numero.apparait() && app.elementAcces("affaire.partager").apparait()
-    }
-
     /// Une fiche du conseil en ouvre une autre DANS sa colonne (#746) : poussée, elle prenait toute la page
     /// et la liste disparaissait. L'onglet ouvert reste à l'écran dans la barre rétrécie.
     @MainActor
@@ -75,8 +67,7 @@ final class ListeEtFicheUITests: XCTestCase {
         app.toucher(app.elementAcces("barre.mes-demandes"), jusqua: app.elementAcces("affaires.carte.A-0041"))
         XCTAssertTrue(app.staticTexts["Aucune sélection"].apparait(), "rien de choisi : la fiche vide")
 
-        app.toucher(app.elementAcces("affaires.carte.A-0041"), jusqua: app.elementDisant("affaire.numero", "A-0041"))
-        XCTAssertTrue(ficheAffaire("A-0041", dans: app))
+        XCTAssertTrue(app.ouvrirAffaire(app.elementAcces("affaires.carte.A-0041"), numero: "A-0041"))
         XCTAssertTrue(app.elementAcces("affaires.carte.A-0040").exists, "la liste reste à côté")
         XCTAssertTrue(app.navigationBars["Mes dossiers"].exists, "la page garde son titre")
         // Le bandeau est au bas de la colonne de la fiche, pas sous la liste.
@@ -88,8 +79,9 @@ final class ListeEtFicheUITests: XCTestCase {
         capture("affaires-liste-et-fiche", app)
 
         // Une autre affaire dont l'API simulée sert le détail (FixturesDetailAffaire).
-        app.toucher(app.elementAcces("affaires.carte.A-0038"), jusqua: app.elementDisant("affaire.numero", "A-0038"))
-        XCTAssertTrue(ficheAffaire("A-0038", dans: app), "une autre carte remplace la fiche")
+        XCTAssertTrue(
+            app.ouvrirAffaire(app.elementAcces("affaires.carte.A-0038"), numero: "A-0038"),
+            "une autre carte remplace la fiche")
         XCTAssertTrue(app.elementRetenu("affaires.carte.A-0038").apparait())
     }
 
@@ -99,12 +91,11 @@ final class ListeEtFicheUITests: XCTestCase {
     func testLAffaireOuverteSeRetrouveEnRevenantALaPage() throws {
         let app = lancer("affaires")
         app.toucher(app.elementAcces("barre.mes-demandes"), jusqua: app.elementAcces("affaires.carte.A-0041"))
-        app.toucher(app.elementAcces("affaires.carte.A-0041"), jusqua: app.elementDisant("affaire.numero", "A-0041"))
-        XCTAssertTrue(ficheAffaire("A-0041", dans: app))
+        XCTAssertTrue(app.ouvrirAffaire(app.elementAcces("affaires.carte.A-0041"), numero: "A-0041"))
 
         app.toucher(app.elementAcces("barre.faq"), jusqua: app.navigationBars["FAQ"])
         app.toucher(app.elementAcces("barre.mes-demandes"), jusqua: app.elementRetenu("affaires.carte.A-0041"))
-        XCTAssertTrue(ficheAffaire("A-0041", dans: app), "la fiche ouverte au départ, sans clignement vide")
+        XCTAssertTrue(app.attendreDetailAffaire("A-0041"), "la fiche ouverte au départ, sans clignement vide")
         XCTAssertTrue(app.elementRetenu("affaires.carte.A-0041").apparait(), "sa carte toujours soulignée")
     }
 
@@ -112,8 +103,7 @@ final class ListeEtFicheUITests: XCTestCase {
     func testLeFilGardeSaListeAuToucherDUneCarte() throws {
         let app = lancer("fil")
         let affaire = app.buttons["fil.ticket_ouvert:41"]
-        app.toucher(affaire, jusqua: app.elementDisant("affaire.numero", "A-0041"))
-        XCTAssertTrue(ficheAffaire("A-0041", dans: app))
+        XCTAssertTrue(app.ouvrirAffaire(affaire, numero: "A-0041"))
         XCTAssertTrue(affaire.exists, "le fil reste à côté")
         XCTAssertTrue(app.navigationBars["Fil d'activité"].exists, "le fil garde son titre")
         XCTAssertTrue(app.elementRetenu("fil.ticket_ouvert:41").apparait())
@@ -121,7 +111,7 @@ final class ListeEtFicheUITests: XCTestCase {
 
         // La question, en tête de fiche : les résultats provisoires passent au-dessus du vote (#257).
         app.toucher(app.buttons["fil.sondage_ouvert:3"], jusqua: app.elementAcces("sondage.question"))
-        XCTAssertFalse(app.elementAcces("affaire.numero").exists, "le sondage remplace l'affaire")
+        XCTAssertTrue(app.elementAcces("affaire.numero").disparait(), "le sondage remplace l'affaire")
         XCTAssertTrue(affaire.exists)
     }
 
@@ -215,7 +205,7 @@ final class ListeEtFicheUITests: XCTestCase {
         let affaire = app.buttons["fil.ticket_ouvert:41"]
         XCTAssertTrue(affaire.apparait())
         capture("fil-portrait", app)
-        // Touchée sans effet le 24/12/2026 (run 51541820111) : la fiche jamais poussée, 30 s d'attente.
+        // Touchée sans effet le 24/12/2026 (#788) : la fiche jamais poussée, 30 s d'attente.
         app.toucher(affaire, jusqua: app.navigationBars["A-0041"])
         XCTAssertTrue(app.navigationBars["A-0041"].apparait(), "la fiche poussée par-dessus le fil")
         XCTAssertFalse(affaire.exists, "le fil est sous la fiche")
