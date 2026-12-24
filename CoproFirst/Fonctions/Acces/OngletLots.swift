@@ -45,7 +45,7 @@ struct LotsStandard: View {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
                             ForEach(lots) { lot in
-                                Pastille(libelle: lot.pastille, retenue: lot.id == selection?.id) {
+                                Pastille(libelle: lot.intitule, retenue: lot.id == selection?.id) {
                                     withAnimation(.snappy(duration: 0.2)) { choisi = lot.id }
                                 }
                                 .accessibilityIdentifier("acces.lot.\(lot.id)")
@@ -60,7 +60,7 @@ struct LotsStandard: View {
             if let lot = selection {
                 Carte {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(TextesAcces.caracteristiques)
+                        Text(lot.intitule)
                             .font(.titre(.title3))
                             .foregroundStyle(palette.text)
                             .accessibilityAddTraits(.isHeader)
@@ -116,7 +116,7 @@ struct LotsDuLocataire: View {
         let lot = LotDuCompte(
             id: bail.id, numero: bail.lotNumero ?? FormatsDuSite.tiret, type: bail.lotType,
             typeAppartement: bail.lotTypeAppartement, etage: bail.lotEtage, superficie: bail.lotSuperficie,
-            batimentNom: bail.lotBatimentNom, etageLibelle: bail.lotEtageLibelle)
+            batimentNom: bail.lotBatimentNom, etageLibelle: bail.lotEtageLibelle, nomServi: bail.lotNom)
         var apres = [(Langue.texte("Entrée"), EntreeDuBail.lue(bail.dateEntree, connue: bail.entreeConnue))]
         if bail.dateSortiePrevue != nil {
             apres.append((Langue.texte("Sortie prévue"), FormatsDuSite.dateCourte(bail.dateSortiePrevue)))
@@ -199,8 +199,7 @@ private struct PeriodeDuBail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let lot {
-                Text("\(lot.intitule)\(Separateur.point)\(lot.natureLue)")
-                    .font(.subheadline.weight(.medium))
+                Text(lot.intitule).font(.subheadline.weight(.medium))
             }
             Text(periode(bail)).font(.subheadline).foregroundStyle(palette.textMuted)
         }

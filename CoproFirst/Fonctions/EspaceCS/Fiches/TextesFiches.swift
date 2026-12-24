@@ -4,8 +4,8 @@
 import Foundation
 
 /// Les mots de « Fiches » (#746), ceux du site (`RechercheFiches.svelte`, `FichePersonne.svelte`,
-/// `FicheLot.svelte` et leurs tables, coprofirst v4.25.0). Les libellés servis (statut, rôle, lien, type,
-/// état) n'y sont pas : ils arrivent dans la langue du lecteur.
+/// `FicheSansCompte.svelte`, `FicheLot.svelte` et leurs tables, coprofirst v4.30.0). Les libellés servis (statut,
+/// rôle, lien, type, état) n'y sont pas : ils arrivent dans la langue du lecteur.
 enum TextesFiches {
     // La recherche
     static var recherche: String { Langue.texte("Mercier, 214, bâtiment 2…") }
@@ -91,6 +91,10 @@ enum TextesFiches {
     static var proprietaireDeclare: String { Langue.texte("Propriétaire déclaré") }
     static var occupant: String { Langue.texte("Occupant") }
     static var coproprietaire: String { Langue.texte("Copropriétaire") }
+    static var lien: String { Langue.texte("Lien") }
+    static var connuPar: String { Langue.texte("Connu par") }
+    static var compteAuMemeNom: String { Langue.texte("Compte au même nom") }
+    static var aSavoir: String { Langue.texte("À savoir") }
     static var autresLots: String { Langue.texte("Autres lots") }
     static var locataire: String { Langue.texte("Locataire") }
     static var bailleur: String { Langue.texte("Bailleur") }
@@ -118,6 +122,15 @@ enum TextesFiches {
     static var changementDeProfil: String { Langue.texte("Changement de profil") }
     static var demandeEnAttente: String { Langue.texte("Une demande attend le conseil syndical") }
 
+    /// Ce qui nomme une personne sans compte, sur le code servi (`sources`).
+    static func source(_ code: String) -> String {
+        switch code {
+        case "bail": Langue.texte("Un bail en cours")
+        case "fichier": Langue.texte("Le fichier des lots")
+        default: ReplisServis.valeur
+        }
+    }
+
     static func publieLe(_ jour: Date) -> String { Langue.texte("Publié le \(FormatsDuSite.date(jour))") }
 
     static func ouiNon(_ valeur: Bool) -> String { valeur ? Langue.texte("Oui") : Langue.texte("Non") }
@@ -125,7 +138,7 @@ enum TextesFiches {
     /// « Charges générales : 120 / 10 000 ».
     static func tantieme(_ cle: String, _ part: String) -> String { Langue.texte("\(cle) : \(part)") }
 
-    /// « 1 × Télécommande — Logement 15 (18 déc. 2026) ».
+    /// « 1 × Télécommande — Logement 21 (lot 15) (18 déc. 2026) ».
     static func commande(_ commande: CommandeDeFiche) -> String {
         let quoi = [quantite(commande.quantite, commande.type), commande.lotNom].compactMap { $0 }
         return "\(quoi.joined(separator: Separateur.tiret)) (\(FormatsDuSite.date(commande.creeLe)))"

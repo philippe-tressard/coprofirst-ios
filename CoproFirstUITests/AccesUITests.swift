@@ -35,7 +35,7 @@ final class AccesUITests: XCTestCase {
     @MainActor
     func testLesQuatreOngletsSOuvrent() throws {
         let app = ouvrirAcces()
-        XCTAssertTrue(app.libelleAcces("Caractéristiques").apparait(), "la carte du lot")
+        XCTAssertTrue(app.libelleAcces("Escalier A").apparait(), "la carte du lot")
         app.capturerAcces("acces-1-mes-lots", dans: self)
 
         app.toucher(app.elementAcces("acces.lot.417"))
@@ -93,9 +93,9 @@ final class AccesUITests: XCTestCase {
         // Un lot est exigé : la feuille le dit, et reste ouverte.
         app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: app.libelleAcces("Sélectionnez un lot"))
         app.toucher(app.elementAcces("acces.demande.lot"))
-        XCTAssertTrue(app.libelleAcces("Lot 15").apparait())
-        XCTAssertTrue(app.libelleAcces("Lot 450").exists)
-        app.toucher(app.libelleAcces("Lot 15"))
+        XCTAssertTrue(app.libelleAcces("Bât. A / Logement 21 (lot 15)").apparait())
+        XCTAssertTrue(app.libelleAcces("Bât. B / Place 5 & 6 (lot 450)").exists)
+        app.toucher(app.libelleAcces("Bât. A / Logement 21 (lot 15)"))
         app.capturerAcces("acces-6-nouvel-acces", dans: self)
         let avis = app.libelleAcces("Demande envoyée au conseil syndical")
         app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: avis)
@@ -182,7 +182,7 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(app.elementDisant("acces.note.11", "Note du conseil syndical").apparait(), "la note")
         XCTAssertTrue(app.elementDisant("acces.note.11", "local vélos").exists)
         XCTAssertTrue(app.elementDisant("acces.modifie.11", "17/12/2026").exists, "la date, à Paris")
-        XCTAssertTrue(app.elementDisant("acces.lotDe.11", "Logement 15").exists, "le lot")
+        XCTAssertTrue(app.elementDisant("acces.lotDe.11", "Logement 21 (lot 15)").exists, "le lot")
         XCTAssertTrue(app.elementAcces("acces.locataire.14").exists, "remis au locataire")
         XCTAssertFalse(app.elementAcces("acces.note.14").exists, "une note de blancs")
         XCTAssertFalse(app.elementAcces("acces.locataire.11").exists)

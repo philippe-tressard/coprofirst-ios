@@ -16,15 +16,15 @@ enum FixturesAccesDuBail {
     /// sans qu'un bail l'ait remise (l'import) : elle se rend depuis le contrat 3.41.0 (coprofirst#3955, #756).
     static let place450 = #"""
         [
-          {"id": 41, "code": "TC-4501", "type": "telecommande", "lot_id": 450, "lot_label": "Place 450",
+          {"id": 41, "code": "TC-4501", "type": "telecommande", "lot_id": 450, "lot_label": "Place 5 & 6 (lot 450)",
            "lot_type": "parking", "lot_libelle_type": "Parking", "statut": "actif", "chez_locataire": false,
            "bail_id": null, "cree_le": "2025-03-01T10:00:00Z", "eligible_transfert": true, "recommande": true,
            "motif_non_eligible": null},
-          {"id": 43, "code": "TC-4503", "type": "telecommande", "lot_id": 450, "lot_label": "Place 450",
+          {"id": 43, "code": "TC-4503", "type": "telecommande", "lot_id": 450, "lot_label": "Place 5 & 6 (lot 450)",
            "lot_type": "parking", "lot_libelle_type": "Parking", "statut": "actif", "chez_locataire": true,
            "bail_id": null, "cree_le": "2024-09-01T10:00:00Z", "eligible_transfert": true, "recommande": false,
            "motif_non_eligible": null},
-          {"id": 42, "code": "TC-4502", "type": "telecommande", "lot_id": 450, "lot_label": "Place 450",
+          {"id": 42, "code": "TC-4502", "type": "telecommande", "lot_id": 450, "lot_label": "Place 5 & 6 (lot 450)",
            "lot_type": "parking", "lot_libelle_type": "Parking", "statut": "perdu", "chez_locataire": false,
            "bail_id": null, "cree_le": "2024-03-01T10:00:00Z", "eligible_transfert": false, "recommande": false,
            "motif_non_eligible": "Accès inactif"}
@@ -34,7 +34,7 @@ enum FixturesAccesDuBail {
     /// GET /bailleur/arrivants/6/acces → `[AccesOut]` : le logement 15, dont le copropriétaire est inscrit.
     static let logement15 = #"""
         [
-          {"id": 41, "code": "B4501A15", "type": "vigik", "lot_id": 15, "lot_label": "Logement 15",
+          {"id": 41, "code": "B4501A15", "type": "vigik", "lot_id": 15, "lot_label": "Logement 21 (lot 15)",
            "lot_type": "appartement", "lot_libelle_type": "Appartement – T3", "statut": "actif",
            "chez_locataire": true, "bail_id": 6, "cree_le": "2025-01-10T09:00:00Z", "eligible_transfert": true,
            "recommande": false, "motif_non_eligible": null}

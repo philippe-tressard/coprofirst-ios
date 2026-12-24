@@ -30,6 +30,24 @@ enum Attente {
         return 0
     }
 
+    /// Combien de glissés pour l'amener : au plus `essais`, davantage quand la rangée est plus longue que ce
+    /// qu'ils parcourent — au très grand texte, l'onglet Fiches restait à 1 382 points après six glissés (#765).
+    static func glisses(_ cadre: CGRect?, dans bornes: CGRect, fenetre: CGRect, essais: Int) -> Int {
+        guard let cadre, !cadre.isEmpty, fenetre.width > 0 else { return essais }
+        let vue = bornes.intersection(fenetre)
+        let ecart = max(cadre.maxX - vue.maxX, vue.minX - cadre.minX, 0)
+        return max(essais, Int((ecart / (fenetre.width / 2)).rounded(.up)) + 2)
+    }
+
+    /// Par où défiler la page pour amener `cadre`, et combien de glissés d'un quart de fenêtre : vers le haut
+    /// d'abord s'il est au-dessus, davantage qu'`essais` s'il est plus loin — au très grand texte, un bail du
+    /// bas de page restait à 4 909 points après dix glissés, et un geste du haut à -605 (#765, #767).
+    static func defilement(_ cadre: CGRect?, fenetre: CGRect, essais: Int) -> (remonte: Bool, glisses: Int) {
+        guard let cadre, !cadre.isEmpty, fenetre.height > 0 else { return (false, essais) }
+        let ecart = max(cadre.maxY - fenetre.maxY, fenetre.minY - cadre.minY, 0)
+        return (cadre.minY < fenetre.minY, max(essais, Int((ecart / (fenetre.height / 4)).rounded(.up)) + 2))
+    }
+
     /// La barre du BAS qui couvre `cadre` (le clavier, la barre d'onglets) PORTE-t-elle
     /// l'élément — une de ses touches, un de ses onglets ? Alors elle ne retranche rien de la
     /// zone utile ; sinon l'élément est caché derrière elle. L'appartenance se LIT (`membre`) :

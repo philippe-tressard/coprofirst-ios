@@ -4724,6 +4724,16 @@
         }
       }
     },
+    "Compte au même nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account with the same name"
+          }
+        }
+      }
+    },
     "Compte fermé le" : {
       "localizations" : {
         "en" : {
@@ -4940,6 +4950,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signing in…"
+          }
+        }
+      }
+    },
+    "Connu par" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Known from"
           }
         }
       }
@@ -8694,6 +8714,16 @@
         }
       }
     },
+    "Le fichier des lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The unit register"
+          }
+        }
+      }
+    },
     "Le fil se remplira des dossiers, actualités et documents de la résidence." : {
       "localizations" : {
         "en" : {
@@ -9490,6 +9520,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The website administrator's views are excluded from the indicators, the graph, the pages, the users, “Who comes” and arrivals by notification. Errors, actions and display durations, which have no account, do not change."
+          }
+        }
+      }
+    },
+    "Lien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
           }
         }
       }
@@ -15427,6 +15467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A “Poor” review must be justified with a comment"
+          }
+        }
+      }
+    },
+    "Un bail en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A current lease"
           }
         }
       }

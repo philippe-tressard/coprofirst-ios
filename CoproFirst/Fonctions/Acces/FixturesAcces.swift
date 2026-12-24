@@ -25,7 +25,7 @@ enum FixturesAcces {
            "superficie": 64.5, "batiment_id": 1, "batiment_nom": "Bât. A", "est_logement_de_reference": true,
            "type_lien": "propriétaire", "nature": "logement", "numero_usage": "21",
            "libelle_type": "Appartement", "libelle_type_complet": "Appartement – T3", "libelle_nature": "Logement",
-           "nom_du_lot": "Logement 15", "etage_libelle": "2ème",
+           "nom_du_lot": "Logement 21 (lot 15)", "etage_libelle": "2ème",
            "perimetres": [
              {"code": "A", "libelle": "Bâtiment A", "relation": "situe_dans", "derive": true},
              {"code": "A-ESC", "libelle": "Escalier A", "relation": "desservi_par", "derive": true}
@@ -42,16 +42,11 @@ enum FixturesAcces {
            "perimetres": [{"code": "A-SS", "libelle": "Sous-sol A", "relation": "situe_dans"}], "alertes": []},
           {"id": 450, "numero": "450", "type": "parking", "etage": -2, "batiment_nom": "Bât. B",
            "type_lien": "propriétaire", "numero_usage": "5 & 6", "libelle_type": "Parking",
-           "libelle_type_complet": "Parking", "libelle_nature": "Parking", "nom_du_lot": "Place 450",
+           "libelle_type_complet": "Parking", "libelle_nature": "Parking", "nom_du_lot": "Place 5 & 6 (lot 450)",
            "etage_libelle": "SS 2", "nom_courant": null, "designation_reglement": "", "alertes": [],
            "perimetres": [{"code": "B-P2", "libelle": "Parking niveau -2", "relation": "situe_dans"}]}
         ]
         """#
-
-    /// Le nom courant d'un lot et la désignation du règlement, au-dessus du plancher (contrat 4.1.0,
-    /// coprofirst#3959, #761) : le 417 a les deux, le 450 aucun, le 15 ne les sert pas.
-    static let lotsAuDessus = AuDessusDuPlancher(
-        schema: "LotRead", champs: ["nom_courant", "designation_reglement"], contrat: "4.1.0")
 
     /// GET /acces/mes-vigiks → `[AccesPorteur]` (sans `type` : c'est la route qui le dit).
     /// Au-dessus du plancher (contrat 3.18.0, #720) : le badge 12 est en main d'une personne
@@ -62,19 +57,19 @@ enum FixturesAcces {
     static let mesVigiks = #"""
         [
           {"id": 11, "code": "A4F21C07", "statut": "actif", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 21 (lot 15)",
            "cree_le": "2025-01-10T09:00:00Z", "personne_exterieure": null, "peut_confier": true,
            "note_occupant": "  Ouvre aussi le local vélos du Bât. B.  ", "modifie_le": "2026-12-16T23:30:00Z"},
           {"id": 12, "code": "A4F21C08", "statut": "actif", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 21 (lot 15)",
            "cree_le": "2025-01-10T09:00:00Z", "peut_confier": true, "note_occupant": null, "modifie_le": null,
            "personne_exterieure": {"id": 4, "fonction": "Infirmière", "nom": "Camille EXEMPLE",
             "telephone": "01 99 00 00 12", "courriel": "camille.exemple@example.com"}},
           {"id": 13, "code": "9B0E33D1", "statut": "perdu", "chez_locataire": false, "lot_id": 15,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 15",
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 21 (lot 15)",
            "cree_le": "2024-06-02T14:30:00Z", "personne_exterieure": null, "peut_confier": true},
           {"id": 14, "code": "A4F21C09", "statut": "actif", "chez_locataire": true, "bail_id": 3, "lot_id": 31,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement 31",
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Logement (lot 31)",
            "cree_le": "2025-09-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true,
            "note_occupant": "   ", "modifie_le": "2025-09-01T10:00:00Z"}
         ]
@@ -84,7 +79,7 @@ enum FixturesAcces {
     static let mesTelecommandes = #"""
         [
           {"id": 21, "code": "TC-2048", "statut": "actif", "chez_locataire": false, "lot_id": 450,
-           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 450",
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 5 & 6 (lot 450)",
            "cree_le": "2025-03-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true,
            "note_occupant": "Ouvre les deux portails du parking.", "modifie_le": "2026-11-05T09:15:00Z"}
         ]
@@ -108,6 +103,10 @@ enum FixturesAcces {
     /// Faux, personne ne connaît la date d'entrée (contrat 3.41.0, coprofirst#3956, #756).
     static let entreeAuDessus = AuDessusDuPlancher(
         schema: "BailOut", champs: ["date_entree_connue"], contrat: "3.41.0")
+
+    /// Le lot tel qu'il se nomme partout, sur le bail du locataire (contrat 4.4.0, coprofirst#3975, #766).
+    static let nomDuLotLoue = AuDessusDuPlancher(
+        schema: "BailLocataireOut", champs: ["lot_nom"], contrat: "4.4.0")
 
     /// GET /bailleur/tous-les-baux (le compte simulé est au conseil) → `[BailOut]`.
     static let baux = #"""
@@ -153,6 +152,7 @@ enum FixturesAcces {
         {"id": 3, "lot_id": 15, "statut": "actif", "lot_batiment_nom": "Bât. A", "lot_numero": "15",
          "lot_type": "appartement", "lot_type_appartement": "T3", "lot_etage": 2, "lot_etage_libelle": "2ème",
          "lot_superficie": 64.5, "date_entree": "2025-09-01", "date_sortie_prevue": null,
+         "lot_nom": "Logement 21 (lot 15)",
          "bailleur_prenom": "Sacha", "bailleur_nom": "Exemple", "bailleur_nom_affiche": "Sacha EXEMPLE",
          "bailleur_email": "bailleur@example.com",
          "bailleur_telephone": "01 99 00 00 70", "acces": []}
@@ -173,7 +173,7 @@ enum FixturesAcces {
     // MARK: - Lues comme le client généré les lit
 
     static func lots(_ json: String = mesLots) throws -> [LotDuCompte] {
-        LotDuCompte.lus(try lire([Components.Schemas.LotRead].self, json), corps: Data(json.utf8))
+        try lire([Components.Schemas.LotRead].self, json).map(LotDuCompte.init)
     }
 
     static func detenus(_ type: TypeAcces) throws -> [AccesDetenu] {

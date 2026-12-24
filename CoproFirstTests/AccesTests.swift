@@ -107,16 +107,11 @@ import Testing
 @Test func leLotEtLesNomsSAffichentCommeLApiLesSert() throws {
     let lots = try FixturesAcces.lots()
     #expect(lots[0].typeLu == "Appartement – T3")
-    #expect(lots.map(\.natureLue).suffix(2) == ["Local à vélos", "Parking"], "le nom courant, sinon la nature servie")
     #expect(lots[0].etageLu == "2ème")
     var sansLibelle = lots[1]
     sansLibelle.libelleTypeComplet = nil
     sansLibelle.etageLibelle = ""
     #expect(sansLibelle.typeLu == "cave")
-    sansLibelle.nomCourant = nil
-    #expect(sansLibelle.natureLue == "Cave")
-    sansLibelle.libelleNature = nil
-    #expect(sansLibelle.natureLue == "cave")
     #expect(sansLibelle.etageLu == "-1")
     // Le repli de l'annuaire, seul à le garder (#135, #87) : une fiche sans nom servi.
     #expect(FormatsDuSite.nom(affiche: nil, prenom: " Marie ", nom: "Durand") == "Marie Durand")

@@ -36,7 +36,6 @@ private let servis = #", "nom_courant": "Local à vélos", "designation_reglemen
                 "Type", "Porte ou place", "Nom courant", "Désignation du règlement", "Situé dans",
             ])
         #expect(CaracteristiquesDuLot(lot: lot).lignes.map(\.1).suffix(3) == ["Local à vélos", "Remise", "Sous-sol A"])
-        #expect(lot.natureLue == "Local à vélos", "la vignette du lot d'un bail, comme le site")
     }
 
     @MainActor
@@ -47,7 +46,6 @@ private let servis = #", "nom_courant": "Local à vélos", "designation_reglemen
     func sansValeurAucuneLigne(ajouts: String) throws {
         let lot = try #require(try FixturesAcces.lots("[\(cave(ajouts))]").first)
         #expect(libelles(lot) == ["Type", "Porte ou place", "Situé dans"])
-        #expect(lot.natureLue == "Cave")
     }
 
     /// Les deux listes de lots servies, par le client généré.

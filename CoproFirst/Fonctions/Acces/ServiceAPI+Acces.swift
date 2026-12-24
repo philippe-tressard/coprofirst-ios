@@ -9,10 +9,9 @@ import OpenAPIRuntime
 /// le contrat 1.5.0 (coprofirst v3.66.0, #2507) : plus aucune relecture à la main.
 extension ServiceAPI: ServiceAcces {
     func mesLots(_ installation: Installation) async throws -> [LotDuCompte] {
-        let client = client(installation.adresse)
-        let servie = try await appeler { try await CorpsServi.garder { try await client.getLotsMesLots() } }
-        switch servie.sortie {
-        case .ok(let ok): return LotDuCompte.lus(try ok.body.json, corps: servie.corps)
+        let sortie = try await appeler { try await client(installation.adresse).getLotsMesLots() }
+        switch sortie {
+        case .ok(let ok): return try ok.body.json.map(LotDuCompte.init)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -188,8 +187,9 @@ extension LotDuCompte {
             numeroUsage: lu.numeroUsage,
             perimetres: (lu.perimetres ?? []).map { PerimetreDuLot(libelle: $0.libelle, relation: $0.relation) },
             alertes: (lu.alertes ?? []).map(ConstatDuLot.init),
-            libelleTypeComplet: lu.libelleTypeComplet, libelleType: lu.libelleType, etageLibelle: lu.etageLibelle,
-            libelleNature: lu.libelleNature)
+            libelleTypeComplet: lu.libelleTypeComplet, etageLibelle: lu.etageLibelle,
+            nomCourant: lu.nomCourant?.nulSiVide,
+            designationReglement: lu.designationReglement?.nulSiVide, nomServi: lu.nomDuLot?.nulSiVide)
     }
 }
 
@@ -241,10 +241,13 @@ extension BailDuLocataire {
             bailleurNomServi: bail.bailleurNomAffiche)
     }
 
-    /// Le bail servi, et ce que son corps dit au-dessus du plancher.
+    private struct LotNomme: Decodable { let lotNom: String? }
+
+    /// Le bail servi, et ce que son corps dit au-dessus du plancher : la date d'entrée inconnue, le nom du lot.
     static func lu(_ servi: Components.Schemas.BailLocataireOut, corps: Data?) -> BailDuLocataire {
         var bail = BailDuLocataire(servi)
         bail.entreeConnue = EntreeDuBail.connue(corps: corps)
+        bail.lotNom = Relecture.auDessusDuPlancher(LotNomme.self, corps: corps)?.lotNom?.nulSiVide
         return bail
     }
 }

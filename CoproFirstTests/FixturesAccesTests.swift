@@ -54,17 +54,28 @@ private struct AnyCodingKey: CodingKey {
     init?(intValue: Int) { nil }
 }
 
-/// La pastille du choix du lot dit le type SERVI dans la langue du lecteur (`libelle_type`),
-/// jamais le code de l'énumération (« appartement »), à la règle du site (`optionsLots`) ;
-/// sans libellé servi, le tiret, comme pour le bâtiment (#660).
-@Test func laPastilleDuLotDitLeTypeServi() throws {
+/// Un lot porte le nom SERVI (`nom_du_lot`, `lot_nom`), précédé de son bâtiment s'il en a un — jamais un numéro
+/// nu, qui n'est écrit nulle part sur la porte ni la place (#766, coprofirst#3975). « Lot 12 » sans nom servi.
+@Test func unLotPorteLeNomServi() throws {
     let json = #"""
-        [{"id": 11, "numero": "A11", "type": "appartement", "batiment_nom": "Block A", "libelle_type": "Flat"},
-         {"id": 12, "numero": "P01", "type": "parking", "libelle_type": "Parking space"},
-         {"id": 13, "numero": "C02", "type": "cave", "batiment_nom": "Block B"}]
+        [{"id": 11, "numero": "312", "type": "appartement", "type_appartement": "T3", "batiment_nom": "Bât. 1",
+          "nom_du_lot": "Logement 321 (lot 312)"},
+         {"id": 12, "numero": "490", "type": "parking", "nom_du_lot": "Place 50 (lot 490)"},
+         {"id": 13, "numero": "12", "type": "cave", "batiment_nom": "Bât. 2"}]
         """#
     let lots = try FixturesAcces.lots(json)
-    #expect(lots.map(\.pastille) == ["Block A / Flat - A11", "— / Parking space - P01", "Block B / — - C02"])
+    #expect(lots.map(\.intitule) == ["Bât. 1 / Logement 321 (lot 312)", "Place 50 (lot 490)", "Bât. 2 / Lot 12"])
+    #expect(lots[0].aCocher == "Bât. 1 / Logement 321 (lot 312)" + Separateur.point + "T3")
+    #expect(lots[1].aCocher == lots[1].intitule)
+}
+
+/// Le nom du lot loué est au-dessus du plancher (contrat 4.4.0) : il se relit du corps servi.
+@Test func leLotLoueSeNommeAussi() throws {
+    #expect(try FixturesAcces.monBailLu().lotNom == "Logement 21 (lot 15)")
+    let ancien = FixturesAcces.monBail.replacingOccurrences(of: #""lot_nom": "Logement 21 (lot 15)","#, with: "")
+    #expect(ancien != FixturesAcces.monBail)
+    let servi = try FixturesAcces.lire(Components.Schemas.BailLocataireOut.self, ancien)
+    #expect(BailDuLocataire.lu(servi, corps: Data(ancien.utf8)).lotNom == nil)
 }
 
 // MARK: - La note du conseil pour l'occupant, le lot, la date (contrat 3.27.0, coprofirst#3849)
@@ -77,7 +88,7 @@ private struct AnyCodingKey: CodingKey {
     let vigiks = Dictionary(uniqueKeysWithValues: try FixturesAcces.detenus(.vigik).map { ($0.id, $0) })
     let note = try #require(vigiks[11])
     #expect(note.noteOccupant == "Ouvre aussi le local vélos du Bât. B.")
-    #expect(note.lotLibelle == "Logement 15")
+    #expect(note.lotLibelle == "Logement 21 (lot 15)")
     #expect(FormatsDuSite.dateCourte(note.modifieLe) == "17/12/2026")
     #expect(vigiks[12]?.noteOccupant == nil && vigiks[12]?.modifieLe == nil)  // servis à null
     #expect(vigiks[13]?.noteOccupant == nil && vigiks[13]?.modifieLe == nil)  // non servis
@@ -87,7 +98,7 @@ private struct AnyCodingKey: CodingKey {
     #expect(vigiks[12]?.personneExterieure?.nom == "Camille EXEMPLE")
     let telecommande = try #require(try FixturesAcces.detenus(.telecommande).first)
     #expect(telecommande.noteOccupant == "Ouvre les deux portails du parking.")
-    #expect(telecommande.lotLibelle == "Place 450")
+    #expect(telecommande.lotLibelle == "Place 5 & 6 (lot 450)")
 }
 
 /// Une date illisible n'éteint qu'elle-même : la note, la personne et le geste de la liste restent

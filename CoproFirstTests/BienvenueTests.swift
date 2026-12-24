@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
 import Testing
 
@@ -42,6 +43,19 @@ import Testing
         #expect(!bail.aAccueillir, "bail terminé")
     }
 
+    /// `arrivee_ancienne` (contrat 4.4.0, #768), relu du corps servi : vrai, le bouton disparaît ; faux ou absent
+    /// (une installation antérieure), il reste.
+    @Test(arguments: [("true", false), ("false", true), (nil, true)] as [(String?, Bool)])
+    func uneArriveeAncienneNeSAccueillePlus(servi: String?, offert: Bool) throws {
+        let champ = #", "arrivee_ancienne": false"#
+        #expect(FixturesArrivants.sansBailleur.contains(champ))
+        let json = FixturesArrivants.sansBailleur.replacingOccurrences(
+            of: champ, with: servi.map { #", "arrivee_ancienne": \#($0)"# } ?? "")
+        let baux = Bail.lus(
+            try FixturesAcces.lire([Components.Schemas.BailArrivantOut].self, json), corps: Data(json.utf8))
+        #expect(baux.count == 2 && baux.allSatisfy { $0.aAccueillir == offert })
+    }
+
     @Test func leGroupeNEstJamaisDOffice() async throws {
         let serveur = ServeurParMethode([Self.route: (.created, #"{"ticket_id": 41, "whatsapp": false}"#)])
         let service = ServiceAPI(transport: { _ in serveur })
@@ -79,7 +93,8 @@ import Testing
         let magasin = BauxSimules()
         try magasin.accueillir(bail: 5)
         let baux = try magasin.conseil()
-        #expect(baux.filter { !$0.aAccueillir && $0.enCours }.map(\.id).sorted() == [5, 6])
+        #expect(baux.filter { $0.bienvenuePubliee == true }.map(\.id).sorted() == [5, 6])
+        #expect(baux.filter { [5, 6].contains($0.id) }.allSatisfy { !$0.aAccueillir })
         #expect(throws: ErreurService.self) { try magasin.accueillir(bail: 6) }
         #expect(try magasin.plancher().allSatisfy { $0.bienvenuePubliee == nil }, "la gestion du bailleur l'ignore")
     }

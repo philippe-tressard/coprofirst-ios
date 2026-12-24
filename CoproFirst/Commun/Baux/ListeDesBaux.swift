@@ -86,9 +86,6 @@ private struct UnBail: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if let lot {
                     Text(lot.intitule).font(.subheadline.weight(.semibold))
-                    PastilleTeinte(
-                        libelle: lot.natureLue, badge: "badge-gray",
-                        compacte: true)
                 }
                 if plusieurs {
                     let statut = LibellesAcces.statutBail(bail.statut)

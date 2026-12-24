@@ -37,7 +37,7 @@ enum FixturesBadgesCS {
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
            "locataire_nom": "Dominique FICTIF", "cree_le": "2026-03-02T09:00:00Z"},
           {"id": 6, "code": "5806", "porteur_id": null, "porteur_nom": "Désirée Modèle", "porteur_rang": 3,
-           "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Logement 31",
+           "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Logement (lot 31)",
            "perimetre_cible": ["copropriete", "bat_a"], "perimetre_libelle": "Bât. A", "statut": "actif",
            "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
           {"id": 4, "code": "7731", "porteur_id": 23, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,

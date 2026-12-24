@@ -75,8 +75,9 @@ extension XCUIApplication {
         _ = element.sonde()
         let fenetre = windows.firstMatch
         // Arrivé dans un sens, l'autre n'est pas tenté : `repeter` rend `true`.
-        for (depart, arrivee) in [(0.5, 0.25), (0.25, 0.5)] {
-            let atteint = Attente.repeter(auPlus: essais, tantQue: !(element.exists && arrive())) {
+        let trajet = Attente.defilement(element.exists ? element.frame : nil, fenetre: fenetre.frame, essais: essais)
+        for (depart, arrivee) in trajet.remonte ? [(0.25, 0.5), (0.5, 0.25)] : [(0.5, 0.25), (0.25, 0.5)] {
+            let atteint = Attente.repeter(auPlus: trajet.glisses, tantQue: !(element.exists && arrive())) {
                 let vers = fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: arrivee))
                 fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: depart))
                     .press(forDuration: 0.05, thenDragTo: vers)
@@ -108,7 +109,10 @@ extension XCUIApplication {
             element.exists
                 && Attente.entier(element.frame, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame)
         }
-        Attente.repeter(auPlus: essais, tantQue: !arrive()) {
+        let glisses = Attente.glisses(
+            element.exists ? element.frame : nil, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame,
+            essais: essais)
+        Attente.repeter(auPlus: glisses, tantQue: !arrive()) {
             let repere = element.exists ? element : (rangee ?? element)
             let hauteur = repere.frame.midY - fenetre.frame.minY
             let largeur = fenetre.frame.width

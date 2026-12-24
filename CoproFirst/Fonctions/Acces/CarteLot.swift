@@ -83,7 +83,7 @@ struct ConstatsDuLot: View {
     }
 }
 
-/// Une carte de lot : son intitulé (« Bât. A / 15 »), un complément en tête, ses
+/// Une carte de lot : son intitulé (« Bât. A / Logement 21 (lot 15) »), un complément en tête, ses
 /// caractéristiques, un pied.
 struct CarteLot<Complement: View, Pied: View>: View {
     let lot: LotDuCompte

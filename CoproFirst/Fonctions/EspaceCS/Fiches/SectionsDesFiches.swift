@@ -7,8 +7,8 @@ import SwiftUI
 // `TableAccesFiche`, `TableAffairesFiche` du site) : écrit une fois. `sansLot` : sur la fiche d'un lot, le
 // lot ne se répète pas.
 
-/// Une ligne « libellé — valeur » qui ouvre une fiche ; sans fiche à ouvrir (une personne sans compte, celle
-/// qu'on lit déjà), la même ligne, qui ne se touche pas.
+/// Une ligne « libellé — valeur » qui ouvre une fiche ; sans fiche à ouvrir (un nom que rien ne réunit, la
+/// fiche qu'on lit déjà), la même ligne, qui ne se touche pas.
 struct LigneVersFiche: View {
     let libelle: String
     let valeur: String
