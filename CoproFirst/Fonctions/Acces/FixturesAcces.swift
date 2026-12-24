@@ -7,7 +7,7 @@ import Foundation
 #if DEBUG
 /// Les réponses du serveur que l'API simulée sert pour « Mes lots & accès » — en
 /// JSON, telles que les routes les renvoient, lues par les types GÉNÉRÉS puis par le
-/// MÊME branchement que le service réel (`LotDuCompte.init(_:)`, `AccesDetenu.init(_:type:)`).
+/// MÊME branchement que le service réel (`LotDuCompte.init(_:nommeParSaPorte:)`, `AccesDetenu.init(_:type:)`).
 ///
 /// 🔴 Pourquoi du JSON et non des modèles construits à la main (#13, bogue du
 /// 05/11/2026) : la simulation fournissait un champ `type` que `/acces/mes-vigiks` ne
@@ -173,7 +173,7 @@ enum FixturesAcces {
     // MARK: - Lues comme le client généré les lit
 
     static func lots(_ json: String = mesLots) throws -> [LotDuCompte] {
-        try lire([Components.Schemas.LotRead].self, json).map(LotDuCompte.init)
+        try lire([Components.Schemas.LotRead].self, json).map { LotDuCompte($0, nommeParSaPorte: true) }
     }
 
     static func detenus(_ type: TypeAcces) throws -> [AccesDetenu] {

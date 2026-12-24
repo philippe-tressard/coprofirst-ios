@@ -21,7 +21,7 @@ extension ServiceAPI: ServiceArrivants {
     func tousLesLots(_ installation: Installation) async throws -> [LotDuCompte] {
         let sortie = try await appeler { try await client(installation.adresse).getLotsAdminTous() }
         switch sortie {
-        case .ok(let ok): return try ok.body.json.map(LotDuCompte.init)
+        case .ok(let ok): return try ok.body.json.map { LotDuCompte($0, nommeParSaPorte: installation.sert(.nomDuLot)) }
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }

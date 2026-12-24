@@ -193,7 +193,9 @@ struct ConnexionView: View {
         Task {
             // Le champ ne prend le focus qu'une fois l'écran posé (poussé ou racine).
             try? await Task.sleep(for: .milliseconds(450))
-            if champ == nil { champ = .motDePasse }
+            // Une résidence ouverte : cet écran n'est plus que celui que l'entrée reconstruit derrière
+            // elle après une connexion réussie — il ne prend pas le focus (#787).
+            if champ == nil, parcours.ouverte == nil { champ = .motDePasse }
         }
     }
 
