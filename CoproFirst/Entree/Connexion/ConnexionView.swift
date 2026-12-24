@@ -203,7 +203,7 @@ struct ConnexionView: View {
             // Le champ ne prend le focus qu'une fois l'écran posé (poussé ou racine).
             try? await Task.sleep(for: .milliseconds(450))
             #if DEBUG
-            trace.noter(.affectation, champTrace)
+            trace.noter(parcours.ouverte == nil ? .affectation : .retenue, champTrace)
             #endif
             // Une résidence ouverte : cet écran n'est plus que celui que l'entrée reconstruit derrière
             // elle après une connexion réussie — il ne prend pas le focus (#787).

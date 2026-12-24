@@ -12,8 +12,9 @@ import SwiftUI
 /// la refuse hors de `#if DEBUG`, `trace_focus.py archive` dans une archive.
 @MainActor
 struct TraceDuFocus {
-    /// `prevue` : l'écran est prérempli, le focus ira au mot de passe ; `affectation` : juste avant de le poser.
-    enum Moment: String { case prevue, affectation, changement, clavier, releve, disparition }
+    /// `prevue` : l'écran est prérempli, le focus ira au mot de passe ; `affectation` : juste avant de le
+    /// poser ; `retenue` : une résidence est ouverte devant, il n'est pas posé (#787).
+    enum Moment: String { case prevue, affectation, retenue, changement, clavier, releve, disparition }
     enum Champ: String { case aucun, courriel, motDePasse }
 
     fileprivate static let active = ProcessInfo.processInfo.arguments.contains("-api-simulee")

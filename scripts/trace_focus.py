@@ -35,13 +35,15 @@ SENS = {
     "écran quitté tôt": "l'app a retiré cet écran avant 5 s ; un autre écran du même lancement l'a peut-être remplacé",
     "app arrêtée tôt": "le lancement a fini avant 5 s : rien à juger",
     "focus déjà ailleurs": "un champ l'avait avant l'affectation : l'app n'y touche pas",
+    "retenu derrière une résidence ouverte": "voulu (#787) : cet écran, reconstruit après une connexion, est caché",
     "jamais affecté": "la tâche de 450 ms n'a pas repris : chercher un fil principal bloqué, pas le focus",
     "affecté, jamais pris": "SwiftUI a ignoré l'affectation : attendre l'état qui manquait (l'app active ?), pas un délai",
     "pris puis perdu, sans clavier": "un autre élément, ou une reconstruction de l'écran, l'a repris",
     "pris, sans clavier": "le focus est juste, le clavier du simulateur n'est pas venu : le test juge le système",
     "clavier venu, puis focus rendu": "normal après un envoi ; sinon, perdu après coup",
 }
-ORDINAIRES = {"sain", "écran quitté tôt", "app arrêtée tôt", "focus déjà ailleurs", "clavier venu, puis focus rendu"}
+ORDINAIRES = {"sain", "écran quitté tôt", "app arrêtée tôt", "focus déjà ailleurs", "clavier venu, puis focus rendu",
+              "retenu derrière une résidence ouverte"}
 
 #: (quand, moment, champ, état de l'app, un premier répondant ?)
 Evenement = tuple[datetime, str, str, str, str]
@@ -66,6 +68,8 @@ def cas(ouverture: list[Evenement]) -> str:
     tardifs = [e for e in vus if e[1] == "releve" and (e[0] - debut).total_seconds() >= JUGEABLE]
     affectation = next((e for e in vus if e[1] == "affectation"), None)
     pris = any(e[1] == "changement" and e[2] == "motDePasse" for e in vus)
+    if any(e[1] == "retenue" for e in vus):
+        return "retenu derrière une résidence ouverte"
     if affectation and affectation[2] != "aucun":
         return "focus déjà ailleurs"
     if pris and any(e[1] == "clavier" for e in vus):
@@ -135,6 +139,8 @@ def autotest() -> bool:
         "écran quitté tôt": journal(prevue, affecte, pris, parti),
         "app arrêtée tôt": journal(prevue, affecte, (3.0, "releve champ=aucun app=active premier=non")),
         "focus déjà ailleurs": journal(prevue, (2.5, "affectation champ=courriel app=active premier=oui"), vide),
+        "retenu derrière une résidence ouverte": journal(
+            prevue, (2.5, "retenue champ=aucun app=active premier=non"), vide),
         "jamais affecté": journal(prevue, vide),
         "affecté, jamais pris": journal(prevue, affecte, vide),
         "pris puis perdu, sans clavier": journal(prevue, affecte, pris, vide),
