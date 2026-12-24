@@ -11,7 +11,8 @@ import UIKit
 // sur une ligne, la bulle reste une capsule.
 
 private let tailles: [UIContentSizeCategory] = [
-    .medium, .large, .extraExtraExtraLarge, .accessibilityMedium, .accessibilityLarge,
+    .extraSmall, .small, .medium, .large, .extraLarge, .extraExtraLarge, .extraExtraExtraLarge,
+    .accessibilityMedium, .accessibilityLarge, .accessibilityExtraLarge, .accessibilityExtraExtraLarge,
     .accessibilityExtraExtraExtraLarge,
 ]
 

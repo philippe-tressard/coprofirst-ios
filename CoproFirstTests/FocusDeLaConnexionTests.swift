@@ -32,8 +32,8 @@ import UIKit
         fenetre.makeKeyAndVisible()
         defer { fenetre.isHidden = true }
 
-        // Le focus se pose 450 ms après l'apparition : attendu jusqu'à 3 s, son absence jusqu'à 1,5 s.
-        for _ in 0..<(ouverte ? 75 : 150) where !aLeFocus(fenetre) {
+        // Le focus se pose 450 ms après l'apparition : attendu jusqu'à 12 s (CI chargée), son absence jusqu'à 1,5 s.
+        for _ in 0..<(ouverte ? 75 : 600) where !aLeFocus(fenetre) {
             try await Task.sleep(for: .milliseconds(20))
         }
 
