@@ -6,7 +6,8 @@ import SwiftUI
 /// Une alerte de la cloche, dans l'ordre demandé le 25/12/2026 (#809) : le point des non lues,
 /// l'icône de son type et le titre, ses pastilles, puis trois lignes de texte au plus.
 struct LigneNotification: View {
-    /// Les lignes de texte d'une alerte fermée.
+    /// Les lignes de texte d'une alerte fermée ; aux tailles d'accessibilité, aucune coupe : trois
+    /// lignes n'y tiennent que dix mots.
     static let lignes = 3
 
     let notification: NotificationRecue
@@ -15,6 +16,7 @@ struct LigneNotification: View {
     /// Le texte entier : une alerte que rien n'ouvre et qu'on a touchée, ou l'appui long.
     var entiere = false
     @Environment(\.palette) private var palette
+    @Environment(\.dynamicTypeSize) private var taille
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -56,7 +58,7 @@ struct LigneNotification: View {
         if entiere {
             Text(TexteDuSite.riche(notification.corps))
         } else {
-            Text(TexteDuSite.apercu(notification.corps)).lineLimit(Self.lignes)
+            Text(TexteDuSite.apercu(notification.corps)).lineLimit(taille.isAccessibilitySize ? nil : Self.lignes)
         }
     }
 

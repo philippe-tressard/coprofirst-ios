@@ -15,11 +15,11 @@ enum BoiteSimulee {
         func il(_ heures: Double) -> Date { maintenant.addingTimeInterval(-heures * 3600) }
         let recentes = [
             NotificationRecue(
-                id: 5, type: "ticket", titre: "Votre dossier avance",
+                id: 5, type: "ticket_update", titre: "Votre dossier avance",
                 corps: "<p>Le dossier <strong>« Fuite au 3ème étage »</strong> est passé chez le prestataire.</p>",
                 lue: false, urgente: false, creeLe: il(1.5), lien: "/tickets/41"),
             NotificationRecue(
-                id: 4, type: "publication", titre: "Coupure d'eau jeudi matin",
+                id: 4, type: "urgence", titre: "Coupure d'eau jeudi matin",
                 // Plus de trois lignes, et sans lien : la seule dont le toucher déplie le texte (#809).
                 corps: "<p>L'eau sera coupée de 8 h à 11 h dans les bâtiments A et B. Pensez à remplir une "
                     + "carafe la veille, à fermer vos robinets avant de partir et à laisser couler l'eau "
@@ -30,7 +30,7 @@ enum BoiteSimulee {
                 corps: "<p>Quel jour pour la fête des voisins ? Votre avis compte.</p>",
                 lue: true, urgente: false, creeLe: il(30), lien: "/sondages/12"),
             NotificationRecue(
-                id: 2, type: "compte", titre: "Compte validé",
+                id: 2, type: "system", titre: "Compte validé",
                 corps: "<p>Le conseil syndical a validé votre compte. Bienvenue !</p>",
                 lue: true, urgente: false, creeLe: il(24 * 6)),
         ]
@@ -41,10 +41,10 @@ enum BoiteSimulee {
     /// 146 alertes plus anciennes, une sur quinze non lue — 150 en tout, 12 non lues,
     /// sauf volume demandé (`reglerNotifications`).
     private static func anciennes(_ nombre: Int, _ il: (Double) -> Date) -> [NotificationRecue] {
-        // Les modèles : type, titre, corps.
+        // Les modèles : type (servi, `TypesNotification`), titre, corps.
         let modeles = [
-            ["ticket", "Votre dossier avance", "<p>Un dossier que vous suivez a changé de statut.</p>"],
-            ["publication", "Nouvelle actualité", "<p>Le conseil syndical a publié une information.</p>"],
+            ["ticket_update", "Votre dossier avance", "<p>Un dossier que vous suivez a changé de statut.</p>"],
+            ["ticket_update", "Nouvelle actualité", "<p>Le conseil syndical a publié une information.</p>"],
             ["sondage", "Sondage clôturé", "<p>Les résultats sont visibles dans la Communauté.</p>"],
             ["document", "Nouveau document", "<p>Un procès-verbal a été ajouté à la résidence.</p>"],
         ]
