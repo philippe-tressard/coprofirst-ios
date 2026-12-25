@@ -29,6 +29,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : l'historique d'un bail, et tous les baux du locataire — servi depuis v4.31.0 (contrat 4.5.0).
     static let historiqueDuBail = VersionContrat(4, 5, 0)
 
+    /// Au-dessus du plancher : sa propre fiche et son PDF — servi depuis v4.38.0 (contrat 4.14.0).
+    static let maFiche = VersionContrat(4, 14, 0)
+
     /// Au-dessus du plancher : le nom d'un lot par sa porte ou sa place, plus par le numéro de l'acte — servi depuis v4.30.0 (contrat 4.4.0).
     static let nomDuLot = VersionContrat(4, 4, 0)
 

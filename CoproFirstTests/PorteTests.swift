@@ -244,6 +244,13 @@ func unOngletViseSuitSaPage(_ presentation: PresentationNavigation) throws {
     #expect(parcours.porte.ongletVise == nil)
 }
 
+/// Un ancien lien `/mon-lot/location` n'est pas une page de l'app : le site le reçoit, et mène le
+/// conseil à Espace CS › Baux (#793, coprofirst#4032).
+@Test func unAncienLienVersLaGestionLocativeVaAuSite() throws {
+    let adresse = try #require(URL(string: "https://tilleuls.example.com/mon-lot/location"))
+    #expect(LienUniversel.destination(adresse)?.ecran == .navigateur(adresse))
+}
+
 /// L'administrateur seul n'a pas l'Espace CS à son menu : la page du site, qui la lui sert — la
 /// porte le menait au Fil (#750).
 @MainActor @Test func unePageHorsDuMenuSOuvreSurLeSite() throws {

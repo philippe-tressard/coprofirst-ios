@@ -39,6 +39,19 @@ struct FicheDuConseilView: View {
     }
 }
 
+private struct CleFicheDeSoi: EnvironmentKey {
+    static var defaultValue: Bool { false }
+}
+
+extension EnvironmentValues {
+    /// La fiche lue par la personne ELLE-MÊME (`soi` du site, #792) : elle s'insère dans sa page, n'a ni « À
+    /// vérifier » ni lien vers la fiche d'un lot ou d'une autre personne, et se dit « document personnel ».
+    var ficheDeSoi: Bool {
+        get { self[CleFicheDeSoi.self] }
+        set { self[CleFicheDeSoi.self] = newValue }
+    }
+}
+
 private struct CleFicheLue: EnvironmentKey {
     static var defaultValue: FicheAOuvrir? { nil }
 }
@@ -60,29 +73,42 @@ struct CadreDeFiche<Pastilles: View, Sections: View>: View {
     @ViewBuilder let pastilles: () -> Pastilles
     @ViewBuilder let sections: () -> Sections
     @Environment(\.palette) private var palette
+    @Environment(\.ficheDeSoi) private var deSoi
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(titre)
-                        .font(.titre(.title))
-                        .foregroundStyle(palette.text)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("fiche.titre")
-                    if let sousTitre {
-                        Text(sousTitre).font(.subheadline).foregroundStyle(palette.textMuted)
-                    }
-                    FlowCapsules {
-                        pastilles()
-                        if !aVerifier.isEmpty {
-                            PastilleTeinte(
-                                libelle: TextesFiches.nombreAVerifier(aVerifier.count), badge: "badge-orange",
-                                compacte: true)
-                        }
+        if deSoi {
+            contenu
+        } else {
+            ScrollView {
+                contenu
+                    .padding(Mise.marge)
+                    .largeurDeLecture()
+            }
+        }
+    }
+
+    private var contenu: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(titre)
+                    .font(.titre(.title))
+                    .foregroundStyle(palette.text)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("fiche.titre")
+                if let sousTitre {
+                    Text(sousTitre).font(.subheadline).foregroundStyle(palette.textMuted)
+                }
+                FlowCapsules {
+                    pastilles()
+                    if !aVerifier.isEmpty {
+                        PastilleTeinte(
+                            libelle: TextesFiches.nombreAVerifier(aVerifier.count), badge: "badge-orange",
+                            compacte: true)
                     }
                 }
-                sections()
+            }
+            sections()
+            if !deSoi {
                 SectionDeFiche(
                     titre: TextesFiches.aVerifier, compte: aVerifier.count, vide: aVerifier.isEmpty,
                     messageVide: TextesFiches.rienAVerifier
@@ -90,16 +116,16 @@ struct CadreDeFiche<Pastilles: View, Sections: View>: View {
                     Carte { ConstatsDuLot(constats: aVerifier, avecLots: true) }
                         .accessibilityIdentifier("fiche.averifier")
                 }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(TextesFiches.pied(le: .now))
-                    Text(TextesFiches.surLeSite)
-                }
-                .font(.footnote)
-                .foregroundStyle(palette.textMuted)
-                .padding(.top, 12)
             }
-            .padding(Mise.marge)
-            .largeurDeLecture()
+            VStack(alignment: .leading, spacing: 4) {
+                Text(TextesFiches.pied(le: .now, deSoi: deSoi))
+                Text(deSoi ? TextesFiches.planSurLeSite : TextesFiches.surLeSite)
+            }
+            .font(.footnote)
+            .foregroundStyle(palette.textMuted)
+            .padding(.top, 12)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("fiche.pied")
         }
     }
 }
