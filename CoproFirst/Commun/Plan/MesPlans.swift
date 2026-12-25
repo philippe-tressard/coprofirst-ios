@@ -39,6 +39,8 @@ private struct LectureDeMesEtages: ViewModifier {
                 } catch is CancellationError {
                     return
                 } catch {
+                    // Une relecture qui échoue ne retire pas les plans déjà lus.
+                    guard lus?.etages.isEmpty ?? true else { return }
                     lus = MesEtages(erreur: ErreurService.depuis(error).phrase)
                 }
             }

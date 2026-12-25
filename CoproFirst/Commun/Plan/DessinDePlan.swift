@@ -14,6 +14,9 @@ struct DessinDePlan: View {
     var toucher: (ZoneDuPlan?) -> Void = { _ in }
     @State private var departDuZoom: CGRect?
     @State private var departDuDeplacement: CGRect?
+    /// Retombent seuls à la fin d'un geste, annulé compris — `onEnded` ne vient pas d'un geste annulé.
+    @GestureState private var pince = false
+    @GestureState private var glisse = false
     @State private var appel = false
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduit
@@ -39,9 +42,12 @@ struct DessinDePlan: View {
             .onTapGesture { point in toucher(zone(en: repere.metres(point))) }
             .gesture(pincer(repere))
             .gesture(glisser(repere), including: agrandi ? .all : .subviews)
+            .onChange(of: pince) { _, enCours in if !enCours { departDuZoom = nil } }
+            .onChange(of: glisse) { _, enCours in if !enCours { departDuDeplacement = nil } }
             // HORS de la surface qui porte les gestes : seule pièce nommée, elle y était absorbée, et prenait
             // son nom avec le cadre de tout le dessin.
             .overlay(alignment: .topLeading) { pieces(repere) }
+            .overlay(alignment: .topLeading) { entrees(repere) }
             .onAppear { mesure(lecture.size) }
             .onChange(of: lecture.size) { _, place in mesure(place) }
         }
@@ -85,6 +91,19 @@ struct DessinDePlan: View {
         }
     }
 
+    private func entrees(_ repere: RepereDuPlan) -> some View {
+        ForEach(Array(etage.entrees.enumerated()), id: \.offset) { rang, entree in
+            let point = repere.ecran(entree.depuis)
+            Color.clear
+                .frame(width: 24, height: 24)
+                .accessibilityElement()
+                .accessibilityLabel(entree.libelle)
+                .accessibilityIdentifier("plan.entree.\(rang)")
+                .offset(x: point.x - 12, y: point.y - 12)
+                .allowsHitTesting(false)
+        }
+    }
+
     private func zone(en point: CGPoint) -> ZoneDuPlan? {
         etage.zones.last { zone in
             !zone.lots.isEmpty
@@ -97,17 +116,18 @@ struct DessinDePlan: View {
 
     private func pincer(_ repere: RepereDuPlan) -> some Gesture {
         MagnifyGesture()
+            .updating($pince) { _, etat, _ in etat = true }
             .onChanged { geste in
                 let depart = departDuZoom ?? vue
                 departDuZoom = depart
                 let autour = RepereDuPlan(vue: depart, place: repere.place).metres(geste.startLocation)
                 vue = GeometriePlan.zoomer(depart, de: geste.magnification, autour: autour, dans: etage.cadre)
             }
-            .onEnded { _ in departDuZoom = nil }
     }
 
     private func glisser(_ repere: RepereDuPlan) -> some Gesture {
         DragGesture()
+            .updating($glisse) { _, etat, _ in etat = true }
             .onChanged { geste in
                 let depart = departDuDeplacement ?? vue
                 departDuDeplacement = depart
@@ -116,7 +136,6 @@ struct DessinDePlan: View {
                     width: -geste.translation.width / echelle, height: -geste.translation.height / echelle)
                 vue = GeometriePlan.deplacer(depart, de: ecart, dans: etage.cadre)
             }
-            .onEnded { _ in departDuDeplacement = nil }
     }
 }
 
