@@ -297,6 +297,19 @@ FAUX
   scenario "perte de connexion, relance rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 65 65 oui
   scenario "relance qui ne joue rien : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 1 oui "$vide"
   scenario "résumé de la relance illisible : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$acces"']}' 0 1 oui
+  # #806 : la suite d'un lancement expiré se relance avec lui — si le journal du passage la montre
+  # juste derrière ; sans lui, elle reste rouge.
+  local expire="Failed to launch <app> via Xcode: Timed out while launching application via Xcode."
+  local signal="Failed to get launch progress for <app>: Failed to send signal 19 to process 7096: 3"
+  local un='{"targetName":"CoproFirstUITests","testIdentifierString":"AccesUITests/testUn()","failureText":"'$expire'","testName":"t"}'
+  local deux='{"targetName":"CoproFirstUITests","testIdentifierString":"AccesUITests/testDeux()","failureText":"'$signal'","testName":"t"}'
+  local avant=$journal_essai cas="Test Case '-[CoproFirstUITests.AccesUITests"
+  journal_essai="$cas testUn]' started."$'\n'"    t =     1.00s     Tap"$'\n'"$expire"$'\n'"$cas testDeux]' started."$'\n'"$signal"
+  scenario "suite d'un lancement expiré : relancée avec lui" 65 '{"result":"Failed","failedTests":2,"testFailures":['"$un,$deux"']}' 0 0 oui \
+    '{"result":"Passed","passedTests":2,"failedTests":0}'
+  journal_essai="$cas testDeux]' started."$'\n'"$signal"
+  scenario "signal 19 seul : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$deux"']}' 0 65 non
+  journal_essai=$avant
   scenario "une assertion : pas de relance" 65 '{"result":"Failed","failedTests":2,"testFailures":['"$acces,$assertion"']}' 0 65 non
   scenario "résumé illisible : INCONNU" 65 "" 0 65 non
   # Le runner jamais initialisé, aucun test joué (#50, 19/11/2026) : le passage rejoué une

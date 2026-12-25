@@ -401,7 +401,7 @@ jouer_passage() {
     echo "Relance : aucune — INCONNU, le résumé de xcresult ne se lit pas." >> "$RESUME"
     return "$code"
   fi
-  seuls=$(python3 -I scripts/bilan_tests_ui.py decider "$RESULTATS/resume.json" 2> "$RESULTATS/motif.txt")
+  seuls=$(python3 -I scripts/bilan_tests_ui.py decider "$RESULTATS/resume.json" "$RESULTATS/tests.log" 2> "$RESULTATS/motif.txt")
   decision=$?
   motif=$(cat "$RESULTATS/motif.txt")
   if [ "$decision" -ne 0 ]; then

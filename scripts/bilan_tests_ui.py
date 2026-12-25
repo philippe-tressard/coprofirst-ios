@@ -22,9 +22,10 @@ Appelé par `scripts/tests-simulateur.sh` (#50). Deux lectures :
   photographie de son arbre) suivi de RIEN pendant `SEUIL_GEL` secondes. Ils se déclarent au
   résumé et en annotation, jamais en relance : un rouge qui suit un gel se lit d'abord comme
   le gel, et un gel qui revient au même écran est un défaut de l'app à chercher.
-- `decider <résumé.json>` — le résumé de `xcresulttool get test-results summary`.
+- `decider <résumé.json> <journal>` — le résumé de `xcresulttool get test-results summary`.
   Une relance n'est permise que si CHAQUE échec est un test d'interface tombé sur
-  une cause déclarée dans `CAUSES_RELANCE`, et pas plus de `PLAFOND_TESTS` tests.
+  une cause déclarée dans `CAUSES_RELANCE`, ou sur la suite d'un lancement expiré du test
+  joué juste avant, lue au journal (#806), et pas plus de `PLAFOND_TESTS` tests.
   Imprime alors un `-only-testing:` par test (sortie 0) ; sinon le motif du refus
   (sortie 1) ; un résumé illisible rend INCONNU (sortie 2), jamais une relance.
 - `relance-verte <résumé.json> <n>` — la relance ne compte verte que si son résumé
@@ -83,6 +84,12 @@ CAUSES_RELANCE = {
     "Failed to get screenshot: Timed out while requesting screenshot":
         "capture d'écran expirée (runner saturé)",
 }
+#: L'app jamais lancée : la cause de `CAUSES_RELANCE` dont la suite, ci-dessous, peut dépendre.
+LANCEMENT_EXPIRE = "Timed out while launching application via Xcode"
+#: #806, run 51766091861 (job 160036846605) : le test qui SUIT un lancement expiré tombe à son tour,
+#: xcodebuild signalant un processus disparu. Cause seulement si le test joué juste avant porte
+#: `LANCEMENT_EXPIRE` au journal ; seul, ce message reste rouge : aucun run ne l'a montré ainsi.
+SUITE_DE_LANCEMENT = re.compile(r"Failed to get launch progress for .*Failed to send signal 19 to process \d+")
 #: Au-delà, ce n'est plus un accroc du runner : le run reste rouge.
 PLAFOND_TESTS = 2
 CIBLE_INTERFACE = "CoproFirstUITests"
@@ -119,7 +126,19 @@ def cause_declaree(texte: str) -> str | None:
     return None
 
 
-def decider(resume: dict) -> tuple[int, str, list[str]]:
+def suit_un_lancement_expire(ident: str, texte: str, journal: str) -> str | None:
+    """Le nom de la cause si ce message est la suite du lancement expiré du test d'AVANT (#806)."""
+    if not SUITE_DE_LANCEMENT.search(texte):
+        return None
+    debuts = list(DEBUT_TEST.finditer(journal))
+    for avant, celui_ci in zip(debuts, debuts[1:]):
+        if f"{celui_ci['classe']}/{celui_ci['methode']}()" == ident:
+            expire = LANCEMENT_EXPIRE in journal[avant.end():celui_ci.start()]
+            return "suite du lancement expiré du test d'avant (simulateur du runner)" if expire else None
+    return None
+
+
+def decider(resume: dict, journal: str = "") -> tuple[int, str, list[str]]:
     """(sortie, motif, -only-testing) — voir l'en-tête du module."""
     try:
         echecs = resume["testFailures"]
@@ -137,11 +156,12 @@ def decider(resume: dict) -> tuple[int, str, list[str]]:
             return 1, f"{cible}/{ident} n'est pas un test d'interface", []
         if not IDENTIFIANT.match(ident):
             return 2, f"INCONNU : identifiant de test inattendu ({ident!r})", []
-        if cause_declaree(texte) is None:
+        if cause_declaree(texte) is None and suit_un_lancement_expire(ident, texte, journal) is None:
             return 1, f"{ident} est tombé pour une autre raison : {texte.splitlines()[0][:160]}", []
     if len(tests) > PLAFOND_TESTS:
         return 1, f"{len(tests)} tests tombés (plafond {PLAFOND_TESTS}) : ce n'est plus un accroc du runner", []
-    cause = cause_declaree(lus[0][2])
+    cause = " ; ".join(dict.fromkeys(
+        cause_declaree(texte) or suit_un_lancement_expire(ident, texte, journal) for _, ident, texte in lus))
     seuls = [f"-only-testing:{cible}/{ident.removesuffix('()')}" for cible, ident in tests]
     return 0, f"{cause} — {', '.join(i for _, i in tests)}", seuls
 
@@ -362,14 +382,16 @@ def autotest() -> int:
 def main(argv: list[str]) -> int:
     if argv[1:] == ["--autotest"]:
         return autotest()
-    if len(argv) == 3 and argv[1] == "decider":
+    if len(argv) == 4 and argv[1] == "decider":
         try:
             with open(argv[2], encoding="utf-8") as f:
                 resume = json.load(f)
+            with open(argv[3], encoding="utf-8", errors="replace") as f:
+                journal = f.read()
         except (OSError, ValueError) as erreur:
-            print(f"INCONNU : résumé de xcresult illisible ({erreur})", file=sys.stderr)
+            print(f"INCONNU : résumé de xcresult ou journal illisible ({erreur})", file=sys.stderr)
             return 2
-        sortie, motif, seuls = decider(resume)
+        sortie, motif, seuls = decider(resume, journal)
         print(motif, file=sys.stderr)
         print("\n".join(seuls))
         return sortie
@@ -409,7 +431,7 @@ def main(argv: list[str]) -> int:
             f.write("\n".join(lignes) + "\n\n")
         print("\n".join(annotations))
         return 0
-    print("usage : bilan_tests_ui.py --autotest | decider <résumé.json> | relance-verte <résumé.json> <n> "
+    print("usage : bilan_tests_ui.py --autotest | decider <résumé.json> <journal> | relance-verte <résumé.json> <n> "
           "| joues <résumé.json> | filtres <arbre.json> <filtre>… | lenteurs <journal> <résumé.md>",
           file=sys.stderr)
     return 2
