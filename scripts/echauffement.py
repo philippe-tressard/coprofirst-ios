@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 """L'échauffement d'un lot d'interface, et ce qu'il absorbe (#808).
 
-En CI, le premier test qui lance l'app gèle dans presque chaque lot. `AAEchauffementUITests`,
-premier par ordre alphabétique, lance l'app, ouvre une feuille et lève le clavier avant les
-vrais tests. Il ne juge rien : tombé, il se dit au résumé et en annotation, sans rougir le lot,
+En CI, le simulateur gèle surtout sur les premiers tests d'un lot. `AAEchauffementUITests`,
+premier par ordre alphabétique, lance l'app et frappe dans un champ avant les vrais tests,
+jusqu'à deux tours calmes ou l'heure que donne `hors_tests.py`. Il ne juge rien : tombé, il se dit au résumé et en annotation, sans rougir le lot,
 sans relance, et sans excuser aucun test tombé après lui.
 
     python3 -I scripts/echauffement.py resume <journal> <résumé.md>

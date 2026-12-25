@@ -23,10 +23,11 @@ sur main dd75a00 (run 46716272545), le hors-tests va de 4,8 à 9,6 min selon les
 du runner, dont la saturation est connue (#412) ; un lot rouge pour lui coûterait une relance de
 70 min sans qu'aucun test n'ait échoué. La coupure du job reste tenue par `BUDGET_LOT`.
 
-L'échauffement du lot (#808) compte HORS tests : il ne juge rien. Son temps est ce qui reste sous
-le plafond au moment de lancer les tests, `RESERVE_FIN` gardée pour ce qui les suit :
+L'échauffement du lot (#808) compte HORS tests : il ne juge rien. Il s'arrête à une HEURE, celle où
+le plafond serait atteint moins `RESERVE_FIN` : une durée calculée ici ignorerait l'installation de
+l'app et du runner, qui vient après.
 
-    python3 -I scripts/hors_tests.py --budget-echauffement <secondes déjà passées>
+    python3 -I scripts/hors_tests.py --fin-echauffement <secondes déjà passées>
 
 `--autotest` prouve la mesure, le dépassement simulé et l'INCONNU.
 """
@@ -38,6 +39,7 @@ import pathlib
 import re
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import echauffement  # noqa: E402  (sa durée n'est pas du temps de tests, #808)
@@ -45,8 +47,6 @@ import echauffement  # noqa: E402  (sa durée n'est pas du temps de tests, #808)
 PLAFOND_MIN = float(os.environ.get("PLAFOND_HORS_TESTS", "10"))
 #: Ce que l'étape fait après les tests : 2,9 min au plus sur 21 lots (25/12/2026, #808).
 RESERVE_FIN = 180
-#: L'échauffement ne dure jamais plus, même quand il reste du temps.
-ECHAUFFEMENT_MAX = 240
 #: L'en-tête de la suite qui réunit tout le passage, puis sa ligne de durée.
 SUITE = re.compile(r"Test Suite 'Selected tests' (?:passed|failed)")
 DUREE = re.compile(r"Executed \d+ tests?,.* in [\d.]+ \(([\d.]+)\) seconds")
@@ -68,9 +68,9 @@ def secondes_de_tests(journaux: list[pathlib.Path]) -> float | None:
     return total if lues else None
 
 
-def budget_echauffement(passees: float) -> int:
-    """Les secondes offertes à l'échauffement ; 0 : il ne fait qu'un tour."""
-    return int(min(max(PLAFOND_MIN * 60 - RESERVE_FIN - passees, 0), ECHAUFFEMENT_MAX))
+def fin_echauffement(maintenant: float, passees: float) -> int:
+    """L'heure (époque) où l'échauffement s'arrête ; déjà passée, il ne fait qu'un tour."""
+    return int(maintenant - passees + PLAFOND_MIN * 60 - RESERVE_FIN)
 
 
 def juger(etape: float, lot: str, journaux: list[pathlib.Path]) -> list[str]:
@@ -117,8 +117,8 @@ def autotest() -> int:
         if secondes_de_tests([chauffe]) != 1080.0:
             print("❌ autotest : l'échauffement compte comme du temps de tests (#808)")
             ok = False
-        if [budget_echauffement(s) for s in (0, 330, 500)] != [240, 90, 0]:
-            print("❌ autotest : le temps de l'échauffement ne suit pas ce qui reste sous le plafond (#808)")
+        if [fin_echauffement(10_000 + s, s) for s in (0, 330, 500)] != [10_420] * 3:
+            print("❌ autotest : la fin de l'échauffement ne se compte pas du début de l'étape (#808)")
             ok = False
         if "INCONNU" not in juger(600, "1", [racine / "absent.log"])[0]:
             print("❌ autotest : sans durée lue, le hors-tests n'est pas INCONNU")
@@ -132,8 +132,8 @@ def autotest() -> int:
 if __name__ == "__main__":
     if sys.argv[1:] == ["--autotest"]:
         sys.exit(autotest())
-    if len(sys.argv) == 3 and sys.argv[1] == "--budget-echauffement":
-        print(budget_echauffement(float(sys.argv[2])))
+    if len(sys.argv) == 3 and sys.argv[1] == "--fin-echauffement":
+        print(fin_echauffement(time.time(), float(sys.argv[2])))
         sys.exit(0)
     if len(sys.argv) < 4:
         print("usage : hors_tests.py <secondes de l'étape> <lot> <journal>...", file=sys.stderr)

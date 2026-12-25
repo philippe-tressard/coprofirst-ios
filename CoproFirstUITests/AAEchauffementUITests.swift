@@ -7,8 +7,8 @@ import XCTest
 ///
 /// Sur un runner, le simulateur gèle surtout dans les cinq minutes qui suivent le premier test
 /// (86 silences sur 113, trois exécutions de `main` du 25/12/2026). Il lance l'app, touche un
-/// champ et frappe, jusqu'à `calmesVoulus` tours calmes de suite, ou jusqu'au bout de
-/// son temps (`TEST_RUNNER_ECHAUFFEMENT_MAX`, en secondes, posé par `scripts/tests-simulateur.sh`).
+/// champ et frappe, jusqu'à `calmesVoulus` tours calmes de suite, ou jusqu'à l'heure de fin
+/// (`TEST_RUNNER_ECHAUFFEMENT_FIN`, en secondes d'époque, posée par `scripts/tests-simulateur.sh`).
 ///
 /// Son nom le place en tête : xcodebuild joue les classes par ordre alphabétique, et
 /// `scripts/echauffement.py` dit INCONNU s'il joue ailleurs. Son échec est ATTENDU au sens de
@@ -19,11 +19,16 @@ final class AAEchauffementUITests: XCTestCase {
     private static let calmesVoulus = 2
 
     func testEchauffer() {
-        let duree = ProcessInfo.processInfo.environment["ECHAUFFEMENT_MAX"].flatMap(TimeInterval.init) ?? 0
-        let fin = Date(timeIntervalSinceNow: duree)
+        let heure = ProcessInfo.processInfo.environment["ECHAUFFEMENT_FIN"].flatMap(TimeInterval.init)
+        let fin = heure.map(Date.init(timeIntervalSince1970:))
+        let reste = fin.map { "\($0.timeIntervalSinceNow.rounded()) s avant la fin" }
+        print("Échauffement : \(reste ?? "AUCUNE heure de fin reçue, un seul tour")")
         XCTExpectFailure("l'échauffement ne juge rien (#808)", options: .nonStrict()) {
             var calmes = 0
-            repeat { calmes = unTour() ? calmes + 1 : 0 } while calmes < Self.calmesVoulus && Date() < fin
+            // Un tour de plus ne commence que s'il tient avant la fin, à sa durée calme la plus longue.
+            repeat {
+                calmes = unTour() ? calmes + 1 : 0
+            } while calmes < Self.calmesVoulus && (fin?.timeIntervalSinceNow ?? 0) >= Attente.tourLent
         }
     }
 

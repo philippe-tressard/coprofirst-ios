@@ -350,9 +350,9 @@ jouer_passage() {
   # Le journal du simulateur, lu depuis ce point : l'app y dira son empreinte (#328).
   DEBUT_JOURNAL=$(date '+%Y-%m-%d %H:%M:%S')
   local debut=$SECONDS code seuls decision
-  # Le temps de l'échauffement (#808), s'il est du passage : ce qui reste sous le plafond hors tests.
-  TEST_RUNNER_ECHAUFFEMENT_MAX=$(python3 -I scripts/hors_tests.py --budget-echauffement "$SECONDS")
-  export TEST_RUNNER_ECHAUFFEMENT_MAX
+  # L'heure où l'échauffement (#808) s'arrête, s'il est du passage : le plafond hors tests la donne.
+  TEST_RUNNER_ECHAUFFEMENT_FIN=$(python3 -I scripts/hors_tests.py --fin-echauffement "$SECONDS")
+  export TEST_RUNNER_ECHAUFFEMENT_FIN
   lancer "$RESULTATS/tests.log" "$premier" "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
   code=$?
   resultats_lisibles "$RESULTATS/code" "$RESULTATS/tests.log" || return 2
