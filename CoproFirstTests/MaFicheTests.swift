@@ -15,17 +15,37 @@ struct MaFicheTests {
 
     @Test func desAutresLeNomSeul() throws {
         let fiche = try FixturesMaFiche.fiche()
-        let personnes =
-            fiche.lots.flatMap { $0.occupants + $0.coproprietaires }
-            + fiche.baux.flatMap { [$0.locataire, $0.bailleur] }
-            + fiche.delegations.flatMap { [$0.mandant, $0.aidant] }
-            + fiche.acces.flatMap(\.porteurs) + fiche.dossiers.compactMap(\.auteur)
+        let personnes: [PersonneDeFiche] = personnesNommees(fiche)
         #expect(!personnes.isEmpty)
         for personne in personnes {
             #expect(personne.fiche == nil, "\(personne.nom) : aucune fiche à ouvrir")
-            #expect(personne.courriel == nil && personne.telephone == nil, "\(personne.nom) : aucune coordonnée")
+            let sansCoordonnee: Bool = personne.courriel == nil && personne.telephone == nil
+            #expect(sansCoordonnee, "\(personne.nom) : aucune coordonnée")
         }
         #expect(fiche.aVerifier.isEmpty)
+    }
+
+    /// Toutes les personnes que la fiche nomme, ajoutées une liste à la fois : d'une seule expression, le
+    /// compilateur de la CI ne la résolvait pas.
+    private func personnesNommees(_ fiche: FicheDePersonne) -> [PersonneDeFiche] {
+        var nommees: [PersonneDeFiche] = []
+        for lot in fiche.lots {
+            nommees += lot.occupants
+            nommees += lot.coproprietaires
+        }
+        for bail in fiche.baux {
+            nommees.append(bail.locataire)
+            nommees.append(bail.bailleur)
+        }
+        for delegation in fiche.delegations {
+            nommees.append(delegation.mandant)
+            nommees.append(delegation.aidant)
+        }
+        for acces in fiche.acces { nommees += acces.porteurs }
+        for dossier in fiche.dossiers {
+            if let auteur = dossier.auteur { nommees.append(auteur) }
+        }
+        return nommees
     }
 
     @Test func deuxHomonymesRestentDeux() throws {
