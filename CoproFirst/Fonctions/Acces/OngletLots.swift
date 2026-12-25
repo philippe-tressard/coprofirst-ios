@@ -22,7 +22,9 @@ struct OngletLots: View {
                 locations: etat.locations, bail: etat.bail, lots: etat.lots,
                 historiques: HistoriquesDesBaux(service, vusPar: .locataire, dans: installation), relire: relire)
         } else if etat.droits.bailleur {
-            LotsDuBailleur(lots: etat.lots, bauxActifs: etat.bauxActifs)
+            LotsDuBailleur(
+                lots: etat.lots, bauxActifs: etat.bauxLus ? etat.bauxActifs : nil, echec: etat.echecDesBaux,
+                relire: relire)
         } else {
             LotsStandard(lots: etat.lots)
         }
@@ -90,20 +92,26 @@ struct LotsStandard: View {
 /// Vue bailleur (`LotsBailleur.svelte`) : ses lots, occupés ou vacants, et ses locataires.
 struct LotsDuBailleur: View {
     let lots: [LotDuCompte]
-    let bauxActifs: [Bail]
+    /// `nil` : pas lus — aucun lot ne se dit alors occupé ni vacant.
+    let bauxActifs: [Bail]?
+    let echec: String?
+    let relire: () async -> Void
     @Environment(\.palette) private var palette
 
     var body: some View {
-        let vacants = lots.filter { bail(du: $0) == nil }
+        let vacants = bauxActifs == nil ? [] : lots.filter { bail(du: $0) == nil }
         VStack(alignment: .leading, spacing: 12) {
+            if let echec { BauxIllisibles(phrase: echec, relire: relire) }
             ChargesSurLeSite()
             Intertitre(titre: TextesAcces.lotsPossedes, compte: lots.count)
             ForEach(lots) { lot in
                 let bail = bail(du: lot)
                 CarteLot(lot: lot) {
-                    PastilleTeinte(
-                        libelle: bail == nil ? TextesAcces.vacant : TextesAcces.occupe,
-                        badge: bail == nil ? "badge-gray" : "badge-green", compacte: true)
+                    if bauxActifs != nil {
+                        PastilleTeinte(
+                            libelle: bail == nil ? TextesAcces.vacant : TextesAcces.occupe,
+                            badge: bail == nil ? "badge-gray" : "badge-green", compacte: true)
+                    }
                 } pied: {
                     if let bail {
                         Label(bail.nomLocataire, systemImage: "person")
@@ -114,7 +122,7 @@ struct LotsDuBailleur: View {
             }
             // Sous la liste : une carte de lot est trop étroite pour qu'on y lise le plan.
             PlanDesLotsSitues(lots: lots.map { (id: $0.id, nom: $0.intitule) })
-            let groupes = GroupesDeBaux.parLocataire(bauxActifs)
+            let groupes = GroupesDeBaux.parLocataire(bauxActifs ?? [])
             if !groupes.isEmpty {
                 Intertitre(titre: TextesAcces.locataires, compte: groupes.count)
                 ForEach(groupes, id: \.cle) { groupe in
@@ -130,7 +138,7 @@ struct LotsDuBailleur: View {
         }
     }
 
-    private func bail(du lot: LotDuCompte) -> Bail? { bauxActifs.first { $0.lotId == lot.id } }
+    private func bail(du lot: LotDuCompte) -> Bail? { bauxActifs?.first { $0.lotId == lot.id } }
 }
 
 /// Un bail dans la carte de son locataire, vu du bailleur : le lot, puis la période.
@@ -183,5 +191,19 @@ struct CoordonneesView: View {
             }
         }
         .tint(palette.primary)
+    }
+}
+
+/// Ses baux n'ont pas pu être lus : la phrase, et « Réessayer ».
+struct BauxIllisibles: View {
+    let phrase: String
+    let relire: () async -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(TextesAcces.bauxIllisibles).font(.headline).foregroundStyle(palette.text)
+            MessageErreur(texte: phrase) { Task { await relire() } }
+        }
     }
 }

@@ -6814,6 +6814,16 @@
         }
       }
     },
+    "Erreur de chargement des baux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error loading the leases"
+          }
+        }
+      }
+    },
     "Erreur de chargement" : {
       "localizations" : {
         "en" : {

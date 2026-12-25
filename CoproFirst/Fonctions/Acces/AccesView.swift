@@ -94,6 +94,12 @@ struct AccesView: View {
                 } else {
                     MessageErreur(texte: TextesAcces.ficheIndisponible)
                 }
+            case "location" where etat.droits.coproprietaire && !etat.bauxLus:
+                if let echec = etat.echecDesBaux {
+                    BauxIllisibles(phrase: echec) { await charger(service) }
+                } else {
+                    SqueletteLots().redacted(reason: .placeholder).accessibilityLabel("Chargement")
+                }
             case "location":
                 ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux)
             default:

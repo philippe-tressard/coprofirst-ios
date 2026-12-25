@@ -22,6 +22,10 @@ final class EtatAcces {
     var bail: BailDuLocataire?
     var locations = LocationsLues.nonServies
     var baux: [Bail] = []
+    /// Une lecture de ses baux a abouti : avant, aucun lot ne se dit « vacant » (#818).
+    private(set) var bauxLus = false
+    /// La phrase de la lecture refusée, tant que rien n'a été lu.
+    private(set) var echecDesBaux: String?
     /// Les badges sous chacun de ses baux (#756), qu'il remet et reprend (#770).
     let badges = BadgesDesBaux()
     var droits = DroitsAcces(nil)
@@ -63,8 +67,12 @@ final class EtatAcces {
     /// quand rien ne l'était : jamais « Aucun bail actif » pour une lecture qui n'a pas abouti.
     private func relireSesLocations(_ installation: Installation, avec service: any ServiceAcces) async {
         guard installation.sert(.historiqueDuBail), let service = service as? any ServiceHistoriqueDuBail else {
-            locations = .nonServies
-            bail = try? await service.monBail(installation)
+            do {
+                bail = try await service.monBail(installation)
+                locations = .nonServies
+            } catch {
+                if !Task.isCancelled, bail == nil { locations = .illisibles(ErreurService.depuis(error).phrase) }
+            }
             return
         }
         do {
@@ -83,10 +91,17 @@ final class EtatAcces {
 
     /// Les baux de CE compte (`lireBaux` de `mon-lot`) : les siens, s'il est copropriétaire — le
     /// conseil compris, qui tient ceux de la résidence en Espace CS › Baux (#744, coprofirst#3918).
-    /// Un échec garde la liste d'avant.
+    /// Un échec garde la liste d'avant, et se dit quand rien n'avait été lu : jamais « Vacant » pour une
+    /// lecture qui n'a pas abouti.
     func relireBaux(_ installation: Installation, avec service: any ServiceAcces) async {
         guard droits.coproprietaire else { return }
-        baux = (try? await service.baux(installation, tous: false)) ?? baux
+        do {
+            baux = try await service.baux(installation, tous: false)
+            bauxLus = true
+            echecDesBaux = nil
+        } catch {
+            if !Task.isCancelled, !bauxLus { echecDesBaux = ErreurService.depuis(error).phrase }
+        }
     }
 
     func annoncer(_ texte: String) { avis.dire(texte) }
