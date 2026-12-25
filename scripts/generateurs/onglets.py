@@ -29,7 +29,10 @@ from __future__ import annotations
 import pathlib
 import re
 
-from generateurs._commun import CHARTE, NAVIGATION, SIGNATURE, chaine, marque_code, tableau_calcule, texte
+from generateurs import _plancher
+from generateurs._commun import (
+    CHARTE, NAVIGATION, SIGNATURE, chaine, garder_au_plancher, marque_code, tableau_calcule, texte,
+)
 
 SOURCES: list[str] = []  # lu dans tables-clients.json de la release (#128), pas dans les sources
 
@@ -163,6 +166,24 @@ def onglets_du_site(ctx) -> int:
     source = ", ".join(ctx.source_table(t) for t in ("pages", "rolesDuDroit", "statutsDuProfil"))
     ctx.ecrire(CHARTE / "OngletsDuSite.swift", ctx.entete(f"{source} (tables-clients.json)") + corps)
     return n
+
+
+def autotest() -> None:
+    """La garde au plancher reprend l'ancienne valeur et elle seule, et s'arrête quand elle ne sert plus."""
+    avant = [{"id": "a", "descriptif": "avant", "titre": "A"}]
+    apres = [{"id": "a", "descriptif": "après", "titre": "A2"}]
+    garde = (("a", "descriptif"),)
+    if (garder_au_plancher("t", avant, apres, garde) != [{"id": "a", "descriptif": "avant", "titre": "A2"}]
+            or apres[0]["descriptif"] != "après"):
+        raise SystemExit("❌ autotest : garde au plancher mal appliquée")
+    for inutile in ((("a", "absente"),), (("b", "descriptif"),), (("a", "titre"),)):
+        try:
+            garder_au_plancher("t", avant, [dict(apres[0], titre="A")], inutile)
+        except SystemExit:
+            continue
+        raise SystemExit(f"❌ autotest : la garde {inutile} ne sert pas et devait arrêter")
+    if not set(_plancher.GARDES_AU_PLANCHER) <= set(_plancher.TABLES_AU_DESSUS):
+        raise SystemExit("❌ _plancher.GARDES_AU_PLANCHER : une table absente de TABLES_AU_DESSUS")
 
 
 def generer(ctx) -> str:

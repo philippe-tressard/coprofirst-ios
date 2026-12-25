@@ -25,6 +25,8 @@ final class EtatAcces {
     /// Les badges sous chacun de ses baux (#756), qu'il remet et reprend (#770).
     let badges = BadgesDesBaux()
     var droits = DroitsAcces(nil)
+    /// La résidence sert la fiche de la personne connectée (#792) : sans elle, pas d'onglet.
+    var ficheServie = false
     /// Une phrase brève après un geste (le « toast » du site) : seul l'avis la lit.
     let avis = AvisDuGeste()
 
@@ -35,12 +37,14 @@ final class EtatAcces {
     /// baux), seul l'écran le sait (`masques` de `BarreOnglets`, page `mon-lot`).
     var onglets: [OngletDuSite] {
         OngletsDuSite.ouverts(page: "mon-lot", droits: droits.onglet).filter {
-            $0.id != "location" || droits.voitLocation(bauxTermines: baux.termines.count)
+            ($0.id != "location" || droits.voitLocation(bauxTermines: baux.termines.count))
+                && ($0.id != "fiche" || ficheServie)
         }
     }
 
     func charger(_ installation: Installation, avec service: any ServiceAcces, droits: DroitsAcces) async {
         self.droits = droits
+        ficheServie = installation.sert(.maFiche)
         if lots.isEmpty { phase = .chargement }
         async let lus = service.mesLots(installation)
         // Le bail et les baux ne bloquent pas l'écran : le site les toaste à part.

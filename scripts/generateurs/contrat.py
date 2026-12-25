@@ -112,6 +112,8 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Le nom servi d'un lot (`nom_du_lot`, #783). Aucune route : le champ est servi avant 4.4.0, mais il dit
     # alors le numéro de l'acte à la place de la porte, « Place 490 » (coprofirst#3975).
     "nomDuLot": ("v4.30.0", "le nom d'un lot par sa porte ou sa place, plus par le numéro de l'acte", ()),
+    # « Ma fiche » de Mes lots & accès (coprofirst#4026, #792) : la sienne, et son PDF.
+    "maFiche": ("v4.38.0", "sa propre fiche et son PDF", ("/ma-fiche", "/ma-fiche/pdf")),
 }
 
 

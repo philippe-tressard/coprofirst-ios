@@ -20,6 +20,8 @@ struct PageAOnglets {
     /// Le titre de l'écran : le libellé du menu par défaut — un grand titre ne passe pas
     /// à la ligne, « Espace Conseil Syndical (CS) » se tronquerait.
     var titre: KeyPath<PageDeNavigation, String> = \.libelle
+    /// Sous « Sur le site », les chemins d'ici vers un onglet que l'app porte.
+    var chemins: [String: CheminVersUnOnglet] = [:]
 }
 
 /// Le CADRE d'une page à onglets (#15, #16) — titre, barre d'onglets dans l'ordre du
@@ -120,7 +122,8 @@ struct CadreAOnglets: View {
         if onglet == .surLeSite, let routes = page.routes {
             OngletSurLeSite(
                 onglets: ailleurs, descriptifs: page.descriptifs, routes: routes,
-                adresse: contexte.installation.adresse)
+                adresse: contexte.installation.adresse, chemins: page.chemins
+            ) { parcours.suivre($0.vise, auSite: $0.route, dans: contexte.installation) }
         } else if let type = page.ecrans[onglet.id] {
             AnyView(type.init(contexte: contexteOnglet))
         } else {

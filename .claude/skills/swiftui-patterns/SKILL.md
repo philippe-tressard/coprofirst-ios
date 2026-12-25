@@ -110,7 +110,9 @@ dossier, la vue conforme à `OngletDePage` (`init(contexte: ContexteOnglet)`), u
 dans la table, sa ligne de parité — le cadre ne se touche pas. Une page que l'app ne porte
 qu'**en partie** passe ses `routes` (générées) : la barre n'offre que les onglets inscrits,
 puis « Sur le site » (`OngletSurLeSite`), qui liste les autres avec leur lien ; un écran
-qui laisse une part au site le dit par `RenvoiAuSite` (`Fonctions/Admin/`).
+qui laisse une part au site le dit par `RenvoiAuSite` (`Fonctions/Admin/`). Quand le site mène d'un onglet laissé au
+site à un onglet que l'app porte, la page le déclare dans `chemins` (`CheminVersUnOnglet` : « Audit lots » → Espace CS ›
+Baux, #793).
 
 ### Un service par menu, réalisé par extension (#11)
 

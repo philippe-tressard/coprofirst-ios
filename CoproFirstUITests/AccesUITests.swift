@@ -59,6 +59,29 @@ final class AccesUITests: XCTestCase {
     }
 
     @MainActor
+    func testMaFicheSeLitSansAVerifierNiLienEtSExporte() throws {
+        let app = ouvrirAcces(["-contrat", "4.14.0"])
+        app.toucher(app.elementAcces("onglet.fiche"), jusqua: app.elementAcces("fiche.titre"))
+        let pied = app.elementDisant("fiche.pied", "document personnel")
+        XCTAssertTrue(pied.apparait(), "le pied n'est pas celui du conseil")
+        XCTAssertFalse(app.libelleAcces("À vérifier").sonde(), "ce que le conseil se dit ne s'y lit pas")
+        let liens = NSPredicate(format: "identifier BEGINSWITH %@", "fiche.lien.")
+        XCTAssertFalse(
+            app.descendants(matching: .any).matching(liens).firstMatch.exists,
+            "ni fiche d'un lot, ni fiche d'une autre personne")
+        app.capturerAcces("acces-5-ma-fiche", dans: self)
+        app.toucher(app.elementAcces("mafiche.exporter"), jusqua: app.elementAcces("QLPreviewControllerView"))
+    }
+
+    @MainActor
+    func testSansLaRoutePasDOngletMaFiche() throws {
+        let app = ouvrirAcces(["-contrat", "4.13.0"])
+        // Après le chargement : avant lui, aucun onglet conditionnel n'est encore décidé.
+        XCTAssertTrue(app.libelleAcces("Escalier A").apparait())
+        XCTAssertFalse(app.elementAcces("onglet.fiche").exists, "la résidence ne sert pas la route (#792)")
+    }
+
+    @MainActor
     func testSignalerPerduPuisDeclarer() throws {
         let app = ouvrirAcces()
         let perdu = app.elementAcces("acces.perdu.12")
@@ -284,18 +307,17 @@ extension AccesUITests {
     }
 }
 
-/// Les baux de la résidence vivent en Espace CS (#744, coprofirst#3918) : Mon lot n'offre plus au
-/// conseil de geste sur un bail, et lui montre le chemin de l'Espace CS, ouvert sur son onglet (#750).
+/// « Mes lots & accès » est l'écran de chacun pour SES lots : aucun lien vers les baux de la résidence,
+/// même au conseil administrateur (#793, coprofirst#4032). Son chemin : `AdminUITests` et l'Espace CS.
 extension AccesUITests {
     @MainActor
-    func testLeConseilTrouveLesBauxDeLaResidenceEnEspaceCS() throws {
-        let app = ouvrirAcces(["-contrat", "3.19.0"])
-        let vers = app.elementAcces("acces.versLesBaux")
-        XCTAssertTrue(vers.apparait(), "le chemin vers l'Espace CS")
-        XCTAssertFalse(app.elementAcces("acces.arrivant.nouveau").exists)
-        app.toucher(vers, jusqua: app.elementRetenu("onglet.baux"))
-        // La demande est consommée : un autre onglet se choisit, et y reste.
-        app.toucher(app.elementAcces("onglet.badges"), jusqua: app.elementRetenu("onglet.badges"))
+    func testMesLotsNOffreAucunLienVersLesBauxDeLaResidence() throws {
+        let app = ouvrirAcces(["-compte", "administrateur", "-contrat", "3.19.0"])
+        let lien = app.libelleAcces("Tous les baux")
+        XCTAssertTrue(app.libelleAcces("Escalier A").apparait(), "la carte du lot")
+        XCTAssertFalse(lien.sonde(), "aucun lien sur Mes lots")
+        app.toucher(app.elementAcces("onglet.location"), jusqua: app.libelleAcces("Locataire DU LOT 31"))
+        XCTAssertFalse(lien.sonde(), "aucun lien sur Gestion locative")
     }
 }
 

@@ -180,9 +180,13 @@ enum TextesFiches {
     static var retour: String { Langue.texte("Retour") }
 
     // Le pied
-    static func pied(le jour: Date) -> String {
+    static func pied(le jour: Date, deSoi: Bool = false) -> String {
         Langue.texte("Fiche établie le \(FormatsDuSite.date(jour))") + Separateur.point
-            + Langue.texte("confidentielle, réservée au conseil syndical")
+            + (deSoi ? documentPersonnel : Langue.texte("confidentielle, réservée au conseil syndical"))
     }
+    static var documentPersonnel: String { Langue.texte("document personnel") }
+    static var planSurLeSite: String { Langue.texte("Le plan de vos lots reste sur le site.") }
+    static var exporterEnPDF: String { Langue.texte("Exporter en PDF") }
+    static var exportImpossible: String { Langue.texte("Erreur lors de l’export.") }
     static var surLeSite: String { Langue.texte("L’export en PDF et le plan des lots restent sur le site.") }
 }

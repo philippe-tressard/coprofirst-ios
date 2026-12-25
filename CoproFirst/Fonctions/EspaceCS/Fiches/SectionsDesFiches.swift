@@ -15,9 +15,10 @@ struct LigneVersFiche: View {
     let cible: FicheAOuvrir?
     let source: SourceDesFiches
     @Environment(\.ficheLue) private var lue
+    @Environment(\.ficheDeSoi) private var deSoi
 
     var body: some View {
-        if let cible, cible != lue {
+        if let cible, cible != lue, !deSoi {
             LienDansLaFiche(etape: .fiche(cible), source: source) {
                 AvecChevron { LigneFiche(libelle: libelle, valeur: valeur) }
             }
@@ -137,7 +138,10 @@ struct SectionAcces: View {
                     etape: acces.cible(vers).map(EtapeDeFiche.fiche), noms: acces.noms(vers), source: source,
                     identifiant: "fiche.acces.\(acces.id)"
                 ) { avecNoms in
-                    ContenuAccesDuParc(acces: acces.acces, avecPorteur: avecNoms)
+                    VStack(alignment: .leading, spacing: 6) {
+                        ContenuAccesDuParc(acces: acces.acces, avecPorteur: avecNoms)
+                        if let note = acces.noteOccupant { NoteDuConseil(note: note, id: acces.acces.numero) }
+                    }
                 }
             }
         }

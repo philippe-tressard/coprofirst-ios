@@ -12,17 +12,20 @@ extension FicheDePersonne {
             compte: CompteDeFiche(lu.compte), lots: (lu.lots ?? []).map(LotDeFiche.init),
             baux: (lu.baux ?? []).map(BailDeFiche.init),
             mandats: (lu.mandats ?? []).map(MandatDeFiche.init),
-            delegations: (lu.delegations ?? []).map(Delegation.init),
+            delegations: (lu.delegations ?? []).map(DelegationDeFiche.init),
             acces: (lu.acces ?? []).compactMap(AccesDeFiche.init),
             dossiers: (lu.affaires ?? []).map(DossierDeFiche.init),
             participation: lu.participation.map(ParticipationDeFiche.init) ?? ParticipationDeFiche(),
-            commandes: (lu.commandes ?? []).map {
-                CommandeDeFiche(
-                    id: $0.id, type: $0.typeLibelle, quantite: $0.quantite, lotNom: $0.lotNom?.nulSiVide,
-                    creeLe: $0.creeLe)
-            },
+            commandes: (lu.commandes ?? []).map(CommandeDeFiche.init),
             demandeDeProfil: lu.demandeProfilEnAttente ?? false,
             aVerifier: (lu.aVerifier ?? []).map(ConstatDuLot.init))
+    }
+}
+
+extension CommandeDeFiche {
+    init(_ lu: Components.Schemas.CommandeFiche) {
+        self.init(
+            id: lu.id, type: lu.typeLibelle, quantite: lu.quantite, lotNom: lu.lotNom?.nulSiVide, creeLe: lu.creeLe)
     }
 }
 
@@ -114,12 +117,13 @@ extension MandatDeFiche {
     }
 }
 
-extension Delegation {
+extension DelegationDeFiche {
     init(_ lue: Components.Schemas.DelegationFiche) {
         self.init(
-            id: lue.id, mandantId: lue.mandantId, mandantNom: lue.mandantNom, aidantId: lue.aidantId,
-            aidantNom: lue.aidantNom, statut: lue.statut, motif: lue.motif, dateDebut: lue.dateDebut,
-            dateFin: lue.dateFin)
+            id: lue.id, mandant: PersonneDeFiche(compte: lue.mandantId, nom: lue.mandantNom),
+            aidant: PersonneDeFiche(compte: lue.aidantId, nom: lue.aidantNom),
+            statut: TablesDelegations.statuts[lue.statut] ?? .brut(ReplisServis.etat),
+            debut: lue.dateDebut, fin: lue.dateFin)
     }
 }
 

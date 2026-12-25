@@ -23,13 +23,20 @@ struct CarteQuiOuvre<Contenu: View>: View {
     /// Vrai : les noms se lisent dans le contenu ; faux : la carte les pose dessous.
     @ViewBuilder let contenu: (Bool) -> Contenu
     @Environment(\.ficheLue) private var lue
+    @Environment(\.ficheDeSoi) private var deSoi
+
+    /// Sur sa propre fiche, une carte n'ouvre que ses dossiers : la fiche d'un lot ne lui est pas ouverte.
+    private var ouverte: EtapeDeFiche? {
+        if deSoi, case .fiche = etape { return nil }
+        return etape
+    }
 
     var body: some View {
         if NomDeFiche.ouvrables(noms, depuis: lue) {
             Carte {
                 VStack(alignment: .leading, spacing: 8) {
-                    if let etape {
-                        LienDansLaFiche(etape: etape, source: source) {
+                    if let ouverte {
+                        LienDansLaFiche(etape: ouverte, source: source) {
                             AvecChevron { texte(avecNoms: false).frame(maxWidth: .infinity, alignment: .leading) }
                         }
                         .buttonStyle(StyleAppui())
@@ -42,8 +49,8 @@ struct CarteQuiOuvre<Contenu: View>: View {
                     }
                 }
             }
-        } else if let etape {
-            LienDansLaFiche(etape: etape, source: source) { Carte { texte(avecNoms: true) } }
+        } else if let ouverte {
+            LienDansLaFiche(etape: ouverte, source: source) { Carte { texte(avecNoms: true) } }
                 .buttonStyle(StyleCarte())
                 .accessibilityIdentifier(identifiant)
         } else {

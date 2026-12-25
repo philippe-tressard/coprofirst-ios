@@ -38,6 +38,7 @@ enum DescriptifsRelus {
 
     /// `page.onglet` → l'empreinte du texte relu : il ne promet rien de ce qui reste au site.
     static let gardes: [String: String] = [
+        "mon-lot.fiche": "3e2e49e3",
         "mon-lot.lots": "64afc6d9",
         "mon-lot.location": "1212e8fd",
 

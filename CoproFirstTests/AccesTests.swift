@@ -163,6 +163,16 @@ import Testing
     }
 }
 
+/// « Ma fiche » : seulement d'une résidence qui la sert (#792).
+@MainActor
+@Test func maFicheSeMasqueSansLaRoute() {
+    let etat = EtatAcces()
+    etat.droits = DroitsAcces(ProfilResidence(statut: "locataire", roles: ["résident"]))
+    #expect(!etat.onglets.map(\.id).contains("fiche"))
+    etat.ficheServie = true
+    #expect(etat.onglets.map(\.id).contains("fiche"))
+}
+
 /// « Gestion locative » : ouverte par le site à tous, masquée par l'écran à qui ne
 /// gère pas de bail (masquage qui dépend des données).
 @MainActor

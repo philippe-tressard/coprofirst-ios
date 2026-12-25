@@ -13,6 +13,15 @@ extension OngletDuSite {
     }
 }
 
+/// Sous un onglet laissé au site, le chemin d'ici vers un onglet que l'app porte : le site mène
+/// d'« Audit lots » à Espace CS › Baux (#793, coprofirst#4032).
+struct CheminVersUnOnglet {
+    let texte: String
+    let vise: OngletVise
+    /// L'adresse générée de l'onglet, pour le compte qui n'a pas sa page dans la barre.
+    let route: String?
+}
+
 /// « Sur le site » : les onglets que ce compte ouvre sur le site et que l'app ne porte
 /// pas, dans l'ordre du site, avec leur descriptif et un lien vers chacun (arbitrage du
 /// 03/11/2026, #16). L'app ne les cache pas : elle dit où ils sont.
@@ -22,6 +31,9 @@ struct OngletSurLeSite: View {
     /// L'adresse de chaque onglet sur le site (`/admin?onglet=…`), générée.
     let routes: [String: String]
     let adresse: URL
+    /// Les chemins propres à la page, par l'onglet sous lequel ils se lisent.
+    var chemins: [String: CheminVersUnOnglet] = [:]
+    var suivre: (CheminVersUnOnglet) -> Void = { _ in }
     @Environment(\.palette) private var palette
 
     nonisolated static var descriptifPropre: String {
@@ -51,9 +63,23 @@ struct OngletSurLeSite: View {
                 ForEach(Array(onglets.enumerated()), id: \.element.id) { rang, onglet in
                     if rang > 0 { Divider().overlay(palette.border) }
                     ligne(onglet)
+                    if let chemin = chemins[onglet.id] { bouton(chemin, sous: onglet) }
                 }
             }
         }
+    }
+
+    private func bouton(_ chemin: CheminVersUnOnglet, sous onglet: OngletDuSite) -> some View {
+        Button { suivre(chemin) } label: {
+            Label(chemin.texte, systemImage: "list.clipboard")
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: Mise.cible, alignment: .leading)
+        }
+        .font(.subheadline.weight(.semibold))
+        .tint(palette.primary)
+        .padding(.bottom, 8)
+        .accessibilityIdentifier("site.chemin.\(onglet.id)")
     }
 
     @ViewBuilder

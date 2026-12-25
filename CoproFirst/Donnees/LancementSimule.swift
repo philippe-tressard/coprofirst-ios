@@ -139,6 +139,7 @@ enum LancementSimule {
     }
 
     /// `-compte administrateur` : le compte du conseil, administrateur aussi ;
+    /// `-compte administrateur-seul` : un administrateur hors du conseil, sans Espace CS au menu (#793) ;
     /// `-compte operateur` : l'opérateur de la plateforme seul, compte technique (#16) ;
     /// `-compte resident` : un copropriétaire hors du conseil (le bandeau d'une affaire) ;
     /// `-compte locataire` : un locataire, et son bail (`FixturesAcces.monBail`, #127).
@@ -191,6 +192,10 @@ enum LancementSimule {
         case "administrateur":
             simule.profilSimule.roles.append("admin")
             simule.profilSimule.accesMenu?.append("admin")
+        case "administrateur-seul":
+            // Modérateur comme tout administrateur, sans le public `cs` du menu (`acces_du_menu`).
+            simule.profilSimule.roles = ["résident", "admin"]
+            simule.profilSimule.accesMenu = ["tous", "resident", "admin"]
         case "resident":
             simule.profilSimule.roles.removeAll { $0 == "conseil_syndical" }
             simule.profilSimule.estModerateur = false
