@@ -376,7 +376,7 @@ extension XCUIApplication {
         while true {
             if element.exists {
                 let cadre = element.frame
-                let vu = cadre.intersection(zone)
+                let vu = cadre.intersection(sousLaBarreDuHaut(zone, de: element, cadre: cadre))
                 let centre = CGPoint(x: vu.midX, y: vu.midY)
                 let clavier = keyboards.firstMatch
                 if !cadre.isEmpty, !vu.isNull, vu.width >= min(22, cadre.width), vu.height >= min(22, cadre.height),
@@ -462,7 +462,7 @@ extension XCUIApplication {
     /// `element` est-il l'un des éléments de `barre` ? Par son identifiant, sinon par son
     /// libellé (les onglets n'ont que le leur), et au MÊME cadre : un bouton du contenu qui porte
     /// le nom d'un onglet n'en est pas un. Sans l'un ni l'autre, rien ne le désigne : non.
-    private func porte(_ barre: XCUIElement, _ element: XCUIElement) -> Bool {
+    func porte(_ barre: XCUIElement, _ element: XCUIElement) -> Bool {
         let identifiant = element.identifier, libelle = element.label
         guard !(identifiant.isEmpty && libelle.isEmpty) else { return false }
         let critere = identifiant.isEmpty

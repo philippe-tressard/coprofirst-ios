@@ -67,6 +67,20 @@ enum Attente {
         cadre.maxY > barre.minY && !porte(cadre, barre: barre, membre: membre) && auPremierPlan()
     }
 
+    /// La barre de navigation du HAUT cache-t-elle `cadre` (#499) ? S'il commence au-dessus de son bas,
+    /// dans sa largeur (l'iPad en montre deux côte à côte), qu'elle ne le porte pas et qu'elle est au
+    /// premier plan. Plus bas, aucune requête.
+    static func masqueEnHaut(
+        _ cadre: CGRect, barre: CGRect, auPremierPlan: () -> Bool, membre: () -> Bool
+    ) -> Bool {
+        cadre.minY < barre.maxY && (barre.minX..<barre.maxX).contains(cadre.midX)
+            && !porte(cadre, barre: barre, membre: membre) && auPremierPlan()
+    }
+
+    /// Au-dessus de cette ordonnée, un élément peut être passé sous une barre du haut : une barre
+    /// repliée ou celle d'une feuille finit avant ; sur une fenêtre large, une feuille centrée descend.
+    static func basDesBarresDuHaut(largeur: CGFloat) -> CGFloat { largeur >= fenetreLarge ? 420 : 200 }
+
     /// La largeur, en points, d'où une feuille ne remplit plus la fenêtre (l'iPad, le pliable ouvert) :
     /// ses bords comptent alors dans la zone utile (`dansSaListe`, #776). Au-dessus de tout iPhone debout.
     static let fenetreLarge: CGFloat = 600
