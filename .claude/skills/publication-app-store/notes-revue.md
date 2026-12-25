@@ -39,7 +39,7 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 ## Texte à coller : iPhone, iPad et Apple Watch
 
 Chaque plateforme a sa page dans App Store Connect, et son champ « Remarques » plafonne
-à **4000 caractères** (refus constaté le 29/11/2026 : le texte commun en comptait 5038).
+à **4000 octets** (refus constaté le 29/11/2026 : le texte commun en comptait 5038).
 D'où deux textes, chacun sous le plafond : `scripts/fiche_magasin.py` le mesure.
 
 ```text
@@ -50,10 +50,9 @@ code of the arrival sheet, or the built-in demo.
 
 LANGUAGE
 The app is in French and English. It follows the device's language unless the account
-chose one: if a demo persona shows French, Plus > Profil > Langue > English (the
-French names of More > Profile > Language) switches it at once. Labels below are the
-English ones. Residents' posts stay as written
-(French in the demo).
+chose one: if a demo persona shows French, Plus > Profil > Langue > English (More >
+Profile > Language) switches it at once. Labels below are the English ones. Residents'
+posts stay as written (French in the demo).
 
 HOW TO REVIEW
 1. On the welcome screen, tap the demo entry and pick any persona.
