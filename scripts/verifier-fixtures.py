@@ -282,6 +282,7 @@ def autotest() -> None:
             "lot": {"type": ["string", "null"]},
             "geste": {"type": ["string", "null"], "enum": ["ajouter", "retirer"]},
             "ouvert": {"anyOf": [{"type": "string", "enum": ["ajouter"]}, {"type": "string"}]},
+            "angle": {"anyOf": [{"type": "integer", "enum": [0, 90]}, {"type": "integer"}]},
             "objets": {"type": "array", "items": {"$ref": "#/components/schemas/Objet"}}}},
         "Objet": {"type": "object", "properties": {"libelle": {"type": "string"}}},
     }}}
@@ -292,6 +293,8 @@ def autotest() -> None:
         ({"id": 1, "code": "X", "geste": "garder"}, ["x.geste : « garder » hors de l’énumération"]),
         ({"id": 1, "code": "X", "ouvert": "garder"}, ["x.ouvert : « garder » hors de l’énumération"]),
         ({"id": 1, "code": "X", "ouvert": None}, []),
+        ({"id": 1, "code": "X", "angle": 90}, []),
+        ({"id": 1, "code": "X", "angle": 45}, ["x.angle : « 45 » hors de l’énumération"]),
         ({"id": 1, "code": None}, ["x.code : requis, null"]),
         ({"id": 1, "code": "X", "type": "vigik"}, ["x.type : non servi par le serveur"]),
         ({"id": 1}, ["x.code : requis, absent"]),
