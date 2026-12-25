@@ -16,7 +16,7 @@ final class LangueUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["Plus"].firstMatch.exists)
     }
 
-    /// Profil › Langue (#546) : 🌐 Automatique, 🇫🇷 Français, 🇬🇧 English, trois segments lus sans
+    /// Profil › Langue (#546) : Automatique, 🇫🇷 Français, 🇬🇧 English, les drapeaux lus sans
     /// leur signe (décoratif, décision du 10/12/2026). Un compte qui n'a rien choisi a
     /// « Automatique » coché, et la note dit la langue de l'appareil ; l'anglais choisi s'applique
     /// sans relancer, puis « Automatique » rend l'appareil — le français, forcé par le schéma.
@@ -28,7 +28,7 @@ final class LangueUITests: XCTestCase {
         // Les segments se cherchent DANS la section : le thème a aussi son « Automatique ».
         let choix = app.segmentedControls["profil.langue"]
         XCTAssertTrue(app.amener(choix), "deux langues embarquées : la section Langue paraît")
-        XCTAssertTrue(choix.buttons["Automatique"].isSelected, "rien choisi : « Automatique », lu sans le globe")
+        XCTAssertTrue(choix.buttons["Automatique"].isSelected, "rien choisi : « Automatique » coché")
         XCTAssertTrue(choix.buttons["Français"].exists, "lu sans le drapeau")
         XCTAssertTrue(app.libelleAcces("« Automatique » suit la langue de votre appareil").exists, "la note")
 
