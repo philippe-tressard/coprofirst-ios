@@ -158,7 +158,7 @@ est dans son annexe, [`confidentialite-apple-watch.md`](confidentialite-apple-wa
 ## 5. Le questionnaire « App Privacy » : les réponses
 
 **« Collectez-vous des données depuis cette app ? » → Oui** (§1). Puis cocher ces dix
-types, et eux seuls (le dixième, *Customer Support*, depuis le 25/12/2026, #813). Pour **chacun** : lié à l'identité de l'utilisateur : **Oui** ;
+types, et eux seuls (le dixième, *Customer Support*, publié dans App Store Connect le 25/12/2026, #813). Pour **chacun** : lié à l'identité de l'utilisateur : **Oui** ;
 utilisé pour le suivi (*tracking*) : **Non** ; finalité **App Functionality** seule — sauf
 *Product Interaction*, finalité **Analytics** seule.
 
