@@ -68,6 +68,7 @@ enum TextesAcces {
     static var signalerPerdu: String { Langue.texte("Signaler perdu") }
     /// Sur un badge remis, à qui n'est pas ce locataire (`MesAcces.svelte`, coprofirst#3849).
     static var chezLeLocataire: String { Langue.texte("Chez le locataire") }
+    static var ficheIndisponible: String { Langue.texte("Votre fiche n’est pas disponible ici.") }
     /// Le libellé de la note que le conseil écrit pour l'occupant (`note_occupant`).
     static var noteDuConseil: String { Langue.texte("Note du conseil syndical :") }
     /// « Modifié le 17/12/2026 » : la dernière modification, sans son auteur.
@@ -135,8 +136,6 @@ enum TextesAcces {
         n == 1 ? Langue.texte("Inventaire (1 objet)") : Langue.texte("Inventaire (\(String(n)) objets)")
     }
     static var aucunObjet: String { Langue.texte("Aucun objet enregistré.") }
-    /// Le chemin du conseil vers les baux de la résidence, en Espace CS (#744).
-    static var tousLesBauxDeLaResidence: String { Langue.texte("Tous les baux de la résidence") }
     static var gestesLocationSurLeSite: String {
         Langue.texte("""
             Créer ou terminer un bail, corriger un locataire, tenir l'inventaire : \

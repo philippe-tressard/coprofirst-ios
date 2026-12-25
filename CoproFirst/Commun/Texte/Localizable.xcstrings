@@ -6844,6 +6844,16 @@
         }
       }
     },
+    "Erreur lors de l’export." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error during export."
+          }
+        }
+      }
+    },
     "Espace CS" : {
       "localizations" : {
         "en" : {
@@ -7100,6 +7110,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export ready."
+          }
+        }
+      }
+    },
+    "Exporter en PDF" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export to PDF"
           }
         }
       }
@@ -8934,6 +8954,16 @@
         }
       }
     },
+    "Le plan de vos lots reste sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The plan of your units stays on the website."
+          }
+        }
+      }
+    },
     "Le premier est celui que montre le Kanban." : {
       "localizations" : {
         "en" : {
@@ -9870,6 +9900,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send me a copy"
+          }
+        }
+      }
+    },
+    "Ma fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My record"
           }
         }
       }
@@ -11545,12 +11585,12 @@
         }
       }
     },
-    "Où se trouve chaque lot : les bâtiments étage par étage, les sous-sols niveau par niveau, les places et les caves groupées par l’ascenseur ou l’escalier qui y mène. Un schéma, pas un plan à l’échelle." : {
+    "Où se trouve chaque lot : le plan à l’échelle de chaque étage dessiné par l’administration, et la coupe — les bâtiments étage par étage, les places et les caves groupées par l’ascenseur ou l’escalier qui y mène." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where each unit is: the blocks floor by floor, the basements level by level, the parking spaces and cellars grouped by the lift or stairs that lead to them. A diagram, not a scale plan."
+            "value" : "Where each unit is: the scale plan of each floor drawn by the administration, and the section — the blocks floor by floor, the parking spaces and cellars grouped by the lift or stairs that lead to them."
           }
         }
       }
@@ -15211,22 +15251,22 @@
         }
       }
     },
-    "Tous les baux de la résidence" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All the leases of the residence"
-          }
-        }
-      }
-    },
     "Tous les baux de la résidence, actifs et terminés : enregistrer un nouvel arrivant, corriger un locataire, ses accès, la fin d’un bail." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "All the leases of the residence, current and ended: record a new arrival, correct a tenant, their access, the end of a lease."
+          }
+        }
+      }
+    },
+    "Tous les baux de la résidence, actifs et terminés, se lisent dans Espace CS › Baux." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All the leases of the residence, current and ended, can be read in Co-owners' council area › Leases."
           }
         }
       }
@@ -16041,6 +16081,16 @@
         }
       }
     },
+    "Vos informations réunies sur une seule page : coordonnées, lots, baux, badges, dossiers, participation et compte. Elle s’exporte en PDF." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your information on a single page: contact details, units, leases, access fobs, cases, participation and account. It can be exported as a PDF."
+          }
+        }
+      }
+    },
     "Vos questions" : {
       "localizations" : {
         "en" : {
@@ -16167,6 +16217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your account is not linked to a unit yet."
+          }
+        }
+      }
+    },
+    "Votre fiche n’est pas disponible ici." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your record is not available here."
           }
         }
       }
@@ -16627,6 +16687,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "since %@"
+          }
+        }
+      }
+    },
+    "document personnel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "personal document"
           }
         }
       }

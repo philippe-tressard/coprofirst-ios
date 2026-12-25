@@ -10,7 +10,7 @@ struct FicheDePersonne: Hashable, Sendable {
     var lots: [LotDeFiche] = []
     var baux: [BailDeFiche] = []
     var mandats: [MandatDeFiche] = []
-    var delegations: [Delegation] = []
+    var delegations: [DelegationDeFiche] = []
     var acces: [AccesDeFiche] = []
     var dossiers: [DossierDeFiche] = []
     var participation = ParticipationDeFiche()
@@ -134,6 +134,17 @@ struct BailDeFiche: Hashable, Sendable, Identifiable {
     var notes: String?
 }
 
+/// Une délégation d'une fiche : qui est aidé, qui aide — comme les autres personnes nommées, ouvrables quand leur
+/// compte est servi.
+struct DelegationDeFiche: Hashable, Sendable, Identifiable {
+    let id: Int
+    let mandant: PersonneDeFiche
+    let aidant: PersonneDeFiche
+    let statut: LibelleTeinte
+    var debut: String?
+    var fin: String?
+}
+
 struct MandatDeFiche: Hashable, Sendable, Identifiable {
     let id: Int
     let lotId: Int
@@ -152,6 +163,8 @@ struct AccesDeFiche: Hashable, Sendable, Identifiable {
     /// Les porteurs qui ont un compte, un par un ; vide (stock, fichier des lots, prestataire) : `porteurNom`
     /// dit le reste (coprofirst#3954, #755).
     var porteurs: [PersonneDeFiche] = []
+    /// Sur sa propre fiche, la note que le conseil ADRESSE à l'occupant (`note_occupant`, #792).
+    var noteOccupant: String?
     var id: String { acces.id }
 }
 

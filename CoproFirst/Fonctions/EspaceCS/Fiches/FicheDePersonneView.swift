@@ -60,19 +60,14 @@ struct FicheDePersonneView: View {
     @ViewBuilder private var delegations: some View {
         if fiche.delegations.isEmpty { VideDeFiche(texte: TextesFiches.aucuneDelegation) }
         ForEach(fiche.delegations) { delegation in
-            let statut = delegation.libelleStatut
             Carte {
                 VStack(alignment: .leading, spacing: 8) {
-                    PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
+                    PastilleTeinte(libelle: delegation.statut.libelle, badge: delegation.statut.badge, compacte: true)
                     LigneVersFiche(
-                        libelle: TextesDelegations.personneAidee, valeur: delegation.mandantNom,
-                        cible: .personne(delegation.mandantId), source: source)
-                    LigneVersFiche(
-                        libelle: TextesDelegations.aidant, valeur: delegation.aidantNom,
-                        cible: .personne(delegation.aidantId), source: source)
+                        libelle: TextesDelegations.personneAidee, personne: delegation.mandant, source: source)
+                    LigneVersFiche(libelle: TextesDelegations.aidant, personne: delegation.aidant, source: source)
                     LigneFiche(
-                        libelle: TextesFiches.periode,
-                        valeur: TextesFiches.duAu(delegation.dateDebut, delegation.dateFin))
+                        libelle: TextesFiches.periode, valeur: TextesFiches.duAu(delegation.debut, delegation.fin))
                 }
             }
         }

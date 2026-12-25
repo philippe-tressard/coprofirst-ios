@@ -32,6 +32,25 @@ final class AdminUITests: XCTestCase {
         surLeSite(app, attendus: ["imports", "copropriete", "smtp"])
     }
 
+    /// #793 : sous « Audit lots », laissé au site, le chemin vers les baux, comme sur le site ;
+    /// l'administrateur du conseil arrive sur l'onglet de l'Espace CS.
+    @MainActor
+    func testDAuditLotsOnVaAuxBauxDeLEspaceCS() throws {
+        let app = ouvrirLeParametrage(["-compte", "administrateur", "-contrat", "3.19.0"])
+        let chemin = app.elementAcces("site.chemin.audit_lots")
+        app.toucherLOnglet(app.elementAcces("onglet.sur-le-site"), jusqua: chemin)
+        app.toucher(chemin, jusqua: app.elementRetenu("onglet.baux"))
+    }
+
+    /// L'administrateur seul n'a pas l'Espace CS au menu : le chemin lui est offert quand même. Qu'il
+    /// ouvre la page du site se prouve sans réseau (`unePageHorsDuMenuSOuvreSurLeSite`).
+    @MainActor
+    func testLAdministrateurSeulAUnCheminVersLesBaux() throws {
+        let app = ouvrirLeParametrage(["-compte", "administrateur-seul"])
+        app.toucherLOnglet(
+            app.elementAcces("onglet.sur-le-site"), jusqua: app.elementAcces("site.chemin.audit_lots"))
+    }
+
     /// #94 : sur une instance commune, la fiche du compte opérateur dit « Opérateur désigné
     /// par l'exploitant » ; sur son propre compte, la confirmation dit « votre compte ».
     @MainActor

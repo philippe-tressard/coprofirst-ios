@@ -23,7 +23,18 @@ struct AdminView: View {
             page: PageAOnglets(
                 id: "admin", ecrans: OngletsAdmin.ecrans,
                 descriptifs: DescriptifsRelus.affiches(TablesAdmin.descriptifs, page: "admin"),
-                reserve: TextesAdmin.reserve, routes: TablesAdmin.routes, titre: \.titre))
+                reserve: TextesAdmin.reserve, routes: TablesAdmin.routes, titre: \.titre,
+                chemins: Self.chemins))
+    }
+
+    /// Les baux de la résidence, depuis « Audit lots » comme sur le site : le seul chemin de
+    /// l'administrateur qui n'est pas au conseil, sans Espace CS à son menu (#793, coprofirst#4032).
+    private static var chemins: [String: CheminVersUnOnglet] {
+        [
+            "audit_lots": CheminVersUnOnglet(
+                texte: TextesAdmin.bauxDeLaResidence, vise: OngletVise(page: "espace-cs", onglet: "baux"),
+                route: TablesEspaceCS.routes["baux"]),
+        ]
     }
 }
 
@@ -53,6 +64,9 @@ enum TextesAdmin {
         Langue.texte("Le paramétrage est réservé à l'administration et à l'opérateur de la plateforme.")
     }
     static var surLeSite: String { Langue.texte("Sur le site") }
+    static var bauxDeLaResidence: String {
+        Langue.texte("Tous les baux de la résidence, actifs et terminés, se lisent dans Espace CS › Baux.")
+    }
 }
 
 /// Ce qu'un onglet du Paramétrage laisse au site : une phrase, et le lien vers l'onglet

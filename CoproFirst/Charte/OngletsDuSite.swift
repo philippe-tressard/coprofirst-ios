@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/pages.ts#PAGES (de v4.22.0, au-dessus du plancher), front/src/lib/roles.ts#ROLES_DU_DROIT, front/src/lib/roles.ts#STATUTS_DU_PROFIL (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/pages.ts#PAGES (de v4.38.0, au-dessus du plancher), front/src/lib/roles.ts#ROLES_DU_DROIT, front/src/lib/roles.ts#STATUTS_DU_PROFIL (tables-clients.json).
 
 /// Les onglets de chaque page du site, dans leur ordre, avec leur réserve (#29).
 /// La règle qui en décide l'ouverture : `OngletsDuSite.ouverts` (Navigation/OngletsOuverts.swift).
@@ -25,6 +25,7 @@ enum OngletsDuSite {
                 OngletDuSite(id: "badges", libelle: Langue.texte("Mes badges d’accès (Vigik)"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "telecommandes", libelle: Langue.texte("Télécommandes de parking"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "location", libelle: Langue.texte("Gestion locative"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "fiche", libelle: Langue.texte("Ma fiche"), reserve: nil, ouvertOperateur: false),
             ],
             "prestataires": [
                 OngletDuSite(id: "prestataires", libelle: Langue.texte("Prestataires"), reserve: nil, ouvertOperateur: false),

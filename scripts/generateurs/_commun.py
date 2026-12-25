@@ -5,6 +5,7 @@ et écritures communes à plusieurs domaines."""
 
 from __future__ import annotations
 
+import copy
 import pathlib
 import re
 from dataclasses import dataclass, field
@@ -134,6 +135,10 @@ class Contexte:
             return bas, self.version.etiquette
         haut = _tables_clients(_version(declaree[0]))
         avant, apres = (bas.get(nom) or {}).get("valeur"), (haut.get(nom) or {}).get("valeur")
+        gardes = _plancher.GARDES_AU_PLANCHER.get(nom)
+        if gardes:
+            apres = garder_au_plancher(nom, avant, apres, gardes)
+            haut = {**haut, nom: {**haut[nom], "valeur": apres}}
         # Une table de build n'est lue que par un juge : sa valeur peut changer (#584).
         if not de_build and avant is not None and not _ne_fait_qu_ajouter(avant, apres):
             raise SystemExit(f"❌ table {nom} : à {declaree[0]}, elle ne fait pas qu'ajouter à celle de "
@@ -214,6 +219,18 @@ def _version(etiquette: str) -> Version:
     if etiquette not in _VERSIONS:
         _VERSIONS[etiquette] = Version(etiquette)
     return _VERSIONS[etiquette]
+
+
+def garder_au_plancher(nom: str, avant: list, apres: list, gardes: tuple) -> list:
+    """`apres`, où chaque (id, clé) de `gardes` reprend sa valeur au plancher (`_plancher.GARDES_AU_PLANCHER`)."""
+    copie = copy.deepcopy(apres)
+    for identifiant, cle in gardes:
+        bas = next((e for e in avant if e.get("id") == identifiant), {})
+        haut = next((e for e in copie if e.get("id") == identifiant), {})
+        if cle not in bas or cle not in haut or haut[cle] == bas[cle]:
+            raise SystemExit(f"❌ _plancher.GARDES_AU_PLANCHER : {nom}/{identifiant}.{cle} ne sert plus — la retirer")
+        haut[cle] = bas[cle]
+    return copie
 
 
 def _ne_fait_qu_ajouter(avant, apres) -> bool:

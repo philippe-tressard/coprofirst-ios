@@ -18,6 +18,7 @@ struct AccesView: View {
     @State private var onglet = "lots"
     @State private var feuille: FeuilleAcces?
     @State private var versionAcces = 0
+    @State private var versionFiche = 0
 
     init(contexte: ContexteDeMenu) { self.contexte = contexte }
 
@@ -48,7 +49,10 @@ struct AccesView: View {
             .largeurDeLecture()
         }
         .background(palette.bg)
-        .actualisable { await charger(service) }
+        .actualisable {
+            await charger(service)
+            versionFiche += 1
+        }
         .toolbar {
             PastilleOuSuisJe(installation: contexte.installation, cloche: true)
             if onglet == "badges" || onglet == "telecommandes" {
@@ -83,18 +87,17 @@ struct AccesView: View {
                 OngletAccesDetenus(
                     type: onglet == "badges" ? .vigik : .telecommande, installation: contexte.installation,
                     service: service, etat: etat, version: versionAcces)
-            case "location":
-                VStack(alignment: .leading, spacing: 16) {
-                    versLesBauxDeLaResidence
-                    ListeDesBaux(
-                        baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux)
+            case "fiche":
+                if let fiches = service as? any ServiceMaFiche {
+                    OngletMaFiche(service: fiches, installation: contexte.installation).id(versionFiche)
+                } else {
+                    MessageErreur(texte: TextesAcces.ficheIndisponible)
                 }
+            case "location":
+                ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux)
             default:
-                VStack(alignment: .leading, spacing: 16) {
-                    versLesBauxDeLaResidence
-                    OngletLots(etat: etat, installation: contexte.installation, service: service) {
-                        await charger(service)
-                    }
+                OngletLots(etat: etat, installation: contexte.installation, service: service) {
+                    await charger(service)
                 }
             }
         }
@@ -124,24 +127,6 @@ struct AccesView: View {
         guard installation.sert(.accesDuBail), let service = parcours.service as? any ServiceAccesDuBail
         else { return nil }
         return .desBadges { try await service.historique(bail: $0.id, vuPar: .bailleur, dans: installation) }
-    }
-
-    /// Les baux de la RÉSIDENCE vivent en Espace CS (#744, coprofirst#3918) : qui peut les lire y
-    /// trouve le chemin d'ici, l'administrateur seul compris, qui n'a pas l'Espace CS dans sa barre.
-    /// La porte l'ouvre sur l'onglet, ou, à lui, sur la page du site (#750).
-    @ViewBuilder private var versLesBauxDeLaResidence: some View {
-        if etat.droits.conseil {
-            Button {
-                let baux = OngletVise(page: "espace-cs", onglet: "baux")
-                parcours.suivre(baux, auSite: TablesEspaceCS.routes[baux.onglet], dans: contexte.installation)
-            } label: {
-                Label(TextesAcces.tousLesBauxDeLaResidence, systemImage: "list.clipboard")
-                    .frame(minHeight: Mise.cible, alignment: .leading)
-            }
-            .font(.subheadline.weight(.semibold))
-            .tint(palette.primary)
-            .accessibilityIdentifier("acces.versLesBaux")
-        }
     }
 
     /// « + » : les deux gestes, qui ne disent pas la même chose.
@@ -191,7 +176,7 @@ struct AccesView: View {
 
 extension AccesView: EcranDeMenu {}
 
-private struct SqueletteLots: View {
+struct SqueletteLots: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Carte {
