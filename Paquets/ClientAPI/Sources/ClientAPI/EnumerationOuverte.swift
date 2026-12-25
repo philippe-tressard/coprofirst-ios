@@ -11,7 +11,10 @@ import Foundation
 /// ENTIÈRE (le Fil pour un rattachement neuf). Ouverte, la valeur connue se lit typée
 /// (`value1`), et toute valeur servie garde sa chaîne (`value2`).
 ///
-/// Chaque type ouvert s'y conforme par `Genere/EnumerationsOuvertes.swift`, GÉNÉRÉ avec le
+/// Une énumération d'ENTIERS s'ouvre du même motif (`value2: Int`, #798) sans s'y conformer :
+/// ce protocole dit des chaînes, et aucun écran ne lit encore la seule (l'angle d'un signe du plan).
+///
+/// Chaque type ouvert de chaînes s'y conforme par `Genere/EnumerationsOuvertes.swift`, GÉNÉRÉ avec le
 /// contrat : aucune conformité ne s'écrit à la main.
 public protocol EnumerationOuverte: Sendable {
     associatedtype Connue: RawRepresentable & Sendable where Connue.RawValue == String

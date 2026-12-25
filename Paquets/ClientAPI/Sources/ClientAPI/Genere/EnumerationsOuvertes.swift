@@ -5,7 +5,7 @@
 // swift-format-ignore-file
 // Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), openapi.json de la release (énumérations des schémas servis).
 
-/// Chaque énumération ouverte du contrat (#444) : `brute` et `connue(_:)` (`EnumerationOuverte`).
+/// Chaque énumération de chaînes ouverte du contrat (#444) : `brute` et `connue(_:)` (`EnumerationOuverte`).
 extension Components.Schemas.Anglais.EtatPayload: EnumerationOuverte {}
 extension Components.Schemas.Annonce.TonPayload: EnumerationOuverte {}
 extension Components.Schemas.CategorieAnnonce: EnumerationOuverte {}
