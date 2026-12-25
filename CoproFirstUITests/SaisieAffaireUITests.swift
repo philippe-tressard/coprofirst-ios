@@ -109,6 +109,7 @@ final class SaisieAffaireUITests: XCTestCase {
     /// Défiler depuis une vignette ne choisit pas sa catégorie, même quand l'app se fige sous le doigt
     /// (#801) : le glissé et le relevé lui arrivaient ensemble, la feuille défilait et la vignette prenait.
     func testDefilerSousUnGelNeChoisitPasDeCategorie() throws {
+        try saufSurIPad()
         let app = lancer(["-gel", "400:1000"])
         app.toucher(el(app, "affaires.nouvelle"), jusqua: el(app, "nouvelle.categorie.nuisance"))
         defilerSousLeGel(app, depuis: "nouvelle.categorie.nuisance")
@@ -123,6 +124,7 @@ final class SaisieAffaireUITests: XCTestCase {
 
     /// Le même geste dans « Modifier », où il rendait « Enregistrer » actif (main 8feda83, #776).
     func testDefilerSousUnGelNeModifiePasLeDossier() throws {
+        try saufSurIPad()
         let app = LancementCaptures.lancer(ecran: "fil", arguments: ["-gel", "400:1000"])
         let carte = el(app, "fil.ticket_mis_a_jour:45")
         XCTAssertTrue(carte.apparait())
@@ -135,6 +137,12 @@ final class SaisieAffaireUITests: XCTestCase {
         app.toucher(el(app, "nouvelle.categorie.nuisance"))
         XCTAssertTrue(app.elementRetenu("nouvelle.categorie.nuisance").apparait(), "un toucher choisit")
         XCTAssertNotNil(app.modificationChangee("au toucher"), "un changement voulu se lit")
+    }
+
+    /// Sur l'iPad, la feuille figée ne défile pas et ne choisit rien, même sans la garde : 8 gels sur 8 au
+    /// simulateur iOS 26.5, le 25/12/2026 (#801). Le geste n'y prouverait rien.
+    private func saufSurIPad() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "le défaut ne s'y produit pas (#801)")
     }
 
     /// Le doigt posé sur `vignette`, tenu jusque dans le gel, puis glissé de `ecart` points et relevé
