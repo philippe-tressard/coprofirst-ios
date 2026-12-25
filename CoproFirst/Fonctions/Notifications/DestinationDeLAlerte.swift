@@ -23,7 +23,9 @@ extension Destination {
             let lue = LienUniversel.destination(url), lue.adresse == installation.adresse
         else { return nil }
         switch lue.ecran {
-        case .affaire, .page: return lue
+        case .affaire, .page(_, .some): return lue
+        // `/sondages` est la route de la Communauté entière : l'alerte, elle, parle des Sondages.
+        case .page(_, nil): return Destination(adresse: lue.adresse, ecran: page(url) ?? lue.ecran)
         case .navigateur: return page(url).map { Destination(adresse: lue.adresse, ecran: $0) }
         case .accueil, .element, .notifications, .connexion: return nil
         }
