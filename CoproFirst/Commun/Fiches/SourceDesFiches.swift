@@ -1,0 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+/// Ce qu'une fiche emporte pour en ouvrir une autre : une fiche poussée ne lit pas l'environnement de celle
+/// d'où elle vient.
+struct SourceDesFiches {
+    let service: any ServiceFiches
+    let installation: Installation
+}
