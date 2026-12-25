@@ -125,6 +125,41 @@ def _autotest_causes(b) -> int:
     return rate
 
 
+#: #806, run 51766091861, job 160036846605 : les deux messages, mesurés l'un derrière l'autre.
+SUITE = ("Failed to get launch progress for <XCUIApplicationImpl: 0x108011b80 fr.coprofirst.app at "
+         "/Users/runner/CoproFirst.app>: Failed to send signal 19 to process 7096: 3")
+
+
+def _autotest_suite_de_lancement(b) -> int:
+    """#806 : « signal 19 » relance derrière un lancement expiré du test d'avant, jamais autrement."""
+    def journal(*tests: tuple[str, str]) -> str:
+        return "".join(f"Test Case '-[CoproFirstUITests.AffairesUITests {nom}]' started.\n    t =     0.18s Set Up\n"
+                       f"<unknown>:0: error: -[CoproFirstUITests.AffairesUITests {nom}] : {texte}\n" for nom, texte in tests)
+
+    expire, assertion = MESURES[b.LANCEMENT_EXPIRE], VRAIS_ECHECS["une assertion"]
+    un, deux = ("testUn", expire), ("testDeux", SUITE)
+    cas = {
+        "derrière un lancement expiré": ((un, deux), journal(un, deux), 0),
+        "derrière un lancement expiré en échec attendu, hors du résumé (l'échauffement, #808)":
+            ((deux,), journal(un, deux).replace("error: ", "Expected failure in "), 0),
+        "seul": ((deux,), journal(deux), 1),
+        "seul, derrière un test sain": ((deux,), journal(("testUn", "rien"), deux), 1),
+        "avant le lancement expiré": ((un, deux), journal(deux, un), 1),
+        "deux tests après lui": ((un, deux), journal(un, ("testSain", "rien"), deux), 1),
+        "sans journal": ((un, deux), "", 1),
+        "derrière lui, avec un vrai échec": ((un, deux, ("testDeux", assertion)), journal(un, deux), 1),
+        "un autre signal, derrière lui": ((un, ("testDeux", SUITE.replace("signal 19", "signal 9"))), journal(un, deux), 1),
+    }
+    rate = 0
+    for nom, (echecs, texte, attendu) in cas.items():
+        sortie, raison, liste = b.decider(
+            _resume(*((b.CIBLE_INTERFACE, f"AffairesUITests/{t}()", m) for t, m in echecs)), texte)
+        if sortie != attendu or len(liste) != (0 if attendu else len(echecs)):
+            print(f"❌ « signal 19 » {nom} : sortie {sortie} ({raison}), {liste} — {attendu} attendue")
+            rate += 1
+    return rate
+
+
 def _resume(*echecs: tuple[str, str, str], nombre: int | None = None) -> dict:
     return {
         "result": "Failed" if echecs else "Passed",
@@ -255,6 +290,7 @@ def autotest(b) -> int:
             rate += 1
     rate += _autotest_filtres(b)
     rate += _autotest_causes(b)
+    rate += _autotest_suite_de_lancement(b)
     rangs = b.lenteurs(JOURNAL)
     if rangs != {"AccesUITests/testSignalerPerduPuisDeclarer": 2, "AffairesUITests/testUneCarteOuvreSonDetail": 1}:
         print(f"❌ lenteurs : {rangs}")
