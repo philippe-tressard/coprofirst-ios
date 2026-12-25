@@ -301,7 +301,8 @@ seule la CI le dit.
    jusqu'à 12 s, #98) ; jamais un `.exists` juste après un toucher. Une absence qui suit une
    FRAPPE s'attend, `XCTAssertTrue(x.disparait())` : la liste filtre après la frappe, et une
    autre ligne déjà là ne prouve rien (#699, `scripts/absences_apres_frappe.py`). Un écran lent se
-   joue au poste par l'API simulée ralentie (`-delai-detail <ms>`). Le plafond de ces
+   joue au poste par l'API simulée ralentie (`-delai-detail <ms>`). Une app FIGÉE sous le
+   doigt, sur une feuille, se joue par `-gel <retard>:<durée>` (`GelSimule`, #801). Le plafond de ces
    attentes est commun, et large (`Attente.plafond`, `CoproFirstUITests/Attente.swift`) :
    l'attente rend la main dès que l'état est là, un délai court ne fait gagner du temps
    qu'à un test rouge (#123). Un état autre que la présence — le focus du clavier, un
