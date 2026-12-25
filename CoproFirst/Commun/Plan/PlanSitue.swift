@@ -140,25 +140,30 @@ private struct LegendeDuPlan: View {
     let etage: EtagePlan
     @Environment(\.palette) private var palette
 
-    private func fond(_ teinte: String) -> Color {
-        teinte == "mon_lot" ? palette.accentPlein : TeintesDuPlan.fond(teinte, palette)
-    }
-
     var body: some View {
         FlowCapsules {
             ForEach(etage.legende, id: \.teinte) { entree in
                 HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: Mise.rayonTuile / 4)
-                        .fill(fond(entree.teinte))
-                        .stroke(TeintesDuPlan.trait(entree.teinte, palette))
-                        .frame(width: 12, height: 12)
+                    ZStack {
+                        ForEach(Array(TeintesDuPlan.fonds(entree.teinte, palette).enumerated()), id: \.offset) {
+                            RoundedRectangle(cornerRadius: Mise.rayonTuile / 4).fill($0.element)
+                        }
+                        RoundedRectangle(cornerRadius: Mise.rayonTuile / 4)
+                            .stroke(TeintesDuPlan.trait(entree.teinte, palette))
+                    }
+                    .frame(width: 12, height: 12)
                     Text(entree.libelle)
                 }
                 .accessibilityElement(children: .combine)
             }
             ForEach(etage.signesDeLegende, id: \.nature) { signe in
-                Label(signe.libelle, systemImage: TeintesDuPlan.symbole(signe.nature))
-                    .accessibilityElement(children: .combine)
+                Label {
+                    Text(signe.libelle)
+                } icon: {
+                    Image(systemName: TeintesDuPlan.symbole(signe.nature))
+                        .foregroundStyle(TeintesDuPlan.couleur(signe.nature, palette))
+                }
+                .accessibilityElement(children: .combine)
             }
         }
         .font(.caption)

@@ -16,7 +16,9 @@ struct TraceDuPlan {
             contexte.stroke(repere.trace(contour), with: .color(palette.text), lineWidth: 2)
         }
         for zone in etage.zones {
-            contexte.fill(repere.trace(zone.points), with: .color(TeintesDuPlan.fond(zone.teinte, palette)))
+            for couche in TeintesDuPlan.fonds(zone.teinte, palette) {
+                contexte.fill(repere.trace(zone.points), with: .color(couche))
+            }
         }
     }
 
@@ -66,14 +68,12 @@ struct TraceDuPlan {
             lineWidth: entree.aCeNiveau ? 3 : 1.5)
     }
 
-    /// Le mot d'un signe (« Sortie »), du côté que sa flèche ne montre pas.
+    /// Le mot d'un signe (« Sortie »).
     private func ecrire(
-        _ mot: String, au centre: CGPoint, diametre: CGFloat, angle: Int?, _ contexte: inout GraphicsContext
+        _ mot: String, au point: CGPoint, taille: CGFloat, couleur: Color, _ contexte: inout GraphicsContext
     ) {
-        let sens: CGFloat = angle == 180 ? -1 : 1
         contexte.draw(
-            Text(verbatim: mot).font(.system(size: diametre, weight: .semibold)).foregroundStyle(palette.text),
-            at: CGPoint(x: centre.x, y: centre.y + sens * diametre * 1.15))
+            Text(verbatim: mot).font(.system(size: taille, weight: .semibold)).foregroundStyle(couleur), at: point)
     }
 
     private func signes(_ contexte: inout GraphicsContext) {
@@ -83,16 +83,23 @@ struct TraceDuPlan {
             let centre = repere.ecran(signe.point)
             let pastille = CGRect(
                 x: centre.x - diametre / 2, y: centre.y - diametre / 2, width: diametre, height: diametre)
-            contexte.fill(Path(ellipseIn: pastille), with: .color(palette.text))
+            let couleur = TeintesDuPlan.couleur(signe.nature, palette)
+            contexte.fill(Path(ellipseIn: pastille), with: .color(couleur))
+            contexte.stroke(Path(ellipseIn: pastille), with: .color(palette.surPlein), lineWidth: 1.5)
             // Une copie du contexte : la rotation d'une flèche ne tourne qu'elle.
             var tourne = contexte
             tourne.translateBy(x: centre.x, y: centre.y)
             tourne.rotate(by: .degrees(Double(signe.angle ?? 0)))
             var image = tourne.resolve(Image(systemName: TeintesDuPlan.symbole(signe.nature)))
-            image.shading = .color(palette.surface)
+            image.shading = .color(palette.surPlein)
             let cote = diametre * 0.56
             tourne.draw(image, in: CGRect(x: -cote / 2, y: -cote / 2, width: cote, height: cote))
-            if let mot = signe.texte { ecrire(mot, au: centre, diametre: diametre, angle: signe.angle, &contexte) }
+            if let mot = signe.texte {
+                // Du côté que la flèche ne montre pas.
+                let sens: CGFloat = signe.angle == 180 ? -1 : 1
+                let place = CGPoint(x: centre.x, y: centre.y + sens * diametre * 1.15)
+                ecrire(mot, au: place, taille: diametre, couleur: couleur, &contexte)
+            }
         }
     }
 }

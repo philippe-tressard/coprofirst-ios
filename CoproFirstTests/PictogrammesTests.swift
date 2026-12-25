@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 import Testing
+import UIKit
 
 @testable import CoproFirst
 
@@ -17,6 +18,7 @@ private let nomsCites: [(source: String, nom: String)] =
     NaturesDuFil.parType.map { ("NaturesDuFil[\($0.key)]", $0.value.icone) }
     + PagesParDefaut.toutes.map { ("PagesParDefaut[\($0.id)]", $0.icone) }
     + TypesNotification.parType.map { ("TypesNotification[\($0.key)]", $0.value.pictogramme) }
+    + TablesPlan.signes.map { ("TablesPlan.signes[\($0.key)]", $0.value.icone) }
     + [("NatureDuFil.inconnue", NatureDuFil.inconnue.icone)]
     + [("TypesNotification.parDefaut", TypesNotification.parDefaut.pictogramme)]
 
@@ -37,4 +39,12 @@ private let nomsCites: [(source: String, nom: String)] =
 @Test func unNomInconnuTombeAuRepliEtUnNomConnuNon() {
     #expect(Pictogrammes.symbole("nom-qui-n-existe-pas") == Pictogrammes.repli)
     #expect(Pictogrammes.symbole("book-open") == "book.fill")
+}
+
+/// Un nom de symbole que le système n'a pas ne dessine rien : les signes du plan se vérifient un à un (#747).
+@Test func chaqueSigneDuPlanSeDessine() {
+    #expect(!TablesPlan.signes.isEmpty)
+    for signe in TablesPlan.signes.keys {
+        #expect(UIImage(systemName: TeintesDuPlan.symbole(signe)) != nil, "\(signe)")
+    }
 }

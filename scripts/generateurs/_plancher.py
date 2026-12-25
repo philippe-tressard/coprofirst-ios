@@ -57,6 +57,8 @@ TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
               "(coprofirst#3918, #3919, #744), "
               "où passe la gestion des baux de la résidence ; « Fiches » (porté, #746) et « Plan des lots » "
               "(« Bientôt ») y arrivent avec lui (tables 1.37.0 à 1.46.0)"),
+    "teintesPlan": ("v4.40.0", "la couleur des zones du plan des lots (coprofirst#4048, #747)"),
+    "signesPlan": ("v4.40.0", "le pictogramme des signes du plan des lots (coprofirst#4048, #747)"),
     "typesLien": ("v4.29.0", "tables 1.57.0 : les libellés du filtre « Lien » des fiches (coprofirst#3951, #771)"),
 }
 
