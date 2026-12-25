@@ -17,6 +17,8 @@ cd "$(dirname "$0")/.."
 : "${LOT:?}" "${DERNIER:?}"
 filtres=()
 [ "$LOT" = "$DERNIER" ] && filtres+=(-only-testing:CoproFirstUITests)
+# L'échauffement en tête de chaque lot (#808) : le dernier le joue d'office, avec tout le reste.
+[ "$LOT" = "$DERNIER" ] || filtres+=(-only-testing:CoproFirstUITests/AAEchauffementUITests)
 liste=LOT_$DERNIER
 [ -z "${!liste:-}" ] || { echo "::error::$liste nommé, mais le lot $DERNIER joue le reste" >&2; exit 2; }
 vues=" "

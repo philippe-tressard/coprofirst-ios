@@ -404,6 +404,7 @@ jobs:
           SANS_BUILD: oui
           PARTIE: PARTIE_${{ matrix.partie }}
           PARTIE_1: >-
+            -only-testing:CoproFirstUITests/AAEchauffementUITests
             -only-testing:CoproFirstTests/ConformiteAppStoreTests
             -only-testing:CoproFirstUITests/ParcoursUITests/testDeLAccueilAuFilParLaConnexion
             -only-testing:CoproFirstUITests/VitrineUITests
@@ -414,6 +415,7 @@ jobs:
             -only-testing:CoproFirstUITests/CarnetUITests
             -only-testing:CoproFirstTests/ListeEtFicheTests
           PARTIE_2: >-
+            -only-testing:CoproFirstUITests/AAEchauffementUITests
             -only-testing:CoproFirstUITests/ParcoursUITests/testEnTresGrandTexteLeLogementPasseSousLeTitre
             -only-testing:CoproFirstUITests/ParcoursUITests/testLaDemoSOuvreDUnToucher
             -only-testing:CoproFirstUITests/ParcoursUITests/testLaPastilleMontreLesRolesEtSeDeconnecte

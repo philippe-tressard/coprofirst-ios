@@ -341,6 +341,21 @@ FAUX
     scenario "app jamais lancée, coupé à l'échéance du job : INCONNU, sans relance" 65 "$vert" 0 2 non
   pkill -P "$gardien" 2>/dev/null; kill "$gardien" 2>/dev/null; rm -f "$d/geler"
   journal_essai=""
+  # L'échauffement tombé (#808) : dit et annoté, le lot reste vert ; un vrai test tombé après lui garde
+  # sa décision — relancé seul sur une cause déclarée, rouge sinon.
+  journal_essai=$(python3 -I scripts/echauffement.py --extrait-tombe)
+  scenario "échauffement tombé seul : vert, dit" 0 "$vert" 0 0 non
+  if ! grep -q '^\*\*Échauffement tombé\*\*' "$d/resume.md" || ! grep -q '^::warning title=Échauffement tombé' "$d/sortie.txt"; then
+    echo "❌ un échauffement tombé ne se voit pas (#808)"; rate=$((rate + 1))
+  fi
+  scenario "échauffement et un vrai test tombés : rouge" 65 \
+    '{"result":"Failed","failedTests":1,"expectedFailures":1,"testFailures":['"$assertion"']}' 0 65 non
+  scenario "échauffement tombé, un vrai test sur une cause déclarée : relancé seul" 65 \
+    '{"result":"Failed","failedTests":1,"expectedFailures":1,"testFailures":['"$acces"']}' 0 0 oui "$vert"
+  if grep '^test-without-building' "$d/appels" | grep -q AAEchauffement; then
+    echo "❌ la relance rejoue l'échauffement (#808)"; rate=$((rate + 1))
+  fi
+  journal_essai=""
   # Le simulateur se démarre AVANT le build et les tests (#48) ; non confirmé, rien ne joue.
   # Avant de le démarrer, son état se lit : un passage n'éteint que ce qu'il a démarré.
   scenario "vert d'emblée, démarrage d'abord" 0 "$vert" 0 0 non
