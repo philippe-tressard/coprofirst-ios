@@ -83,7 +83,8 @@ private final class TransportEnregistreur: ClientTransport, @unchecked Sendable 
 
 extension RelaisPush {
     /// Allumé, et la résidence inventée (au plancher) servie : le parcours se joue.
-    fileprivate static let allumeAuPlancher = RelaisPush(allume: true, depuis: .plancher)
+    static let allumeAuPlancher = RelaisPush(allume: true, depuis: .plancher)
+    fileprivate static let eteint = RelaisPush(allume: false, depuis: .plancher)
 }
 
 /// Une app neuve, la résidence inventée ouverte, l'autorisation donnée.
@@ -94,13 +95,16 @@ private struct AppOuverte {
     let service = ServiceSimule(delai: .zero)
     let centre: CentreSimule
     let reglages: UserDefaults
+    let avertissements = CoffreDAvertissement(CoffreEnMemoire())
 
     init(_ autorisation: AutorisationPush, relais: RelaisPush = .allumeAuPlancher) async {
         let suite = reglagesNeufs()
         reglages = suite
         parcours = Parcours(service: service, connues: InstallationsConnues(reglages: suite))
         centre = CentreSimule(autorisation)
-        push = NotificationsPush(centre: centre, reglages: suite, environnement: .developpement, relais: relais)
+        push = NotificationsPush(
+            centre: centre, reglages: suite, environnement: .developpement, relais: relais,
+            avertissements: avertissements)
         parcours.ouvrir(ServiceSimule.residence)
         await push.attacher(parcours)
     }
@@ -195,7 +199,7 @@ private func jusqua(_ condition: () -> Bool) async {
     #expect(service.appareilsEnregistres(residence).isEmpty, "retiré tant que la session était ouverte")
     #expect(push.abonnements.existant(pour: residence) == nil)
     // Une notification qui arriverait encore ne mène plus à rien.
-    push.touchee(abonnement: abonnement)
+    push.touchee(abonnement.map { AlerteTouchee(abonnement: $0) })
     #expect(parcours.porte.enAttente == nil)
     #expect(!parcours.clocheOuverte)
 }
@@ -207,7 +211,7 @@ private func jusqua(_ condition: () -> Bool) async {
     let app = await AppOuverte(.accordee)
     let parcours = app.parcours
     let push = app.push
-    push.touchee(abonnement: push.abonnements.abonnement(pour: ServiceSimule.residence))
+    push.touchee(AlerteTouchee(abonnement: push.abonnements.abonnement(pour: ServiceSimule.residence)))
     #expect(parcours.clocheOuverte)
 }
 
@@ -218,7 +222,7 @@ private func jusqua(_ condition: () -> Bool) async {
     let push = app.push
     let autre = autreResidence(parcours)
     parcours.ouvrir(ServiceSimule.residence)
-    push.touchee(abonnement: push.abonnements.abonnement(pour: autre))
+    push.touchee(AlerteTouchee(abonnement: push.abonnements.abonnement(pour: autre)))
     #expect(parcours.ouverte == nil, "la résidence change : sa session d'abord")
     #expect(parcours.porte.enAttente?.adresse == autre.adresse)
     #expect(!parcours.clocheOuverte)
@@ -271,8 +275,9 @@ private func jusqua(_ condition: () -> Bool) async {
 @MainActor
 @Test func uneNotificationToucheeAvantLeLancementAttendLApp() async {
     let suite = reglagesNeufs()
-    let push = NotificationsPush(centre: CentreSimule(.accordee), reglages: suite, relais: .allumeAuPlancher)
-    push.touchee(abonnement: push.abonnements.abonnement(pour: ServiceSimule.residence))
+    let push = NotificationsPush(centre: CentreSimule(.accordee), reglages: suite, relais: .allumeAuPlancher,
+        avertissements: CoffreDAvertissement(CoffreEnMemoire()))
+    push.touchee(AlerteTouchee(abonnement: push.abonnements.abonnement(pour: ServiceSimule.residence)))
     let parcours = Parcours(service: ServiceSimule(delai: .zero), connues: InstallationsConnues(reglages: suite))
     parcours.ouvrir(ServiceSimule.residence)
     await push.attacher(parcours)
@@ -290,20 +295,20 @@ private func jusqua(_ condition: () -> Bool) async {
     #expect(push.presentation(abonnement: "inconnu") == [], "une résidence quittée ne sonne plus")
 }
 
-// MARK: - Le relais : éteint par défaut, et la porte de version (#283)
+// MARK: - Le relais : allumé, et la porte de version (#283)
 
-/// 🔴 Éteint tant que Philippe n'a pas allumé le service `notifications_push`
-/// (coprofirst#2875) : l'allumer, c'est changer ce test, dans le lot qui le décide.
-@Test func leRelaisEstEteintParDefaut() {
-    #expect(!RelaisPush.courant.allume, "allumé sans la décision de Philippe (coprofirst#2875)")
+/// Allumé par la décision de Philippe du 25/12/2026 (#318, #809), le service `notifications_push`
+/// l'étant : l'éteindre, c'est changer ce test, dans le lot qui le décide.
+@Test func leRelaisEstAllume() {
+    #expect(RelaisPush.courant.allume)
     #expect(RelaisPush.courant.depuis == .plancher, "le contrat de l'alerte urgente est au plancher (#313)")
 }
 
 @MainActor
 @Test func relaisEteintRienNeSeProposeNiNePart() async {
-    let demandee = await AppOuverte(.nonDemandee, relais: .courant)
+    let demandee = await AppOuverte(.nonDemandee, relais: .eteint)
     #expect(!demandee.push.offreDue, "pas d'offre pour une alerte qui n'arrive pas")
-    let accordee = await AppOuverte(.accordee, relais: .courant)
+    let accordee = await AppOuverte(.accordee, relais: .eteint)
     await accordee.push.residenceOuverte(ServiceSimule.residence)
     await accordee.push.jetonRecu(CentreSimule.jeton)
     #expect(accordee.service.appareilsEnregistres(ServiceSimule.residence).isEmpty)
@@ -346,7 +351,8 @@ private func jusqua(_ condition: () -> Bool) async {
     let residence = ServiceSimule.residence
     await jusqua { !app.service.appareilsEnregistres(residence).isEmpty }
     let eteint = NotificationsPush(
-        centre: app.centre, reglages: app.reglages, environnement: .developpement, relais: .courant)
+        centre: app.centre, reglages: app.reglages, environnement: .developpement, relais: .eteint,
+        avertissements: app.avertissements)
     await eteint.attacher(app.parcours)
     await app.parcours.deconnecter(residence)
     #expect(app.service.appareilsEnregistres(residence).isEmpty, "retiré, relais éteint")

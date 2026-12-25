@@ -14,7 +14,14 @@ final class DelegueApp: NSObject, UIApplicationDelegate, UNUserNotificationCente
         _ application: UIApplication,
         didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        UNUserNotificationCenter.current().delegate = self
+        let centre = UNUserNotificationCenter.current()
+        centre.delegate = self
+        // Aperçus masqués dans les Réglages : la phrase neutre, jamais le texte de l'alerte (#809).
+        centre.setNotificationCategories([
+            UNNotificationCategory(
+                identifier: BanniereDetaillee.categorie, actions: [], intentIdentifiers: [],
+                hiddenPreviewsBodyPlaceholder: TextesPush.sansApercu, options: []),
+        ])
         return true
     }
 
@@ -28,15 +35,14 @@ final class DelegueApp: NSObject, UIApplicationDelegate, UNUserNotificationCente
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        let abonnement = notification.request.content.userInfo[Self.cleAbonnement] as? String
+        let abonnement = notification.request.content.userInfo[BanniereDetaillee.cleAbonnement] as? String
         return await push.presentation(abonnement: abonnement)
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive reponse: UNNotificationResponse
     ) async {
-        let abonnement = reponse.notification.request.content.userInfo[Self.cleAbonnement] as? String
-        await push.touchee(abonnement: abonnement)
+        await push.touchee(AlerteTouchee(reponse.notification.request.content.userInfo))
     }
 
     /// ⌘F, la commande « Rechercher » du système : son action `find:` arrive ici par la chaîne
@@ -44,7 +50,4 @@ final class DelegueApp: NSObject, UIApplicationDelegate, UNUserNotificationCente
     /// l'écran (`RechercheAuClavier.swift`, #223). Dans le corps de la classe : c'est sous
     /// cette forme que sa réception a été tracée au simulateur iPad (23/11/2026).
     @objc func find(_ sender: Any?) { RecherchesMontees.partagees.ouvrirLaDerniere() }
-
-    /// La seule clé de la charge que lit l'app, hors `aps` : l'abonnement (spec push §5).
-    nonisolated static let cleAbonnement = "a"
 }

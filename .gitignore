@@ -27,6 +27,7 @@
 !/project-archive.yml
 !/project-schemas.yml
 !/project-montre.yml
+!/project-avertissement.yml
 !/scripts/
 !/Parite/
 !/Langue/
@@ -37,6 +38,7 @@
 !/CoproFirstTV/
 !/CoproFirstTVTests/
 !/CoproFirstTVUITests/
+!/CoproFirstAvertissement/
 !/CoproFirstWatch/
 !/CoproFirstWatchTests/
 !/CoproFirstWatchUITests/
@@ -58,6 +60,8 @@ xcuserdata/
 *.xcworkspace/
 /CoproFirst/Info.plist
 /CoproFirst/CoproFirst.entitlements
+/CoproFirstAvertissement/Info.plist
+/CoproFirstAvertissement/CoproFirstAvertissement.entitlements
 /CoproFirstTV/Info.plist
 /CoproFirstWatch/Info.plist
 /CoproFirstWatch/CoproFirstWatch.entitlements

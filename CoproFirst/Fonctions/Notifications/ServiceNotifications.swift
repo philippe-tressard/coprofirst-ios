@@ -34,11 +34,12 @@ extension Parcours {
 
 extension ServiceAPI: ServiceNotifications {
     func notifications(_ installation: Installation) async throws -> [NotificationRecue] {
-        let sortie = try await appeler {
-            try await client(installation.adresse).getNotifications()
+        let servie = try await appeler {
+            try await CorpsServi.garder { try await client(installation.adresse).getNotifications() }
         }
-        switch sortie {
-        case .ok(let ok): return try ok.body.json.map(NotificationRecue.init(lue:))
+        switch servie.sortie {
+        case .ok(let ok):
+            return EtiquettesServies(corps: servie.corps).poser(sur: try ok.body.json.map(NotificationRecue.init(lue:)))
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }

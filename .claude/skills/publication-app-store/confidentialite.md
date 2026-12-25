@@ -59,6 +59,7 @@ Les seuls fichiers qui ouvrent une connexion (`URLSession`, `URLRequest`) :
 | `CoproFirst/Session/ServiceAPI.swift` | l'installation choisie | une session HTTP par hôte, éphémère, cookies en mémoire ; depuis la 1.4, chaque requête dit la langue appliquée (`Accept-Language`, `Session/LangueDesReponses.swift`, #546), et la langue choisie au Profil part avec le compte (`patchAuthMe`, `OtherDataTypes`, déjà déclaré) |
 | `CoproFirst/Session/ServiceAPI+Detail.swift` | l'installation choisie | les photos et pièces jointes de `/uploads/`, hors du contrat, par la même session (le logo et les documents passent par le client généré, #345) |
 | `CoproFirst/Session/PreuveAASA.swift` | l'installation choisie | lecture de `/.well-known/apple-app-site-association`, sans cookie |
+| `CoproFirst/Fonctions/Notifications/Push/Avertissement/BanniereDetaillee.swift` | la résidence dont vient l'alerte (#809) | l'extension de notification, à l'arrivée d'une alerte urgente : `GET /appareils/avertissement` par le client généré, le **jeton de lecture** de l'appareil en porteur — il n'ouvre que cette lecture ; session éphémère, sans cookie, 8 s au plus |
 | `CoproFirstWatch/Liaison/ClientDeLaMontre.swift` | la résidence reliée à l'Apple Watch (#226) | `GET /notifications`, et ses pages vues (`POST /telemetry/collect`, #456) si l'iPhone le permet, par le client généré, le jeton de montre en porteur ; session éphémère, sans cookie |
 | `CoproFirstTV/Entree/DecouverteAPI.swift` | l'installation saisie sur l'Apple TV | GET /config par le client généré, session éphémère, sans cookie ni compte |
 | `CoproFirstTV/Appairage/ServiceEcranTV+API.swift`, `CoproFirstTV/Fil/FilDuCompte+API.swift` | l'installation de l'Apple TV | l'appairage (codes tirés par le serveur), puis, avec le jeton « tv » du compte (#443), la LECTURE de ses alertes, de son Fil et de sa Communauté (GET seul) et de leurs photos de `/uploads/` (par l'intercepteur du jeton, vers l'hôte de l'installation seul) — session éphémère, sans cookie ; rien n'est envoyé que le jeton, et, pour la TV d'un compte seule (portée « tv »), ses pages vues (`POST /telemetry/collect`, #456 : `CoproFirstTV/Audience/MesureDeLaTV.swift`) |
@@ -93,6 +94,7 @@ relais de l'éditeur, puis par Apple (§4).
 | les résidences ouvertes (adresse, nom) | réglages (`UserDefaults`) | `CoproFirst/Session/InstallationsConnues.swift` › `private static let cle = "installations-connues"` |
 | Face ID déjà proposé, par résidence | réglages | `CoproFirst/Session/InstallationsConnues.swift` › `reglages.set(true, forKey: "faceid-propose." + installation.hote)` |
 | l'abonnement push, par résidence | réglages | `CoproFirst/Fonctions/Notifications/Push/AbonnementsPush.swift` › `private static let cle = "push-abonnements"` |
+| le jeton de lecture d'une alerte et l'adresse de sa résidence, par abonnement (#809) — jamais la session | Trousseau, sans biométrie, jamais synchronisé, dans le **groupe partagé** avec l'extension de notification, qui n'a que lui dans ses droits ; 60 jours au plus, remplacé à chaque ouverture, effacé à la déconnexion et quand le serveur refuse la session | `CoproFirst/Fonctions/Notifications/Push/Avertissement/FicheDAvertissement.swift` › `static let groupe = "GUX8KASNTG.fr.coprofirst.app.avertissement"` ; `CoproFirst/Session/LectureGardee/ServiceHorsLigne.swift` › `CoffreDAvertissement().oublier(hote: hote)` |
 | la date du report de l'offre de notifications | réglages | `CoproFirst/Fonctions/Notifications/Push/NotificationsPush.swift` › `private static let cleReport = "push-offre-reportee"` |
 | le thème choisi | réglages | `CoproFirst/Fonctions/Profil/ThemeChoisi.swift` › `@AppStorage(ThemeChoisi.cle)` |
 | la dernière lecture de la vitrine, une par langue de l'interface (#592) | cache de l'app | `CoproFirst/Entree/Contenu/Vitrine.swift` › `dossier?.appendingPathComponent(nomDuCache(langue))` ; `CoproFirst/Entree/Contenu/Vitrine.swift` › `case .en: "contenu-vitrine-en.json"` |
@@ -119,6 +121,7 @@ aucune image n'est gardée ni envoyée ; Face ID est vérifié par iOS.
 |---|---|---|
 | `aps-environment` | recevoir les notifications d'APNs | notifications, ci-dessous |
 | `com.apple.developer.usernotifications.time-sensitive` | laisser un avis **urgent** traverser le mode Concentration | Apple apprend qu'un avis est urgent, rien de son contenu |
+| `keychain-access-groups` | l'app laisse à son extension de notification le jeton de lecture d'une alerte, dans un groupe du Trousseau qu'elles sont seules à partager (#809) | aucune donnée ne quitte l'appareil par là ; l'extension n'a pas accès à la session |
 | `com.apple.developer.associated-domains` | ouvrir l'app par un lien du site d'une résidence connue | aucune donnée : iOS lit le fichier d'association chez Apple |
 | `com.apple.security.application-groups` | l'Apple Watch et son widget partagent le résumé de la cloche (`group.fr.coprofirst.app`, #226) | des nombres seulement, sur la montre ; rien ne quitte l'appareil |
 
@@ -138,7 +141,7 @@ version du plancher) :
   `CoproFirst/Fonctions/Notifications/Push/ServiceAppareils.swift` › `jeton: appareil.jeton.hexadecimal.enClair`,
   `CoproFirst/Fonctions/Notifications/Push/AbonnementsPush.swift` › `var generateur = SystemRandomNumberGenerator()`,
   `CoproFirst/Fonctions/Notifications/Push/NotificationsPush.swift` › `guard autorisation == .accordee else { return }`,
-  `CoproFirst/Fonctions/Notifications/Push/RelaisPush.swift` › `static let courant = RelaisPush(allume: false, depuis: .plancher)` ;
+  `CoproFirst/Fonctions/Notifications/Push/RelaisPush.swift` › `static let courant = RelaisPush(allume: true, depuis: .plancher)` ;
 - le jeton ne s'écrit ni dans un journal ni sur le disque :
   `CoproFirst/Fonctions/Notifications/Push/JetonAPNs.swift` › `let hexadecimal: JetonMasque`,
   `Paquets/ClientAPI/Sources/ClientAPI/JetonMasque.swift` › `public static let masque = "‹jeton masqué›"` ;
@@ -147,6 +150,11 @@ version du plancher) :
 - ce qui part chez Apple est composé par le relais, pas par l'app ni par la résidence : le
   texte fixe « Vous avez une nouvelle notification. » et l'abonnement. Ni nom, ni résidence,
   ni objet, ni nombre ;
+- le titre, les pastilles et le début du texte que montre la bannière (#809) ne passent donc
+  pas par Apple : l'extension de l'app les lit sur la résidence, une fois la notification
+  arrivée, et les remet à iOS sur l'appareil. Lecture impossible : la phrase fixe reste ;
+  aperçus masqués dans les Réglages : la phrase fixe aussi
+  (`CoproFirst/Fonctions/Notifications/Push/DelegueApp.swift` › `hiddenPreviewsBodyPlaceholder: TextesPush.sansApercu`) ;
 - pour un avis urgent seulement, la charge porte le niveau *time-sensitive* :
   `project.yml` › `com.apple.developer.usernotifications.time-sensitive: true`.
 
@@ -217,6 +225,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `patchAuthMeOptOutTelemetrie` | `OtherDataTypes` |
 | `deleteAuthMeTelemetrie` | — |
 | `postAppareils` | `DeviceID` |
+| `postAppareilsAbonnementJetonLecture` | `DeviceID` |
 | `postTelemetryCollect` | `ProductInteraction` |
 | `deleteAppareilsAbonnement` | `DeviceID` |
 | `postMontres` | `DeviceID` |
@@ -405,9 +414,9 @@ La description publiée ne vit pas dans App Store Connect seul : elle est versio
 l'étiquette `v1.1.0`. Le texte ci-dessous est celui de la version suivante, corrigé le
 23/11/2026 (#343), à coller à sa soumission (#205), pas avant : les dossiers montrent
 leurs photos et leurs documents sans les joindre (« s'ajoutent depuis le site »,
-`NouvelleAffaireView.swift`), et l'app tient le relais des notifications éteint
-(`RelaisPush.courant`) — ni offre, ni autorisation demandée. La phrase de la 1.1 sur la
-notification générique et l'avis urgent revient quand #318 rallume le relais. La puce
+`NouvelleAffaireView.swift`) ; depuis le 25/12/2026 (#318, #809), le relais des
+notifications est allumé (`RelaisPush.courant`) : la dernière phrase dit ce qui sonne, et
+ce qu'Apple reçoit. La puce
 « Dossiers » (« Affaires » jusqu'au plancher v3.155.0, #667) est celle de la fiche Play
 (coprofirst-android#318), à l'identique : la fiche Play la reprend aussi.
 
@@ -429,7 +438,7 @@ Pour entrer : saisissez l'adresse de votre résidence, scannez le QR code de vot
 
 CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos données restent chez votre résidence.
 
-Confidentialité. CoproFirst se connecte au site de votre résidence, dont vous saisissez l'adresse ou scannez le QR code. Ce que vous y lisez et y écrivez est gardé par votre résidence, pas par l'éditeur de l'application. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; vous pouvez le refuser dans votre profil. Les notifications se lisent dans l'application, sous la cloche : cette version n'en envoie aucune sur l'écran de l'appareil et n'en demande pas l'autorisation.
+Confidentialité. CoproFirst se connecte au site de votre résidence, dont vous saisissez l'adresse ou scannez le QR code. Ce que vous y lisez et y écrivez est gardé par votre résidence, pas par l'éditeur de l'application. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; vous pouvez le refuser dans votre profil. Les notifications se lisent dans l'application, sous la cloche. Si vous l'acceptez, une actualité que votre résidence marque urgente s'affiche aussi sur l'écran de votre appareil, avec le début de son texte, que l'appareil lit auprès de votre résidence : Apple n'en reçoit qu'une phrase générale.
 ```
 <!-- /description -->
 

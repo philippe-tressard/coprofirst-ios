@@ -34,6 +34,7 @@ struct CommunauteView: View {
             }
             .sensoryFeedback(.selection, trigger: etat.onglet)
             .pageVue(CheminDuSite.page(OngletCommunaute.page).map { CheminDuSite.onglet(etat.onglet.rawValue, de: $0) })
+            .ongletDemande(OngletCommunaute.page) { etat.demander($0) }
             .task { await etat.ouvrir(installation, avec: parcours.serviceCommunaute) }
     }
 

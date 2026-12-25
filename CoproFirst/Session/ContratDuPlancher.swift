@@ -17,6 +17,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : le locataire qui emménage, enregistré par le conseil — servi depuis v4.9.0 (contrat 3.19.0).
     static let arrivants = VersionContrat(3, 19, 0)
 
+    /// Au-dessus du plancher : l'alerte lue pour la bannière du téléphone — servi depuis v4.42.0 (contrat 4.17.0).
+    static let avertissement = VersionContrat(4, 17, 0)
+
     /// Au-dessus du plancher : les badges sous chaque bail, et sa date d'entrée facultative — servi depuis v4.28.0 (contrat 3.41.0).
     static let badgesDesBaux = VersionContrat(3, 41, 0)
 

@@ -94,7 +94,7 @@ To get in: enter your residence's address, scan the QR code on your arrival shee
 
 CoproFirst is free software (AGPL-3.0), with no account at the publisher: your data stays with your residence.
 
-Privacy. CoproFirst connects to your residence's website, whose address you enter or whose QR code you scan. What you read and write there is kept by your residence, not by the app's publisher. No advertising, no trackers. As on its website, your residence counts the pages viewed for its visit statistics; you can refuse this in your profile. Notifications are read in the app, under the bell: this version sends none to the device's screen and does not ask for permission.
+Privacy. CoproFirst connects to your residence's website, whose address you enter or whose QR code you scan. What you read and write there is kept by your residence, not by the app's publisher. No advertising, no trackers. As on its website, your residence counts the pages viewed for its visit statistics; you can refuse this in your profile. Notifications are read in the app, under the bell. If you agree, a news item your residence marks as urgent is also shown on your device's screen, with the start of its text, which the device reads from your residence: Apple only receives a general sentence.
 ```
 <!-- /description:en -->
 

@@ -29,8 +29,12 @@ struct LigneNotification: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) { titre; Spacer(minLength: 4); date }
                     VStack(alignment: .leading, spacing: 4) { titre; date }
                 }
-                if notification.urgente {
-                    PastilleTeinte(libelle: TextesNotifications.urgent, badge: "badge-red", compacte: true)
+                if !notification.pastilles.isEmpty {
+                    FlowCapsules {
+                        ForEach(notification.pastilles, id: \.self) {
+                            PastilleTeinte(libelle: $0.texte, badge: $0.teinte, compacte: true)
+                        }
+                    }
                 }
                 texte
                     .font(.subheadline)
@@ -98,6 +102,16 @@ struct ApercuDeLAlerte: View {
 }
 
 extension NotificationRecue {
+    /// Ce que la cloche montre sous le titre : les pastilles servies, et « Urgent » quand aucune ne le
+    /// dit déjà — elles parlent du dossier, qui a pu cesser de l'être depuis l'alerte.
+    var pastilles: [Etiquette] {
+        let servies = etiquettes ?? []
+        guard urgente, !servies.contains(where: { $0.teinte == Self.teinteUrgente }) else { return servies }
+        return [Etiquette(texte: TextesNotifications.urgent, teinte: Self.teinteUrgente)] + servies
+    }
+
+    private static let teinteUrgente = "badge-red"
+
     /// La ligne grisée d'une cloche qui charge.
     static let squelette = NotificationRecue(
         id: 0, type: "",

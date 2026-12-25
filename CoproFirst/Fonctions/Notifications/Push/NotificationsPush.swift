@@ -14,8 +14,10 @@ import UserNotifications
 ///   est allumé et si elle ne fait sonner que l'alerte d'une actualité urgente (`RelaisPush`,
 ///   #283) ; sinon ni offre ni enregistrement ;
 /// - il se RETIRE à la déconnexion (DELETE /appareils/{abonnement}), avant elle ;
-/// - une notification touchée OUVRE la cloche de sa résidence, retrouvée par son seul
-///   abonnement : le détail se lit par l'API (GET /notifications), jamais dans la charge.
+/// - il y laisse un jeton de LECTURE à l'extension de notification (`CoffreDAvertissement`, #809),
+///   qui lit l'alerte et l'affiche en entier, application fermée ;
+/// - une notification touchée OUVRE ce dont parle l'alerte, ou la cloche de sa résidence, retrouvée
+///   par son seul abonnement : la charge d'Apple ne dit rien, l'appareil a lu le reste par l'API.
 ///
 /// Rien de ce qui passe ici ne s'écrit dans un journal : ni le jeton, ni l'abonnement.
 @MainActor @Observable
@@ -24,6 +26,7 @@ final class NotificationsPush {
     private(set) var offreReporteeLe: Date?
     @ObservationIgnored let centre: any CentreNotifications
     @ObservationIgnored let abonnements: AbonnementsPush
+    @ObservationIgnored let avertissements: CoffreDAvertissement
     @ObservationIgnored private let reglages: UserDefaults
     @ObservationIgnored private let environnement: EnvironnementAPNs
     @ObservationIgnored private let relais: RelaisPush
@@ -32,7 +35,7 @@ final class NotificationsPush {
     /// Les hôtes où le jeton courant est enregistré depuis le lancement : une fois chacun.
     @ObservationIgnored private var enregistres: Set<String> = []
     /// Une notification touchée avant que l'app soit prête (lancement à froid).
-    @ObservationIgnored private var toucheeEnAttente: String?
+    @ObservationIgnored private var toucheeEnAttente: AlerteTouchee?
 
     /// Après « Plus tard », l'offre se tait ce nombre de jours.
     static let reportJours = 14
@@ -40,8 +43,10 @@ final class NotificationsPush {
 
     init(
         centre: any CentreNotifications, reglages: UserDefaults = .standard,
-        environnement: EnvironnementAPNs = .courant, relais: RelaisPush = .courant
+        environnement: EnvironnementAPNs = .courant, relais: RelaisPush = .courant,
+        avertissements: CoffreDAvertissement = .init()
     ) {
+        self.avertissements = avertissements
         self.centre = centre
         self.relais = relais
         self.reglages = reglages
@@ -60,9 +65,9 @@ final class NotificationsPush {
         offreReporteeLe = reglages.object(forKey: Self.cleReport) as? Date
         await lireAutorisation()
         await parcours.abonner(self)
-        if let abonnement = toucheeEnAttente {
+        if let alerte = toucheeEnAttente {
             toucheeEnAttente = nil
-            touchee(abonnement: abonnement)
+            touchee(alerte)
         }
     }
 
@@ -79,6 +84,9 @@ final class NotificationsPush {
         guard let reportee = offreReporteeLe else { return true }
         return Date.now.timeIntervalSince(reportee) > Double(Self.reportJours) * 86_400
     }
+
+    /// La résidence ouverte sert la lecture d'une alerte par l'appareil : la bannière en dira le texte.
+    var bannieresDetaillees: Bool { parcours?.ouverte?.sert(.avertissement) ?? false }
 
     /// « Activer » : l'alerte système, puis le jeton si elle est acceptée.
     func activer() async {
@@ -128,14 +136,27 @@ final class NotificationsPush {
             // La cloche reste le chemin de l'information (N9) : on réessaiera à la
             // prochaine ouverture. Rien ne se journalise.
             enregistres.remove(installation.hote)
+            return
         }
+        await prendreLeJetonDeLecture(appareil.abonnement, installation)
     }
 
-    /// Avant la déconnexion : l'appareil se retire, l'abonnement s'oublie — même si le
+    /// Le jeton par lequel l'extension lira l'alerte. Refusé ou en échec, la bannière garde sa phrase
+    /// neutre ; un appareil retiré pendant la demande n'en laisse aucun.
+    private func prendreLeJetonDeLecture(_ abonnement: String, _ installation: Installation) async {
+        guard installation.sert(.avertissement),
+            let fiche = try? await parcours?.service.serviceAppareils?.jetonDeLecture(abonnement, dans: installation),
+            abonnements.existant(pour: installation) == abonnement
+        else { return }
+        avertissements.ranger(fiche, abonnement: abonnement)
+    }
+
+    /// Avant la déconnexion : l'appareil se retire, l'abonnement et le jeton de lecture s'oublient — même si le
     /// serveur ne répond pas (l'installation le purgera, et une notification qui
     /// arriverait encore ne mène plus à rien).
     func retirer(_ installation: Installation) async {
         enregistres.remove(installation.hote)
+        avertissements.oublier(hote: installation.hote)
         guard let abonnement = abonnements.existant(pour: installation) else { return }
         abonnements.oublier(installation)
         try? await parcours?.service.serviceAppareils?.retirerAppareil(abonnement, dans: installation)
@@ -143,19 +164,21 @@ final class NotificationsPush {
 
     // MARK: - La notification reçue, touchée
 
-    /// Une notification touchée : la cloche de SA résidence s'ouvre, par la porte commune
-    /// aux liens (`Parcours.suivre`).
+    /// Une notification touchée : ce dont parle l'alerte lue par l'extension (#809), sinon la cloche de
+    /// SA résidence, par la porte commune aux liens (`Parcours.suivre`).
     /// Un abonnement inconnu (résidence quittée) n'ouvre rien.
-    func touchee(abonnement: String?) {
-        guard let abonnement else { return }
+    func touchee(_ alerte: AlerteTouchee?) {
+        guard let alerte else { return }
         guard let parcours else {
-            toucheeEnAttente = abonnement
+            toucheeEnAttente = alerte
             return
         }
-        guard let installation = installation(de: abonnement) else { return }
-        relire(installation)
+        guard let installation = installation(de: alerte.abonnement) else { return }
+        let destination = Destination.duLien(alerte.lien, dans: installation)
+        relire(installation, lue: destination == nil ? nil : alerte.notification)
         // Jamais de découverte sur une sollicitation : l'abonnement nomme une résidence connue.
-        parcours.suivre(Destination(adresse: installation.adresse, ecran: .notifications), decouvrir: false)
+        parcours.suivre(
+            destination ?? Destination(adresse: installation.adresse, ecran: .notifications), decouvrir: false)
     }
 
     /// Une notification arrivée app ouverte : pour la résidence à l'écran, la cloche se
@@ -174,13 +197,38 @@ final class NotificationsPush {
         return parcours?.connues.liste.first { $0.hote == hote }
     }
 
-    private func relire(_ installation: Installation) {
+    /// Relit la cloche ; `lue` : l'alerte dont le toucher vient d'ouvrir le sujet, comme dans la cloche.
+    private func relire(_ installation: Installation, lue: Int? = nil) {
         guard let parcours else { return }
-        Task { await CompteurNonLues.partage.relire(installation, avec: parcours.serviceNotifications) }
+        Task {
+            if let lue { try? await parcours.serviceNotifications.marquerLue(lue, dans: installation) }
+            await CompteurNonLues.partage.relire(installation, avec: parcours.serviceNotifications)
+        }
     }
 }
 
 extension NotificationsPush: AbonneSession {
     /// La résidence se ferme : l'appareil se retire (`retirer`).
     func residenceFermee(_ installation: Installation) async { await retirer(installation) }
+}
+
+/// Une notification touchée : l'abonnement qu'a posé le relais, et ce que l'extension a lu — rien de
+/// plus si elle n'a pas pu lire.
+struct AlerteTouchee: Hashable, Sendable {
+    let abonnement: String
+    var lien: String?
+    var notification: Int?
+
+    init(abonnement: String, lien: String? = nil, notification: Int? = nil) {
+        self.abonnement = abonnement
+        self.lien = lien
+        self.notification = notification
+    }
+
+    init?(_ charge: [AnyHashable: Any]) {
+        guard let abonnement = charge[BanniereDetaillee.cleAbonnement] as? String else { return nil }
+        self.init(
+            abonnement: abonnement, lien: charge[BanniereDetaillee.cleLien] as? String,
+            notification: charge[BanniereDetaillee.cleNotification] as? Int)
+    }
 }

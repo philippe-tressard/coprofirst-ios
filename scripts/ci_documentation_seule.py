@@ -60,6 +60,7 @@ def autotest() -> bool:
         (".github/workflows/ci.yml",): False,
         (".github/actions/preparer-macos/action.yml",): False,
         ("project.yml",): False,
+        ("project-avertissement.yml",): False,  # l'extension de notification, de même (#809)
         ("project-montre.yml",): False,  # une inclusion de project.yml : avec le build (#675)
         ("LICENSES/LicenseRef-CoproFirst-AppStore.txt",): False,
         (): False,

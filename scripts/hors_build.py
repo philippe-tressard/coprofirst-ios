@@ -52,7 +52,7 @@ DIFF = re.compile(r"git diff --name-only (?!--no-renames )")
 #: `scripts/` adressé en bloc : un nom fabriqué à l'exécution, que la lecture au texte ne suit pas.
 EN_BLOC = re.compile(r"scripts/[\"']?[$*?{\[]|[\"']scripts/?[\"']")
 #: Ce qui se lit avec le build, hors `scripts/` et hors Swift.
-AVEC_LE_BUILD = ("project.yml", "project-archive.yml", "project-schemas.yml", "project-montre.yml", ".swiftlint.yml", "outillage.env")
+AVEC_LE_BUILD = ("project.yml", "project-archive.yml", "project-schemas.yml", "project-montre.yml", "project-avertissement.yml", ".swiftlint.yml", "outillage.env")
 
 #: Un dossier (barre finale) vaut pour tout ce qu'il contient, fichiers à venir compris.
 HORS_BUILD = (

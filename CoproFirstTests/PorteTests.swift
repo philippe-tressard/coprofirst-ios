@@ -77,6 +77,9 @@ private func lien(_ texte: String) throws -> Destination {
     #expect(
         Aiguillage.aiguiller(.page("admin"), pages: pages, visibles: 4) == .onglet(OrdrePages.idFil),
         "une page réservée que le compte ne voit pas")
+    // Le Profil n'est pas une page du menu : dans « Plus », ou en bas de la barre latérale (#809).
+    #expect(Aiguillage.aiguiller(.page("profil"), pages: pages, visibles: 4) == .onglet(Aiguillage.idPlus))
+    #expect(Aiguillage.aiguiller(.page("profil"), pages: pages, visibles: .max) == .onglet("profil"))
     #expect(Aiguillage.aiguiller(.connexion, pages: pages, visibles: 4) == .onglet(OrdrePages.idFil))
 }
 
