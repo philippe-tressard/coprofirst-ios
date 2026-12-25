@@ -34,6 +34,7 @@ rendu la rappelle, sans rien juger.
 `--etiqueter` pose et pousse l'étiquette annotée `vX.Y.Z` sur ce commit, et seulement si
 tout est vert — la déclaration relue juste avant : déclarer, puis étiqueter, puis soumettre
 (la CI du serveur refuse toute étiquette de l'app qu'il ne déclare pas, coprofirst#4008).
+Une poussée refusée ne laisse pas d'étiquette au poste : celle de ce passage se retire (#796).
 Rien ne se soumet ici : la soumission reste le geste de Philippe (skill
 `publication-app-store`).
 
@@ -47,12 +48,15 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import functools
 import json
+import os
 import plistlib
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
@@ -75,10 +79,10 @@ CONFIRMATIONS = {
 }
 
 
-def lancer(*commande: str) -> tuple[int, str]:
+def lancer(*commande: str, ou: pathlib.Path = RACINE, env: dict[str, str] | None = None) -> tuple[int, str]:
     """(code, sortie) ; une commande introuvable : code 127."""
     try:
-        fini = subprocess.run(commande, cwd=RACINE, capture_output=True, text=True, check=False)
+        fini = subprocess.run(commande, cwd=ou, env=env, capture_output=True, text=True, check=False)
     except OSError as erreur:
         return 127, str(erreur)
     return fini.returncode, (fini.stdout + fini.stderr).strip()
@@ -187,14 +191,22 @@ def juger_declaration(etiquette: str, sha: str) -> tuple[str, str]:
 
 
 def etiqueter(etiquette: str, sha: str, relire=juger_declaration, faire=lancer) -> tuple[int, str]:
-    """Pose et pousse l'étiquette, la déclaration RELUE juste avant : le simulateur a joué depuis."""
+    """Pose et pousse l'étiquette, la déclaration RELUE juste avant : le simulateur a joué depuis.
+    Poussée refusée : l'étiquette posée ici se retire du poste, sinon la relance échouerait dessus (#796).
+    Une étiquette d'avant ce passage ne se touche pas : `git tag -a` la refuse, et l'on s'arrête là."""
     etat, detail = relire(etiquette, sha)
     if etat != OK:
         return (1 if etat == ROUGE else 2), f"{etat} étiquette {etiquette} non posée : {detail}"
     code, texte = faire("git", "tag", "-a", etiquette, sha, "-m", f"Version {etiquette[1:]} soumise (contrôle #205)")
+    if code != 0:
+        return 1, f"❌ étiquette : {texte}"
+    code, texte = faire("git", "push", "origin", etiquette)
     if code == 0:
-        code, texte = faire("git", "push", "origin", etiquette)
-    return (0, f"Étiquette {etiquette} posée et poussée.") if code == 0 else (1, f"❌ étiquette : {texte}")
+        return 0, f"Étiquette {etiquette} posée et poussée."
+    retrait, erreur = faire("git", "tag", "-d", etiquette)
+    suite = (f"{etiquette} retirée du poste : relancer `--etiqueter` une fois le refus levé." if retrait == 0 else
+             f"{etiquette} reste au poste ({erreur}) : `git tag -d {etiquette}` avant de relancer.")
+    return 1, f"❌ étiquette non poussée : {texte}\n{suite}"
 
 
 def verdict(etapes: list[tuple[str, str, str]]) -> int:
@@ -276,6 +288,57 @@ def etapes(confirmees: set[str], commit_archive: str | None = None,
     return faites, etiquette, sha
 
 
+def autotest_poussee() -> list[str]:
+    """Une poussée refusée, dans un dépôt jetable et son distant, par les vraies commandes git (#796)."""
+    rate, nom, accord = [], "v9.9.9", lambda *_: (OK, "x")
+    # Sous le hook de commit, GIT_DIR et GIT_INDEX_FILE désignent CE dépôt : rien n'en passe.
+    env = {c: v for c, v in os.environ.items() if not c.startswith("GIT_")}
+    env |= {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    env |= {f"GIT_{qui}_{quoi}": v for qui in ("AUTHOR", "COMMITTER")
+            for quoi, v in (("NAME", "autotest"), ("EMAIL", "autotest@example.com"))}
+    with tempfile.TemporaryDirectory() as dossier:
+        distant, clone = pathlib.Path(dossier, "distant.git"), pathlib.Path(dossier, "clone")
+        faire = functools.partial(lancer, ou=clone, env=env)
+
+        def git(*mots: str) -> str:
+            code, texte = faire("git", *mots)
+            if code != 0:
+                rate.append(f"dépôt jetable : git {' '.join(mots)} → {texte}")
+            return texte
+
+        def lues() -> tuple[str, str]:
+            return git("tag", "-l"), git("ls-remote", "--tags", "--refs", "origin")
+
+        clone.mkdir()
+        git("init", "-q", "--bare", str(distant))
+        git("init", "-q")
+        git("remote", "add", "origin", str(distant))
+        for sujet in ("un", "deux"):
+            git("commit", "-q", "--allow-empty", "-m", sujet)
+        ancien, sha = git("rev-parse", "HEAD~1"), git("rev-parse", "HEAD")
+        git("tag", "-a", "v9.9.8", ancien, "-m", "posée avant")
+        crochet = distant / "hooks" / "pre-receive"
+        crochet.parent.mkdir(exist_ok=True)
+        crochet.write_text("#!/bin/sh\necho 'refus du distant' >&2\nexit 1\n", encoding="utf-8")
+        crochet.chmod(0o755)
+
+        code, texte = etiqueter(nom, sha, accord, faire)
+        if code != 1 or "refus du distant" not in texte or "retirée" not in texte:
+            rate.append(f"poussée refusée : le refus et le retrait se disent, {code} {texte}")
+        if lues() != ("v9.9.8", ""):
+            rate.append(f"poussée refusée : l'étiquette posée part, elle seule — {lues()}")
+        # Une étiquette d'avant ce passage reste, sur son commit, que la poussée soit refusée ou non.
+        avant = git("rev-parse", "v9.9.8")
+        code, texte = etiqueter("v9.9.8", sha, accord, faire)
+        if code != 1 or "retirée" in texte or git("rev-parse", "v9.9.8") != avant:
+            rate.append(f"étiquette d'avant : elle ne se touche pas, {code} {texte}")
+        crochet.unlink()
+        code, texte = etiqueter(nom, sha, accord, faire)
+        if code != 0 or f"refs/tags/{nom}" not in lues()[1] or git("rev-list", "-n", "1", nom) != sha:
+            rate.append(f"refus levé : la relance pose et pousse, {code} {texte}")
+    return rate
+
+
 def autotest() -> int:
     """Un contrôle qui ne refuse rien ne prouve rien : chaque cas dans les deux sens."""
     rate = []
@@ -329,10 +392,11 @@ def autotest() -> int:
         code, _ = etiqueter("v1.5.0", a, lambda *_: (etat, "x"), lambda *c: (jouees.append(c), (0, ""))[1])
         if (code, len(jouees)) != (attendu, commandes):
             rate.append(f"étiquette sur {etat} : sortie {code}, {len(jouees)} commandes")
+    rate += autotest_poussee()
     code, texte = etiqueter("v1.5.0", a, lambda *_: (OK, "x"),
-                            lambda *c: (1, "refusé par origin") if c[1] == "push" else (0, ""))
-    if code != 1 or "refusé par origin" not in texte:
-        rate.append(f"poussée refusée : son erreur est attendue, {code} {texte}")
+                            lambda *c: (0, "") if "-a" in c else (1, f"refus de {c[1]}"))
+    if code != 1 or "refus de push" not in texte or "refus de tag" not in texte or "retirée" in texte:
+        rate.append(f"retrait refusé : les deux erreurs sont attendues, {code} {texte}")
     for etats, attendu in [([OK, OK], 0), ([OK, INCONNU], 2), ([INCONNU, ROUGE], 1), ([], 2)]:
         if verdict([("x", e, "") for e in etats]) != attendu:
             rate.append(f"verdict {etats} : {attendu} attendu")
