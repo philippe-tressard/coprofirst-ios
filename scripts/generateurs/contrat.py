@@ -114,6 +114,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "nomDuLot": ("v4.30.0", "le nom d'un lot par sa porte ou sa place, plus par le numéro de l'acte", ()),
     # « Ma fiche » de Mes lots & accès (coprofirst#4026, #792) : la sienne, et son PDF.
     "maFiche": ("v4.38.0", "sa propre fiche et son PDF", ("/ma-fiche", "/ma-fiche/pdf")),
+    # « Où se trouve mon lot » (coprofirst#3990, #747) : le plan de l'étage de ses lots, voisins muets. Au
+    # contrat 4.12.0, le premier à servir les portions et la pièce partagée — comme l'app Android.
+    "mesNiveaux": ("v4.37.0", "le plan de l'étage de ses lots", ("/plan/mes-niveaux",)),
 }
 
 
