@@ -40,11 +40,15 @@ extension LancementSimule {
     }
 
     /// `-push-touchee` : une notification de la résidence inventée, touchée — comme si
-    /// l'appareil y était enregistré d'un passage précédent.
+    /// l'appareil y était enregistré d'un passage précédent. Suivie d'un chemin du site
+    /// (`-push-touchee /idees`), la bannière détaillée que l'extension aurait lue (#809).
     @MainActor
     static func toucherNotification(_ arguments: [String], _ push: NotificationsPush) {
         guard arguments.contains("-api-simulee"), arguments.contains("-push-touchee") else { return }
-        push.touchee(AlerteTouchee(abonnement: push.abonnements.abonnement(pour: ServiceSimule.residence)))
+        push.touchee(
+            AlerteTouchee(
+                abonnement: push.abonnements.abonnement(pour: ServiceSimule.residence),
+                lien: argument("-push-touchee", arguments).flatMap { $0.hasPrefix("/") ? $0 : nil }))
     }
 }
 #endif

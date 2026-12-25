@@ -17,7 +17,7 @@ import Foundation
 /// le contrat qu'elle sert (`1.15.0` la demande au thème sombre, `1.14.0` non — #70) ;
 /// `-lien <adresse>` : un lien universel reçu au lancement (#18) ;
 /// `-push non-demandee|refusee` : l'autorisation des notifications (accordée sinon),
-/// et `-push-touchee` : une notification de la résidence touchée au lancement (#17) ;
+/// et `-push-touchee [/chemin]` : une notification de la résidence touchée au lancement (#17, #809) ;
 /// `-avis-durable` : l'avis qui suit un geste ne se retire pas de lui-même (#123) ;
 /// `-notifications <nombre>` : le volume de la cloche, et `-panne-suppression <rang>` : la
 /// suppression groupée de ce rang perd le réseau (#118) ;

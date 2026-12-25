@@ -183,6 +183,8 @@ private struct AppAvecAccord {
     app.push.touchee(AlerteTouchee(abonnement: abonnement, lien: "/annuaire", notification: 7))
     #expect(!parcours.clocheOuverte)
     #expect(parcours.onglet == "annuaire" || parcours.ouverteDansPlus == "annuaire")
+    app.push.touchee(AlerteTouchee(abonnement: abonnement, lien: "/profil"))
+    #expect(parcours.onglet == Aiguillage.idPlus && parcours.ouverteDansPlus == "profil")
     app.push.touchee(AlerteTouchee(abonnement: abonnement, lien: "https://ailleurs.example.com/tickets/3"))
     #expect(parcours.clocheOuverte, "un lien d'un autre hôte ne mène qu'à la cloche")
 }
