@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import Foundation
+
+extension Destination {
+    /// L'écran de l'app qu'ouvre une alerte de la cloche (#809) : son `lien` servi, un chemin du
+    /// site (`utils/liens.py` : `/tickets/34`, `/sondages/12`, `/espace-cs/reporting`…), lu par la
+    /// lecture commune (`LienUniversel`). `nil` quand l'app n'a pas l'écran, ou sans lien.
+    ///
+    /// Une page du menu s'ouvre même si son élément n'a pas d'adresse dans l'app : `/sondages/12`
+    /// mène à la Communauté. Ce qui n'est à aucune page (`/annonces`, `/profil`) ne s'ouvre pas
+    /// dans Safari intégré : il ne partage pas la session de l'app, on y lirait la connexion.
+    static func deLAlerte(_ alerte: NotificationRecue, dans installation: Installation) -> Destination? {
+        guard let lien = alerte.lien, !lien.isEmpty,
+            let url = URL(string: lien, relativeTo: installation.adresse)?.absoluteURL,
+            // `//ailleurs.example` ou une adresse entière : jamais un autre hôte que la résidence.
+            let lue = LienUniversel.destination(url), lue.adresse == installation.adresse
+        else { return nil }
+        switch lue.ecran {
+        case .affaire, .page: return lue
+        case .navigateur: return page(url).map { Destination(adresse: lue.adresse, ecran: $0) }
+        case .accueil, .element, .notifications, .connexion: return nil
+        }
+    }
+
+    /// `/espace-cs/reporting`, `/prestataires/contrats`, `/sondages/12` : la page du premier
+    /// segment, et son onglet s'il est un de ceux du site (`OngletsDuSite`).
+    private static func page(_ url: URL) -> Ecran? {
+        let segments = url.path().split(separator: "/").map(String.init)
+        guard let premier = segments.first, let id = LienUniversel.idDeLaPage(route: "/" + premier) else { return nil }
+        let demande = segments.dropFirst().first
+        let onglet = OngletsDuSite.parPage[id]?.first { $0.id == demande }
+        return .page(id, onglet: onglet?.id)
+    }
+}

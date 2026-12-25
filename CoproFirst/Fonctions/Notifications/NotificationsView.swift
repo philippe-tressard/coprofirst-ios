@@ -11,7 +11,8 @@ import SwiftUI
 /// haut à gauche dès qu'une alerte attend ; « Supprimer les lues » en tête de la liste
 /// dès qu'il y en a une (10/11/2026 : « il faut supprimer les lues », #53) ; « Modifier »
 /// en haut à droite, qui permet de choisir plusieurs alertes et de les supprimer. Le
-/// balayage reste un raccourci, et un toucher marque lu.
+/// balayage reste un raccourci. Un toucher marque lu et ouvre ce dont parle l'alerte (#809) ;
+/// quand l'app n'en a pas l'écran, il déplie son texte.
 struct NotificationsView: View {
     let installation: Installation
     /// Ouverte par la cloche : un bouton « OK » la referme.
@@ -24,6 +25,8 @@ struct NotificationsView: View {
     @State private var aConfirmer: SuppressionDemandee?
     @State private var modeEdition = EditMode.inactive
     @State private var selection: Set<Int> = []
+    /// Les alertes sans écran à ouvrir dont le texte est montré en entier.
+    @State private var depliees: Set<Int> = []
     @State private var supprimees = 0
     @State private var avis = AvisDuGeste()
 
@@ -32,7 +35,7 @@ struct NotificationsView: View {
     var body: some View {
         List(selection: $selection) {
             if etat.phase == .chargement {
-                Section { ForEach(0..<4, id: \.self) { _ in LigneNotification(notification: Self.squelette) } }
+                Section { ForEach(0..<4, id: \.self) { _ in LigneNotification(notification: .squelette) } }
                     .redacted(reason: .placeholder)
             } else {
                 if !enEdition { OffrePush() }
@@ -111,19 +114,51 @@ struct NotificationsView: View {
         }
     }
 
-    /// Hors édition, un toucher marque lu ; en édition, il choisit (la liste s'en charge).
+    /// Hors édition, un toucher ouvre ; en édition, il choisit (la liste s'en charge). L'appui
+    /// long montre le texte entier d'une alerte qui s'ouvre ailleurs, et les gestes du balayage.
     @ViewBuilder
     private func ligne(_ notification: NotificationRecue) -> some View {
         if enEdition {
             LigneNotification(notification: notification)
         } else {
+            let destination = Destination.deLAlerte(notification, dans: installation)
             Button {
-                Task { await marquerLue(notification) }
+                ouvrir(notification, destination)
             } label: {
-                LigneNotification(notification: notification)
+                LigneNotification(
+                    notification: notification, ouvre: destination != nil,
+                    entiere: depliees.contains(notification.id))
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                if !notification.lue {
+                    Button(TextesNotifications.marquerLu, systemImage: "envelope.open") {
+                        Task { await marquerLue(notification) }
+                    }
+                }
+                Button(TextesNotifications.supprimer, systemImage: "trash", role: .destructive) {
+                    aConfirmer = .une(notification)
+                }
+            } preview: {
+                ApercuDeLAlerte(notification: notification, palette: palette)
+            }
         }
+    }
+
+    /// Lue d'abord ; puis l'écran, par la porte commune — une fois la feuille refermée, sinon la
+    /// feuille d'une affaire se présenterait pendant que celle-ci s'en va, et se perdrait.
+    private func ouvrir(_ notification: NotificationRecue, _ destination: Destination?) {
+        Task { await marquerLue(notification) }
+        guard let destination else {
+            withAnimation(.snappy) { _ = depliees.formSymmetricDifference([notification.id]) }
+            return
+        }
+        guard enFeuille else {
+            parcours.suivre(destination, decouvrir: false)
+            return
+        }
+        parcours.porte.apresLaCloche = destination
+        fermer()
     }
 
     @ToolbarContentBuilder
@@ -260,12 +295,6 @@ struct NotificationsView: View {
     private var confirmationPresentee: Binding<Bool> {
         Binding(get: { aConfirmer != nil }, set: { if !$0 { aConfirmer = nil } })
     }
-
-    private static let squelette = NotificationRecue(
-        id: 0, type: "",
-        titre: "Une alerte de la résidence",  // langue : squelette masqué (redacted), jamais lu
-        corps: "Son texte se charge, sur deux lignes.",  // langue : squelette masqué (redacted), jamais lu
-        lue: true, urgente: false, creeLe: .now)
 }
 
 /// Le nombre de non lues sous le titre (iOS 26, `navigationSubtitle`) ; avant, le
@@ -279,60 +308,6 @@ private struct SousTitreNonLues: ViewModifier {
         } else {
             content
         }
-    }
-}
-
-/// Une alerte : le point des non lues, le titre, « Urgent », le texte et l'heure.
-private struct LigneNotification: View {
-    let notification: NotificationRecue
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Circle()
-                .fill(notification.lue ? Color.clear : palette.primary)
-                .frame(width: 9, height: 9)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) { titre; Spacer(minLength: 4); date }
-                    VStack(alignment: .leading, spacing: 4) { titre; date }
-                }
-                Text(TexteDuSite.riche(notification.corps))
-                    .font(.subheadline)
-                    .foregroundStyle(palette.textMuted)
-                    .tint(palette.primary)
-            }
-        }
-        .padding(.vertical, 6)
-        .opacity(notification.lue ? 0.7 : 1)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(notification.lue ? "" : "Non lue")
-        .accessibilityHint(notification.lue ? "" : TextesNotifications.marquerLu)
-    }
-
-    private var titre: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(notification.titre)
-                .font(.body.weight(notification.lue ? .regular : .semibold))
-                .foregroundStyle(palette.text)
-            if notification.urgente {
-                Text(TextesNotifications.urgent)
-                    .font(.caption.weight(.bold))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .foregroundStyle(palette.danger)
-                    .background(palette.dangerFond, in: .capsule)
-            }
-        }
-    }
-
-    private var date: some View {
-        Text(notification.quand())
-            .font(.caption)
-            .monospacedDigit()
-            .foregroundStyle(palette.textMuted)
     }
 }
 

@@ -17,15 +17,18 @@ enum BoiteSimulee {
             NotificationRecue(
                 id: 5, type: "ticket", titre: "Votre dossier avance",
                 corps: "<p>Le dossier <strong>« Fuite au 3ème étage »</strong> est passé chez le prestataire.</p>",
-                lue: false, urgente: false, creeLe: il(1.5)),
+                lue: false, urgente: false, creeLe: il(1.5), lien: "/tickets/41"),
             NotificationRecue(
                 id: 4, type: "publication", titre: "Coupure d'eau jeudi matin",
-                corps: "<p>L'eau sera coupée de 8 h à 11 h dans les bâtiments A et B.</p>",
+                // Plus de trois lignes, et sans lien : la seule dont le toucher déplie le texte (#809).
+                corps: "<p>L'eau sera coupée de 8 h à 11 h dans les bâtiments A et B. Pensez à remplir une "
+                    + "carafe la veille, à fermer vos robinets avant de partir et à laisser couler l'eau "
+                    + "quelques minutes à la reprise, le temps qu'elle redevienne claire.</p>",
                 lue: false, urgente: true, creeLe: il(5)),
             NotificationRecue(
                 id: 3, type: "sondage", titre: "Nouveau sondage",
                 corps: "<p>Quel jour pour la fête des voisins ? Votre avis compte.</p>",
-                lue: true, urgente: false, creeLe: il(30)),
+                lue: true, urgente: false, creeLe: il(30), lien: "/sondages/12"),
             NotificationRecue(
                 id: 2, type: "compte", titre: "Compte validé",
                 corps: "<p>Le conseil syndical a validé votre compte. Bienvenue !</p>",
