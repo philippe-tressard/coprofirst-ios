@@ -16,12 +16,16 @@ final class ApercusSaisieUITests: XCTestCase {
         let modifier = app.elementAcces("profil.modifierIdentite")
         XCTAssertTrue(modifier.apparait(), "le Profil, une fois le compte lu")
         Attente.repeter(auPlus: 6, tantQue: !modifier.isHittable) { app.swipeUp() }
-        app.toucher(modifier)
+        // Deux rouges distincts (#788, run 51702908685) : la feuille restée fermée se dit ici, l'arbre au
+        // journal ; ouverte SANS le nom, à la ligne d'après.
+        let titre = app.elementAcces("profil.identite.titre")
+        app.toucher(modifier, jusqua: titre)
+        let nom = app.elementAcces("profil.identite.nom-affiche")
         XCTAssertTrue(
             app.elementDisant("profil.identite.nom-affiche", "Résident EXEMPLE").apparait(),
-            "le nom servi avec le compte, d'emblée")
+            "la feuille est ouverte, sans le nom servi avec le compte, d'emblée — lu : "
+                + (nom.exists ? "« \(nom.label) »" : "aucune ligne « Nom affiché »"))
         // #411 : le titre dans le contenu, entier — la barre le tronquait en « Informations… ».
-        let titre = app.elementAcces("profil.identite.titre")
         XCTAssertEqual(titre.label, "Informations personnelles", "le titre de la feuille, entier")
         XCTAssertFalse(app.navigationBars.staticTexts["Informations personnelles"].exists, "aucun titre dans la barre")
         let prenom = app.elementAcces("profil.identite.prenom")
@@ -41,9 +45,8 @@ final class ApercusSaisieUITests: XCTestCase {
         app.toucherLOnglet(ongletAnnuaire, jusqua: ajouter)
         XCTAssertTrue(ajouter.apparait(), "le conseil")
         Attente.repeter(auPlus: 8, tantQue: !ajouter.isHittable) { app.swipeUp() }
-        app.toucher(ajouter)
         let prenom = app.elementAcces("cs.feuille.prenom")
-        XCTAssertTrue(prenom.apparait(), "la feuille d'une fiche neuve")
+        app.toucher(ajouter, jusqua: prenom)
         app.saisir("Camille", dans: prenom)
         let nom = app.elementAcces("cs.feuille.nom")
         app.saisir("Exemple", dans: nom)

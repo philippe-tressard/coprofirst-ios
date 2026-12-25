@@ -87,8 +87,8 @@ final class PrestatairesUITests: XCTestCase {
         // Deux dépliages (#384) : l'exercice, puis l'avis — chacun jusqu'à son état.
         app.deplier(app.elementAcces("avis.exercice.2025"), essais: Self.loin)
         app.deplier(app.elementAcces("avis.9"), essais: Self.loin)
-        app.toucher(app.elementAcces("avis.9.modifier"), essais: Self.loin)
-        XCTAssertTrue(app.navigationBars["Modifier cet avis"].apparait())
+        app.toucher(
+            app.elementAcces("avis.9.modifier"), jusqua: app.navigationBars["Modifier cet avis"], essais: Self.loin)
         XCTAssertTrue(app.elementAcces("avis.affaire.retenue").apparait(), "son affaire, retenue")
         let neutre = app.elementAcces("avis.etat.neutre")
         // Au très grand texte, les états sont sous le pli : on DESCEND seulement — remonter

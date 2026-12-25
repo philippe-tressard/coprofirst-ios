@@ -339,7 +339,7 @@ seule la CI le dit.
    interrupteur ni un envoi, sauf l'« Enregistrer » d'une feuille, que `BoutonsFeuille` retire pendant
    l'envoi (#685). Une CARTE qui ouvre sa fiche (Fil, dossier, annonce) ne se touche que
    par lui, jusqu'à ce que montre la fiche ; une alerte à choisir, jusqu'au compte du bouton
-   « Supprimer (n) » : le juge refuse leur toucher nu (#788). Le CHOIX d'un menu se fait par `app.choisir(choix, dans: menu, jusqua: effet)`
+   « Supprimer (n) », un bouton de page qui ouvre une feuille jusqu'à ce qu'elle montre : le juge refuse leur toucher nu (#788). Le CHOIX d'un menu se fait par `app.choisir(choix, dans: menu, jusqua: effet)`
    (`ChoixDuMenu.swift`) : il retouche un choix sans effet et rouvre un menu refermé, pour un menu qui
    ne propose que ce qui n'est pas pris ; le juge refuse tout autre toucher de ce menu (#685). Une aide `ouvrir…` ne finit pas par un geste nu, même suivi d'un
    `XCTAssert…` de son effet : le juge (`scripts/touchers_onglets.py`) la refuse, un menu y est

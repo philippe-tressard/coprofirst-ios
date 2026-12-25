@@ -62,9 +62,8 @@ final class HistoriqueUITests: XCTestCase {
     func testLeConseilCorrigeSaSuiteDepuisLHistorique() throws {
         let app = ouvrirLAffaire()
 
-        app.toucher(app.elementAcces("affaire.suite"))
         let texte = app.elementAcces("suite.texte")
-        XCTAssertTrue(texte.apparait())
+        app.toucher(app.elementAcces("affaire.suite"), jusqua: texte)
         app.saisir("Le plombier est passé.", dans: texte)
         app.toucher(app.elementAcces("suite.enregistrer"))
         XCTAssertTrue(entree("Le plombier est passé.", dans: app).apparait(), "la suite rejoint l'Historique")
@@ -146,7 +145,7 @@ final class HistoriqueUITests: XCTestCase {
     @MainActor
     func testUneCorrectionQueLAffaireNAPasSuivieSeDitEtProposeLEtat() throws {
         let app = ouvrirLAffaire()
-        app.toucher(app.elementAcces("affaire.suite"))
+        app.toucher(app.elementAcces("affaire.suite"), jusqua: app.elementAcces("suite.etat"))
         choisirLEtat("Résolu", dans: app)
         app.toucher(app.elementAcces("suite.enregistrer"))
         XCTAssertTrue(entree("Chez le syndic →\u{00A0}Résolu", dans: app).apparait(), "la Suite plus récente")

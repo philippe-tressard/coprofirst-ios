@@ -59,9 +59,9 @@ final class HorsLigneUITests: XCTestCase {
     func testSeDeconnecterHorsLigneNeLaissePlusRienALire() throws {
         let app = lancer("gardee")
         let pastille = element(app, "pastille.residence")
-        app.toucher(pastille)
+        // Se déconnecter reste possible sans réseau : la feuille de la résidence l'offre.
         let sortir = element(app, "residence.deconnecter")
-        XCTAssertTrue(sortir.apparait(), "se déconnecter reste possible sans réseau")
+        app.toucher(pastille, jusqua: sortir)
         app.toucher(sortir)
         // La feuille d'action expose son bouton deux fois (feuille et menu) : le premier.
         let confirmer = element(app, "sortie.confirmer")

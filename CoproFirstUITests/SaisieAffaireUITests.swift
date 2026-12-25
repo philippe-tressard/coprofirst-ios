@@ -32,9 +32,8 @@ final class SaisieAffaireUITests: XCTestCase {
     }
 
     private func nouvelle(_ app: XCUIApplication, categorie: String) {
-        app.toucher(el(app, "affaires.nouvelle"))
         let vignette = el(app, "nouvelle.categorie.\(categorie)")
-        XCTAssertTrue(vignette.apparait())
+        app.toucher(el(app, "affaires.nouvelle"), jusqua: vignette)
         // Choisir est idempotent : repris jusqu'à la vignette retenue (#282).
         app.toucher(vignette, jusqua: app.elementRetenu("nouvelle.categorie.\(categorie)"))
     }
@@ -78,8 +77,7 @@ final class SaisieAffaireUITests: XCTestCase {
     func testLaGrilleEtLaPhraseSuiventCeQueLeServeurPermet() throws {
         for (arguments, duConseil) in [(["-compte", "resident"], false), ([String](), true)] {
             let app = lancer(arguments)
-            app.toucher(el(app, "affaires.nouvelle"))
-            XCTAssertTrue(el(app, "nouvelle.categorie.panne").apparait(), "la grille est servie")
+            app.toucher(el(app, "affaires.nouvelle"), jusqua: el(app, "nouvelle.categorie.panne"))
             // La grille est posée : « Actualité », sa première vignette, y est ou n'y est pas.
             XCTAssertEqual(el(app, "nouvelle.categorie.actualite").exists, duConseil, "réservée au conseil")
             XCTAssertTrue(app.amener(el(app, "nouvelle.depuisLeSite")))
@@ -94,8 +92,7 @@ final class SaisieAffaireUITests: XCTestCase {
     /// la saisie ; le lieu posé par défaut se dit en clair, nommé par le serveur.
     func testQuiLaLiraEtLeLieuSontServis() throws {
         let app = lancer()
-        app.toucher(el(app, "affaires.nouvelle"))
-        XCTAssertTrue(el(app, "nouvelle.categorie.panne").apparait())
+        app.toucher(el(app, "affaires.nouvelle"), jusqua: el(app, "nouvelle.categorie.panne"))
         XCTAssertTrue(app.amener(el(app, "nouvelle.quiLaLira")))
         XCTAssertTrue(lu(app, "nouvelle.quiLaLira", contient: "catégorie choisie"), "rien à demander sans catégorie")
         let panne = el(app, "nouvelle.categorie.panne")

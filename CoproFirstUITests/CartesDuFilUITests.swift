@@ -39,8 +39,8 @@ final class CartesDuFilUITests: XCTestCase {
         }
         XCTAssertTrue(bulle(501, "Vous"), "est_auteur servi : la bulle du compte")
         XCTAssertTrue(bulle(502, "Le conseil syndical"), "auteur_nom servi")
-        app.toucher(app.elementAcces("affaire.repondre"))
         let texte = app.elementAcces("repondre.texte")
+        app.toucher(app.elementAcces("affaire.repondre"), jusqua: texte)
         app.saisirAuFocus("Merci, je contourne la zone.", dans: texte)
         app.toucher(app.elementAcces("repondre.envoyer"))
         XCTAssertTrue(app.elementAcces("affaire.repondre").apparait(), "la feuille se referme")
@@ -86,9 +86,8 @@ final class CartesDuFilUITests: XCTestCase {
         XCTAssertFalse(app.elementAcces("affaire.repondre").exists, "le conseil ne répond pas, il suit")
         XCTAssertTrue(app.elementAcces("affaire.message.503").exists, "la note interne, au conseil")
 
-        app.toucher(suite)
         let texte = app.elementAcces("suite.texte")
-        XCTAssertTrue(texte.apparait())
+        app.toucher(suite, jusqua: texte)
         app.saisir("Le plombier est passé.", dans: texte)
         app.toucher(app.elementAcces("suite.enregistrer"))
         let ajoutee = app.descendants(matching: .any)
