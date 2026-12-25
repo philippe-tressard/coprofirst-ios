@@ -57,6 +57,29 @@ extension XCUIApplication {
         toucher(elementAcces("affaire.modifier"), jusqua: buttons["modifier.enregistrer"], file: file, line: line)
     }
 
+    /// `nil` tant que rien n'a changé dans la feuille « Modifier » (« Enregistrer » inactif) ; sinon l'`etape`
+    /// où c'est arrivé et ce que la feuille porte alors. Lue après CHAQUE geste qui ne doit rien changer :
+    /// une seule lecture, tous les gestes faits, ne disait ni lequel ni quoi (main 8feda83, 24/12/2026, #776).
+    @MainActor
+    func modificationChangee(_ etape: String) -> String? {
+        let enregistrer = buttons["modifier.enregistrer"]
+        guard enregistrer.isEnabled else { return nil }
+        // Relu : un état vrai une seule fois serait une lecture fausse, pas un changement.
+        let relu = enregistrer.isEnabled
+        var champs: [String] = []
+        func lire(_ element: XCUIElementSnapshot) {
+            let id = element.identifier
+            if id.hasPrefix("nouvelle.categorie.") {
+                if element.isSelected { champs.append("\(id) retenue") }
+            } else if id.hasPrefix("modifier.") {
+                champs.append("\(id) = « \(element.value ?? element.label) »")
+            }
+            element.children.forEach(lire)
+        }
+        if let arbre = try? snapshot() { lire(arbre) } else { champs = ["feuille illisible"] }
+        return "la feuille a changé \(etape) (relu actif : \(relu)) — \(champs.joined(separator: " ; "))"
+    }
+
     /// Le × du prestataire `id` dans la feuille « Modifier », JUSQU'À « Enregistrer » devenu actif —
     /// le seul toucher de `modifier.prestataire.<id>.retirer`, que `scripts/touchers_onglets.py`
     /// tient. Nu, un toucher perdu sous charge laissait la ligne et la feuille ouverte (main 67be1cd,
@@ -67,8 +90,8 @@ extension XCUIApplication {
     /// changement de la feuille (déjà actif, il ne prouverait rien) : d'où la précondition.
     @MainActor
     func retirerPrestataire(_ id: Int, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertFalse(
-            buttons["modifier.enregistrer"].isEnabled, "le × se lit au premier changement de la feuille",
+        XCTAssertNil(
+            modificationChangee("avant le ×"), "le × se lit au premier changement de la feuille",
             file: file, line: line)
         let retirer = elementAcces("modifier.prestataire.\(id).retirer")
         XCTAssertTrue(amener(retirer), "chaque prestataire a son ×", file: file, line: line)
