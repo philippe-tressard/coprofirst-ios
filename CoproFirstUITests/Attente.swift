@@ -77,6 +77,10 @@ enum Attente {
     /// une sonde qui échoue n'est pas un défaut de l'app (#147).
     static let sonde: TimeInterval = 2
 
+    /// Un tour LENT de l'échauffement (`AAEchauffementUITests`, #808), en secondes : sans gel, les mêmes gestes prennent de 13 à 22 s sur un runner
+    /// (`ConnexionUITests`, 12 mesures du 25/12/2026), 10 au poste ; un gel en ajoute 10 au moins.
+    static let tourLent: TimeInterval = 24
+
     /// Le délai d'un EFFET, avant de reprendre un toucher qui n'a rien fait (`toucher(_:jusqua:)`,
     /// #282) : un écran poussé arrive en 1 à 3 s au poste, jusqu'à 12 s sur un runner chargé
     /// (#98) — une reprise sur un effet seulement lent est sans dommage pour un toucher qui
