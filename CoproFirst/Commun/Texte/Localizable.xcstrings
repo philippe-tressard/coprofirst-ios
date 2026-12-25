@@ -6594,6 +6594,16 @@
         }
       }
     },
+    "En préparation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In preparation"
+          }
+        }
+      }
+    },
     "En quelques mots" : {
       "localizations" : {
         "en" : {
