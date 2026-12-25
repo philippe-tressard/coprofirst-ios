@@ -92,9 +92,9 @@ In French or in English: the app follows the language of your device, and you ca
 
 To get in: enter your residence's address, scan the QR code on your arrival sheet, or try the demo. Face ID can protect your session.
 
-CoproFirst is free software (AGPL-3.0), with no account at the publisher: your data stays with your residence.
+CoproFirst is free software (AGPL-3.0), with no account at the publisher: your data is kept by your residence.
 
-Privacy. CoproFirst connects to your residence's website, whose address you enter or whose QR code you scan. What you read and write there is kept by your residence, not by the app's publisher. No advertising, no trackers. As on its website, your residence counts the pages viewed for its visit statistics; you can refuse this in your profile. Notifications are read in the app, under the bell: this version sends none to the device's screen and does not ask for permission.
+Privacy. CoproFirst connects to your residence's website, whose address you enter or whose QR code you scan. What you read and write there is kept by your residence. There is one exception, if your residence has turned it on: a "Bug" report and your replies are passed to the app's publisher, without your name or address, to fix the fault. No advertising, no trackers. As on its website, your residence counts the pages viewed for its visit statistics; you can refuse this in your profile. Notifications are read in the app, under the bell: this version sends none to the device's screen and does not ask for permission.
 ```
 <!-- /description:en -->
 
