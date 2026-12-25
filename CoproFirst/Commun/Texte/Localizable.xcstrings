@@ -9494,6 +9494,16 @@
         }
       }
     },
+    "Les passkeys s’ajoutent et se retirent sur le site de la résidence, après vous y être connecté." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys are added and removed on the residence’s website, once you are signed in there."
+          }
+        }
+      }
+    },
     "Les photos et les documents s'ajoutent depuis le site. L'équipement, la date, l'intervenant, les destinataires et les dossiers liés aussi." : {
       "localizations" : {
         "en" : {
@@ -11871,6 +11881,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not drawn on the plan yet:"
+          }
+        }
+      }
+    },
+    "Passkeys" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys"
           }
         }
       }
