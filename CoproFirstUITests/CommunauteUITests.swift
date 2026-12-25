@@ -89,8 +89,7 @@ final class CommunauteUITests: XCTestCase {
         app.toucherLOnglet(el(app, "communaute.onglet.avis"))
         XCTAssertTrue(app.descendants(matching: .any)["avis.4"].apparait())
         capture("6-communaute-avis")
-        app.toucher(el(app, "communaute.creer"))
-        XCTAssertTrue(app.navigationBars["Donner mon avis"].apparait())
+        app.toucher(el(app, "communaute.creer"), jusqua: app.navigationBars["Donner mon avis"])
         XCTAssertTrue(inactif(app, "formulaire.enregistrer"), "rien n'est saisi : le bouton attend")
         capture("7-donner-mon-avis")
     }

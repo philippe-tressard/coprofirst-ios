@@ -32,7 +32,8 @@ restées, main 67be1cd), puis une entrée de la barre latérale, une catégorie 
 app.elementAcces("modifier.prestataire.2.retirer")`) est jugée comme lui : c'est par elle que
 le rouge de #390 passait. « ⭐ Noter » se touche jusqu'à sa feuille (#699), une carte du Fil, d'un
 dossier ou d'une annonce jusqu'à sa fiche, une alerte à choisir jusqu'au compte du bouton,
-« Se connecter » jusqu'à la confirmation de l'hôte et « Tout marquer lu » jusqu'à sa disparition (#788). Une pastille qui BASCULE (`BASCULES` : le choix des périmètres, #681)
+« Se connecter » jusqu'à la confirmation de l'hôte, un bouton qui ouvre une feuille jusqu'à ce qu'elle
+montre et « Tout marquer lu » jusqu'à sa disparition (#788). Une pastille qui BASCULE (`BASCULES` : le choix des périmètres, #681)
 se touche par `app.retenir`, et `jusqua:` ne l'excuse pas : rejouée sur un effet lent, elle se défait.
 « Tout sélectionner » des notifications de même (#708) : il devient « Tout désélectionner », et se
 touche par `app.basculerAuLibelle`.
@@ -388,6 +389,10 @@ def autotest() -> int:
         "tout marquer lu nu (#788)": 'let tout = el(app, "notifications.toutMarquerLu")\napp.toucher(tout)',
         "se connecter au dessin (#788)": 'let valider = app.buttons["connexion.valider"]\napp.toucherAuDessin(valider)',
         "alerte choisie nue (#788)": 'let ligne = el(app, "notification.\\(id)")\napp.toucher(ligne)',
+        "feuille ouverte nue, par une variable (#788)": 'let m = app.elementAcces("profil.modifierIdentite")\napp.toucher(m)',
+        "feuille ouverte nue (#788)": 'app.toucher(el(app, "affaires.nouvelle"))',
+        "feuille d'un avis, essais seuls (#788)": 'app.toucher(app.elementAcces("avis.9.modifier"), essais: Self.loin)',
+        "feuille ouverte par un tap (#788)": 'let p = app.buttons["pastille.residence"]\np.tap()',
         "détail ouvert nu": 'app.toucher(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-0041"))',
         "détail ouvert par un tap": 'carte.tap()\n\n    XCTAssertTrue(app.attendreDetailAffaire("A-0031"), "x")',
         "détail ouvert au dessin": 'app.toucherAuDessin(carte)\nXCTAssertTrue(app.attendreDetailAffaire("A-1"))',
@@ -424,10 +429,12 @@ def autotest() -> int:
         "carte du Fil jusqu'à sa fiche (#788)": 'app.toucher(app.buttons["fil.document:7"], jusqua: titre)',
         "se connecter jusqu'à la confirmation (#788)": 'app.toucher(app.buttons["connexion.valider"], jusqua: feuille)',
         "tout marquer lu jusqu'à sa disparition (#788)": 'let t = el(app, "notifications.toutMarquerLu")\napp.toucherJusquaDisparition(t)',
+        "feuille jusqu'à ce qu'elle montre (#788)": 'let s = app.elementAcces("affaire.suite")\napp.toucher(s, jusqua: texte)',
+        "menu qui mène à une feuille, pas son bouton (#788)": 'app.toucher(app.elementAcces("message.geste.modifier"))',
         "mot voisin": 'app.toucher(app.elementAcces("ongletsx.y"))',
         "déclaration": "func toucher(_ onglet: XCUIElement)",
         "point commun": 'app.toucherLOnglet(app.elementAcces("onglet.badges"))',
-        "tap d'autre chose": 'app.elementAcces("cs.annuaire.conseil.modifier").tap()',
+        "tap d'autre chose": 'app.elementAcces("cs.annuaire.conseil.0").tap()',
         "au dessin d'autre chose": "app.toucherAuDessin(carte)",
         "ouverture jusqu'à son effet": 'toucher(elementAcces("affaire.modifier"), jusqua: buttons["modifier.enregistrer"])',
         "ouverture lue sans toucher": 'XCTAssertTrue(app.elementAcces("affaire.modifier").exists)',

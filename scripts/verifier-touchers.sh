@@ -35,7 +35,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-PLAFOND_TAP=17
+PLAFOND_TAP=16
 POINT_ATTENTE=CoproFirstUITests/Attente.swift
 # Les points communs eux-mêmes, seuls à toucher par `tap()` : Attente.swift, ses gestes
 # (Gestes.swift, #611) et les gestes à valeur (AttenteEtat.swift, #468).
@@ -51,7 +51,7 @@ CoproFirstUITests/HorsLigneUITests.swift CoproFirstUITests/ConnexionUITests.swif
 CoproFirstUITests/PasskeyUITests.swift CoproFirstUITests/PasskeyAEnregistrerUITests.swift
 CoproFirstUITests/BarreLateraleUITests.swift
 CoproFirstUITests/CartesDuFilUITests.swift CoproFirstUITests/SaisieAffaireUITests.swift
-CoproFirstUITests/MessagesAffaireUITests.swift
+CoproFirstUITests/MessagesAffaireUITests.swift CoproFirstUITests/LogoResidenceUITests.swift
 CoproFirstUITests/DelegationsCSUITests.swift CoproFirstUITests/EspaceCSUITests.swift
 CoproFirstUITests/ApercusSaisieUITests.swift CoproFirstUITests/CommunauteUITests.swift
 CoproFirstUITests/AffairesUITests.swift CoproFirstUITests/ConfirmationHoteUITests.swift

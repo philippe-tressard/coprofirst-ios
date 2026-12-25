@@ -27,8 +27,8 @@ final class DelegationsCSUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("delegation.8.revoquer").disparait(), "révoquée")
 
         // Nouvelle délégation (conseil) : « Enregistrer » attend deux personnes.
-        app.toucher(app.elementAcces("delegations.nouvelle"))
-        XCTAssertTrue(app.elementAcces("nouvelle-delegation.mandant").apparait())
+        app.toucher(
+            app.elementAcces("delegations.nouvelle"), jusqua: app.elementAcces("nouvelle-delegation.mandant"))
         let inactif = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND isEnabled == false", "nouvelle-delegation.enregistrer"))
             .firstMatch

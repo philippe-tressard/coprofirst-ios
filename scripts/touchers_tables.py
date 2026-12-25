@@ -57,6 +57,12 @@ POINTS_COMMUNS = {
         'app.toucher(ligne, jusqua: app.elementDisant("notifications.supprimerSelection", "(n)")) (#788)'),
     # #788 : « Se connecter » touché au dessin (PR #782, iPad), la feuille absente 30 s plus tard ; cause non établie.
     r"connexion\.valider": "ConfirmationHoteUITests.valider(app) — jusqu'à la confirmation de l'hôte (#788)",
+    # #788 : « Modifier mes informations » touché après 44 s de gel, la feuille jamais constatée (run
+    # 51702908685) — et tout bouton posé sur une page qui OUVRE UNE FEUILLE. Pas l'entrée d'un menu
+    # (`message.geste.modifier`) : le menu refermé, elle n'est plus là pour une reprise.
+    r"profil\.modifierIdentite|affaire\.(?:suite|repondre)|affaires\.nouvelle|communaute\.creer"
+    r"|delegations\.nouvelle|televisions\.appairer|pastille\.residence|avis\.(?:\d+|\\\(\w+\))\.modifier"
+    r"|cs\.annuaire\.\w+\.(?:ajouter|modifier)": "app.toucher(bouton, jusqua: ce que montre sa feuille) (#788)",
     # #788 : « Tout marquer lu » touché après 18 s de gel, le bouton resté (run 51577868927). Son effet
     # est une DISPARITION : `jusqua:` attend un élément qui apparaît, il ne la lit pas.
     r"notifications\.toutMarquerLu": "app.toucherJusquaDisparition(tout) (AttenteEtat.swift, #788)",

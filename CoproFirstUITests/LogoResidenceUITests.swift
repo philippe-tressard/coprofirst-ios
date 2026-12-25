@@ -26,9 +26,7 @@ final class LogoResidenceUITests: XCTestCase {
         XCTAssertTrue(pastille.apparait())
         capturer("logo-\(contrat)-pastille")
 
-        pastille.tap()
-        let sortir = app.descendants(matching: .any).matching(identifier: "residence.deconnecter").firstMatch
-        XCTAssertTrue(sortir.apparait(), "la feuille de la résidence s'ouvre")
+        app.toucher(pastille, jusqua: app.elementAcces("residence.deconnecter"))
         capturer("logo-\(contrat)-feuille")
         app.terminate()
 
