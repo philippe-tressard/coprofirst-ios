@@ -82,10 +82,11 @@ private func ids(_ onglets: [OngletDuSite]) -> [String] { onglets.map(\.id) }
     #expect(TextesResidence.echeance(nil, reconduit: true).isEmpty)
 }
 
-/// La gouttière : la date de `fmtDate` en trois morceaux, comme `partiesDate` du site.
-@Test func laGouttiereDecoupeLaDateDuSite() throws {
+/// La gouttière : la date de `fmtDate`, l'année sur deux chiffres, comme `fmtDateCompacte` du site.
+@Test func laGouttiereDitLAnneeSurDeuxChiffres() throws {
     let jour = try #require(FormatsDuSite.lire("2026-04-02"))
-    #expect(Gouttiere.parties(jour) == ["2", "avr.", "2026"])
+    #expect(FormatsDuSite.dateCompacte(jour, dans: .fr) == "2 avr. 26")
+    #expect(FormatsDuSite.dateCompacte(jour, dans: .en) == "2 Apr 26")
 }
 
 @Test func lesAnnexesSeRangentSousLeurFiche() {
