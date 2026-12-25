@@ -106,6 +106,52 @@ final class SaisieAffaireUITests: XCTestCase {
         LancementCaptures.capturer("apercus-1-qui-la-lira")
     }
 
+    /// Défiler depuis une vignette ne choisit pas sa catégorie, même quand l'app se fige sous le doigt
+    /// (#801) : le glissé et le relevé lui arrivaient ensemble, la feuille défilait et la vignette prenait.
+    func testDefilerSousUnGelNeChoisitPasDeCategorie() throws {
+        let app = lancer(["-gel", "400:1000"])
+        app.toucher(el(app, "affaires.nouvelle"), jusqua: el(app, "nouvelle.categorie.nuisance"))
+        defilerSousLeGel(app, depuis: "nouvelle.categorie.nuisance")
+        XCTAssertFalse(app.elementRetenu("nouvelle.categorie.nuisance").exists, "défiler n'est pas choisir")
+
+        // Un toucher voulu, l'app figée de même, choisit au PREMIER essai : pas de `jusqua:`, qui rejouerait.
+        app.toucher(el(app, "nouvelle.categorie.nuisance"))
+        XCTAssertTrue(app.elementRetenu("nouvelle.categorie.nuisance").apparait(), "un toucher choisit")
+        defilerSousLeGel(app, depuis: "nouvelle.categorie.question", vers: 150)
+        XCTAssertFalse(app.elementRetenu("nouvelle.categorie.question").exists, "un choix fait ne bouge pas")
+    }
+
+    /// Le même geste dans « Modifier », où il rendait « Enregistrer » actif (main 8feda83, #776).
+    func testDefilerSousUnGelNeModifiePasLeDossier() throws {
+        let app = LancementCaptures.lancer(ecran: "fil", arguments: ["-gel", "400:1000"])
+        let carte = el(app, "fil.ticket_mis_a_jour:45")
+        XCTAssertTrue(carte.apparait())
+        app.amener(carte)
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0045"))
+        app.ouvrirModificationAffaire()
+        XCTAssertTrue(el(app, "modifier.enregistrer").apparait())
+        defilerSousLeGel(app, depuis: "nouvelle.categorie.nuisance")
+        XCTAssertNil(app.modificationChangee("au défilement parti d'une vignette"))
+        app.toucher(el(app, "nouvelle.categorie.nuisance"))
+        XCTAssertTrue(app.elementRetenu("nouvelle.categorie.nuisance").apparait(), "un toucher choisit")
+        XCTAssertNotNil(app.modificationChangee("au toucher"), "un changement voulu se lit")
+    }
+
+    /// Le doigt posé sur `vignette`, tenu jusque dans le gel, puis glissé de `ecart` points et relevé
+    /// avant le réveil de l'app. Prouve que l'app s'est figée et que la feuille a défilé.
+    private func defilerSousLeGel(_ app: XCUIApplication, depuis vignette: String, vers ecart: CGFloat = -208) {
+        let element = el(app, vignette)
+        XCTAssertTrue(element.apparait())
+        let avant = element.frame.minY
+        let depart = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        depart.press(
+            forDuration: 0.6, thenDragTo: depart.withOffset(CGVector(dx: 0, dy: ecart)),
+            withVelocity: 500, thenHoldForDuration: 0)
+        XCTAssertTrue(app.windows.matching(identifier: "gel.joue").firstMatch.apparait(), "l'app s'est figée")
+        XCTAssertTrue(element.exists, "\(vignette) encore à l'écran")
+        XCTAssertGreaterThan(abs(element.frame.minY - avant), 100, "la feuille a défilé")
+    }
+
     func testLeChoixDuProfilVautAussitot() throws {
         let app = lancer()
         app.ouvrirLeProfil()

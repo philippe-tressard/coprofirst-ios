@@ -20,6 +20,10 @@ EXCEPTIONS = {
         "ce test PROUVE qu'un seul toucher suffit (#47) : une reprise cacherait le bouton sous le "
         "clavier — 24/12/2026, #788"
     ),
+    ("CoproFirstUITests/SaisieAffaireUITests.swift", 'app.toucher(el(app, "nouvelle.categorie.nuisance"))'): (
+        "ces tests PROUVENT qu'un seul toucher choisit encore la catégorie (#801) : une reprise "
+        "cacherait un toucher voulu que la garde du défilement aurait refusé — 25/12/2026, #801"
+    ),
 }
 
 #: motif entier de l'identifiant d'un toucher → son point commun, qui attend l'effet.

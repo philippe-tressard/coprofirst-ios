@@ -32,6 +32,7 @@ import Foundation
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
 /// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre (avec `-contrat 3.20.0`),
 /// et ce que l'appareil en fait (#725).
+/// `-gel <retard>:<durée>` : l'app se fige sous le doigt posé sur une feuille (`GelSimule`, #801).
 /// Debug seul (#84) ; hors de ces arguments, `Lancement` parle aux vraies installations.
 enum LancementSimule {
     /// Sous `-api-simulee`, la vitrine est la copie embarquée, sans réseau ni cache.
@@ -50,6 +51,7 @@ enum LancementSimule {
     @MainActor
     static func parcours(_ arguments: [String]) -> Parcours? {
         guard arguments.contains("-api-simulee") else { return nil }
+        GelSimule.armer(argument("-gel", arguments))
         let suite = "fr.coprofirst.app.simulee"
         let reglages = UserDefaults(suiteName: suite) ?? .standard
         reglages.removePersistentDomain(forName: suite)
