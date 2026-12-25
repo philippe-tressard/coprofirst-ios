@@ -212,6 +212,7 @@ targets:
       - path: CoproFirst/Donnees/CibleDuFil.swift
       - path: CoproFirst/Donnees/Lecture.swift
       - path: CoproFirst/Donnees/LieuServi.swift
+      - path: CoproFirst/Donnees/QuiALaMain.swift
       - path: CoproFirst/Commun/Fil/EcheanceDuFil.swift
       - path: CoproFirst/Commun/Fil/MetaDuFil.swift
       - path: CoproFirst/Commun/Session/Relecture.swift

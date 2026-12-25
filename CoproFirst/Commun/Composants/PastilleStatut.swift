@@ -27,6 +27,30 @@ struct PastilleStatut: View {
     }
 }
 
+/// Le pied de la gouttière du site (#819) : qui a la main, à la teinte de l'état.
+struct PastilleDeLaMain: View {
+    let main: QuiALaMain?
+
+    var body: some View {
+        if let main, let mot = main.capsule {
+            PastilleStatut(statut: main.teinte, libelle: mot)
+                .accessibilityLabel(Text("État : \(mot)"))
+        }
+    }
+}
+
+/// Les prestataires qui ont le dossier en main, au pied de la carte, à la place de l'état (#819).
+struct PastilleDesPrestataires: View {
+    let main: QuiALaMain?
+
+    var body: some View {
+        if let main, let noms = main.noms {
+            PastilleStatut(statut: main.teinte, libelle: noms)
+                .accessibilityLabel(Text("Prestataire : \(noms)"))
+        }
+    }
+}
+
 extension StatutsAffaire {
     /// Un état en clair — LA seule écriture (#127, #105) : tel que le serveur le SERT avec
     /// l'objet (`statut_libelle`, `nouveau_statut_libelle`, `suivi_actualite_libelle`…) ; à

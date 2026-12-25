@@ -38,6 +38,13 @@ struct MetaDuFil: Decodable {
         /// de la gouttière (`PastilleSuites`). Absent (installation antérieure) : aucune ; illisible,
         /// il n'emporte pas le reste.
         let nombreSuites: Tolere<Int>?
+        /// Qui a la main et, chez eux, les prestataires (coprofirst#4056, #819), avec l'état qui
+        /// teinte la capsule. Absent (installation antérieure) : aucune ; illisible, il n'emporte
+        /// pas le reste.
+        let aLaMain: Tolere<String>?
+        let prestatairesEnMain: Tolere<String>?
+        let statut: Tolere<String>?
+        let suiviActualite: Tolere<String>?
     }
 
     struct EcheanceServie: Decodable {

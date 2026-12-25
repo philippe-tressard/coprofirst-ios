@@ -7,15 +7,16 @@ import Foundation
 /// Le menu Affaires par le client GÉNÉRÉ — aucune route écrite à la main.
 extension ServiceAPI: ServiceAffaires {
     func affaires(_ installation: Installation) async throws -> [Affaire] {
-        // Le corps gardé : le nombre de suites s'y relit au-dessus du plancher (coprofirst#3853).
+        // Le corps gardé : les suites et la main s'y relisent au-dessus du plancher (#3853, #4056).
         let client = client(installation.adresse)
         let servie = try await appeler { try await CorpsServi.garder { try await client.getTickets() } }
         switch servie.sortie {
         case .ok(let ok):
-            let suites = SuitesServies(corps: servie.corps)
+            let auDessus = AuDessusDeLaListe(corps: servie.corps)
             return try ok.body.json.map { ticket in
                 var affaire = Affaire(ticket: ticket)
-                affaire.suites = suites.nombre(ticket.id)
+                affaire.suites = auDessus.nombre(ticket.id)
+                affaire.quiALaMain = auDessus.quiALaMain(ticket)
                 return affaire
             }
         case .unprocessableContent: throw ErreurService.inattendue(422)
@@ -89,11 +90,12 @@ extension ServiceAPI: ServiceAffaires {
         var archivee = Affaire(
             ticket: try await modifierAffaire(
                 affaire.id, .init(archiveManuel: true), dans: installation, siInvalide: ErreurAffaires.saisieRefusee))
-        // La réponse du geste se lit sans son corps : la pastille, les prestataires et le
-        // nombre de suites restent ceux qu'on lisait.
+        // La réponse du geste se lit sans son corps : la pastille, les prestataires, le nombre de
+        // suites et la main restent ceux qu'on lisait.
         archivee.lecture = affaire.lecture
         archivee.prestataires = affaire.prestataires
         archivee.suites = affaire.suites
+        archivee.quiALaMain = affaire.quiALaMain
         return archivee
     }
 }

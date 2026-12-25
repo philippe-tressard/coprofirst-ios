@@ -58,6 +58,9 @@ struct Affaire: Identifiable, Hashable, Sendable {
     /// Le nombre de suites que CE lecteur voit, servi (`nombre_suites`, coprofirst#3853) : la
     /// pastille de la carte (`PastilleSuites`). 0 : non servi, ou aucune — rien d'affiché.
     var suites = 0
+    /// Qui a la main, servi (`a_la_main`, coprofirst#4056, #819) ; `nil` non servi, ou périmé par
+    /// un changement d'état pas encore relu : la carte dit alors l'état.
+    var quiALaMain: QuiALaMain?
 
     var estActualite: Bool { categorie == TablesAffaires.categorieActualite }
     /// La date qui range une affaire aux Archives : sa dernière activité.

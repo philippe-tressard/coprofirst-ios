@@ -46,6 +46,9 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     /// Le nombre de suites du dossier, SERVI pour ce lecteur (`meta.affaire.nombre_suites`,
     /// coprofirst#3853) ; 0 hors dossier, ou non servi — la carte n'en dit rien.
     var suites = 0
+    /// Qui a la main sur le dossier, SERVI (`meta.affaire.a_la_main`, #819) ; `nil` hors dossier,
+    /// ou non servi.
+    var quiALaMain: QuiALaMain?
 
     var nature: NatureDuFil { NaturesDuFil.parType[type] ?? .inconnue }
 
@@ -81,6 +84,10 @@ extension ElementDuFil {
         affaireUrgente = meta?.affaire?.urgente ?? false
         affaireDiscrete = meta?.affaire?.discret ?? false
         suites = meta?.affaire?.nombreSuites?.valeur ?? 0
+        let affaire = meta?.affaire
+        quiALaMain = QuiALaMain(
+            mot: affaire?.aLaMain?.valeur, prestataires: affaire?.prestatairesEnMain?.valeur,
+            statut: affaire?.statut?.valeur, suivi: affaire?.suiviActualite?.valeur)
         pieces = meta?.pieces ?? .aucune
     }
 }

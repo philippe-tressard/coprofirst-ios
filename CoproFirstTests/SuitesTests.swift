@@ -8,14 +8,14 @@ import Testing
 
 // Le nombre de suites d'un dossier sur sa carte repliée (coprofirst#3853) : servi pour CE
 // lecteur, au-dessus du plancher, jamais recompté. Lu dans le corps de GET /tickets
-// (`SuitesServies`) et dans `meta.affaire` de GET /flux (`MetaDuFil`).
+// (`AuDessusDeLaListe`) et dans `meta.affaire` de GET /flux (`MetaDuFil`).
 
 // MARK: - Dossiers : le corps de GET /tickets
 
 /// La réponse simulée de l'API, jugée contre le contrat (`FixturesDetailAffaire`) : le dossier 41
 /// le sert, les autres non — 0, sans pastille.
 @Test func lesSuitesSeRelisentDansLeCorpsServi() {
-    let suites = SuitesServies(corps: Data(FixturesDetailAffaire.affaires.utf8))
+    let suites = AuDessusDeLaListe(corps: Data(FixturesDetailAffaire.affaires.utf8))
     #expect(suites.nombre(41) == 3)
     #expect(suites.nombre(31) == 0, "non servi : aucune")
     #expect(suites.nombre(999) == 0, "un dossier absent de la liste")
@@ -27,7 +27,7 @@ import Testing
         [{"id": 1, "nombre_suites": 2}, {"id": 2, "nombre_suites": null},
          {"id": 3, "nombre_suites": "trois"}, {"id": 4, "nombre_suites": 0}, {"nombre_suites": 5}]
         """#
-    let suites = SuitesServies(corps: Data(corps.utf8))
+    let suites = AuDessusDeLaListe(corps: Data(corps.utf8))
     #expect(suites.nombre(1) == 2)
     #expect(suites.nombre(2) == 0)
     #expect(suites.nombre(3) == 0)
@@ -36,9 +36,9 @@ import Testing
 
 /// Une installation antérieure, un corps non gardé ou illisible : aucun compte (défaut fermé).
 @Test func sansCorpsLisibleAucuneSuite() {
-    #expect(SuitesServies(corps: nil).nombre(41) == 0)
-    #expect(SuitesServies(corps: Data("pas du JSON".utf8)).nombre(41) == 0)
-    #expect(SuitesServies(corps: Data(#"{"detail": "x"}"#.utf8)).nombre(41) == 0)
+    #expect(AuDessusDeLaListe(corps: nil).nombre(41) == 0)
+    #expect(AuDessusDeLaListe(corps: Data("pas du JSON".utf8)).nombre(41) == 0)
+    #expect(AuDessusDeLaListe(corps: Data(#"{"detail": "x"}"#.utf8)).nombre(41) == 0)
 }
 
 // MARK: - Fil : `meta.affaire`
