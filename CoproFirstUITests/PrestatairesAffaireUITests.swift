@@ -39,7 +39,16 @@ final class PrestatairesAffaireUITests: XCTestCase {
     @MainActor
     private func poserACheval(_ app: XCUIApplication, _ rangee: String, sur voisine: String) {
         let element = app.elementAcces(rangee)
-        XCTAssertTrue(app.amener(element))
+        // `amener`, la feuille relue après chaque défilement : le rouge nomme celui qui l'a changée (#776).
+        // L'app pour repère : la rangée n'existe pas encore, `amener` ne lirait rien avant elle.
+        _ = element.sonde()
+        var defilements = 0
+        app.amener(app, essais: 10) {
+            XCTAssertNil(app.modificationChangee("après \(defilements) défilement(s)"))
+            defilements += 1
+            return element.exists && element.isHittable
+        }
+        XCTAssertTrue(element.exists, "\(rangee) amenée")
         let liste = app.collectionViews.containing(.any, identifier: voisine).firstMatch
         let aCheval = { element.frame.midY > liste.frame.maxY + 2 && element.frame.minY < liste.frame.maxY - 8 }
         Attente.repeter(auPlus: 6, tantQue: !aCheval()) {
@@ -49,6 +58,7 @@ final class PrestatairesAffaireUITests: XCTestCase {
             depart.press(
                 forDuration: 0.05, thenDragTo: depart.withOffset(CGVector(dx: 0, dy: ecart + (ecart > 0 ? 10 : -10))),
                 withVelocity: 150, thenHoldForDuration: 0.3)
+            XCTAssertNil(app.modificationChangee("au glissé qui met \(rangee) à cheval"))
         }
         XCTAssertTrue(aCheval(), "\(rangee) à cheval sur le bord : \(element.frame), liste \(liste.frame)")
     }
@@ -70,6 +80,7 @@ final class PrestatairesAffaireUITests: XCTestCase {
         app.retirerPrestataire(2)
         XCTAssertTrue(app.elementAcces("modifier.prestataire.2").disparait())
         XCTAssertTrue(enregistrer.isEnabled, "la liste a changé : elle part")
+        XCTAssertNotNil(app.modificationChangee("au retrait"), "un changement réel se lit")
 
         let ajouter = app.elementAcces("modifier.prestataires.ajouter")
         XCTAssertTrue(app.amener(ajouter))
