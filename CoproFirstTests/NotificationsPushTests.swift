@@ -198,6 +198,7 @@ private func jusqua(_ condition: () -> Bool) async {
     await parcours.deconnecter(residence)
     #expect(service.appareilsEnregistres(residence).isEmpty, "retiré tant que la session était ouverte")
     #expect(push.abonnements.existant(pour: residence) == nil)
+    #expect(app.centre.abonnementsEffaces == [abonnement], "aucune bannière détaillée ne reste à l'écran (#809)")
     // Une notification qui arriverait encore ne mène plus à rien.
     push.touchee(abonnement.map { AlerteTouchee(abonnement: $0) })
     #expect(parcours.porte.enAttente == nil)

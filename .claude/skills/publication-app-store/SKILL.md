@@ -206,7 +206,8 @@ Fait pour la 1.0, à ne pas refaire — et à reprendre pour chaque version :
 
 Reste ouvert : les notifications push n'ont jamais été reçues pour de vrai — la description
 et les notes de revue qui les annoncent (#809) ne se collent qu'après une réception constatée
-sur un iPhone ; le geste de suppression n'a été joué que sur l'API simulée ;
+sur un iPhone, et aucune version qui les affiche ne part chez Apple avant que la page de
+confidentialité du site le dise, acceptée par Philippe et en ligne (coprofirst-site#329) ; le geste de suppression n'a été joué que sur l'API simulée ;
 la suppression est une **demande** traitée par l'administration (arbitrage du 12/11/2026).
 
 ## Avant CHAQUE soumission : la commande de contrôle (#205)

@@ -151,7 +151,8 @@ final class NotificationsPush {
         avertissements.ranger(fiche, abonnement: abonnement)
     }
 
-    /// Avant la déconnexion : l'appareil se retire, l'abonnement et le jeton de lecture s'oublient — même si le
+    /// Avant la déconnexion : l'appareil se retire, l'abonnement et le jeton de lecture s'oublient, les
+    /// notifications affichées de cette résidence partent de l'écran — même si le
     /// serveur ne répond pas (l'installation le purgera, et une notification qui
     /// arriverait encore ne mène plus à rien).
     func retirer(_ installation: Installation) async {
@@ -159,6 +160,7 @@ final class NotificationsPush {
         avertissements.oublier(hote: installation.hote)
         guard let abonnement = abonnements.existant(pour: installation) else { return }
         abonnements.oublier(installation)
+        centre.effacerLesAffichees(abonnement)
         try? await parcours?.service.serviceAppareils?.retirerAppareil(abonnement, dans: installation)
     }
 
