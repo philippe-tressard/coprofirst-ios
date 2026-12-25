@@ -9,6 +9,7 @@ import SwiftUI
 struct ChoixCategorie: View {
     let categories: [CategorieAffaire]
     @Binding var choisie: String?
+    @State private var defilement = DefilementDeLaListe()
     @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var tailleTexte
 
@@ -20,11 +21,13 @@ struct ChoixCategorie: View {
             }
         }
         .sensoryFeedback(.selection, trigger: choisie)
+        .suitLeDefilement(defilement)
     }
 
     private func vignette(_ categorie: CategorieAffaire) -> some View {
         let retenue = choisie == categorie.code
         return Button {
+            guard !defilement.aPrisLeDoigt else { return }
             withAnimation(.snappy(duration: 0.2)) { choisie = categorie.code }
         } label: {
             VStack(alignment: .leading, spacing: 4) {
