@@ -219,7 +219,7 @@ texte au simulateur (captures dans `.build/Soumission/`). Ce que seul Philippe v
 captures déposées, notes de version, étiquette App Privacy, rendu validé — se confirme
 nommément par `--confirme`. La liste fait foi dans le script
 (`CONFIRMATIONS`), elle ne se recopie pas ici. Tout vert, `--etiqueter` relit la
-déclaration puis pose et pousse `vX.Y.Z` ; le compte rendu (`--rapport`) va dans la note de publication. L'ordre
+déclaration puis pose et pousse `vX.Y.Z` (poussée refusée : l'étiquette est retirée du poste, on relance) ; le compte rendu (`--rapport`) va dans la note de publication. L'ordre
 est **déclarer, puis étiqueter, puis soumettre** : une étiquette que coprofirst ne déclare pas rougit la CI de
 toutes ses PR (24/12/2026, app Android). Une annonce laissée sans étiquette plus de 14 jours la rougit aussi :
 redater l'`Annonce`, ou retirer l'entrée si la version ne sort pas. Une version
