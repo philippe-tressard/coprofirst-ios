@@ -49,6 +49,7 @@ struct AccesView: View {
             .largeurDeLecture()
         }
         .background(palette.bg)
+        .avecMesEtages(service, contexte.installation, version: versionFiche)
         .actualisable {
             await charger(service)
             versionFiche += 1

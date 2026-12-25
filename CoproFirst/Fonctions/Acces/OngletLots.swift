@@ -75,6 +75,7 @@ struct LotsStandard: View {
                                 (Langue.texte("Lot"), lot.numero),
                                 (Langue.texte("Bâtiment"), lot.batimentNom ?? FormatsDuSite.tiret),
                             ])
+                        PlanDuLot(lot: lot.id)
                     }
                 }
                 .id(lot.id)
@@ -111,6 +112,8 @@ struct LotsDuBailleur: View {
                     }
                 }
             }
+            // Sous la liste : une carte de lot est trop étroite pour qu'on y lise le plan.
+            PlanDesLotsSitues(lots: lots.map { (id: $0.id, nom: $0.intitule) })
             let groupes = GroupesDeBaux.parLocataire(bauxActifs)
             if !groupes.isEmpty {
                 Intertitre(titre: TextesAcces.locataires, compte: groupes.count)
