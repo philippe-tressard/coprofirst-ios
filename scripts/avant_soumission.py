@@ -8,7 +8,8 @@ de continuer sur le moindre rouge — et un INCONNU est un refus, jamais un vert
 Ce qu'elle juge, sur le commit EXACT qui sera soumis (le `HEAD`, égal à `origin/main`) :
 1. le clone : propre, `HEAD` = `origin/main` — ou, pour une archive déjà faite pendant que `main`
    avançait (#482), `HEAD` = le commit DONNÉ par `--commit-archive`, ancêtre de `origin/main`, et
-   l'archive (`--archive`, le `.xcarchive`) porte la version et le build de son `project.yml` ;
+   l'archive (`--archive`, le `.xcarchive`) porte la version et le build de son `project.yml`,
+   sans la trace des builds de test (`trace_focus.py archive`, #736) ;
 2. la version : `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` de `project.yml` ;
    l'étiquette `vX.Y.Z` n'est sur aucun AUTRE commit, et le build monte depuis la
    dernière version étiquetée (App Store Connect refuse un build déjà envoyé) ;
@@ -56,6 +57,7 @@ import sys
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 import declaration_coprofirst as coprofirst  # noqa: E402  (déclarée avant d'être étiquetée, #789)
+import trace_focus  # noqa: E402  (la trace des builds de test, refusée dans l'archive, #736)
 from generateurs import _plancher  # noqa: E402  (la version sur laquelle l'app se génère)
 OK, ROUGE, INCONNU = "✅", "❌", "❓"
 LABEL = "bloque-soumission"
@@ -203,7 +205,7 @@ def verdict(etapes: list[tuple[str, str, str]]) -> int:
 
 def etapes(confirmees: set[str], commit_archive: str | None = None,
            archive: pathlib.Path | None = None) -> tuple[list[tuple[str, str, str]], str | None, str]:
-    """Les neuf jugements (dix avec l'archive), le numéro de version (s'il se lit) et le commit."""
+    """Les neuf jugements (onze avec l'archive), le numéro de version (s'il se lit) et le commit."""
     faites: list[tuple[str, str, str]] = []
     _, sha = lancer("git", "rev-parse", "HEAD")
     code_f, _ = lancer("git", "fetch", "--quiet", "--tags", "origin", "main")
@@ -216,6 +218,8 @@ def etapes(confirmees: set[str], commit_archive: str | None = None,
     lue = version((RACINE / "project.yml").read_text(encoding="utf-8"))
     if commit_archive:
         faites.append(("archive", *juger_archive(lire_archive(archive) if archive else None, lue)))
+        code, phrase = trace_focus.archive(archive / "Products") if archive else (2, "archive non donnée")
+        faites.append(("trace des builds de test (#736)", {0: OK, 1: ROUGE}.get(code, INCONNU), phrase))
     etiquette = f"v{lue[0]}" if lue else None
     if not lue:
         faites.append(("version", INCONNU, "MARKETING_VERSION ou CURRENT_PROJECT_VERSION illisible"))

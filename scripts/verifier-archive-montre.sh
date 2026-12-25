@@ -16,6 +16,7 @@
 #   5. l'app iPhone et la montre embarquée ont chacune leur icône, compilée et nommée
 #      (`Assets.car`, `CFBundleIconName`) : le 27/11/2026, App Store Connect a refusé la 1.2
 #      (ITMS-90713, ITMS-90391), la montre n'ayant aucun catalogue d'images.
+#   6. aucun binaire de l'archive ne porte la trace des builds de test (#736, trace_focus.py).
 #
 #   bash scripts/verifier-archive-montre.sh
 #
@@ -66,6 +67,7 @@ if [ ! -d "$MONTRE" ]; then
   exit 1
 fi
 echo "✅ archive iPhone avec la montre embarquée ($MONTRE)"
+python3 -I scripts/trace_focus.py archive "$ARCHIVE/Products" || exit $?
 bash scripts/verifier-montre-dependante.sh "$MONTRE/Info.plist" || exit $?
 
 for app in "$ARCHIVE/Products/Applications/CoproFirst.app" "$MONTRE"; do

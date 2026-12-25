@@ -236,11 +236,14 @@ app_jouee() {
   esac
   local motif code
   simctl_borne spawn "${DESTINATION##*id=}" log show --start "$DEBUT_JOURNAL" --style compact \
-    --predicate 'process == "CoproFirst" AND eventMessage BEGINSWITH "Empreinte de l'"'"'app jouée"' \
+    --predicate 'process == "CoproFirst" AND (eventMessage BEGINSWITH "Empreinte de l'"'"'app jouée" OR eventMessage BEGINSWITH "Trace du focus")' \
     > "$RESULTATS/empreinte-app.log" 2>&1
   motif=$(python3 -I scripts/empreinte_tests.py verifier-app "$RESULTATS/empreinte-app.log" "$1")
   code=$?
   echo "App jouée : $motif" >> "$RESUME"
+  # Le curseur de la connexion (#736) : une information, jamais un verdict ; toutes les ouvertures au journal.
+  python3 -I scripts/trace_focus.py lire "$RESULTATS/empreinte-app.log" >> "$RESUME"
+  python3 -I scripts/trace_focus.py lire "$RESULTATS/empreinte-app.log" --tout
   [ "$code" -eq 0 ] || echo "::error title=App jouée (#328)::$motif" >&2
   return "$code"
 }
