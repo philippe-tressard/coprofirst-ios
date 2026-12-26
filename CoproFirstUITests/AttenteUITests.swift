@@ -168,6 +168,27 @@ final class AttenteUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("motDePasse.actuel").apparait(), "la feuille du mot de passe")
     }
 
+    /// Les deux cadres lus pour `fil.lot` sous iOS 26.5, conteneur puis bouton : le même, à l'arrondi près.
+    func testUnMemeCadreALArrondiPres() {
+        let conteneur = CGRect(x: 20.000000000000007, y: 70.66666666666666, width: 100, height: 26.66666666666667)
+        let bouton = CGRect(x: 20.000000000000007, y: 70.66666666666667, width: 100, height: 26.666666666666657)
+        XCTAssertNotEqual(conteneur, bouton, "le cas mesuré")
+        XCTAssertTrue(Attente.memeCadre(conteneur, bouton))
+        XCTAssertFalse(Attente.memeCadre(conteneur, bouton.offsetBy(dx: 0, dy: 1)), "un autre, plus bas")
+        XCTAssertFalse(Attente.memeCadre(conteneur, bouton.insetBy(dx: 1, dy: 0)), "un autre, plus étroit")
+    }
+
+    /// Un bouton DE la barre du haut n'est pas caché par elle : le logement du Fil (#499, run 51944636364),
+    /// jugé « hors de l'écran », faisait défiler la page pour rien, et le test finissait par tomber.
+    @MainActor
+    func testUnBoutonDeLaBarreDuHautSeToucheSansDefiler() {
+        let app = LancementCaptures.lancer(ecran: "fil", arguments: ["-logement-long"])
+        let logement = app.buttons["fil.lot"]
+        XCTAssertTrue(logement.apparait())
+        app.immobile(logement)
+        XCTAssertEqual(app.sousLaBarreDuHaut(app.frame, de: logement, cadre: logement.frame), app.frame)
+    }
+
     /// Une barre d'onglets COUVERTE par une feuille ne cache rien (#590, run 50114143232) : la
     /// cloche se présente par-dessus, la barre reste dans l'arbre, et le bouton de la feuille posé
     /// sur son cadre (`notifications.supprimerSelection`, y 796, h 34 ; la barre de 791 à 874)

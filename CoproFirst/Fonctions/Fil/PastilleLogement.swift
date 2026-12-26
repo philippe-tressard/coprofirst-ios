@@ -11,8 +11,9 @@ import SwiftUI
 /// ⚠️ Sa LARGEUR est bornée (`largeurTexte`), celle du nom de la résidence aussi
 /// (`largeurNomResidence`). Libres, ils faisaient déborder la barre et iOS repliait la
 /// pastille de la résidence et la cloche dans un menu « … » (#8, puis mesuré au
-/// simulateur : 434 pt pour 402). Bornés, ils se tronquent ; le libellé entier reste à
-/// VoiceOver et à l'agrandissement par appui long.
+/// simulateur : 434 pt pour 402). Bornés, le nom se tronque et le logement se dit par sa
+/// forme courte (`dansLaBarre`) ; le libellé entier reste à VoiceOver et à l'agrandissement par
+/// appui long.
 ///
 /// Aux tailles d'accessibilité, iOS réduit le grand titre et le coince entre les deux
 /// côtés de la barre : le logement redescend alors sous le titre (`ligne`), et la barre
@@ -31,6 +32,15 @@ enum PastilleLogement {
         return logement
     }
 
+    /// Le libellé tel que la barre l'écrit : entier s'il y tient, sinon ce qui précède sa première
+    /// parenthèse, virgule ou tiret (« Bât. 4 ») — « Bât. 4 (… » ne disait rien. VoiceOver et Mes lots
+    /// & accès, que le toucher ouvre, gardent le libellé entier.
+    static func dansLaBarre(_ logement: String, taille: DynamicTypeSize) -> String {
+        guard largeurEntiere(logement, taille: taille) > largeurTexte else { return logement }
+        let debut = logement.prefix { !"(,—".contains($0) }.trimmingCharacters(in: .whitespaces)
+        return debut.isEmpty ? logement : debut
+    }
+
     /// La largeur du libellé dans la barre : celle du texte, au plus `largeurTexte`.
     ///
     /// ⚠️ MESURÉE et posée en dur (`frame(width:)`), jamais négociée : la barre ne
@@ -39,11 +49,15 @@ enum PastilleLogement {
     /// la présentation d'une feuille sous iOS 26.5 (la confirmation de déconnexion ne
     /// s'ouvrait plus, CI de #46).
     static func largeurLibelle(_ texte: String, taille: DynamicTypeSize) -> CGFloat {
+        min(largeurEntiere(texte, taille: taille), largeurTexte)
+    }
+
+    /// La largeur du texte écrit en entier, sur une ligne.
+    static func largeurEntiere(_ texte: String, taille: DynamicTypeSize) -> CGFloat {
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(taille))
         let base = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits)
         let police = UIFont.systemFont(ofSize: base.pointSize, weight: .semibold)
-        let largeur = (texte as NSString).size(withAttributes: [.font: police]).width.rounded(.up)
-        return min(largeur, largeurTexte)
+        return (texte as NSString).size(withAttributes: [.font: police]).width.rounded(.up)
     }
 
     /// La place laissée au nom de la résidence : moindre quand le logement est en face.
@@ -80,7 +94,7 @@ enum PastilleLogement {
         }
     }
 
-    /// Le bouton, dans la barre ou sous le titre : pictogramme et libellé tronqué.
+    /// Le bouton, dans la barre ou sous le titre : pictogramme et libellé.
     private struct Bouton: View {
         let logement: String
         /// Dans la barre : une largeur mesurée et bornée ; sous le titre : toute la place.
@@ -89,8 +103,12 @@ enum PastilleLogement {
         @Environment(\.palette) private var palette
         @Environment(\.dynamicTypeSize) private var taille
 
+        private var ecrit: String {
+            dansLaBarre ? PastilleLogement.dansLaBarre(logement, taille: taille) : logement
+        }
+
         private var largeur: CGFloat? {
-            dansLaBarre ? PastilleLogement.largeurLibelle(logement, taille: taille) : nil
+            dansLaBarre ? PastilleLogement.largeurLibelle(ecrit, taille: taille) : nil
         }
 
         var body: some View {
@@ -99,7 +117,7 @@ enum PastilleLogement {
                     Image(systemName: "mappin.and.ellipse")
                         .foregroundStyle(palette.primary)
                         .accessibilityHidden(true)
-                    Text(logement)
+                    Text(ecrit)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .frame(width: largeur, alignment: .leading)
