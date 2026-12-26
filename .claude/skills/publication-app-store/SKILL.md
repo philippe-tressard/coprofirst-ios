@@ -190,17 +190,18 @@ Apple TV :
 
 - **1.5** (build 8, #829) — **sur TestFlight depuis le 26/12/2026** (`880d1b06`), pas soumise : iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui
   garde la 1.4 (`SANS_TV` de `verifier_publication.py`). La première qui affiche une actualité ⚡ hors
-  de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne : une vraie
-  alerte ⚡, et la connexion par le navigateur (#804) — celle-ci sur une résidence autre que 5hostachy.fr
-  (feuille d'iOS) et la démo (pas de passkey). Le pas à pas, les essais et les captures à
-  refaire sont dans #829.
+  de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne, une vraie
+  alerte ⚡. La connexion par le navigateur (#804) y est, **sans être annoncée ni essayée** : elle ne se
+  joue ni sur 5hostachy.fr (feuille d'iOS) ni sur la démo (pas de passkey) — décision de Philippe du
+  26/12/2026, « Publier sans l'annoncer ». L'annoncer demande l'essai sur appareil. Le pas à pas, les
+  essais et les captures à refaire sont dans #829.
 
 Nouveautés de la 1.5, en français (l'anglais : `fiche-anglaise.md`) — iPhone, iPad, Apple Watch :
 
 ```text
 • Une actualité marquée urgente par votre résidence peut sonner sur votre iPhone et s'afficher avec le début de son texte, si vous l'acceptez.
 • La cloche : le titre, les étiquettes, puis trois lignes du texte ; un toucher ouvre ce dont parle l'alerte.
-• Connexion avec une passkey, dans l'app ou par le navigateur, si votre résidence la propose.
+• Connexion avec une passkey dans l'app, si votre résidence la propose.
 • Mes lots & accès : « Ma fiche » et son PDF, et « Où se trouve mon lot » sur le plan de l'étage.
 • Baux : le locataire rend un lot, le bailleur retire un locataire sans bail ; chacun commente un bail et en lit l'historique.
 • Un badge peut être confié à une personne extérieure ; le bailleur remet et reprend les badges de chaque bail.
