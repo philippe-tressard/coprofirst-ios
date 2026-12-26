@@ -350,6 +350,9 @@ jouer_passage() {
   # Le journal du simulateur, lu depuis ce point : l'app y dira son empreinte (#328).
   DEBUT_JOURNAL=$(date '+%Y-%m-%d %H:%M:%S')
   local debut=$SECONDS code seuls decision
+  # L'heure où l'échauffement (#808) s'arrête, s'il est du passage : le plafond hors tests la donne.
+  TEST_RUNNER_ECHAUFFEMENT_FIN=$(python3 -I scripts/hors_tests.py --fin-echauffement "$SECONDS")
+  export TEST_RUNNER_ECHAUFFEMENT_FIN
   lancer "$RESULTATS/tests.log" "$premier" "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
   code=$?
   resultats_lisibles "$RESULTATS/code" "$RESULTATS/tests.log" || return 2
@@ -373,6 +376,7 @@ jouer_passage() {
   fi
   [ ! -e "$RESULTATS/coupe" ] || return 2
   python3 -I scripts/bilan_tests_ui.py lenteurs "$RESULTATS/tests.log" "$RESUME"
+  python3 -I scripts/echauffement.py resume "$RESULTATS/tests.log" "$RESUME"
   # Un ROUGE ne prouve pas plus qu'un vert : sur un binaire périmé, il juge un autre code, et
   # sa relance (sans rebuild) rejouerait le même (#328 : au poste, le 23/11, un mutant rouge a
   # joué le binaire du passage d'avant). INCONNU, sans relance.

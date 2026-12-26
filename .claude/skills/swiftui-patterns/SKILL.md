@@ -414,3 +414,8 @@ seule la CI le dit.
    n'écrit jamais `continueAfterFailure` (`scripts/verifier-arret-echec.py`). Le passage
    entier, lui, se coupe avant l'échéance du job (`scripts/echeance_job.py`) : INCONNU, le
    test nommé, au lieu de GitHub sans un mot.
+10. **Chaque lot de la CI commence par un échauffement** (#808, à l'essai) : `AAEchauffementUITests`
+   lance l'app et frappe dans un champ jusqu'à deux tours calmes, pour que les gels des premières
+   minutes du simulateur ne tombent pas sur un vrai test. Il ne juge rien : tombé, il se dit au
+   résumé (`scripts/echauffement.py`), sans rougir le lot ni excuser un test tombé après lui. Son
+   nom doit rester le PREMIER par ordre alphabétique : aucune classe ne se nomme avant lui.
