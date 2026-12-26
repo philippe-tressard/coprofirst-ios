@@ -52,7 +52,8 @@ fait après le « oui ».
   s'identifie, au poste. Je ne saisis, ne demande ni ne lis jamais un mot de
   passe Apple, un code de double authentification, une clé `.p8` ou un
   certificat — ni dans le dépôt, ni dans une conversation (`standards/03` §3).
-- Envoyer l'archive à App Store Connect (Organizer › Distribute App) et la soumettre à
+- Dire « envoie » pour CETTE version : l'archive part alors du poste (« Envoi » du tableau plus bas) ou
+  de l'Organizer, à son choix. La soumettre à
   la revue — après son « oui » écrit pour cette version. L'app et les contrats d'Apple
   existent depuis la 1.0.
 - Tenir à jour, à chaque version, la politique de confidentialité, les étiquettes
@@ -77,7 +78,7 @@ le disait : la procédure s'arrêtait à « Philippe la soumet ».
 |---|---|---|---|
 | 1 | Monter `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` (`project.yml`), Nouveautés dans « Les versions publiées » ; ouvrir le ticket « Version X.Y » | moi | la PR fusionnée, CI de `main` verte |
 | 2 | Archives Release depuis un worktree épinglé sur `origin/main` : iPhone avec `ARCHIVE_AVEC_MONTRE=true` ; Apple TV à part, quand la version l'embarque (`PLATEFORMES` de `verifier_publication.py`, tableau plus bas) ; « Validate App » | moi | `scripts/verifier-archive-montre.sh` vert sur l'archive ; l'Organizer valide |
-| 3 | Envoyer chaque archive (Organizer › Distribute App › App Store Connect) | Philippe | `Distributions › uploadEvent › state = success` dans le plist de l'archive |
+| 3 | Envoyer chaque archive à App Store Connect, **sur l'accord écrit de Philippe pour cette version** : par `xcodebuild -exportArchive` (« Envoi », tableau plus bas), ou lui par l'Organizer. L'envoi ne soumet rien | moi, ou Philippe | `Distributions › uploadEvent › state = success` dans le plist de l'archive |
 | 4 | Attendre le traitement d'Apple (un courriel ITMS dit un refus) ; installer par TestFlight **interne** pour juger le rendu | Philippe | App Store Connect › TestFlight : le build X « Prêt à tester » |
 | 5 | Dans App Store Connect › Distribution, créer la version X.Y **iOS** et, si la version embarque l'Apple TV, la version X.Y **tvOS** ; y rattacher le build ; Nouveautés, description, notes de revue, **en français et en anglais** depuis la 1.4 ([`fiche-anglaise.md`](fiche-anglaise.md)) ; captures iPhone, iPad 13 pouces, **Apple Watch** (iOS, depuis la 1.2) et, le cas échéant, **Apple TV** (tvOS) ; App Privacy ; **choisir la publication** (manuelle ou automatique : le bouton radio, voir « Publication ») | Philippe | ce qu'il voit, confirmé au pas 7 par `--confirme` |
 | 6 | **Déclarer** la version dans coprofirst, **avant** son étiquette (coprofirst#4008) : `python3 scripts/avant_soumission.py` (sans `--etiqueter`) dit la ligne à ouvrir, commit compris — joué sur le commit **de l'archive** (si `main` a avancé : `--commit-archive`, pas 7) ; un ticket coprofirst la porte (entrée `EN_CIRCULATION`, contrat figé, greffes `--figer-greffes`, `Annonce` au commit entier de l'archive), jusqu'à sa branche `main` | moi | l'étape « déclaration coprofirst » du contrôle est verte |
@@ -187,18 +188,21 @@ Apple TV :
 • Elle se parcourt à la télécommande : un clic ouvre un élément en entier ; la barre du haut mène aux Alertes, au Fil, à la Communauté et aux Réglages.
 ```
 
-- **1.5** (build 8, #829) — **en préparation** : iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui
+- **1.5** (#829) — build 8 **sur TestFlight depuis le 26/12/2026** (`880d1b06`), qui **ne se soumet pas** : un build 9
+  le remplace, avec le titre de la cloche en entier (#834). Pas soumise : iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui
   garde la 1.4 (`SANS_TV` de `verifier_publication.py`). La première qui affiche une actualité ⚡ hors
-  de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne : une vraie
-  alerte ⚡, et la connexion par le navigateur (#804). Le pas à pas, les essais et les captures à
-  refaire sont dans #829.
+  de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne, une vraie
+  alerte ⚡. La connexion par le navigateur (#804) y est, **sans être annoncée ni essayée** : elle ne se
+  joue ni sur 5hostachy.fr (feuille d'iOS) ni sur la démo (pas de passkey) — décision de Philippe du
+  26/12/2026, « Publier sans l'annoncer ». L'annoncer demande l'essai sur appareil. Le pas à pas, les
+  essais et les captures à refaire sont dans #829.
 
 Nouveautés de la 1.5, en français (l'anglais : `fiche-anglaise.md`) — iPhone, iPad, Apple Watch :
 
 ```text
 • Une actualité marquée urgente par votre résidence peut sonner sur votre iPhone et s'afficher avec le début de son texte, si vous l'acceptez.
 • La cloche : le titre, les étiquettes, puis trois lignes du texte ; un toucher ouvre ce dont parle l'alerte.
-• Connexion avec une passkey, dans l'app ou par le navigateur, si votre résidence la propose.
+• Connexion avec une passkey dans l'app, si votre résidence la propose.
 • Mes lots & accès : « Ma fiche » et son PDF, et « Où se trouve mon lot » sur le plan de l'étage.
 • Baux : le locataire rend un lot, le bailleur retire un locataire sans bail ; chacun commente un bail et en lit l'historique.
 • Un badge peut être confié à une personne extérieure ; le bailleur remet et reprend les badges de chaque bail.
@@ -215,7 +219,8 @@ Fait pour la 1.0, à ne pas refaire — et à reprendre pour chaque version :
 
 | Sujet | Ce qui a été fait, et ce qu'il faut savoir |
 |---|---|
-| **Archive** | `ARCHIVE_AVEC_MONTRE=true bash scripts/generer-projet.sh` — l'app Apple Watch n'est embarquée qu'ainsi (`project-archive.yml`, #226) ; vérifier qu'elle est dans l'archive : `Products/Applications/CoproFirst.app/Watch/CoproFirst.app` (la CI le rejoue sans signature : `scripts/verifier-archive-montre.sh`, #324). La signature automatique enregistre au compte l'App ID de la montre (`fr.coprofirst.app.watchkitapp`) à la première archive. Puis, sous le verrou commun du poste (#255), `python3 ~/.claude/bin/verrou_poste.py prendre --libelle "xcodebuild archive (CoproFirst-iOS)" -- xcodebuild archive -configuration Release -destination 'generic/platform=iOS' -archivePath "~/Library/Developer/Xcode/Archives/<date>/CoproFirst <jj-mm-aa hh.mm>.xcarchive"` depuis un **worktree épinglé sur le commit voulu** : Xcode › Window › Organizer la voit. La signature est automatique ; Philippe clique « Distribute App › App Store Connect › Distribute » (c'est lui qui crée le certificat de distribution). **Le numéro de build doit monter à chaque envoi** (`CURRENT_PROJECT_VERSION`). |
+| **Archive** | `ARCHIVE_AVEC_MONTRE=true bash scripts/generer-projet.sh` — l'app Apple Watch n'est embarquée qu'ainsi (`project-archive.yml`, #226) ; vérifier qu'elle est dans l'archive : `Products/Applications/CoproFirst.app/Watch/CoproFirst.app` (la CI le rejoue sans signature : `scripts/verifier-archive-montre.sh`, #324). La signature automatique enregistre au compte l'App ID de la montre (`fr.coprofirst.app.watchkitapp`) à la première archive. Puis, sous le verrou commun du poste (#255), `python3 ~/.claude/bin/verrou_poste.py prendre --libelle "xcodebuild archive (CoproFirst-iOS)" -- xcodebuild archive -configuration Release -destination 'generic/platform=iOS' -archivePath "~/Library/Developer/Xcode/Archives/<date>/CoproFirst <jj-mm-aa hh.mm>.xcarchive"` depuis un **worktree épinglé sur le commit voulu** : Xcode › Window › Organizer la voit. La signature est automatique. Dans un worktree neuf, `mkdir -p .build` avant d'y écrire un journal. **Le numéro de build doit monter à chaque envoi** (`CURRENT_PROJECT_VERSION`). |
+| **Envoi** (1.5, 26/12/2026) | Deux passes de `xcodebuild -exportArchive -archivePath <archive> -exportOptionsPlist <plist> -allowProvisioningUpdates`, sous le même plist : `method` `app-store-connect`, `teamID` `GUX8KASNTG`, `signingStyle` `automatic`, `manageAppVersionAndBuildNumber` `false` (sinon Xcode peut changer le build), `testFlightInternalTestingOnly` `false` (à `true`, le build ne pourrait plus aller à l'App Store), `uploadSymbols` `true`. **1.** `destination` `export`, avec `-exportPath <dossier>` : rien ne part. Contrôler l'IPA : app, extension et montre signées « Apple Distribution », `aps-environment` `production`, `get-task-allow` `false`, version et build. C'est là que se crée au compte l'identifiant d'une extension neuve : à l'archive, elle est signée par le profil générique. **2.** `destination` `upload` : l'envoi. Preuve : « Upload succeeded », puis `uploadEvent › state = success` dans le plist de l'archive. Xcode emploie le compte où Philippe s'est connecté : aucune clé ni mot de passe. Un envoi ne se rejoue pas : le numéro de build est pris. |
 | **Archive Apple TV** (1.2, 27/11/2026) | `-scheme CoproFirstTV -destination 'generic/platform=tvOS'`, même worktree épinglé. Tant qu'aucun appareil tvOS n'est enregistré au compte, Apple refuse le profil de développement (« Your team has no devices »), même avec `-allowProvisioningUpdates`. Chemin éprouvé : archive avec `CODE_SIGNING_ALLOWED=NO`, puis signer l'app (et `Frameworks/*.dylib`) au poste avec l'identité « Apple Development » (`codesign --force --sign … --generate-entitlement-der`) et inscrire `ApplicationProperties › Team` dans le plist de l'archive (`<archive>.xcarchive/Info.plist`) ; sans signature, l'Organizer refuse « No Team Found in Archive ». Un `xcodebuild -exportArchive` local (méthode `app-store-connect`, `destination` `export`) prouve la re-signature App Store sans rien envoyer. Le build tvOS a son propre envoi, sous le même identifiant. |
 | **Icônes** (1.2, 27/11/2026) | App Store Connect refuse l'archive iPhone dont la montre embarquée n'a pas d'icône (ITMS-90713, ITMS-90391). La montre a son catalogue (`CoproFirstWatch/Ressources/Assets.xcassets`, rendu par `scripts/images_logo.py`) et `scripts/verifier-archive-montre.sh` exige une icône compilée et nommée de l'iPhone et de la montre. Avant d'envoyer, « Validate App » dans l'Organizer joue les mêmes contrôles sans déposer de build. |
 | **Contrôler l'app construite, pas `project.yml`** | Le 12/11/2026, l'archive Release sortait **iPhone et iPad** (XcodeGen posait `1,2` sur la cible) et une version écrite en dur. `ConformiteAppStoreTests` lit le plist de l'app construite ; relire aussi `codesign -d --entitlements` et la présence des symboles de simulation (aucun). |
