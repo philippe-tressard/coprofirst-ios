@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+#
+# La CI complète d'une branche, à la demande (#826) : une PR en brouillon ne prend aucune machine
+# macOS d'elle-même ; ce geste la juge avant qu'elle soit « prête » —
+#   gh workflow run ci-a-la-demande.yml --ref <branche>
+# Un workflow à part, qui APPELLE ci.yml : ses checks se nomment « Complète / … », jamais comme le
+# check requis (un job sauté du même nom vaudrait un vert), et `gh run list --workflow ci.yml`
+# (santé de main, équilibre des lots, avant soumission) ne le compte pas. Il ne remplace pas la CI
+# de la PR : il juge la branche seule, sans `main`.
+name: CI à la demande
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  complete:
+    name: Complète
+    uses: ./.github/workflows/ci.yml
