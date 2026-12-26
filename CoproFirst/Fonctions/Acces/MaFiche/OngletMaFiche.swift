@@ -13,6 +13,7 @@ struct OngletMaFiche: View {
     @State private var apercu: URL?
     @State private var enCours = false
     @State private var erreur: String?
+    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
     init(service: any ServiceMaFiche, installation: Installation) {
         self.service = service
@@ -39,13 +40,18 @@ struct OngletMaFiche: View {
             Button {
                 Task { await exporter() }
             } label: {
-                HStack(spacing: 8) {
-                    Label(TextesFiches.exporterEnPDF, systemImage: "square.and.arrow.up")
-                    if enCours { ProgressView() }
+                // Pendant la préparation, le sablier du site clignote à la place de l'icône, immobile
+                // sous mouvement réduit (coprofirst#4099, #823).
+                Label {
+                    Text(TextesFiches.exporterEnPDF)
+                } icon: {
+                    Image(systemName: enCours ? "hourglass" : "square.and.arrow.up")
+                        .symbolEffect(.pulse, isActive: enCours && !mouvementReduit)
                 }
             }
             .buttonStyle(.contour)
             .disabled(enCours)
+            .accessibilityValue(enCours ? TextesFiches.enPreparation : "")
             .gesteEnLigne()
             .accessibilityIdentifier("mafiche.exporter")
             if let erreur { MessageErreur(texte: erreur) }

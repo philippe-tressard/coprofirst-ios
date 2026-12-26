@@ -18,6 +18,7 @@ import Foundation
 /// | `heure(_:)` | `fmtTime`, idem | « 16:30 » |
 /// | `relatif(_:)` | — (propre aux apps, #226) | « il y a 2 heures », « hier » |
 /// | `jourCourt(_:semaine:)` | `fmtJourCourt`, idem (v3.79.0) | « mar. 17 nov. », « 19 nov. » |
+/// | `dateCompacte(_:dans:)` | `fmtDateCompacte` (la gouttière, coprofirst#4088) | « 2 avr. 26 » |
 /// | `jourISO(_:)` | `jourIso`, idem | « 2026-04-02 » (envoyé) |
 /// | `jourDeLaSemaine(_:)` | — (en-tête d'un jour du fil, #522) | « jeudi » |
 /// | `mois(_:)` | — (en-tête d'un jour du fil, #522) | « avril » |
@@ -43,6 +44,14 @@ enum FormatsDuSite {
     static func date(_ valeur: Date?) -> String {
         guard let valeur else { return tiret }
         return valeur.formatted(style.day().month(.abbreviated).year())
+    }
+
+    /// `fmtDateCompacte` : `fmtDate`, l'année sur deux chiffres — la date d'une colonne étroite, sur
+    /// UNE ligne (coprofirst#4088) ; la date entière se donne à côté, à VoiceOver.
+    static func dateCompacte(_ valeur: Date?, dans langue: Langue? = nil) -> String {
+        guard let valeur else { return tiret }
+        let format = style.day().month(.abbreviated).year(.twoDigits)
+        return valeur.formatted(langue.map { format.locale($0.locale) } ?? format)
     }
 
     /// `fmtDateShort` : « 10/04/2026 ».

@@ -28,6 +28,8 @@ final class EtatAcces {
     private(set) var echecDesBaux: String?
     /// Les badges sous chacun de ses baux (#756), qu'il remet et reprend (#770).
     let badges = BadgesDesBaux()
+    /// Les lots qu'il rend, ou dont il retire un locataire, et ses commentaires sous un bail (#820).
+    let retours = EtatDesRetours()
     var droits = DroitsAcces(nil)
     /// La résidence sert la fiche de la personne connectée (#792) : sans elle, pas d'onglet.
     var ficheServie = false
@@ -49,6 +51,7 @@ final class EtatAcces {
     func charger(_ installation: Installation, avec service: any ServiceAcces, droits: DroitsAcces) async {
         self.droits = droits
         ficheServie = installation.sert(.maFiche)
+        retours.relireLesRendus()
         if lots.isEmpty { phase = .chargement }
         async let lus = service.mesLots(installation)
         // Le bail et les baux ne bloquent pas l'écran : le site les toaste à part.

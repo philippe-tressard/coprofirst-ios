@@ -4121,6 +4121,32 @@
         "title": "BaseModel",
         "type": "object"
       },
+      "BatimentEnCoupe": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "niveaux": {
+            "items": {
+              "$ref": "#/components/schemas/Niveau"
+            },
+            "title": "Niveaux",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "libelle",
+          "niveaux"
+        ],
+        "title": "BatimentEnCoupe",
+        "type": "object"
+      },
       "BatimentLettre": {
         "properties": {
           "id": {
@@ -4144,6 +4170,24 @@
           "libelle"
         ],
         "title": "BatimentLettre",
+        "type": "object"
+      },
+      "BatimentPlan": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "libelle"
+        ],
+        "title": "BatimentPlan",
         "type": "object"
       },
       "BatimentPublic": {
@@ -4919,6 +4963,54 @@
         "title": "CarnetLu",
         "type": "object"
       },
+      "CaseLot": {
+        "description": "Un lot dans le schéma : de quoi le nommer et le retrouver, rien de plus.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle_nature": {
+            "title": "Libelle Nature",
+            "type": "string"
+          },
+          "nature": {
+            "title": "Nature",
+            "type": "string"
+          },
+          "nom_courant": {
+            "title": "Nom Courant",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          },
+          "numero": {
+            "title": "Numero",
+            "type": "string"
+          },
+          "numero_usage": {
+            "title": "Numero Usage",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "nature",
+          "libelle_nature",
+          "nom_du_lot"
+        ],
+        "title": "CaseLot",
+        "type": "object"
+      },
       "CategorieAnnonce": {
         "anyOf": [
           {
@@ -5344,6 +5436,27 @@
         "title": "CleUpdate",
         "type": "object"
       },
+      "CodeAEchanger": {
+        "properties": {
+          "code": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "code_verifier": {
+            "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+            "title": "Code Verifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "code_verifier"
+        ],
+        "title": "CodeAEchanger",
+        "type": "object"
+      },
       "ColonneDeLot": {
         "description": "Une colonne du tableau : un de mes lots qui contribue à au moins une clé.",
         "properties": {
@@ -5631,6 +5744,21 @@
           "statut"
         ],
         "title": "CommandeTraitee",
+        "type": "object"
+      },
+      "CommentaireBail": {
+        "properties": {
+          "commentaire": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Commentaire",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentaire"
+        ],
+        "title": "CommentaireBail",
         "type": "object"
       },
       "CommentaireBody": {
@@ -6573,6 +6701,84 @@
           "echeances"
         ],
         "title": "ConstatConservation",
+        "type": "object"
+      },
+      "ContourPlan": {
+        "properties": {
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "centre": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Centre",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "default": "",
+            "title": "Libelle",
+            "type": "string"
+          },
+          "notable": {
+            "title": "Notable",
+            "type": "boolean"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "rang": {
+            "title": "Rang",
+            "type": "integer"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "surface": {
+            "title": "Surface",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "points",
+          "centre",
+          "surface",
+          "rang",
+          "notable"
+        ],
+        "title": "ContourPlan",
         "type": "object"
       },
       "ContratARenouveler": {
@@ -11612,6 +11818,13 @@
               "null"
             ]
           },
+          "commentaire": {
+            "title": "Commentaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "le": {
             "format": "date-time",
             "title": "Le",
@@ -11770,6 +11983,35 @@
           "entrees"
         ],
         "title": "GroupeCarnet",
+        "type": "object"
+      },
+      "GroupeCirculation": {
+        "description": "Les lots d'un niveau du sous-sol que dessert une même circulation.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "libelle": {
+            "default": "",
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/CaseLot"
+            },
+            "title": "Lots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lots"
+        ],
+        "title": "GroupeCirculation",
         "type": "object"
       },
       "GroupeEntree": {
@@ -13009,6 +13251,34 @@
         "title": "LocataireInfo",
         "type": "object"
       },
+      "LocataireSansBail": {
+        "properties": {
+          "locataire_id": {
+            "title": "Locataire Id",
+            "type": "integer"
+          },
+          "locataire_nom_affiche": {
+            "title": "Locataire Nom Affiche",
+            "type": "string"
+          },
+          "lot_id": {
+            "title": "Lot Id",
+            "type": "integer"
+          },
+          "lot_nom": {
+            "title": "Lot Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lot_id",
+          "lot_nom",
+          "locataire_id",
+          "locataire_nom_affiche"
+        ],
+        "title": "LocataireSansBail",
+        "type": "object"
+      },
       "LocationOut": {
         "description": "Un bail du locataire, en cours ou terminé, avec ce qui lui a été remis (#3974).",
         "properties": {
@@ -13191,6 +13461,39 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "LotARendre": {
+        "description": "Un lot que ce compte loue, et s'il peut le rendre.",
+        "properties": {
+          "bail_id": {
+            "title": "Bail Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lot_id": {
+            "title": "Lot Id",
+            "type": "integer"
+          },
+          "peut_rendre": {
+            "title": "Peut Rendre",
+            "type": "boolean"
+          },
+          "refus": {
+            "title": "Refus",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "lot_id",
+          "peut_rendre"
+        ],
+        "title": "LotARendre",
         "type": "object"
       },
       "LotAudience": {
@@ -13843,6 +14146,51 @@
           "type"
         ],
         "title": "LotRead",
+        "type": "object"
+      },
+      "LotSansBailOut": {
+        "description": "Ce qui s'est fait sur un lot loué sans bail, pour un locataire.",
+        "properties": {
+          "cle": {
+            "title": "Cle",
+            "type": "string"
+          },
+          "historique": {
+            "items": {
+              "$ref": "#/components/schemas/GesteBailOut"
+            },
+            "title": "Historique",
+            "type": "array"
+          },
+          "le": {
+            "format": "date-time",
+            "title": "Le",
+            "type": "string"
+          },
+          "locataire": {
+            "title": "Locataire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lot_id": {
+            "title": "Lot Id",
+            "type": "integer"
+          },
+          "lot_nom": {
+            "title": "Lot Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cle",
+          "lot_id",
+          "lot_nom",
+          "le",
+          "historique"
+        ],
+        "title": "LotSansBailOut",
         "type": "object"
       },
       "MaFiche": {
@@ -14883,6 +15231,15 @@
         "title": "MontreLue",
         "type": "object"
       },
+      "MotifRetour": {
+        "description": "Pourquoi le locataire rend un lot (#4055).",
+        "enum": [
+          "jamais_remis",
+          "rendu"
+        ],
+        "title": "MotifRetour",
+        "type": "string"
+      },
       "MoyenRead": {
         "properties": {
           "avec_lieu": {
@@ -14942,6 +15299,61 @@
         ],
         "description": "Ce qu'un point du dessin signale (#3999).",
         "title": "NatureSigne"
+      },
+      "NatureZone": {
+        "anyOf": [
+          {
+            "enum": [
+              "lot",
+              "balcon",
+              "terrasse",
+              "escalier",
+              "ascenseur",
+              "cage",
+              "couloir",
+              "hall",
+              "rampe",
+              "sas",
+              "local_technique"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Ce qu'est une zone : un lot, ce qui le prolonge dehors, ou une partie commune.",
+        "title": "NatureZone"
+      },
+      "Niveau": {
+        "description": "Un étage d'un bâtiment, au-dessus du sol.",
+        "properties": {
+          "etage": {
+            "title": "Etage",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/CaseLot"
+            },
+            "title": "Lots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "etage",
+          "libelle",
+          "lots"
+        ],
+        "title": "Niveau",
+        "type": "object"
       },
       "NiveauDeMesLots": {
         "description": "Un niveau où j'ai un lot. `lots` ne porte que les miens.",
@@ -15079,6 +15491,334 @@
           "zones"
         ],
         "title": "NiveauDeMesLots",
+        "type": "object"
+      },
+      "NiveauNeuf": {
+        "properties": {
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "copier_de": {
+            "title": "Copier De",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "etage": {
+            "maximum": 50.0,
+            "minimum": -2.0,
+            "title": "Etage",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "etage"
+        ],
+        "title": "NiveauNeuf",
+        "type": "object"
+      },
+      "NiveauPlan": {
+        "properties": {
+          "batiment": {
+            "title": "Batiment",
+            "type": "string"
+          },
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cadre": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Cadre",
+            "type": "array"
+          },
+          "cadre_atelier": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Cadre Atelier",
+            "type": "array"
+          },
+          "contours": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Contours",
+            "type": "array"
+          },
+          "entrees": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EntreePlan"
+            },
+            "title": "Entrees",
+            "type": "array"
+          },
+          "etage": {
+            "title": "Etage",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "legende": {
+            "items": {
+              "$ref": "#/components/schemas/EntreeLegende"
+            },
+            "title": "Legende",
+            "type": "array"
+          },
+          "legende_signes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SigneChoix"
+            },
+            "title": "Legende Signes",
+            "type": "array"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "orientations": {
+            "$ref": "#/components/schemas/Orientations"
+          },
+          "portions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Portion"
+            },
+            "title": "Portions",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "signes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SignePlan"
+            },
+            "title": "Signes",
+            "type": "array"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ZonePlan"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "contours",
+          "orientations",
+          "cadre",
+          "legende",
+          "id",
+          "batiment",
+          "etage",
+          "libelle",
+          "lots",
+          "revision",
+          "cadre_atelier",
+          "zones"
+        ],
+        "title": "NiveauPlan",
+        "type": "object"
+      },
+      "NiveauResume": {
+        "properties": {
+          "batiment": {
+            "title": "Batiment",
+            "type": "string"
+          },
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "etage": {
+            "title": "Etage",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "batiment",
+          "etage",
+          "libelle",
+          "lots"
+        ],
+        "title": "NiveauResume",
+        "type": "object"
+      },
+      "NiveauSaisi": {
+        "properties": {
+          "contours": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "maxItems": 100,
+              "minItems": 3,
+              "type": "array"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Contours",
+            "type": "array"
+          },
+          "orientations": {
+            "$ref": "#/components/schemas/OrientationsSaisies",
+            "default": {
+              "bas": "",
+              "droite": "",
+              "gauche": "",
+              "haut": ""
+            }
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "signes": {
+            "items": {
+              "$ref": "#/components/schemas/SigneSaisi"
+            },
+            "maxItems": 200,
+            "title": "Signes",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "zones": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ZoneSaisie"
+            },
+            "maxItems": 600,
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "revision",
+          "contours"
+        ],
+        "title": "NiveauSaisi",
+        "type": "object"
+      },
+      "NiveauSousSol": {
+        "properties": {
+          "circulations": {
+            "items": {
+              "$ref": "#/components/schemas/GroupeCirculation"
+            },
+            "title": "Circulations",
+            "type": "array"
+          },
+          "etage": {
+            "title": "Etage",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "etage",
+          "libelle",
+          "circulations"
+        ],
+        "title": "NiveauSousSol",
         "type": "object"
       },
       "NomRendu": {
@@ -15809,6 +16549,36 @@
           }
         },
         "title": "Orientations",
+        "type": "object"
+      },
+      "OrientationsSaisies": {
+        "properties": {
+          "bas": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Bas",
+            "type": "string"
+          },
+          "droite": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Droite",
+            "type": "string"
+          },
+          "gauche": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Gauche",
+            "type": "string"
+          },
+          "haut": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Haut",
+            "type": "string"
+          }
+        },
+        "title": "OrientationsSaisies",
         "type": "object"
       },
       "PageTop": {
@@ -16917,6 +17687,87 @@
           "type"
         ],
         "title": "PieceJointeRecue",
+        "type": "object"
+      },
+      "PlanResidence": {
+        "properties": {
+          "adresse_lue": {
+            "default": "",
+            "title": "Adresse Lue",
+            "type": "string"
+          },
+          "angle": {
+            "default": 0.0,
+            "title": "Angle",
+            "type": "number"
+          },
+          "batiments": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BatimentPlan"
+            },
+            "title": "Batiments",
+            "type": "array"
+          },
+          "contours": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ContourPlan"
+            },
+            "title": "Contours",
+            "type": "array"
+          },
+          "hauteur": {
+            "default": 0.0,
+            "title": "Hauteur",
+            "type": "number"
+          },
+          "largeur": {
+            "default": 0.0,
+            "title": "Largeur",
+            "type": "number"
+          },
+          "lu_le": {
+            "format": "date-time",
+            "title": "Lu Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parcelles": {
+            "default": [],
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Parcelles",
+            "type": "array"
+          },
+          "situe": {
+            "default": false,
+            "title": "Situe",
+            "type": "boolean"
+          },
+          "source": {
+            "default": "Sources : IGN — BD TOPO®, cadastre (API Carto), Base adresse nationale ; Licence Ouverte 2.0",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "title": "PlanResidence",
         "type": "object"
       },
       "PointCreate": {
@@ -19789,6 +20640,26 @@
         "title": "RetourArrivants",
         "type": "object"
       },
+      "RetourLot": {
+        "properties": {
+          "commentaire": {
+            "maxLength": 500,
+            "title": "Commentaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motif": {
+            "$ref": "#/components/schemas/MotifRetour"
+          }
+        },
+        "required": [
+          "motif"
+        ],
+        "title": "RetourLot",
+        "type": "object"
+      },
       "RetourObjet": {
         "properties": {
           "perdu": {
@@ -19806,6 +20677,20 @@
           }
         },
         "title": "RetourObjet",
+        "type": "object"
+      },
+      "RetraitLot": {
+        "properties": {
+          "commentaire": {
+            "maxLength": 500,
+            "title": "Commentaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "RetraitLot",
         "type": "object"
       },
       "RoleAction": {
@@ -20045,6 +20930,38 @@
         "title": "Sauvegarde",
         "type": "object"
       },
+      "SchemaCoupe": {
+        "properties": {
+          "batiments": {
+            "items": {
+              "$ref": "#/components/schemas/BatimentEnCoupe"
+            },
+            "title": "Batiments",
+            "type": "array"
+          },
+          "non_situes": {
+            "items": {
+              "$ref": "#/components/schemas/CaseLot"
+            },
+            "title": "Non Situes",
+            "type": "array"
+          },
+          "sous_sols": {
+            "items": {
+              "$ref": "#/components/schemas/NiveauSousSol"
+            },
+            "title": "Sous Sols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "batiments",
+          "sous_sols",
+          "non_situes"
+        ],
+        "title": "SchemaCoupe",
+        "type": "object"
+      },
       "Segment": {
         "properties": {
           "surligne": {
@@ -20226,6 +21143,44 @@
           "libelle"
         ],
         "title": "SignePlan",
+        "type": "object"
+      },
+      "SigneSaisi": {
+        "properties": {
+          "angle": {
+            "default": 0,
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Angle",
+            "type": "integer"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureSigne"
+          },
+          "point": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Point",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nature",
+          "point"
+        ],
+        "title": "SigneSaisi",
         "type": "object"
       },
       "SmtpTestPayload": {
@@ -23688,6 +24643,16 @@
             "title": "Opt Out Telemetrie",
             "type": "boolean"
           },
+          "passkey_a_enregistrer": {
+            "default": false,
+            "title": "Passkey A Enregistrer",
+            "type": "boolean"
+          },
+          "passkey_exigee": {
+            "default": false,
+            "title": "Passkey Exigee",
+            "type": "boolean"
+          },
           "photo_url": {
             "title": "Photo Url",
             "type": [
@@ -23745,6 +24710,11 @@
             "default": "essentielle",
             "title": "Saisie Affaire Effective",
             "type": "string"
+          },
+          "sans_mot_de_passe": {
+            "default": false,
+            "title": "Sans Mot De Passe",
+            "type": "boolean"
           },
           "societe": {
             "title": "Societe",
@@ -24819,6 +25789,219 @@
           "lots"
         ],
         "title": "ZoneAuTrait",
+        "type": "object"
+      },
+      "ZonePlan": {
+        "properties": {
+          "centre": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Centre",
+            "type": "array"
+          },
+          "circulation_perimetre_id": {
+            "title": "Circulation Perimetre Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "colonne": {
+            "title": "Colonne",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/LotDeZone"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureZone"
+          },
+          "nom": {
+            "default": "",
+            "title": "Nom",
+            "type": "string"
+          },
+          "partagee": {
+            "default": false,
+            "title": "Partagee",
+            "type": "boolean"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "portes": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Portes",
+            "type": "array"
+          },
+          "seuils": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Seuils",
+            "type": "array"
+          },
+          "teinte": {
+            "title": "Teinte",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "teinte",
+          "libelle",
+          "centre",
+          "points",
+          "seuils",
+          "lots",
+          "nature",
+          "portes"
+        ],
+        "title": "ZonePlan",
+        "type": "object"
+      },
+      "ZoneSaisie": {
+        "properties": {
+          "circulation_perimetre_id": {
+            "title": "Circulation Perimetre Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "colonne": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Colonne",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lot_ids": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "title": "Lot Ids",
+            "type": "array"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureZone"
+          },
+          "nom": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Nom",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 100,
+            "minItems": 3,
+            "title": "Points",
+            "type": "array"
+          },
+          "portes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 10,
+            "title": "Portes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nature",
+          "points"
+        ],
+        "title": "ZoneSaisie",
         "type": "object"
       },
       "_AnglaisSaisi": {
@@ -31024,6 +32207,48 @@
         ]
       }
     },
+    "/auth/app/session": {
+      "post": {
+        "description": "Ouvre la session de l'app contre le code — la même que `POST /auth/login`.",
+        "operationId": "post_auth_app_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAEchanger"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ouvrir La Session De L App",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/batiments": {
       "get": {
         "description": "Liste publique des bâtiments pour le formulaire d'inscription.",
@@ -32455,6 +33680,52 @@
         ]
       }
     },
+    "/bailleur/arrivants/{bail_id}/commentaires": {
+      "post": {
+        "description": "Conseil / admin : un commentaire daté sur ce bail, qu'il ait un bailleur ou non.",
+        "operationId": "post_bailleur_arrivants_bail_id_commentaires",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentaireBail"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Commenter En Conseil",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
     "/bailleur/arrivants/{bail_id}/historique": {
       "get": {
         "description": "Conseil / admin : tout ce qui s'est fait sur ce bail, qu'il ait un bailleur ou non.",
@@ -33046,6 +34317,52 @@
         ]
       }
     },
+    "/bailleur/baux/{bail_id}/commentaires": {
+      "post": {
+        "description": "Bailleur : un commentaire daté, lu du locataire et du conseil.",
+        "operationId": "post_bailleur_baux_bail_id_commentaires",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentaireBail"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Commenter En Bailleur",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
     "/bailleur/baux/{bail_id}/historique": {
       "get": {
         "description": "Bailleur : tout ce qui s'est fait sur ce bail, le conseil compris.",
@@ -33522,6 +34839,42 @@
         ]
       }
     },
+    "/bailleur/locataires-sans-bail": {
+      "get": {
+        "description": "Bailleur : les comptes rattachés à ses lots comme locataires, sans bail.",
+        "operationId": "get_bailleur_locataires_sans_bail",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LocataireSansBail"
+                  },
+                  "title": "Response Get Bailleur Locataires Sans Bail",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mes Locataires Sans Bail",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
     "/bailleur/locataires-suggeres": {
       "get": {
         "description": "Locataires inscrits qui ont déclaré ce bailleur dans leur nom_proprietaire.\n\n🔴 Sur le NOM du bailleur, mot pour mot (#2153). Un mot quelconque du prénom\nOU du nom, cherché comme sous-chaîne, suffisait : un bailleur prénommé\n« Jean » recevait tout locataire dont le propriétaire déclaré s'appelait\n« Jean … » — et son adresse avec.",
@@ -33553,6 +34906,133 @@
           }
         },
         "summary": "Locataires Suggeres",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/lots-rendus": {
+      "get": {
+        "description": "Bailleur : les retours et retraits de ses lots loués sans bail.",
+        "operationId": "get_bailleur_lots_rendus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LotSansBailOut"
+                  },
+                  "title": "Response Get Bailleur Lots Rendus",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lots Rendus Au Bailleur",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/lots-rendus-du-conseil": {
+      "get": {
+        "description": "Conseil / admin : les retours et retraits de tous les lots loués sans bail.",
+        "operationId": "get_bailleur_lots_rendus_du_conseil",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LotSansBailOut"
+                  },
+                  "title": "Response Get Bailleur Lots Rendus Du Conseil",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lots Rendus Du Conseil",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/lots/{lot_id}/locataires/{locataire_id}/retirer": {
+      "post": {
+        "description": "Bailleur : ce locataire, rattaché sans bail, n'a plus ce lot.",
+        "operationId": "post_bailleur_lots_lot_id_locataires_locataire_id_retirer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "title": "Lot Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "locataire_id",
+            "required": true,
+            "schema": {
+              "title": "Locataire Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetraitLot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirer Un Locataire",
         "tags": [
           "bailleur"
         ]
@@ -33737,6 +35217,52 @@
         ]
       }
     },
+    "/bailleur/mes-locations/{bail_id}/commentaires": {
+      "post": {
+        "description": "Locataire : un commentaire daté sur SON bail, lu du bailleur et du conseil.",
+        "operationId": "post_bailleur_mes_locations_bail_id_commentaires",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentaireBail"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Commenter En Locataire",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
     "/bailleur/mes-locations/{bail_id}/historique": {
       "get": {
         "description": "Locataire : ce qui s'est fait sur SON bail, sans les notes du bailleur.",
@@ -33779,6 +35305,124 @@
           }
         },
         "summary": "Historique Du Locataire",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/mes-lots-a-rendre": {
+      "get": {
+        "description": "Locataire : chaque lot qu'il loue, avec ou sans bail, et s'il peut le rendre.",
+        "operationId": "get_bailleur_mes_lots_a_rendre",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LotARendre"
+                  },
+                  "title": "Response Get Bailleur Mes Lots A Rendre",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mes Lots A Rendre",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/mes-lots-loues/{lot_id}/rendre": {
+      "post": {
+        "description": "Locataire : le lot revient à son bailleur, tout de suite, et il en est averti.",
+        "operationId": "post_bailleur_mes_lots_loues_lot_id_rendre",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "title": "Lot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetourLot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rendre Un Lot",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/mes-lots-rendus": {
+      "get": {
+        "description": "Locataire : les lots loués sans bail qu'il a rendus, ou qu'on lui a retirés.",
+        "operationId": "get_bailleur_mes_lots_rendus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LotSansBailOut"
+                  },
+                  "title": "Response Get Bailleur Mes Lots Rendus",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mes Lots Rendus",
         "tags": [
           "bailleur"
         ]
@@ -38663,6 +40307,38 @@
         ]
       }
     },
+    "/lots/schema-coupe": {
+      "get": {
+        "description": "Où se trouve chaque lot : bâtiments, étages, sous-sols par circulation (#3855).\n\nRéservé au conseil et à l'administration. La réponse ne porte que la situation des\nlots, ni personne ni tantième : l'ouvrir à d'autres lecteurs ne demandera que ce droit.",
+        "operationId": "get_lots_schema_coupe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaCoupe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Schema Coupe",
+        "tags": [
+          "lots"
+        ]
+      }
+    },
     "/lots/{lot_id}/etage": {
       "patch": {
         "description": "L'étage d'UN de MES lots, modifiable depuis le profil (#835).\n\n## Ce que cet endpoint écrit, et ce qu'il n'écrit pas\n\n`Lot.etage` seul. Le lot porte le reste du patrimoine — numéro, superficie,\ntantièmes, bâtiment — et rien de tout cela ne s'ouvre ici : la liste blanche\nest le schéma lui-même, à un champ.\n\n## Pourquoi l'association ACTIVE, et pas le repli par rôle\n\n`get_lot` laisse un admin ou un conseiller lire n'importe quel lot. Ce repli\nn'a pas sa place sur une **écriture** : ils ont déjà l'écran du patrimoine,\navec ses contrôles, et un conseiller qui modifierait depuis son profil un lot\nqui n'est pas le sien écrirait une donnée partagée par un chemin prévu pour\nla sienne. L'endpoint exige donc un `UserLot` actif — pour tout le monde.\n\n## ⚠️ Ce que ce choix accepte, dit une fois\n\n`Lot.etage` est une donnée de **patrimoine** : elle sert aux imports, aux\nfiches et aux affiches. Deux écrans l'écrivent désormais, avec deux niveaux\nde contrôle — celui-ci et l'administration. Arbitré par Philippe le\n09/09/2026, après que l'alternative (lecture seule + signalement) a été\nposée : c'est l'occupant qui sait à quel étage il vit, et le faire passer par\nun ticket pour corriger un chiffre était la friction de trop.",
@@ -39752,6 +41428,38 @@
         ]
       }
     },
+    "/plan": {
+      "get": {
+        "description": "Le plan de la résidence : parcelles et contours des bâtiments, prêts à tracer.",
+        "operationId": "get_plan",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
     "/plan/mes-niveaux": {
       "get": {
         "description": "Les niveaux où se trouvent mes lots ; les autres lots y sont muets.\n\nAucun identifiant n'est reçu : il n'y a pas d'autre lot à demander.",
@@ -39783,6 +41491,210 @@
           }
         },
         "summary": "Mes Niveaux",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/niveaux": {
+      "get": {
+        "description": "Les niveaux dessinés, et les lots de chacun.",
+        "operationId": "get_plan_niveaux",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NiveauResume"
+                  },
+                  "title": "Response Get Plan Niveaux",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister",
+        "tags": [
+          "plan"
+        ]
+      },
+      "post": {
+        "description": "Un niveau au contour de son bâtiment, ou la copie d'un autre sans ses lots.",
+        "operationId": "post_plan_niveaux",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NiveauNeuf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NiveauResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Creer",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/niveaux/{niveau_id}": {
+      "delete": {
+        "description": "Retire un niveau et ses zones. Les lots n'y perdent rien : le plan les illustre.",
+        "operationId": "delete_plan_niveaux_niveau_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "niveau_id",
+            "required": true,
+            "schema": {
+              "title": "Niveau Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer",
+        "tags": [
+          "plan"
+        ]
+      },
+      "get": {
+        "description": "Un niveau et ses zones, prêts à tracer.",
+        "operationId": "get_plan_niveaux_niveau_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "niveau_id",
+            "required": true,
+            "schema": {
+              "title": "Niveau Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NiveauPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire",
+        "tags": [
+          "plan"
+        ]
+      },
+      "put": {
+        "description": "Remplace le dessin du niveau par celui de l'éditeur.",
+        "operationId": "put_plan_niveaux_niveau_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "niveau_id",
+            "required": true,
+            "schema": {
+              "title": "Niveau Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NiveauSaisi"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NiveauPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enregistrer",
         "tags": [
           "plan"
         ]

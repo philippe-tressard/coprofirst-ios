@@ -113,12 +113,26 @@ enum FixturesHistoriqueDuBail {
     }
 }
 
+extension Location {
+    /// Le bail d'un lot que son locataire a rendu (#820) : terminé, ses badges revenus au bailleur.
+    fileprivate var rendue: Location {
+        var fini = bail
+        fini.statut = "termine"
+        return Location(bail: fini, lot: lot, proprietaire: proprietaire, cleProprietaire: cleProprietaire, badges: [])
+    }
+}
+
 extension ServiceSimule: ServiceHistoriqueDuBail {
     /// Les badges qu'on déplace s'écrivent en tête de l'historique du bail, comme le serveur les y fond : au conseil,
     /// le bail 5 n'a que ses remises — aucune tant que rien n'a bougé ; au bailleur, elles précèdent ses gestes (#770).
     func historiqueDuBail(_ bail: Int, vuPar lecteur: LecteurDesBaux, dans installation: Installation) async throws
         -> [GesteDuBail] {
         try await repondreAuHistorique(installation)
+        // Les commentaires et le retour du lot (#820) sont les plus récents.
+        return try (retours.gestes[bail] ?? []) + gestesServis(bail, vuPar: lecteur)
+    }
+
+    private func gestesServis(_ bail: Int, vuPar lecteur: LecteurDesBaux) throws -> [GesteDuBail] {
         switch (lecteur, bail) {
         case (.conseil, 5): return try remises(bail)
         case (.bailleur, _):
@@ -145,7 +159,9 @@ extension ServiceSimule: ServiceHistoriqueDuBail {
 
     func mesLocations(_ installation: Installation) async throws -> [Location] {
         try await repondreAuHistorique(installation)
-        return DroitsOnglet(profil: profilSimule).locataire ? try FixturesHistoriqueDuBail.locationsLues() : []
+        guard DroitsOnglet(profil: profilSimule).locataire else { return [] }
+        let rendus = try retours.rendus
+        return try FixturesHistoriqueDuBail.locationsLues().map { rendus.contains($0.lot.id) ? $0.rendue : $0 }
     }
 
     private func repondreAuHistorique(_ installation: Installation) async throws {

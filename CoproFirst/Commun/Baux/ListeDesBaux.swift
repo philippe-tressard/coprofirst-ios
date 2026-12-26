@@ -19,6 +19,8 @@ struct ListeDesBaux: View {
     var historique: HistoriqueSousLeBail?
     /// Les badges de chaque bail en cours, et leurs gestes (#756, #770) ; `nil` : la résidence ne les sert pas.
     var badges: BadgesSousLesBaux?
+    /// Commenter un bail, et les lots rendus aux Archives (#820) ; `nil` : la résidence ne les sert pas.
+    var retours: RetoursDeLots?
     @State private var archives = false
     @Environment(\.palette) private var palette
 
@@ -40,7 +42,7 @@ struct ListeDesBaux: View {
                         BlocDeBail(
                             bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
                             gestes: gestes, historique: historique, badges: badges?.badges.etat.acces(bail.id),
-                            confies: badges
+                            confies: badges, retours: retours
                         ) {
                             if let badges, bail.enCours { BadgesDuBail(bail: bail, sous: badges) }
                         }
@@ -50,6 +52,7 @@ struct ListeDesBaux: View {
             if archives, let historiques = historique?.historiques {
                 BauxSupprimes(historiques: historiques, version: baux.map(\.id))
             }
+            if archives, let retours { LotsRendus(retours: retours) }
             Text(
                 gestes.map { _ in TextesArrivants.gestesSurLeSite(accesDansLApp: badges != nil) }
                     ?? TextesAcces.gestesLocationSurLeSite
@@ -89,6 +92,8 @@ struct BlocDeBail<Details: View>: View {
     var badges: [AccesDuBail]?
     /// Les badges et ce qu'en fait celui qui les tient ; `nil` au locataire : il les lit, sans geste.
     var confies: BadgesSousLesBaux?
+    /// Commenter ce bail, et le rendre à qui le loue (#820).
+    var retours: RetoursDeLots?
     @ViewBuilder let details: () -> Details
     @Environment(\.palette) private var palette
 
@@ -119,8 +124,10 @@ struct BlocDeBail<Details: View>: View {
             if let historique {
                 HistoriqueSousUnBail(
                     bail: bail, historique: historique, badges: badges,
-                    version: confies?.badges.version ?? 0)
+                    version: confies?.badges.version ?? 0, commentaires: retours?.etat.commentes[bail.id] ?? 0)
             }
+            if let retours { CommenterCeBail(bail: bail.id, lot: lot?.intitule, retours: retours) }
+            if let retours, bail.enCours, let lot { RendreCeLot(lot: lot.id, nom: lot.intitule, retours: retours) }
             if gestes != nil || (confies != nil && bail.enCours) { boutons }
         }
     }

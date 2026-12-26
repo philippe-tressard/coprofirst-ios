@@ -76,8 +76,11 @@ struct Gouttiere: View {
             // Aux très grandes tailles, la gouttière tient sur une ligne, au-dessus du contenu.
             Label {
                 Text(
-                    [date.map(FormatsDuSite.date), nature.abrege, mention?.uppercased()]
-                        .compactMap { $0 }.joined(separator: Separateur.point))
+                    [date.map { FormatsDuSite.dateCompacte($0) }, nature.abrege, mention?.uppercased()]
+                        .compactMap { $0 }.joined(separator: Separateur.point)
+                )
+                .accessibilityLabel(
+                    [date.map(FormatsDuSite.date), nature.abrege, mention].compactMap { $0 }.joined(separator: ", "))
             } icon: {
                 Image(systemName: nature.symbole)
             }
@@ -95,17 +98,13 @@ struct Gouttiere: View {
             espacement: espacement, reductionMax: Self.reductionMax)
     }
 
-    /// `fmtDate` en trois morceaux — « 2 », « avr. », « 2026 » —, comme `partiesDate`.
-    nonisolated static func parties(_ date: Date) -> [String] {
-        FormatsDuSite.date(date).split(whereSeparator: \.isWhitespace).map(String.init)
-    }
-
     private var colonne: some View {
         VStack(spacing: 2) {
-            if let parties = date.map(Self.parties), parties.count == 3 {
-                Text(parties[0]).font(.title3.weight(.semibold)).monospacedDigit()
-                Text(parties[1]).font(.caption2)
-                Text(parties[2]).font(.caption2).monospacedDigit()
+            // La date sur une ligne, l'année sur deux chiffres, comme la gouttière du site (#819).
+            if let date {
+                Text(FormatsDuSite.dateCompacte(date))
+                    .font(.caption).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(Self.reductionMax)
                     .padding(.bottom, 4)
             }
             Image(systemName: nature.symbole).font(.footnote)

@@ -11,14 +11,18 @@ import SwiftUI
 struct OngletFiches: OngletDePage {
     let contexte: ContexteOnglet
     @State private var choisie: FicheAOuvrir?
+    @Environment(Parcours.self) private var parcours
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
     var body: some View {
         if !contexte.installation.sert(.fiches) {
-            FichesPlusTard(installation: contexte.installation)
+            OngletPlusTard(
+                titre: TextesFiches.plusTardTitre, texte: TextesFiches.plusTard, identifiant: "fiches.plusTard",
+                installation: contexte.installation)
         } else if let service = contexte.serviceFiches {
             let source = SourceDesFiches(service: service, installation: contexte.installation)
+                .menantAuPlan($choisie, par: parcours)
             ListeEtFiche(selection: $choisie, memoire: "fiches") {
                 RechercheFiches(source: source, actualisation: contexte.actualisation)
             } fiche: { cible in
@@ -32,20 +36,3 @@ struct OngletFiches: OngletDePage {
 
 /// La résidence sert un contrat antérieur aux fiches lues ici (4.4.0) :
 /// l'onglet le dit, et mène à l'Espace CS du site.
-private struct FichesPlusTard: View {
-    let installation: Installation
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            NoteAcces(titre: TextesFiches.plusTardTitre, texte: TextesFiches.plusTard, pictogramme: "hourglass")
-                .accessibilityIdentifier("fiches.plusTard")
-            Link(destination: CheminDuSite.adresse(page: "espace-cs", sur: installation.adresse)) {
-                Label(TextesFiches.espaceSurLeSite, systemImage: "arrow.up.forward.square")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(minHeight: Mise.cible)
-            }
-            .tint(palette.primary)
-        }
-    }
-}

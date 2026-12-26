@@ -22,14 +22,17 @@ final class ServiceAPI: ServiceCoproFirst {
     private let transport: (@Sendable (URL) -> any ClientTransport)?
     /// Le geste de l'appareil qui présente une passkey (#725) : la feuille d'iOS, ou celle d'un test.
     let presentateur: any PresentateurPasskey
+    /// Le navigateur du système, où s'ouvre la page de connexion (#804), ou celui d'un test.
+    let navigateur: any NavigateurDeConnexion
 
     init(
         transport: (@Sendable (URL) -> any ClientTransport)? = nil, lectures: LecturesGardees = .appareil,
-        presentateur: (any PresentateurPasskey)? = nil
+        presentateur: (any PresentateurPasskey)? = nil, navigateur: (any NavigateurDeConnexion)? = nil
     ) {
         self.transport = transport
         self.lectures = lectures
         self.presentateur = presentateur ?? PresentateurSysteme()
+        self.navigateur = navigateur ?? NavigateurSysteme()
         renouvellement = Renouvellement()
         // Inscrit le premier : le jeton mort et la lecture gardée partent avant le retour à
         // la connexion, qui proposerait sinon Face ID pour une session déjà refusée.

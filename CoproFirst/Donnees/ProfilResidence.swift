@@ -46,8 +46,7 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// L'administrateur inscrit depuis coprofirst v4.17.0 n'a pas encore sa passkey
     /// (`passkey_a_enregistrer` de `GET /auth/me`, contrat 3.25.0, coprofirst#3823, #742) : le
     /// serveur lui refuse tout le reste (403), l'app n'ouvre que « Enregistrer votre passkey »
-    /// (`PortePasskeyAEnregistrer`). Servi au-dessus du plancher, relu dans le corps
-    /// (`PasskeyAEnregistrer`) ; `nil` (non servi, profil gardé d'avant) vaut « non ».
+    /// (`PortePasskeyAEnregistrer`). `nil` (non servi, profil gardé d'avant) vaut « non ».
     var passkeyAEnregistrer: Bool?
     /// La langue CHOISIE par le compte (`langue` de `GET /auth/me`, contrat 3.1.0,
     /// coprofirst#3296) : « fr », « en », ou `nil` — suivre l'appareil. Elle se garde avec le
@@ -80,7 +79,7 @@ extension ProfilResidence {
             libelleLogement: moi.libelleLogement, accesMenu: moi.accesMenu ?? [],
             saisieAffaire: moi.saisieAffaireEffective, estModerateur: moi.estModerateur, idCompte: moi.id,
             refusMesure: moi.optOutTelemetrie ?? false, motDePasseAChanger: moi.motDePasseAChanger ?? false,
-            langue: moi.langue)
+            passkeyAEnregistrer: moi.passkeyAEnregistrer, langue: moi.langue)
     }
 }
 

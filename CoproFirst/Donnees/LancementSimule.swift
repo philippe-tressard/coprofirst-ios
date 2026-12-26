@@ -31,7 +31,8 @@ import Foundation
 /// le jour où il y en a une ; #286, #313).
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
 /// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre (avec `-contrat 3.20.0`),
-/// et ce que l'appareil en fait (#725).
+/// et ce que l'appareil en fait (#725) ; avec `-passkey-par-navigateur`, la résidence est hors des
+/// domaines de l'app (#804), et `-adresse-declaree <adresse>` lui donne une autre adresse principale.
 /// `-gel <retard>:<durée>` : l'app se fige sous le doigt posé sur une feuille (`GelSimule`, #801).
 /// Debug seul (#84) ; hors de ces arguments, `Lancement` parle aux vraies installations.
 enum LancementSimule {
@@ -58,6 +59,7 @@ enum LancementSimule {
         let simule = ServiceSimule()
         compteSimule(arguments, simule)
         simule.passkeySimulee = argument("-passkey", arguments).flatMap(IssuePasskeySimulee.init(rawValue:))
+        simule.passkeyParNavigateur = arguments.contains("-passkey-par-navigateur")
         // Le marque-page aussi dans ces réglages, vidés à chaque lancement : un test ne rouvre
         // pas sur la page où le précédent s'est arrêté (#119).
         let marques = MarquesPages(reglages: reglages)
@@ -132,6 +134,7 @@ enum LancementSimule {
         if arguments.contains("-instance-commune") { residence.operateurParExploitant = true }
         if let contrat = argument("-contrat", arguments) { residence.versionContrat = contrat }
         if arguments.contains("-installation-suspendue") { residence.suspendue = true }
+        residence.adresseDeclaree = argument("-adresse-declaree", arguments)
         if let contrat = argument("-logo-residence", arguments) {
             residence.aUnLogo = true
             residence.aUnLogoSombre = true

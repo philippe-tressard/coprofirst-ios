@@ -12,6 +12,8 @@ struct HistoriquePlie<Ligne: Sendable, Rangee: View>: View {
     let identifiant: String
     /// Change après un geste : un historique resté ouvert se relit.
     var version: AnyHashable = 0
+    /// Monte quand un geste s'y écrit d'ici (un commentaire, #820) : l'historique s'ouvre dessus.
+    var ouverture = 0
     let charger: @MainActor () async throws -> [Ligne]
     @ViewBuilder let rangee: (Ligne) -> Rangee
     @State private var ouvert = false
@@ -36,6 +38,7 @@ struct HistoriquePlie<Ligne: Sendable, Rangee: View>: View {
         .task(id: Lecture(ouvert: ouvert, version: version)) {
             if ouvert { await lire() }
         }
+        .onChange(of: ouverture) { withAnimation(.snappy) { ouvert = true } }
     }
 
     @ViewBuilder private var contenu: some View {

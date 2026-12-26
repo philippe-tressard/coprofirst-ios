@@ -27,12 +27,12 @@ sys.path.insert(0, str(RACINE / "scripts"))
 import portee  # noqa: E402  (la liste des dossiers, #341)
 #: Un appel d'écriture du client généré : `.postAdminComptes…(`, `.deleteIdees…(`.
 ECRITURE = re.compile(r"\.((?:post|put|patch|delete)[A-Z]\w*)\(")
-#: La lecture du refus : la porte commune, ou l'échec d'écriture qui y mène (Communauté).
-LIT_LE_REFUS = re.compile(r"\brefus\(|\.echec\)")
+#: La lecture du refus : la porte commune, celle d'une ENTRÉE (mot de passe, passkey : la phrase
+#: servie d'abord, même sur un 401), ou l'échec d'écriture qui y mène (Communauté).
+LIT_LE_REFUS = re.compile(r"\brefus(?:ALEntree)?\(|\.echec\)")
 
 #: Les écritures qui ne montrent pas la phrase d'un refus — et pourquoi (11/2026, #262).
 EXCEPTIONS: dict[str, str] = {
-    "postAuthLogin": "la connexion : un refus y dit des identifiants refusés (`ErreurService.depuis(statut:)`)",
     "postAuthLogout": "la déconnexion : un refus n'empêche pas de quitter, rien ne se dit",
     "postAuthRefresh": "le renouvellement : un refus est une session expirée (`Renouvellement`)",
     "postTelemetryCollect": "la mesure d'audience : un échec ne se dit ni ne se rejoue (`MesureAudience`)",
@@ -101,6 +101,10 @@ def autotest() -> int:
         source.write_text(propre, encoding="utf-8")
         if ecarts(racine, {}):
             print("❌ autotest : une écriture qui lit le refus est refusée")
+            return 1
+        source.write_text(propre.replace("Self.refus(", "Self.refusALEntree("), encoding="utf-8")
+        if ecarts(racine, {}):
+            print("❌ autotest : une entrée qui lit le refus est refusée")
             return 1
         if not any("lit désormais le refus" in e for e in ecarts(racine, {"postAdminChose": "x"})):
             print("❌ autotest : une exception qui ne sert plus passe")

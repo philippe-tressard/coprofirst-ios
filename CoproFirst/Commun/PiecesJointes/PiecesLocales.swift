@@ -29,7 +29,7 @@ actor PiecesLocales {
                 groupe.addTask {
                     let donnees = try await service.fichierConsultable(chemin, dans: installation)
                     let fichier = try Fichiers.ecrire(
-                        donnees, sous: ["pieces", cle], nom: Fichiers.nomAffiche(chemin))
+                        donnees, sous: [cle], nom: Fichiers.nomAffiche(chemin), racine: Fichiers.Copie.pieces.adresse)
                     return (rang, fichier)
                 }
             }

@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// « Passkeys » sous « Sécurité » (#814) : elles s'ajoutent et se retirent sur le site. Son Profil
-/// s'ouvre DANS l'app, dans Safari (`PageWebView`), où iOS laisse créer une passkey — comme la porte
+/// s'ouvre DANS l'app, dans Safari (`SiteDansLApp`), où iOS laisse créer une passkey — comme la porte
 /// de l'administrateur (#742). L'app n'en crée aucune.
 struct LignePasskeys: View {
     let installation: Installation
@@ -20,7 +20,7 @@ struct LignePasskeys: View {
         .gesteEnLigne()
         .listRowBackground(palette.surface)
         .accessibilityIdentifier("profil.passkeys")
-        .sheet(item: $site) { page in SiteDeLaPasskey(url: page.url) }
+        .sheet(item: $site) { page in SiteDansLApp(url: page.url) }
     }
 }
 

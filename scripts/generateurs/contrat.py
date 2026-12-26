@@ -121,6 +121,21 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # « Où se trouve mon lot » (coprofirst#3990, #747) : le plan de l'étage de ses lots, voisins muets. Au
     # contrat 4.12.0, le premier à servir les portions et la pièce partagée — comme l'app Android.
     "mesNiveaux": ("v4.37.0", "le plan de l'étage de ses lots", ("/plan/mes-niveaux",)),
+    # Un lot rendu par son locataire ou retiré par son bailleur, les commentaires d'un bail (coprofirst#4055, #820) :
+    # après `historiqueDuBail`, dont elle complète `GesteBailOut`.
+    "retourDeLot": ("v4.43.0", "rendre un lot loué, le retirer, et commenter un bail",
+                    ("/bailleur/mes-lots-a-rendre", "/bailleur/mes-lots-loues/{lot_id}/rendre",
+                     "/bailleur/locataires-sans-bail", "/bailleur/lots/{lot_id}/locataires/{locataire_id}/retirer",
+                     "/bailleur/baux/{bail_id}/commentaires", "/bailleur/arrivants/{bail_id}/commentaires",
+                     "/bailleur/mes-locations/{bail_id}/commentaires", "/bailleur/lots-rendus",
+                     "/bailleur/lots-rendus-du-conseil", "/bailleur/mes-lots-rendus")),
+    # La connexion par la page du site, ouverte dans le navigateur du système (coprofirst#3905, #804) : la
+    # passkey sur TOUTE installation. Les deux autres routes (`/auth/app/defi`, `/code`) sont à la page seule.
+    "connexionApp": ("v4.45.0", "la connexion de l'app par le navigateur", ("/auth/app/session",)),
+    # Espace CS › Plan des lots (coprofirst#3855, #3931, #747) : les niveaux dessinés, le contour de la
+    # résidence et la coupe, réservés au conseil. Même release que `mesNiveaux`, dont il partage les formes.
+    "planDuConseil": ("v4.37.0", "le plan des lots du conseil",
+                      ("/plan", "/plan/niveaux", "/plan/niveaux/{niveau_id}", "/lots/schema-coupe")),
 }
 
 
@@ -131,6 +146,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
 SCHEMAS_COMPLETES: dict[str, str] = {
     "LotRead": "le lot d'une fiche du conseil ; `nom_courant` et `designation_reglement` (contrat 4.1.0, "
                "coprofirst#3959, #761) s'ajoutent à celui de Mes lots",
+    "GesteBailOut": "une ligne de l'historique d'un bail ; `commentaire` (contrat 4.18.0, coprofirst#4055, #820)",
+    "UserRead": "le compte que rend la connexion par le navigateur (#804) ; `passkey_a_enregistrer` (contrat 3.25.0, "
+                "coprofirst#3823, #742), `passkey_exigee` et `sans_mot_de_passe` s'ajoutent à celui de GET /auth/me",
 }
 
 

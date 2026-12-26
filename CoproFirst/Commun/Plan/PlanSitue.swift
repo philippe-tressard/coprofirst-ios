@@ -5,15 +5,20 @@ import SwiftUI
 
 /// Un étage et ce qu'il situe (`NiveauSitue.svelte`) : le titre, le bâtiment et l'étage avant le dessin, les
 /// gestes, la légende et la source.
-struct PlanSitue: View {
-    let titre: String
+struct PlanSitue<Suite: View>: View {
+    /// `nil` : le bâtiment et l'étage seuls (l'Espace CS, où les choix au-dessus disent déjà quoi).
+    let titre: String?
     let etage: EtagePlan
     let allumes: Set<Int>
     /// « Mes lots » : le plan s'ouvre assez près pour que mon numéro s'y lise (#3999).
     var approcher = false
+    /// L'Espace CS : la forme touchée s'allume (`fiches` de `PlanNiveau.svelte`).
+    var marquerLeTouche = false
+    /// Sous le nom du lot touché, d'après ses lots ; aucun tant que rien n'est touché.
+    @ViewBuilder let suite: ([LotDeZoneDuPlan]) -> Suite
     @State private var vue: CGRect?
     @State private var place = CGSize.zero
-    @State private var nomme: String?
+    @State private var touches: [LotDeZoneDuPlan] = []
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduit
 
@@ -25,7 +30,7 @@ struct PlanSitue: View {
         let partages = etage.partages(parmi: allumes)
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(titre).font(.headline).foregroundStyle(palette.text)
+                if let titre { Text(titre).font(.headline).foregroundStyle(palette.text) }
                 Text(etage.batiment + Separateur.point + etage.libelle)
                     .font(.titre(.title3))
                     .foregroundStyle(palette.primary)
@@ -38,15 +43,19 @@ struct PlanSitue: View {
                     .foregroundStyle(palette.textMuted)
             }
             dessin
-            if let nomme {
-                Text(nomme).font(.subheadline.weight(.semibold)).foregroundStyle(palette.text)
+            if !touches.isEmpty {
+                Text(touches.map(\.nom).joined(separator: ", "))
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(palette.text)
                     .accessibilityIdentifier("plan.nomme")
             }
+            suite(touches)
             boutons
             LegendeDuPlan(etage: etage)
             Text(TextesPlan.source).font(.caption).foregroundStyle(palette.textMuted)
         }
     }
+
+    private var marques: Set<Int> { marquerLeTouche ? allumes.union(touches.map(\.id)) : allumes }
 
     private var dessin: some View {
         let cotes = etage.orientations
@@ -54,14 +63,14 @@ struct PlanSitue: View {
             cote(cotes.haut)
             HStack(spacing: 4) {
                 coteDebout(cotes.gauche, -90)
-                DessinDePlan(etage: etage, allumes: allumes, vue: vueCourante, mesure: mesurer) { zone in
-                    nomme = zone.map { $0.lots.map(\.nom).joined(separator: ", ") }
+                DessinDePlan(etage: etage, allumes: marques, vue: vueCourante, mesure: mesurer) { zone in
+                    touches = zone?.lots ?? []
                 }
                 .frame(maxHeight: 480)
                 coteDebout(cotes.droite, 90)
             }
             cote(cotes.bas)
-            echelle
+            EchelleDuPlan(vue: vueCourante.wrappedValue, place: place)
         }
         .padding(12)
         .surface(contour: palette.border)
@@ -77,18 +86,6 @@ struct PlanSitue: View {
                 .fixedSize()
                 .rotationEffect(.degrees(angle))
                 .frame(width: 16)
-        }
-    }
-
-    @ViewBuilder private var echelle: some View {
-        if place.width > 0 {
-            let repere = RepereDuPlan(vue: vueCourante.wrappedValue, place: place)
-            let metres = GeometriePlan.barreDEchelle(largeur: repere.vue.width)
-            HStack(spacing: 6) {
-                Rectangle().fill(palette.text).frame(width: CGFloat(metres) * repere.pointsParMetre, height: 2)
-                Text(verbatim: "\(metres) m").font(.caption2).foregroundStyle(palette.textMuted)
-                Spacer(minLength: 0)
-            }
         }
     }
 
@@ -132,6 +129,31 @@ struct PlanSitue: View {
         else { return }
         let taille = GeometriePlan.enMetres(.monLot, vue: etage.cadre, place: nouvelle)
         vue = GeometriePlan.vueLisible(etage.cadre, centre: mienne.centre, taille: taille, place: nouvelle)
+    }
+}
+
+extension PlanSitue where Suite == EmptyView {
+    init(titre: String?, etage: EtagePlan, allumes: Set<Int>, approcher: Bool = false) {
+        self.init(titre: titre, etage: etage, allumes: allumes, approcher: approcher) { _ in EmptyView() }
+    }
+}
+
+/// La barre d'échelle sous un dessin, une fois sa place mesurée.
+struct EchelleDuPlan: View {
+    let vue: CGRect
+    let place: CGSize
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        if place.width > 0 {
+            let repere = RepereDuPlan(vue: vue, place: place)
+            let metres = GeometriePlan.barreDEchelle(largeur: vue.width)
+            HStack(spacing: 6) {
+                Rectangle().fill(palette.text).frame(width: CGFloat(metres) * repere.pointsParMetre, height: 2)
+                Text(verbatim: "\(metres) m").font(.caption2).foregroundStyle(palette.textMuted)
+                Spacer(minLength: 0)
+            }
+        }
     }
 }
 

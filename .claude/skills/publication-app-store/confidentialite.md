@@ -103,7 +103,7 @@ relais de l'éditeur, puis par Apple (§4).
 | la date du report de l'offre de notifications | réglages | `CoproFirst/Fonctions/Notifications/Push/NotificationsPush.swift` › `private static let cleReport = "push-offre-reportee"` |
 | le thème choisi | réglages | `CoproFirst/Fonctions/Profil/ThemeChoisi.swift` › `@AppStorage(ThemeChoisi.cle)` |
 | la dernière lecture de la vitrine, une par langue de l'interface (#592) | cache de l'app | `CoproFirst/Entree/Contenu/Vitrine.swift` › `dossier?.appendingPathComponent(nomDuCache(langue))` ; `CoproFirst/Entree/Contenu/Vitrine.swift` › `case .en: "contenu-vitrine-en.json"` |
-| un document ou une pièce jointe ouverts | dossier temporaire, chiffré | `CoproFirst/Commun/Session/Fichiers.swift` › `static let protection: Data.WritingOptions = [.atomic, .completeFileProtection]` |
+| un document ou une pièce jointe ouverts, l'export des données de navigation | dossier temporaire, chiffré ; la liste : `CoproFirst/Commun/Session/Fichiers.swift` › `enum Copie: String, CaseIterable` | `CoproFirst/Commun/Session/Fichiers.swift` › `static let protection: Data.WritingOptions = [.atomic, .completeFileProtection]` |
 | la dernière lecture de la résidence, **si** Face ID est activé (#101) : fil, affaires (liste et détail, messages, Historique), profil, annuaire, documents et photos déjà ouverts — rien de l'administration ni de l'Espace CS, aucun jeton ni cookie | `Application Support`, un dossier par résidence, chiffré (`.complete`), **exclu des sauvegardes** iCloud et Finder ; effacée au-delà de 7 jours sans lecture fraîche | `CoproFirst/Session/LectureGardee/LecturesGardees.swift` › `exclue.isExcludedFromBackup = true` ; `CoproFirst/Session/LectureGardee/HorsLigne.swift` › `static let joursMax = 7` ; `CoproFirst/Session/LectureGardee/GarderLesLectures.swift` › `static let operations: Set<String> = [` |
 
 La déconnexion efface la session — le jeton, la dernière lecture gardée et les copies des
@@ -232,6 +232,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postAuthRefresh` | `UserID` |
 | `postAuthPasskeysConnexionDefi` | — |
 | `postAuthPasskeysConnexion` | `UserID` `OtherDataTypes` |
+| `postAuthAppSession` | `UserID` `OtherDataTypes` |
 | `postAuthLogout` | — |
 | `postAuthChangePassword` | `OtherDataTypes` |
 | `patchAuthMe` | `Name` `EmailAddress` `PhoneNumber` `OtherDataTypes` |
@@ -303,6 +304,11 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postBailleurArrivantsBailIdRemettreAcces` | — |
 | `postBailleurArrivantsBailIdRendreAcces` | — |
 | `postBailleurArrivantsBailIdBienvenue` | — |
+| `postBailleurArrivantsBailIdCommentaires` | `OtherUserContent` |
+| `postBailleurBauxBailIdCommentaires` | `OtherUserContent` |
+| `postBailleurMesLocationsBailIdCommentaires` | `OtherUserContent` |
+| `postBailleurMesLotsLouesLotIdRendre` | `OtherUserContent` |
+| `postBailleurLotsLotIdLocatairesLocataireIdRetirer` | `OtherUserContent` |
 | `postDelegations` | `OtherUserContent` |
 | `postDelegationsDelegationIdAccepter` | — |
 | `postDelegationsDelegationIdRevoquer` | — |
@@ -339,9 +345,9 @@ contrôle.
 | `Charts` | Apple (iOS) | graphiques, dessinés sur l'appareil |
 | `Security` | Apple (iOS) | le Trousseau |
 | `LocalAuthentication` | Apple (iOS) | Face ID, vérifié par iOS |
-| `AuthenticationServices` | Apple (iOS) | la passkey présentée à la connexion (#725) : iOS la garde et la signe, l'app ne voit ni la clé ni le visage |
+| `AuthenticationServices` | Apple (iOS) | la passkey présentée à la connexion (#725) : iOS la garde et la signe, l'app ne voit ni la clé ni le visage ; hors des domaines de l'app (#804), la page de connexion de la résidence dans le navigateur du système, en session éphémère : l'app n'en reçoit qu'un code de 60 secondes, par une adresse de `coprofirst.fr` qu'iOS lui livre sans la charger |
 | `Network` | Apple (iOS) | savoir si l'appareil est en ligne |
-| `CryptoKit` | Apple (iOS) | nommer le dossier d'une lecture gardée par l'empreinte de son hôte, sur l'appareil |
+| `CryptoKit` | Apple (iOS) | nommer le dossier d'une lecture gardée par l'empreinte de son hôte, sur l'appareil ; condenser le secret d'une demande de connexion (#804), gardé en mémoire |
 | `UserNotifications` | Apple (iOS) | autorisation et réception des notifications |
 | `WatchKit` | Apple (watchOS) | le rafraîchissement d'arrière-plan de l'app montre |
 | `WidgetKit` | Apple (watchOS) | le widget de la montre (pile et cadran), et sa relecture |

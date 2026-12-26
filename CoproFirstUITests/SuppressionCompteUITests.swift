@@ -66,4 +66,16 @@ final class SuppressionCompteUITests: XCTestCase {
         app.toucher(retirer)
         XCTAssertTrue(app.elementAcces("profil.suppression.demander").apparait(), "demande retirée")
     }
+
+    /// L'export des données de navigation, sous le même « Vos droits » : préparé, il se partage.
+    @MainActor
+    func testLExportSePrepareEtSePartage() throws {
+        let app = ouvrirLeProfil()
+        let tout = app.descendants(matching: .any)
+        let partager = tout["Partager l'export"].firstMatch
+        let exporter = tout["Exporter mes données de navigation"].firstMatch
+        XCTAssertTrue(app.amener(exporter, essais: 40), "le geste, sous « Vos droits »")
+        app.toucher(exporter, jusqua: partager, essais: 40)
+        app.toucher(partager, jusqua: tout["ActivityListView"].firstMatch, essais: 40)
+    }
 }

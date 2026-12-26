@@ -15,15 +15,27 @@ enum OrigineAdresse: Sendable {
     case lien
 }
 
-/// Un hôte auquel un mot de passe peut partir : seule `GardeHote` en fabrique un
-/// (initialiseur `fileprivate`). `ServiceCoproFirst.connecter` n'accepte que lui —
-/// aucun écran ne peut envoyer un mot de passe sans être passé par la garde.
+/// Un hôte auquel un mot de passe peut partir, ou qui peut ouvrir la page de sa passkey
+/// (#804) : seule `GardeHote` en fabrique un (initialiseur `fileprivate`).
+/// `ServiceCoproFirst.connecter` et `.connecterParLeNavigateur` n'acceptent que lui —
+/// aucun écran ne peut s'y connecter sans être passé par la garde.
 struct HoteConfirme: Sendable {
     let installation: Installation
 
     fileprivate init(_ installation: Installation) {
         self.installation = installation
     }
+}
+
+/// Le compte qu'une connexion a ouvert : son adresse, telle que servie.
+struct CompteEntre: Equatable, Sendable {
+    let email: String
+}
+
+/// Ce que la personne faisait quand la garde a demandé l'hôte : l'écran de confirmation le
+/// nomme, et la connexion le reprend après l'accord (#804).
+enum GesteDeConnexion: Sendable {
+    case motDePasse, passkey
 }
 
 /// La garde du mot de passe, en un seul endroit (#82) : avant le premier mot de passe
@@ -43,6 +55,8 @@ final class GardeHote {
     private(set) var aConfirmer: Installation?
     /// Ce que sert l'hôte à confirmer — `nil` tant que la vérification court.
     private(set) var preuve: PreuveHote?
+    /// Le geste arrêté par la dernière demande de confirmation.
+    private(set) var geste = GesteDeConnexion.motDePasse
     private var confirmes: Set<URL> = []
     private let service: any ServiceCoproFirst
     private let connues: () -> [Installation]
@@ -68,14 +82,31 @@ final class GardeHote {
     func connecter(
         _ installation: Installation, origine: OrigineAdresse, email: String, motDePasse: String
     ) async throws -> Bool {
-        guard !exigeConfirmation(installation.adresse, origine: origine) else {
-            // Le même hôte, déjà à l'écran : sa preuve lue reste valable.
-            if aConfirmer?.adresse != installation.adresse { preuve = nil }
-            aConfirmer = installation
-            return false
-        }
-        try await service.connecter(HoteConfirme(installation), email: email, motDePasse: motDePasse)
+        guard let hote = admettre(installation, origine: origine, pour: .motDePasse) else { return false }
+        try await service.connecter(hote, email: email, motDePasse: motDePasse)
         return true
+    }
+
+    /// Le seul chemin de la connexion par le navigateur (#804) : la même garde — une page qui
+    /// imite une résidence ne doit pas s'ouvrir sous l'autorité de l'app. `nil`, sans RIEN
+    /// ouvrir, quand l'hôte est à confirmer.
+    func connecterParLeNavigateur(
+        _ installation: Installation, origine: OrigineAdresse
+    ) async throws -> CompteEntre? {
+        guard let hote = admettre(installation, origine: origine, pour: .passkey) else { return nil }
+        return try await service.connecterParLeNavigateur(hote)
+    }
+
+    /// L'hôte confirmé, ou `nil` : l'écran de confirmation s'ouvre.
+    private func admettre(
+        _ installation: Installation, origine: OrigineAdresse, pour geste: GesteDeConnexion
+    ) -> HoteConfirme? {
+        guard exigeConfirmation(installation.adresse, origine: origine) else { return HoteConfirme(installation) }
+        // Le même hôte, déjà à l'écran : sa preuve lue reste valable.
+        if aConfirmer?.adresse != installation.adresse { preuve = nil }
+        self.geste = geste
+        aConfirmer = installation
+        return nil
     }
 
     /// Lit la preuve servie par l'hôte à confirmer (son `apple-app-site-association`).

@@ -26,6 +26,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : le message de bienvenue d'un locataire, publié par le conseil — servi depuis v4.27.0 (contrat 3.38.0).
     static let bienvenue = VersionContrat(3, 38, 0)
 
+    /// Au-dessus du plancher : la connexion de l'app par le navigateur — servi depuis v4.45.0 (contrat 4.20.0).
+    static let connexionApp = VersionContrat(4, 20, 0)
+
     /// Au-dessus du plancher : les fiches des personnes et des lots, au conseil — servi depuis v4.30.0 (contrat 4.4.0).
     static let fiches = VersionContrat(4, 4, 0)
 
@@ -47,6 +50,12 @@ extension VersionContrat {
     /// Au-dessus du plancher : un badge du lot confié à une personne extérieure — servi depuis v4.7.0 (contrat 3.18.0).
     static let personneExterieure = VersionContrat(3, 18, 0)
 
+    /// Au-dessus du plancher : le plan des lots du conseil — servi depuis v4.37.0 (contrat 4.12.0).
+    static let planDuConseil = VersionContrat(4, 12, 0)
+
     /// Au-dessus du plancher : la proposition de reclassement d'un dossier Bug — servi depuis v4.6.0 (contrat 3.17.0).
     static let reclassement = VersionContrat(3, 17, 0)
+
+    /// Au-dessus du plancher : rendre un lot loué, le retirer, et commenter un bail — servi depuis v4.43.0 (contrat 4.18.0).
+    static let retourDeLot = VersionContrat(4, 18, 0)
 }
