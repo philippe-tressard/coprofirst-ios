@@ -3,6 +3,7 @@
 
 import SwiftUI
 import Testing
+import UIKit
 
 @testable import CoproFirst
 
@@ -35,6 +36,19 @@ struct GouttiereTests {
             #expect(
                 Self.tient(String(mot), poids: .bold, espacement: Gouttiere.espacementMention),
                 "« \(mot) » (\(langue.rawValue)) : trop large pour la colonne")
+        }
+    }
+
+    /// La date sur une ligne, sur les douze mois (« 28 sept. 26 » est le plus large, #819).
+    @Test(arguments: Langue.allCases)
+    func laDateDesDouzeMoisTient(langue: Langue) throws {
+        for mois in 1...12 {
+            let jour = try #require(FormatsDuSite.lire(String(format: "2026-%02d-28", mois)))
+            let date = FormatsDuSite.dateCompacte(jour, dans: langue)
+            let police = UIFont.monospacedDigitSystemFont(
+                ofSize: TexteSansCoupure.points(.large, style: .caption), weight: .regular)
+            let largeur = (date as NSString).size(withAttributes: [.font: police]).width
+            #expect(largeur * Gouttiere.reductionMax <= Gouttiere.largeurDeBase, "« \(date) » : trop large")
         }
     }
 

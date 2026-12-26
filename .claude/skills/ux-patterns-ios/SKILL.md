@@ -37,6 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 | **Archiver, pas supprimer** | geste de balayage « Archiver » dans la liste ; Archives repliées sous la liste ; « Restaurer » sans confirmation |
 | **Droits** : l'écran dit ce que dit le serveur | un bouton n'apparaît que si le droit servi l'autorise |
 | **Mouvement** : retour au toucher, rien d'animé sans fin hors attente, mouvement réduit respecté | animations système et ressorts ; `accessibilityReduceMotion` lu, jamais ignoré |
+| **Un PDF en préparation** (arbitrage n° 117, coprofirst#4099) | sur le bouton touché, le sablier `hourglass` pulse à la place de l’icône (immobile sous mouvement réduit), le bouton refuse un second toucher, VoiceOver dit « En préparation » ; le PDF s’ouvre dans Coup d’œil |
 | **Explication** : jamais un survol seul | pas de survol au doigt : `popover` ou texte visible |
 | **Charte** : tailles et couleurs par jeton | Dynamic Type (`.font(.body)`…) ; couleurs d'état **générées** depuis `socle.css` |
 
