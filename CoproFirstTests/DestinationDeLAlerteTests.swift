@@ -20,8 +20,11 @@ private func alerte(_ lien: String?) -> NotificationRecue {
     ("/tickets/34#msg-45", .affaire(id: 34, message: 45)),
     ("/annuaire", .page("annuaire")),
     ("/faq#faq-7", .page("faq")),
-    ("/sondages", .page("communaute")),
-    ("/sondages/12", .page("communaute")),
+    ("/sondages", .page("communaute", onglet: "sondages")),
+    ("/sondages/12", .page("communaute", onglet: "sondages")),
+    ("/annonces#annonce-12", .page("communaute", onglet: "annonces")),
+    ("/idees#idee-4", .page("communaute", onglet: "idees")),
+    ("/profil", .page("profil")),
     ("/prestataires#presta-23", .page("prestataires")),
     ("/prestataires/contrats#contrat-4", .page("prestataires", onglet: "contrats")),
     ("/residence#doc-5", .page("residence")),
@@ -36,7 +39,7 @@ func lAlerteOuvreCeDontElleParle(lien: String, ecran: Destination.Ecran) {
 }
 
 @Test(arguments: [
-    nil, "", "/", "/annonces#annonce-12", "/consignes", "/auth/connexion",
+    nil, "", "/", "/consignes", "/auth/connexion",
     // Un lien servi ne fait jamais sortir de la résidence.
     "//ailleurs.example.com/tickets/3", "https://ailleurs.example.com/tickets/3",
     "http://tilleuls.example.com/tickets/3",

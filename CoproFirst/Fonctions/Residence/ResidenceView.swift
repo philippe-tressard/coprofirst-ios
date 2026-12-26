@@ -52,6 +52,13 @@ struct ResidenceView: View {
         .navigationTitle(titre)
         .titreDeMenu()
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }
+        .ongletDemande(OngletsResidence.page) { demande in
+            guard ouverts.contains(where: { $0.id == demande }) else { return }
+            onglet = demande
+            if let ouvert = OngletResidence(rawValue: demande).map(PageDeResidence.onglet), sommaire.contains(ouvert) {
+                page = ouvert
+            }
+        }
         // Un autre onglet : la fiche d'à côté n'est plus la sienne.
         .onChange(of: onglet) { choisie = nil }
         .onChange(of: ouverts) { _, ouverts in

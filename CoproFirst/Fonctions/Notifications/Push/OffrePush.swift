@@ -12,9 +12,20 @@ enum TextesPush {
         Langue.texte(
             """
             Quand le conseil syndical ou l'administrateur marque une actualité urgente, \
+            votre téléphone sonne et la notification montre le début du texte. Votre téléphone le lit \
+            auprès de votre résidence : Apple ne le reçoit pas.
+            """)
+    }
+    /// La même, d'une résidence qui ne sert pas encore la lecture de l'alerte (`bannieresDetaillees`).
+    static var explicationSansDetail: String {
+        Langue.texte(
+            """
+            Quand le conseil syndical ou l'administrateur marque une actualité urgente, \
             votre téléphone sonne. Le message ne dit rien de son contenu : vous le lisez ici.
             """)
     }
+    /// Ce qu'iOS affiche quand les aperçus sont masqués : la phrase que le relais envoie.
+    static var sansApercu: String { Langue.texte("Vous avez une nouvelle notification.") }
     static var activer: String { Langue.texte("Activer") }
     static var plusTard: String { Langue.texte("Plus tard") }
 }
@@ -35,7 +46,7 @@ struct OffrePush: View {
                 Carte {
                     VStack(alignment: .leading, spacing: 12) {
                         entete
-                        Text(TextesPush.explication)
+                        Text(push.bannieresDetaillees ? TextesPush.explication : TextesPush.explicationSansDetail)
                             .font(.subheadline)
                             .foregroundStyle(palette.textMuted)
                             .fixedSize(horizontal: false, vertical: true)

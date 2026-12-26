@@ -26,6 +26,9 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   **Et le 16/11/2026 (#226)** : une cible **Apple Watch** (`CoproFirstWatch`, watchOS
   10), la cloche de la dernière résidence ouverte en **lecture seule** (jeton de montre,
   coprofirst#2771), qui sort avec l'app Wear OS équivalente ; même règle de partage.
+  **Et le 25/12/2026 (#809)** : l'extension de notification `CoproFirstAvertissement`
+  (`project-avertissement.yml`), embarquée dans l'app iPhone : elle lit une alerte ⚡ à son
+  arrivée ; ni simulateur ni CI ne la jouent, l'app teste ce qu'elle décide.
 - **Projet Xcode généré** par XcodeGen depuis `project.yml` — `CoproFirst.xcodeproj`
   n'est pas versionné : `bash scripts/generer-projet.sh` (qui fige aussi les
   versions des paquets). Ses inclusions permanentes (`include:`) en font partie : les juges le

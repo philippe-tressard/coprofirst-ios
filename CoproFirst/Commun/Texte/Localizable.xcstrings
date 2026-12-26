@@ -12755,6 +12755,16 @@
         }
       }
     },
+    "Quand le conseil syndical ou l'administrateur marque une actualité urgente, votre téléphone sonne et la notification montre le début du texte. Votre téléphone le lit auprès de votre résidence : Apple ne le reçoit pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the co-owners' council or the administrator marks a news item as urgent, your phone rings and the notification shows the start of the text. Your phone reads it from your residence: Apple does not receive it."
+          }
+        }
+      }
+    },
     "Quand le conseil syndical ou l'administrateur marque une actualité urgente, votre téléphone sonne. Le message ne dit rien de son contenu : vous le lisez ici." : {
       "localizations" : {
         "en" : {

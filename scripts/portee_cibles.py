@@ -70,7 +70,7 @@ def famille_de_cible(nom: str) -> str | None:
         return "tv"
     if nom.startswith("CoproFirstWatch"):
         return "montre"
-    return "iphone" if nom in ("CoproFirst", "CoproFirstTests", "CoproFirstUITests") else None
+    return "iphone" if nom in ("CoproFirst", "CoproFirstAvertissement", "CoproFirstTests", "CoproFirstUITests") else None
 
 
 def blocs_des_cibles(projet: str) -> dict[str, list[str]]:

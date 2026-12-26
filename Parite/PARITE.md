@@ -37,9 +37,10 @@ parallèles ne se gênent pas.
 5. **#17** notifications push : côté app livré (autorisation dans la cloche,
    appareil enregistré et retiré, notification touchée → la cloche de sa résidence) ;
    **#283** : seule l'alerte d'une actualité marquée urgente par le conseil syndical ou
-   l'administrateur sonne ; l'app la
-   tient **éteinte** (`RelaisPush`) tant que le service `notifications_push` n'est pas
-   allumé (coprofirst#2875) ; réception réelle en attente de la clé `.p8` (coprofirst#2494).
+   l'administrateur sonne ; le relais est **allumé** (`RelaisPush`) depuis le 25/12/2026
+   (#318). **#809** : la bannière dit le titre, les pastilles et le début du texte, lus par
+   l'appareil sur une résidence au contrat 4.17.0 (`CoproFirstAvertissement`) — Apple n'en
+   reçoit rien ; sa réception se constate sur un iPhone, à une vraie alerte.
    **#18** liens universels : le serveur sert l'AASA (coprofirst#2459) ; réception et
    porte de navigation codées ; la liste des domaines (`project.yml`) n'est pas arrêtée —
    #18 clos pour abandon le 17/11/2026.
@@ -104,7 +105,7 @@ Session parallèle. Dossiers : `Fonctions/Communaute`, `Fonctions/FAQ`, `Fonctio
 | `communaute` | `avis` | fait | #14 | Liste, filtre, donner, corriger, archiver, restaurer ; répondre, retenir, exporter : site |
 | `faq` | — | fait | #14 | Lecture ; rédaction et réorganisation : site. Les catégories qu'un statut ne lit pas ne sont pas servies (`GET /faq`, coprofirst#2506, livré le 04/11/2026) : l'app n'affiche que ce qu'elle reçoit, rien à masquer |
 | `profil` | — | fait | #14, #166, #286, #443 | Sous « Plus », saisie d'une affaire comprise (#69), demande de suppression du compte (#166), personnes masquées et « Ne plus masquer » (#286, contrat 2.9.0), Mes appareils › Mes TV : appairer une Apple TV par son code et un nom, la liste, le retrait (#443, contrat 2.18.0, au plancher depuis #473, à tout profil) ; photo, étages, démarche nouvel arrivant, décor des fêtes : site |
-| `notifications` | — | fait | #14, #17 | La cloche de chaque écran ; une notification push la rouvre au toucher, sur sa résidence (#17) ; une alerte touchée ouvre son dossier ou sa page (#809) |
+| `notifications` | — | fait | #14, #17 | La cloche de chaque écran ; une notification push ouvre au toucher ce dont elle parle, ou la cloche de sa résidence (#17, #809) ; une alerte montre ses pastilles servies (contrat 4.17.0) et, touchée, ouvre son dossier, sa page, sa rubrique de la Communauté ou le Profil (#809) — l'élément visé d'une rubrique (une idée, une annonce) n'est pas déplié : la rubrique s'ouvre |
 
 ### #15 — Espace conseil syndical et Délégations
 

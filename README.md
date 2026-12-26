@@ -362,9 +362,8 @@ fiche ouvertes s'y retrouvent après un arrêt par iOS ; plié, la barre du bas.
 **Notifications** : la cloche de chaque écran. Sur le téléphone, ne sonne que l'alerte
 d'une actualité marquée urgente par le conseil syndical ou l'administrateur (#283,
 décision du 18/11/2026) : l'offre « Être averti sur ce téléphone » (#17) s'ouvre dans la cloche, jamais au lancement,
-et le message ne dit rien de son contenu. Le relais est **éteint** dans l'app
-(`RelaisPush`) tant que le service n'est pas allumé côté serveur (coprofirst#2875, clé
-`.p8` : coprofirst#2494) : d'ici là, ni offre ni enregistrement.
+et la bannière dit le titre, les pastilles et le début du texte (#809), que l'appareil lit sur
+la résidence (contrat 4.17.0) : Apple ne reçoit qu'une phrase fixe. Relais allumé (#318).
 **Sans réseau** (#101), une résidence dont la session est gardée sous Face ID se
 rouvre sur sa dernière lecture — le fil, les dossiers et leur détail, le profil,
 l'annuaire, les documents et photos déjà ouverts —, datée en haut de l'écran
