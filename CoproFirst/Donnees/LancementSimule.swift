@@ -30,7 +30,7 @@ import Foundation
 /// `-contrat <version>` : le contrat que sert la résidence (une porte au-dessus du plancher,
 /// le jour où il y en a une ; #286, #313).
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
-/// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre (avec `-contrat 3.20.0`),
+/// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre,
 /// et ce que l'appareil en fait (#725).
 /// `-gel <retard>:<durée>` : l'app se fige sous le doigt posé sur une feuille (`GelSimule`, #801).
 /// Debug seul (#84) ; hors de ces arguments, `Lancement` parle aux vraies installations.

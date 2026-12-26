@@ -15,7 +15,8 @@ enum TextesPush {
             votre téléphone sonne et la notification montre le début du texte. Votre téléphone le lit \
             auprès de votre résidence : Apple ne le reçoit pas.
             """)
-    }    /// Ce qu'iOS affiche quand les aperçus sont masqués : la phrase que le relais envoie.
+    }
+    /// Ce qu'iOS affiche quand les aperçus sont masqués : la phrase que le relais envoie.
     static var sansApercu: String { Langue.texte("Vous avez une nouvelle notification.") }
     static var activer: String { Langue.texte("Activer") }
     static var plusTard: String { Langue.texte("Plus tard") }
