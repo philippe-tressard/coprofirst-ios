@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
 import Testing
 
@@ -89,6 +90,28 @@ private func alerte(_ id: Int, ilYA heures: Double, lue: Bool = false, maintenan
     let categories = CategorieFAQ.regrouper(questions)
     #expect(categories.map(\.nom) == ["Vie", "Général", "Accès"], "l'ordre d'arrivée, sans retri")
     #expect(categories[0].questions.map(\.id) == [1, 3])
+}
+
+/// La case courriel « Des autres bâtiments » ne se montre que là où elle agit (#831, coprofirst#4133) : SERVI,
+/// absent d'une résidence plus ancienne, illisible sans faire tomber le compte.
+@Test(arguments: [
+    (#""regle_autres_batiments_mail": false,"#, Bool?.some(false), 1),
+    (#""regle_autres_batiments_mail": true,"#, Bool?.some(true), 2),
+    ("", Bool?.none, 2),
+    (#""regle_autres_batiments_mail": "oui","#, Bool?.none, 2),
+])
+func laCaseCourrielDesAutresBatimentsSuitLeServeur(champ: String, regle: Bool?, courriel: Int) throws {
+    let json = "{" + champ + String(FixturesCompte.sansPasskey.dropFirst())
+    let lu = try Relecture.generee(Components.Schemas.UserRead.self, json: FixturesCompte.sansPasskey)
+    let compte = Compte(lu: lu, corps: Data(json.utf8))
+    #expect(compte.regleAutresBatimentsMail == regle)
+    let canaux = TablesProfil.canauxNotifications.map {
+        CaseDeNotification.montrees($0, regle: compte.regleAutresBatimentsMail)
+    }
+    #expect(canaux.map(\.count) == [courriel, 2], "la cloche garde ses deux cases pour tous")
+    let nouveaux = regle != nil
+    #expect(canaux.allSatisfy { $0[0].libelle.hasSuffix("tous les documents publiés") == nouveaux })
+    #expect(CaseDeNotification.toujoursRecu(regle: regle).contains("demande de badge") == nouveaux)
 }
 
 @Test func lesPreferencesJamaisRegleesPrennentLeurDefaut() throws {

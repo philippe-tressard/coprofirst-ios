@@ -8,7 +8,7 @@ import Foundation
 // Une chaîne JSON ne se coupe pas : la phrase servie tient sur sa ligne.
 /// GET /reglement de l'API simulée — `EtatReglement`, lu par le type GÉNÉRÉ puis par le MÊME branchement que le
 /// service réel, et jugé contre le contrat par `scripts/verifier-fixtures.py`. La phrase sous le champ est celle
-/// que coprofirst sert (coprofirst#4131), au-dessus du plancher.
+/// de coprofirst#4131, au-dessus du plancher et pas encore publiée.
 enum FixturesReglement {
     typealias Reponse = ReponseSimulee
 
@@ -22,7 +22,7 @@ enum FixturesReglement {
     static let parSchema: [Reponse] = [Reponse(nom: "etat", schema: "EtatReglement", json: etat)]
 
     static let auDessus = AuDessusDuPlancher(
-        schema: "EtatReglement", champs: ["avertissement_question"], contrat: "4.21.0")
+        schema: "EtatReglement", champs: ["avertissement_question"], contrat: "4.22.0")
 
     static func etatLu(_ json: String = etat) throws -> EtatReglement {
         EtatReglement(

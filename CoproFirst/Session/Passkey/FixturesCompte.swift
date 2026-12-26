@@ -29,13 +29,17 @@ enum FixturesCompte {
          "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "", "est_moderateur": true,
          "role": "admin", "statut": "copropriétaire_résident", "cree_le": "2026-12-17T08:00:00Z",
          "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
-         "passkey_a_enregistrer": false}
+         "passkey_a_enregistrer": false, "regle_autres_batiments_mail": true}
         """#
 
     /// Le compte relu par le type GÉNÉRÉ, comme le service réel.
     static func lu(_ json: String) -> ProfilResidence? {
         (try? Relecture.generee(Components.Schemas.UserRead.self, json: json)).map(ProfilResidence.init(_:))
     }
+
+    /// Au-dessus du plancher : la case courriel « Des autres bâtiments » agit-elle pour ce compte (#831) ?
+    static let auDessus = AuDessusDuPlancher(
+        schema: "UserRead", champs: ["regle_autres_batiments_mail"], contrat: "4.21.0")
 
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [

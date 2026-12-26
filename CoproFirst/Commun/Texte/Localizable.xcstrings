@@ -4015,6 +4015,16 @@
         }
       }
     },
+    "Ce qui concerne votre compte — validation, rôle — vous parvient toujours. La réponse à une demande de badge arrive toujours dans l’application ; son e-mail suit la première case des notifications par e-mail." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anything about your account — approval, role — always reaches you. The answer to an access fob request always arrives in the app; its email follows the first box under \"Email notifications\"."
+          }
+        }
+      }
+    },
     "Ce qui concerne votre compte — validation, rôle, demande traitée — vous parvient toujours." : {
       "localizations" : {
         "en" : {
@@ -5721,6 +5731,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "From my block(s)"
+          }
+        }
+      }
+    },
+    "De mon ou mes bâtiments, et tous les documents publiés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From my block(s), and all published documents"
           }
         }
       }
