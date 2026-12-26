@@ -15,8 +15,11 @@ enum BoiteSimulee {
         func il(_ heures: Double) -> Date { maintenant.addingTimeInterval(-heures * 3600) }
         let recentes = [
             NotificationRecue(
-                id: 5, type: "ticket_update", titre: "Votre dossier avance",
-                corps: "<p>Le dossier <strong>« Fuite au 3ème étage »</strong> est passé chez le prestataire.</p>",
+                // Un titre sur deux lignes ET un texte coupé à trois : ensemble, le titre perdait la sienne (#834).
+                id: 5, type: "ticket_update", titre: "Nouveau dossier : demande du détail des charges",
+                corps: "<p>Le dossier <strong>« Fuite au 3ème étage »</strong> est passé chez le prestataire, "
+                    + "qui rappelle sous huit jours pour fixer la date de sa visite et demande que l'accès "
+                    + "à la gaine technique soit dégagé d'ici là.</p>",
                 lue: false, urgente: false, creeLe: il(1.5), lien: "/tickets/41",
                 etiquettes: [
                     .init(texte: "Ascenseur", teinte: "badge-gray"), .init(texte: "Bât. A", teinte: "badge-gray"),

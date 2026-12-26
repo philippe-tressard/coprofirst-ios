@@ -126,6 +126,7 @@ final class ParcoursUITests: XCTestCase {
         XCTAssertTrue(residence.apparait() && residence.isHittable, "la résidence reste visible")
         XCTAssertTrue(app.buttons["cloche"].isHittable, "la cloche aussi")
         XCTAssertLessThan(logement.frame.maxX, residence.frame.minX)
+        LancementCaptures.capturer("fil-logement-long")
 
         app.toucher(logement, jusqua: app.navigationBars["Mes lots & accès"])
         // Le geste ouvre Mes lots & accès : l'onglet est retenu (attendu, la barre s'anime).
