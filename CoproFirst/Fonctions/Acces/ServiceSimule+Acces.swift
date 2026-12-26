@@ -13,28 +13,14 @@ extension ServiceSimule: ServiceAcces {
         return try FixturesAcces.lots()
     }
 
-    func monBail(_ installation: Installation) async throws -> BailDuLocataire? {
-        try await Task.sleep(for: .milliseconds(200))
-        // Le compte simulé n'est locataire que sous `-compte locataire`.
-        return DroitsOnglet(profil: profilSimule).locataire ? try FixturesAcces.monBailLu() : nil
-    }
-
-    func baux(_ installation: Installation, tous: Bool) async throws -> [Bail] {
+    func baux(_ installation: Installation) async throws -> [Bail] {
         try await Task.sleep(for: .milliseconds(300))
-        return try BauxSimules.partage.plancher().servis(par: installation)
+        return try BauxSimules.partage.bailleur()
     }
 
     func mesAcces(_ type: TypeAcces, dans installation: Installation) async throws -> [AccesDetenu] {
         try await Task.sleep(for: .milliseconds(300))
-        let detenus = try AccesSimules.partage.detenus(type)
-        // Une résidence sous le contrat 3.18.0 ne sert ni la personne extérieure ni le geste (#720).
-        guard !installation.sert(.personneExterieure) else { return detenus }
-        return detenus.map { acces in
-            var plancher = acces
-            plancher.personneExterieure = nil
-            plancher.peutConfier = false
-            return plancher
-        }
+        return try AccesSimules.partage.detenus(type)
     }
 
     func accesRecus(_ installation: Installation) async throws -> [AccesDetenu] {
@@ -70,12 +56,12 @@ extension ServiceSimule: ServiceAcces {
     func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, dans installation: Installation)
         async throws {
         try await Task.sleep(for: .milliseconds(400))
-        try AccesSimules.partage.confier(acces, a: saisie, porteOuverte: installation.sert(.personneExterieure))
+        try AccesSimules.partage.confier(acces, a: saisie)
     }
 
     func reprendre(_ acces: AccesDetenu, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
-        try AccesSimules.partage.reprendre(acces, porteOuverte: installation.sert(.personneExterieure))
+        try AccesSimules.partage.reprendre(acces)
     }
 }
 
@@ -116,10 +102,9 @@ final class AccesSimules: @unchecked Sendable {
         }
     }
 
-    /// La remise du serveur (`utils/acces_personne_exterieure.remettre`) : la route au-dessus du
-    /// plancher (404 sous sa porte), le droit servi (403), un accès qu'on a en main (422).
-    func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, porteOuverte: Bool) throws {
-        let lu = try existant(acces, porteOuverte: porteOuverte)
+    /// La remise du serveur (`utils/acces_personne_exterieure.remettre`) : le droit servi (403), un accès qu'on a en main (422).
+    func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure) throws {
+        let lu = try existant(acces)
         if lu.statut == "perdu" { throw ErreurService.refus(.init(phrase: "Un badge perdu n'est en main de personne")) }
         if lu.chezLocataire == true {
             throw ErreurService.refus(.init(phrase: "Ce badge est chez le locataire : le reprendre d'abord"))
@@ -176,13 +161,12 @@ final class AccesSimules: @unchecked Sendable {
     private func tous() throws -> [AccesDetenu] { try detenus(.vigik) + detenus(.telecommande) }
 
     /// Elle a rendu l'accès : sa fiche s'efface ; sans personne, rien (204 quand même).
-    func reprendre(_ acces: AccesDetenu, porteOuverte: Bool) throws {
-        _ = try existant(acces, porteOuverte: porteOuverte)
+    func reprendre(_ acces: AccesDetenu) throws {
+        _ = try existant(acces)
         changer(acces) { $0.personneExterieure = nil }
     }
 
-    private func existant(_ acces: AccesDetenu, porteOuverte: Bool) throws -> AccesDetenu {
-        guard porteOuverte else { throw ErreurService.depuisLecture(404) }
+    private func existant(_ acces: AccesDetenu) throws -> AccesDetenu {
         let type = TypeAcces(rawValue: acces.type) ?? .vigik
         guard let lu = try detenus(type).first(where: { $0.id == acces.id }) else {
             throw ErreurService.depuisLecture(404)

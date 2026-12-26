@@ -8,12 +8,11 @@ import Testing
 
 @testable import CoproFirst
 
-// Le conseil enregistre le locataire qui emménage (#723, coprofirst#3778, contrat 3.19.0) : les
-// routes `/bailleur/arrivants*` ne s'ouvrent qu'au-dessus du plancher ; les requêtes partent telles
-// que le contrat les veut (champs vides absents, `null` EXPLICITE pour effacer) ; l'API simulée tient
-// le remplacement d'un bail en cours comme le serveur.
+// Le conseil enregistre le locataire qui emménage (#723, coprofirst#3778) : les requêtes des routes
+// `/bailleur/arrivants*` partent telles que le contrat les veut (champs vides absents, `null` EXPLICITE
+// pour effacer) ; l'API simulée tient le remplacement d'un bail en cours comme le serveur.
 
-private func residence(_ contrat: VersionContrat = .arrivants) -> Installation {
+private func residence(_ contrat: VersionContrat = .plancher) -> Installation {
     Installation(
         adresse: URL(string: "https://arrivants.test")!, nom: "Résidence", aUnLogo: false,
         versionContrat: contrat.description)
@@ -22,13 +21,6 @@ private func residence(_ contrat: VersionContrat = .arrivants) -> Installation {
 private func objet(_ corps: Data?) throws -> [String: Any] {
     let donnees = try #require(corps)
     return try #require(try JSONSerialization.jsonObject(with: donnees) as? [String: Any])
-}
-
-@Suite struct ArrivantsPorteTests {
-    @Test func laPorteSeFermeAuPlancher() {
-        #expect(residence().sert(.arrivants))
-        #expect(!residence(.personneExterieure).sert(.arrivants), "3.18.0 : pas encore les routes")
-    }
 }
 
 @Suite struct ArrivantsSaisieTests {
@@ -128,7 +120,7 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
     @Test func leBailSansBailleurSeLitAuConseilSeulement() throws {
         let baux = BauxSimules()
         #expect(try baux.conseil().contains { $0.id == 5 })
-        #expect(try !baux.plancher().contains { $0.id == 5 }, "le plancher ne sert jamais un bail sans bailleur")
+        #expect(try !baux.bailleur().contains { $0.id == 5 }, "le bailleur ne lit jamais un bail sans bailleur")
     }
 
     @Test func unArrivantRemplaceLeBailEnCoursDuLot() throws {

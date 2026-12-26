@@ -40,7 +40,6 @@ enum TextesAcces {
     static var questionsLocationSurLeSite: String {
         Langue.texte("Les questions sur votre location se répondent sur le site de la résidence.")
     }
-    static var proprietaire: String { Langue.texte("🏢 Propriétaire :") }
     // Ses baux, par propriétaire (`LotsLocataire`, contrat 4.5.0, #767)
     static var votreProprietaire: String { Langue.texte("Votre propriétaire") }
     static var proprietaireSansCompte: String { Langue.texte("Propriétaire sans compte") }

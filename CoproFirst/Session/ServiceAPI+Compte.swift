@@ -7,7 +7,7 @@ import Foundation
 /// Le compte dans une résidence : qui l'on y est, et en sortir.
 extension ServiceAPI {
     func profil(_ installation: Installation) async throws -> ProfilResidence {
-        // Le corps gardé : la passkey à enregistrer s'y relit au-dessus du plancher (#742).
+        // Le corps gardé : la passkey à enregistrer s'y relit hors du type généré (#742).
         let client = client(installation.adresse)
         let servie = try await appeler { try await CorpsServi.garder { try await client.getAuthMe() } }
         switch servie.sortie {

@@ -49,12 +49,6 @@ enum TextesFiches {
 
     static func nombreAVerifier(_ n: Int) -> String { Langue.texte("\(FormatsDuSite.nombre(n)) à vérifier") }
 
-    // Une résidence qui ne sert pas encore les fiches à l'app
-    static var plusTardTitre: String { Langue.texte("Les fiches ne sont pas encore servies à l’application") }
-    static var plusTard: String {
-        Langue.texte("Elles s’ouvriront ici à la prochaine mise à jour de la résidence.")
-    }
-
     static var voirSurLePlan: String { Langue.texte("Voir sur le plan des lots") }
 
     // Les sections

@@ -5,8 +5,7 @@ import ClientAPI
 import Foundation
 import OpenAPIRuntime
 
-/// Où l'app peut présenter une passkey : une installation qui sert la connexion par passkey
-/// (`VersionContrat.passkeys`), à un domaine que les droits de l'app déclarent.
+/// Où l'app peut présenter une passkey : une installation à un domaine que les droits de l'app déclarent.
 enum PasskeysDeLApp {
     /// Les domaines `webcredentials:` des droits (`project.yml`) — la même liste, que
     /// `PasskeyTests` confronte au fichier. Un domaine s'inscrit AU BUILD : une installation à
@@ -15,7 +14,7 @@ enum PasskeysDeLApp {
     static let domaines: Set<String> = ["5hostachy.fr"]
 
     static func offertes(_ installation: Installation) -> Bool {
-        installation.sert(.passkeys) && domaines.contains(installation.hote.lowercased())
+        domaines.contains(installation.hote.lowercased())
     }
 }
 

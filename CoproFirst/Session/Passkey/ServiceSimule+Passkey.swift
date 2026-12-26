@@ -15,10 +15,10 @@ enum IssuePasskeySimulee: String, Sendable {
 }
 
 /// La connexion par passkey simulée : sans feuille du système ni requête, à la forme du
-/// service réel — la même porte de version, les mêmes erreurs.
+/// service réel — les mêmes erreurs.
 extension ServiceSimule {
     func passkeysOffertes(_ installation: Installation) -> Bool {
-        installation.sert(.passkeys) && passkeySimulee != nil
+        passkeySimulee != nil
     }
 
     func connecterParPasskey(_ installation: Installation) async throws -> String? {

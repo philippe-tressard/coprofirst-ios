@@ -39,8 +39,8 @@ protocol ServiceAppareils: Sendable {
     /// DELETE /appareils/{abonnement} : l'abonnement d'un autre compte rend 404.
     func retirerAppareil(_ abonnement: String, dans installation: Installation) async throws
     /// POST /appareils/{abonnement}/jeton-lecture (#809) : le jeton par lequel l'extension lira
-    /// l'alerte, application fermée. Rendu une fois, il remplace le précédent. À demander derrière
-    /// `installation.sert(.avertissement)`, l'appareil enregistré.
+    /// l'alerte, application fermée. Rendu une fois, il remplace le précédent. À demander une fois
+    /// l'appareil enregistré.
     func jetonDeLecture(_ abonnement: String, dans installation: Installation) async throws -> FicheDAvertissement
 }
 

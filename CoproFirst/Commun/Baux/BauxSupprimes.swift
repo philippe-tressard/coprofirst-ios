@@ -3,28 +3,20 @@
 
 import SwiftUI
 
-/// L'historique plié sous un bail : celui du bail entier, ou celui de ses badges d'une résidence qui ne sert
-/// que lui.
+/// L'historique plié sous un bail — UN seul : celui du bail contient déjà les remises de badges.
 struct HistoriqueSousUnBail: View {
     let bail: Bail
-    let historique: HistoriqueSousLeBail
+    let historiques: HistoriquesDesBaux
     /// Les badges affichés au-dessus : en déplacer un écrit une ligne ici.
     var badges: [AccesDuBail]?
-    /// Monte à chaque geste sur les badges, même quand la résidence ne les sert pas sous le bail.
-    var version = 0
 
     private struct Version: Hashable { let bail: Bail, badges: [AccesDuBail]? }
 
     var body: some View {
-        switch historique {
-        case .duBail(let historiques):
-            HistoriquePlie(
-                titre: TextesHistoriqueDuBail.titre, vide: TextesHistoriqueDuBail.vide,
-                identifiant: "bail.gestes.\(bail.id)", version: Version(bail: bail, badges: badges),
-                charger: { try await historiques.gestes(bail.id) }, rangee: { LigneDeGeste(geste: $0) })
-        case .desBadges(let lire):
-            HistoriqueDesBadges(version: version) { try await lire(bail) }
-        }
+        HistoriquePlie(
+            titre: TextesHistoriqueDuBail.titre, vide: TextesHistoriqueDuBail.vide,
+            identifiant: "bail.gestes.\(bail.id)", version: Version(bail: bail, badges: badges),
+            charger: { try await historiques.gestes(bail.id) }, rangee: { LigneDeGeste(geste: $0) })
     }
 }
 

@@ -110,7 +110,7 @@ struct AccesView: View {
         }
     }
 
-    /// Les badges de ses baux, que le bailleur remet et reprend (#770), derrière leur porte (contrat 3.36.0).
+    /// Les badges de ses baux, que le bailleur remet et reprend (#770).
     private var accesDesBaux: BadgesSousLesBaux? {
         BadgesSousLesBaux(
             parcours.service, badges: etat.badges, tenusPar: .bailleur, dans: contexte.installation, avis: etat.avis
@@ -124,16 +124,9 @@ struct AccesView: View {
         Task { await etat.relireLesBadges(contexte.installation, avec: service) }
     }
 
-    /// Ce qui s'est fait sur un bail (#767) ; d'une résidence qui ne le sert pas, qui a remis ou repris ses badges
-    /// (#754, coprofirst#3934), chacun derrière sa porte.
-    private var historique: HistoriqueSousLeBail? {
-        let installation = contexte.installation
-        if let historiques = HistoriquesDesBaux(parcours.service, vusPar: .bailleur, dans: installation) {
-            return .duBail(historiques)
-        }
-        guard installation.sert(.accesDuBail), let service = parcours.service as? any ServiceAccesDuBail
-        else { return nil }
-        return .desBadges { try await service.historique(bail: $0.id, vuPar: .bailleur, dans: installation) }
+    /// Ce qui s'est fait sur un bail (#767), badges compris.
+    private var historique: HistoriquesDesBaux? {
+        HistoriquesDesBaux(parcours.service, vusPar: .bailleur, dans: contexte.installation)
     }
 
     /// « + » : les deux gestes, qui ne disent pas la même chose.

@@ -3,7 +3,7 @@
 
 import Foundation
 
-/// Ce qu'un accès sert au-dessus du plancher, relu dans le corps servi (`CorpsServi.garder`)
+/// Ce qu'un accès sert hors du type généré (`LUS_UN_A_UN`, #727), relu dans le corps servi (`CorpsServi.garder`)
 /// d'`AccesPorteur` (Mes lots & accès) et d'`AccesAdminOut` (le parc du conseil) — UNE lecture
 /// par liste, par numéro d'accès. Une liste à la fois : les numéros des badges et des
 /// télécommandes se chevauchent.

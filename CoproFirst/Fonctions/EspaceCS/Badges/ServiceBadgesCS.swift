@@ -24,7 +24,7 @@ extension ContexteOnglet {
 extension ServiceAPI: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         let client = client(installation.adresse)
-        // Le corps gardé : la personne extérieure s'y relit au-dessus du plancher (contrat 3.18.0, #720).
+        // Le corps gardé : la personne extérieure s'y relit un à un (#720).
         async let vigiks = appeler { try await CorpsServi.garder { try await client.getAccesAdminVigiks() } }
         async let telecommandes = appeler {
             try await CorpsServi.garder { try await client.getAccesAdminTelecommandes() }
@@ -113,14 +113,7 @@ extension AccesDuParc {
 extension ServiceSimule: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         try await Task.sleep(for: .milliseconds(350))
-        let parc = try FixturesBadgesCS.parcLu()
-        // Sous le contrat 3.18.0, pas de personne extérieure (#720) ; sous 3.41.0, pas de nom du locataire (#758).
-        return parc.map { acces in
-            var plancher = acces
-            if !installation.sert(.personneExterieure) { plancher.personneExterieure = nil }
-            if !installation.sert(.badgesDesBaux) { plancher.locataireNom = nil }
-            return plancher
-        }
+        return try FixturesBadgesCS.parcLu()
     }
 
     func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot] {

@@ -7,10 +7,10 @@ import Testing
 
 @testable import CoproFirst
 
-// Le bailleur remet et reprend un badge sous ses baux (#770, contrat 3.36.0) : qui décide s'écrit une fois, chacun par
+// Le bailleur remet et reprend un badge sous ses baux (#770) : qui décide s'écrit une fois, chacun par
 // ses routes ; l'avis suit la réponse du serveur ; « 🪄 Auto » remet les recommandés ; le filtre cache sans décocher.
 
-private func residence(_ contrat: VersionContrat = .badgesDesBaux) -> Installation {
+private func residence(_ contrat: VersionContrat = .plancher) -> Installation {
     Installation(
         adresse: URL(string: "https://bailleur.test")!, nom: "Résidence", aUnLogo: false,
         versionContrat: contrat.description)
@@ -64,7 +64,7 @@ extension AvisDuGeste {
 @Suite struct FiltreDesLotsSourceTests {
     private var choix: ChoixDesAcces {
         ChoixDesAcces(
-            bail: BailDesBadges(bail(), dans: residence()), lectureSeule: false,
+            bail: BailDesBadges(bail()), lectureSeule: false,
             liste: [
                 acces(1, recommande: true), acces(2, lot: 15), acces(3), acces(4, lot: nil), acces(5, lot: 450),
             ])
@@ -92,17 +92,10 @@ extension AvisDuGeste {
 
 @MainActor
 @Suite struct GestesDuBailleurTests {
-    private func tenus(
-        _ serveur: ServeurParMethode, _ avis: AvisDuGeste, contrat: VersionContrat = .badgesDesBaux
-    ) -> BadgesSousLesBaux? {
+    private func tenus(_ serveur: ServeurParMethode, _ avis: AvisDuGeste) -> BadgesSousLesBaux? {
         BadgesSousLesBaux(
             ServiceAPI(transport: { _ in serveur }), badges: BadgesDesBaux(), tenusPar: .bailleur,
-            dans: residence(contrat), avis: avis, ouvrir: { _ in })
-    }
-
-    @Test func sousLaPorteAucunGeste() {
-        #expect(tenus(ServeurParMethode([:]), AvisDuGeste(), contrat: .arrivants) == nil)
-        #expect(tenus(ServeurParMethode([:]), AvisDuGeste(), contrat: .accesDuBail) != nil, "avant 3.41.0 aussi")
+            dans: residence(), avis: avis, ouvrir: { _ in })
     }
 
     /// Un badge seul part, l'avis le nomme, et les badges se relisent.
@@ -166,14 +159,6 @@ extension AvisDuGeste {
         await (try #require(tenus(serveur, avis))).affecterLesRecommandes(bail())
         #expect(serveur.routes == [lire, relire])
         #expect(avis.dit == PhraseAvis(texte: TextesAccesDuBail.rienAAffecter, ton: .info))
-    }
-
-    /// Une résidence qui ne sert pas les badges sous les baux : rien ne se relit, mais l'historique ouvert, si.
-    @Test func sousTroisQuaranteEtUnLHistoriqueSeRelit() async throws {
-        let serveur = ServeurParMethode([:])
-        let sous = try #require(tenus(serveur, AvisDuGeste(), contrat: .accesDuBail))
-        await sous.relire()
-        #expect(sous.badges.version == 1 && serveur.routes.isEmpty)
     }
 }
 

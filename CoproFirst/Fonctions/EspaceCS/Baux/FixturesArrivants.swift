@@ -89,8 +89,8 @@ enum FixturesArrivants {
 }
 
 /// Les baux simulés du conseil : ceux de `FixturesAcces`, les arrivants sans bailleur de `FixturesArrivants`,
-/// puis ce que les gestes changent. Les routes du plancher ne servent JAMAIS un bail sans bailleur
-/// (`/bailleur/tous-les-baux` le filtre) : `plancher()` le tait, `conseil()` le rend.
+/// puis ce que les gestes changent. La route du bailleur ne sert JAMAIS un bail sans bailleur
+/// (`/bailleur/mes-baux`) : `bailleur()` le tait, `conseil()` le rend.
 final class BauxSimules: @unchecked Sendable {
     static let partage = BauxSimules()
     private let verrou = NSLock()
@@ -99,7 +99,7 @@ final class BauxSimules: @unchecked Sendable {
 
     private func charges() throws -> [Bail] {
         if let baux { return baux }
-        // La route du conseil dit de chaque bail si sa personne est accueillie ; celles du plancher le taisent.
+        // La route du conseil dit de chaque bail si sa personne est accueillie ; celle du bailleur le tait.
         let bailleurs = try FixturesAcces.bauxLus().map { bail in
             var lu = bail
             lu.bienvenuePubliee = false
@@ -113,7 +113,7 @@ final class BauxSimules: @unchecked Sendable {
         return orphelins + bailleurs
     }
 
-    func plancher() throws -> [Bail] {
+    func bailleur() throws -> [Bail] {
         try verrou.withLock {
             try charges().filter { !sansBailleur.contains($0.id) }.map { bail in
                 var lu = bail
@@ -133,18 +133,21 @@ final class BauxSimules: @unchecked Sendable {
             var liste = try charges()
             var crees: [Bail] = []
             var prochain = (liste.map(\.id).max() ?? 0) + 1
+            // Date inconnue : le serveur date le bail du jour, et dit qu'il ne la connaît pas.
+            let entree = arrivant.entree ?? FormatsDuSite.jourISO(.now)
             for lot in arrivant.lotIds {
                 for rang in liste.indices where liste[rang].lotId == lot && liste[rang].enCours {
                     liste[rang].statut = "termine"
-                    liste[rang].dateSortieReelle = arrivant.entree
+                    liste[rang].dateSortieReelle = entree
                 }
                 let nom = arrivant.nom ?? ""
                 var neuf = Bail(
                     id: prochain, lotId: lot, statut: "actif", locataireId: nil, locatairePrenom: arrivant.prenom,
                     locataireNom: nom, locataireEmail: arrivant.courriel, locataireTelephone: arrivant.telephone,
-                    dateEntree: arrivant.entree, dateSortiePrevue: arrivant.sortiePrevue, dateSortieReelle: nil,
+                    dateEntree: entree, dateSortiePrevue: arrivant.sortiePrevue, dateSortieReelle: nil,
                     notes: nil, objets: [],
                     locataireNomServi: [arrivant.prenom, nom.uppercased()].compactMap { $0 }.joined(separator: " "))
+                neuf.entreeConnue = arrivant.entree != nil
                 neuf.poserLaCle()
                 neuf.accesParLeConseil = true
                 neuf.bienvenuePubliee = liste.accueillie(neuf)
@@ -223,29 +226,10 @@ extension Bail {
     }
 }
 
-extension [Bail] {
-    /// Ce qu'une résidence plus ancienne en sert : sous le contrat 3.36.0, ni la personne ni le geste sur ses
-    /// badges (#754) ; sous 3.38.0, rien de son message de bienvenue (#760) ; sous 3.41.0, une date d'entrée
-    /// inconnue n'est pas dite (#756) ; sous 4.4.0, une arrivée ancienne non plus (#768).
-    func servis(par installation: Installation) -> [Bail] {
-        map { bail in
-            var servi = bail
-            if !installation.sert(.accesDuBail) {
-                servi.cleServie = nil
-                servi.accesParLeConseil = false
-            }
-            if !installation.sert(.bienvenue) { servi.bienvenuePubliee = nil }
-            if !installation.sert(.badgesDesBaux) { servi.entreeConnue = true }
-            if !installation.sert(VersionContrat(4, 4, 0)) { servi.arriveeAncienne = false }
-            return servi
-        }
-    }
-}
-
 extension ServiceSimule: ServiceArrivants {
     func bauxDuConseil(_ installation: Installation) async throws -> [Bail] {
         try await Task.sleep(for: .milliseconds(300))
-        return try BauxSimules.partage.conseil().servis(par: installation)
+        return try BauxSimules.partage.conseil()
     }
 
     func tousLesLots(_ installation: Installation) async throws -> [LotDuCompte] {
@@ -255,25 +239,21 @@ extension ServiceSimule: ServiceArrivants {
 
     func enregistrer(_ arrivant: SaisieArrivant, dans installation: Installation) async throws -> [Bail] {
         try await Task.sleep(for: .milliseconds(400))
-        guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
         return try BauxSimules.partage.enregistrer(arrivant.envoye)
     }
 
     func corriger(bail: Int, _ correction: CorrectionBail.Envoyee, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
-        guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
         try BauxSimules.partage.corriger(bail: bail, correction)
     }
 
     func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
-        guard installation.sert(.arrivants) else { throw ErreurService.depuisLecture(404) }
         try BauxSimules.partage.terminer(bail: bail, le: jour)
     }
 
     func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool {
         try await Task.sleep(for: .milliseconds(300))
-        guard installation.sert(.bienvenue) else { throw ErreurService.depuisLecture(404) }
         try BauxSimules.partage.accueillir(bail: bail)
         return auGroupe
     }

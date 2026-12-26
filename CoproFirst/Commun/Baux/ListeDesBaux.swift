@@ -14,10 +14,9 @@ struct ListeDesBaux: View {
     let lots: [LotDuCompte]
     /// Les gestes du conseil sur un bail (#723) ; `nil` : ils restent au site.
     var gestes: GestesDeBail?
-    /// L'historique plié sous chaque bail (#754, #767) ; `nil` : la résidence ne le sert pas, ou la feuille des
-    /// accès le montre déjà (Espace CS sous le contrat 4.5.0). Celui du bail ouvre aussi les baux supprimés.
-    var historique: HistoriqueSousLeBail?
-    /// Les badges de chaque bail en cours, et leurs gestes (#756, #770) ; `nil` : la résidence ne les sert pas.
+    /// L'historique plié sous chaque bail (#754, #767), badges compris ; il ouvre aussi les baux supprimés.
+    var historique: HistoriquesDesBaux?
+    /// Les badges de chaque bail en cours, et leurs gestes (#756, #770).
     var badges: BadgesSousLesBaux?
     @State private var archives = false
     @Environment(\.palette) private var palette
@@ -47,13 +46,10 @@ struct ListeDesBaux: View {
                     }
                 }
             }
-            if archives, let historiques = historique?.historiques {
-                BauxSupprimes(historiques: historiques, version: baux.map(\.id))
+            if archives, let historique {
+                BauxSupprimes(historiques: historique, version: baux.map(\.id))
             }
-            Text(
-                gestes.map { _ in TextesArrivants.gestesSurLeSite(accesDansLApp: badges != nil) }
-                    ?? TextesAcces.gestesLocationSurLeSite
-            )
+            Text(gestes == nil ? TextesAcces.gestesLocationSurLeSite : TextesArrivants.gestesSurLeSite)
             .font(.footnote)
             .foregroundStyle(palette.textMuted)
             .padding(.top, 4)
@@ -72,8 +68,7 @@ struct ListeDesBaux: View {
 struct GestesDeBail {
     let corriger: (Bail) -> Void
     let terminer: (Bail) -> Void
-    /// `nil` : la résidence ne publie pas de message de bienvenue par le conseil.
-    var accueillir: ((Bail) -> Void)?
+    let accueillir: (Bail) -> Void
 }
 
 /// Un bail en entier, dans la carte de sa personne (`BlocBail.svelte`) : lot, statut, dates, notes, puis ce que
@@ -84,7 +79,7 @@ struct BlocDeBail<Details: View>: View {
     let lot: LotDuCompte?
     let plusieurs: Bool
     var gestes: GestesDeBail?
-    let historique: HistoriqueSousLeBail?
+    let historique: HistoriquesDesBaux?
     /// Les badges que `details` affiche : l'historique resté ouvert se relit quand ils bougent.
     var badges: [AccesDuBail]?
     /// Les badges et ce qu'en fait celui qui les tient ; `nil` au locataire : il les lit, sans geste.
@@ -117,9 +112,7 @@ struct BlocDeBail<Details: View>: View {
             details()
             Inventaire(objets: bail.objets)
             if let historique {
-                HistoriqueSousUnBail(
-                    bail: bail, historique: historique, badges: badges,
-                    version: confies?.badges.version ?? 0)
+                HistoriqueSousUnBail(bail: bail, historiques: historique, badges: badges)
             }
             if gestes != nil || (confies != nil && bail.enCours) { boutons }
         }

@@ -48,10 +48,4 @@ enum TextesPlanLots {
     static var contourResidence: String {
         Langue.texte("Le contour des bâtiments de la résidence, à l’échelle.")
     }
-
-    // Une résidence qui ne sert pas encore le plan à l'app
-    static var plusTardTitre: String { Langue.texte("Le plan des lots n’est pas encore servi à l’application") }
-    static var plusTard: String {
-        Langue.texte("Il s’ouvrira ici à la prochaine mise à jour de la résidence.")
-    }
 }

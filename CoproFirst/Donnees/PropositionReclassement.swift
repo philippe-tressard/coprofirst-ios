@@ -6,8 +6,7 @@ import Foundation
 
 /// La proposition de reclassement d'un dossier Bug (coprofirst#3733, lot 2c, #717) : l'éditeur
 /// juge que le dossier ne parle pas du site mais de la copropriété, et propose une catégorie.
-/// Telle que la SERT `GET /tickets/{id}/reclassement` (contrat 3.17.0, au-dessus du plancher :
-/// porte `VersionContrat.reclassement`) — à l'auteur d'un dossier Bug ouvert seulement.
+/// Telle que la SERT `GET /tickets/{id}/reclassement` — à l'auteur d'un dossier Bug ouvert seulement.
 ///
 /// 🔴 L'app ne décide pas qui la voit ni ce que le dossier deviendra : la route ne la sert
 /// qu'à qui peut décider, et la pastille de qui lira est celle que le serveur compose.

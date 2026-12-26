@@ -85,9 +85,6 @@ final class NotificationsPush {
         return Date.now.timeIntervalSince(reportee) > Double(Self.reportJours) * 86_400
     }
 
-    /// La résidence ouverte sert la lecture d'une alerte par l'appareil : la bannière en dira le texte.
-    var bannieresDetaillees: Bool { parcours?.ouverte?.sert(.avertissement) ?? false }
-
     /// « Activer » : l'alerte système, puis le jeton si elle est acceptée.
     func activer() async {
         let accordee = await centre.demander()
@@ -144,8 +141,7 @@ final class NotificationsPush {
     /// Le jeton par lequel l'extension lira l'alerte. Refusé ou en échec, la bannière garde sa phrase
     /// neutre ; un appareil retiré pendant la demande n'en laisse aucun.
     private func prendreLeJetonDeLecture(_ abonnement: String, _ installation: Installation) async {
-        guard installation.sert(.avertissement),
-            let fiche = try? await parcours?.service.serviceAppareils?.jetonDeLecture(abonnement, dans: installation),
+        guard let fiche = try? await parcours?.service.serviceAppareils?.jetonDeLecture(abonnement, dans: installation),
             abonnements.existant(pour: installation) == abonnement
         else { return }
         avertissements.ranger(fiche, abonnement: abonnement)

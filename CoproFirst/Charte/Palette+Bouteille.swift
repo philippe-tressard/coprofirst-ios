@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), dérivée de jetonsCharte, jetonsCharteSombre, palettesClaires, palettesSombres (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.44.0 (commit 94624c6741391b661a945b75d62660a85d4fce84), dérivée de jetonsCharte, jetonsCharteSombre, palettesClaires, palettesSombres (tables-clients.json).
 
 import SwiftUI
 
@@ -25,6 +25,10 @@ extension Palette {
         drapeauRougeFr: Color(clair: RVBA(0xEF, 0x41, 0x35, 1), sombre: RVBA(0xEF, 0x41, 0x35, 1)),
         drapeauRougeGb: Color(clair: RVBA(0xC8, 0x10, 0x2E, 1), sombre: RVBA(0xC8, 0x10, 0x2E, 1)),
         fondLogo: Color(clair: RVBA(0x00, 0x00, 0x00, 0), sombre: RVBA(0xFF, 0xFF, 0xFF, 1)),
+        googleBleu: Color(clair: RVBA(0x42, 0x85, 0xF4, 1), sombre: RVBA(0x42, 0x85, 0xF4, 1)),
+        googleJaune: Color(clair: RVBA(0xFB, 0xBC, 0x05, 1), sombre: RVBA(0xFB, 0xBC, 0x05, 1)),
+        googleRouge: Color(clair: RVBA(0xEA, 0x43, 0x35, 1), sombre: RVBA(0xEA, 0x43, 0x35, 1)),
+        googleVert: Color(clair: RVBA(0x34, 0xA8, 0x53, 1), sombre: RVBA(0x34, 0xA8, 0x53, 1)),
         hachureSurPlein: Color(clair: RVBA(0xFF, 0xFF, 0xFF, 0.28), sombre: RVBA(0xFF, 0xFF, 0xFF, 0.28)),
         importLie: Color(clair: RVBA(0x25, 0x63, 0xEB, 1), sombre: RVBA(0x65, 0x91, 0xF1, 1)),
         info: Color(clair: RVBA(0x25, 0x63, 0xA6, 1), sombre: RVBA(0x6F, 0xAE, 0xEE, 1)),

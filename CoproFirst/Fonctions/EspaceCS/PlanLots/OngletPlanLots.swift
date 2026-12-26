@@ -13,11 +13,7 @@ struct OngletPlanLots: OngletDePage {
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
     var body: some View {
-        if !contexte.installation.sert(.planDuConseil) {
-            OngletPlusTard(
-                titre: TextesPlanLots.plusTardTitre, texte: TextesPlanLots.plusTard, identifiant: "planLots.plusTard",
-                installation: contexte.installation)
-        } else if let service = contexte.service as? any ServicePlanLots, let fiches = contexte.serviceFiches {
+        if let service = contexte.service as? any ServicePlanLots, let fiches = contexte.serviceFiches {
             ListeEtFiche(selection: $choisie, memoire: "plan-lots") {
                 PlanLotsDuConseil(
                     service: service, installation: contexte.installation, actualisation: contexte.actualisation)

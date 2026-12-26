@@ -69,13 +69,15 @@ private struct AnyCodingKey: CodingKey {
     #expect(lots[1].aCocher == lots[1].intitule)
 }
 
-/// Le nom du lot loué est au-dessus du plancher (contrat 4.4.0) : il se relit du corps servi.
+/// Le lot loué porte le nom servi avec le bail ; absent, « Lot N ».
 @Test func leLotLoueSeNommeAussi() throws {
-    #expect(try FixturesAcces.monBailLu().lotNom == "Logement 21 (lot 15)")
-    let ancien = FixturesAcces.monBail.replacingOccurrences(of: #""lot_nom": "Logement 21 (lot 15)","#, with: "")
-    #expect(ancien != FixturesAcces.monBail)
-    let servi = try FixturesAcces.lire(Components.Schemas.BailLocataireOut.self, ancien)
-    #expect(BailDuLocataire.lu(servi, corps: Data(ancien.utf8)).lotNom == nil)
+    #expect(try FixturesHistoriqueDuBail.locationsLues()[0].lot.nomServi == "Logement 21 (lot 15)")
+    let tu = FixturesHistoriqueDuBail.mesLocations.replacingOccurrences(
+        of: #""lot_nom": "Logement 21 (lot 15)", "#, with: "")
+    #expect(tu != FixturesHistoriqueDuBail.mesLocations)
+    let servi = try Relecture.generee([Components.Schemas.LocationOut].self, json: tu)
+    let premier = try #require(servi.first)
+    #expect(Location(premier).lot.nomServi == nil)
 }
 
 // MARK: - La note du conseil pour l'occupant, le lot, la date (contrat 3.27.0, coprofirst#3849)

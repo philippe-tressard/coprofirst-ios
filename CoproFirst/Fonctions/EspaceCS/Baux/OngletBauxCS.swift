@@ -8,9 +8,8 @@ import SwiftUI
 /// tenait parmi ses propres lots — l'écran d'une personne, pour un travail de la copropriété.
 ///
 /// La liste est celle de Mes lots (`ListeDesBaux`), avec les gestes du conseil : enregistrer un
-/// arrivant, corriger un bail, le terminer (#723) — derrière la porte `.arrivants` —, accueillir une personne
-/// (#760, porte `.bienvenue`), relire ce qui s'est fait d'un bail (#767, porte `.historiqueDuBail`). Au-dessous, tous
-/// les baux en lecture, ce que Mon lot montrait au conseil d'une telle résidence.
+/// arrivant, corriger un bail, le terminer (#723), accueillir une personne (#760), relire ce qui s'est
+/// fait d'un bail (#767).
 struct OngletBauxCS: OngletDePage {
     let contexte: ContexteOnglet
     @State private var lu: LectureBauxCS?
@@ -25,7 +24,7 @@ struct OngletBauxCS: OngletDePage {
         contenu
             .task(id: contexte.actualisation) { await charger() }
             .toolbar {
-                if arrivants != nil, lu?.gestes == true {
+                if arrivants != nil, lu != nil {
                     ToolbarItem(placement: .topBarLeading) { boutonArrivant }
                 }
             }
@@ -36,7 +35,7 @@ struct OngletBauxCS: OngletDePage {
 
     private var arrivants: (any ServiceArrivants)? { contexte.service as? any ServiceArrivants }
 
-    /// Les badges d'un bail et leurs gestes (#754), derrière leur porte (contrat 3.36.0).
+    /// Les badges d'un bail et leurs gestes (#754).
     private var accesDesBaux: BadgesSousLesBaux? {
         BadgesSousLesBaux(
             contexte.service, badges: badges, tenusPar: .conseil, dans: contexte.installation, avis: contexte.avis
@@ -47,14 +46,11 @@ struct OngletBauxCS: OngletDePage {
         if let lu {
             ListeDesBaux(
                 baux: lu.baux, lots: lu.lots,
-                gestes: lu.gestes
-                    ? GestesDeBail(
-                        corriger: { feuille = .corriger($0) },
-                        terminer: { feuille = .terminer($0) },
-                        accueillir: contexte.installation.sert(.bienvenue) ? { feuille = .bienvenue($0) } : nil)
-                    : nil,
-                historique: HistoriquesDesBaux(contexte.service, vusPar: .conseil, dans: contexte.installation)
-                    .map(HistoriqueSousLeBail.duBail),
+                gestes: GestesDeBail(
+                    corriger: { feuille = .corriger($0) },
+                    terminer: { feuille = .terminer($0) },
+                    accueillir: { feuille = .bienvenue($0) }),
+                historique: HistoriquesDesBaux(contexte.service, vusPar: .conseil, dans: contexte.installation),
                 badges: accesDesBaux)
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
@@ -123,24 +119,18 @@ struct OngletBauxCS: OngletDePage {
     }
 }
 
-/// Ce que l'onglet lit, et s'il offre les gestes du conseil.
+/// Ce que l'onglet lit : la route du conseil — les baux sans bailleur compris — et les lots de la
+/// résidence, qui nomment celui de chaque bail.
 struct LectureBauxCS: Sendable {
     let baux: [Bail]
     let lots: [LotDuCompte]
-    let gestes: Bool
 
-    /// Au contrat 3.19.0 (`.arrivants`), la route du conseil — ceux sans bailleur compris — et les
-    /// lots de la résidence, qui nomment celui de chaque bail ; les gestes avec. Au-dessous, tous les
-    /// baux par la route du plancher, en lecture. Le serveur reste le juge (`require_cs_or_admin`).
     static func lire(_ installation: Installation, avec service: any ServiceCoproFirst) async throws
         -> LectureBauxCS {
-        if installation.sert(.arrivants), let arrivants = service as? any ServiceArrivants {
-            async let lots = arrivants.tousLesLots(installation)
-            let baux = try await arrivants.bauxDuConseil(installation)
-            return LectureBauxCS(baux: baux, lots: (try? await lots) ?? [], gestes: true)
-        }
-        guard let acces = service as? any ServiceAcces else { throw ErreurService.inattendue(501) }
-        return LectureBauxCS(baux: try await acces.baux(installation, tous: true), lots: [], gestes: false)
+        guard let arrivants = service as? any ServiceArrivants else { throw ErreurService.inattendue(501) }
+        async let lots = arrivants.tousLesLots(installation)
+        let baux = try await arrivants.bauxDuConseil(installation)
+        return LectureBauxCS(baux: baux, lots: (try? await lots) ?? [])
     }
 }
 

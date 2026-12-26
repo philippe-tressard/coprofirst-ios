@@ -18,9 +18,8 @@ final class EtatAcces {
 
     var phase = Phase.chargement
     var lots: [LotDuCompte] = []
-    /// Le bail du locataire d'une résidence sous le contrat 4.5.0 ; au-dessus, tous les siens (`locations`).
-    var bail: BailDuLocataire?
-    var locations = LocationsLues.nonServies
+    /// Les baux du locataire.
+    var locations = LocationsLues.nonLues
     var baux: [Bail] = []
     /// Une lecture de ses baux a abouti : avant, aucun lot ne se dit « vacant » (#818).
     private(set) var bauxLus = false
@@ -29,8 +28,6 @@ final class EtatAcces {
     /// Les badges sous chacun de ses baux (#756), qu'il remet et reprend (#770).
     let badges = BadgesDesBaux()
     var droits = DroitsAcces(nil)
-    /// La résidence sert la fiche de la personne connectée (#792) : sans elle, pas d'onglet.
-    var ficheServie = false
     /// Une phrase brève après un geste (le « toast » du site) : seul l'avis la lit.
     let avis = AvisDuGeste()
 
@@ -41,14 +38,12 @@ final class EtatAcces {
     /// baux), seul l'écran le sait (`masques` de `BarreOnglets`, page `mon-lot`).
     var onglets: [OngletDuSite] {
         OngletsDuSite.ouverts(page: "mon-lot", droits: droits.onglet).filter {
-            ($0.id != "location" || droits.voitLocation(bauxTermines: baux.termines.count))
-                && ($0.id != "fiche" || ficheServie)
+            $0.id != "location" || droits.voitLocation(bauxTermines: baux.termines.count)
         }
     }
 
     func charger(_ installation: Installation, avec service: any ServiceAcces, droits: DroitsAcces) async {
         self.droits = droits
-        ficheServie = installation.sert(.maFiche)
         if lots.isEmpty { phase = .chargement }
         async let lus = service.mesLots(installation)
         // Le bail et les baux ne bloquent pas l'écran : le site les toaste à part.
@@ -63,18 +58,10 @@ final class EtatAcces {
         await relireLesBadges(installation, avec: service)
     }
 
-    /// Tous ses baux quand la résidence les sert (#767), son bail sinon. Un échec garde ce qui était lu, et se dit
-    /// quand rien ne l'était : jamais « Aucun bail actif » pour une lecture qui n'a pas abouti.
+    /// Tous ses baux (#767). Un échec garde ce qui était lu, et se dit quand rien ne l'était : jamais « Aucun
+    /// bail actif » pour une lecture qui n'a pas abouti.
     private func relireSesLocations(_ installation: Installation, avec service: any ServiceAcces) async {
-        guard installation.sert(.historiqueDuBail), let service = service as? any ServiceHistoriqueDuBail else {
-            do {
-                bail = try await service.monBail(installation)
-                locations = .nonServies
-            } catch {
-                if !Task.isCancelled, bail == nil { locations = .illisibles(ErreurService.depuis(error).phrase) }
-            }
-            return
-        }
+        guard let service = service as? any ServiceHistoriqueDuBail else { return }
         do {
             locations = .lues(try await service.mesLocations(installation))
         } catch {
@@ -96,7 +83,7 @@ final class EtatAcces {
     func relireBaux(_ installation: Installation, avec service: any ServiceAcces) async {
         guard droits.coproprietaire else { return }
         do {
-            baux = try await service.baux(installation, tous: false)
+            baux = try await service.baux(installation)
             bauxLus = true
             echecDesBaux = nil
         } catch {

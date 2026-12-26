@@ -19,7 +19,7 @@ struct OngletLots: View {
                 pictogramme: "house")
         } else if etat.droits.locataire {
             LotsDuLocataire(
-                locations: etat.locations, bail: etat.bail, lots: etat.lots,
+                locations: etat.locations, lots: etat.lots,
                 historiques: HistoriquesDesBaux(service, vusPar: .locataire, dans: installation), relire: relire)
         } else if etat.droits.bailleur {
             LotsDuBailleur(

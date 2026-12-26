@@ -65,13 +65,13 @@ private func compteDuProfil(_ json: String) throws -> Compte {
     let baux = try FixturesAcces.bauxLus()
     #expect(baux.first { $0.id == 3 }?.nomLocataire == "Locataire DU LOT 31")
 
-    let monBail = #"""
+    let location = #"""
         {"id": 3, "lot_id": 31, "bailleur_nom": "Fort", "bailleur_prenom": "Jean-Baptiste",
          "bailleur_email": null, "bailleur_telephone": null, "date_entree": "2025-09-01",
          "date_sortie_prevue": null, "statut": "actif", "bailleur_nom_affiche": "Jean-Baptiste FORT"}
         """#
-    let lu = try Relecture.generee(Components.Schemas.BailLocataireOut.self, json: monBail)
-    #expect(BailDuLocataire(lu).nomBailleur == "Jean-Baptiste FORT")
+    let lu = try Relecture.generee(Components.Schemas.LocationOut.self, json: location)
+    #expect(Location(lu).proprietaire.nom == "Jean-Baptiste FORT")
 }
 
 @Test func lesContactsDUnPrestataireSeNommentParLeServeurDansLOrdreServi() throws {

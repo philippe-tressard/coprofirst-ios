@@ -4,8 +4,7 @@
 import XCTest
 
 /// Espace CS › Baux (#744, coprofirst#3918), contre l'API simulée (un compte du conseil) : le conseil
-/// enregistre un arrivant puis termine un bail sans bailleur quand la résidence sert le contrat 3.19.0
-/// (`-contrat`, #723) ; au-dessous, il lit tous les baux sans geste. Venus de « Mes lots & accès »,
+/// enregistre un arrivant puis termine un bail sans bailleur (#723). Venus de « Mes lots & accès »,
 /// où le conseil les tenait avant #744.
 final class BauxCSUITests: XCTestCase {
     @MainActor
@@ -30,9 +29,8 @@ final class BauxCSUITests: XCTestCase {
 
     @MainActor
     func testLeConseilEnregistreUnArrivantPuisTermineUnBail() throws {
-        let app = ouvrirLesBaux(["-contrat", "3.19.0"], jusqua: "Arrivant DU LOT 450")
+        let app = ouvrirLesBaux(jusqua: "Arrivant DU LOT 450")
         LancementCaptures.capturer("cs-baux-1-tous-les-baux")
-        XCTAssertFalse(app.elementAcces("bail.acces.5").exists, "3.19.0 : pas encore les badges d'un bail")
 
         let lot = app.elementAcces("arrivant.lot.31")
         app.toucher(app.elementAcces("baux.arrivant.nouveau"), jusqua: lot)
@@ -52,13 +50,12 @@ final class BauxCSUITests: XCTestCase {
         XCTAssertTrue(terminer.disparait(), "le bail terminé n'est plus en cours")
     }
 
-    /// Au contrat 3.36.0 (#754) : les baux d'une personne sans compte font UN bloc, et le conseil confie
+    /// (#754) Les baux d'une personne sans compte font UN bloc, et le conseil confie
     /// puis reprend le badge du lot ; un lot à copropriétaires inscrits se lit sans geste.
     @MainActor
     func testLeConseilConfiePuisReprendUnBadge() throws {
-        let app = ouvrirLesBaux(["-contrat", "3.36.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
         LancementCaptures.capturer("cs-baux-3-par-personne")
-        XCTAssertFalse(app.elementAcces("bail.bienvenue.5").exists, "3.36.0 : pas encore le message de bienvenue")
 
         let transferer = app.elementAcces("bail.acces.transferer")
         app.toucher(app.elementAcces("bail.acces.5"), jusqua: transferer)
@@ -86,11 +83,10 @@ final class BauxCSUITests: XCTestCase {
         LancementCaptures.capturer("cs-baux-6-lecture-seule")
     }
 
-    /// Au contrat 3.38.0 (#760) : le message de bienvenue se publie une fois par personne, puis son bouton
-    /// disparaît ; en dessous, il ne s'offre pas.
+    /// (#760) Le message de bienvenue se publie une fois par personne, puis son bouton disparaît.
     @MainActor
     func testLeConseilAccueilleUneFoisUnLocataire() throws {
-        let app = ouvrirLesBaux(["-contrat", "3.38.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
         let bouton = app.elementAcces("bail.bienvenue.5")
         XCTAssertFalse(app.elementAcces("bail.bienvenue.6").exists, "une personne, un bouton")
         LancementCaptures.capturer("cs-baux-7-bienvenue")
@@ -105,11 +101,11 @@ final class BauxCSUITests: XCTestCase {
         XCTAssertTrue(bouton.disparait(), "il a servi")
     }
 
-    /// Au contrat 3.41.0 (#756) : les badges se lisent sous leur bail, s'y remettent et s'y rendent ; une date
+    /// (#756) Les badges se lisent sous leur bail, s'y remettent et s'y rendent ; une date
     /// d'entrée que personne ne connaît se dit telle, et se renseigne dans « Corriger ».
     @MainActor
     func testLesBadgesEtLaDateInconnueSousLeurBail() throws {
-        let app = ouvrirLesBaux(["-contrat", "3.41.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
         XCTAssertTrue(app.elementAcces("bail.badges.5").apparait(), "les badges du bail, sans ouvrir la feuille")
         let remettre = app.elementAcces("bail.badge.5.telecommande-41.remettre")
         let rendre = app.elementAcces("bail.badge.5.telecommande-41.rendre")
@@ -132,10 +128,10 @@ final class BauxCSUITests: XCTestCase {
         LancementCaptures.capturer("cs-baux-11-corriger-avec-date")
     }
 
-    /// Au contrat 4.5.0 (#767) : un historique resté ouvert se relit quand un badge bouge ; les baux supprimés sont aux Archives.
+    /// (#767) Un historique resté ouvert se relit quand un badge bouge ; les baux supprimés sont aux Archives.
     @MainActor
     func testLeConseilRelitLHistoriqueDUnBail() throws {
-        let app = ouvrirLesBaux(["-contrat", "4.5.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
         let historique = app.elementAcces("bail.gestes.5")
         XCTAssertTrue(app.amener(historique))
         app.deplier(historique)
@@ -158,11 +154,4 @@ final class BauxCSUITests: XCTestCase {
         LancementCaptures.capturer("cs-baux-13-supprimes")
     }
 
-    @MainActor
-    func testSousLaPorteLeConseilLitLesBauxSansLesGerer() throws {
-        let app = ouvrirLesBaux(jusqua: "Locataire DU LOT 31")
-        XCTAssertFalse(app.elementAcces("baux.arrivant.nouveau").exists)
-        XCTAssertFalse(app.elementAcces("bail.terminer.5").exists)
-        XCTAssertFalse(app.libelleAcces("Arrivant DU LOT 450").exists, "sans bailleur : absent au plancher")
-    }
 }

@@ -7,11 +7,11 @@ import Testing
 
 @testable import CoproFirst
 
-// Les baux par personne et les badges d'un bail (#754, coprofirst#3934, #3936, contrat 3.36.0) : la clé
-// et le geste se LISENT du corps servi, absents ils ferment ; une correction suit la personne ; les
-// badges partent aux noms du contrat, et une sélection vide ne reprend jamais tout.
+// Les baux par personne et les badges d'un bail (#754, coprofirst#3934, #3936) : la clé et le geste
+// se LISENT du bail servi ; une correction suit la personne ; les badges partent aux noms du contrat,
+// et une sélection vide ne reprend jamais tout.
 
-private func residence(_ contrat: VersionContrat = .accesDuBail) -> Installation {
+private func residence(_ contrat: VersionContrat = .plancher) -> Installation {
     Installation(
         adresse: URL(string: "https://badges.test")!, nom: "Résidence", aUnLogo: false,
         versionContrat: contrat.description)
@@ -36,30 +36,19 @@ private let bailCinq = Bail(
     id: 5, lotId: 450, statut: "actif", dateEntree: "2026-12-01", objets: [])
 
 @Suite struct BauxParPersonneTests {
-    /// Les trois lectures passent par le corps servi : la clé et le geste y sont relus.
-    @Test func laCleEtLeGesteSeLisentDuCorpsServi() async throws {
+    /// La route du conseil dit la clé et le geste ; celle du bailleur, la clé seule.
+    @Test func laCleEtLeGesteSeLisentDuBailServi() async throws {
         let serveur = ServeurParMethode([
             "GET /bailleur/baux-du-conseil": (.ok, FixturesArrivants.sansBailleur),
             "GET /bailleur/mes-baux": (.ok, FixturesAcces.baux),
-            "GET /bailleur/tous-les-baux": (.ok, FixturesAcces.baux),
         ])
         let service = ServiceAPI(transport: { _ in serveur })
         let conseil = try await service.bauxDuConseil(residence())
         #expect(conseil.map(\.accesParLeConseil) == [true, false])
         #expect(GroupesDeBaux.parLocataire(conseil).map(\.baux.count) == [2], "une personne, un bloc")
-        for tous in [true, false] {
-            let baux = try await service.baux(residence(), tous: tous)
-            #expect(baux.map(\.cleServie) == ["compte:81", "nom:locataire du lot 32", "compte:80"])
-            #expect(baux.allSatisfy { !$0.accesParLeConseil }, "absent : non")
-        }
-    }
-
-    @Test func unCorpsAbsentOuIllisibleFerme() {
-        for corps in [nil, Data("non".utf8), Data(#"[{"id": 5}]"#.utf8)] {
-            let lu = BauxServisAuDessus(corps: corps)
-            #expect(lu.cle(5) == nil)
-            #expect(!lu.accesParLeConseil(5))
-        }
+        let baux = try await service.baux(residence())
+        #expect(baux.map(\.cleServie) == ["compte:81", "nom:locataire du lot 32", "compte:80"])
+        #expect(baux.allSatisfy { !$0.accesParLeConseil }, "absent : non")
     }
 
     /// Corriger le nom sur un bail suit la personne, sans toucher la sortie prévue des autres.
@@ -111,18 +100,18 @@ private let bailCinq = Bail(
         #expect(GroupesDeBaux.parLocataire(apres).count == 1)
         #expect(apres[1].dateSortiePrevue == "2027-11-30", "la sortie prévue du second reste")
     }
+
+    @Test func unCorpsAbsentOuIllisibleFerme() {
+        for corps in [nil, Data("non".utf8), Data(#"[{"id": 5}]"#.utf8)] {
+            let lu = BauxServisAuDessus(corps: corps)
+            #expect(lu.cle(5) == nil)
+            #expect(!lu.accesParLeConseil(5))
+        }
+    }
 }
 
 @Suite struct ChoixDesAccesTests {
-    private let cinq = BailDesBadges(bailCinq, dans: residence())
-
-    @Test func laPorteSeFermeSousLeContrat() async {
-        #expect(residence().sert(.accesDuBail))
-        #expect(!residence(.arrivants).sert(.accesDuBail))
-        await #expect(throws: ErreurService.self) {
-            try await ServiceSimule(delai: .zero).acces(bail: 5, vuPar: .conseil, dans: residence(.arrivants))
-        }
-    }
+    private let cinq = BailDesBadges(bailCinq)
 
     @Test func lesRecommandesSontRetenusDOffice() {
         var choix = ChoixDesAcces(
@@ -146,12 +135,14 @@ private let bailCinq = Bail(
         #expect(choix.retenus.isEmpty && choix.recommandes)
     }
 
-    /// Sous 3.41.0, le serveur ne reprend que les badges de CE bail : ni celui d'un autre, ni celui sans bail.
-    @Test func toutRecupererNeVautQuePourCeBail() {
+    /// « Tout récupérer » vaut pour ce bail, et pour un badge du lot sans bail — jamais pour celui d'un autre.
+    @Test func toutRecupererVautPourCeBailEtSonLot() {
         var sansBail = badge(1)
         sansBail.chezLocataire = true
-        #expect(!ChoixDesAcces(bail: cinq, lectureSeule: false, liste: [sansBail, badge(2, chez: 9)]).toutRecuperable)
-        #expect(ChoixDesAcces(bail: cinq, lectureSeule: false, liste: [sansBail, badge(3, chez: 5)]).toutRecuperable)
+        sansBail.lotId = 450
+        #expect(!ChoixDesAcces(bail: cinq, lectureSeule: false, liste: [badge(2, chez: 9)]).toutRecuperable)
+        #expect(ChoixDesAcces(bail: cinq, lectureSeule: false, liste: [sansBail]).toutRecuperable)
+        #expect(ChoixDesAcces(bail: cinq, lectureSeule: false, liste: [badge(3, chez: 5)]).toutRecuperable)
     }
 
     /// Un badge et une télécommande de même numéro sont deux accès.
@@ -258,7 +249,7 @@ private let bailCinq = Bail(
 }
 
 @Suite struct BadgesSimulesTests {
-    private let cinq = BailDesBadges(bailCinq, dans: residence())
+    private let cinq = BailDesBadges(bailCinq)
 
     @Test func confierPuisToutReprendre() throws {
         let magasin = BadgesSimules()
@@ -268,9 +259,9 @@ private let bailCinq = Bail(
         let confie = ChoixDesAcces(bail: cinq, lectureSeule: false, liste: try magasin.acces(bail: 5))
         #expect(confie.toutRecuperable && confie.aTransferer.isEmpty)
         _ = try magasin.rendre(BadgesDesignes([]), bail: 5)
-        // Celui du lot chez le locataire sans bail (TC-4503) ne revient qu'au contrat 3.41.0 (#756).
+        // Celui du lot chez le locataire sans bail (TC-4503) revient avec lui (#756).
         #expect(try !magasin.acces(bail: 5).contains { $0.bailId == 5 })
-        #expect(try magasin.acces(bail: 5).filter(\.chezLocataire).map(\.code) == ["TC-4503"])
-        #expect(try magasin.historique(bail: 5).map(\.geste) == ["rendu", "remis"])
+        #expect(try magasin.acces(bail: 5).filter(\.chezLocataire).isEmpty)
+        #expect(try magasin.historique(bail: 5).map(\.geste) == ["rendu", "rendu", "remis"])
     }
 }

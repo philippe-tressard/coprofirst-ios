@@ -4,8 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// Les badges d'un bail par le client GÉNÉRÉ (#754, #770) : les routes du conseil, déclarées au-dessus du plancher
-/// (`AU_DESSUS_DU_PLANCHER`, porte `VersionContrat.accesDuBail`), et celles du bailleur, au plancher.
+/// Les badges d'un bail par le client GÉNÉRÉ (#754, #770) : les routes du conseil et celles du bailleur.
 extension ServiceAPI: ServiceAccesDuBail {
     func acces(bail: Int, vuPar lecteur: LecteurDuBail, dans installation: Installation) async throws
         -> [AccesDuBail] {
