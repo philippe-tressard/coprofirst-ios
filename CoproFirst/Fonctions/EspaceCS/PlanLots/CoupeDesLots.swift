@@ -26,7 +26,7 @@ struct CoupeDesLots: View {
                         if let aide = bloc.aide {
                             Text(aide).font(.footnote).foregroundStyle(palette.textMuted)
                         }
-                        photos(bloc.photos)
+                        photos(bloc.photos, de: bloc.titre)
                         ForEach(Array(bloc.rangees.enumerated()), id: \.offset) { _, rangee in
                             rangeeDe(rangee)
                         }
@@ -46,8 +46,17 @@ struct CoupeDesLots: View {
         }
     }
 
-    @ViewBuilder private func photos(_ chemins: [String]) -> some View {
-        PiecesJointesView(pieces: PiecesJointes(urls: chemins), installation: installation, format: .compact)
+    /// Dépliées à la demande, comme le bouton du site : la coupe ne lit aucune photo d'elle-même.
+    @ViewBuilder private func photos(_ chemins: [String], de lieu: String) -> some View {
+        if !chemins.isEmpty {
+            DisclosureGroup {
+                PiecesJointesView(pieces: PiecesJointes(urls: chemins), installation: installation, format: .compact)
+                    .padding(.top, 6)
+            } label: {
+                Text(TextesPlanLots.photosDe(lieu)).font(.footnote).frame(minHeight: Mise.cible)
+            }
+            .tint(palette.primary)
+        }
     }
 
     private func rangeeDe(_ rangee: RangeeDeLots) -> some View {
@@ -59,8 +68,7 @@ struct CoupeDesLots: View {
                 ForEach(rangee.lots) { lot in caseDe(lot).id(AncreDeLot(id: lot.id)) }
             }
             ForEach(rangee.lots.filter { !$0.photos.isEmpty }) { lot in
-                Text(TextesPlanLots.photosDe(lot.nom)).font(.footnote).foregroundStyle(palette.textMuted)
-                photos(lot.photos)
+                photos(lot.photos, de: lot.nom)
             }
         }
     }

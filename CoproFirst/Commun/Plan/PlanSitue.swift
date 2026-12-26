@@ -21,6 +21,8 @@ struct PlanSitue<Suite: View>: View {
     @State private var vue: CGRect?
     @State private var place = CGSize.zero
     @State private var touches: [LotDeZoneDuPlan] = []
+    /// Le lot déjà ouvert : au retour d'une fiche, le plan reste où on l'a laissé.
+    @State private var ouvert: Int?
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduit
 
@@ -56,7 +58,10 @@ struct PlanSitue<Suite: View>: View {
             Text(TextesPlan.source).font(.caption).foregroundStyle(palette.textMuted)
         }
         .onChange(of: vise, initial: true) { _, lot in
-            guard let lot, let zone = etage.zones.first(where: { $0.lots.contains { $0.id == lot } }) else { return }
+            guard let lot, lot != ouvert,
+                let zone = etage.zones.first(where: { $0.lots.contains { $0.id == lot } })
+            else { return }
+            ouvert = lot
             touches = zone.lots
             vue = GeometriePlan.vueSur(zone.points, centre: zone.centre, dans: etage.cadre)
         }

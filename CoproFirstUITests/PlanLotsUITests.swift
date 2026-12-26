@@ -35,6 +35,10 @@ final class PlanLotsUITests: XCTestCase {
 
         app.toucher(app.libelleAcces("Coupe"), jusqua: app.elementAcces("planLots.case.15"))
         LancementCaptures.capturer("cs-plan-3-coupe")
+        // Les photos d'un sous-sol se déplient : aucune n'est lue avant.
+        XCTAssertFalse(app.elementAcces("pieces.photo.0").exists)
+        app.toucher(app.libelleAcces("Photos de Sous-sol 2"), jusqua: app.elementAcces("pieces.photo.0"))
+        LancementCaptures.capturer("cs-plan-3b-photos")
 
         app.toucher(app.elementAcces("planLots.case.15"), jusqua: app.elementAcces("fiche.titre"))
         LancementCaptures.capturer("cs-plan-4-fiche")
