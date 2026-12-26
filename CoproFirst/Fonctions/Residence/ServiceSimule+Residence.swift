@@ -29,7 +29,7 @@ extension ServiceSimule: ServiceResidence {
 
     func reglement(_ installation: Installation) async throws -> (EtatReglement, [QuestionReglement]) {
         try await Task.sleep(for: .milliseconds(450))
-        let etat = EtatReglement(disponible: true, texteDisponible: true, lienReglement: nil)
+        let etat = try FixturesReglement.etatLu()
         return (etat, verrouQuestions.withLock { questionsPosees } + [Apercu.question, Apercu.questionAvant])
     }
 

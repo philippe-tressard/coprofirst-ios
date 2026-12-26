@@ -25,6 +25,10 @@ final class ResidenceUITests: XCTestCase {
         let ongletReglement = app.buttons["Règlement"]
         app.toucher(ongletReglement, jusqua: app.staticTexts["Puis-je installer une climatisation sur mon balcon ?"])
         XCTAssertFalse(app.buttons["reglement.poser"].isEnabled, "question vide : rien à poser")
+        // La phrase servie sous le champ (#830), jamais écrite par l'app.
+        let servie = app.descendants(matching: .any).matching(identifier: "reglement.question.avertissement").firstMatch
+        XCTAssertTrue(app.amener(servie), "la phrase servie sous le champ")
+        XCTAssertTrue(servie.label.contains("telle quelle"), servie.label)
     }
 
     @MainActor
