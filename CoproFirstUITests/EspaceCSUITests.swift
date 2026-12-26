@@ -32,12 +32,39 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(nouvelArrivant.apparait(), "la feuille d'approbation")
         // L'interrupteur, à droite de la ligne : toucher son libellé ne le bascule pas.
         app.basculer(nouvelArrivant)
+        XCTAssertFalse(app.elementAcces("arrivee.completer").exists, "une résidence antérieure n'en dit rien (#837)")
         LancementCaptures.capturer("cs-2-approuver-nouvel-arrivant")
         app.toucher(app.elementAcces("cs.validation.enregistrer"))
         XCTAssertTrue(compte.disparait(), "le compte quitte la file")
         accepterUneCommande(app)
         chercherUnBadge(app)
         ouvrirLAnnuaire(app)
+    }
+
+    /// (#837) Approuver un compte qui a dit son arrivée : ses réponses se lisent, « Nouvel arrivant » est reprise
+    /// et se décoche, un lot de sa société ne se rattache que coché.
+    @MainActor
+    func testLeConseilApprouveUnCompteQuiADitSonArrivee() throws {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.28.0"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let completer = app.elementAcces("arrivee.completer")
+        app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: completer)
+        XCTAssertTrue(completer.apparait(), "les réponses, lues")
+        LancementCaptures.capturer("arrivee-4-validation")
+
+        let lot = app.elementAcces("arrivee.societe.71")
+        XCTAssertTrue(app.amener(lot), "les lots de la société")
+        app.retenir(lot)
+        let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
+        XCTAssertTrue(app.amener(nouvelArrivant))
+        XCTAssertEqual(nouvelArrivant.value as? String, "1", "« J'emménage » coche la case")
+        app.basculer(nouvelArrivant)
+        LancementCaptures.capturer("arrivee-5-validation-societe")
+        app.toucher(app.elementAcces("cs.validation.enregistrer"))
+        XCTAssertTrue(
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS 'Lots de la société rattachés'")).firstMatch.apparait())
+        XCTAssertTrue(app.elementAcces("cs.compte.501").disparait(), "le compte quitte la file")
     }
 
     /// Une commande : acceptée avec le code du badge remis.

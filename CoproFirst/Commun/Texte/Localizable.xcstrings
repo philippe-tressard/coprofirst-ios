@@ -72,6 +72,16 @@
         }
       }
     },
+    "%@ : la vente s’enregistre sur le site de la résidence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: the sale is recorded on the residence's website."
+          }
+        }
+      }
+    },
     "%@ : retiré" : {
       "localizations" : {
         "en" : {
@@ -1335,6 +1345,26 @@
         }
       }
     },
+    "A-t-elle acheté récemment ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have they bought recently?"
+          }
+        }
+      }
+    },
+    "A-t-elle emménagé récemment ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have they moved in recently?"
+          }
+        }
+      }
+    },
     "AG" : {
       "localizations" : {
         "en" : {
@@ -1491,6 +1521,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Access transferred to the tenant"
+          }
+        }
+      }
+    },
+    "Achat récent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent purchase"
+          }
+        }
+      }
+    },
+    "Achat à plusieurs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joint purchase"
           }
         }
       }
@@ -1905,6 +1955,16 @@
         }
       }
     },
+    "Ancien copropriétaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous co-owner"
+          }
+        }
+      }
+    },
     "Ancien résident" : {
       "localizations" : {
         "en" : {
@@ -2251,6 +2311,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archived"
+          }
+        }
+      }
+    },
+    "Arrivée ou achat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrival or purchase"
           }
         }
       }
@@ -3385,6 +3455,16 @@
         }
       }
     },
+    "Avez-vous acheté récemment ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have you bought recently?"
+          }
+        }
+      }
+    },
     "Avis" : {
       "localizations" : {
         "en" : {
@@ -3655,6 +3735,16 @@
         }
       }
     },
+    "Biens concernés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units concerned"
+          }
+        }
+      }
+    },
     "Bientôt" : {
       "localizations" : {
         "en" : {
@@ -3891,6 +3981,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Category to check on the website"
+          }
+        }
+      }
+    },
+    "Cave" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cellar"
           }
         }
       }
@@ -4915,6 +5015,16 @@
         }
       }
     },
+    "Compléter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete"
+          }
+        }
+      }
+    },
     "Composants tiers" : {
       "localizations" : {
         "en" : {
@@ -4971,6 +5081,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account closed on"
+          }
+        }
+      }
+    },
+    "Compte fermé ou en attente : rien à enregistrer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account closed or pending: nothing to record."
           }
         }
       }
@@ -5715,6 +5835,16 @@
         }
       }
     },
+    "Date de l’achat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date of purchase"
+          }
+        }
+      }
+    },
     "Date de sortie réelle" : {
       "localizations" : {
         "en" : {
@@ -6325,6 +6455,16 @@
         }
       }
     },
+    "Début du bail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start of the lease"
+          }
+        }
+      }
+    },
     "Déclarer un accès" : {
       "localizations" : {
         "en" : {
@@ -6695,6 +6835,16 @@
         }
       }
     },
+    "Effacer mes réponses" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete my answers"
+          }
+        }
+      }
+    },
     "Elle disparaît de l'annuaire des résidents dès l'enregistrement." : {
       "localizations" : {
         "en" : {
@@ -6721,6 +6871,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email not verified"
+          }
+        }
+      }
+    },
+    "Emménagement récent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent move-in"
           }
         }
       }
@@ -7115,6 +7275,16 @@
         }
       }
     },
+    "Est-ce un achat à plusieurs ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is it a joint purchase?"
+          }
+        }
+      }
+    },
     "Et aussi" : {
       "localizations" : {
         "en" : {
@@ -7171,6 +7341,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "E.g. Property manager, letting agent…"
+          }
+        }
+      }
+    },
+    "Ex. 12, ou 12, 13 s’il y en a deux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E.g. 12, or 12, 13 if there are two"
           }
         }
       }
@@ -8955,6 +9135,16 @@
         }
       }
     },
+    "Laissez vide si vous ne savez pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave blank if you do not know."
+          }
+        }
+      }
+    },
     "Lancer une tâche, l'historique de chaque exécution, les contrôles de fiabilité, le contrôle de santé, la consommation de l'assistant IA, l'export et sa vérification, et la conservation des dossiers se font sur le site." : {
       "localizations" : {
         "en" : {
@@ -9005,6 +9195,16 @@
         }
       }
     },
+    "Le bien appartient-il à une société (SCI…) ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does the unit belong to a company (SCI, etc.)?"
+          }
+        }
+      }
+    },
     "Le bilan de l'exercice, réservé au conseil syndical, se consulte sur le site." : {
       "localizations" : {
         "en" : {
@@ -9051,6 +9251,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@'s account (%@) will be permanently deleted."
+          }
+        }
+      }
+    },
+    "Le conseil syndical a traité vos réponses." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The co-owners' council has dealt with your answers."
+          }
+        }
+      }
+    },
+    "Le conseil syndical ne les lira plus. Vous pourrez répondre à nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The co-owners' council will no longer see them. You can answer again."
           }
         }
       }
@@ -9131,6 +9351,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The unit register"
+          }
+        }
+      }
+    },
+    "Le fichier du syndic met ces lots au nom de cette société. Cochez ceux qui sont à cette personne :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The managing agent's file lists these units under this company. Tick those that belong to this person:"
           }
         }
       }
@@ -9705,6 +9935,16 @@
         }
       }
     },
+    "Les lots de la société ne sont pas rattachés : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The company's units are not linked: %@"
+          }
+        }
+      }
+    },
     "Les lots selon le règlement — ce qui les dessert, leurs périmètres, et ce qui ne tombe pas juste." : {
       "localizations" : {
         "en" : {
@@ -9885,6 +10125,16 @@
         }
       }
     },
+    "Les réponses sur l’arrivée n’ont pas pu être lues." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answers about the arrival could not be read."
+          }
+        }
+      }
+    },
     "Les résultats de ce sondage ne seront visibles qu'après sa clôture." : {
       "localizations" : {
         "en" : {
@@ -10035,6 +10285,16 @@
         }
       }
     },
+    "Logement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwelling"
+          }
+        }
+      }
+    },
     "Logiciel libre" : {
       "localizations" : {
         "en" : {
@@ -10105,6 +10365,16 @@
         }
       }
     },
+    "Lot à retrouver : la vente s’enregistre sur le site de la résidence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit to be found: the sale is recorded on the residence's website."
+          }
+        }
+      }
+    },
     "Loti" : {
       "localizations" : {
         "en" : {
@@ -10125,6 +10395,16 @@
         }
       }
     },
+    "Lots au nom de la société déclarée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units in the name of the company stated"
+          }
+        }
+      }
+    },
     "Lots au total" : {
       "localizations" : {
         "en" : {
@@ -10141,6 +10421,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Residential, commercial and office units"
+          }
+        }
+      }
+    },
+    "Lots de la société rattachés à ce compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The company's units are linked to this account."
           }
         }
       }
@@ -11105,6 +11395,16 @@
         }
       }
     },
+    "Nom de la société" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Company name"
+          }
+        }
+      }
+    },
     "Nom du syndic" : {
       "localizations" : {
         "en" : {
@@ -11121,6 +11421,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Managing agent name not set"
+          }
+        }
+      }
+    },
+    "Nom pour l’interphone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name for the intercom"
+          }
+        }
+      }
+    },
+    "Nom pour l’interphone et la boîte aux lettres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name for the intercom and the letterbox"
           }
         }
       }
@@ -11305,6 +11625,16 @@
         }
       }
     },
+    "Noté comme traité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as dealt with"
+          }
+        }
+      }
+    },
     "Nouveau dossier" : {
       "localizations" : {
         "en" : {
@@ -11471,6 +11801,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New follow-up since the last summary"
+          }
+        }
+      }
+    },
+    "Numéro, si vous le connaissez" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number, if you know it"
           }
         }
       }
@@ -12062,6 +12402,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Parking" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Car park"
           }
         }
       }
@@ -12996,6 +13346,26 @@
         }
       }
     },
+    "Préparer le bail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare the lease"
+          }
+        }
+      }
+    },
+    "Préparer le bail : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare the lease: %@"
+          }
+        }
+      }
+    },
     "Président du Conseil Syndical" : {
       "localizations" : {
         "en" : {
@@ -13222,6 +13592,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Links"
+          }
+        }
+      }
+    },
+    "Rattacher ces lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link these units"
           }
         }
       }
@@ -14256,6 +14636,26 @@
         }
       }
     },
+    "Réponses effacées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answers deleted"
+          }
+        }
+      }
+    },
+    "Réponses enregistrées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answers saved"
+          }
+        }
+      }
+    },
     "Réserves" : {
       "localizations" : {
         "en" : {
@@ -14866,6 +15266,16 @@
         }
       }
     },
+    "Seulement s’il diffère du nom du compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only if it differs from the name on the account."
+          }
+        }
+      }
+    },
     "Si ce code figure dans nos imports, l'entrée sera automatiquement liée à votre compte." : {
       "localizations" : {
         "en" : {
@@ -15062,6 +15472,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Company"
+          }
+        }
+      }
+    },
+    "Société propriétaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owning company"
           }
         }
       }
@@ -16072,6 +16492,16 @@
         }
       }
     },
+    "Traité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dealt with"
+          }
+        }
+      }
+    },
     "Transférer (%@)" : {
       "localizations" : {
         "en" : {
@@ -16532,6 +16962,16 @@
         }
       }
     },
+    "Venez-vous d’emménager ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have you just moved in?"
+          }
+        }
+      }
+    },
     "Vient du contrat de syndic — se change dans Prestataires%@Contrats." : {
       "localizations" : {
         "en" : {
@@ -16748,6 +17188,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Apple TV shows your alerts, the Feed and the Community, as you see them in CoproFirst. It cannot change anything, and stays active as long as it is switched on at least once a month."
+          }
+        }
+      }
+    },
+    "Votre arrivée ou votre achat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your arrival or your purchase"
           }
         }
       }
@@ -17108,6 +17558,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only you and the co-owners' council can read them."
+          }
+        }
+      }
+    },
+    "Vous venez d’emménager ou d’acheter ? Dites-le au conseil syndical : il mettra vos lots et vos accès à jour plus facilement. Tout est facultatif." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have you just moved in or bought? Tell the co-owners' council: they will update your units and your access more easily. Everything is optional."
           }
         }
       }
@@ -17608,6 +18068,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "not rated"
+          }
+        }
+      }
+    },
+    "non précisé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not stated"
           }
         }
       }

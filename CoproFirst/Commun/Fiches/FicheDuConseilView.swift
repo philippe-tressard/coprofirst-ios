@@ -8,6 +8,8 @@ import SwiftUI
 struct FicheDuConseilView: View {
     let cible: FicheAOuvrir
     let source: SourceDesFiches
+    /// Ce que dit un geste fait sur la fiche.
+    @State private var avis = AvisDuGeste()
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -17,7 +19,9 @@ struct FicheDuConseilView: View {
             case .personne(let compte):
                 Chargement(
                     charger: { try await service.fichePersonne(compte, dans: installation) },
-                    contenu: { fiche, _ in FicheDePersonneView(fiche: fiche, source: source) },
+                    contenu: { fiche, relire in
+                        FicheDePersonneView(fiche: fiche, source: source, avis: avis, relire: relire)
+                    },
                     squelette: { SqueletteDeFiche() })
             case .lot(let lot):
                 Chargement(
@@ -36,6 +40,7 @@ struct FicheDuConseilView: View {
         .environment(\.ficheLue, cible)
         .background(palette.bg)
         .navigationBarTitleDisplayMode(.inline)
+        .avisEphemere(avis)
     }
 }
 

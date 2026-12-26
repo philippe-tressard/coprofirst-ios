@@ -54,6 +54,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Une sortie enregistrée d'avance garde ses accès jusqu'au jour dit, et s'annule (coprofirst#4132, #832).
     "annulerSortie": ("v4.47.0", "l'annulation d'une sortie à venir", (
         "/bailleur/baux/{bail_id}/annuler-sortie", "/bailleur/arrivants/{bail_id}/annuler-sortie")),
+    # Ce qu'une personne dit de son arrivée ou de son achat, et ce que le conseil en fait (coprofirst#4130, #837).
+    "arriveeDeclaree": ("v4.52.0", "l'arrivée ou l'achat déclaré", (
+        "/auth/mon-arrivee", "/admin/utilisateurs/{utilisateur_id}/arrivee",
+        "/admin/utilisateurs/{utilisateur_id}/arrivee/traiter",
+        "/admin/utilisateurs/{utilisateur_id}/societe/confirmer")),
 }
 
 

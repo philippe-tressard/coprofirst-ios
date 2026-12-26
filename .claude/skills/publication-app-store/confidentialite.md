@@ -176,7 +176,7 @@ utilisé pour le suivi (*tracking*) : **Non** ; finalité **App Functionality** 
 <!-- table:donnees -->
 | Type (manifeste) | Case d'App Store Connect | Ce que c'est | Preuve |
 |---|---|---|---|
-| `NSPrivacyCollectedDataTypeName` | Contact Info › Name | nom et prénom du profil | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `nom: saisie.nom.trimmingCharacters(in: .whitespaces)` |
+| `NSPrivacyCollectedDataTypeName` | Contact Info › Name | nom et prénom du profil ; à l'arrivée ou à l'achat déclaré, le nom de l'ancien copropriétaire et celui de l'interphone, facultatifs (#837) | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `nom: saisie.nom.trimmingCharacters(in: .whitespaces)` |
 | `NSPrivacyCollectedDataTypeEmailAddress` | Contact Info › Email Address | le courriel de connexion | `CoproFirst/Session/ServiceAPI.swift` › `body: .json(.init(email: email, password: motDePasse))` |
 | `NSPrivacyCollectedDataTypePhoneNumber` | Contact Info › Phone Number | le téléphone du profil | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `telephone: saisie.telephone.nulSiVide` |
 | `NSPrivacyCollectedDataTypeEmailsOrTextMessages` | User Content › Emails or Text Messages | les messages d'une affaire | `CoproFirst/Session/ServiceAPI+Detail.swift` › `postTicketsTicketIdMessages(` |
@@ -184,7 +184,7 @@ utilisé pour le suivi (*tracking*) : **Non** ; finalité **App Functionality** 
 | `NSPrivacyCollectedDataTypeOtherUserContent` | User Content › Other User Content | affaires, annonces, idées, avis, votes, questions, demandes de badge | `CoproFirst/Fonctions/Affaires/Donnees/ServiceAffaires+API.swift` › `postTickets(body: .json(corps))` |
 | `NSPrivacyCollectedDataTypeUserID` | Identifiers › User ID | le compte et sa session (cookies posés par la résidence), et le jeton de l'Apple Watch | `CoproFirst/Session/ServiceAPI.swift` › `poserCookie("refresh_token", valeur: jeton.enClair, installation)` |
 | `NSPrivacyCollectedDataTypeDeviceID` | Identifiers › Device ID | le jeton d'appareil d'APNs et l'abonnement ; l'Apple Watch reliée au compte (sa plateforme, ses dates) | `CoproFirst/Fonctions/Notifications/Push/ServiceAppareils.swift` › `abonnement: appareil.abonnement` |
-| `NSPrivacyCollectedDataTypeOtherDataTypes` | Other Data › Other Data Types | mot de passe à la connexion, société, fonction, statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `societe: saisie.societe.nulSiVide` |
+| `NSPrivacyCollectedDataTypeOtherDataTypes` | Other Data › Other Data Types | mot de passe à la connexion, société, fonction, statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur, arrivée ou achat déclaré (date, biens, #837) | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `societe: societe, telephone` |
 | `NSPrivacyCollectedDataTypeProductInteraction` | Usage Data › Product Interaction | les écrans vus, sous le chemin de la page équivalente du site (`/tickets/12`, `/admin#telemetry`), et le canal « App iPhone » : la mesure d'audience de la résidence (coprofirst#2726), liée au compte comme celle du site, **jamais** si le compte l'a refusée au Profil ; la classe de l'appareil (iPhone, iPad, Mac, Vision Pro — coprofirst#2774, #229), une catégorie qui ne fait pas un type de plus ; ni identifiant d'appareil ni modèle ; la TV d'un compte et l'Apple Watch (#456) comptent aussi leurs pages vues (le Fil, la cloche ; classes « Apple TV », « Apple Watch »), liées au compte de leur jeton, sur une installation qui dit son contrat (2.19.0, coprofirst#3195, au plancher depuis #473 ; un contrat absent n'envoie rien) | `CoproFirst/Session/Audience/EnvoiAudience.swift` › `postTelemetryCollect(body: .json(lot))` ; `CoproFirst/Session/Audience/MesureAudience+Residence.swift` › `return profil?.refusMesure == false` ; `CoproFirst/Session/Audience/MesureAudience+Residence.swift` › `var mesurableParLaMontre: Bool { sert(.plancher) && profil?.refusMesure != true }` ; `CoproFirstTV/Audience/MesureDeLaTV.swift` › `var mesurable: Bool { residence.sert(.plancher) }` |
 
 **Pourquoi *Customer Support*** (règle d'Apple relue le 25/12/2026, « App privacy details ») : ce
@@ -290,6 +290,10 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postPrestatairesNotations` | `OtherUserContent` |
 | `patchPrestatairesNotationsNId` | `OtherUserContent` |
 | `deletePrestatairesNotationsNId` | — |
+| `putAuthMonArrivee` | `Name` `OtherDataTypes` |
+| `putAdminUtilisateursUtilisateurIdArrivee` | `Name` `OtherDataTypes` |
+| `postAdminUtilisateursUtilisateurIdArriveeTraiter` | — |
+| `postAdminUtilisateursUtilisateurIdSocieteConfirmer` | — |
 | `postAccesCommandes` | `OtherUserContent` |
 | `postAccesDeclarerBadge` | `OtherDataTypes` |
 | `patchAccesVigiksVigikIdPerdu` | `OtherUserContent` |

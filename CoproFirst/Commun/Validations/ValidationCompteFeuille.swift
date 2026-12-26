@@ -4,11 +4,19 @@
 import SwiftUI
 
 /// Approuver un compte (`ValidationCompte.svelte`) : la case « Nouvel Arrivant », qui
-/// ouvre deux champs et déclenche l'accueil ; puis l'enregistrement.
+/// ouvre deux champs et déclenche l'accueil ; puis l'enregistrement. Ce que la personne a dit de son arrivée se
+/// lit au-dessus (#837) : « J'emménage » coche la case, que le conseil peut décocher.
 struct ValidationCompteFeuille: View {
+    /// L'accueil demandé, puis le rattachement des lots cochés de la société.
+    typealias Validation = (
+        AccueilArrivant?, _ rattacher: (@MainActor () async throws -> Void)?
+    ) async throws -> PhraseAvis?
+
     let compte: CompteEnAttente
-    let valider: (AccueilArrivant?) async throws -> PhraseAvis?
+    let valider: Validation
     let fait: (PhraseAvis?) -> Void
+    /// `nil` : la résidence ne sert pas la déclaration, ou ce profil n'a pas de question.
+    @State private var arrivee: ArriveeDuCompte?
     @State private var nouvelArrivant = false
     @State private var accueil = AccueilArrivant()
     @State private var envoi = false
@@ -16,8 +24,31 @@ struct ValidationCompteFeuille: View {
     @Environment(\.dismiss) private var fermer
     @Environment(\.palette) private var palette
 
+    init(
+        compte: CompteEnAttente, arrivee: ArriveeDuCompte? = nil,
+        valider: @escaping Validation,
+        fait: @escaping (PhraseAvis?) -> Void
+    ) {
+        self.compte = compte
+        self.valider = valider
+        self.fait = fait
+        _arrivee = State(initialValue: arrivee)
+    }
+
     var body: some View {
         FeuilleDeSaisie(titre: compte.nomAffiche, erreur: erreur) {
+            if let arrivee {
+                Section(TextesArrivee.titreFiche) { ReponsesDuCompte(arrivee: arrivee) }
+                if arrivee.lue?.lotsDeSociete.isEmpty == false {
+                    Section {
+                        LotsDeLaSociete(arrivee: arrivee)
+                    } header: {
+                        Text(TextesArrivee.lotsDeSociete)
+                    } footer: {
+                        Text(TextesArrivee.lotsDeSocieteAide)
+                    }
+                }
+            }
             Section {
                 Toggle(isOn: $nouvelArrivant.animation(.snappy)) {
                     Label(TextesComptesCS.nouvelArrivant, systemImage: "house")
@@ -48,13 +79,23 @@ struct ValidationCompteFeuille: View {
                 envoyer: envoyer)
         }
         .disabled(envoi)
+        .task { await arrivee?.lire() }
+        .onChange(of: arrivee?.lue?.emmenage) { _, emmenage in
+            withAnimation(.snappy) { nouvelArrivant = emmenage == true }
+        }
+    }
+
+    /// Les lots cochés de la société, à rattacher une fois le compte validé.
+    private var rattacher: (@MainActor () async throws -> Void)? {
+        guard let arrivee, !arrivee.retenus.isEmpty else { return nil }
+        return { try await arrivee.rattacher() }
     }
 
     private func envoyer() async {
         envoi = true
         defer { envoi = false }
         do {
-            fait(try await valider(nouvelArrivant ? accueil : nil))
+            fait(try await valider(nouvelArrivant ? accueil : nil, rattacher))
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }

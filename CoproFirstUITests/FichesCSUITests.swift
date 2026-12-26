@@ -7,8 +7,8 @@ import XCTest
 /// personne, puis d'une fiche à l'autre.
 final class FichesCSUITests: XCTestCase {
     @MainActor
-    private func ouvrirLesFiches(jusqua attendu: String) -> XCUIApplication {
-        let app = LancementCaptures.lancer()
+    private func ouvrirLesFiches(_ arguments: [String] = [], jusqua attendu: String) -> XCUIApplication {
+        let app = LancementCaptures.lancer(arguments: arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         app.toucherLOnglet(app.elementAcces("onglet.fiches"), jusqua: app.elementAcces(attendu))
         return app
@@ -24,6 +24,7 @@ final class FichesCSUITests: XCTestCase {
             app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label CONTAINS 'Désirée MODÈLE'")).firstMatch.apparait(),
             "tous les occupants du lot, pas le premier seul")
+        XCTAssertFalse(app.elementAcces("arrivee.completer").exists, "une résidence antérieure n'en dit rien (#837)")
         LancementCaptures.capturer("cs-fiches-2-personne")
 
         app.toucher(app.elementAcces("fiche.lien.lot.31"), jusqua: app.libelleAcces("Agence de la Gare"))
@@ -72,4 +73,39 @@ final class FichesCSUITests: XCTestCase {
         LancementCaptures.capturer("cs-fiches-4-lots")
     }
 
+    /// (#837) La fiche d'un locataire qui a dit son arrivée prépare son bail : Espace CS › Baux s'ouvre sur le
+    /// formulaire, son lot coché et son compte en place de ses coordonnées.
+    @MainActor
+    func testLaFicheDUnLocatairePrepareSonBail() throws {
+        let app = ouvrirLesFiches(["-contrat", "4.28.0"], jusqua: "fiches.ligne.personne.12")
+        app.toucher(app.elementAcces("fiches.ligne.personne.12"), jusqua: app.elementAcces("fiche.titre"))
+        let preparer = app.elementAcces("arrivee.bail.31")
+        XCTAssertTrue(app.amener(preparer, essais: 20), "le lot retrouvé")
+        LancementCaptures.capturer("arrivee-6-fiche-locataire")
+        let lot = app.elementRetenu("arrivant.lot.31")
+        app.toucher(preparer, jusqua: lot)
+        LancementCaptures.capturer("arrivee-7-bail-prepare")
+        app.toucher(app.elementAcces("arrivant.enregistrer"), jusqua: app.libelleAcces("Bail créé"))
+    }
+
+    /// (#837) Un achat se règle bien par bien, et un lot de la société ne se rattache que coché.
+    @MainActor
+    func testLaFicheDUnAcheteurSeRegleBienParBien() throws {
+        let app = ouvrirLesFiches(["-contrat", "4.28.0"], jusqua: "fiches.ligne.personne.11")
+        app.toucher(app.elementAcces("fiches.ligne.personne.11"), jusqua: app.elementAcces("fiche.titre"))
+        let traite = app.elementAcces("arrivee.traite.3")
+        XCTAssertTrue(app.amener(traite, essais: 20), "la cave déclarée")
+        LancementCaptures.capturer("arrivee-8-fiche-achat")
+        app.toucher(traite)
+        XCTAssertTrue(traite.disparait(), "la cave n'attend plus")
+        XCTAssertTrue(app.elementAcces("arrivee.traite.4").apparait(), "le parking, si")
+
+        let lot = app.elementAcces("arrivee.societe.73")
+        XCTAssertTrue(app.amener(lot, essais: 20))
+        app.retenir(lot)
+        let rattacher = app.elementAcces("arrivee.rattacher")
+        XCTAssertTrue(app.amener(rattacher))
+        app.toucher(rattacher)
+        XCTAssertTrue(rattacher.disparait(), "plus aucun lot à rattacher")
+    }
 }

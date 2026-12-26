@@ -52,11 +52,13 @@ extension Parcours {
 }
 
 /// Le locataire qui vient d'emménager, tel que le conseil le saisit (`ArrivantCreate`). Un nom, ou
-/// le compte d'un locataire déjà inscrit — l'app ne cherche pas de compte : le serveur rattache
-/// seul celui qui répond au courriel saisi (`_compte_du_courriel`).
+/// le compte d'un locataire déjà inscrit, quand sa fiche a préparé le bail (#837) — l'app n'en cherche pas
+/// d'autre : le serveur rattache seul celui qui répond au courriel saisi (`_compte_du_courriel`).
 struct SaisieArrivant: Hashable, Sendable {
     /// Les lots du locataire : l'appartement, sa cave, son parking — un bail par lot.
     var lotIds: Set<Int> = []
+    /// Le locataire déjà inscrit : son compte fait foi, rien ne se saisit de lui.
+    var compte: CompteLocataire?
     var prenom = ""
     var nom = ""
     var courriel = ""
@@ -68,24 +70,37 @@ struct SaisieArrivant: Hashable, Sendable {
     var sortiePrevue = Date.now
 
     /// Ce qui manque pour partir : au moins un lot et le nom du locataire (`refusBailNeuf` du site).
-    var incomplete: Bool { lotIds.isEmpty || nom.nulSiVide == nil }
+    var incomplete: Bool { lotIds.isEmpty || (compte == nil && nom.nulSiVide == nil) }
 
     /// Les champs vides s'envoient `nil`, jamais `""`.
     var envoye: Envoye {
         Envoye(
-            lotIds: lotIds.sorted(), prenom: prenom.nulSiVide, nom: nom.nulSiVide, courriel: courriel.nulSiVide,
-            telephone: telephone.nulSiVide, entree: entreeConnue ? FormatsDuSite.jourISO(entree) : nil,
+            lotIds: lotIds.sorted(), compte: compte?.id, prenom: prenom.nulSiVide, nom: nom.nulSiVide,
+            courriel: courriel.nulSiVide, telephone: telephone.nulSiVide,
+            entree: entreeConnue ? FormatsDuSite.jourISO(entree) : nil,
             sortiePrevue: avecSortiePrevue ? FormatsDuSite.jourISO(sortiePrevue) : nil)
     }
 
     struct Envoye: Equatable, Sendable {
         let lotIds: [Int]
+        let compte: Int?
         let prenom: String?
         let nom: String?
         let courriel: String?
         let telephone: String?
         let entree: String?
         let sortiePrevue: String?
+    }
+}
+
+extension SaisieArrivant {
+    /// La saisie de départ. Facultative, la date d'entrée part vide, comme sur le site : le jour de la saisie n'est
+    /// pas celui de l'entrée ; un bail préparé apporte celle qui a été déclarée.
+    init(prepare bail: BailAPreparer?) {
+        let entree = FormatsDuSite.lire(bail?.entree)
+        self.init(
+            lotIds: Set([bail?.lot].compactMap(\.self)), compte: bail?.locataire, entree: entree ?? .now,
+            entreeConnue: entree != nil)
     }
 }
 

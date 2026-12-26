@@ -34,10 +34,7 @@ struct GesteCommenteView: View {
                 TextField(TextesRetourDeLot.commentaire, text: $saisie.commentaire, axis: .vertical)
                     .lineLimit(3...8)
                     .focused($ecrit)
-                    .onChange(of: saisie.commentaire) { _, texte in
-                        let borne = SaisieDuGeste.borne(texte)
-                        if borne != texte { saisie.commentaire = borne }
-                    }
+                    .borne($saisie.commentaire, a: LimitesDuCommentaire.caracteres)
                     .accessibilityIdentifier("retour.commentaire")
             } header: {
                 Text(

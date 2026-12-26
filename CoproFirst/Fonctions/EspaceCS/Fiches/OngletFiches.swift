@@ -16,7 +16,7 @@ struct OngletFiches: OngletDePage {
     var body: some View {
         if let service = contexte.serviceFiches {
             let source = SourceDesFiches(service: service, installation: contexte.installation)
-                .menantAuPlan($choisie, par: parcours)
+                .menantAuxOnglets($choisie, par: parcours)
             ListeEtFiche(selection: $choisie, memoire: "fiches") {
                 RechercheFiches(source: source, actualisation: contexte.actualisation)
             } fiche: { cible in

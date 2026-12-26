@@ -21,7 +21,7 @@ struct OngletPlanLots: OngletDePage {
                 SuiteDeFiches(
                     depart: cible,
                     source: SourceDesFiches(service: fiches, installation: contexte.installation)
-                        .menantAuPlan($choisie, par: parcours))
+                        .menantAuxOnglets($choisie, par: parcours))
             }
         } else {
             MessageErreur(texte: TextesOnglets.serviceAbsent)

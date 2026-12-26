@@ -127,19 +127,6 @@ struct SaisieDuGeste: Equatable, Sendable {
         if geste.commentaireRequis, envoye == nil { return TextesRetourDeLot.ecrireUnCommentaire }
         return nil
     }
-
-    /// Le serveur compte des caractères Unicode, pas des graphèmes : un émoji composé en fait plusieurs.
-    static func borne(_ texte: String) -> String {
-        guard texte.unicodeScalars.count > LimitesDuCommentaire.caracteres else { return texte }
-        var garde = ""
-        var compte = 0
-        for caractere in texte {
-            compte += caractere.unicodeScalars.count
-            if compte > LimitesDuCommentaire.caracteres { break }
-            garde.append(caractere)
-        }
-        return garde
-    }
 }
 
 /// Les mots du site (`LotsLocataire`, `LotsBailleur`, `GesteCommente`, `LotsRendus`).
