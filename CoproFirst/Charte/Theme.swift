@@ -46,6 +46,11 @@ enum Pictogrammes {
 
     static let table: [String: String] = [
         "activity": "waveform.path.ecg",
+        // Les signes du plan des lots (`TablesPlan.signes`, #747).
+        "arrow-up": "arrow.up",
+        "box": "shippingbox.fill",
+        "fire-extinguisher": "fire.extinguisher.fill",
+        "recycle": "arrow.3.trianglepath",
         "bar-chart-3": "chart.bar.fill",
         "bell": "bell.fill",
         "book-open": "book.fill",

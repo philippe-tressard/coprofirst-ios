@@ -18,6 +18,7 @@ extension Components.Schemas.GestesRoles.AdminPayload: EnumerationOuverte {}
 extension Components.Schemas.GestesRoles.ConseilSyndicalPayload: EnumerationOuverte {}
 extension Components.Schemas.GestesRoles.OperateurPayload: EnumerationOuverte {}
 extension Components.Schemas.InfoSyndicAdmin.NomSyndicSourcePayload: EnumerationOuverte {}
+extension Components.Schemas.NatureSigne: EnumerationOuverte {}
 extension Components.Schemas.PieceJointeRecue._TypePayload: EnumerationOuverte {}
 extension Components.Schemas.QuestionReglementRead.VerdictTonPayload: EnumerationOuverte {}
 extension Components.Schemas.ReponseNotification.StatutPayload: EnumerationOuverte {}

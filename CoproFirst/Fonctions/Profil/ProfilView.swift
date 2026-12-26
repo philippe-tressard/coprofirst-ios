@@ -180,8 +180,16 @@ struct ProfilView: View {
                 Label("Modifier le mot de passe", systemImage: "key")
             }
             .listRowBackground(palette.surface)
+            // Là où la connexion par passkey s'offre, et là seulement (#814).
+            if parcours.service.passkeysOffertes(ouverte) {
+                LignePasskeys(installation: ouverte)
+            }
         } header: {
             Text("Sécurité").styleLibelle()
+        } footer: {
+            if parcours.service.passkeysOffertes(ouverte) {
+                Text(TextesLignePasskeys.aide)
+            }
         }
     }
 

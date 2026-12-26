@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// « Langue » : 🌐 Automatique, 🇫🇷 Français ou 🇬🇧 English (#540, #546) — entre la saisie
+/// « Langue » : Automatique, 🇫🇷 Français ou 🇬🇧 English (#540, #546) — entre la saisie
 /// d'une affaire et le thème, comme le Profil du site (`ChoixLangue.svelte`, coprofirst#3301).
 ///
 /// Le choix vit sur le COMPTE (`langue`, PATCH /auth/me) : il suit l'utilisateur sur tous
@@ -32,9 +32,9 @@ struct SectionLangue: View {
             Section {
                 Picker("Langue de l'interface", selection: Binding(get: { coche }, set: { choisir($0) })) {
                     ForEach(ChoixLangue.offerts, id: \.self) { choix in
-                        // Le drapeau (le globe) décore, le nom se lit : VoiceOver dit
+                        // Le drapeau décore, le nom se lit : VoiceOver dit
                         // « Français », pas « drapeau : France, Français ».
-                        Text(verbatim: "\(choix.signe) \(choix.nom)")
+                        Text(verbatim: choix.segment)
                             .accessibilityLabel(Text(verbatim: choix.nom))
                             .tag(choix)
                     }
@@ -121,6 +121,7 @@ enum ChoixLangue: Hashable {
     /// Le nom affiché : celui de la langue dans sa langue, « Automatique » dans la langue appliquée.
     var nom: String { langue?.nom ?? Langue.texte("Automatique") }
 
-    /// Le signe qui précède le nom : le drapeau de la langue, le globe pour « Automatique ».
-    var signe: String { langue?.drapeau ?? "🌐" }  // langue : un pictogramme, rien à traduire
+    /// Le segment : le drapeau d'une langue avant son nom. « Automatique » n'a aucun signe — avec
+    /// le globe du site, il se coupait sur un iPhone (#815).
+    var segment: String { langue.map { "\($0.drapeau) \(nom)" } ?? nom }
 }

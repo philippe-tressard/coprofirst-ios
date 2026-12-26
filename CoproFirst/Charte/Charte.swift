@@ -69,6 +69,14 @@ enum Mise {
     /// La colonne de lecture d'un écran (`largeurDeLecture`, #223), au texte par défaut :
     /// elle suit Dynamic Type.
     static let lecture: CGFloat = 720
+    /// Le plan des lots (#747) : l'agrandissement au plus, et à l'ouverture sur mon lot.
+    static let zoomPlanMax: CGFloat = 12
+    static let zoomPlanOuverture: CGFloat = 4
+    /// Sous cette taille à l'écran, le numéro de mon lot ne se lit pas : le plan s'ouvre plus près.
+    static let textePlanLisible: CGFloat = 14
+    /// Le nom d'une zone, et le numéro de mon lot, seul écrit dans « Mes lots ».
+    static let textePlan: CGFloat = 20
+    static let texteMonLot: CGFloat = 40
 }
 
 extension Font {
