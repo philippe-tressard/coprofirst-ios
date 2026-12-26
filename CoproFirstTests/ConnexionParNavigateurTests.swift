@@ -258,6 +258,7 @@ func unAutreEmetteurNEnvoieRien(emetteur: String) async {
     }
     #expect(voie() == .navigateur)
     #expect(voie { $0.versionContrat = VersionContrat.plancher.description } == .residenceAMettreAJour)
+    #expect(voie { $0.versionContrat = nil } == .aucune, "contrat jamais lu : INCONNU")
     #expect(voie { $0.demonstration = true } == .aucune)
     #expect(voie { $0.demonstration = nil } == .aucune, "retenue avant #804, pas encore relue")
     #expect(voie(iOS(17, 3)) == .iosAMettreAJour)
