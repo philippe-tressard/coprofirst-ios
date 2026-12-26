@@ -14,13 +14,21 @@ import UIKit
 
 /// Les noms Lucide que l'app peut avoir à rendre : ceux des tables générées, et le
 /// pictogramme du type inconnu.
-private let nomsCites: [(source: String, nom: String)] =
-    NaturesDuFil.parType.map { ("NaturesDuFil[\($0.key)]", $0.value.icone) }
-    + PagesParDefaut.toutes.map { ("PagesParDefaut[\($0.id)]", $0.icone) }
-    + TypesNotification.parType.map { ("TypesNotification[\($0.key)]", $0.value.pictogramme) }
-    + TablesPlan.signes.map { ("TablesPlan.signes[\($0.key)]", $0.value.icone) }
-    + [("NatureDuFil.inconnue", NatureDuFil.inconnue.icone)]
-    + [("TypesNotification.parDefaut", TypesNotification.parDefaut.pictogramme)]
+private typealias NomCite = (source: String, nom: String)
+
+/// Une constante typée par table : en une seule somme, le compilateur de la CI n'arrive plus à la typer (#747).
+private let nomsDesNatures: [NomCite] = NaturesDuFil.parType.map { ("NaturesDuFil[\($0.key)]", $0.value.icone) }
+private let nomsDesPages: [NomCite] = PagesParDefaut.toutes.map { ("PagesParDefaut[\($0.id)]", $0.icone) }
+private let nomsDesNotifications: [NomCite] = TypesNotification.parType.map {
+    ("TypesNotification[\($0.key)]", $0.value.pictogramme)
+}
+private let nomsDuPlan: [NomCite] = TablesPlan.signes.map { ("TablesPlan.signes[\($0.key)]", $0.value.icone) }
+private let nomsIsoles: [NomCite] = [
+    ("NatureDuFil.inconnue", NatureDuFil.inconnue.icone),
+    ("TypesNotification.parDefaut", TypesNotification.parDefaut.pictogramme),
+]
+private let nomsCites: [NomCite] = [nomsDesNatures, nomsDesPages, nomsDesNotifications, nomsDuPlan, nomsIsoles]
+    .flatMap { $0 }
 
 @Test func chaqueNomDIconeDesTablesGenereesASonSymbole() {
     let auRepli = nomsCites.filter { Pictogrammes.table[$0.nom] == nil }
