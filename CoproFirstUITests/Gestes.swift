@@ -440,7 +440,7 @@ extension XCUIApplication {
     private static func liste(
         portant vu: XCUIElementSnapshot, dans arbre: XCUIElementSnapshot, sous liste: CGRect? = nil
     ) -> CGRect? {
-        if let liste, arbre.identifier == vu.identifier, arbre.frame == vu.frame { return liste }
+        if let liste, arbre.identifier == vu.identifier, Attente.memeCadre(arbre.frame, vu.frame) { return liste }
         let defile = [.collectionView, .scrollView, .table].contains(arbre.elementType)
         let laSienne = liste ?? (defile ? arbre.frame : nil)
         for enfant in arbre.children {
@@ -468,7 +468,7 @@ extension XCUIApplication {
         let critere = identifiant.isEmpty
             ? NSPredicate(format: "label == %@", libelle) : NSPredicate(format: "identifier == %@", identifiant)
         let trouve = barre.descendants(matching: .any).matching(critere).firstMatch
-        return trouve.exists && trouve.frame == element.frame
+        return trouve.exists && Attente.memeCadre(trouve.frame, element.frame)
     }
 
     /// Ce que le clavier ouvert couvre, `nil` s'il est fermé : de la barre des prédictions de

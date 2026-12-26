@@ -44,6 +44,13 @@ run PLUS RÉCENT du même workflow existe sur `main`, l'annulation est ce rempla
 se signale — deux faux tickets le 01/12/2026 (#488, #496 ; #497). Sans run plus récent (une
 annulation que le dépôt n'a pas demandée, #476), ou si la question échoue, l'alerte part.
 
+Le même silence vaut pour un job arrêté parce qu'on a annulé son run (`ETAT_JOB=cancelled`, posé par
+l'action), quand un run plus récent le remplace : le 26/12/2026, une exécution périmée de main, annulée
+à la main (51933642340), avait complété #776, et ce faux signalement a TU douze heures durant un vrai
+rouge de la suivante (`DELAI_HEURES`). Une coupure par `timeout-minutes` finit `cancelled` elle aussi et
+se signale toujours : elle se reconnaît à l'échéance du job (`ECHEANCE_JOB`, `echeance_job.py`). Sans
+échéance lisible (les jobs sans la préparation macOS), l'alerte part.
+
 Sortie : 0 signalé ou rien à signaler, 1 envoi impossible ou écart. `--autotest`.
 """
 
@@ -57,6 +64,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
@@ -73,6 +81,9 @@ ETIQUETTE = "priorité haute"
 DELAI_HEURES = 12
 #: Ce que `gh` a écrit sur son erreur standard, repris au message : au plus tant de caractères.
 STDERR_MAX = 300
+#: Un job arrêté à moins de tant de secondes de son échéance l'a atteinte : l'échéance s'écrit quelques
+#: secondes APRÈS le début du job, et GitHub coupe donc avant elle.
+MARGE_ECHEANCE = 120
 #: (workflow, job) → raison. Une dispense sans objet échoue.
 DISPENSES = {
     ("ci.yml", "ios"): "l'agrégat requis ne tourne que sur les PR (`if: … pull_request`) : un rouge de PR se voit "
@@ -134,10 +145,19 @@ def remplacant(run: str, runs: list[dict]) -> int | None:
     return min(plus_recents) if plus_recents else None
 
 
+def est_annule(env: dict, maintenant: float) -> bool:
+    """PURE : ce job, ou le juge qu'il suit (#497), a-t-il été ANNULÉ — et non coupé par sa limite (#406) ?"""
+    if env.get("JUGE_ANNULE") == "true":
+        return True
+    echeance = env.get("ECHEANCE_JOB", "")
+    return env.get("ETAT_JOB") == "cancelled" and echeance.isdigit() and maintenant < int(echeance) - MARGE_ECHEANCE
+
+
 def remplace(env: dict, gh) -> int | None:
-    """Le run plus récent du même workflow sur `main` qui remplace celui-ci, quand son juge a été
-    annulé (`JUGE_ANNULE=true`, #497) ; None sinon, et None si la question échoue (l'alerte part)."""
-    if env.get("JUGE_ANNULE") != "true":
+    """Le run plus récent du même workflow sur `main` qui remplace celui-ci, quand il a été annulé
+    (`est_annule`) ; None sinon, et None si la question échoue (l'alerte part). Hors de `main`, rien ne
+    se signale : aucune question."""
+    if env.get("GITHUB_REF") != "refs/heads/main" or not est_annule(env, time.time()):
         return None
     depot, run = env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_RUN_ID", "")
     try:
@@ -195,6 +215,8 @@ def ecarts_action(action: str | None) -> list[str]:
     fautes = [] if "using: composite" in action else ["❌ l'action d'alerte n'est pas composite"]
     if not action.rstrip().endswith(f"run: {PAS}") or "GH_TOKEN: ${{ github.token }}" not in action:
         fautes.append(f"❌ l'action d'alerte ne finit pas par `{PAS}` sous `GH_TOKEN: ${{{{ github.token }}}}`")
+    if "ETAT_JOB: ${{ job.status }}" not in action:
+        fautes.append("❌ l'action d'alerte ne passe pas `ETAT_JOB: ${{ job.status }}` : une annulation se lirait en rouge")
     return fautes
 
 
@@ -245,7 +267,8 @@ def autotest() -> bool:
     ok &= decider("push", "refs/heads/claude/x", "CI", [], t)[0] == "rien"
     alerte = f"      - name: Alerte\n        if: failure() || cancelled()\n        {ACTION}\n"
     sain = "permissions:\n  issues: write\njobs:\n  a:\n    steps:\n      - run: x\n" + alerte
-    action = f"runs:\n  using: composite\n  steps:\n    - env:\n        GH_TOKEN: ${{{{ github.token }}}}\n      run: {PAS}\n"
+    action = (f"runs:\n  using: composite\n  steps:\n    - env:\n        GH_TOKEN: ${{{{ github.token }}}}\n"
+              f"        ETAT_JOB: ${{{{ job.status }}}}\n      run: {PAS}\n")
     ok &= ecarts({"w.yml": sain}, action) == []
     ok &= len(ecarts({"w.yml": sain.replace(ACTION, f"run: {PAS}")}, action)) == 1             # recopiée en ligne
     ok &= ecarts({"w.yml": sain.replace("      - run: x\n", f"      # {PAS}\n      - run: x\n")}, action) == []
@@ -253,6 +276,7 @@ def autotest() -> bool:
     ok &= len(ecarts({"w.yml": sain.replace("- name: Alerte\n        if: failure() || ", "- if: ")}, action)) == 1
     ok &= len(ecarts({"w.yml": sain}, None)) == 1                                              # action absente
     ok &= len(ecarts({"w.yml": sain}, action.replace("GH_TOKEN", "JETON"))) == 1              # sans le jeton
+    ok &= len(ecarts({"w.yml": sain}, action.replace("ETAT_JOB", "ETAT"))) == 1               # sans l'état du job
     ok &= len(ecarts({"w.yml": sain}, action + "    - run: apres\n")) == 1                    # pas en dernier
     ok &= len(ecarts({"w.yml": sain}, action.replace("composite", "node20"))) == 1           # pas composite
     ok &= len(ecarts({"w.yml": sain + "  b:\n    steps:\n      - run: y\n"}, action)) == 1          # un job muet
@@ -318,18 +342,29 @@ def autotest_remplace(env: dict) -> bool:
         with contextlib.redirect_stdout(io.StringIO()):
             code = signaler(env_, faux(gh, appels))
         return code == 0 and any(a[:2] == ["issue", "create"] for a in appels)
-    annule = {**env, "GITHUB_RUN_ID": "100", "JUGE_ANNULE": "true"}
-    ok = not cree(annule, [101, 100, 99])                     # deux poussées rapprochées : rien
-    ok &= cree(annule, [100, 99])                             # annulation étrangère : l'alerte
-    ok &= cree({**annule, "JUGE_ANNULE": "false"}, [101])     # un rouge, pas une annulation : l'alerte
+    juge = {**env, "GITHUB_RUN_ID": "100", "JUGE_ANNULE": "true"}
+    ok = not cree(juge, [101, 100, 99])                     # deux poussées rapprochées : rien
+    ok &= cree(juge, [100, 99])                             # annulation étrangère : l'alerte
+    ok &= cree({**juge, "JUGE_ANNULE": "false"}, [101])     # un rouge, pas une annulation : l'alerte
     ok &= cree({**env, "GITHUB_RUN_ID": "100"}, [101])        # sans la variable : l'alerte
+
+    # Un job annulé en cours de route (26/12/2026, run 51933642340) : remplacé, rien ; coupé par sa limite,
+    # sans échéance lisible ou sans remplaçant, l'alerte (#406, #476).
+    arrete = {**env, "GITHUB_RUN_ID": "100", "ETAT_JOB": "cancelled"}
+    loin, passee = str(int(time.time()) + 3600), str(int(time.time()) - 5)
+    ok &= not cree({**arrete, "ECHEANCE_JOB": loin}, [101, 100])
+    ok &= cree({**arrete, "ECHEANCE_JOB": loin}, [100, 99])
+    ok &= cree({**arrete, "ECHEANCE_JOB": passee}, [101, 100])
+    ok &= cree({**arrete, "ECHEANCE_JOB": str(int(time.time()) + 20)}, [101])  # l'échéance s'écrit après le début du job
+    ok &= cree(arrete, [101]) and cree({**arrete, "ECHEANCE_JOB": "x"}, [101])
+    ok &= cree({**arrete, "ETAT_JOB": "failure", "ECHEANCE_JOB": loin}, [101])  # un vrai rouge, remplacé ou non
 
     def casse(args: list[str]) -> str:
         if args[:1] == ["api"]:
             raise subprocess.CalledProcessError(1, ["gh", *args], stderr="HTTP 502")
         return "[]" if args[:2] == ["issue", "list"] else "https://x/1\n"
     with contextlib.redirect_stdout(io.StringIO()):
-        ok &= signaler(annule, casse) == 0                    # question en échec : l'alerte part quand même
+        ok &= signaler(juge, casse) == 0                    # question en échec : l'alerte part quand même
     ok &= remplacant("100", [{"id": "x"}]) is None and remplacant("100", []) is None
     return bool(ok)
 
