@@ -22,7 +22,7 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 | La démo se joint depuis l'accueil, sans compte personnel | `Entree/Demo/DemoView.swift` : un personnage ouvre la connexion pré-remplie sur `demo.coprofirst.fr` |
 | La caméra ne lit que le QR code de la fiche d'arrivée | `NSCameraUsageDescription` de `project.yml`, `Entree/Decouverte/ScannerQRView.swift` |
 | Face ID ne sert qu'à rouvrir la session | `NSFaceIDUsageDescription`, `Session/Biometrie.swift` |
-| Une notification poussée n'arrive que pour une actualité marquée urgente, l'autorisation demandée après un geste (relais allumé le 25/12/2026, #318) ; Apple ne reçoit qu'une phrase fixe et un identifiant opaque, l'appareil lit le reste sur la résidence (#809) | `Fonctions/Notifications/Push/RelaisPush.swift` › `static let courant = RelaisPush(allume: true, depuis: .plancher)` ; `OffrePush.swift` ; `Avertissement/BanniereDetaillee.swift`, par l'extension `CoproFirstAvertissement` |
+| Une notification poussée n'arrive que pour une actualité marquée urgente, l'autorisation demandée après un geste (relais allumé le 25/12/2026, #318) ; le relais de l'éditeur ne voit que le jeton d'appareil et un identifiant opaque, Apple une phrase fixe et cet identifiant ; l'appareil lit le reste sur la résidence (#809) | `Fonctions/Notifications/Push/RelaisPush.swift` › `static let courant = RelaisPush(allume: true, depuis: .plancher)` ; `OffrePush.swift` ; `Avertissement/BanniereDetaillee.swift`, par l'extension `CoproFirstAvertissement` |
 | Le niveau *time-sensitive* ne sert qu'aux actualités urgentes : la résidence le pose, l'app n'en ajoute jamais | `project.yml` (droits) ; `BanniereDetailleeTests` ; `confidentialite.md` §4 |
 | Contenu d'utilisateurs : signalement au conseil syndical — un dossier, une suite, une annonce, une idée, une réponse, un commentaire | `Commun/Composants/SignalementAuConseil.swift` ; affaire et suites (#286) : `BandeauAffaire.swift`, `GestesHistorique.swift` |
 | Réponse de l'assistant (IA) : signalable depuis l'avis | `Fonctions/Residence/QuestionReglementView.swift` (#286, décision du 17/11/2026 « 2a ») |
@@ -39,22 +39,20 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 ## Texte à coller : iPhone, iPad et Apple Watch
 
 Chaque plateforme a sa page dans App Store Connect, et son champ « Remarques » plafonne
-à **4000 caractères** (refus constaté le 29/11/2026 : le texte commun en comptait 5038).
+à **4000 octets** (refus constaté le 29/11/2026 : le texte commun en comptait 5038).
 D'où deux textes, chacun sous le plafond : `scripts/fiche_magasin.py` le mesure.
 
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a
-co-owned building (French "copropriété") installs on its own server. Each residence
-has its own address and there is no central directory, so the app opens one of
-three ways: typing the residence's address, scanning the QR code printed on
-the arrival sheet, or the built-in demo.
+co-owned building (French "copropriété") installs on its own server. There is no
+central directory: the app opens by the residence's address, the QR code of the
+arrival sheet, or the built-in demo.
 
 LANGUAGE
 The app is in French and English. It follows the device's language unless the account
-chose one: if a demo persona shows French, Plus > Profil > Langue > English (the
-French names of More > Profile > Language) switches it at once. Labels below are the
-English ones. Residents' posts stay as written
-(French in the demo).
+chose one: if a demo persona shows French, Plus > Profil > Langue > English (More >
+Profile > Language) switches it at once. Labels below are the English ones. Residents'
+posts stay as written (French in the demo).
 
 HOW TO REVIEW
 1. On the welcome screen, tap the demo entry and pick any persona.
@@ -91,18 +89,20 @@ named. Each answer has "Report an issue with the assistant's answer" right below
 label, with a mandatory reason, sent to the council.
 
 PERMISSIONS
-- Camera: only to scan the QR code of the residence's arrival sheet.
-- Face ID: only to reopen the session without typing the password again.
-- Notifications: asked only after a tap on the offer under the bell. Apple gets a
-  fixed sentence; the device then reads the notice from the residence. The
-  time-sensitive level is for news flagged urgent only.
+- Camera: only to scan the arrival sheet's QR code.
+- Face ID: only to reopen the session without retyping the password.
+- Notifications: asked only after a tap under the bell; sent only for news flagged
+  urgent (time-sensitive). The developer's relay gets the device token and a random
+  ID; Apple, a fixed sentence. The device reads the notice from the residence.
 
 PRIVACY
 No tracking, no advertising, no third-party analytics, no in-app purchase. Data is
-sent only to the residence the user chose, never to the developer. Like its website,
-the residence counts the screens viewed for its own visit statistics (declared as
-Usage Data > Product Interaction, Analytics); the user can opt out in Profile >
-"Your rights (GDPR)" > "Refuse the collection of browsing statistics".
+sent only to the residence the user chose. If the residence opted in, its server
+passes "Bug" cases and the author's replies to the developer, without their name
+(declared as Customer Support). Like its website,
+the residence counts the screens viewed (declared as Product Interaction, Analytics);
+the user can opt out in Profile > "Your rights (GDPR)" > "Refuse the collection of
+browsing statistics".
 
 APPLE WATCH
 The Apple Watch app is read-only: it shows the notices (the bell) of the last

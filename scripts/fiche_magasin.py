@@ -39,8 +39,9 @@ DESCRIPTIONS = {
     "Apple TV (anglais)": re.compile(r"<!-- description:tvos:en -->(.*?)<!-- /description:tvos:en -->", re.S),
 }
 
-#: Le champ « Remarques » d'App Store Connect plafonne à 4000 caractères (refus constaté
-#: le 29/11/2026, #320) : chaque texte à coller des notes de revue se mesure.
+#: Le champ « Remarques » d'App Store Connect plafonne à 4000 OCTETS, un « é » en compte deux
+#: (aide d'Apple relue le 25/12/2026, #813 ; refus constaté le 29/11/2026, #320) : chaque texte à
+#: coller des notes de revue se mesure.
 PLAFOND_NOTES = 4000
 TEXTE_A_COLLER = re.compile(r"^## Texte à coller\s*:?\s*([^\n]*)\n.*?^```text\n(.*?)^```", re.S | re.M)
 
@@ -107,8 +108,8 @@ def juger(fiche: str, code: dict[str, str], lire) -> list[str]:
     a_coller = list(textes_a_coller(notes).values())
     if not a_coller:
         fautes.append(f"notes de revue : INCONNU — aucun bloc « ## Texte à coller » lisible dans {NOTES} (#320)")
-    fautes += [f"notes de revue : un texte à coller fait {len(t)} caractères, au-delà des {PLAFOND_NOTES}"
-               f" du champ « Remarques » (« {t[:40]}… », #320)" for t in a_coller if len(t) > PLAFOND_NOTES]
+    fautes += [f"notes de revue : un texte à coller fait {len(t.encode())} octets, au-delà des {PLAFOND_NOTES}"
+               f" du champ « Remarques » (« {t[:40]}… », #320)" for t in a_coller if len(t.encode()) > PLAFOND_NOTES]
     for titre, texte in textes_a_coller(notes).items():
         inconnus = libelles_inconnus(texte, lire(CATALOGUE))
         if inconnus is None:
@@ -192,6 +193,7 @@ def autotest() -> bool:
         "notes de revue : « requested after the user": dict(notes=notes + "- Notifications: requested after the user taps the bell.\n"),
         "notes de revue : ne dit pas": dict(notes="- Camera: QR code only.\n"),
         "au-delà des 4000": dict(notes=notes.replace("```\n", "x" * PLAFOND_NOTES + "\n```\n", 1)),
+        "octets, au-delà": dict(notes=notes.replace("```\n", "é" * (PLAFOND_NOTES // 2 + 1) + "\n```\n", 1)),
         "aucun bloc « ## Texte à coller »": dict(notes=notes.replace("## Texte à coller", "## Texte")),
         "alors que le relais est allumé": dict(relais=eteint.replace("false", "true")),
         "`RelaisPush.courant` illisible": dict(relais="struct RelaisPush {}\n"),
