@@ -150,7 +150,7 @@ struct NotificationsView: View {
     private func ouvrir(_ notification: NotificationRecue, _ destination: Destination?) {
         Task { await marquerLue(notification) }
         guard let destination else {
-            withAnimation(.snappy) { _ = depliees.formSymmetricDifference([notification.id]) }
+            withAnimation(.snappy) { depliees.formSymmetricDifference([notification.id]) }
             return
         }
         guard enFeuille else {

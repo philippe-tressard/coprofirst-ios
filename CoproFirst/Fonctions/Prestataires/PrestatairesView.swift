@@ -28,6 +28,7 @@ struct PrestatairesView: View {
         }
         .navigationTitle(contexte.page.titre)
         .titreDeMenu()
+        .ongletDemande("prestataires") { onglet = $0 }
         .pageVue(CheminDuSite.onglet(onglet, de: contexte.page.route))
     }
 

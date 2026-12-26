@@ -75,6 +75,23 @@ private struct Factice: ServiceCommunaute {
     #expect(suspendu.onglets.isEmpty)
 }
 
+/// La rubrique d'une alerte (#809) : retenue avant même que l'accès soit lu, et jamais une fermée.
+@MainActor
+@Test func laRubriqueDUneAlerteSOuvreSiLeCompteLOuvre() async {
+    let resident = EtatCommunaute()
+    resident.demander("idees")
+    await resident.ouvrir(ServiceSimule.residence, avec: Factice())
+    #expect(resident.onglet == .idees)
+    resident.demander("inconnue")
+    #expect(resident.onglet == .idees)
+
+    let syndic = EtatCommunaute()
+    syndic.demander("idees")
+    let profil = "La rubrique Communauté n'est pas accessible à votre profil"
+    await syndic.ouvrir(ServiceSimule.residence, avec: Factice(statut: "syndic", motif: profil))
+    #expect(syndic.onglet == .avis)
+}
+
 @MainActor
 @Test func unVoteRefuseRevientEnArriereEtLeDit() async {
     let etat = EtatCommunaute()

@@ -29,8 +29,11 @@ import tempfile
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
-#: Le code des quatre cibles et le client d'API.
-CODE = ("CoproFirst", "CoproFirstTV", "CoproFirstWatch", "CoproFirstWatchWidget", "Paquets/ClientAPI/Sources")
+#: Le code des cinq cibles et le client d'API.
+CODE = (
+    "CoproFirst", "CoproFirstAvertissement", "CoproFirstTV", "CoproFirstWatch", "CoproFirstWatchWidget",
+    "Paquets/ClientAPI/Sources",
+)
 #: Leurs tests.
 TESTS = (
     "CoproFirstTests", "CoproFirstUITests", "CoproFirstTVTests", "CoproFirstTVUITests", "CoproFirstWatchTests",

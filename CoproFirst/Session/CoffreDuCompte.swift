@@ -23,13 +23,17 @@ struct CoffreTrousseau: CoffreDuCompte {
     /// Le service du compte retenu ; un autre usage nomme le sien.
     static let serviceCompte = "fr.coprofirst.app.compte"
     let service: String
+    /// Le groupe d'accès, pour ce que l'app partage avec son extension (`FicheDAvertissement`, #809) ;
+    /// `nil` : celui de l'app seule, le premier de ses droits (`keychain-access-groups`).
+    let groupe: String?
 
-    init(service: String = Self.serviceCompte) {
+    init(service: String = Self.serviceCompte, groupe: String? = nil) {
         self.service = service
+        self.groupe = groupe
     }
 
     func lire(_ cle: String) -> Data? {
-        var requete = Self.requete(cle, service: service)
+        var requete = Self.requete(cle, service: service, groupe: groupe)
         requete[kSecReturnData as String] = true
         requete[kSecMatchLimit as String] = kSecMatchLimitOne
         var resultat: CFTypeRef?
@@ -41,24 +45,26 @@ struct CoffreTrousseau: CoffreDuCompte {
     @discardableResult
     func ranger(_ donnees: Data, _ cle: String) -> Bool {
         effacer(cle)
-        var requete = Self.requete(cle, service: service)
+        var requete = Self.requete(cle, service: service, groupe: groupe)
         requete[kSecValueData as String] = donnees
         requete[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         return SecItemAdd(requete as CFDictionary, nil) == errSecSuccess
     }
 
     func effacer(_ cle: String) {
-        SecItemDelete(Self.requete(cle, service: service) as CFDictionary)
+        SecItemDelete(Self.requete(cle, service: service, groupe: groupe) as CFDictionary)
     }
 
     /// La requête d'un élément du Trousseau de l'app : un mot de passe générique, rangé par
     /// service et par clé. `Trousseau` (la session) l'emploie aussi.
-    static func requete(_ cle: String, service: String) -> [String: Any] {
-        [
+    static func requete(_ cle: String, service: String, groupe: String? = nil) -> [String: Any] {
+        var requete: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: cle,
         ]
+        if let groupe { requete[kSecAttrAccessGroup as String] = groupe }
+        return requete
     }
 }
 

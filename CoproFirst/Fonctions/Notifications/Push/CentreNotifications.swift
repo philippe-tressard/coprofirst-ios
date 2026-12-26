@@ -24,6 +24,9 @@ protocol CentreNotifications: Sendable {
     func demander() async -> Bool
     /// Demande à iOS le jeton d'appareil ; il arrive par le délégué de l'app.
     @MainActor func inscrire()
+    /// Ôte de l'écran les notifications déjà affichées de cet abonnement : leur bannière dit le texte
+    /// de l'alerte (#809), qui ne reste pas après la déconnexion.
+    func effacerLesAffichees(_ abonnement: String)
 }
 
 /// Le centre d'iOS.
@@ -43,6 +46,15 @@ struct CentreSysteme: CentreNotifications {
     @MainActor func inscrire() {
         UIApplication.shared.registerForRemoteNotifications()
     }
+
+    func effacerLesAffichees(_ abonnement: String) {
+        UNUserNotificationCenter.current().getDeliveredNotifications { affichees in
+            let siennes = affichees.map(\.request)
+                .filter { $0.content.userInfo[BanniereDetaillee.cleAbonnement] as? String == abonnement }
+            UNUserNotificationCenter.current()
+                .removeDeliveredNotifications(withIdentifiers: siennes.map(\.identifier))
+        }
+    }
 }
 
 #if DEBUG
@@ -52,6 +64,7 @@ struct CentreSysteme: CentreNotifications {
 final class CentreSimule: CentreNotifications, @unchecked Sendable {
     private var etat: AutorisationPush
     private var demandesFaites = 0
+    private var effacees: [String] = []
     private let verrou = NSLock()
     /// Ce que fait l'app du jeton reçu — `NotificationsPush.jetonRecu`.
     @MainActor var jetonRecu: ((Data) -> Void)?
@@ -69,6 +82,11 @@ final class CentreSimule: CentreNotifications, @unchecked Sendable {
 
     /// Les alertes système ouvertes — aucune sans un geste de l'utilisateur.
     var demandes: Int { verrou.withLock { demandesFaites } }
+
+    /// Les abonnements dont les notifications affichées ont été ôtées, pour les tests.
+    var abonnementsEffaces: [String] { verrou.withLock { effacees } }
+
+    func effacerLesAffichees(_ abonnement: String) { verrou.withLock { effacees.append(abonnement) } }
 
     func demander() async -> Bool {
         verrou.withLock {

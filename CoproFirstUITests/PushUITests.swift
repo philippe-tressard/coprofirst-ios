@@ -57,6 +57,30 @@ final class PushUITests: XCTestCase {
         LancementCaptures.capturer("17b-notification-touchee")
     }
 
+    /// La bannière détaillée touchée ouvre ce dont elle parle, l'onglet compris, pas la cloche (#809).
+    @MainActor
+    func testLaBanniereToucheeOuvreLaRubriqueDontElleParle() throws {
+        let app = LancementCaptures.lancer(arguments: ["-push-touchee", "/idees#idee-4"])
+        let retenue = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == 'communaute.onglet.idees' AND selected == true")).firstMatch
+        XCTAssertTrue(retenue.apparait(), "la Boîte à idées, pas les Sondages")
+        XCTAssertFalse(el(app, "notifications.ok").exists, "la cloche reste fermée")
+    }
+
+    @MainActor
+    func testLaBanniereToucheeOuvreLeProfilDansPlus() throws {
+        let app = LancementCaptures.lancer(arguments: ["-push-touchee", "/profil"])
+        XCTAssertTrue(el(app, "profil.modifierIdentite").apparait())
+    }
+
+    @MainActor
+    func testLaBanniereToucheeOuvreLesContrats() throws {
+        let app = LancementCaptures.lancer(arguments: ["-push-touchee", "/prestataires/contrats#contrat-4"])
+        let retenu = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == 'onglet.contrats' AND selected == true")).firstMatch
+        XCTAssertTrue(retenu.apparait())
+    }
+
     /// À froid, la session gardée : Face ID rouvre la résidence, puis sa cloche.
     @MainActor
     func testUneNotificationToucheeAFroidPasseParFaceIDPuisOuvreLaCloche() throws {
