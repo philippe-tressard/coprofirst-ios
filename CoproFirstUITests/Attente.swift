@@ -39,13 +39,29 @@ enum Attente {
         return max(essais, Int((ecart / (fenetre.width / 2)).rounded(.up)) + 2)
     }
 
+    /// Le défilement qui amène un élément : son sens, le nombre de glissés, et la part de la largeur où
+    /// poser le doigt.
+    struct Defilement {
+        let remonte: Bool
+        let glisses: Int
+        let colonne: CGFloat
+    }
+
     /// Par où défiler la page pour amener `cadre`, et combien de glissés d'un quart de fenêtre : vers le haut
     /// d'abord s'il est au-dessus, davantage qu'`essais` s'il est plus loin — au très grand texte, un bail du
     /// bas de page restait à 4 909 points après dix glissés, et un geste du haut à -605 (#765, #767).
-    static func defilement(_ cadre: CGRect?, fenetre: CGRect, essais: Int) -> (remonte: Bool, glisses: Int) {
-        guard let cadre, !cadre.isEmpty, fenetre.height > 0 else { return (false, essais) }
+    /// Sur une fenêtre large, un élément tout entier à gauche du milieu est dans la colonne de gauche : posé
+    /// au milieu, le doigt tombait dans celle de la fiche, et la liste ne défilait pas (#819).
+    static func defilement(_ cadre: CGRect?, fenetre: CGRect, essais: Int) -> Defilement {
+        guard let cadre, !cadre.isEmpty, fenetre.height > 0 else {
+            return Defilement(remonte: false, glisses: essais, colonne: 0.5)
+        }
         let ecart = max(cadre.maxY - fenetre.maxY, fenetre.minY - cadre.minY, 0)
-        return (cadre.minY < fenetre.minY, max(essais, Int((ecart / (fenetre.height / 4)).rounded(.up)) + 2))
+        let aGauche = fenetre.width >= fenetreLarge && cadre.maxX < fenetre.midX
+        return Defilement(
+            remonte: cadre.minY < fenetre.minY,
+            glisses: max(essais, Int((ecart / (fenetre.height / 4)).rounded(.up)) + 2),
+            colonne: aGauche ? (cadre.midX - fenetre.minX) / fenetre.width : 0.5)
     }
 
     /// La barre du BAS qui couvre `cadre` (le clavier, la barre d'onglets) PORTE-t-elle

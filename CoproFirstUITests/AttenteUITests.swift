@@ -70,6 +70,20 @@ final class AttenteUITests: XCTestCase {
         XCTAssertFalse(Attente.defilement(nil, fenetre: fenetre, essais: 10).remonte, "pas encore créé : on descend")
     }
 
+    /// Sur une fenêtre large, le doigt se pose DANS la colonne de gauche (#819) : le document du Fil de
+    /// l'iPad, resté sous l'écran. Sur l'iPhone, ou à cheval sur le milieu, il reste au milieu.
+    func testLeGlissePartDansLaColonneDeGauche() {
+        let large = CGRect(x: 0, y: 0, width: 1376, height: 1032)
+        let document = CGRect(x: 340, y: 1015, width: 320, height: 131)
+        XCTAssertEqual(
+            Attente.defilement(document, fenetre: large, essais: 10).colonne, 500.0 / 1376, accuracy: 0.001)
+        let aCheval = CGRect(x: 340, y: 1015, width: 700, height: 44)
+        XCTAssertEqual(Attente.defilement(aCheval, fenetre: large, essais: 10).colonne, 0.5)
+        let etroite = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let vignette = CGRect(x: 16, y: 900, width: 100, height: 44)
+        XCTAssertEqual(Attente.defilement(vignette, fenetre: etroite, essais: 10).colonne, 0.5)
+    }
+
     /// Un bouton passé ENTIER derrière la barre d'onglets flottante n'en est pas un onglet (#590).
     /// La géométrie est celle du rouge de main 21651bf (run 48924691630) : `avis.9.retirer` de
     /// y 813,3 à 847, la barre de 791 à 874. Contenu dans son cadre, il passait pour l'un de ses

@@ -78,8 +78,8 @@ extension XCUIApplication {
         let trajet = Attente.defilement(element.exists ? element.frame : nil, fenetre: fenetre.frame, essais: essais)
         for (depart, arrivee) in trajet.remonte ? [(0.25, 0.5), (0.5, 0.25)] : [(0.5, 0.25), (0.25, 0.5)] {
             let atteint = Attente.repeter(auPlus: trajet.glisses, tantQue: !(element.exists && arrive())) {
-                let vers = fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: arrivee))
-                fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: depart))
+                let vers = fenetre.coordinate(withNormalizedOffset: CGVector(dx: trajet.colonne, dy: arrivee))
+                fenetre.coordinate(withNormalizedOffset: CGVector(dx: trajet.colonne, dy: depart))
                     .press(forDuration: 0.05, thenDragTo: vers)
             }
             if atteint { break }
