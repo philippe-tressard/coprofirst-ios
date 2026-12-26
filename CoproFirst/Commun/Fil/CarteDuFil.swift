@@ -81,12 +81,14 @@ struct CarteDuFil: View {
         VStack(alignment: .leading, spacing: 4) {
             // Sous son classement, une affaire datée dit quand elle a lieu (#75), puis combien de
             // suites elle porte (coprofirst#3853) : la gouttière du site, couchée en une ligne.
-            if element.echeance != nil || TextesSuites.aMontrer(element.suites) {
+            // Qui a la main ferme la ligne, comme au pied de la gouttière (#819).
+            if element.echeance != nil || TextesSuites.aMontrer(element.suites) || element.quiALaMain?.capsule != nil {
                 RangeesQuiPassent(espacement: 8) {
                     if let echeance = element.echeance {
                         VignetteEcheance(echeance: echeance, teinte: teinteDeNature(nature))
                     }
                     PastilleSuites(nombre: element.suites, teinte: teinteDeNature(nature))
+                    PastilleDeLaMain(main: element.quiALaMain)
                 }
             }
             Text(element.titre)
@@ -99,8 +101,9 @@ struct CarteDuFil: View {
                     .lineLimit(2)
             }
             // Qui la lit, puis où (#129, #130) — rien hors affaire ni pour le défaut.
-            if Lecture.aMontrer(element.lecture) != nil || element.lieu != nil {
+            if Lecture.aMontrer(element.lecture) != nil || element.lieu != nil || element.quiALaMain?.noms != nil {
                 FlowEtiquettes(espace: 6) {
+                    PastilleDesPrestataires(main: element.quiALaMain)
                     PastilleLecture(lecture: element.lecture)
                     EtiquetteLieu(lieu: element.lieu)
                 }
@@ -158,6 +161,7 @@ struct CarteDuFil: View {
         morceaux.append(FormatsDuSite.heure(element.date))
         if let echeance = element.echeance { morceaux.append(echeance.enClair) }
         if TextesSuites.aMontrer(element.suites) { morceaux.append(TextesSuites.enClair(element.suites)) }
+        morceaux += element.quiALaMain?.enClair ?? []
         if let lecture = Lecture.aMontrer(element.lecture) { morceaux.append(lecture.enClair()) }
         if let lieu = element.lieu { morceaux.append(lieu) }
         if let detail = element.detail { morceaux.append(TexteDuSite.apercu(detail)) }

@@ -70,6 +70,20 @@ final class AttenteUITests: XCTestCase {
         XCTAssertFalse(Attente.defilement(nil, fenetre: fenetre, essais: 10).remonte, "pas encore créé : on descend")
     }
 
+    /// Sur une fenêtre large, le doigt se pose DANS la colonne de gauche (#819) : le document du Fil de
+    /// l'iPad, resté sous l'écran. Sur l'iPhone, ou à cheval sur le milieu, il reste au milieu.
+    func testLeGlissePartDansLaColonneDeGauche() {
+        let large = CGRect(x: 0, y: 0, width: 1376, height: 1032)
+        let document = CGRect(x: 340, y: 1015, width: 320, height: 131)
+        XCTAssertEqual(
+            Attente.defilement(document, fenetre: large, essais: 10).colonne, 500.0 / 1376, accuracy: 0.001)
+        let aCheval = CGRect(x: 340, y: 1015, width: 700, height: 44)
+        XCTAssertEqual(Attente.defilement(aCheval, fenetre: large, essais: 10).colonne, 0.5)
+        let etroite = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let vignette = CGRect(x: 16, y: 900, width: 100, height: 44)
+        XCTAssertEqual(Attente.defilement(vignette, fenetre: etroite, essais: 10).colonne, 0.5)
+    }
+
     /// Une feuille de l'iPad est centrée (#807) : le glissé qui ramène un élément sous sa barre part SOUS
     /// elle, jamais au-dessus de la feuille ni sur la barre. La géométrie du rouge (iPad Pro 13 pouces) :
     /// la feuille de y 358 à 1 008, sa barre de 368 à 422. L'iPhone garde ses glissés d'avant.
@@ -108,6 +122,50 @@ final class AttenteUITests: XCTestCase {
         XCTAssertTrue(Attente.porte(onglet, barre: barre) { true }, "un onglet de la barre")
         let auDessus = CGRect(x: 64, y: 762, width: 166.3, height: 32)
         XCTAssertFalse(Attente.porte(auDessus, barre: barre) { true }, "à demi dessus : jamais porté")
+    }
+
+    /// Une pastille passée sous la barre de navigation (DelegationsCSUITests, #499) : ses cadres à
+    /// l'échec. Elle est cachée ; un bouton de la barre, ce qui est dessous, une barre couverte : non.
+    func testLaBarreDuHautCacheCeQuiPasseDessous() {
+        let barre = CGRect(x: 0, y: 62, width: 402, height: 54)
+        let pastille = CGRect(x: 197, y: 90.7, width: 105.3, height: 44)
+        XCTAssertTrue(Attente.masqueEnHaut(pastille, barre: barre, auPremierPlan: { true }, membre: { false }),
+                      "son centre est sur la barre")
+        XCTAssertFalse(Attente.masqueEnHaut(pastille, barre: barre, auPremierPlan: { false }, membre: { false }),
+                       "une feuille couvre la barre : elle ne cache rien")
+        let retour = CGRect(x: 16, y: 62, width: 44, height: 44)
+        XCTAssertFalse(Attente.masqueEnHaut(retour, barre: barre, auPremierPlan: { true }, membre: { true }),
+                       "un de ses boutons")
+        let interdit: () -> Bool = { XCTFail("requête inutile"); return false }
+        let dessous = CGRect(x: 197, y: 130, width: 105.3, height: 44)
+        XCTAssertFalse(Attente.masqueEnHaut(dessous, barre: barre, auPremierPlan: interdit, membre: interdit),
+                       "sous la barre : aucune requête")
+        let autreColonne = CGRect(x: 500, y: 70, width: 100, height: 44)
+        XCTAssertFalse(Attente.masqueEnHaut(autreColonne, barre: barre, auPremierPlan: interdit, membre: interdit),
+                       "à côté de la barre : aucune requête")
+    }
+
+    /// Le même cas, à l'écran : une ligne du Profil glissée sous la barre, son centre dessus. Le toucher
+    /// commun la tenait pour visible, touchait la barre, et la feuille ne s'ouvrait pas (#499).
+    @MainActor
+    func testUneLignePasseeSousLaBarreSeToucheQuandMeme() {
+        let app = LancementCaptures.lancer()
+        app.ouvrirLeProfil()
+        let barre = app.navigationBars["Profil"]
+        let ligne = app.libelleAcces("Modifier le mot de passe")
+        XCTAssertTrue(app.amener(ligne))
+        let fenetre = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        Attente.repeter(auPlus: 6, tantQue: ligne.frame.midY >= barre.frame.maxY) {
+            let depart = fenetre.withOffset(CGVector(dx: app.frame.midX, dy: ligne.frame.midY))
+            let delta = ligne.frame.midY - barre.frame.maxY + 14
+            depart.press(
+                forDuration: 0.05, thenDragTo: depart.withOffset(CGVector(dx: 0, dy: -delta)),
+                withVelocity: 200, thenHoldForDuration: 0.2)
+        }
+        app.immobile(ligne)
+        XCTAssertLessThan(ligne.frame.midY, barre.frame.maxY, "la ligne est passée sous la barre")
+        app.toucher(ligne)
+        XCTAssertTrue(app.elementAcces("motDePasse.actuel").apparait(), "la feuille du mot de passe")
     }
 
     /// Une barre d'onglets COUVERTE par une feuille ne cache rien (#590, run 50114143232) : la

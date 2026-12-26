@@ -18,6 +18,12 @@ extension Apercu {
         "publie": "Publiée",
     ]
 
+    /// `a_la_main` tel que le serveur le sert par état (coprofirst#4056) ; vide : chez personne.
+    private static let mainsServies = [
+        "ouvert": "CS", "en_ag": "AG", "en_cours": "Syndic", "chez_prestataire": "Prestataire",
+        "résolu": "Résolu", "annulé": "Annulé", "fermé": "Fermé", "publie": "",
+    ]
+
     static let affaires: [Affaire] = {
         let maintenant = Date.now
         func jours(_ n: Double) -> Date { maintenant.addingTimeInterval(-n * 86_400) }
@@ -29,7 +35,7 @@ extension Apercu {
             prestataires: [String] = [], lieu: String? = nil, messages: Int? = nil, lecture: String = "tous",
             epingle: Bool = false, suites: Int = 0
         ) -> Affaire {
-            Affaire(
+            var lue = Affaire(
                 id: id, numero: String(format: "A-%04d", id), titre: titre, apercu: apercu, creeLe: jours(cree),
                 misAJourLe: activite.map(jours), statut: statut, statutLibelle: statutsServis[statut] ?? statut,
                 close: close,
@@ -39,6 +45,11 @@ extension Apercu {
                 perimetres: [], lieu: lieu, messages: messages, colonne: colonne,
                 peutDeplacer: kanban, peutArchiver: true, lecture: Apercu.lecture(lecture), epingle: epingle,
                 suites: suites)
+            lue.quiALaMain = QuiALaMain(
+                mot: mainsServies[statut],
+                prestataires: statut == "chez_prestataire" ? prestataires.joined(separator: ", ") : "",
+                statut: statut, suivi: nil)
+            return lue
         }
         return [
             // Du HTML, comme l'API le sert (éditeur du site) : la simulation ne doit

@@ -146,6 +146,8 @@ final class EtatAffaires {
             // Son libellé avec lui, tel que servi : la pastille de la liste ne garde pas l'ancien.
             $0.statutLibelle = statut.libelle
             $0.colonne = statut.colonne
+            // La main servie est celle de l'ancien état : elle se relit, rien ne la compose ici.
+            $0.quiALaMain = nil
         }
         do {
             try await service.deplacer(affaire, vers: statut.code, dans: installation)
