@@ -13,11 +13,14 @@ import SwiftUI
 @MainActor
 struct TraceDuFocus {
     /// `prevue` : l'écran est prérempli, le focus ira au mot de passe ; `affectation` : juste avant de le
-    /// poser ; `retenue` : une résidence est ouverte devant, il n'est pas posé (#787).
-    enum Moment: String { case prevue, affectation, retenue, changement, clavier, releve, disparition }
+    /// poser ; `retenue` : une résidence est ouverte devant, il n'est pas posé (#787) ; `retour` : le courriel
+    /// est validé au clavier, juste avant de demander le mot de passe.
+    enum Moment: String { case prevue, affectation, retenue, retour, changement, clavier, releve, disparition }
     enum Champ: String { case aucun, courriel, motDePasse }
 
     fileprivate static let active = ProcessInfo.processInfo.arguments.contains("-api-simulee")
+    /// Les relevés, en secondes l'un après l'autre : 1, 5 et 15 s.
+    fileprivate static let attentes = [1, 4, 10]
     private static var dernier = 0
 
     /// Une connexion réussie en reconstruit une, préremplie, derrière elle : chaque écran a son numéro.
@@ -44,6 +47,19 @@ struct TraceDuFocus {
             moment.rawValue, ecran, champ.rawValue, app, premier)
     }
 
+    /// Le chemin de la touche Retour, le seul d'un écran sans courriel retenu : ses relevés se comptent d'ELLE.
+    /// Ceux de l'apparition sont passés quand un runner lent finit de taper.
+    func suivreRetour(_ champ: @escaping @MainActor () -> Champ) {
+        guard Self.active else { return }
+        noter(.retour, champ())
+        Task {
+            for attente in Self.attentes {
+                try? await Task.sleep(for: .seconds(attente))
+                noter(.releve, champ())
+            }
+        }
+    }
+
     private static func portePremierRepondant(_ vue: UIView) -> Bool {
         vue.isFirstResponder || vue.subviews.contains(where: portePremierRepondant)
     }
@@ -66,7 +82,7 @@ struct SuiviDuFocus: ViewModifier {
             .onDisappear { trace.noter(.disparition, champ) }
             .task {
                 guard TraceDuFocus.active else { return }
-                for attente in [1, 4, 10] {
+                for attente in TraceDuFocus.attentes {
                     guard (try? await Task.sleep(for: .seconds(attente))) != nil else { return }
                     releves += 1
                 }

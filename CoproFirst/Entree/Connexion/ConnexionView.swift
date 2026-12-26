@@ -80,7 +80,12 @@ struct ConnexionView: View {
                             .autocorrectionDisabled()
                             .submitLabel(.next)
                             .focused($champ, equals: .email)
-                            .onSubmit { champ = .motDePasse }
+                            .onSubmit {
+                                #if DEBUG
+                                trace.suivreRetour { champTrace }
+                                #endif
+                                champ = .motDePasse
+                            }
                             .accessibilityIdentifier("connexion.email")
                     }, enErreur: erreur == .identifiantsRefuses)
                 ChampSaisie(
