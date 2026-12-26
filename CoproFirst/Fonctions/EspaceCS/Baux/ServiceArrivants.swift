@@ -18,7 +18,8 @@ protocol ServiceArrivants: Sendable {
     /// PATCH /bailleur/arrivants/{bail_id} : corriger UN bail (`corriger(_:_:parmi:dans:)` pour la personne).
     func corriger(bail: Int, _ envoyee: CorrectionBail.Envoyee, dans installation: Installation) async throws
     /// POST /bailleur/arrivants/{bail_id}/terminer : `jour` (AAAA-MM-JJ), sinon le serveur prend aujourd'hui.
-    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws
+    /// Rend le bail : une date à venir le laisse en cours (coprofirst#4132).
+    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws -> Bail
     /// POST /bailleur/arrivants/{bail_id}/bienvenue : publier le message de
     /// bienvenue de la PERSONNE du bail, une fois. Rend s'il part au groupe : la case cochée n'est pas l'envoi.
     func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool

@@ -103,7 +103,9 @@ struct AccesView: View {
                 }
             case "location":
                 ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux,
-                    retours: retours)
+                    retours: retours, annulation: AnnulationDeSortie(
+                        parcours.service, vuPar: .bailleur, dans: contexte.installation, avis: etat.avis
+                    ) { await charger(service) })
             default:
                 OngletLots(etat: etat, installation: contexte.installation, service: service, retours: retours) {
                     await charger(service)

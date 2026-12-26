@@ -60,7 +60,10 @@ struct OngletBauxCS: OngletDePage {
                     terminer: { feuille = .terminer($0) },
                     accueillir: { feuille = .bienvenue($0) }),
                 historique: HistoriquesDesBaux(contexte.service, vusPar: .conseil, dans: contexte.installation),
-                badges: accesDesBaux, retours: retours)
+                badges: accesDesBaux, retours: retours,
+                annulation: AnnulationDeSortie(
+                    contexte.service, vuPar: .conseil, dans: contexte.installation, avis: contexte.avis
+                ) { await charger() })
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
         } else {

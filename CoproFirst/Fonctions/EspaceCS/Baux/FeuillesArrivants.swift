@@ -82,7 +82,7 @@ struct NouvelArrivantView: View {
     /// Un lot à cocher : son intitulé, et le locataire qu'il remplace quand le lot est loué.
     private func ligne(_ lot: LotDuCompte) -> some View {
         let coche = saisie.lotIds.contains(lot.id)
-        let remplace = baux.first { $0.lotId == lot.id && $0.enCours }
+        let remplace = baux.enPlace(lot: lot.id)
         return LigneACocher(coche: coche, identifiant: "arrivant.lot.\(lot.id)") {
             if coche { saisie.lotIds.remove(lot.id) } else { saisie.lotIds.insert(lot.id) }
         } contenu: {
@@ -248,12 +248,19 @@ struct TerminerBailView: View {
     @State private var envoi = false
     @State private var erreur: String?
     @Environment(\.dismiss) private var fermer
+    @Environment(\.palette) private var palette
 
     var body: some View {
         FeuilleDeSaisie(titre: TextesArrivants.terminer, erreur: erreur) {
             Section {
                 Text(TextesArrivants.confirmerLaFin(bail.nomLocataire))
                 DatePicker(TextesArrivants.dateSortieReelle, selection: $sortie, displayedComponents: .date)
+                let jour = FormatsDuSite.jourISO(sortie)
+                if installation.sert(.annulerSortie), jour > FormatsDuSite.jourISO(.now) {
+                    Text(TextesArrivants.gardeSesBadges(FormatsDuSite.dateCourte(jour)))
+                        .font(.footnote)
+                        .foregroundStyle(palette.textMuted)
+                }
             }
         } barre: {
             BoutonsFeuille(
@@ -267,8 +274,12 @@ struct TerminerBailView: View {
         envoi = true
         defer { envoi = false }
         do {
-            try await service.terminer(bail: bail.id, le: FormatsDuSite.jourISO(sortie), dans: installation)
-            fait(TextesArrivants.termine)
+            let rendu = try await service.terminer(
+                bail: bail.id, le: FormatsDuSite.jourISO(sortie), dans: installation)
+            // Une date à venir n'éteint rien aujourd'hui (coprofirst#4132) : on ne dit pas « terminé ».
+            fait(rendu.enCours
+                ? TextesArrivants.accesGardes(FormatsDuSite.dateCourte(rendu.dateSortieReelle))
+                : TextesArrivants.termine)
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
@@ -290,6 +301,12 @@ enum TextesArrivants {
     static var corriger: String { Langue.texte("Corriger") }
     static var terminer: String { Langue.texte("Terminer") }
     static var termine: String { Langue.texte("Bail terminé") }
+    static func gardeSesBadges(_ jour: String) -> String {
+        Langue.texte("Le locataire garde son lot et ses badges jusqu’au \(jour) inclus.")
+    }
+    static func accesGardes(_ jour: String) -> String {
+        Langue.texte("Sortie enregistrée : accès gardés jusqu’au \(jour) inclus")
+    }
     static func remplace(_ nom: String) -> String { Langue.texte("remplace \(nom)") }
     static func confirmerLaFin(_ nom: String) -> String { Langue.texte("Confirmer la fin du bail de \(nom) ?") }
     static func crees(_ n: Int) -> String {

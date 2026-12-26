@@ -372,6 +372,16 @@
         }
       }
     },
+    "%@ inclus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ included"
+          }
+        }
+      }
+    },
     "%@ intervention" : {
       "localizations" : {
         "en" : {
@@ -2061,6 +2071,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Annuler la sortie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the move-out"
           }
         }
       }
@@ -9165,6 +9185,16 @@
         }
       }
     },
+    "Le locataire garde son lot et ses badges jusqu’au %@ inclus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tenant keeps the unit and its access fobs up to and including %@."
+          }
+        }
+      }
+    },
     "Le message est publié sur le groupe WhatsApp de la copropriété." : {
       "localizations" : {
         "en" : {
@@ -15092,6 +15122,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Polls voted in (%@)"
+          }
+        }
+      }
+    },
+    "Sortie annulée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move-out cancelled"
+          }
+        }
+      }
+    },
+    "Sortie enregistrée :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded move-out:"
+          }
+        }
+      }
+    },
+    "Sortie enregistrée : accès gardés jusqu’au %@ inclus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move-out recorded: access kept up to and including %@"
           }
         }
       }

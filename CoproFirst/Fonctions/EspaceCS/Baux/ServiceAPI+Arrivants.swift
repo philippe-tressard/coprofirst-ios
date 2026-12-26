@@ -62,13 +62,13 @@ extension ServiceAPI: ServiceArrivants {
         }
     }
 
-    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws {
+    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws -> Bail {
         let sortie = try await appeler {
             try await client(installation.adresse).postBailleurArrivantsBailIdTerminer(
                 path: .init(bailId: bail), body: .json(.init(dateSortieReelle: jour)))
         }
         switch sortie {
-        case .ok: return
+        case .ok(let ok): return Bail(try ok.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }

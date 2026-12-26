@@ -154,7 +154,7 @@ struct LotsDuBailleur: View {
         }
     }
 
-    private func bail(du lot: LotDuCompte) -> Bail? { bauxActifs?.first { $0.lotId == lot.id } }
+    private func bail(du lot: LotDuCompte) -> Bail? { bauxActifs?.enPlace(lot: lot.id) }
 
     private func sansBail(_ lot: LotDuCompte) -> [LocataireSansBail] {
         retours?.etat.sansBail?.filter { $0.lot == lot.id } ?? []

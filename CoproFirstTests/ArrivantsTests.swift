@@ -95,8 +95,36 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
     @Test func terminerEnvoieLaDateOuRien() async throws {
         let route = "POST /bailleur/arrivants/5/terminer"
         let serveur = ServeurParMethode([route: (.ok, try FixturesArrivants.sansBailleur.dropFirstLastObject())])
-        try await ServiceAPI(transport: { _ in serveur }).terminer(bail: 5, le: "2026-12-20", dans: residence())
+        _ = try await ServiceAPI(transport: { _ in serveur }).terminer(bail: 5, le: "2026-12-20", dans: residence())
         #expect(try objet(serveur.corps(de: route))["date_sortie_reelle"] as? String == "2026-12-20")
+    }
+
+    @Test(arguments: [
+        (LecteurDuBail.conseil, "POST /bailleur/arrivants/5/annuler-sortie"),
+        (.bailleur, "POST /bailleur/baux/5/annuler-sortie"),
+    ])
+    func annulerPrendLaRouteDeQuiRegardeEtDitLeRefus(_ lecteur: LecteurDuBail, _ route: String) async throws {
+        let phrase = "Un autre locataire est déjà attendu sur ce lot"
+        let serveur = ServeurParMethode([route: (.conflict, #"{"detail": "\#(phrase)"}"#)])
+        do {
+            try await ServiceAPI(transport: { _ in serveur })
+                .annulerSortie(bail: 5, vuPar: lecteur, dans: residence())
+            Issue.record("le refus doit remonter")
+        } catch {
+            #expect(ErreurService.depuis(error).phrase == phrase)
+        }
+    }
+
+    @MainActor
+    @Test func lAnnulationNeSOffreQuASonContrat() {
+        func offerte(_ version: VersionContrat) -> Bool {
+            var installation = residence()
+            installation.versionContrat = version.description
+            return AnnulationDeSortie(
+                ServiceSimule(), vuPar: .conseil, dans: installation, avis: AvisDuGeste(), apres: {}) != nil
+        }
+        #expect(!offerte(.plancher))
+        #expect(offerte(.annulerSortie))
     }
 
     @Test func unRefusSeDitAvecLaPhraseDuServeur() async throws {
@@ -148,6 +176,31 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
         let tous = try baux.conseil()
         let fini = try #require(tous.first { $0.id == 5 })
         #expect(fini.termine && fini.dateSortieReelle == "2026-12-20")
+    }
+
+    @Test func uneSortieAVenirGardeLeBailPuisSAnnule() throws {
+        let baux = BauxSimules()
+        let rendu = try baux.terminer(bail: 5, le: "2099-01-31", gardeAVenir: true)
+        #expect(rendu.enCours && rendu.sortieAVenir())
+        #expect(!rendu.sortieAVenir(apres: "2099-01-31"), "le jour même, elle ne s'annule plus")
+        try baux.annulerSortie(bail: 5)
+        let repris = try #require(try baux.conseil().first { $0.id == 5 })
+        #expect(repris.statut == "actif" && repris.dateSortieReelle == nil)
+        #expect(throws: ErreurService.self) { try baux.annulerSortie(bail: 5) }
+    }
+
+    @Test func dUneResidenceAnterieureUneDateAVenirTermine() throws {
+        let rendu = try BauxSimules().terminer(bail: 5, le: "2099-01-31")
+        #expect(rendu.termine && !rendu.sortieAVenir())
+    }
+
+    @Test func lOccupantEstCeluiDontLaSortieEstEnregistree() throws {
+        let occupant = try #require(try BauxSimules().conseil().first { $0.id == 5 })
+        var partant = occupant
+        partant.dateSortieReelle = "2099-01-31"
+        #expect([occupant, partant].enPlace(lot: 450)?.dateSortieReelle == "2099-01-31")
+        #expect([occupant].enPlace(lot: 450) == occupant)
+        #expect([occupant].enPlace(lot: 1) == nil)
     }
 
     @Test func unBailInconnuSeDitIntrouvable() {

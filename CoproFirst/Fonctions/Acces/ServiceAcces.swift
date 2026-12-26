@@ -181,6 +181,10 @@ struct Bail: Hashable, Sendable, Identifiable {
             || Components.Schemas.StatutBail.Connue(rawValue: statut) == nil
     }
     var termine: Bool { statut == "termine" }
+    /// Une sortie enregistrée d'avance dont le jour n'est pas venu : elle s'annule encore (coprofirst#4132, #832).
+    func sortieAVenir(apres jour: String = FormatsDuSite.jourISO(.now)) -> Bool {
+        enCours && (dateSortieReelle.map { $0 > jour } ?? false)
+    }
     var nomLocataire: String {
         FormatsDuSite.nom(servi: locataireNomServi)
     }
@@ -194,6 +198,12 @@ extension [Bail] {
     /// l'Espace CS (`bauxParEtat` du site, coprofirst#3918).
     var enCours: [Bail] { filter(\.enCours) }
     var termines: [Bail] { filter(\.termine) }
+    /// Le bail de qui EST sur ce lot (`bailEnPlace` du site, coprofirst#4132) : un lot en a deux en cours quand
+    /// l'arrivant est enregistré avant le départ — celui dont la sortie est enregistrée l'occupe encore.
+    func enPlace(lot: Int) -> Bail? {
+        let duLot = enCours.filter { $0.lotId == lot }
+        return duLot.first { $0.dateSortieReelle != nil } ?? duLot.first
+    }
 }
 
 /// Un objet remis au locataire (`ObjetOut`).

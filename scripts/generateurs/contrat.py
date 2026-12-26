@@ -51,6 +51,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # La connexion par la page du site, ouverte dans le navigateur du système (coprofirst#3905, #804) : la
     # passkey sur TOUTE installation. Les deux autres routes (`/auth/app/defi`, `/code`) sont à la page seule.
     "connexionApp": ("v4.45.0", "la connexion de l'app par le navigateur", ("/auth/app/session",)),
+    # Une sortie enregistrée d'avance garde ses accès jusqu'au jour dit, et s'annule (coprofirst#4132, #832).
+    "annulerSortie": ("v4.47.0", "l'annulation d'une sortie à venir", (
+        "/bailleur/baux/{bail_id}/annuler-sortie", "/bailleur/arrivants/{bail_id}/annuler-sortie")),
 }
 
 

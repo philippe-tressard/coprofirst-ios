@@ -50,6 +50,17 @@ final class BauxCSUITests: XCTestCase {
         XCTAssertTrue(terminer.disparait(), "le bail terminé n'est plus en cours")
     }
 
+    /// (#832) Une sortie à venir s'annule, d'une résidence qui le sert ; le bouton parti, le bail reste.
+    @MainActor
+    func testLeConseilAnnuleUneSortieAVenir() throws {
+        let app = ouvrirLesBaux(["-contrat", "4.23.0", "-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        let annuler = app.elementAcces("bail.annulerSortie.4")
+        app.toucher(annuler)
+        XCTAssertTrue(app.libelleAcces("Sortie annulée").apparait())
+        XCTAssertTrue(annuler.disparait(), "plus de sortie à annuler")
+        XCTAssertTrue(app.elementAcces("bail.terminer.4").exists, "le bail est resté en cours")
+    }
+
     /// (#754) Les baux d'une personne sans compte font UN bloc, et le conseil confie
     /// puis reprend le badge du lot ; un lot à copropriétaires inscrits se lit sans geste.
     @MainActor

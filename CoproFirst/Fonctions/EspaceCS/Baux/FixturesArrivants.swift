@@ -187,12 +187,31 @@ final class BauxSimules: @unchecked Sendable {
         }
     }
 
-    func terminer(bail: Int, le jour: String?) throws {
+    /// `gardeAVenir` : la résidence laisse le bail en cours jusqu'à une sortie à venir (contrat 4.23.0).
+    @discardableResult
+    func terminer(bail: Int, le jour: String?, gardeAVenir: Bool = false) throws -> Bail {
         try verrou.withLock {
             var liste = try charges()
             guard let rang = liste.firstIndex(where: { $0.id == bail }) else { throw ErreurService.introuvable }
-            liste[rang].statut = "termine"
-            liste[rang].dateSortieReelle = jour ?? FormatsDuSite.jourISO(.now)
+            let sortie = jour ?? FormatsDuSite.jourISO(.now)
+            let attend = gardeAVenir && sortie > FormatsDuSite.jourISO(.now)
+            liste[rang].statut = attend ? "en_cours_sortie" : "termine"
+            liste[rang].dateSortieReelle = sortie
+            baux = liste
+            return liste[rang]
+        }
+    }
+
+    /// Le locataire reste : la sortie à venir s'efface ; sans elle, le refus du serveur, avec sa phrase.
+    func annulerSortie(bail: Int) throws {
+        try verrou.withLock {
+            var liste = try charges()
+            guard let rang = liste.firstIndex(where: { $0.id == bail }) else { throw ErreurService.introuvable }
+            guard liste[rang].sortieAVenir() else {
+                throw ErreurService.refus(.init(phrase: "Aucune sortie à venir n'est enregistrée sur ce bail"))
+            }
+            liste[rang].statut = "actif"
+            liste[rang].dateSortieReelle = nil
             baux = liste
         }
     }
@@ -247,9 +266,10 @@ extension ServiceSimule: ServiceArrivants {
         try BauxSimules.partage.corriger(bail: bail, correction)
     }
 
-    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws {
+    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws -> Bail {
         try await Task.sleep(for: .milliseconds(300))
-        try BauxSimules.partage.terminer(bail: bail, le: jour)
+        return try BauxSimules.partage.terminer(
+            bail: bail, le: jour, gardeAVenir: installation.sert(.annulerSortie))
     }
 
     func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool {

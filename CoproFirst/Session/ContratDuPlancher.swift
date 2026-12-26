@@ -11,6 +11,9 @@ extension VersionContrat {
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(4, 19, 0)
 
+    /// Au-dessus du plancher : l'annulation d'une sortie à venir — servi depuis v4.47.0 (contrat 4.23.0).
+    static let annulerSortie = VersionContrat(4, 23, 0)
+
     /// Au-dessus du plancher : la connexion de l'app par le navigateur — servi depuis v4.45.0 (contrat 4.20.0).
     static let connexionApp = VersionContrat(4, 20, 0)
 }

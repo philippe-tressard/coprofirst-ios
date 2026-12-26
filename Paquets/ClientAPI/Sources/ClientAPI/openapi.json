@@ -35585,6 +35585,49 @@
         ]
       }
     },
+    "/bailleur/arrivants/{bail_id}/annuler-sortie": {
+      "post": {
+        "description": "Conseil / admin : annuler une sortie enregistrée d'avance (#4132).",
+        "operationId": "post_bailleur_arrivants_bail_id_annuler_sortie",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BailArrivantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Annuler Sortie D Arrivant",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
     "/bailleur/arrivants/{bail_id}/bienvenue": {
       "post": {
         "description": "Conseil / admin : publier le message de bienvenue du locataire — une fois par personne.",
@@ -36270,6 +36313,49 @@
           }
         },
         "summary": "Historique Des Acces",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/baux/{bail_id}/annuler-sortie": {
+      "post": {
+        "description": "Le locataire reste : la sortie enregistrée d'avance s'annule (#4132).",
+        "operationId": "post_bailleur_baux_bail_id_annuler_sortie",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Annuler Sortie Du Bail",
         "tags": [
           "bailleur"
         ]
