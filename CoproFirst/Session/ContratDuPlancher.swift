@@ -10,4 +10,7 @@ extension VersionContrat {
     /// Une installation qui sert un contrat plus ancien ne se décode plus : la découverte
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(4, 19, 0)
+
+    /// Au-dessus du plancher : la connexion de l'app par le navigateur — servi depuis v4.45.0 (contrat 4.20.0).
+    static let connexionApp = VersionContrat(4, 20, 0)
 }

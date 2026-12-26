@@ -4,12 +4,15 @@
 import SwiftUI
 
 /// Vue locataire (`LotsLocataire.svelte`) : ses baux, une carte par propriétaire, en lecture — le lot, les badges
-/// confiés, l'inventaire, l'historique ; les terminés aux Archives, les supprimés ; puis ses lots (#767).
+/// confiés, l'inventaire, l'historique ; les terminés aux Archives, les supprimés ; puis ses lots (#767). Il
+/// commente ses baux, rend un lot, et voit aussi ceux qu'il loue sans bail à côté de ses baux (#820).
 struct LotsDuLocataire: View {
     let locations: LocationsLues
     let lots: [LotDuCompte]
     /// `nil` d'un service qui ne sait pas les lire.
     let historiques: HistoriquesDesBaux?
+    /// `nil` d'un service qui ne sait pas les rendre.
+    let retours: RetoursDeLots?
     let relire: () async -> Void
     @State private var archives = false
     @Environment(\.palette) private var palette
@@ -27,13 +30,21 @@ struct LotsDuLocataire: View {
                 lotsLoues(loues)
             case .lues(let toutes):
                 let enCours = toutes.filter(\.bail.enCours)
-                if enCours.isEmpty {
-                    sansBail(loues)
-                } else {
+                if !enCours.isEmpty {
                     Intertitre(titre: enCours.count > 1 ? TextesAcces.lotsLoues : TextesAcces.lotLoue)
                     cartes(enCours)
+                } else if loues.isEmpty {
+                    sansBail(loues)
                 }
                 auxArchives(toutes)
+                // Le parking loué sans bail se lit à côté du logement que son bail montre déjà.
+                if enCours.isEmpty {
+                    lotsLoues(loues)
+                } else if retours != nil {
+                    lotsLoues(
+                        loues.filter { lot in !enCours.contains { $0.lot.id == lot.id } },
+                        titre: TextesRetourDeLot.autresLotsLoues)
+                }
             }
             if !possedes.isEmpty {
                 Intertitre(titre: TextesAcces.lotsEnPropriete, compte: possedes.count)
@@ -55,9 +66,9 @@ struct LotsDuLocataire: View {
         }
     }
 
-    @ViewBuilder private func lotsLoues(_ loues: [LotDuCompte]) -> some View {
+    @ViewBuilder private func lotsLoues(_ loues: [LotDuCompte], titre: String = TextesAcces.lotsLoues) -> some View {
         if !loues.isEmpty {
-            Intertitre(titre: TextesAcces.lotsLoues, compte: loues.count)
+            Intertitre(titre: titre, compte: loues.count)
             ForEach(loues) { carteAvecPlan($0) }
         }
     }
@@ -66,6 +77,7 @@ struct LotsDuLocataire: View {
         CarteLot(lot: lot) {
             EmptyView()
         } pied: {
+            if lot.loue, let retours { RendreCeLot(lot: lot.id, nom: lot.intitule, retours: retours) }
             PlanDuLot(lot: lot.id)
         }
     }
@@ -78,10 +90,11 @@ struct LotsDuLocataire: View {
             ) { cartes(termines) }
         }
         if let historiques { BauxSupprimes(historiques: historiques, version: toutes.map(\.id)) }
+        if let retours { LotsRendus(retours: retours) }
     }
 
     /// La carte des baux du conseil et du bailleur, vue de l'autre côté : un propriétaire, et les lots qu'il loue
-    /// à ce compte. Aucun geste.
+    /// à ce compte.
     private func cartes(_ locations: [Location]) -> some View {
         ForEach(GroupesDeBaux.par(locations, cle: \.cleProprietaire), id: \.cle) { groupe in
             let premier = groupe.baux[0]
@@ -90,7 +103,7 @@ struct LotsDuLocataire: View {
             ) { location in
                 BlocDeBail(
                     bail: location.bail, lot: location.lot, plusieurs: groupe.baux.count > 1,
-                    historique: historiques, badges: location.badges
+                    historique: historiques, badges: location.badges, retours: retours
                 ) {
                     CaracteristiquesDuLot(lot: location.lot)
                     PlanDuLot(lot: location.bail.enCours ? location.lot.id : nil)

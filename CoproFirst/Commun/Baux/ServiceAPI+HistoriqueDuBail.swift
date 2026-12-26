@@ -95,7 +95,8 @@ extension ServiceAPI: ServiceHistoriqueDuBail {
 extension GesteDuBail {
     init(_ servi: Components.Schemas.GesteBailOut) {
         self.init(
-            texte: servi.texte, precisions: servi.precisions ?? [], auteur: servi.auteur?.nulSiVide, le: servi.le)
+            texte: servi.texte, commentaire: servi.commentaire?.nulSiVide, precisions: servi.precisions ?? [],
+            auteur: servi.auteur?.nulSiVide, le: servi.le)
     }
 }
 

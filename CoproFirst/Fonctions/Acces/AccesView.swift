@@ -64,6 +64,7 @@ struct AccesView: View {
             feuilleDe(quoi, service: service)
                 .feuilleACrans(pleine: quoi.pleine)
         })
+        .gestesDeRetour(retours) { await charger(service) }
         .avisEphemere(etat.avis)
         .task { await charger(service) }
         .onChange(of: etat.onglets.map(\.id)) { _, ids in
@@ -101,9 +102,10 @@ struct AccesView: View {
                     SqueletteLots().redacted(reason: .placeholder).accessibilityLabel("Chargement")
                 }
             case "location":
-                ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux)
+                ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux,
+                    retours: retours)
             default:
-                OngletLots(etat: etat, installation: contexte.installation, service: service) {
+                OngletLots(etat: etat, installation: contexte.installation, service: service, retours: retours) {
                     await charger(service)
                 }
             }
@@ -115,6 +117,13 @@ struct AccesView: View {
         BadgesSousLesBaux(
             parcours.service, badges: etat.badges, tenusPar: .bailleur, dans: contexte.installation, avis: etat.avis
         ) { feuille = .acces($0) }
+    }
+
+    /// Ce que ce compte fait de ses lots loués (#820) : le locataire rend, le bailleur retire.
+    private var retours: RetoursDeLots? {
+        RetoursDeLots(
+            parcours.service, etat: etat.retours, tenusPar: etat.droits.locataire ? .locataire : .bailleur,
+            dans: contexte.installation, avis: etat.avis)
     }
 
     /// Les badges se lisent sous les baux et se déplacent dans la feuille : elle fermée, ils se relisent.
@@ -171,6 +180,7 @@ struct AccesView: View {
         await parcours.rafraichirProfil()
         let droits = DroitsAcces(parcours.ouverteAJour?.profil)
         await etat.charger(contexte.installation, avec: service, droits: droits)
+        if droits.locataire || droits.bailleur { await retours?.relire() }
     }
 }
 

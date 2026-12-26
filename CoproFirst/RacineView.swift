@@ -66,7 +66,7 @@ struct RacineView: View {
             }
         }
         .sheet(item: $parcours.porte.pageWeb) { page in
-            PageWebView(url: page.url).ignoresSafeArea()
+            SiteDansLApp(url: page.url)
         }
         .environment(\.palette, palette)
         // La langue du compte de la résidence ouverte, sinon celle de l'appareil (#540).

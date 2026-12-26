@@ -82,6 +82,15 @@ extension Parcours {
         suivre(Destination(adresse: installation.adresse, ecran: ecran), decouvrir: false)
     }
 
+    /// Une page de la résidence reconnue, avant toute connexion : demander l'accès, mot de passe oublié. Dans l'app,
+    /// jamais dans le navigateur par défaut, qu'Apple juge inadapté pour créer un compte ou se connecter (#822) ;
+    /// la page fermée, la connexion est là, saisie comprise.
+    func ouvrirSurLeSite(_ chemin: String) {
+        guard let adresse = reconnue?.adresse else { return }
+        let page = CheminDuSite.adresse(chemin: chemin, sur: adresse)
+        suivre(Destination(adresse: adresse, ecran: .navigateur(page)), decouvrir: false)
+    }
+
     private func montrer(_ ecran: Destination.Ecran, dans installation: Installation) {
         let pages = pagesDeLaBarre(installation).map(\.id)
         let aiguillage = Aiguillage.aiguiller(ecran, pages: pages, visibles: presentation.visibles)

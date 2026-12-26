@@ -60,9 +60,4 @@ private func seLit<T: Decodable>(_ type: T.Type, _ json: String, _ champs: [Stri
             """#
         try seLit(Components.Schemas.NotificationRead.self, json, ["etiquettes"])
     }
-
-    @Test func leCompteSeLitMalgreUnDrapeauIllisible() throws {
-        let json = "[\(FixturesCompte.sansPasskey)]"
-        try seLit(Components.Schemas.UserRead.self, json, ["passkey_a_enregistrer"])
-    }
 }

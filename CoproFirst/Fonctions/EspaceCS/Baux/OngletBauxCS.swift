@@ -9,13 +9,14 @@ import SwiftUI
 ///
 /// La liste est celle de Mes lots (`ListeDesBaux`), avec les gestes du conseil : enregistrer un
 /// arrivant, corriger un bail, le terminer (#723), accueillir une personne (#760), relire ce qui s'est
-/// fait d'un bail (#767).
+/// fait d'un bail (#767), et y laisser un commentaire (#820).
 struct OngletBauxCS: OngletDePage {
     let contexte: ContexteOnglet
     @State private var lu: LectureBauxCS?
     @State private var erreur: String?
     @State private var feuille: FeuilleBail?
     @State private var badges = BadgesDesBaux()
+    @State private var commentaires = EtatDesRetours()
     @Environment(\.palette) private var palette
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
@@ -31,6 +32,7 @@ struct OngletBauxCS: OngletDePage {
             .sheet(item: $feuille, onDismiss: feuilleFermee, content: { quoi in
                 if let arrivants { feuilleDe(quoi, arrivants).feuilleACrans(pleine: quoi.pleine) }
             })
+            .gestesDeRetour(retours) { await charger() }
     }
 
     private var arrivants: (any ServiceArrivants)? { contexte.service as? any ServiceArrivants }
@@ -42,6 +44,13 @@ struct OngletBauxCS: OngletDePage {
         ) { feuille = .acces($0) }
     }
 
+    /// Commenter un bail, et les lots rendus sans bail aux Archives (#820).
+    private var retours: RetoursDeLots? {
+        RetoursDeLots(
+            contexte.service, etat: commentaires, tenusPar: .conseil, dans: contexte.installation,
+            avis: contexte.avis)
+    }
+
     @ViewBuilder private var contenu: some View {
         if let lu {
             ListeDesBaux(
@@ -51,7 +60,7 @@ struct OngletBauxCS: OngletDePage {
                     terminer: { feuille = .terminer($0) },
                     accueillir: { feuille = .bienvenue($0) }),
                 historique: HistoriquesDesBaux(contexte.service, vusPar: .conseil, dans: contexte.installation),
-                badges: accesDesBaux)
+                badges: accesDesBaux, retours: retours)
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
         } else {
@@ -109,6 +118,7 @@ struct OngletBauxCS: OngletDePage {
 
     /// Un échec garde la liste d'avant : la phrase ne remplace l'écran que s'il n'avait rien.
     private func charger() async {
+        commentaires.relireLesRendus()
         do {
             lu = try await LectureBauxCS.lire(contexte.installation, avec: contexte.service)
             erreur = nil

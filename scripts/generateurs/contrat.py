@@ -47,7 +47,10 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 #: échoue : la déclaration se retire, et la porte avec elle (comme `AuDessusDuPlancher`
 #: pour un champ, #89).
 AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
-    # Vide depuis le plancher v4.44.0 (#727) : toutes les routes greffées y sont.
+    # Vide à la montée au plancher v4.44.0 (#727), sauf ce qui est venu après.
+    # La connexion par la page du site, ouverte dans le navigateur du système (coprofirst#3905, #804) : la
+    # passkey sur TOUTE installation. Les deux autres routes (`/auth/app/defi`, `/code`) sont à la page seule.
+    "connexionApp": ("v4.45.0", "la connexion de l'app par le navigateur", ("/auth/app/session",)),
 }
 
 
@@ -69,7 +72,6 @@ LUS_UN_A_UN: dict[str, tuple[str, ...]] = {
                         "arrivee_ancienne"),
     "AccesAdminOut": ("personne_exterieure", "peut_confier", "locataire_nom"),
     "AccesPorteur": ("personne_exterieure", "peut_confier", "note_occupant", "modifie_le"),
-    "UserRead": ("passkey_a_enregistrer",),
     "NotificationRead": ("etiquettes",),
 }
 

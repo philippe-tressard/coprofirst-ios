@@ -36,7 +36,7 @@ struct Destination: Hashable, Sendable {
     }
 }
 
-/// Une page du site montrée dans Safari, au-dessus de l'app (`PageWebView`).
+/// Une page du site montrée dans Safari, au-dessus de l'app (`SiteDansLApp`).
 struct PageWeb: Identifiable, Hashable, Sendable {
     let url: URL
     var id: URL { url }

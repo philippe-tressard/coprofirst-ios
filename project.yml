@@ -41,8 +41,8 @@ settings:
     DEVELOPMENT_TEAM: GUX8KASNTG
     CODE_SIGN_STYLE: Automatic
     # La version publiée suivante ; chaque version soumise porte son étiquette vX.Y.Z.
-    MARKETING_VERSION: "1.4"
-    CURRENT_PROJECT_VERSION: "7"
+    MARKETING_VERSION: "1.5"
+    CURRENT_PROJECT_VERSION: "8"
     LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
     SWIFT_EMIT_LOC_STRINGS: "YES"
 settingGroups:
@@ -128,6 +128,10 @@ targets:
           # que l'AASA servi déclare `webcredentials` (coprofirst#3904). Pas la démo : le
           # serveur y suspend les passkeys.
           - webcredentials:5hostachy.fr
+          # Le retour de la connexion par le navigateur (#804) : iOS ne livre
+          # `https://coprofirst.fr/app/retour` qu'à une app associée à ce domaine. Aucune passkey
+          # ne s'y présente (`RetourDeConnexion.hote`) ; pas d'`applinks:`, que rien n'exige.
+          - webcredentials:coprofirst.fr
         # Le Trousseau (#809) : le groupe de l'app D'ABORD — le premier est celui par défaut, où la
         # session et le profil restent —, puis celui que l'extension de notification partage, pour
         # le seul jeton de lecture d'une alerte (`CoffreDAvertissement.groupe`).

@@ -25,6 +25,8 @@ enum LecteurDesBaux: CaseIterable, Sendable { case conseil, bailleur, locataire 
 /// qui lit, et s'affichent telles quelles.
 struct GesteDuBail: Hashable, Sendable {
     let texte: String
+    /// Le mot laissé avec le geste, texte brut (contrat 4.18.0, #820).
+    var commentaire: String?
     var precisions: [String] = []
     /// `nil` : un geste sans auteur, celui d'une tâche du serveur.
     var auteur: String?

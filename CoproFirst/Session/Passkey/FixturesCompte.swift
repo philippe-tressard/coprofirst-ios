@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
 
 #if DEBUG
 /// Le compte que l'API simulée sert par GET /auth/me quand la passkey est à enregistrer
 /// (#742) : en JSON, à la forme de la route, jugé contre le contrat par
 /// `scripts/verifier-fixtures.py`, et relu par le MÊME branchement que le service réel
-/// (`PasskeyAEnregistrer.lu`).
+/// (`ProfilResidence.init(_:)`).
 ///
 /// Tout est inventé : aucun nom de personne réelle.
 enum FixturesCompte {
@@ -31,10 +32,10 @@ enum FixturesCompte {
          "passkey_a_enregistrer": false}
         """#
 
-    /// La passkey à enregistrer : servie au-dessus du plancher (contrat 3.25.0, release v4.17.0
-    /// — coprofirst#3823). Relue dans le corps de GET /auth/me (`PasskeyAEnregistrer`).
-    static let auDessus = AuDessusDuPlancher(
-        schema: "UserRead", champs: ["passkey_a_enregistrer"], contrat: "3.25.0")
+    /// Le compte relu par le type GÉNÉRÉ, comme le service réel.
+    static func lu(_ json: String) -> ProfilResidence? {
+        (try? Relecture.generee(Components.Schemas.UserRead.self, json: json)).map(ProfilResidence.init(_:))
+    }
 
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [

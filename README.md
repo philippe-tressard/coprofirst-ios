@@ -22,7 +22,7 @@ Ce que l'app sait faire : « Écrans livrés » ci-dessous et
 <https://apps.apple.com/fr/app/coprofirst/id6834326392>. La 1.0 y est entrée le
 14/11/2026, la 1.1 (build 2, étiquette `v1.1.0`) le 18/11/2026 (#263), la 1.2 (build 3), avec
 l'Apple Watch, le 28/11/2026 (#427), et l'Apple TV en 1.3 (build 4) le 30/11/2026 (#320) ; `main`
-prépare la 1.4 (build 7), la première en français et en anglais, fiche comprise (#540). Ce que le
+prépare la 1.5 (build 8, #829), après la 1.4, première en français et en anglais (#540). Ce que le
 magasin sert : `python3 scripts/verifier_publication.py`. Comment elle sort : « Sortir une version ».
 
 ## Sortir une version
@@ -228,16 +228,16 @@ APPAREIL=montre bash scripts/tests-simulateur.sh
 ## Écrans livrés
 
 Accueil, En savoir plus, connexion en un écran (résidence reconnue par son
-adresse ou son QR code — aucun annuaire), Face ID proposé après la première
+adresse ou son QR code — aucun annuaire ; « Demander l'accès » et « Mot de passe oublié ? » ouvrent le site dans l'app, #822), Face ID proposé après la première
 connexion — l'activation dit ce qui garde la session : Face ID, ou le seul
 verrouillage de l'appareil quand la biométrie manque —, démo, puis le fil de la résidence, jour par jour, et ses dossiers.
 Un compte au mot de passe temporaire (les deux comptes initiaux d'une installation neuve,
 `mot_de_passe_a_changer`, #377) n'ouvre que « Choisir votre mot de passe » et la
 déconnexion ; choisi, la résidence s'ouvre. Un administrateur sans passkey (#742) n'ouvre que
 « Enregistrer votre passkey » : le site, dans l'app ; la page fermée, le compte relu ouvre la résidence. À la connexion, le compte se lit avant que la
-résidence s'ouvre (#405) : la porte vient seule, et la barre est celle du compte dès
-l'arrivée. « Se connecter avec une passkey » ouvre la même session, comme le site (#725), là où
-les droits déclarent le domaine (`PasskeysDeLApp`) ; l'AASA doit le permettre (coprofirst#3904).
+résidence s'ouvre (#405) : la porte vient seule, et la barre est celle du compte dès l'arrivée.
+« Se connecter avec une passkey » ouvre la même session, comme le site (#725) : dans l'app là où les droits déclarent
+le domaine (`PasskeysDeLApp`, coprofirst#3904), par le navigateur ailleurs (#804, dès le contrat 4.20.0 et iOS 26).
 « Nouveau dossier » et « Modifier le dossier » se composent selon la saisie réglée au
 Profil pour le compte, Essentielle ou Complète, comme sur le site.
 Pendant la saisie, la résidence dit ce qu'elle en fera, à mesure qu'on écrit
@@ -316,7 +316,7 @@ date d'entrée), corrige un bail ou le termine. Au contrat 3.36.0 (v4.25.0, #754
 et « 🔑 Accès » lui confie ou reprend les badges du lot, sauf si un copropriétaire y est inscrit ; leur historique se lit
 là et dans Mes lots. Au contrat 3.38.0 (v4.27.0, #760), « 👋 Message de bienvenue » l'annonce, une seule fois, moins de deux mois après son entrée (#768). Au contrat
 3.41.0 (v4.28.0, #756, #758), les badges se lisent sous leur bail, la date d'entrée peut rester inconnue, un badge remis
-nomme son locataire ; le bailleur remet et reprend les siens dans Mes lots, un à un, par « 🪄 Auto » ou « 🔑 Accès » (3.36.0, #770). Au contrat 4.1.0 (v4.29.0, #761), un lot dit son nom courant et la désignation du règlement ; partout, il porte le nom que le serveur lui donne (#766). Au contrat 4.5.0 (v4.31.0, #767), chaque bail dit son historique, les baux supprimés sont aux Archives, et le locataire lit tous ses lots loués par propriétaire. Une résidence plus ancienne montre les baux en lecture. Mes lots y mène le conseil (#750). Au contrat 4.14.0 (v4.38.0, #792), « Ma fiche », à tout profil : ses informations réunies, des autres le nom seul, et son PDF. Au contrat 4.12.0 (v4.37.0, #747), Mes lots et « Ma fiche » situent ses lots sur le plan de leur étage, et Espace CS › Plan des lots montre au conseil les niveaux dessinés et la coupe, d'où il ouvre la fiche d'un lot.
+nomme son locataire ; le bailleur remet et reprend les siens dans Mes lots, un à un, par « 🪄 Auto » ou « 🔑 Accès » (3.36.0, #770). Au contrat 4.1.0 (v4.29.0, #761), un lot dit son nom courant et la désignation du règlement ; partout, il porte le nom que le serveur lui donne (#766). Au contrat 4.5.0 (v4.31.0, #767), chaque bail dit son historique, les baux supprimés sont aux Archives, et le locataire lit tous ses lots loués par propriétaire. Au contrat 4.18.0 (v4.43.0, #820), le locataire rend un lot en disant pourquoi, le bailleur en retire un à qui n'a pas de bail, chacun commente un bail — un mot daté, qui ne se modifie pas —, et les lots rendus sans bail ont leur historique. Une résidence plus ancienne montre les baux en lecture. Mes lots y mène le conseil (#750). Au contrat 4.14.0 (v4.38.0, #792), « Ma fiche », à tout profil : ses informations réunies, des autres le nom seul, et son PDF. Au contrat 4.12.0 (v4.37.0, #747), Mes lots et « Ma fiche » situent ses lots sur le plan de leur étage, et Espace CS › Plan des lots montre au conseil les niveaux dessinés et la coupe, d'où il ouvre la fiche d'un lot.
 **Les fiches du conseil** (coprofirst v4.30.0, contrat 4.4.0, #746, #755, #764, #765, coprofirst#3780) : dans
 Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien, bail, badge, à
 vérifier) et lit sa fiche complète, d'où il ouvre le lot, le dossier et chaque personne nommée, avec ou sans compte.

@@ -93,7 +93,9 @@ autotest_lecture() {
 # `Trousseau.supprimer(` ailleurs effacerait le jeton en laissant la lecture lisible. Et
 # un fichier protégé se lit par `fichierConsultable` : un `fichierProtege(` appelé par
 # un écran partirait sur le réseau pendant la consultation.
+# Le dossier temporaire s'écrit par la liste `Fichiers.Copie`, que la même porte efface.
 # $1 : chemin dans le dépôt ; $2 : le fichier à lire. Rend le motif du refus, ou rien.
+DOSSIER_TEMPORAIRE='temporaryDirectory|NSTemporaryDirectory|itemReplacementDirectory'
 refus_porte_session() {
   local code
   code=$(grep -vE '^[[:space:]]*///?' "$2")
@@ -102,6 +104,8 @@ refus_porte_session() {
     *) grep -qE 'Trousseau\.supprimer\(' <<< "$code" &&
       echo "Trousseau.supprimer( hors de oublierCeQuiEstGarde — le jeton partirait sans la lecture gardée" ;;
   esac
+  [ "$1" = CoproFirst/Commun/Session/Fichiers.swift ] || ! grep -qE "$DOSSIER_TEMPORAIRE" <<< "$code" ||
+    echo "dossier temporaire écrit hors de Fichiers.Copie — la déconnexion ne l'effacerait pas"
   case "$1" in
     CoproFirst/Session/* | CoproFirst/Donnees/ServiceSimule*) ;;
     *) grep -E 'fichierProtege\(' <<< "$code" | grep -qvE 'func fichierProtege\(' &&
@@ -115,6 +119,9 @@ autotest_porte_session() {
   printf '        let d = try await service.fichierProtege(chemin, dans: i)\n' > "$d/fichier"
   printf '    /// pas de Trousseau.supprimer( ici : fichierProtege( non plus\n        x()\n' > "$d/commentaire"
   printf '    func fichierProtege(_ chemin: String, dans i: Installation) async throws -> Data {\n' > "$d/definition"
+  printf '        let f = FileManager.default.temporaryDirectory.appending(path: "x")\n' > "$d/temporaire"
+  [ -n "$(refus_porte_session CoproFirst/Fonctions/Profil/X.swift "$d/temporaire")" ] || ok=1
+  [ -z "$(refus_porte_session CoproFirst/Commun/Session/Fichiers.swift "$d/temporaire")" ] || ok=1
   [ -n "$(refus_porte_session CoproFirst/Session/ServiceAPI+Compte.swift "$d/jeton")" ] || ok=1
   [ -z "$(refus_porte_session CoproFirst/Session/LectureGardee/ServiceHorsLigne.swift "$d/jeton")" ] || ok=1
   [ -n "$(refus_porte_session CoproFirst/Commun/PiecesJointes/X.swift "$d/fichier")" ] || ok=1

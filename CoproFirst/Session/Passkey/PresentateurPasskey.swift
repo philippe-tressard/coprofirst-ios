@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 import AuthenticationServices
-import UIKit
 
 /// Le geste de l'appareil : présenter une passkey au défi reçu. Le service réel en tient
 /// un (`PresentateurSysteme`) ; un test en pose un autre, sans feuille du système.
@@ -76,10 +75,5 @@ extension PresentateurSysteme: ASAuthorizationControllerDelegate {
 }
 
 extension PresentateurSysteme: ASAuthorizationControllerPresentationContextProviding {
-    /// La fenêtre au premier plan : la feuille d'iOS s'y pose.
-    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        let active = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
-        return active?.keyWindow ?? active?.windows.first ?? ASPresentationAnchor()
-    }
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor { .auPremierPlan }
 }

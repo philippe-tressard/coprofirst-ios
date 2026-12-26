@@ -15,17 +15,16 @@ extension ServiceSimule {
 
     func document(_ id: Int, nom: String?, dans installation: Installation) async throws -> URL {
         try await Task.sleep(for: .milliseconds(450))
-        let fichier = FileManager.default.temporaryDirectory.appending(
-            path: Fichiers.nomSur(nom, defaut: "document.pdf"))
         let renduPDF = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842))
-        try renduPDF.writePDF(to: fichier) { contexte in
+        let donnees = renduPDF.pdfData { contexte in
             contexte.beginPage()
             let titre = "Procès-verbal de l'assemblée générale\n\nDocument fictif de l'API simulée."
             (titre as NSString).draw(
                 in: CGRect(x: 56, y: 72, width: 483, height: 700),
                 withAttributes: [.font: UIFont.preferredFont(forTextStyle: .title2)])
         }
-        return fichier
+        return try Fichiers.ecrire(
+            donnees, nom: Fichiers.nomSur(nom, defaut: "document.pdf"), racine: Fichiers.Copie.documents.adresse)
     }
 
     /// Le devis joint à l'affaire 41, sous le nom que le serveur donne à un téléversement

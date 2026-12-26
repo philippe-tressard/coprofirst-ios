@@ -49,6 +49,16 @@
     "%@ (%lld)" : {
       "shouldTranslate" : false
     },
+    "%@ (sans bail)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (no lease)"
+          }
+        }
+      }
+    },
     "%@ : %@" : {
       "shouldTranslate" : false
     },
@@ -1745,6 +1755,16 @@
         }
       }
     },
+    "Ajouter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
     "Ajouter %@ comme intervenant de « %@ » (son avis y sera rattaché)" : {
       "localizations" : {
         "en" : {
@@ -1781,6 +1801,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adding or correcting an entry, a contract or a reading, or archiving: these co-owners' council actions are done on the residence's website."
+          }
+        }
+      }
+    },
+    "Ajouter un commentaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a comment"
           }
         }
       }
@@ -3915,6 +3945,16 @@
         }
       }
     },
+    "Ce lot ne m’a pas été remis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This unit was never handed to me"
+          }
+        }
+      }
+    },
     "Ce nœud n’a pas exécuté la tâche depuis plus de deux nuits, mais l’autre nœud l’a fait : la tâche ne tourne que sur le nœud actif, et après un failover un nœud peut ne pas être actif deux nuits de suite. Au-delà de trois nuits, ou si la tâche elle-même est en retard, la ligne passe au rouge." : {
       "localizations" : {
         "en" : {
@@ -4525,6 +4565,16 @@
         }
       }
     },
+    "Choisissez un motif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a reason"
+          }
+        }
+      }
+    },
     "Civilité" : {
       "localizations" : {
         "en" : {
@@ -4741,6 +4791,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comment"
+          }
+        }
+      }
+    },
+    "Commentaire (facultatif)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment (optional)"
           }
         }
       }
@@ -5651,6 +5711,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missing dates"
+          }
+        }
+      }
+    },
+    "Daté et signé, il est lu par le locataire, le bailleur et le conseil syndical. Il ne se modifie pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dated and signed, it is read by the tenant, the landlord and the co-owners' council. It cannot be edited."
           }
         }
       }
@@ -8055,6 +8125,36 @@
         }
       }
     },
+    "Impossible de lire les locataires de vos lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load the tenants of your units"
+          }
+        }
+      }
+    },
+    "Impossible de lire les lots que vous pouvez rendre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load the units you can return"
+          }
+        }
+      }
+    },
+    "Impossible de lire les lots rendus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load the returned units"
+          }
+        }
+      }
+    },
     "Impossible d’afficher la santé des tâches" : {
       "localizations" : {
         "en" : {
@@ -8395,6 +8495,16 @@
         }
       }
     },
+    "Je le rends" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I am returning it"
+          }
+        }
+      }
+    },
     "Je m'engage à rester respectueux envers tous les membres de la résidence. Tout propos irrespectueux pourra entraîner la suppression du commentaire et la suspension de mon compte." : {
       "localizations" : {
         "en" : {
@@ -8585,6 +8695,16 @@
         }
       }
     },
+    "La demande a expiré. Recommencez la connexion." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request has expired. Start signing in again."
+          }
+        }
+      }
+    },
     "La fiche complète d'une personne ou d'un lot : identité, lots, baux, mandats, badges, dossiers, participation — et ce qui reste à vérifier. La recherche combine ses filtres : bâtiment, étage, nature du lot, lien, bail, badge." : {
       "localizations" : {
         "en" : {
@@ -8701,6 +8821,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders to the managing agent, co-owners' council / managing agent meetings and their minutes, the assistant's summaries, merging linked cases, PDF export and the contractors' overview are done on the website."
+          }
+        }
+      }
+    },
+    "La réponse reçue ne vient pas de cette résidence : la connexion est refusée. Recommencez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The response received does not come from this residence: sign-in is refused. Start again."
           }
         }
       }
@@ -9645,6 +9775,16 @@
         }
       }
     },
+    "Les passkeys de cette résidence se présentent à son adresse principale, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This residence's passkeys are presented at its main address, %@."
+          }
+        }
+      }
+    },
     "Les passkeys s’ajoutent et se retirent sur le site de la résidence, après vous y être connecté." : {
       "localizations" : {
         "en" : {
@@ -9961,6 +10101,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unit concerned"
+          }
+        }
+      }
+    },
+    "Lot rendu à votre propriétaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit returned to your landlord"
+          }
+        }
+      }
+    },
+    "Lot retiré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit withdrawn"
           }
         }
       }
@@ -10471,6 +10631,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Messages"
+          }
+        }
+      }
+    },
+    "Mettez à jour iOS pour vous connecter avec une passkey." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update iOS to sign in with a passkey."
           }
         }
       }
@@ -12056,6 +12226,16 @@
         }
       }
     },
+    "Passer à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to %@"
+          }
+        }
+      }
+    },
     "Passkeys" : {
       "localizations" : {
         "en" : {
@@ -12532,6 +12712,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To show your alerts, the Feed and the Community, enter this code in the CoproFirst app on your iPhone: Profile, then “My TVs”. Or on the website, in your profile."
+          }
+        }
+      }
+    },
+    "Pour s'y connecter avec une passkey, cette résidence doit être mise à jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To sign in with a passkey, this residence must be updated."
           }
         }
       }
@@ -13356,6 +13546,16 @@
         }
       }
     },
+    "Rendre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return"
+          }
+        }
+      }
+    },
     "Rendre %@ au bailleur" : {
       "localizations" : {
         "en" : {
@@ -13366,12 +13566,32 @@
         }
       }
     },
+    "Rendre %@ à votre propriétaire ? Le lot et ses badges lui reviennent tout de suite, et il en est averti." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return %@ to your landlord? The unit and its access fobs go back to them immediately, and they are notified."
+          }
+        }
+      }
+    },
     "Rendre au bailleur" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Return to the landlord"
+          }
+        }
+      }
+    },
+    "Rendre ce lot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return this unit"
           }
         }
       }
@@ -13642,6 +13862,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove %@"
+          }
+        }
+      }
+    },
+    "Retirer ce lot à %@ ? Ses badges vous reviennent tout de suite." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw this unit from %@? Its access fobs come back to you immediately."
           }
         }
       }
@@ -16642,6 +16872,16 @@
         }
       }
     },
+    "Votre passkey va être demandée par la page de :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your passkey will be requested by the page of:"
+          }
+        }
+      }
+    },
     "Votre propriétaire" : {
       "localizations" : {
         "en" : {
@@ -17865,6 +18105,16 @@
         }
       }
     },
+    "Écrivez un commentaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a comment"
+          }
+        }
+      }
+    },
     "Élément" : {
       "localizations" : {
         "en" : {
@@ -18233,6 +18483,16 @@
         }
       }
     },
+    "🏠 Autres lots loués" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🏠 Other rented units"
+          }
+        }
+      }
+    },
     "🏠 Lot loué" : {
       "localizations" : {
         "en" : {
@@ -18482,6 +18742,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "📁 Lease history"
+          }
+        }
+      }
+    },
+    "📁 Lots rendus ou retirés, sans bail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📁 Units returned or withdrawn, without a lease"
           }
         }
       }

@@ -5,31 +5,16 @@ import ClientAPI
 import Foundation
 import OpenAPIRuntime
 
-/// Où l'app peut présenter une passkey : une installation à un domaine que les droits de l'app déclarent.
-enum PasskeysDeLApp {
-    /// Les domaines `webcredentials:` des droits (`project.yml`) — la même liste, que
-    /// `PasskeyTests` confronte au fichier. Un domaine s'inscrit AU BUILD : une installation à
-    /// un autre domaine n'a pas de passkey dans l'app (sa suite : coprofirst#3905). La démo
-    /// n'y est pas : le serveur y suspend les passkeys (`passkey_admin.passkeys_offertes`).
-    static let domaines: Set<String> = ["5hostachy.fr"]
-
-    static func offertes(_ installation: Installation) -> Bool {
-        domaines.contains(installation.hote.lowercased())
-    }
-}
-
 /// La connexion par passkey, par le client GÉNÉRÉ — les deux routes publiques du site.
 ///
 /// Elle ne passe pas par `GardeHote` : aucun secret ne part. La réponse signée ne vaut que
 /// pour le domaine de la passkey, que `DefiDeConnexion.lu` exige égal à l'hôte appelé, et
 /// iOS ne la signe que pour un domaine associé à l'app (`PasskeysDeLApp.domaines`).
 extension ServiceAPI {
-    func passkeysOffertes(_ installation: Installation) -> Bool {
-        PasskeysDeLApp.offertes(installation)
-    }
+    func voieDeLaPasskey(_ installation: Installation) -> VoiePasskey { PasskeysDeLApp.voie(installation) }
 
     func connecterParPasskey(_ installation: Installation) async throws -> String? {
-        guard PasskeysDeLApp.offertes(installation) else { throw ErreurPasskey.impossible }
+        guard voieDeLaPasskey(installation) == .native else { throw ErreurPasskey.impossible }
         let client = client(installation.adresse)
         let options: OpenAPIObjectContainer
         switch try await appeler({ try await client.postAuthPasskeysConnexionDefi() }) {

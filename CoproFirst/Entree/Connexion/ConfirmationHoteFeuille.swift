@@ -7,7 +7,12 @@ import UIKit
 /// Les textes de la confirmation d'hôte (#82), écrits une fois.
 enum ConfirmationHote {
     static var titre: String { Langue.texte("Vérifiez l'adresse") }
-    static var annonce: String { Langue.texte("Votre mot de passe va être envoyé à :") }
+    static func annonce(_ geste: GesteDeConnexion) -> String {
+        switch geste {
+        case .motDePasse: Langue.texte("Votre mot de passe va être envoyé à :")
+        case .passkey: Langue.texte("Votre passkey va être demandée par la page de :")
+        }
+    }
     static var conseil: String {
         Langue.texte("""
             Comparez-la lettre à lettre avec celle de votre fiche d'arrivée : une adresse qui lui ressemble \
@@ -82,7 +87,7 @@ struct ConfirmationHoteFeuille: View {
                 .font(.titre(.title2))
                 .foregroundStyle(palette.text)
                 .accessibilityAddTraits(.isHeader)
-            Text(ConfirmationHote.annonce)
+            Text(ConfirmationHote.annonce(garde.geste))
                 .font(.body)
                 .foregroundStyle(palette.textMuted)
                 .fixedSize(horizontal: false, vertical: true)

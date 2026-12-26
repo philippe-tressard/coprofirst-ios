@@ -187,6 +187,27 @@ Apple TV :
 • Elle se parcourt à la télécommande : un clic ouvre un élément en entier ; la barre du haut mène aux Alertes, au Fil, à la Communauté et aux Réglages.
 ```
 
+- **1.5** (build 8, #829) — **en préparation** : iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui
+  garde la 1.4 (`SANS_TV` de `verifier_publication.py`). La première qui affiche une actualité ⚡ hors
+  de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne : une vraie
+  alerte ⚡, et la connexion par le navigateur (#804). Le pas à pas, les essais et les captures à
+  refaire sont dans #829.
+
+Nouveautés de la 1.5, en français (l'anglais : `fiche-anglaise.md`) — iPhone, iPad, Apple Watch :
+
+```text
+• Une actualité marquée urgente par votre résidence peut sonner sur votre iPhone et s'afficher avec le début de son texte, si vous l'acceptez.
+• La cloche : le titre, les étiquettes, puis trois lignes du texte ; un toucher ouvre ce dont parle l'alerte.
+• Connexion avec une passkey, dans l'app ou par le navigateur, si votre résidence la propose.
+• Mes lots & accès : « Ma fiche » et son PDF, et « Où se trouve mon lot » sur le plan de l'étage.
+• Baux : le locataire rend un lot, le bailleur retire un locataire sans bail ; chacun commente un bail et en lit l'historique.
+• Un badge peut être confié à une personne extérieure ; le bailleur remet et reprend les badges de chaque bail.
+• Dossiers et Fil : qui a la main, et le nombre de suites, sur chaque carte.
+• Demander l'accès : le formulaire de votre résidence s'ouvre dans l'app.
+• Conseil syndical : les fiches des personnes et des lots, les baux et l'arrivée d'un locataire.
+• Meilleure lecture en très grand texte et en thème sombre, et de nombreuses corrections.
+```
+
 `main` avance ensuite sous le dernier numéro : la version suivante monte
 `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` (`project.yml`).
 

@@ -51,12 +51,10 @@ enum Fichiers {
     /// verrouillé (`.complete`), et jamais à moitié écrit.
     static let protection: Data.WritingOptions = [.atomic, .completeFileProtection]
 
-    /// Écrire un fichier lu dans `<racine>/<dossiers…>/<nom>` — `tmp/` par défaut, le
-    /// magasin des lectures gardées sinon (#101) —, protégé tant que l'appareil est
+    /// Écrire un fichier lu dans `<racine>/<dossiers…>/<nom>` — une `Copie` du dossier
+    /// temporaire, ou le magasin des lectures gardées (#101) —, protégé tant que l'appareil est
     /// verrouillé : la seule écriture sur disque d'un fichier servi.
-    static func ecrire(
-        _ donnees: Data, sous dossiers: [String], nom: String, racine: URL = FileManager.default.temporaryDirectory
-    ) throws -> URL {
+    static func ecrire(_ donnees: Data, sous dossiers: [String] = [], nom: String, racine: URL) throws -> URL {
         var dossier = racine
         for sous in dossiers { dossier.append(path: nomSur(sous, defaut: "f"), directoryHint: .isDirectory) }
         try FileManager.default.createDirectory(at: dossier, withIntermediateDirectories: true)
@@ -65,14 +63,21 @@ enum Fichiers {
         return fichier
     }
 
-    /// Les copies temporaires des fichiers ouverts (documents, pièces jointes), pour
-    /// Coup d'œil : effacées à la déconnexion, avec la lecture gardée (#101).
-    static let copies = ["documents", "pieces"]
+    /// TOUT ce que l'app écrit dans le dossier temporaire, pour Coup d'œil ou le partage :
+    /// un cas de plus ici s'efface avec les autres. `scripts/verifier-depot.sh` refuse le
+    /// dossier temporaire ailleurs dans l'app.
+    enum Copie: String, CaseIterable {
+        /// Les documents et les pièces jointes ouverts : un dossier chacun.
+        case documents, pieces
+        /// L'export des données de navigation (Profil › Vos droits) : un fichier.
+        case export = "mes-donnees-telemetrie.json"
 
+        var adresse: URL { FileManager.default.temporaryDirectory.appending(path: rawValue) }
+    }
+
+    /// Effacées à la déconnexion, avec la lecture gardée (#101).
     static func effacerLesCopies() {
-        for dossier in copies {
-            try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appending(path: dossier))
-        }
+        for copie in Copie.allCases { try? FileManager.default.removeItem(at: copie.adresse) }
     }
 
     /// L'extension d'un nom (« pdf »), vide sans point ou pour un nom qui commence par un point.
