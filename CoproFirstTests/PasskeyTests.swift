@@ -23,7 +23,7 @@ private func defiServi(rpId: String = hote) -> String {
     """#
 }
 
-private let compteServi = #"""
+let compteServiALEntree = #"""
     {"id": 5, "prenom": "Alix", "nom": "Modèle", "email": "alix@example.com",
      "statut": "admin_technique", "role": "admin", "roles": ["admin"], "actif": true,
      "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
@@ -93,17 +93,18 @@ private final class AppareilDeTest: PresentateurPasskey, @unchecked Sendable {
 // MARK: - Où elle s'offre
 
 @Test func laPasskeyNeSOffreQuAuDomaineInscritEtAuContratQuiLaSert() {
-    #expect(PasskeysDeLApp.offertes(residence))
+    #expect(PasskeysDeLApp.voie(residence) == .native)
     var ancienne = residence
     ancienne.versionContrat = VersionContrat.plancher.description
-    #expect(!PasskeysDeLApp.offertes(ancienne), "sous la porte : le bouton ne s'offre pas")
+    #expect(PasskeysDeLApp.voie(ancienne) == .aucune, "sous la porte : le bouton ne s'offre pas")
     var ailleurs = residence
     ailleurs.adresse = URL(string: "https://residence.example.com") ?? ailleurs.adresse
-    #expect(!PasskeysDeLApp.offertes(ailleurs), "un domaine que les droits ne déclarent pas")
+    #expect(PasskeysDeLApp.voie(ailleurs) != .native, "un domaine que les droits ne déclarent pas")
 }
 
 /// Les domaines de l'app et les `webcredentials:` des droits sont la même liste : un domaine
 /// ajouté d'un côté seul offrirait un bouton qu'iOS refuse, ou tairait une passkey possible.
+/// S'y ajoute le domaine du retour du navigateur (#804), où aucune passkey ne se présente.
 @Test func lesDomainesSontCeuxDesDroits() throws {
     let projet = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "project.yml")
@@ -114,7 +115,8 @@ private final class AppareilDeTest: PresentateurPasskey, @unchecked Sendable {
             return String(texte.dropFirst("- webcredentials:".count))
         }
     #expect(!declares.isEmpty, "aucun webcredentials lu : la lecture ne prouve rien")
-    #expect(Set(declares) == PasskeysDeLApp.domaines)
+    #expect(Set(declares) == PasskeysDeLApp.domaines.union([RetourDeConnexion.hote]))
+    #expect(!PasskeysDeLApp.domaines.contains(RetourDeConnexion.hote))
 }
 
 // MARK: - La cérémonie, par le client généré
@@ -122,7 +124,7 @@ private final class AppareilDeTest: PresentateurPasskey, @unchecked Sendable {
 @Test func laPasskeyOuvreLaSessionCommeLeSite() async throws {
     let serveur = ServeurParMethode([
         "POST /auth/passkeys/connexion/defi": (.ok, defiServi()),
-        "POST /auth/passkeys/connexion": (.ok, compteServi),
+        "POST /auth/passkeys/connexion": (.ok, compteServiALEntree),
     ])
     let appareil = AppareilDeTest()
     let service = ServiceAPI(transport: { _ in serveur }, presentateur: appareil)

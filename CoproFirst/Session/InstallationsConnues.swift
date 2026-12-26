@@ -91,13 +91,13 @@ final class InstallationsConnues {
     /// Une résidence rouverte par Face ID ne repasse pas par la découverte : gardée sous un
     /// plancher monté depuis (#473), elle fermerait `sert(.plancher)` — Mes TV, les masquages,
     /// la mesure de la montre — jusqu'à la prochaine découverte (#512). Le reste (nom, logo,
-    /// palette) se relit à la découverte.
+    /// palette) se relit à la découverte (`Installation.reprendreServi`).
     func noterServie(_ servie: Installation, pour installation: Installation) {
-        guard let rang = liste.firstIndex(where: { $0.adresse == installation.adresse }),
-            liste[rang].suspendue != servie.suspendue || liste[rang].versionContrat != servie.versionContrat
-        else { return }
-        liste[rang].suspendue = servie.suspendue
-        liste[rang].versionContrat = servie.versionContrat
+        guard let rang = liste.firstIndex(where: { $0.adresse == installation.adresse }) else { return }
+        var relue = liste[rang]
+        relue.reprendreServi(servie)
+        guard relue != liste[rang] else { return }
+        liste[rang] = relue
         enregistrer()
     }
 

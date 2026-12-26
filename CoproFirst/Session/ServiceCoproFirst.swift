@@ -13,12 +13,16 @@ protocol ServiceCoproFirst: DecouvreInstallation {
     /// POST /auth/login : ouvre la session de cette installation (cookies). Le mot de
     /// passe ne part qu'à un hôte passé par `GardeHote` (#82).
     func connecter(_ hote: HoteConfirme, email: String, motDePasse: String) async throws
-    /// La connexion par passkey s'offre-t-elle à cette installation (`PasskeysDeLApp`, #725) ?
-    func passkeysOffertes(_ installation: Installation) -> Bool
+    /// Par où la passkey se présente à cette installation (`PasskeysDeLApp.voie`, #725, #804).
+    func voieDeLaPasskey(_ installation: Installation) -> VoiePasskey
     /// POST /auth/passkeys/connexion/defi, la passkey présentée par l'appareil, puis POST
     /// /auth/passkeys/connexion : la même session que le mot de passe. Rend l'adresse du
     /// compte entré ; `ErreurPasskey.annulee` quand la personne ferme la feuille.
     func connecterParPasskey(_ installation: Installation) async throws -> String?
+    /// La page de connexion de l'installation, ouverte dans le navigateur du système, puis POST
+    /// /auth/app/session contre le code reçu : la même session que le mot de passe (#804). La
+    /// page ne s'ouvre que chez un hôte passé par `GardeHote`.
+    func connecterParLeNavigateur(_ hote: HoteConfirme) async throws -> CompteEntre
     /// `/.well-known/apple-app-site-association` déclare-t-il l'app (`PreuveAASA`) ?
     func preuve(_ adresse: URL) async -> PreuveHote
     /// Une session gardée au Trousseau pour cette installation ?

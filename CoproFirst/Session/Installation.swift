@@ -35,12 +35,18 @@ struct Installation: Codable, Hashable, Sendable, Identifiable {
     /// (`installation_suspendue` = `1`, clé CALCULÉE par le serveur, Registre R6 #262). Absent
     /// d'une installation qui ne le sert pas, ou d'une résidence retenue avant : non suspendue.
     var suspendue: Bool?
+    /// L'adresse que la résidence DÉCLARE (`site_url`, dérivée par le serveur) : celle de ses
+    /// passkeys, et l'émetteur du code de connexion (#804) — autre que `adresse` quand la
+    /// résidence s'ouvre par un second nom. Absente d'une résidence retenue avant #804.
+    var adresseDeclaree: String?
+    /// La démonstration (`mode_demo` = `1`) : le serveur y ferme la connexion par passkey (#804).
+    var demonstration: Bool?
 
     init(
         adresse: URL, nom: String, aUnLogo: Bool, codePalette: String? = nil,
         ordrePages: [String]? = nil, surchargesPages: [String: SurchargePage]? = nil,
         versionContrat: String? = nil, aUnLogoSombre: Bool? = nil, operateurParExploitant: Bool? = nil,
-        suspendue: Bool? = nil
+        suspendue: Bool? = nil, adresseDeclaree: String? = nil, demonstration: Bool? = nil
     ) {
         self.adresse = adresse
         self.nom = nom
@@ -52,6 +58,17 @@ struct Installation: Codable, Hashable, Sendable, Identifiable {
         self.aUnLogoSombre = aUnLogoSombre
         self.operateurParExploitant = operateurParExploitant
         self.suspendue = suspendue
+        self.adresseDeclaree = adresseDeclaree
+        self.demonstration = demonstration
+    }
+
+    /// Ce que GET /config redit à chaque relecture, sans repasser par la découverte : la
+    /// suspension (#262), le contrat (#512), l'adresse déclarée et la démonstration (#804).
+    mutating func reprendreServi(_ servie: Installation) {
+        suspendue = servie.suspendue
+        versionContrat = servie.versionContrat
+        adresseDeclaree = servie.adresseDeclaree
+        demonstration = servie.demonstration
     }
 
     var id: URL { adresse }
@@ -113,7 +130,8 @@ extension Installation {
             surchargesPages: surcharges, versionContrat: cles["version_contrat"],
             aUnLogoSombre: !(cles["site_logo_sombre"] ?? "").isEmpty,
             operateurParExploitant: cles["operateur_par_exploitant"] == "1",
-            suspendue: cles["installation_suspendue"]?.trimmingCharacters(in: .whitespaces) == "1")
+            suspendue: cles["installation_suspendue"]?.trimmingCharacters(in: .whitespaces) == "1",
+            adresseDeclaree: cles["site_url"], demonstration: cles["mode_demo"] == "1")
     }
 }
 

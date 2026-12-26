@@ -72,6 +72,8 @@ struct RenouvelerSurRefus: ClientMiddleware {
         Operations.PostAuthLogin.id, Operations.PostAuthRefresh.id,
         // Les deux routes publiques de la passkey (#725) : un 401 y dit une passkey refusée.
         Operations.PostAuthPasskeysConnexionDefi.id, Operations.PostAuthPasskeysConnexion.id,
+        // Le code du navigateur (#804) part UNE fois : présenté deux fois, il ferme la session ouverte.
+        Operations.PostAuthAppSession.id,
     ]
 
     func intercept(

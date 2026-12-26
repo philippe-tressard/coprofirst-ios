@@ -10,11 +10,11 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     /// Une résidence inventée, à sa palette (bouteille), avec la barre par défaut du site.
     static let residence = Installation(
         adresse: URL(string: "https://tilleuls.example.com")!, nom: "Résidence Les Tilleuls", aUnLogo: false,
-        codePalette: "bouteille", versionContrat: VersionContrat.plancher.description)
+        codePalette: "bouteille", versionContrat: VersionContrat.plancher.description, demonstration: false)
     /// La démonstration, telle que la simule l'app (sans requête) — au contrat qu'elle sert.
     static let demo = Installation(
         adresse: URL(string: "https://demo.coprofirst.fr")!, nom: "Résidence Les Glycines", aUnLogo: false,
-        versionContrat: VersionContrat.plancher.description)
+        versionContrat: VersionContrat.plancher.description, demonstration: true)
 
     /// La résidence que sert la découverte (GET /config simulé) : `residence`, ou celle
     /// qu'un argument de lancement a changée (`-logo-residence`, #70).
@@ -84,6 +84,8 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     /// Ce que présente l'appareil simulé (`-passkey reussie|annulee|refusee`, #725) ; `nil` :
     /// la connexion par passkey ne s'offre pas.
     var passkeySimulee: IssuePasskeySimulee?
+    /// La résidence hors des domaines de l'app : sa passkey passe par le navigateur (#804).
+    var passkeyParNavigateur = false
 
     /// Les adresses qui ont reçu un mot de passe, dans l'ordre (#82).
     var adressesAyantRecuUnMotDePasse: [URL] { verrou.withLock { motsDePasseRecus } }

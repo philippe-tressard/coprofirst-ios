@@ -35,4 +35,8 @@ enum CheminDuSite {
     /// `routes/auth/inscription` et `routes/auth/mot-de-passe-oublie` (#822).
     static let inscription = "/auth/inscription"
     static let motDePasseOublie = "/auth/mot-de-passe-oublie"
+
+    /// La page qui présente la passkey pour l'app, hors du menu : la route du site,
+    /// `routes/auth/connexion-app` (coprofirst#3905, #804).
+    static let connexionApp = "/auth/connexion-app"
 }

@@ -6894,22 +6894,22 @@
         }
       }
     },
-    "Erreur de chargement des baux" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Error loading the leases"
-          }
-        }
-      }
-    },
     "Erreur de chargement" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading error"
+          }
+        }
+      }
+    },
+    "Erreur de chargement des baux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error loading the leases"
           }
         }
       }
@@ -8594,6 +8594,16 @@
         }
       }
     },
+    "La demande a expiré. Recommencez la connexion." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request has expired. Start signing in again."
+          }
+        }
+      }
+    },
     "La fiche complète d'une personne ou d'un lot : identité, lots, baux, mandats, badges, dossiers, participation — et ce qui reste à vérifier. La recherche combine ses filtres : bâtiment, étage, nature du lot, lien, bail, badge." : {
       "localizations" : {
         "en" : {
@@ -8710,6 +8720,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders to the managing agent, co-owners' council / managing agent meetings and their minutes, the assistant's summaries, merging linked cases, PDF export and the contractors' overview are done on the website."
+          }
+        }
+      }
+    },
+    "La réponse reçue ne vient pas de cette résidence : la connexion est refusée. Recommencez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The response received does not come from this residence: sign-in is refused. Start again."
           }
         }
       }
@@ -9634,6 +9654,16 @@
         }
       }
     },
+    "Les passkeys de cette résidence se présentent à son adresse principale, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This residence's passkeys are presented at its main address, %@."
+          }
+        }
+      }
+    },
     "Les passkeys s’ajoutent et se retirent sur le site de la résidence, après vous y être connecté." : {
       "localizations" : {
         "en" : {
@@ -10480,6 +10510,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Messages"
+          }
+        }
+      }
+    },
+    "Mettez à jour iOS pour vous connecter avec une passkey." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update iOS to sign in with a passkey."
           }
         }
       }
@@ -12055,6 +12095,16 @@
         }
       }
     },
+    "Passer à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to %@"
+          }
+        }
+      }
+    },
     "Passkeys" : {
       "localizations" : {
         "en" : {
@@ -12511,6 +12561,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To show your alerts, the Feed and the Community, enter this code in the CoproFirst app on your iPhone: Profile, then “My TVs”. Or on the website, in your profile."
+          }
+        }
+      }
+    },
+    "Pour s'y connecter avec une passkey, cette résidence doit être mise à jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To sign in with a passkey, this residence must be updated."
           }
         }
       }
@@ -16607,6 +16667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your password, to confirm"
+          }
+        }
+      }
+    },
+    "Votre passkey va être demandée par la page de :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your passkey will be requested by the page of:"
           }
         }
       }

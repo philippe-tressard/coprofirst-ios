@@ -5,20 +5,21 @@
 import Foundation
 import Testing
 
-/// L'administrateur sans passkey (#742) : le drapeau servi au-dessus du plancher, la porte
+/// L'administrateur sans passkey (#742) : le drapeau servi, la porte
 /// qu'il ferme, et la relecture du compte qui la lève.
 @Suite struct PasskeyAEnregistrerTests {
-    @Test func leDrapeauSeRelitDansLeCorpsServi() {
-        #expect(PasskeyAEnregistrer.lu(corps: Data(FixturesCompte.sansPasskey.utf8)) == true)
-        #expect(PasskeyAEnregistrer.lu(corps: Data(FixturesCompte.avecPasskey.utf8)) == false)
+    @Test func leDrapeauSeLitDansLeCompteServi() throws {
+        #expect(try #require(FixturesCompte.lu(FixturesCompte.sansPasskey)).porte == .passkey)
+        #expect(try #require(FixturesCompte.lu(FixturesCompte.avecPasskey)).porte == nil)
     }
 
-    /// Absent (installation antérieure à v4.17.0), illisible ou sans corps : aucune porte.
-    @Test func unDrapeauNonServiNeFermeRien() {
-        #expect(PasskeyAEnregistrer.lu(corps: Data(#"{"id": 11}"#.utf8)) == nil)
-        #expect(PasskeyAEnregistrer.lu(corps: Data(#"{"passkey_a_enregistrer": "oui"}"#.utf8)) == nil)
-        #expect(PasskeyAEnregistrer.lu(corps: Data("pas du JSON".utf8)) == nil)
-        #expect(PasskeyAEnregistrer.lu(corps: nil) == nil)
+    /// Absent (installation antérieure à v4.17.0) : le compte se lit, aucune porte.
+    @Test func unDrapeauNonServiNeFermeRien() throws {
+        let sans = FixturesCompte.avecPasskey
+            .replacingOccurrences(of: #""passkey_a_enregistrer": false"#, with: #""langue": null"#)
+        let compte = try #require(FixturesCompte.lu(sans))
+        #expect(compte.passkeyAEnregistrer == nil)
+        #expect(compte.porte == nil)
     }
 
     /// Le mot de passe temporaire passe devant : le serveur admet son changement d'abord.

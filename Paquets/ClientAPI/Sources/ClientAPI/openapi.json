@@ -5300,6 +5300,27 @@
         "title": "CleUpdate",
         "type": "object"
       },
+      "CodeAEchanger": {
+        "properties": {
+          "code": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "code_verifier": {
+            "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+            "title": "Code Verifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "code_verifier"
+        ],
+        "title": "CodeAEchanger",
+        "type": "object"
+      },
       "ColonneDeLot": {
         "description": "Une colonne du tableau : un de mes lots qui contribue à au moins une clé.",
         "properties": {
@@ -23795,6 +23816,16 @@
             "title": "Opt Out Telemetrie",
             "type": "boolean"
           },
+          "passkey_a_enregistrer": {
+            "default": false,
+            "title": "Passkey A Enregistrer",
+            "type": "boolean"
+          },
+          "passkey_exigee": {
+            "default": false,
+            "title": "Passkey Exigee",
+            "type": "boolean"
+          },
           "photo_url": {
             "title": "Photo Url",
             "type": [
@@ -23852,6 +23883,11 @@
             "default": "essentielle",
             "title": "Saisie Affaire Effective",
             "type": "string"
+          },
+          "sans_mot_de_passe": {
+            "default": false,
+            "title": "Sans Mot De Passe",
+            "type": "boolean"
           },
           "societe": {
             "title": "Societe",
@@ -31048,6 +31084,48 @@
         "summary": "Assistant Disponible",
         "tags": [
           "assistant"
+        ]
+      }
+    },
+    "/auth/app/session": {
+      "post": {
+        "description": "Ouvre la session de l'app contre le code — la même que `POST /auth/login`.",
+        "operationId": "post_auth_app_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAEchanger"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ouvrir La Session De L App",
+        "tags": [
+          "auth"
         ]
       }
     },

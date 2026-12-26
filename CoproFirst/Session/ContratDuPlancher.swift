@@ -23,6 +23,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : le message de bienvenue d'un locataire, publié par le conseil — servi depuis v4.27.0 (contrat 3.38.0).
     static let bienvenue = VersionContrat(3, 38, 0)
 
+    /// Au-dessus du plancher : la connexion de l'app par le navigateur — servi depuis v4.45.0 (contrat 4.20.0).
+    static let connexionApp = VersionContrat(4, 20, 0)
+
     /// Au-dessus du plancher : les fiches des personnes et des lots, au conseil — servi depuis v4.30.0 (contrat 4.4.0).
     static let fiches = VersionContrat(4, 4, 0)
 

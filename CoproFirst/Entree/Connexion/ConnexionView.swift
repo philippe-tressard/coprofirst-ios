@@ -22,6 +22,9 @@ struct ConnexionView: View {
     /// L'adresse lue dans un QR ou venue d'un lien (#18), et d'où : elle se confirme
     /// toujours avant le mot de passe (#82). Une autre adresse retombe sur la saisie.
     @State private var adresseAConfirmer: (adresse: URL, origine: OrigineAdresse)?
+    /// L'hôte confirmé pour la passkey : la page ne s'ouvre qu'une fois la feuille partie (#804).
+    @State private var passkeyConfirmee = false
+    @State private var reprisePasskey = 0
     @FocusState private var champ: Champ?
     #if DEBUG
     @State private var trace = TraceDuFocus()
@@ -109,12 +112,7 @@ struct ConnexionView: View {
                 .disabled(parcours.reconnue == nil || email.isEmpty || motDePasse.isEmpty || enCours)
                 .accessibilityIdentifier("connexion.valider")
                 .id(Self.ancreValider)
-                if let installation = parcours.reconnue, parcours.service.passkeysOffertes(installation) {
-                    EntreeParPasskey(installation: installation, occupe: enCours) { email in
-                        await entrer(installation, email: email)
-                    }
-                    .transition(.opacity)
-                }
+                if let installation = parcours.reconnue { entreeParPasskey(installation) }
                 HStack(spacing: 4) {
                     Text("Pas encore de compte ?").foregroundStyle(palette.textMuted)
                     Button("Demander l'accès") { parcours.ouvrirSurLeSite(CheminDuSite.inscription) }
@@ -141,9 +139,14 @@ struct ConnexionView: View {
             }
             .feuilleACrans()
         }
-        .sheet(item: hoteAConfirmer) { installation in
-            ConfirmationHoteFeuille(installation: installation) { Task { await seConnecter() } }
-                .presentationDragIndicator(.visible)
+        .sheet(item: hoteAConfirmer, onDismiss: reprendreLaPasskey) { installation in
+            ConfirmationHoteFeuille(installation: installation) {
+                switch parcours.garde.geste {
+                case .motDePasse: Task { await seConnecter() }
+                case .passkey: passkeyConfirmee = true
+                }
+            }
+            .presentationDragIndicator(.visible)
         }
         .sensoryFeedback(.success, trigger: reussite)
         .sensoryFeedback(.success, trigger: parcours.reconnue?.id) { _, nouvelle in nouvelle != nil }
@@ -260,11 +263,10 @@ struct ConnexionView: View {
         enCours = true
         defer { enCours = false }
         do {
-            let origine = adresseAConfirmer.flatMap { $0.adresse == installation.adresse ? $0.origine : nil } ?? .saisie
             // Un hôte jamais vu : rien ne part, la garde ouvre l'écran de confirmation.
             guard
                 try await parcours.garde.connecter(
-                    installation, origine: origine, email: email, motDePasse: motDePasse)
+                    installation, origine: origine(installation), email: email, motDePasse: motDePasse)
             else { return }
             motDePasse = ""
             await entrer(installation, email: email)
@@ -316,19 +318,49 @@ private struct AideDemo: View {
 }
 
 extension ConnexionView {
+    @ViewBuilder
+    private func entreeParPasskey(_ installation: Installation) -> some View {
+        let voie = parcours.service.voieDeLaPasskey(installation)
+        if voie != .aucune {
+            EntreeParPasskey(
+                installation: installation, voie: voie, origine: origine(installation), occupe: enCours,
+                reprise: reprisePasskey
+            ) { adresse in
+                // L'adresse vient du serveur, pas de la personne : elle se confirmera (#82).
+                adresseAConfirmer = (adresse, .lien)
+                saisieResidence = AdresseInstallation.enSaisie(adresse)
+            } entrer: { email in
+                await entrer(installation, email: email)
+            }
+            .transition(.opacity)
+        }
+    }
+
+    private func origine(_ installation: Installation) -> OrigineAdresse {
+        adresseAConfirmer.flatMap { $0.adresse == installation.adresse ? $0.origine : nil } ?? .saisie
+    }
+
+    private func reprendreLaPasskey() {
+        guard passkeyConfirmee else { return }
+        passkeyConfirmee = false
+        reprisePasskey += 1
+    }
+
     /// Une résidence CONNUE garde le contrat de sa dernière ouverture : d'avant la passkey,
     /// elle n'offrirait pas « Se connecter avec une passkey » à l'administrateur qui en a
-    /// besoin pour entrer (#725). À un domaine où l'app la présente, GET /config se relit.
+    /// besoin pour entrer (#725). GET /config se relit, tant que la passkey ne s'offre pas (#804) ;
+    /// une résidence jamais vue, elle, sort de la découverte.
     private func relirePourLaPasskey() async {
         guard let installation = parcours.reconnue, reseau.enLigne,
             !parcours.service.passkeysOffertes(installation),
-            PasskeysDeLApp.domaines.contains(installation.hote.lowercased()),
+            parcours.connues.liste.contains(where: { $0.adresse == installation.adresse }),
             let servie = try? await parcours.service.decouvrir(installation.adresse),
             parcours.reconnue?.adresse == installation.adresse
         else { return }
         parcours.connues.noterServie(servie, pour: installation)
         var relue = installation
-        relue.versionContrat = servie.versionContrat
+        relue.reprendreServi(servie)
+        guard relue != installation else { return }
         withAnimation(.snappy) { parcours.reconnue = relue }
     }
 }

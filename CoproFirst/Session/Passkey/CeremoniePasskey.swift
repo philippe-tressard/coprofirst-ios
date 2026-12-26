@@ -97,6 +97,10 @@ enum ErreurPasskey: Error, Equatable, Sendable {
     case autreDomaine
     /// L'appareil n'a rien pu présenter : domaine non associé à l'app, défi illisible.
     case impossible
+    /// Le navigateur a rendu une réponse qui n'est pas celle de cette demande (#804).
+    case retourRefuse
+    /// La demande faite au navigateur a trop vieilli (#804).
+    case expiree
 
     /// `nil` pour une annulation : l'écran reste tel qu'il était.
     var phrase: String? {
@@ -104,6 +108,8 @@ enum ErreurPasskey: Error, Equatable, Sendable {
         case .annulee: nil
         case .autreDomaine: TextesPasskey.autreDomaine
         case .impossible: TextesPasskey.impossible
+        case .retourRefuse: TextesPasskey.retourRefuse
+        case .expiree: TextesPasskey.expiree
         }
     }
 }
@@ -119,4 +125,18 @@ enum TextesPasskey {
         // swiftlint:disable:next line_length
         Langue.texte("Cet appareil n'a pas pu présenter de passkey pour cette résidence. Réessayez, ou connectez-vous sur le site.")
     }
+    static var retourRefuse: String {
+        Langue.texte("La réponse reçue ne vient pas de cette résidence : la connexion est refusée. Recommencez.")
+    }
+    static var expiree: String { Langue.texte("La demande a expiré. Recommencez la connexion.") }
+    static var iosAMettreAJour: String {
+        Langue.texte("Mettez à jour iOS pour vous connecter avec une passkey.")
+    }
+    static var residenceAMettreAJour: String {
+        Langue.texte("Pour s'y connecter avec une passkey, cette résidence doit être mise à jour.")
+    }
+    static func autreNom(_ hote: String) -> String {
+        Langue.texte("Les passkeys de cette résidence se présentent à son adresse principale, \(hote).")
+    }
+    static func passerA(_ hote: String) -> String { Langue.texte("Passer à \(hote)") }
 }

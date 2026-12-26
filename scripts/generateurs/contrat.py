@@ -125,6 +125,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
                      "/bailleur/baux/{bail_id}/commentaires", "/bailleur/arrivants/{bail_id}/commentaires",
                      "/bailleur/mes-locations/{bail_id}/commentaires", "/bailleur/lots-rendus",
                      "/bailleur/lots-rendus-du-conseil", "/bailleur/mes-lots-rendus")),
+    # La connexion par la page du site, ouverte dans le navigateur du système (coprofirst#3905, #804) : la
+    # passkey sur TOUTE installation. Les deux autres routes (`/auth/app/defi`, `/code`) sont à la page seule.
+    "connexionApp": ("v4.45.0", "la connexion de l'app par le navigateur", ("/auth/app/session",)),
 }
 
 
@@ -136,6 +139,8 @@ SCHEMAS_COMPLETES: dict[str, str] = {
     "LotRead": "le lot d'une fiche du conseil ; `nom_courant` et `designation_reglement` (contrat 4.1.0, "
                "coprofirst#3959, #761) s'ajoutent à celui de Mes lots",
     "GesteBailOut": "une ligne de l'historique d'un bail ; `commentaire` (contrat 4.18.0, coprofirst#4055, #820)",
+    "UserRead": "le compte que rend la connexion par le navigateur (#804) ; `passkey_a_enregistrer` (contrat 3.25.0, "
+                "coprofirst#3823, #742), `passkey_exigee` et `sans_mot_de_passe` s'ajoutent à celui de GET /auth/me",
 }
 
 

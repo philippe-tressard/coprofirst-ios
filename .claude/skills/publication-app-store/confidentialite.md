@@ -221,6 +221,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postAuthRefresh` | `UserID` |
 | `postAuthPasskeysConnexionDefi` | — |
 | `postAuthPasskeysConnexion` | `UserID` `OtherDataTypes` |
+| `postAuthAppSession` | `UserID` `OtherDataTypes` |
 | `postAuthLogout` | — |
 | `postAuthChangePassword` | `OtherDataTypes` |
 | `patchAuthMe` | `Name` `EmailAddress` `PhoneNumber` `OtherDataTypes` |
@@ -332,9 +333,9 @@ contrôle.
 | `Charts` | Apple (iOS) | graphiques, dessinés sur l'appareil |
 | `Security` | Apple (iOS) | le Trousseau |
 | `LocalAuthentication` | Apple (iOS) | Face ID, vérifié par iOS |
-| `AuthenticationServices` | Apple (iOS) | la passkey présentée à la connexion (#725) : iOS la garde et la signe, l'app ne voit ni la clé ni le visage |
+| `AuthenticationServices` | Apple (iOS) | la passkey présentée à la connexion (#725) : iOS la garde et la signe, l'app ne voit ni la clé ni le visage ; hors des domaines de l'app (#804), la page de connexion de la résidence dans le navigateur du système, en session éphémère : l'app n'en reçoit qu'un code de 60 secondes, par une adresse de `coprofirst.fr` qu'iOS lui livre sans la charger |
 | `Network` | Apple (iOS) | savoir si l'appareil est en ligne |
-| `CryptoKit` | Apple (iOS) | nommer le dossier d'une lecture gardée par l'empreinte de son hôte, sur l'appareil |
+| `CryptoKit` | Apple (iOS) | nommer le dossier d'une lecture gardée par l'empreinte de son hôte, sur l'appareil ; condenser le secret d'une demande de connexion (#804), gardé en mémoire |
 | `UserNotifications` | Apple (iOS) | autorisation et réception des notifications |
 | `WatchKit` | Apple (watchOS) | le rafraîchissement d'arrière-plan de l'app montre |
 | `WidgetKit` | Apple (watchOS) | le widget de la montre (pile et cadran), et sa relecture |

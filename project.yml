@@ -124,6 +124,10 @@ targets:
           # que l'AASA servi déclare `webcredentials` (coprofirst#3904). Pas la démo : le
           # serveur y suspend les passkeys.
           - webcredentials:5hostachy.fr
+          # Le retour de la connexion par le navigateur (#804) : iOS ne livre
+          # `https://coprofirst.fr/app/retour` qu'à une app associée à ce domaine. Aucune passkey
+          # ne s'y présente (`RetourDeConnexion.hote`) ; pas d'`applinks:`, que rien n'exige.
+          - webcredentials:coprofirst.fr
     settings:
       base:
         # FIGÉ le 01/11/2026 : c'est un contrat — liens universels

@@ -235,9 +235,9 @@ Un compte au mot de passe temporaire (les deux comptes initiaux d'une installati
 `mot_de_passe_a_changer`, #377) n'ouvre que « Choisir votre mot de passe » et la
 déconnexion ; choisi, la résidence s'ouvre. Un administrateur sans passkey (#742) n'ouvre que
 « Enregistrer votre passkey » : le site, dans l'app ; la page fermée, le compte relu ouvre la résidence. À la connexion, le compte se lit avant que la
-résidence s'ouvre (#405) : la porte vient seule, et la barre est celle du compte dès
-l'arrivée. « Se connecter avec une passkey » ouvre la même session, comme le site (#725), là où
-les droits déclarent le domaine (`PasskeysDeLApp`) ; l'AASA doit le permettre (coprofirst#3904).
+résidence s'ouvre (#405) : la porte vient seule, et la barre est celle du compte dès l'arrivée.
+« Se connecter avec une passkey » ouvre la même session, comme le site (#725) : dans l'app là où les droits déclarent
+le domaine (`PasskeysDeLApp`, coprofirst#3904), par le navigateur ailleurs (#804, dès le contrat 4.20.0 et iOS 26).
 « Nouveau dossier » et « Modifier le dossier » se composent selon la saisie réglée au
 Profil pour le compte, Essentielle ou Complète, comme sur le site.
 Pendant la saisie, la résidence dit ce qu'elle en fera, à mesure qu'on écrit

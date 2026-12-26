@@ -17,14 +17,27 @@ enum IssuePasskeySimulee: String, Sendable {
 /// La connexion par passkey simulée : sans feuille du système ni requête, à la forme du
 /// service réel — la même porte de version, les mêmes erreurs.
 extension ServiceSimule {
-    func passkeysOffertes(_ installation: Installation) -> Bool {
-        installation.sert(.passkeys) && passkeySimulee != nil
+    /// La règle RÉELLE, la résidence simulée inscrite aux droits — sauf `-passkey-par-navigateur`.
+    func voieDeLaPasskey(_ installation: Installation) -> VoiePasskey {
+        guard passkeySimulee != nil else { return .aucune }
+        return PasskeysDeLApp.voie(installation, domaines: passkeyParNavigateur ? [] : [installation.hote])
     }
 
     func connecterParPasskey(_ installation: Installation) async throws -> String? {
-        guard passkeysOffertes(installation), let issue = passkeySimulee else { throw ErreurPasskey.impossible }
+        guard voieDeLaPasskey(installation) == .native else { throw ErreurPasskey.impossible }
+        return try await presenterLaPasskey(installation)
+    }
+
+    func connecterParLeNavigateur(_ hote: HoteConfirme) async throws -> CompteEntre {
+        guard voieDeLaPasskey(hote.installation) == .navigateur else { throw ErreurPasskey.impossible }
+        return CompteEntre(email: try await presenterLaPasskey(hote.installation))
+    }
+
+    /// Ce que la personne fait de la feuille d'iOS, ou de la page du navigateur.
+    private func presenterLaPasskey(_ installation: Installation) async throws -> String {
         try await Task.sleep(for: .milliseconds(300))
-        switch issue {
+        switch passkeySimulee {
+        case nil: throw ErreurPasskey.impossible
         case .annulee: throw ErreurPasskey.annulee
         case .refusee: throw ErreurService.refus(.init(phrase: "Passkey non reconnue."))
         case .reussie:
@@ -35,17 +48,17 @@ extension ServiceSimule {
 }
 
 /// La passkey à enregistrer simulée (#742) : le compte servi est celui de la fixture, relu par
-/// le MÊME branchement que le service réel (`PasskeyAEnregistrer.lu`).
+/// le MÊME branchement que le service réel (`FixturesCompte.lu`).
 extension ServiceSimule {
     /// `-compte passkey-a-enregistrer` : un administrateur inscrit depuis v4.17.0, sans passkey.
     func exigerLaPasskey() {
         profilSimule.roles.append("admin")
-        profilSimule.passkeyAEnregistrer = PasskeyAEnregistrer.lu(corps: Data(FixturesCompte.sansPasskey.utf8))
+        profilSimule.passkeyAEnregistrer = FixturesCompte.lu(FixturesCompte.sansPasskey)?.passkeyAEnregistrer
     }
 
     /// La passkey enregistrée sur le site simulé : le compte relu ne porte plus le drapeau.
     func enregistrerLaPasskeySurLeSite() {
-        profilSimule.passkeyAEnregistrer = PasskeyAEnregistrer.lu(corps: Data(FixturesCompte.avecPasskey.utf8))
+        profilSimule.passkeyAEnregistrer = FixturesCompte.lu(FixturesCompte.avecPasskey)?.passkeyAEnregistrer
     }
 }
 #endif
