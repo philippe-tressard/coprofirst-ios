@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bilan_tests_ui import DEBUT_TEST  # noqa: E402  (le même repère de début de test)
+from echauffement import CLASSE as ECHAUFFEMENT  # noqa: E402  (#808)
 
 #: Le message de xcodebuild quand le runner ne s'initialise pas ; sa cause suit.
 RATE = "The test runner failed to initialize for UI testing"
@@ -36,7 +37,8 @@ CAUSE = re.compile(re.escape(RATE) + r"\. \(Underlying Error: (?P<cause>[^)]*)\)
 LANCE = re.compile(r"\bt =\s+\S+s\s+Launch fr\.coprofirst\.app\b")
 ETAPE = re.compile(r"\bt =\s+\S+s\s+(?P<etape>\S.*)$", re.MULTILINE)
 LANCEMENT_EXPIRE = "Timed out while launching application"
-PASSE = re.compile(r"Test Case '-\[\w+\.\w+ \w+\]' passed")
+#: Sauf l'échauffement, dit « passed » même quand il n'a pas pu lancer l'app (échec attendu, #808).
+PASSE = re.compile(rf"Test Case '-\[\w+\.(?!{ECHAUFFEMENT} )\w+ \w+\]' passed")
 #: Le message de `scripts/borne.py --silence` : un passage coupé au silence (#457).
 MUET = "xcodebuild — muet depuis"
 
@@ -124,7 +126,12 @@ def autotest() -> int:
     premier = LANCEMENT_REEL.split("Test Case '-[CoproFirstUITests.DelegationsCSUITests testLesDelegations")[0]
     if demarrage(premier)[0] != 0:
         rates.append("un seul test, son lancement expiré : rejoué")
+    # #808 : l'échauffement qui n'a pas lancé l'app est dit « passed » ; il n'empêche pas ce rejeu.
+    chauffe = premier.replace("DelegationsCSUITests", ECHAUFFEMENT).replace("' failed (", "' passed (")
+    if demarrage(chauffe + LANCEMENT_REEL)[0] != 0:
+        rates.append("l'app jamais lancée, échauffement compris : rejoué")
     vus = {
+        "l'échauffement a lancé l'app": chauffe.replace("    t =    63.33s Tear Down", "    t =    63.33s Tap") + LANCEMENT_REEL,
         "une étape après le lancement": LANCEMENT_REEL.replace(
             "Launch fr.coprofirst.app\n2026-12-12 20:59:37", "Launch fr.coprofirst.app\n    t =     9.00s Tap\n2026"),
         "un test passé": DEBUT + "Test Case '-[CoproFirstUITests.AccesUITests testA]' passed (1.0 seconds).\n"
