@@ -9,8 +9,6 @@ struct HistoriqueSousUnBail: View {
     let historiques: HistoriquesDesBaux
     /// Les badges affichés au-dessus : en déplacer un écrit une ligne ici.
     var badges: [AccesDuBail]?
-    /// Monte à chaque geste sur les badges, même quand la résidence ne les sert pas sous le bail.
-    var version = 0
     /// Les commentaires laissés d'ici sur ce bail (#820) : l'historique s'ouvre et se relit.
     var commentaires = 0
 

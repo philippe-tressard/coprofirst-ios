@@ -119,7 +119,7 @@ struct BlocDeBail<Details: View>: View {
             if let historique {
                 HistoriqueSousUnBail(
                     bail: bail, historiques: historique, badges: badges,
-                    version: confies?.badges.version ?? 0, commentaires: retours?.etat.commentes[bail.id] ?? 0)
+                    commentaires: retours?.etat.commentes[bail.id] ?? 0)
             }
             if let retours { CommenterCeBail(bail: bail.id, lot: lot?.intitule, retours: retours) }
             if let retours, bail.enCours, let lot { RendreCeLot(lot: lot.id, nom: lot.intitule, retours: retours) }

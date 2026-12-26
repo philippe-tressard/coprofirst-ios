@@ -10,6 +10,8 @@ import Foundation
 /// service réel, et jugé contre le contrat par `scripts/verifier-fixtures.py`. La phrase sous le champ est celle
 /// que coprofirst sert (coprofirst#4131), au-dessus du plancher.
 enum FixturesReglement {
+    typealias Reponse = ReponseSimulee
+
     // swiftlint:disable line_length
     static let etat = #"""
         {"disponible": true, "texte_disponible": true, "lien_reglement": null,
