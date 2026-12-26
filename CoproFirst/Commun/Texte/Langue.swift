@@ -58,7 +58,7 @@ enum Langue: String, CaseIterable, Sendable {
 
     /// Le drapeau qui précède le nom au Profil (décision de Philippe, 10/12/2026) : décoratif,
     /// VoiceOver ne lit que le nom. L'anglais prend celui du Royaume-Uni, la variante servie
-    /// (`locale` en-GB). « Automatique » a le globe (`ChoixLangue.signe`, #546).
+    /// (`locale` en-GB). « Automatique » n'en a pas (`ChoixLangue.segment`, #815).
     var drapeau: String {
         switch self {
         case .fr: "🇫🇷"  // langue : un drapeau, rien à traduire

@@ -119,7 +119,7 @@ struct CadreDeFiche<Pastilles: View, Sections: View>: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(TextesFiches.pied(le: .now, deSoi: deSoi))
-                Text(deSoi ? TextesFiches.planSurLeSite : TextesFiches.surLeSite)
+                if !deSoi { Text(TextesFiches.surLeSite) }
             }
             .font(.footnote)
             .foregroundStyle(palette.textMuted)

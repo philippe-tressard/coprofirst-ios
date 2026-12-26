@@ -69,8 +69,9 @@ enum TextesPortePasskey {
     }
 }
 
-/// La page du site ; sous l'API simulée, un site simulé qui enregistre la passkey sans réseau.
-private struct SiteDeLaPasskey: View {
+/// La page du site où une passkey s'enregistre (la porte, et Profil › Sécurité, #814) ; sous l'API
+/// simulée, un site simulé qui l'enregistre sans réseau.
+struct SiteDeLaPasskey: View {
     let url: URL
     @Environment(Parcours.self) private var parcours
 
