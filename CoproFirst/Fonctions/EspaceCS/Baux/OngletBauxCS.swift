@@ -9,7 +9,8 @@ import SwiftUI
 ///
 /// La liste est celle de Mes lots (`ListeDesBaux`), avec les gestes du conseil : enregistrer un
 /// arrivant, corriger un bail, le terminer (#723) — derrière la porte `.arrivants` —, accueillir une personne
-/// (#760, porte `.bienvenue`), relire ce qui s'est fait d'un bail (#767, porte `.historiqueDuBail`). Au-dessous, tous
+/// (#760, porte `.bienvenue`), relire ce qui s'est fait d'un bail (#767, porte `.historiqueDuBail`), et y laisser
+/// un commentaire (#820, porte `.retourDeLot`). Au-dessous, tous
 /// les baux en lecture, ce que Mon lot montrait au conseil d'une telle résidence.
 struct OngletBauxCS: OngletDePage {
     let contexte: ContexteOnglet
@@ -17,6 +18,7 @@ struct OngletBauxCS: OngletDePage {
     @State private var erreur: String?
     @State private var feuille: FeuilleBail?
     @State private var badges = BadgesDesBaux()
+    @State private var commentaires = EtatDesRetours()
     @Environment(\.palette) private var palette
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
@@ -32,6 +34,7 @@ struct OngletBauxCS: OngletDePage {
             .sheet(item: $feuille, onDismiss: feuilleFermee, content: { quoi in
                 if let arrivants { feuilleDe(quoi, arrivants).feuilleACrans(pleine: quoi.pleine) }
             })
+            .gestesDeRetour(retours) { await charger() }
     }
 
     private var arrivants: (any ServiceArrivants)? { contexte.service as? any ServiceArrivants }
@@ -41,6 +44,13 @@ struct OngletBauxCS: OngletDePage {
         BadgesSousLesBaux(
             contexte.service, badges: badges, tenusPar: .conseil, dans: contexte.installation, avis: contexte.avis
         ) { feuille = .acces($0) }
+    }
+
+    /// Commenter un bail, et les lots rendus sans bail aux Archives (#820, contrat 4.18.0).
+    private var retours: RetoursDeLots? {
+        RetoursDeLots(
+            contexte.service, etat: commentaires, tenusPar: .conseil, dans: contexte.installation,
+            avis: contexte.avis)
     }
 
     @ViewBuilder private var contenu: some View {
@@ -55,7 +65,7 @@ struct OngletBauxCS: OngletDePage {
                     : nil,
                 historique: HistoriquesDesBaux(contexte.service, vusPar: .conseil, dans: contexte.installation)
                     .map(HistoriqueSousLeBail.duBail),
-                badges: accesDesBaux)
+                badges: accesDesBaux, retours: retours)
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
         } else {
@@ -113,6 +123,7 @@ struct OngletBauxCS: OngletDePage {
 
     /// Un échec garde la liste d'avant : la phrase ne remplace l'écran que s'il n'avait rien.
     private func charger() async {
+        commentaires.relireLesRendus()
         do {
             lu = try await LectureBauxCS.lire(contexte.installation, avec: contexte.service)
             erreur = nil

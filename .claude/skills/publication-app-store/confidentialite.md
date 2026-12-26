@@ -291,6 +291,11 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postBailleurArrivantsBailIdRemettreAcces` | — |
 | `postBailleurArrivantsBailIdRendreAcces` | — |
 | `postBailleurArrivantsBailIdBienvenue` | — |
+| `postBailleurArrivantsBailIdCommentaires` | `OtherUserContent` |
+| `postBailleurBauxBailIdCommentaires` | `OtherUserContent` |
+| `postBailleurMesLocationsBailIdCommentaires` | `OtherUserContent` |
+| `postBailleurMesLotsLouesLotIdRendre` | `OtherUserContent` |
+| `postBailleurLotsLotIdLocatairesLocataireIdRetirer` | `OtherUserContent` |
 | `postDelegations` | `OtherUserContent` |
 | `postDelegationsDelegationIdAccepter` | — |
 | `postDelegationsDelegationIdRevoquer` | — |

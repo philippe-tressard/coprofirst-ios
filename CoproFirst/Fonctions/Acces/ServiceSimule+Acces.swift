@@ -10,7 +10,12 @@ import Foundation
 extension ServiceSimule: ServiceAcces {
     func mesLots(_ installation: Installation) async throws -> [LotDuCompte] {
         try await Task.sleep(for: .milliseconds(300))
-        return try FixturesAcces.lots()
+        let siens = try FixturesAcces.lots()
+        // Au contrat 4.18.0, le locataire loue aussi une place sans bail, jusqu'à ce qu'il la rende (#820).
+        guard installation.sert(.retourDeLot), DroitsOnglet(profil: profilSimule).locataire else { return siens }
+        let rendus = try retours.rendus
+        return try siens
+            + FixturesAcces.lots(FixturesRetourDeLot.loueSansBail).filter { !rendus.contains($0.id) }
     }
 
     func monBail(_ installation: Installation) async throws -> BailDuLocataire? {

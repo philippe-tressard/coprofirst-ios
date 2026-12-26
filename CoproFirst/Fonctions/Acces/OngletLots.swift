@@ -9,6 +9,8 @@ struct OngletLots: View {
     let etat: EtatAcces
     let installation: Installation
     let service: any ServiceAcces
+    /// Rendre un lot, le retirer, commenter un bail (#820) ; `nil` sous la porte.
+    let retours: RetoursDeLots?
     let relire: () async -> Void
 
     var body: some View {
@@ -20,13 +22,16 @@ struct OngletLots: View {
         } else if etat.droits.locataire {
             LotsDuLocataire(
                 locations: etat.locations, bail: etat.bail, lots: etat.lots,
-                historiques: HistoriquesDesBaux(service, vusPar: .locataire, dans: installation), relire: relire)
+                historiques: HistoriquesDesBaux(service, vusPar: .locataire, dans: installation), retours: retours,
+                relire: relire)
         } else if etat.droits.bailleur {
             LotsDuBailleur(
                 lots: etat.lots, bauxActifs: etat.bauxLus ? etat.bauxActifs : nil, echec: etat.echecDesBaux,
-                relire: relire)
+                retours: retours, relire: relire)
         } else {
             LotsStandard(lots: etat.lots)
+            // Ce qu'un locataire a rendu de son lot se lit aussi quand il l'habite, sans Gestion locative.
+            if etat.droits.coproprietaire, let retours { LotsRendus(retours: retours) }
         }
     }
 }
@@ -92,31 +97,42 @@ struct LotsStandard: View {
 /// Vue bailleur (`LotsBailleur.svelte`) : ses lots, occupés ou vacants, et ses locataires.
 struct LotsDuBailleur: View {
     let lots: [LotDuCompte]
-    /// `nil` : pas lus — aucun lot ne se dit alors occupé ni vacant.
+    /// `nil` : pas lus — aucun lot ne se dit alors vacant.
     let bauxActifs: [Bail]?
     let echec: String?
+    /// Les locataires que le fichier du syndic a rattachés sans bail (#820) ; `nil` sous la porte.
+    let retours: RetoursDeLots?
     let relire: () async -> Void
     @Environment(\.palette) private var palette
 
     var body: some View {
-        let vacants = bauxActifs == nil ? [] : lots.filter { bail(du: $0) == nil }
+        // « Vacant » se dit d'un lot dont on a LU les baux et les locataires sans bail ; avant, sa carte se tait.
+        let lus = bauxActifs != nil && (retours == nil || retours?.etat.sansBail != nil)
+        let vacants = lus ? lots.filter { bail(du: $0) == nil && sansBail($0).isEmpty } : []
         VStack(alignment: .leading, spacing: 12) {
             if let echec { BauxIllisibles(phrase: echec, relire: relire) }
+            if let retours, let echec = retours.etat.echecSansBail {
+                MessageErreur(texte: echec) { Task { await retours.relire() } }
+            }
             ChargesSurLeSite()
             Intertitre(titre: TextesAcces.lotsPossedes, compte: lots.count)
             ForEach(lots) { lot in
                 let bail = bail(du: lot)
                 CarteLot(lot: lot) {
-                    if bauxActifs != nil {
+                    let occupe = bail != nil || !sansBail(lot).isEmpty
+                    if occupe || lus {
                         PastilleTeinte(
-                            libelle: bail == nil ? TextesAcces.vacant : TextesAcces.occupe,
-                            badge: bail == nil ? "badge-gray" : "badge-green", compacte: true)
+                            libelle: occupe ? TextesAcces.occupe : TextesAcces.vacant,
+                            badge: occupe ? "badge-green" : "badge-gray", compacte: true)
                     }
                 } pied: {
                     if let bail {
                         Label(bail.nomLocataire, systemImage: "person")
                             .font(.subheadline)
                             .foregroundStyle(palette.textMuted)
+                    }
+                    if let retours {
+                        ForEach(sansBail(lot), id: \.self) { LigneSansBail(locataire: $0, retours: retours) }
                     }
                 }
             }
@@ -139,6 +155,34 @@ struct LotsDuBailleur: View {
     }
 
     private func bail(du lot: LotDuCompte) -> Bail? { bauxActifs?.first { $0.lotId == lot.id } }
+
+    private func sansBail(_ lot: LotDuCompte) -> [LocataireSansBail] {
+        retours?.etat.sansBail?.filter { $0.lot == lot.id } ?? []
+    }
+}
+
+/// Un locataire du lot sans bail, et « Retirer » (#820) : au grand texte, le geste passe sous le nom.
+private struct LigneSansBail: View {
+    let locataire: LocataireSansBail
+    let retours: RetoursDeLots
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        RangeesQuiPassent(espacement: 16) {
+            Label(TextesRetourDeLot.sansBail(locataire.nom), systemImage: "person")
+                .font(.subheadline)
+                .foregroundStyle(palette.textMuted)
+                .frame(minHeight: Mise.cible)
+            Button { retours.ouvrir(.retirer(locataire)) } label: {
+                LibelleDeGeste(titre: TextesRetourDeLot.retirer)
+            }
+            .font(.subheadline.weight(.semibold))
+            .tint(palette.danger)
+            .gesteEnLigne()
+            .accessibilityLabel(TextesRetourDeLot.retirerA(locataire.nom))
+            .accessibilityIdentifier("lot.retirer.\(locataire.lot).\(locataire.id)")
+        }
+    }
 }
 
 /// Un bail dans la carte de son locataire, vu du bailleur : le lot, puis la période.

@@ -46,4 +46,7 @@ extension VersionContrat {
 
     /// Au-dessus du plancher : la proposition de reclassement d'un dossier Bug — servi depuis v4.6.0 (contrat 3.17.0).
     static let reclassement = VersionContrat(3, 17, 0)
+
+    /// Au-dessus du plancher : rendre un lot loué, le retirer, et commenter un bail — servi depuis v4.43.0 (contrat 4.18.0).
+    static let retourDeLot = VersionContrat(4, 18, 0)
 }

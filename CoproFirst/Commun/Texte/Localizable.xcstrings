@@ -49,6 +49,16 @@
     "%@ (%lld)" : {
       "shouldTranslate" : false
     },
+    "%@ (sans bail)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (no lease)"
+          }
+        }
+      }
+    },
     "%@ : %@" : {
       "shouldTranslate" : false
     },
@@ -1704,6 +1714,16 @@
         }
       }
     },
+    "Ajouter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
     "Ajouter %@ comme intervenant de « %@ » (son avis y sera rattaché)" : {
       "localizations" : {
         "en" : {
@@ -1740,6 +1760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adding or correcting an entry, a contract or a reading, or archiving: these co-owners' council actions are done on the residence's website."
+          }
+        }
+      }
+    },
+    "Ajouter un commentaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a comment"
           }
         }
       }
@@ -3854,6 +3884,16 @@
         }
       }
     },
+    "Ce lot ne m’a pas été remis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This unit was never handed to me"
+          }
+        }
+      }
+    },
     "Ce nœud n’a pas exécuté la tâche depuis plus de deux nuits, mais l’autre nœud l’a fait : la tâche ne tourne que sur le nœud actif, et après un failover un nœud peut ne pas être actif deux nuits de suite. Au-delà de trois nuits, ou si la tâche elle-même est en retard, la ligne passe au rouge." : {
       "localizations" : {
         "en" : {
@@ -4464,6 +4504,16 @@
         }
       }
     },
+    "Choisissez un motif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a reason"
+          }
+        }
+      }
+    },
     "Civilité" : {
       "localizations" : {
         "en" : {
@@ -4680,6 +4730,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comment"
+          }
+        }
+      }
+    },
+    "Commentaire (facultatif)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment (optional)"
           }
         }
       }
@@ -5580,6 +5640,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missing dates"
+          }
+        }
+      }
+    },
+    "Daté et signé, il est lu par le locataire, le bailleur et le conseil syndical. Il ne se modifie pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dated and signed, it is read by the tenant, the landlord and the co-owners' council. It cannot be edited."
           }
         }
       }
@@ -7944,6 +8014,36 @@
         }
       }
     },
+    "Impossible de lire les locataires de vos lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load the tenants of your units"
+          }
+        }
+      }
+    },
+    "Impossible de lire les lots que vous pouvez rendre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load the units you can return"
+          }
+        }
+      }
+    },
+    "Impossible de lire les lots rendus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load the returned units"
+          }
+        }
+      }
+    },
     "Impossible d’afficher la santé des tâches" : {
       "localizations" : {
         "en" : {
@@ -8270,6 +8370,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I know this address and want to sign in to it anyway"
+          }
+        }
+      }
+    },
+    "Je le rends" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I am returning it"
           }
         }
       }
@@ -9820,6 +9930,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unit concerned"
+          }
+        }
+      }
+    },
+    "Lot rendu à votre propriétaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit returned to your landlord"
+          }
+        }
+      }
+    },
+    "Lot retiré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit withdrawn"
           }
         }
       }
@@ -13165,6 +13295,16 @@
         }
       }
     },
+    "Rendre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return"
+          }
+        }
+      }
+    },
     "Rendre %@ au bailleur" : {
       "localizations" : {
         "en" : {
@@ -13175,12 +13315,32 @@
         }
       }
     },
+    "Rendre %@ à votre propriétaire ? Le lot et ses badges lui reviennent tout de suite, et il en est averti." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return %@ to your landlord? The unit and its access fobs go back to them immediately, and they are notified."
+          }
+        }
+      }
+    },
     "Rendre au bailleur" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Return to the landlord"
+          }
+        }
+      }
+    },
+    "Rendre ce lot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return this unit"
           }
         }
       }
@@ -13451,6 +13611,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove %@"
+          }
+        }
+      }
+    },
+    "Retirer ce lot à %@ ? Ses badges vous reviennent tout de suite." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw this unit from %@? Its access fobs come back to you immediately."
           }
         }
       }
@@ -17594,6 +17764,16 @@
         }
       }
     },
+    "Écrivez un commentaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a comment"
+          }
+        }
+      }
+    },
     "Élément" : {
       "localizations" : {
         "en" : {
@@ -17942,6 +18122,16 @@
         }
       }
     },
+    "🏠 Autres lots loués" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🏠 Other rented units"
+          }
+        }
+      }
+    },
     "🏠 Lot loué" : {
       "localizations" : {
         "en" : {
@@ -18191,6 +18381,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "📁 Lease history"
+          }
+        }
+      }
+    },
+    "📁 Lots rendus ou retirés, sans bail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "📁 Units returned or withdrawn, without a lease"
           }
         }
       }
