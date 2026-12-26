@@ -117,6 +117,10 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # « Où se trouve mon lot » (coprofirst#3990, #747) : le plan de l'étage de ses lots, voisins muets. Au
     # contrat 4.12.0, le premier à servir les portions et la pièce partagée — comme l'app Android.
     "mesNiveaux": ("v4.37.0", "le plan de l'étage de ses lots", ("/plan/mes-niveaux",)),
+    # Espace CS › Plan des lots (coprofirst#3855, #3931, #747) : les niveaux dessinés, le contour de la
+    # résidence et la coupe, réservés au conseil. Même release que `mesNiveaux`, dont il partage les formes.
+    "planDuConseil": ("v4.37.0", "le plan des lots du conseil",
+                      ("/plan", "/plan/niveaux", "/plan/niveaux/{niveau_id}", "/lots/schema-coupe")),
 }
 
 
