@@ -84,6 +84,31 @@ final class AttenteUITests: XCTestCase {
         XCTAssertEqual(Attente.defilement(vignette, fenetre: etroite, essais: 10).colonne, 0.5)
     }
 
+    /// Une feuille de l'iPad est centrée (#807) : le glissé qui ramène un élément sous sa barre part SOUS
+    /// elle, jamais au-dessus de la feuille ni sur la barre. La géométrie du rouge (iPad Pro 13 pouces) :
+    /// la feuille de y 358 à 1 008, sa barre de 368 à 422. L'iPhone garde ses glissés d'avant.
+    func testLeGlisseSousUneBarrePartDansLaFeuille() {
+        let ipad = CGRect(x: 0, y: 0, width: 1032, height: 1376)
+        let feuille = CGRect(x: 226, y: 358, width: 580, height: 650)
+        let barre = CGRect(x: 226, y: 368, width: 580, height: 54)
+        for present in [true, false] {
+            let (depart, arrivee) = Attente.glisseSous(barre, sens: 1, present: present, fenetre: ipad)
+            XCTAssertGreaterThan(depart * ipad.height, barre.maxY, "sous la barre")
+            XCTAssertGreaterThan(arrivee, depart, "le contenu descend")
+            XCTAssertLessThan(arrivee * ipad.height, feuille.maxY, "dans la feuille")
+        }
+        let monte = Attente.glisseSous(barre, sens: -1, present: true, fenetre: ipad)
+        XCTAssertGreaterThan(monte.depart * ipad.height, barre.maxY, "il part de la feuille en montant aussi")
+        XCTAssertLessThan(monte.arrivee, monte.depart, "le contenu monte")
+
+        let iphone = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let enHaut = CGRect(x: 0, y: 78, width: 402, height: 54)
+        let la = Attente.glisseSous(enHaut, sens: 1, present: true, fenetre: iphone)
+        XCTAssertTrue(la == (0.3, 0.45), "l'iPhone : inchangé")
+        let absent = Attente.glisseSous(enHaut, sens: 1, present: false, fenetre: iphone)
+        XCTAssertTrue(absent == (0.25, 0.6), "l'iPhone, élément absent : inchangé")
+    }
+
     /// Un bouton passé ENTIER derrière la barre d'onglets flottante n'en est pas un onglet (#590).
     /// La géométrie est celle du rouge de main 21651bf (run 48924691630) : `avis.9.retirer` de
     /// y 813,3 à 847, la barre de 791 à 874. Contenu dans son cadre, il passait pour l'un de ses

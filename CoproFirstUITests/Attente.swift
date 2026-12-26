@@ -64,6 +64,20 @@ enum Attente {
             colonne: aGauche ? (cadre.midX - fenetre.minX) / fenetre.width : 0.5)
     }
 
+    /// Le glissé qui amène un élément sous `barre` (`amener(_:sous:)`), en parts de la hauteur de `fenetre` :
+    /// `sens` +1, le contenu descend ; -1, il monte. Sur une fenêtre large, une feuille est centrée : ce qui
+    /// partait à 0,25 ou 0,3 de la fenêtre partait au-dessus d'elle ou sur sa barre, et rien ne défilait
+    /// (#807, iPad Pro 13 pouces). Il part alors sous la barre, et reste court : la feuille ne se ferme pas.
+    static func glisseSous(
+        _ barre: @autoclosure () -> CGRect?, sens: Int, present: Bool, fenetre: CGRect
+    ) -> (depart: CGFloat, arrivee: CGFloat) {
+        guard sens > 0 else { return (0.45, 0.3) }
+        let depart: CGFloat = present ? 0.3 : 0.25
+        guard fenetre.width >= fenetreLarge, let barre = barre() else { return (depart, present ? 0.45 : 0.6) }
+        let dessous = max(depart, (barre.maxY + 24) / fenetre.height)
+        return (dessous, dessous + 0.15)
+    }
+
     /// La barre du BAS qui couvre `cadre` (le clavier, la barre d'onglets) PORTE-t-elle
     /// l'élément — une de ses touches, un de ses onglets ? Alors elle ne retranche rien de la
     /// zone utile ; sinon l'élément est caché derrière elle. L'appartenance se LIT (`membre`) :
