@@ -88,6 +88,14 @@ enum Attente {
         barre.contains(cadre) && membre()
     }
 
+    /// Deux cadres sont-ils le MÊME, à un demi-point près ? Sous iOS 26, un bouton de barre d'outils et
+    /// le conteneur qui l'enveloppe diffèrent du seul arrondi du calcul (hauteurs 26,666666666666657 et
+    /// 26,66666666666667) : comparé par `==`, le bouton de la barre était dit caché par elle (#499).
+    static func memeCadre(_ un: CGRect, _ autre: CGRect) -> Bool {
+        abs(un.minX - autre.minX) < 0.5 && abs(un.minY - autre.minY) < 0.5
+            && abs(un.width - autre.width) < 0.5 && abs(un.height - autre.height) < 0.5
+    }
+
     /// La barre du bas cache-t-elle `cadre`, et se retranche-t-elle de sa zone utile ? Si
     /// l'élément descend sur elle, qu'elle ne le porte pas, et qu'elle est AU PREMIER PLAN : une
     /// feuille (la cloche) couvre la barre d'onglets, qui reste dans l'arbre — le bouton de la

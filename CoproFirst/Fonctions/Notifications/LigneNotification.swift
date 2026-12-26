@@ -76,6 +76,8 @@ struct LigneNotification: View {
             Text(notification.titre)
                 .font(.body.weight(notification.lue ? .regular : .semibold))
                 .foregroundStyle(palette.text)
+                // Sous `ViewThatFits`, le titre perdait une ligne dès que le texte, plus bas, était coupé (#834).
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
