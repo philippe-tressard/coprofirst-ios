@@ -4,8 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// Les fiches du conseil par le client GÉNÉRÉ (#746, #765) : ses routes sont déclarées au-dessus du
-/// plancher (`AU_DESSUS_DU_PLANCHER`, porte `VersionContrat.fiches`).
+/// Les fiches du conseil par le client GÉNÉRÉ (#746, #765).
 extension ServiceAPI: ServiceFiches {
     func rechercherFiches(_ criteres: CriteresFiches, dans installation: Installation) async throws -> FichesTrouvees {
         let demande = Operations.GetAdminFichesRecherche.Input.Query(

@@ -5,7 +5,7 @@ import ClientAPI
 import Foundation
 
 #if DEBUG
-/// Les badges d'un bail que l'API simulée sert (#754, #770, contrat 3.36.0) : du JSON à la forme
+/// Les badges d'un bail que l'API simulée sert (#754, #770) : du JSON à la forme
 /// des routes, lu par les types générés puis par le MÊME branchement que le service réel, confronté au
 /// schéma par `scripts/verifier-fixtures.py`. Tout est inventé.
 enum FixturesAccesDuBail {
@@ -13,7 +13,7 @@ enum FixturesAccesDuBail {
 
     /// GET /bailleur/arrivants/5/acces → `[AccesOut]` : la place 450, sans copropriétaire inscrit.
     /// Un parking ne reçoit pas de Vigik : le serveur n'en liste aucun. La télécommande 43 est chez le locataire
-    /// sans qu'un bail l'ait remise (l'import) : elle se rend depuis le contrat 3.41.0 (coprofirst#3955, #756).
+    /// sans qu'un bail l'ait remise (l'import) : elle se rend aussi (coprofirst#3955, #756).
     static let place450 = #"""
         [
           {"id": 41, "code": "TC-4501", "type": "telecommande", "lot_id": 450, "lot_label": "Place 5 & 6 (lot 450)",
@@ -94,10 +94,10 @@ final class BadgesSimules: @unchecked Sendable {
         }
     }
 
-    /// `sansBailCompris` : un badge du lot chez le locataire sans bail revient aussi (contrat 3.41.0).
-    func rendre(_ designes: BadgesDesignes, bail: Int, sansBailCompris: Bool = false) throws -> [AccesDuBail] {
+    /// Un badge du lot chez le locataire sans bail revient aussi.
+    func rendre(_ designes: BadgesDesignes, bail: Int) throws -> [AccesDuBail] {
         try changer(bail: bail, geste: "rendu") { acces in
-            guard acces.bailId == bail || (sansBailCompris && acces.bailId == nil && acces.chezLocataire),
+            guard acces.bailId == bail || (acces.bailId == nil && acces.chezLocataire),
                 designes.vide || designes.contient(acces.type, acces.numero) else { return false }
             acces.chezLocataire = false
             acces.bailId = nil
@@ -144,14 +144,14 @@ extension BadgesDesignes {
 extension ServiceSimule: ServiceAccesDuBail {
     func acces(bail: Int, vuPar lecteur: LecteurDuBail, dans installation: Installation) async throws
         -> [AccesDuBail] {
-        try await repondre(installation)
+        try await repondre()
         guard lecteur == .bailleur else { return try BadgesSimules.partage.acces(bail: bail) }
         return try AccesSimules.partage.candidats(pour: bailDuBailleur(bail))
     }
 
     func remettre(_ badges: BadgesDesignes, bail: Int, par lecteur: LecteurDuBail, dans installation: Installation)
         async throws -> [AccesDuBail] {
-        try await repondre(installation)
+        try await repondre()
         guard lecteur == .bailleur else { return try BadgesSimules.partage.remettre(badges, bail: bail) }
         let sien = try bailDuBailleur(bail)
         let partis = try AccesSimules.partage.remettre(badges, a: sien)
@@ -161,23 +161,21 @@ extension ServiceSimule: ServiceAccesDuBail {
 
     func rendre(_ badges: BadgesDesignes?, bail: Int, par lecteur: LecteurDuBail, dans installation: Installation)
         async throws -> [AccesDuBail] {
-        try await repondre(installation)
+        try await repondre()
         if lecteur == .bailleur {
             let sien = try bailDuBailleur(bail)
             let revenus = try AccesSimules.partage.recuperer(badges, bail: bail)
             try BadgesSimules.partage.noter(revenus, geste: "rendu", bail: bail)
             return revenus.map { AccesDuBail($0, pour: sien) }
         }
-        return try BadgesSimules.partage.rendre(
-            badges ?? BadgesDesignes([]), bail: bail, sansBailCompris: installation.sert(.badgesDesBaux))
+        return try BadgesSimules.partage.rendre(badges ?? BadgesDesignes([]), bail: bail)
     }
 
     /// Les MÊMES badges que la feuille des accès (le conseil) ou que « Mes badges » (le bailleur).
     func badgesDesBaux(vusPar lecteur: LecteurDuBail, dans installation: Installation) async throws
         -> [Int: [AccesDuBail]] {
         try await Task.sleep(for: .milliseconds(200))
-        guard installation.sert(.badgesDesBaux) else { throw ErreurService.depuisLecture(404) }
-        let baux = try lecteur == .conseil ? BauxSimules.partage.conseil() : BauxSimules.partage.plancher()
+        let baux = try lecteur == .conseil ? BauxSimules.partage.conseil() : BauxSimules.partage.bailleur()
         return try Dictionary(
             uniqueKeysWithValues: baux.enCours.map { bail in
                 let siens =
@@ -189,20 +187,19 @@ extension ServiceSimule: ServiceAccesDuBail {
 
     func historique(bail: Int, vuPar lecteur: LecteurDuBail, dans installation: Installation) async throws
         -> [RemiseAcces] {
-        try await repondre(installation)
+        try await repondre()
         return try BadgesSimules.partage.historique(bail: bail)
     }
 
     private func bailDuBailleur(_ bail: Int) throws -> Bail {
-        guard let sien = try BauxSimules.partage.plancher().first(where: { $0.id == bail }) else {
+        guard let sien = try BauxSimules.partage.bailleur().first(where: { $0.id == bail }) else {
             throw ErreurService.depuisLecture(404)
         }
         return sien
     }
 
-    private func repondre(_ installation: Installation) async throws {
+    private func repondre() async throws {
         try await Task.sleep(for: .milliseconds(250))
-        guard installation.sert(.accesDuBail) else { throw ErreurService.depuisLecture(404) }
     }
 }
 #endif

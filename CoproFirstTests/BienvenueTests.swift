@@ -7,12 +7,12 @@ import Testing
 
 @testable import CoproFirst
 
-/// Le message de bienvenue d'un nouveau locataire (#760, coprofirst#3935, contrat 3.38.0) : à qui il s'offre,
+/// Le message de bienvenue d'un nouveau locataire (#760, coprofirst#3935) : à qui il s'offre,
 /// ce qui part — jamais au groupe d'office —, et une seule fois par personne.
 @Suite struct BienvenueTests {
     private static let route = "POST /bailleur/arrivants/5/bienvenue"
 
-    private func residence(_ contrat: VersionContrat = .bienvenue) -> Installation {
+    private func residence(_ contrat: VersionContrat = .plancher) -> Installation {
         var residence = ServiceSimule.residence
         residence.versionContrat = contrat.description
         return residence
@@ -20,21 +20,13 @@ import Testing
 
     private func arrivant() throws -> Bail { try #require(try FixturesArrivants.sansBailleurLus().first) }
 
-    @Test func laPorteSOuvreAuContrat() async {
-        #expect(residence().sert(.bienvenue))
-        #expect(!residence(.accesDuBail).sert(.bienvenue))
-        await #expect(throws: ErreurService.self) {
-            try await ServiceSimule(delai: .zero).accueillir(bail: 5, auGroupe: false, dans: residence(.accesDuBail))
-        }
-    }
-
     @Test func ilNeSOffreQuACeQueLeServeurAccepte() throws {
         var bail = try arrivant()
         #expect(bail.bienvenuePubliee == false && bail.aAccueillir, "relu du corps servi")
         bail.bienvenuePubliee = true
         #expect(!bail.aAccueillir, "déjà publié")
         bail.bienvenuePubliee = nil
-        #expect(!bail.aAccueillir, "la résidence ne le dit pas : fermé")
+        #expect(!bail.aAccueillir, "le serveur ne le dit pas : fermé")
         bail.bienvenuePubliee = false
         bail.locataireNomServi = " "
         #expect(!bail.aAccueillir, "sans nom")
@@ -43,8 +35,7 @@ import Testing
         #expect(!bail.aAccueillir, "bail terminé")
     }
 
-    /// `arrivee_ancienne` (contrat 4.4.0, #768), relu du corps servi : vrai, le bouton disparaît ; faux ou absent
-    /// (une installation antérieure), il reste.
+    /// `arrivee_ancienne` (#768), relu du corps servi : vrai, le bouton disparaît ; faux ou absent, il reste.
     @Test(arguments: [("true", false), ("false", true), (nil, true)] as [(String?, Bool)])
     func uneArriveeAncienneNeSAccueillePlus(servi: String?, offert: Bool) throws {
         let champ = #", "arrivee_ancienne": false"#
@@ -96,6 +87,6 @@ import Testing
         #expect(baux.filter { $0.bienvenuePubliee == true }.map(\.id).sorted() == [5, 6])
         #expect(baux.filter { [5, 6].contains($0.id) }.allSatisfy { !$0.aAccueillir })
         #expect(throws: ErreurService.self) { try magasin.accueillir(bail: 6) }
-        #expect(try magasin.plancher().allSatisfy { $0.bienvenuePubliee == nil }, "la gestion du bailleur l'ignore")
+        #expect(try magasin.bailleur().allSatisfy { $0.bienvenuePubliee == nil }, "la gestion du bailleur l'ignore")
     }
 }

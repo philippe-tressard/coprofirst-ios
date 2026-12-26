@@ -4,8 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// Le retour d'un lot et les commentaires d'un bail par le client GÉNÉRÉ (#820) : routes déclarées au-dessus du
-/// plancher (`AU_DESSUS_DU_PLANCHER`, porte `VersionContrat.retourDeLot`).
+/// Le retour d'un lot et les commentaires d'un bail par le client GÉNÉRÉ (#820).
 extension ServiceAPI: ServiceRetourDeLot {
     func lotsARendre(_ installation: Installation) async throws -> [LotARendre] {
         switch try await appeler({ try await client(installation.adresse).getBailleurMesLotsARendre() }) {

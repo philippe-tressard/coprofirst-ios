@@ -4,7 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// Un bail vu de son locataire (`LocationOut`, contrat 4.5.0, #767) : le bail, son lot, son propriétaire, et les
+/// Un bail vu de son locataire (`LocationOut`, #767) : le bail, son lot, son propriétaire, et les
 /// badges qui lui ont été confiés avec lui.
 struct Location: Hashable, Sendable, Identifiable {
     let bail: Bail
@@ -19,8 +19,8 @@ struct Location: Hashable, Sendable, Identifiable {
 
 /// Ce que l'écran sait des baux du locataire : une lecture qui échoue ne se rend jamais comme « aucun bail ».
 enum LocationsLues: Equatable {
-    /// La résidence ne les sert pas (sous le contrat 4.5.0) : l'écran garde son bail unique (`mon-bail`).
-    case nonServies
+    /// Pas encore lus : rien ne s'affiche.
+    case nonLues
     case illisibles(String)
     case lues([Location])
 }

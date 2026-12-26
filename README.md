@@ -256,12 +256,11 @@ la retire aussi de l'Historique.
 Un dossier peut faire intervenir **plusieurs prestataires** (coprofirst v3.90.0,
 contrat 1.28.0, #181) : la fiche les dit un par ligne, la carte du Kanban montre le
 premier puis « +N », et « Modifier le dossier » en ajoute, en retire et les réordonne
-quand la résidence en sert le droit — d'une résidence plus ancienne, le seul
-prestataire qu'elle sert, comme avant.
+quand la résidence en sert le droit.
 Au Fil, la carte d'un dossier de catégorie Bug s'efface quand la résidence le dit
 (`meta.affaire.discret`, coprofirst#3848, #733) : l'allure d'une carte archivée, sa gouttière
 et son classement « Bug » en gris, urgent ou non (le liseré et « Urgent » restent rouges) ; la
-liste des dossiers reste pleine. D'une résidence plus ancienne, la carte reste pleine.
+liste des dossiers reste pleine.
 Un dossier ouvert se lit en fil, sur un rail : la demande, la suite, les comptes
 rendus, la synthèse — pastille pleine pour le réalisé ; un toucher ouvre une entrée
 quatre secondes, un double toucher ou un appui long la garde ouverte (#178).
@@ -293,16 +292,13 @@ sert, aucune porte ne les garde plus.
 Calendrier », qui ouvre la feuille « Nouvel évènement » d'iOS préremplie du rendez-vous que
 la résidence compose (titre, dates, lieu, description, lien) : la personne choisit son
 calendrier et ajoute, sans autorisation à donner — l'app ne lit aucun calendrier. « Autre
-agenda… » ouvre Google Agenda, Outlook.com, Outlook — Microsoft 365 ou Yahoo Agenda. Une
-résidence plus ancienne ne propose pas l'agenda : le champ et la route sont au-dessus du
-plancher, derrière leur porte. Le Manuel utilisateur, servi par la résidence, le décrit.
+agenda… » ouvre Google Agenda, Outlook.com, Outlook — Microsoft 365 ou Yahoo Agenda. Le Manuel utilisateur, servi par la résidence, le décrit.
 **Reclasser un dossier Bug** (coprofirst v4.6.0, contrat 3.17.0, #717, coprofirst#3733) :
 quand l'éditeur juge qu'un dossier Bug concerne la copropriété et non le site, son auteur lit,
 sous la carte de la fiche, l'encart du site — la catégorie proposée et qui lira le dossier
 reclassé, en gras — puis choisit « Reclasser en « … » » ou « Garder privé », chacun confirmé.
 Reclassé, le dossier se lit comme les autres de sa catégorie, avec tout son fil ; gardé privé,
-il se clôt. La fiche se relit et l'encart s'en va. Une résidence plus ancienne ne le propose
-pas : la route est au-dessus du plancher, derrière sa porte.
+il se clôt. La fiche se relit et l'encart s'en va.
 **Confier un badge à une personne extérieure** (coprofirst v4.7.0, contrat 3.18.0, #720,
 coprofirst#3777) : dans Mes lots & accès, le copropriétaire du lot confie un badge ou une
 télécommande à qui n'a pas de compte (infirmière, proche, artisan) — « Confier », sa fonction et
@@ -316,11 +312,11 @@ date d'entrée), corrige un bail ou le termine. Au contrat 3.36.0 (v4.25.0, #754
 et « 🔑 Accès » lui confie ou reprend les badges du lot, sauf si un copropriétaire y est inscrit ; leur historique se lit
 là et dans Mes lots. Au contrat 3.38.0 (v4.27.0, #760), « 👋 Message de bienvenue » l'annonce, une seule fois, moins de deux mois après son entrée (#768). Au contrat
 3.41.0 (v4.28.0, #756, #758), les badges se lisent sous leur bail, la date d'entrée peut rester inconnue, un badge remis
-nomme son locataire ; le bailleur remet et reprend les siens dans Mes lots, un à un, par « 🪄 Auto » ou « 🔑 Accès » (3.36.0, #770). Au contrat 4.1.0 (v4.29.0, #761), un lot dit son nom courant et la désignation du règlement ; partout, il porte le nom que le serveur lui donne (#766). Au contrat 4.5.0 (v4.31.0, #767), chaque bail dit son historique, les baux supprimés sont aux Archives, et le locataire lit tous ses lots loués par propriétaire. Au contrat 4.18.0 (v4.43.0, #820), le locataire rend un lot en disant pourquoi, le bailleur en retire un à qui n'a pas de bail, chacun commente un bail — un mot daté, qui ne se modifie pas —, et les lots rendus sans bail ont leur historique. Une résidence plus ancienne montre les baux en lecture. Mes lots y mène le conseil (#750). Au contrat 4.14.0 (v4.38.0, #792), « Ma fiche », à tout profil : ses informations réunies, des autres le nom seul, et son PDF. Au contrat 4.12.0 (v4.37.0, #747), Mes lots et « Ma fiche » situent ses lots sur le plan de leur étage, et Espace CS › Plan des lots montre au conseil les niveaux dessinés et la coupe, d'où il ouvre la fiche d'un lot.
+nomme son locataire ; le bailleur remet et reprend les siens dans Mes lots, un à un, par « 🪄 Auto » ou « 🔑 Accès » (3.36.0, #770). Au contrat 4.1.0 (v4.29.0, #761), un lot dit son nom courant et la désignation du règlement ; partout, il porte le nom que le serveur lui donne (#766). Au contrat 4.5.0 (v4.31.0, #767), chaque bail dit son historique, les baux supprimés sont aux Archives, et le locataire lit tous ses lots loués par propriétaire. Au contrat 4.18.0 (v4.43.0, #820), le locataire rend un lot en disant pourquoi, le bailleur en retire un à qui n'a pas de bail, chacun commente un bail — un mot daté, qui ne se modifie pas —, et les lots rendus sans bail ont leur historique. Au contrat 4.23.0 (v4.47.0, #832), une sortie à venir garde le bail en cours : il se dit « Sortie enregistrée », jour compris, et « Annuler la sortie » la défait, chez le bailleur comme au conseil. Mes lots y mène le conseil (#750). Au contrat 4.14.0 (v4.38.0, #792), « Ma fiche », à tout profil : ses informations réunies, des autres le nom seul, et son PDF. Au contrat 4.12.0 (v4.37.0, #747), Mes lots et « Ma fiche » situent ses lots sur le plan de leur étage, et Espace CS › Plan des lots montre au conseil les niveaux dessinés et la coupe, d'où il ouvre la fiche d'un lot — et d'où la coupe ouvre les photos des sous-sols et des places.
 **Les fiches du conseil** (coprofirst v4.30.0, contrat 4.4.0, #746, #755, #764, #765, coprofirst#3780) : dans
 Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien, bail, badge, à
 vérifier) et lit sa fiche complète, d'où il ouvre le lot, le dossier et chaque personne nommée, avec ou sans compte.
-En lecture ; le PDF reste au site. Une résidence plus ancienne le dit et renvoie à son site.
+En lecture ; le PDF reste au site.
 
 **La note du conseil pour l'occupant** (coprofirst v4.18.0, contrat 3.27.0, coprofirst#3849, coprofirst#3850) : dans Mes lots & accès,
 chaque badge et télécommande dit son lot, « Modifié le … » (la date de la dernière modification,

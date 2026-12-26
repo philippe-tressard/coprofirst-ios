@@ -298,9 +298,11 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `deleteAccesTypeCleObjetIdPersonneExterieure` | — |
 | `postBailleurBauxBailIdRecupererAcces` | — |
 | `postBailleurBauxBailIdTransfererAcces` | — |
+| `postBailleurBauxBailIdAnnulerSortie` | — |
 | `postBailleurArrivants` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
 | `patchBailleurArrivantsBailId` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
 | `postBailleurArrivantsBailIdTerminer` | — |
+| `postBailleurArrivantsBailIdAnnulerSortie` | — |
 | `postBailleurArrivantsBailIdRemettreAcces` | — |
 | `postBailleurArrivantsBailIdRendreAcces` | — |
 | `postBailleurArrivantsBailIdBienvenue` | — |

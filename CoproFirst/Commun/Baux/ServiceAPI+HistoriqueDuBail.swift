@@ -4,8 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// L'historique d'un bail par le client GÉNÉRÉ (#767) : routes déclarées au-dessus du plancher
-/// (`AU_DESSUS_DU_PLANCHER`, porte `VersionContrat.historiqueDuBail`).
+/// L'historique d'un bail par le client GÉNÉRÉ (#767).
 extension ServiceAPI: ServiceHistoriqueDuBail {
     func historiqueDuBail(_ bail: Int, vuPar lecteur: LecteurDesBaux, dans installation: Installation) async throws
         -> [GesteDuBail] {

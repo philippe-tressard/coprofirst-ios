@@ -4,8 +4,8 @@
 import Foundation
 
 /// « Ma fiche » (`OngletMaFiche.svelte`, coprofirst#4026, #792) : la fiche du compte de la SESSION, sans ce que le
-/// conseil se dit ni les coordonnées des autres, et son PDF. Routes au-dessus du plancher, derrière
-/// `VersionContrat.maFiche`. Elle se montre par les vues des fiches du conseil (`ficheDeSoi`), d'où `ServiceFiches`.
+/// conseil se dit ni les coordonnées des autres, et son PDF. Elle se montre par les vues des fiches du conseil
+/// (`ficheDeSoi`), d'où `ServiceFiches`.
 protocol ServiceMaFiche: ServiceFiches {
     /// GET /ma-fiche : aucun paramètre.
     func maFiche(_ installation: Installation) async throws -> FicheDePersonne

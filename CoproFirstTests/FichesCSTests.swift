@@ -7,25 +7,12 @@ import Testing
 
 @testable import CoproFirst
 
-/// Espace CS › Fiches (#746, #765) : la porte du contrat, la requête de la recherche, et ce que les fiches lisent.
+/// Espace CS › Fiches (#746, #765) : la requête de la recherche, et ce que les fiches lisent.
 @Suite struct FichesCSTests {
-    private func residence(contrat: String? = nil) -> Installation {
-        var residence = ServiceSimule.residence
-        residence.versionContrat = contrat
-        return residence
-    }
+    private func residence() -> Installation { ServiceSimule.residence }
 
     // Un oubli de conformité casse le build.
     private let services: [any ServiceFiches] = [ServiceAPI(), ServiceSimule()]
-
-    @Test func laPorteSOuvreAuContratDesFiches() {
-        #expect(!residence().sert(.fiches), "contrat inconnu : fermée")
-        #expect(!residence(contrat: "3.32.0").sert(.fiches), "la démo en v4.22.0")
-        #expect(!residence(contrat: "3.36.0").sert(.fiches), "sans l'auteur d'un dossier, requis (#755)")
-        #expect(!residence(contrat: "3.41.0").sert(.fiches), "avant les champs que ses types portent (#764)")
-        #expect(!residence(contrat: "4.1.0").sert(.fiches), "avant la fiche d'une personne sans compte (#765)")
-        #expect(residence(contrat: "4.4.0").sert(.fiches))
-    }
 
     // MARK: - La recherche
 

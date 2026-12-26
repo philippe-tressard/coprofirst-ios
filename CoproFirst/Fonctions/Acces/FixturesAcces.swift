@@ -7,7 +7,7 @@ import Foundation
 #if DEBUG
 /// Les réponses du serveur que l'API simulée sert pour « Mes lots & accès » — en
 /// JSON, telles que les routes les renvoient, lues par les types GÉNÉRÉS puis par le
-/// MÊME branchement que le service réel (`LotDuCompte.init(_:nommeParSaPorte:)`, `AccesDetenu.init(_:type:)`).
+/// MÊME branchement que le service réel (`LotDuCompte.init(_:)`, `AccesDetenu.init(_:type:)`).
 ///
 /// 🔴 Pourquoi du JSON et non des modèles construits à la main (#13, bogue du
 /// 05/11/2026) : la simulation fournissait un champ `type` que `/acces/mes-vigiks` ne
@@ -104,10 +104,6 @@ enum FixturesAcces {
     static let entreeAuDessus = AuDessusDuPlancher(
         schema: "BailOut", champs: ["date_entree_connue"], contrat: "3.41.0")
 
-    /// Le lot tel qu'il se nomme partout, sur le bail du locataire (contrat 4.4.0, coprofirst#3975, #766).
-    static let nomDuLotLoue = AuDessusDuPlancher(
-        schema: "BailLocataireOut", champs: ["lot_nom"], contrat: "4.4.0")
-
     /// GET /bailleur/tous-les-baux (le compte simulé est au conseil) → `[BailOut]`.
     static let baux = #"""
         [
@@ -129,8 +125,9 @@ enum FixturesAcces {
           {"id": 4, "lot_id": 32, "bailleur_id": 71, "locataire_id": null, "locataire_nom": "du lot 32",
            "locataire_prenom": "Locataire", "locataire_email": null, "locataire_telephone": null,
            "locataire_nom_affiche": "Locataire DU LOT 32", "locataire_cle": "nom:locataire du lot 32",
-           "date_entree": "2023-02-01", "date_entree_connue": false, "date_sortie_prevue": "2026-11-30",
-           "date_sortie_reelle": null, "statut": "en_cours_sortie", "notes": null, "cree_le": "2023-02-01T10:00:00Z",
+           "date_entree": "2023-02-01", "date_entree_connue": false, "date_sortie_prevue": "2099-11-30",
+           "date_sortie_reelle": "2099-11-30",
+           "statut": "en_cours_sortie", "notes": null, "cree_le": "2023-02-01T10:00:00Z",
            "mis_a_jour_le": "2026-10-01T10:00:00Z", "objets": []},
           {"id": 2, "lot_id": 31, "bailleur_id": 70, "locataire_id": 80, "locataire_nom": "du lot 31",
            "locataire_prenom": "Ancien locataire", "locataire_email": null, "locataire_telephone": null,
@@ -146,18 +143,6 @@ enum FixturesAcces {
         ]
         """#
 
-    /// GET /bailleur/mon-bail (`-compte locataire`) → `BailLocataireOut`, à la forme du
-    /// serveur v3.88.1 : l'étage du lot en clair (`lot_etage_libelle`, contrat 1.21.0, #127).
-    static let monBail = #"""
-        {"id": 3, "lot_id": 15, "statut": "actif", "lot_batiment_nom": "Bât. A", "lot_numero": "15",
-         "lot_type": "appartement", "lot_type_appartement": "T3", "lot_etage": 2, "lot_etage_libelle": "2ème",
-         "lot_superficie": 64.5, "date_entree": "2025-09-01", "date_sortie_prevue": null,
-         "lot_nom": "Logement 21 (lot 15)",
-         "bailleur_prenom": "Sacha", "bailleur_nom": "Exemple", "bailleur_nom_affiche": "Sacha EXEMPLE",
-         "bailleur_email": "bailleur@example.com",
-         "bailleur_telephone": "01 99 00 00 70", "acces": []}
-        """#
-
     /// Une réponse simulée et le schéma de sa route : `ReponseSimulee`, que l'Apple TV compile aussi.
     typealias Reponse = ReponseSimulee
 
@@ -167,13 +152,12 @@ enum FixturesAcces {
         Reponse(nom: "mesVigiks", schema: "AccesPorteur", json: mesVigiks),
         Reponse(nom: "mesTelecommandes", schema: "AccesPorteur", json: mesTelecommandes),
         Reponse(nom: "baux", schema: "BailOut", json: baux),
-        Reponse(nom: "monBail", schema: "BailLocataireOut", json: monBail),
     ]
 
     // MARK: - Lues comme le client généré les lit
 
     static func lots(_ json: String = mesLots) throws -> [LotDuCompte] {
-        try lire([Components.Schemas.LotRead].self, json).map { LotDuCompte($0, nommeParSaPorte: true) }
+        try lire([Components.Schemas.LotRead].self, json).map { LotDuCompte($0) }
     }
 
     static func detenus(_ type: TypeAcces) throws -> [AccesDetenu] {
@@ -184,11 +168,6 @@ enum FixturesAcces {
 
     static func bauxLus() throws -> [Bail] {
         Bail.lus(try lire([Components.Schemas.BailOut].self, baux), corps: Data(baux.utf8))
-    }
-
-    static func monBailLu() throws -> BailDuLocataire {
-        BailDuLocataire.lu(
-            try lire(Components.Schemas.BailLocataireOut.self, monBail), corps: Data(monBail.utf8))
     }
 
     /// Le décodage du client généré : clés du contrat, dates par `TranscodeurDates`.

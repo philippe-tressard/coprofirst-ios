@@ -9,7 +9,7 @@ struct OngletLots: View {
     let etat: EtatAcces
     let installation: Installation
     let service: any ServiceAcces
-    /// Rendre un lot, le retirer, commenter un bail (#820) ; `nil` sous la porte.
+    /// Rendre un lot, le retirer, commenter un bail (#820) ; `nil` d'un service qui ne sait pas.
     let retours: RetoursDeLots?
     let relire: () async -> Void
 
@@ -21,7 +21,7 @@ struct OngletLots: View {
                 pictogramme: "house")
         } else if etat.droits.locataire {
             LotsDuLocataire(
-                locations: etat.locations, bail: etat.bail, lots: etat.lots,
+                locations: etat.locations, lots: etat.lots,
                 historiques: HistoriquesDesBaux(service, vusPar: .locataire, dans: installation), retours: retours,
                 relire: relire)
         } else if etat.droits.bailleur {
@@ -100,7 +100,7 @@ struct LotsDuBailleur: View {
     /// `nil` : pas lus — aucun lot ne se dit alors vacant.
     let bauxActifs: [Bail]?
     let echec: String?
-    /// Les locataires que le fichier du syndic a rattachés sans bail (#820) ; `nil` sous la porte.
+    /// Les locataires que le fichier du syndic a rattachés sans bail (#820) ; `nil` tant qu'ils ne sont pas lus.
     let retours: RetoursDeLots?
     let relire: () async -> Void
     @Environment(\.palette) private var palette
@@ -154,7 +154,7 @@ struct LotsDuBailleur: View {
         }
     }
 
-    private func bail(du lot: LotDuCompte) -> Bail? { bauxActifs?.first { $0.lotId == lot.id } }
+    private func bail(du lot: LotDuCompte) -> Bail? { bauxActifs?.enPlace(lot: lot.id) }
 
     private func sansBail(_ lot: LotDuCompte) -> [LocataireSansBail] {
         retours?.etat.sansBail?.filter { $0.lot == lot.id } ?? []

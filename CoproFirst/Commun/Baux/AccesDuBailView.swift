@@ -161,7 +161,7 @@ struct AccesDuBailView: View {
             let liste = try await service.acces(bail: bail.id, vuPar: sous.lecteur, dans: installation)
             withAnimation(.snappy) {
                 choix = ChoixDesAcces(
-                    bail: BailDesBadges(bail, dans: installation), lectureSeule: !sous.lecteur.decide(bail),
+                    bail: BailDesBadges(bail), lectureSeule: !sous.lecteur.decide(bail),
                     liste: liste, preselection: choix == nil)
                 erreur = nil
             }

@@ -123,10 +123,11 @@ extension ServiceAPI: ServiceResidence {
 
     func reglement(_ installation: Installation) async throws -> (EtatReglement, [QuestionReglement]) {
         let client = client(installation.adresse)
-        async let etat = appeler { try await client.getReglement() }
+        async let etat = appeler { try await CorpsServi.garder { try await client.getReglement() } }
         async let questions = appeler { try await client.getReglementQuestions() }
+        let servie = try await etat
         let lu: Components.Schemas.EtatReglement
-        switch try await etat {
+        switch servie.sortie {
         case .ok(let ok): lu = try ok.body.json
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
@@ -137,9 +138,7 @@ extension ServiceAPI: ServiceResidence {
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
-        let etatLu = EtatReglement(
-            disponible: lu.disponible, texteDisponible: lu.texteDisponible, lienReglement: lu.lienReglement)
-        return (etatLu, lues)
+        return (EtatReglement(lu, corps: servie.corps), lues)
     }
 
     func poser(_ question: String, dans installation: Installation) async throws -> QuestionReglement {
@@ -152,6 +151,21 @@ extension ServiceAPI: ServiceResidence {
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }
+    }
+}
+
+extension EtatReglement {
+    /// L'état, du type généré et du corps servi : le service réel et l'API simulée passent par ici.
+    init(_ lu: Components.Schemas.EtatReglement, corps: Data?) {
+        let relu = Relecture.auDessusDuPlancher(Champs.self, corps: corps)
+        self.init(
+            disponible: lu.disponible, texteDisponible: lu.texteDisponible, lienReglement: lu.lienReglement,
+            avertissementQuestion: relu?.avertissementQuestion?.valeur?.nulSiVide)
+    }
+
+    /// Le champ, au-dessus du plancher : facultatif, et illisible il ne fait tomber que lui.
+    private struct Champs: Decodable, Sendable {
+        let avertissementQuestion: Tolere<String>?
     }
 }
 

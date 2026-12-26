@@ -7,13 +7,12 @@ import Testing
 
 @testable import CoproFirst
 
-// Rendre un lot, le retirer, commenter un bail (#820, coprofirst#4055, contrat 4.18.0) : chacun par SA route, aucune
-// sous la porte, un échec ne se rend jamais comme un vide, et le mot écrit ne se perd pas.
+// Rendre un lot, le retirer, commenter un bail (#820, coprofirst#4055) : chacun par SA route, un échec ne se rend jamais comme un vide, et le mot écrit ne se perd pas.
 
-private func residence(_ contrat: VersionContrat = .retourDeLot) -> Installation {
+private func residence() -> Installation {
     Installation(
         adresse: URL(string: "https://retour.test")!, nom: "Résidence", aUnLogo: false,
-        versionContrat: contrat.description)
+        versionContrat: VersionContrat.plancher.description)
 }
 
 private typealias Fixtures = FixturesRetourDeLot
@@ -39,12 +38,10 @@ private let camille = LocataireSansBail(lot: 417, lotNom: "Local à vélos (lot 
         return lu.compactMapValues { $0 as? String }
     }
 
-    // MARK: - La porte
+    // MARK: - Les services
 
     @Test(arguments: LecteurDesBaux.allCases)
-    func sousLaPorteAucunGeste(_ lecteur: LecteurDesBaux) {
-        let fermee = residence(.historiqueDuBail)
-        #expect(RetoursDeLots(ServiceAPI(), etat: etat, tenusPar: lecteur, dans: fermee, avis: avis) == nil)
+    func sansServiceAucunGeste(_ lecteur: LecteurDesBaux) {
         #expect(RetoursDeLots(nil, etat: etat, tenusPar: lecteur, dans: residence(), avis: avis) == nil)
     }
 

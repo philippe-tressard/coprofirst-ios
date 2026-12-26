@@ -3,9 +3,8 @@
 
 import Foundation
 
-/// Rendre un lot loué, le retirer, et commenter un bail (coprofirst#4055, #820). Routes au-dessus du plancher,
-/// derrière `VersionContrat.retourDeLot` (contrat 4.18.0) : le locataire rend, le bailleur retire à qui n'a pas de
-/// bail, et chacun des trois lecteurs d'un bail (`LecteurDesBaux`) y laisse un mot, par SA route.
+/// Rendre un lot loué, le retirer, et commenter un bail (coprofirst#4055, #820) : le locataire rend, le bailleur
+/// retire à qui n'a pas de bail, et chacun des trois lecteurs d'un bail (`LecteurDesBaux`) y laisse un mot, par SA route.
 protocol ServiceRetourDeLot: Sendable {
     /// GET /bailleur/mes-lots-a-rendre : chaque lot qu'il loue, et s'il peut le rendre.
     func lotsARendre(_ installation: Installation) async throws -> [LotARendre]

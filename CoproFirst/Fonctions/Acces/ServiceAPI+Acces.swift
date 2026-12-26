@@ -11,45 +11,14 @@ extension ServiceAPI: ServiceAcces {
     func mesLots(_ installation: Installation) async throws -> [LotDuCompte] {
         let sortie = try await appeler { try await client(installation.adresse).getLotsMesLots() }
         switch sortie {
-        case .ok(let ok): return try ok.body.json.map { LotDuCompte($0, nommeParSaPorte: installation.sert(.nomDuLot)) }
+        case .ok(let ok): return try ok.body.json.map { LotDuCompte($0) }
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
     }
 
-    func monBail(_ installation: Installation) async throws -> BailDuLocataire? {
-        do {
-            // Le corps gardé : la date d'entrée inconnue s'y relit au-dessus du plancher (contrat 3.41.0, #756).
-            let servie = try await CorpsServi.garder { try await client(installation.adresse).getBailleurMonBail() }
-            switch servie.sortie {
-            case .ok(let ok): return BailDuLocataire.lu(try ok.body.json, corps: servie.corps)
-            case .unprocessableContent: throw ErreurService.inattendue(422)
-            case .undocumented(let statut, _):
-                if statut == 404 { return nil }
-                throw ErreurService.depuisLecture(statut)
-            }
-        } catch let erreur as ClientError where erreur.response?.status == .ok {
-            // « Pas de bail » est un 200 qui porte `null` (#1459) : le décodage typé
-            // le refuse, ce n'est pas une erreur.
-            if ClientCoproFirst.cause(erreur) is DecodingError { return nil }
-            throw ErreurService.depuis(ClientCoproFirst.cause(erreur))
-        } catch let erreur as ErreurService {
-            throw erreur
-        } catch {
-            throw ErreurService.depuis(ClientCoproFirst.cause(error))
-        }
-    }
-
-    func baux(_ installation: Installation, tous: Bool) async throws -> [Bail] {
+    func baux(_ installation: Installation) async throws -> [Bail] {
         let client = client(installation.adresse)
-        if tous {
-            let servie = try await appeler { try await CorpsServi.garder { try await client.getBailleurTousLesBaux() } }
-            switch servie.sortie {
-            case .ok(let ok): return Bail.lus(try ok.body.json, corps: servie.corps)
-            case .unprocessableContent: throw ErreurService.inattendue(422)
-            case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
-            }
-        }
         let servie = try await appeler { try await CorpsServi.garder { try await client.getBailleurMesBaux() } }
         switch servie.sortie {
         case .ok(let ok): return Bail.lus(try ok.body.json, corps: servie.corps)
@@ -61,7 +30,7 @@ extension ServiceAPI: ServiceAcces {
     func mesAcces(_ type: TypeAcces, dans installation: Installation) async throws -> [AccesDetenu] {
         let client = client(installation.adresse)
         // Le corps gardé : la personne extérieure et `peut_confier` (contrat 3.18.0, #720), la note
-        // pour l'occupant et la date (contrat 3.27.0) s'y relisent au-dessus du plancher. Le type d'un accès est celui de la ROUTE appelée :
+        // pour l'occupant et la date (contrat 3.27.0) s'y relisent un à un. Le type d'un accès est celui de la ROUTE appelée :
         // `AccesPorteur` ne le porte pas.
         switch type {
         case .vigik:
@@ -172,9 +141,7 @@ extension ConstatDuLot {
 }
 
 extension LotDuCompte {
-    /// `nommeParSaPorte` : sous le contrat 4.4.0, `nom_du_lot` est servi mais dit le numéro de l'acte,
-    /// « Place 490 » (coprofirst#3975) — il ne se lit pas, et `intitule` dit « Lot 490 » (#783).
-    init(_ lu: Components.Schemas.LotRead, nommeParSaPorte: Bool) {
+    init(_ lu: Components.Schemas.LotRead) {
         self.init(
             id: lu.id, numero: lu.numero, type: lu._type, typeAppartement: lu.typeAppartement, etage: lu.etage,
             superficie: lu.superficie, batimentNom: lu.batimentNom, typeLien: lu.typeLien,
@@ -184,7 +151,7 @@ extension LotDuCompte {
             libelleTypeComplet: lu.libelleTypeComplet, etageLibelle: lu.etageLibelle,
             nomCourant: lu.nomCourant?.nulSiVide,
             designationReglement: lu.designationReglement?.nulSiVide,
-            nomServi: nommeParSaPorte ? lu.nomDuLot?.nulSiVide : nil)
+            nomServi: lu.nomDuLot?.nulSiVide)
     }
 }
 
@@ -219,30 +186,5 @@ extension AccesDetenu {
         self.init(
             id: acces.id, code: acces.code, statut: acces.statut.brute, type: acces._type,
             chezLocataire: acces.chezLocataire, bailId: acces.bailId, lotId: acces.lotId)
-    }
-}
-
-extension BailDuLocataire {
-    /// Le bail servi, l'étage en clair (#127) et le nom affiché du bailleur (#135) compris
-    /// — le MÊME branchement pour le service réel et l'API simulée.
-    init(_ bail: Components.Schemas.BailLocataireOut) {
-        self.init(
-            id: bail.id, statut: bail.statut.brute, lotBatimentNom: bail.lotBatimentNom,
-            lotNumero: bail.lotNumero, lotType: bail.lotType, lotTypeAppartement: bail.lotTypeAppartement,
-            lotEtage: bail.lotEtage, lotSuperficie: bail.lotSuperficie, dateEntree: bail.dateEntree,
-            dateSortiePrevue: bail.dateSortiePrevue, bailleurPrenom: bail.bailleurPrenom,
-            bailleurNom: bail.bailleurNom, bailleurEmail: bail.bailleurEmail,
-            bailleurTelephone: bail.bailleurTelephone, lotEtageLibelle: bail.lotEtageLibelle,
-            bailleurNomServi: bail.bailleurNomAffiche)
-    }
-
-    private struct LotNomme: Decodable { let lotNom: String? }
-
-    /// Le bail servi, et ce que son corps dit au-dessus du plancher : la date d'entrée inconnue, le nom du lot.
-    static func lu(_ servi: Components.Schemas.BailLocataireOut, corps: Data?) -> BailDuLocataire {
-        var bail = BailDuLocataire(servi)
-        bail.entreeConnue = EntreeDuBail.connue(corps: corps)
-        bail.lotNom = Relecture.auDessusDuPlancher(LotNomme.self, corps: corps)?.lotNom?.nulSiVide
-        return bail
     }
 }

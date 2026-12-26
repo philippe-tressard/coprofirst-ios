@@ -37,12 +37,12 @@ struct RetoursDeLots {
     private let service: any ServiceRetourDeLot
     private let avis: AvisDuGeste
 
-    /// `nil` sous la porte : aucune de ces routes ne part, et l'écran reste celui d'avant.
+    /// `nil` d'un service qui ne sait pas rendre un lot.
     init?(
         _ service: Any?, etat: EtatDesRetours, tenusPar lecteur: LecteurDesBaux, dans installation: Installation,
         avis: AvisDuGeste
     ) {
-        guard installation.sert(.retourDeLot), let service = service as? any ServiceRetourDeLot else { return nil }
+        guard let service = service as? any ServiceRetourDeLot else { return nil }
         self.etat = etat
         self.lecteur = lecteur
         self.installation = installation

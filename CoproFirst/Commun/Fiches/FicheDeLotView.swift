@@ -58,7 +58,7 @@ struct FicheDeLotView: View {
                 if let explication = fiche.explication {
                     Text(explication).font(.footnote).foregroundStyle(palette.textMuted)
                 }
-                if let montrer = source.versLePlan, source.installation.sert(.planDuConseil) {
+                if let montrer = source.versLePlan {
                     lienVersLePlan { montrer(fiche.lot.id) }
                 }
             }

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.43.0 (au-dessus du plancher v4.5.0, porte `retourDeLot`), pièce jointe openapi.json de la release (CommentaireBail, RetourLot, RetraitLot, commentaire.maxLength).
+// Source : philippe-tressard/coprofirst v4.44.0 (commit 94624c6741391b661a945b75d62660a85d4fce84), pièce jointe openapi.json de la release (CommentaireBail, RetourLot, RetraitLot, commentaire.maxLength).
 
 /// Ce que le contrat borne d'un commentaire de bail (#820).
 enum LimitesDuCommentaire {

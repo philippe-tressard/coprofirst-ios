@@ -6,7 +6,7 @@ import XCTest
 /// Espace CS › Plan des lots (#747) : le plan des niveaux, la recherche, la coupe et la fiche d'un lot.
 final class PlanLotsUITests: XCTestCase {
     @MainActor
-    private func ouvrirLePlan(_ arguments: [String], jusqua attendu: String) -> XCUIApplication {
+    private func ouvrirLePlan(_ arguments: [String] = [], jusqua attendu: String) -> XCUIApplication {
         let app = LancementCaptures.lancer(arguments: arguments)
         ouvrirLEspaceCS(app)
         app.toucherLOnglet(app.elementAcces("onglet.plan-lots"), jusqua: app.elementAcces(attendu))
@@ -26,7 +26,7 @@ final class PlanLotsUITests: XCTestCase {
     @MainActor
     func testDuPlanDUnEtageALaCoupePuisALaFiche() throws {
         // Le bâtiment s'ouvre au plus près du sol (`departDe` du site) : ici le sous-sol, à égalité avec l'étage.
-        let app = ouvrirLePlan(["-contrat", "4.12.0"], jusqua: "plan.dessin.1")
+        let app = ouvrirLePlan(jusqua: "plan.dessin.1")
         app.toucher(app.elementAcces("planLots.etage.3"), jusqua: app.elementAcces("plan.dessin.3"))
         LancementCaptures.capturer("cs-plan-1-etage")
 
@@ -35,6 +35,10 @@ final class PlanLotsUITests: XCTestCase {
 
         app.toucher(app.libelleAcces("Coupe"), jusqua: app.elementAcces("planLots.case.15"))
         LancementCaptures.capturer("cs-plan-3-coupe")
+        // Les photos d'un sous-sol se déplient : aucune n'est lue avant.
+        XCTAssertFalse(app.elementAcces("pieces.photo.0").exists)
+        app.toucher(app.libelleAcces("Photos de Sous-sol 2"), jusqua: app.elementAcces("pieces.photo.0"))
+        LancementCaptures.capturer("cs-plan-3b-photos")
 
         app.toucher(app.elementAcces("planLots.case.15"), jusqua: app.elementAcces("fiche.titre"))
         LancementCaptures.capturer("cs-plan-4-fiche")
@@ -42,7 +46,7 @@ final class PlanLotsUITests: XCTestCase {
 
     @MainActor
     func testLaRechercheOuvreLeNiveauDuLotEtDitCeuxQuiNeSontPasDessines() throws {
-        let app = ouvrirLePlan(["-contrat", "4.12.0"], jusqua: "plan.dessin.1")
+        let app = ouvrirLePlan(jusqua: "plan.dessin.1")
         app.toucher(app.elementAcces("planLots.etage.3"), jusqua: app.elementAcces("plan.dessin.3"))
         let champ = app.elementAcces("planLots.recherche")
         app.saisir("lot 450", dans: champ)
@@ -58,7 +62,7 @@ final class PlanLotsUITests: XCTestCase {
     @MainActor
     func testDeLaFicheDUnLotAuPlanQuiLAllume() throws {
         // Depuis les Fiches, un lot pas dessiné : la coupe. Puis depuis le plan lui-même, un lot dessiné.
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.12.0"])
+        let app = LancementCaptures.lancer(arguments: [])
         ouvrirLEspaceCS(app)
         app.toucherLOnglet(
             app.elementAcces("onglet.fiches"), jusqua: app.elementAcces("fiches.ligne.personne.12"))
@@ -69,12 +73,25 @@ final class PlanLotsUITests: XCTestCase {
 
         app.toucher(app.elementAcces("planLots.case.15"), jusqua: app.elementAcces("fiche.plan"))
         app.toucher(app.elementAcces("fiche.plan"), jusqua: app.elementAcces("plan.dessin.3"))
+        XCTAssertTrue(app.elementAcces("plan.nomme").apparait(), "le lot demandé est nommé, sans le toucher")
+        XCTAssertTrue(app.elementAcces("plan.tout").isEnabled, "sa petite forme s'ouvre agrandie")
         LancementCaptures.capturer("cs-plan-6-lot-allume")
     }
 
     @MainActor
-    func testUneResidenceQuiNeSertPasLePlanLeDit() throws {
-        let app = ouvrirLePlan(["-contrat", "4.4.0"], jusqua: "planLots.plusTard")
-        XCTAssertFalse(app.elementAcces("planLots.recherche").sonde())
+    func testAuGrandTexteLaCoupeDefileJusquAuLotDemande() throws {
+        // Le titre, les onglets et la recherche remplissent l'écran : la case est plus bas.
+        let app = LancementCaptures.lancer(taille: .ax5, arguments: [])
+        ouvrirLEspaceCS(app)
+        app.toucherLOnglet(app.elementAcces("onglet.fiches"), jusqua: app.elementAcces("fiches.recherche"))
+        // La liste ne se construit qu'en défilant jusqu'à elle.
+        let personne = app.elementAcces("fiches.ligne.personne.12")
+        XCTAssertTrue(app.amener(personne), "la personne du lot 31 est dans la liste")
+        app.toucher(personne, jusqua: app.elementAcces("fiche.titre"))
+        app.toucher(app.elementAcces("fiche.lien.lot.31"), jusqua: app.elementAcces("fiche.plan"))
+        app.toucher(app.elementAcces("fiche.plan"), jusqua: app.elementAcces("planLots.case.31"))
+        let case31 = app.elementAcces("planLots.case.31")
+        XCTAssertTrue(case31.attendre("isHittable == true"), "la case du lot demandé est à l'écran")
+        LancementCaptures.capturer("cs-plan-7-defile")
     }
 }

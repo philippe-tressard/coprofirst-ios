@@ -47,95 +47,13 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 #: échoue : la déclaration se retire, et la porte avec elle (comme `AuDessusDuPlancher`
 #: pour un champ, #89).
 AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
-    # « moderation » (v3.118.0, /masquages) : au plancher depuis v3.121.2 (#313), retirée.
-    # « agenda » (v3.128.0, /tickets/{ticket_id}/agenda, #435) : au plancher depuis v3.130.1
-    # (#451), retirée.
-    # Le fichier `.ics` (`/agenda.ics`) ne se déclare pas : l'app ajoute le rendez-vous par
-    # la feuille du système, et le site retire lui-même « Fichier .ics » des autres
-    # agendas d'un appareil Apple (`autresAgendas`, coprofirst#3164).
-    # « televisions » (v3.131.0, /televisions, la TV du compte, #443) et « mesureParJeton »
-    # (v3.132.0, la mesure d'audience par jeton d'appareil, #456) : au plancher depuis v3.133.14
-    # (#473), retirées ; `portee` du jeton d'appareil se lit par le type généré.
-    # « manuelAnglais » (v3.148.0, contrat 3.5.0, le manuel en anglais, #554) : au plancher depuis
-    # v3.149.3 (#569), retirée ; son chemin se lit dans `cheminsDuManuel` (generateurs/manuel.py).
-    # « constatsTelecommandes » (v3.157.0, contrat 3.14.0, /acces/admin/constats-telecommandes,
-    # coprofirst#3698, #3702) : au plancher depuis v3.158.1 (#686), retirée.
-    # La proposition de reclassement d'un dossier Bug, à son auteur (coprofirst#3733, lot 2c, #717) :
-    # lue avec le dossier, décidée par l'encart de la fiche (`PropositionReclassement`).
-    "reclassement": ("v4.6.0", "la proposition de reclassement d'un dossier Bug",
-                     ("/tickets/{ticket_id}/reclassement",)),
-    # Un badge du lot confié à une personne extérieure, ou repris (coprofirst#3777, #720) : offert
-    # dans Mes lots & accès sur `peut_confier`, relu dans le corps servi (`ConfiablesServis`).
-    "personneExterieure": ("v4.7.0", "un badge du lot confié à une personne extérieure",
-                           ("/acces/{type_cle}/{objet_id}/personne-exterieure",)),
-    # Le conseil enregistre le locataire qui emménage, sur un lot dont le copropriétaire n'a pas de
-    # compte (coprofirst#3778, #723) : la liste du conseil, le geste, sa correction, la fin du bail.
-    "arrivants": ("v4.9.0", "le locataire qui emménage, enregistré par le conseil",
-                  ("/bailleur/baux-du-conseil", "/bailleur/arrivants", "/bailleur/arrivants/{bail_id}",
-                   "/bailleur/arrivants/{bail_id}/terminer")),
-    # La connexion par passkey (coprofirst#3775), obligatoire pour l'administrateur inscrit depuis
-    # v4.17.0 (#725) : présentée par ASAuthorization, sur les seuls domaines des droits de l'app
-    # (`PasskeysDeLApp.domaines`).
-    "passkeys": ("v4.10.0", "la connexion par passkey",
-                 ("/auth/passkeys/connexion/defi", "/auth/passkeys/connexion")),
-    # Espace CS › Fiches (coprofirst#3780, #746), plus haut que la release qui l'a publié : `occupants`,
-    # tous les occupants d'un lot, y remplace `occupant` (coprofirst#3946) ; `porteurs` d'un accès
-    # et `auteur` d'un dossier y nomment chaque personne (coprofirst#3954, #755). Le PDF (`…/pdf`) reste au site.
-    # À v4.30.0 (#765), la release qui donne sa fiche à une personne sans compte (coprofirst#3972) : ce que les
-    # releases d'avant ont ajouté (3.41.0, 4.1.0, #764) s'y lit par son type.
-    "fiches": ("v4.30.0", "les fiches des personnes et des lots, au conseil",
-               ("/admin/fiches/recherche", "/admin/fiches/personnes/{compte_id}", "/admin/fiches/lots/{lot_id}",
-                "/admin/fiches/sans-compte/{reference}")),
-    # Les badges d'un bail (coprofirst#3934, #754) : le conseil confie et reprend ceux du lot tant qu'aucun
-    # copropriétaire n'y est inscrit (`acces_par_le_conseil`, servi), et chacun relit qui a remis quoi.
-    # Le bailleur transfère les siens par le site : l'app ne lui en porte que l'historique.
-    "accesDuBail": ("v4.25.0", "les badges d'un bail, confiés par le conseil, et leur historique",
-                    ("/bailleur/arrivants/{bail_id}/acces", "/bailleur/arrivants/{bail_id}/remettre-acces",
-                     "/bailleur/arrivants/{bail_id}/rendre-acces", "/bailleur/arrivants/{bail_id}/acces/historique",
-                     "/bailleur/baux/{bail_id}/acces/historique")),
-    # Le message de bienvenue d'un nouveau locataire (coprofirst#3935, #760) : une fois par personne, le
-    # serveur refuse le second (409). `bienvenue_publiee`, sur le bail, se relit dans le corps servi.
-    "bienvenue": ("v4.27.0", "le message de bienvenue d'un locataire, publié par le conseil",
-                  ("/bailleur/arrivants/{bail_id}/bienvenue",)),
-    # Où est chaque badge, sous son bail (coprofirst#3955, #756) : UNE lecture pour tous les baux en cours. La même
-    # release sert la date d'entrée inconnue (coprofirst#3956) et reprend aussi un badge du lot sans bail
-    # (coprofirst#3962) : une seule porte pour les trois.
-    "badgesDesBaux": ("v4.28.0", "les badges sous chaque bail, et sa date d'entrée facultative",
-                      ("/bailleur/acces-des-baux", "/bailleur/acces-des-baux-du-conseil")),
-    # Qui a fait quoi sur un bail, et quand (coprofirst#3974, #767) : chacun par sa route, bailleur, conseil,
-    # locataire, baux supprimés compris. Le locataire y lit TOUS ses baux, `mon-bail` n'en sert qu'un.
-    "historiqueDuBail": ("v4.31.0", "l'historique d'un bail, et tous les baux du locataire",
-                         ("/bailleur/baux/{bail_id}/historique", "/bailleur/arrivants/{bail_id}/historique",
-                          "/bailleur/mes-locations/{bail_id}/historique", "/bailleur/mes-locations",
-                          "/bailleur/baux-supprimes", "/bailleur/baux-supprimes-du-conseil",
-                          "/bailleur/mes-locations-supprimees")),
-    # Le nom servi d'un lot (`nom_du_lot`, #783). Aucune route : le champ est servi avant 4.4.0, mais il dit
-    # alors le numéro de l'acte à la place de la porte, « Place 490 » (coprofirst#3975).
-    "nomDuLot": ("v4.30.0", "le nom d'un lot par sa porte ou sa place, plus par le numéro de l'acte", ()),
-    # « Ma fiche » de Mes lots & accès (coprofirst#4026, #792) : la sienne, et son PDF.
-    "maFiche": ("v4.38.0", "sa propre fiche et son PDF", ("/ma-fiche", "/ma-fiche/pdf")),
-    # La bannière détaillée d'une alerte ⚡ (coprofirst#4053, #809) : le jeton de lecture du téléphone, puis
-    # l'alerte que lit l'extension de notification, application fermée (`BanniereDetaillee`).
-    "avertissement": ("v4.42.0", "l'alerte lue pour la bannière du téléphone",
-                      ("/appareils/{abonnement}/jeton-lecture", "/appareils/avertissement")),
-    # « Où se trouve mon lot » (coprofirst#3990, #747) : le plan de l'étage de ses lots, voisins muets. Au
-    # contrat 4.12.0, le premier à servir les portions et la pièce partagée — comme l'app Android.
-    "mesNiveaux": ("v4.37.0", "le plan de l'étage de ses lots", ("/plan/mes-niveaux",)),
-    # Un lot rendu par son locataire ou retiré par son bailleur, les commentaires d'un bail (coprofirst#4055, #820) :
-    # après `historiqueDuBail`, dont elle complète `GesteBailOut`.
-    "retourDeLot": ("v4.43.0", "rendre un lot loué, le retirer, et commenter un bail",
-                    ("/bailleur/mes-lots-a-rendre", "/bailleur/mes-lots-loues/{lot_id}/rendre",
-                     "/bailleur/locataires-sans-bail", "/bailleur/lots/{lot_id}/locataires/{locataire_id}/retirer",
-                     "/bailleur/baux/{bail_id}/commentaires", "/bailleur/arrivants/{bail_id}/commentaires",
-                     "/bailleur/mes-locations/{bail_id}/commentaires", "/bailleur/lots-rendus",
-                     "/bailleur/lots-rendus-du-conseil", "/bailleur/mes-lots-rendus")),
+    # Vide à la montée au plancher v4.44.0 (#727), sauf ce qui est venu après.
     # La connexion par la page du site, ouverte dans le navigateur du système (coprofirst#3905, #804) : la
     # passkey sur TOUTE installation. Les deux autres routes (`/auth/app/defi`, `/code`) sont à la page seule.
     "connexionApp": ("v4.45.0", "la connexion de l'app par le navigateur", ("/auth/app/session",)),
-    # Espace CS › Plan des lots (coprofirst#3855, #3931, #747) : les niveaux dessinés, le contour de la
-    # résidence et la coupe, réservés au conseil. Même release que `mesNiveaux`, dont il partage les formes.
-    "planDuConseil": ("v4.37.0", "le plan des lots du conseil",
-                      ("/plan", "/plan/niveaux", "/plan/niveaux/{niveau_id}", "/lots/schema-coupe")),
+    # Une sortie enregistrée d'avance garde ses accès jusqu'au jour dit, et s'annule (coprofirst#4132, #832).
+    "annulerSortie": ("v4.47.0", "l'annulation d'une sortie à venir", (
+        "/bailleur/baux/{bail_id}/annuler-sortie", "/bailleur/arrivants/{bail_id}/annuler-sortie")),
 }
 
 
@@ -144,12 +62,38 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
 #: quand plus aucune greffe ne le complète. Chaque route du plancher qui sert ce schéma lit alors ces champs
 #: par le type généré, `nil` d'une installation antérieure.
 SCHEMAS_COMPLETES: dict[str, str] = {
-    "LotRead": "le lot d'une fiche du conseil ; `nom_courant` et `designation_reglement` (contrat 4.1.0, "
-               "coprofirst#3959, #761) s'ajoutent à celui de Mes lots",
-    "GesteBailOut": "une ligne de l'historique d'un bail ; `commentaire` (contrat 4.18.0, coprofirst#4055, #820)",
-    "UserRead": "le compte que rend la connexion par le navigateur (#804) ; `passkey_a_enregistrer` (contrat 3.25.0, "
-                "coprofirst#3823, #742), `passkey_exigee` et `sans_mot_de_passe` s'ajoutent à celui de GET /auth/me",
 }
+
+
+#: Les champs que le plancher déclare et que l'app lit UN À UN (#727) : retirés du contrat du client, sinon un seul
+#: champ illisible ferait échouer toute une réponse qui s'affichait avant. Leurs lectures restent déclarées
+#: `AuDessusDuPlancher`. Un champ que le plancher ne déclare pas arrête la génération.
+LUS_UN_A_UN: dict[str, tuple[str, ...]] = {
+    "TicketRead": ("nombre_suites", "a_la_main", "prestataires_en_main"),
+    "BailOut": ("locataire_cle", "date_entree_connue"),
+    "BailArrivantOut": ("locataire_cle", "acces_par_le_conseil", "bienvenue_publiee", "date_entree_connue",
+                        "arrivee_ancienne"),
+    "AccesAdminOut": ("personne_exterieure", "peut_confier", "locataire_nom"),
+    "AccesPorteur": ("personne_exterieure", "peut_confier", "note_occupant", "modifie_le"),
+    "NotificationRead": ("etiquettes",),
+}
+
+
+def sans_champs_lus_un_a_un(schema: dict, champs: dict[str, tuple[str, ...]], exiger: bool = True) -> dict:
+    """Retire du contrat du client les champs de `LUS_UN_A_UN`."""
+    schemas = schema.get("components", {}).get("schemas", {})
+    for nom, retires in champs.items():
+        cible = schemas.get(nom)
+        absents = [c for c in retires if cible is None or c not in cible.get("properties", {})]
+        if absents and exiger:
+            raise SystemExit(f"❌ LUS_UN_A_UN : {nom} ne déclare pas {', '.join(absents)} au plancher")
+        if cible is None:
+            continue
+        for champ in retires:
+            cible.get("properties", {}).pop(champ, None)
+        if "required" in cible:
+            cible["required"] = [c for c in cible["required"] if c not in retires]
+    return schema
 
 
 def nullable(noeud):
@@ -348,10 +292,24 @@ def conformites_swift(ctx, noms: list[str]) -> str:
 
 
 def autotest() -> None:
-    """La greffe d'une route (`_greffe`), puis les énumérations ouvertes."""
+    """La greffe d'une route (`_greffe`), les champs lus un à un, puis les énumérations ouvertes."""
     _greffe.autotest()
+    autotest_un_a_un()
     autotest_enumerations()
     autotest_enumerations_entieres()
+
+
+def autotest_un_a_un() -> None:
+    """Un champ lu un à un quitte le contrat du client, requis compris ; un champ inconnu arrête (#727)."""
+    essai = {"components": {"schemas": {"S": {"properties": {"a": {}, "b": {}}, "required": ["a", "b"]}}}}
+    lu = sans_champs_lus_un_a_un(json.loads(json.dumps(essai)), {"S": ("b",)})["components"]["schemas"]["S"]
+    if lu != {"properties": {"a": {}}, "required": ["a"]}:
+        raise SystemExit(f"❌ autotest contrat : champ lu un à un mal retiré ({lu})")
+    try:
+        sans_champs_lus_un_a_un(essai, {"S": ("absent",)})
+    except SystemExit:
+        return
+    raise SystemExit("❌ autotest contrat : un champ inconnu de LUS_UN_A_UN doit arrêter la génération")
 
 
 def autotest_enumerations_entieres() -> None:
@@ -480,6 +438,10 @@ def generer(ctx) -> str:
         _greffe.refuser_les_inutiles(SCHEMAS_COMPLETES, completes)
     ajouts += [f"`{nom}` complété de {', '.join(f'`{c}`' for c in champs)}, facultatifs"
                for nom, champs in sorted(completes.items())]
+    au_plancher = ctx.version.etiquette == _plancher.VERSION
+    schema = sans_champs_lus_un_a_un(schema, LUS_UN_A_UN, au_plancher)
+    ajouts += [f"`{nom}` sans {', '.join(f'`{c}`' for c in champs)}, lus un à un (#727)"
+               for nom, champs in sorted(LUS_UN_A_UN.items())]
     schema = enumerations_ouvertes(sans_cookies(nullable(schema)))
     if fermees := enumerations_fermees_servies(schema):
         raise SystemExit(f"❌ énumération servie restée fermée : {', '.join(fermees)} (#444)")

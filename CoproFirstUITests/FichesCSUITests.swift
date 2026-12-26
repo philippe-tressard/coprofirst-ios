@@ -4,12 +4,11 @@
 import XCTest
 
 /// Espace CS › Fiches (#746), contre l'API simulée (un compte du conseil) : la recherche, la fiche d'une
-/// personne, puis d'une fiche à l'autre, quand la résidence sert le contrat 4.4.0 (`-contrat`) ; au-dessous,
-/// l'onglet le dit et renvoie au site.
+/// personne, puis d'une fiche à l'autre.
 final class FichesCSUITests: XCTestCase {
     @MainActor
-    private func ouvrirLesFiches(_ arguments: [String] = [], jusqua attendu: String) -> XCUIApplication {
-        let app = LancementCaptures.lancer(arguments: arguments)
+    private func ouvrirLesFiches(jusqua attendu: String) -> XCUIApplication {
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         app.toucherLOnglet(app.elementAcces("onglet.fiches"), jusqua: app.elementAcces(attendu))
         return app
@@ -17,7 +16,7 @@ final class FichesCSUITests: XCTestCase {
 
     @MainActor
     func testDUnePersonneASonLotPuisAuProprietaire() throws {
-        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: "fiches.ligne.personne.12")
+        let app = ouvrirLesFiches(jusqua: "fiches.ligne.personne.12")
         LancementCaptures.capturer("cs-fiches-1-recherche")
 
         app.toucher(app.elementAcces("fiches.ligne.personne.12"), jusqua: app.elementAcces("fiche.titre"))
@@ -35,7 +34,7 @@ final class FichesCSUITests: XCTestCase {
     /// Un lot et un badge partagés, un dossier ouvert par un autre (#755) : chaque nom mène à sa fiche.
     @MainActor
     func testChaqueNomMeneASaFiche() throws {
-        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: "fiches.ligne.personne.11")
+        let app = ouvrirLesFiches(jusqua: "fiches.ligne.personne.11")
         let alix = app.elementAcces("fiche.lien.personne.13")
         app.toucher(app.elementAcces("fiches.ligne.personne.11"), jusqua: alix)
         LancementCaptures.capturer("cs-fiches-6-coproprietaires")
@@ -49,7 +48,7 @@ final class FichesCSUITests: XCTestCase {
     @MainActor
     func testUnePersonneSansCompteASaFiche() throws {
         let ligne = "fiches.ligne.sans-compte.bail-8"
-        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: "fiches.compte")
+        let app = ouvrirLesFiches(jusqua: "fiches.compte")
         // La liste ne crée ses lignes qu'en approchant : au très grand texte, celle-ci est sous le pli.
         XCTAssertTrue(app.amener(app.elementAcces(ligne), essais: 20), "la personne sans compte")
         app.toucher(app.elementAcces(ligne), jusqua: app.libelleAcces("Un bail en cours"))
@@ -61,7 +60,7 @@ final class FichesCSUITests: XCTestCase {
 
     @MainActor
     func testLaRechercheFiltreEtChangeDObjet() throws {
-        let app = ouvrirLesFiches(["-contrat", "4.4.0"], jusqua: "fiches.ligne.personne.11")
+        let app = ouvrirLesFiches(jusqua: "fiches.ligne.personne.11")
         let camille = app.elementAcces("fiches.ligne.personne.11")
         app.choisir(
             app.descendants(matching: .any)["À vérifier seulement"],
@@ -73,10 +72,4 @@ final class FichesCSUITests: XCTestCase {
         LancementCaptures.capturer("cs-fiches-4-lots")
     }
 
-    @MainActor
-    func testSousLaPorteLOngletRenvoieAuSite() throws {
-        let app = ouvrirLesFiches(jusqua: "fiches.plusTard")
-        XCTAssertFalse(app.elementAcces("fiches.recherche").exists)
-        LancementCaptures.capturer("cs-fiches-5-porte-fermee")
-    }
 }

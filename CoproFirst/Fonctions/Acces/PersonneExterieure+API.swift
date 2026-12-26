@@ -5,9 +5,9 @@ import ClientAPI
 import Foundation
 
 /// Confier un accès du lot à une personne extérieure, ou le reprendre, par le client généré
-/// (#720, coprofirst#3777) : les deux routes de `/acces/{type_cle}/{objet_id}/personne-exterieure`
-/// (contrat 3.18.0, au-dessus du plancher). L'écran ne les offre que derrière leur porte et
-/// sur `peut_confier` servi (`AccesDetenu.confiable`) ; le serveur reste le seul juge, et un
+/// (#720, coprofirst#3777) : les deux routes de `/acces/{type_cle}/{objet_id}/personne-exterieure`.
+/// L'écran ne les offre que sur
+/// `peut_confier` servi (`AccesDetenu.confiable`) ; le serveur reste le seul juge, et un
 /// refus (403, 404, 422 : badge perdu, chez le locataire, courriel invalide) se dit avec sa phrase.
 extension ServiceAPI {
     func confier(_ acces: AccesDetenu, a saisie: SaisiePersonneExterieure, dans installation: Installation)

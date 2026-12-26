@@ -34,7 +34,7 @@ final class ConnexionParNavigateurUITests: XCTestCase {
     /// Une résidence qui sert les passkeys, pas encore ce parcours : l'app le dit, sans bouton.
     @MainActor
     func testUneResidenceTropAncienneLeDit() throws {
-        let app = Self.lancer(contrat: "3.20.0")
+        let app = Self.lancer(contrat: "4.19.0")
         XCTAssertTrue(app.elementAcces("connexion.passkey.voie").apparait(), "la phrase")
         XCTAssertFalse(app.elementAcces("connexion.passkey").exists, "aucun bouton")
         LancementCaptures.capturer("navigateur-2-residence-ancienne")

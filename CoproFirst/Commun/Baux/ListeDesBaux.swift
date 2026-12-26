@@ -14,13 +14,14 @@ struct ListeDesBaux: View {
     let lots: [LotDuCompte]
     /// Les gestes du conseil sur un bail (#723) ; `nil` : ils restent au site.
     var gestes: GestesDeBail?
-    /// L'historique plié sous chaque bail (#754, #767) ; `nil` : la résidence ne le sert pas, ou la feuille des
-    /// accès le montre déjà (Espace CS sous le contrat 4.5.0). Celui du bail ouvre aussi les baux supprimés.
-    var historique: HistoriqueSousLeBail?
-    /// Les badges de chaque bail en cours, et leurs gestes (#756, #770) ; `nil` : la résidence ne les sert pas.
+    /// L'historique plié sous chaque bail (#754, #767), badges compris ; il ouvre aussi les baux supprimés.
+    var historique: HistoriquesDesBaux?
+    /// Les badges de chaque bail en cours, et leurs gestes (#756, #770).
     var badges: BadgesSousLesBaux?
     /// Commenter un bail, et les lots rendus aux Archives (#820) ; `nil` : la résidence ne les sert pas.
     var retours: RetoursDeLots?
+    /// « Annuler la sortie » d'un bail en cours (#832) ; `nil` : la résidence ne le sert pas.
+    var annulation: AnnulationDeSortie?
     @State private var archives = false
     @Environment(\.palette) private var palette
 
@@ -42,21 +43,18 @@ struct ListeDesBaux: View {
                         BlocDeBail(
                             bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
                             gestes: gestes, historique: historique, badges: badges?.badges.etat.acces(bail.id),
-                            confies: badges, retours: retours
+                            confies: badges, retours: retours, annulation: annulation
                         ) {
                             if let badges, bail.enCours { BadgesDuBail(bail: bail, sous: badges) }
                         }
                     }
                 }
             }
-            if archives, let historiques = historique?.historiques {
-                BauxSupprimes(historiques: historiques, version: baux.map(\.id))
+            if archives, let historique {
+                BauxSupprimes(historiques: historique, version: baux.map(\.id))
             }
             if archives, let retours { LotsRendus(retours: retours) }
-            Text(
-                gestes.map { _ in TextesArrivants.gestesSurLeSite(accesDansLApp: badges != nil) }
-                    ?? TextesAcces.gestesLocationSurLeSite
-            )
+            Text(gestes == nil ? TextesAcces.gestesLocationSurLeSite : TextesArrivants.gestesSurLeSite)
             .font(.footnote)
             .foregroundStyle(palette.textMuted)
             .padding(.top, 4)
@@ -75,8 +73,7 @@ struct ListeDesBaux: View {
 struct GestesDeBail {
     let corriger: (Bail) -> Void
     let terminer: (Bail) -> Void
-    /// `nil` : la résidence ne publie pas de message de bienvenue par le conseil.
-    var accueillir: ((Bail) -> Void)?
+    let accueillir: (Bail) -> Void
 }
 
 /// Un bail en entier, dans la carte de sa personne (`BlocBail.svelte`) : lot, statut, dates, notes, puis ce que
@@ -87,13 +84,14 @@ struct BlocDeBail<Details: View>: View {
     let lot: LotDuCompte?
     let plusieurs: Bool
     var gestes: GestesDeBail?
-    let historique: HistoriqueSousLeBail?
+    let historique: HistoriquesDesBaux?
     /// Les badges que `details` affiche : l'historique resté ouvert se relit quand ils bougent.
     var badges: [AccesDuBail]?
     /// Les badges et ce qu'en fait celui qui les tient ; `nil` au locataire : il les lit, sans geste.
     var confies: BadgesSousLesBaux?
     /// Commenter ce bail, et le rendre à qui le loue (#820).
     var retours: RetoursDeLots?
+    var annulation: AnnulationDeSortie?
     @ViewBuilder let details: () -> Details
     @Environment(\.palette) private var palette
 
@@ -111,8 +109,12 @@ struct BlocDeBail<Details: View>: View {
             LigneFiche(
                 libelle: TextesAcces.entree, valeur: EntreeDuBail.lue(bail.dateEntree, connue: bail.entreeConnue))
             LigneFiche(libelle: TextesAcces.sortiePrevue, valeur: FormatsDuSite.dateCourte(bail.dateSortiePrevue))
-            if bail.dateSortieReelle != nil {
-                LigneFiche(libelle: TextesAcces.sortieReelle, valeur: FormatsDuSite.dateCourte(bail.dateSortieReelle))
+            if let sortie = bail.dateSortieReelle {
+                // Sur un bail en cours, c'est un départ à venir (coprofirst#4132), ce jour compris.
+                let jour = FormatsDuSite.dateCourte(sortie)
+                LigneFiche(
+                    libelle: bail.enCours ? TextesAcces.sortieEnregistree : TextesAcces.sortieReelle,
+                    valeur: bail.enCours ? TextesAcces.jourInclus(jour) : jour)
             }
             if let notes = bail.notes, !notes.isEmpty {
                 Text(TexteDuSite.riche(notes))
@@ -123,17 +125,19 @@ struct BlocDeBail<Details: View>: View {
             Inventaire(objets: bail.objets)
             if let historique {
                 HistoriqueSousUnBail(
-                    bail: bail, historique: historique, badges: badges,
-                    version: confies?.badges.version ?? 0, commentaires: retours?.etat.commentes[bail.id] ?? 0)
+                    bail: bail, historiques: historique, badges: badges,
+                    commentaires: retours?.etat.commentes[bail.id] ?? 0)
             }
             if let retours { CommenterCeBail(bail: bail.id, lot: lot?.intitule, retours: retours) }
             if let retours, bail.enCours, let lot { RendreCeLot(lot: lot.id, nom: lot.intitule, retours: retours) }
-            if gestes != nil || (confies != nil && bail.enCours) { boutons }
+            if gestes != nil || (confies != nil && bail.enCours) || aAnnuler != nil { boutons }
         }
     }
 }
 
 extension BlocDeBail {
+    private var aAnnuler: AnnulationDeSortie? { bail.sortieAVenir() ? annulation : nil }
+
     /// Les gestes du bail ; au grand texte, ils passent à la ligne.
     private var boutons: some View {
         RangeesQuiPassent(espacement: 16) {
@@ -143,6 +147,7 @@ extension BlocDeBail {
             }
             if bail.enCours {
                 if let confies { BoutonsDesBadges(bail: bail, sous: confies) }
+                if let aAnnuler { BoutonAnnulerSortie(bail: bail, annulation: aAnnuler) }
                 if let gestes {
                     Button(role: .destructive) { gestes.terminer(bail) } label: {
                         LibelleDeGeste(titre: TextesArrivants.terminer)

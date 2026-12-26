@@ -10,10 +10,7 @@ import UIKit
 extension ServiceSimule {
     func affaire(_ id: Int, dans installation: Installation) async throws -> DetailAffaire {
         try await Task.sleep(for: delaiDetail)
-        var detail = try detailSimule(id)
-        // La proposition de reclassement, derrière sa porte, comme le service réel (#717).
-        if !installation.sert(.reclassement) { detail.reclassement = nil }
-        return detail
+        return try detailSimule(id)
     }
 
     func document(_ id: Int, nom: String?, dans installation: Installation) async throws -> URL {

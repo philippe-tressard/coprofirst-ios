@@ -82,8 +82,7 @@ struct LignesDHistorique<Ligne, Rangee: View>: View {
 }
 
 /// « 📁 Historique des badges » d'un bail (`HistoriqueAccesBail.svelte`, #754) : qui a remis ou repris quoi, et
-/// quand — dans la feuille des accès du conseil et, d'une résidence qui ne sert pas l'historique du bail entier,
-/// sous les baux du bailleur.
+/// quand — dans la feuille des accès.
 struct HistoriqueDesBadges: View {
     var version = 0
     let charger: @MainActor () async throws -> [RemiseAcces]
