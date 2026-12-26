@@ -123,6 +123,7 @@ enum Apercu {
     /// et son devis (`meta.photos_urls`, `meta.fichiers_urls`), comme le serveur les sert.
     private static func piecesDe41(_ parking: String) -> String {
         #"{"affaire": {"natures": ["activite"], "urgente": true, "nombre_suites": 3, "#
+            + #""statut": "en_cours", "a_la_main": "Syndic", "prestataires_en_main": "", "#
             + #"\#(servi("reserve", lieu: parking))}, "#
             + #""photos_urls": ["/uploads/tickets/41-1.jpg", "#
             + #""/uploads/tickets/41-2.jpg", "/uploads/tickets/41-3.jpg", "/uploads/tickets/41-4.jpg"], "#

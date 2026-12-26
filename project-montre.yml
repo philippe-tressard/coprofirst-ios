@@ -174,6 +174,7 @@ targets:
       - path: CoproFirstWatchUITests
       - path: CoproFirstUITests/Attente.swift
       - path: CoproFirstUITests/Gestes.swift
+      - path: CoproFirstUITests/ZoneUtile.swift
       - path: CoproFirstUITests/AttenteEtat.swift
       - path: CoproFirstUITests/EmpreinteDesTests.swift
       - path: CoproFirstUITests/ArretAuPremierEchecUITests.swift

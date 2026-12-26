@@ -7454,6 +7454,16 @@
         }
       }
     },
+    "Fusionné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merged"
+          }
+        }
+      }
+    },
     "GNU Affero General Public License, version 3 ou ultérieure" : {
       "localizations" : {
         "en" : {
@@ -12381,6 +12391,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contractor"
+          }
+        }
+      }
+    },
+    "Prestataire : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contractor: %@"
           }
         }
       }
@@ -17650,6 +17670,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status"
+          }
+        }
+      }
+    },
+    "État : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status: %@"
           }
         }
       }

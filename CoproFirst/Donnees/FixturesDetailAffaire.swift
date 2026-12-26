@@ -25,7 +25,7 @@ enum FixturesDetailAffaire {
         [
           {"id": 41, "numero": "A-0041", "titre": "Fuite d'eau au plafond du parking",
            "description": "<p>Une infiltration goutte au niveau -1, place 12. Le sol est <strong>glissant</strong>&nbsp;: un seau a été posé en attendant le plombier.</p><ol><li><p>Merci de contourner la zone, et de ne pas déplacer le seau posé sous la fuite ;</p></li><li><p>photos jointes ci-dessous.</p></li></ol><p>Le contrat d'entretien : <a href=\"https://www.example.org/contrat\">consulter</a>.</p>",
-           "categorie": "sinistre", "categorie_libelle": "Sinistre", "statut": "en_cours",
+           "categorie": "sinistre", "categorie_libelle": "Sinistre", "statut": "en_cours", "a_la_main": "Syndic", "prestataires_en_main": "",
            "statut_libelle": "Chez le syndic", "priorite": "haute", "urgente": true, "close": false,
            "epingle": true, "nombre_suites": 3,
            "colonne_kanban": "syndic", "nouveau": false, "nom_proprietaire": "",
@@ -40,7 +40,7 @@ enum FixturesDetailAffaire {
            "suivi_actualite_libelle": "", "frequence_libelle": ""},
           {"id": 12, "numero": "A-0012", "titre": "Coupure d'eau jeudi de 9 h à 12 h",
            "description": "Le remplacement d'une vanne dans la cave du bâtiment A impose de couper l'eau froide et l'eau chaude jeudi matin, de 9 h à 12 h. Pensez à faire une réserve.",
-           "categorie": "actualite", "categorie_libelle": "Actualité", "statut": "publie",
+           "categorie": "actualite", "categorie_libelle": "Actualité", "statut": "publie", "a_la_main": "", "prestataires_en_main": "",
            "statut_libelle": "Publiée", "priorite": "normale", "urgente": false, "close": false,
            "colonne_kanban": null, "nouveau": false, "nom_proprietaire": "",
            "cree_le": "2026-11-10T08:00:00Z", "auteur_nom": "Le conseil syndical",
@@ -48,7 +48,7 @@ enum FixturesDetailAffaire {
            "suivi_actualite": "ouvert", "suivi_actualite_libelle": "Ouvert", "frequence_libelle": ""},
           {"id": 38, "numero": "A-0038", "titre": "Ravalement de la façade côté rue",
            "description": "Le devis retenu en assemblée générale sera présenté au conseil syndical.",
-           "categorie": "etude_travaux", "categorie_libelle": "Étude & travaux", "statut": "en_ag",
+           "categorie": "etude_travaux", "categorie_libelle": "Étude & travaux", "statut": "en_ag", "a_la_main": "AG", "prestataires_en_main": "",
            "statut_libelle": "À l’AG", "priorite": "normale", "urgente": false, "close": false,
            "colonne_kanban": "ag", "nouveau": false, "nom_proprietaire": "",
            "cree_le": "2026-11-08T10:00:00Z", "auteur_nom": "Le conseil syndical",
@@ -56,7 +56,7 @@ enum FixturesDetailAffaire {
            "suivi_actualite_libelle": "", "frequence_libelle": ""},
           {"id": 31, "numero": "A-0031", "titre": "Portail du garage remis en service",
            "description": "La télécommande fonctionne de nouveau après le remplacement de la carte électronique.",
-           "categorie": "panne", "categorie_libelle": "Panne", "statut": "résolu",
+           "categorie": "panne", "categorie_libelle": "Panne", "statut": "résolu", "a_la_main": "Résolu", "prestataires_en_main": "",
            "statut_libelle": "Résolu", "priorite": "normale", "urgente": false, "close": true,
            "colonne_kanban": "termine", "nouveau": false, "nom_proprietaire": "",
            "cree_le": "2026-11-06T18:00:00Z", "auteur_nom": "Le conseil syndical",
@@ -64,7 +64,7 @@ enum FixturesDetailAffaire {
            "suivi_actualite_libelle": "", "frequence_libelle": "", "agenda_propose": false},
           {"id": 44, "numero": "A-0044", "titre": "Ramonage des conduits de cheminée",
            "description": "Le ramoneur passe dans les caves du bâtiment B ; laissez l'accès aux conduits.",
-           "categorie": "entretien", "categorie_libelle": "Entretien", "statut": "en_cours",
+           "categorie": "entretien", "categorie_libelle": "Entretien", "statut": "en_cours", "a_la_main": "Syndic", "prestataires_en_main": "",
            "statut_libelle": "Chez le syndic", "priorite": "normale", "urgente": false, "close": false,
            "colonne_kanban": "syndic", "nouveau": false, "nom_proprietaire": "",
            "cree_le": "2026-11-11T00:00:00Z", "auteur_nom": "Le conseil syndical",
@@ -75,7 +75,7 @@ enum FixturesDetailAffaire {
            "debut": "2026-12-03T07:00:00Z", "fin": "2026-12-03T11:00:00Z", "agenda_propose": true},
           {"id": 45, "numero": "A-0045", "titre": "Contrôle annuel de l'ascenseur",
            "description": "Le contrôleur est passé ; son rapport sera transmis au conseil syndical.",
-           "categorie": "entretien", "categorie_libelle": "Entretien", "statut": "en_cours",
+           "categorie": "entretien", "categorie_libelle": "Entretien", "statut": "en_cours", "a_la_main": "Syndic", "prestataires_en_main": "",
            "statut_libelle": "Chez le syndic", "priorite": "normale", "urgente": false, "close": false,
            "colonne_kanban": "syndic", "nouveau": false, "nom_proprietaire": "",
            "cree_le": "2026-11-10T13:00:00Z", "auteur_nom": "Le conseil syndical",
@@ -89,7 +89,7 @@ enum FixturesDetailAffaire {
                        "frequence_type": "mois", "frequence_valeur": 1, "frequence_libelle": "↺ Mensuel"}},
           {"id": 47, "numero": "A-0047", "titre": "Le badge n'ouvre plus le portail du parking",
            "description": "Depuis lundi, mon badge ne déclenche plus le portail : je dois attendre qu'une voiture sorte.",
-           "categorie": "bug", "categorie_libelle": "Bug", "statut": "ouvert",
+           "categorie": "bug", "categorie_libelle": "Bug", "statut": "ouvert", "a_la_main": "CS", "prestataires_en_main": "",
            "statut_libelle": "Ouvert", "priorite": "normale", "urgente": false, "close": false,
            "colonne_kanban": null, "nouveau": false, "nom_proprietaire": "",
            "cree_le": "2026-12-18T19:00:00Z", "auteur_nom": "Un résident du bâtiment A",
@@ -138,8 +138,12 @@ enum FixturesDetailAffaire {
 
     /// Le nombre de suites que CE lecteur voit : servi au-dessus du plancher (contrat 3.23.0,
     /// release v4.15.0 — coprofirst#3853).
-    /// Relu dans le corps de GET /tickets (`SuitesServies`).
+    /// Relu dans le corps de GET /tickets (`AuDessusDeLaListe`).
     static let auDessus = AuDessusDuPlancher(schema: "TicketRead", champs: ["nombre_suites"], contrat: "3.23.0")
+
+    /// Qui a la main (contrat 4.17.0, release v4.42.0 — coprofirst#4056), relu de même.
+    static let auDessusDeLaMain = AuDessusDuPlancher(
+        schema: "TicketRead", champs: ["a_la_main", "prestataires_en_main"], contrat: "4.17.0")
 
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [

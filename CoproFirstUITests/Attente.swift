@@ -39,13 +39,29 @@ enum Attente {
         return max(essais, Int((ecart / (fenetre.width / 2)).rounded(.up)) + 2)
     }
 
+    /// Le défilement qui amène un élément : son sens, le nombre de glissés, et la part de la largeur où
+    /// poser le doigt.
+    struct Defilement {
+        let remonte: Bool
+        let glisses: Int
+        let colonne: CGFloat
+    }
+
     /// Par où défiler la page pour amener `cadre`, et combien de glissés d'un quart de fenêtre : vers le haut
     /// d'abord s'il est au-dessus, davantage qu'`essais` s'il est plus loin — au très grand texte, un bail du
     /// bas de page restait à 4 909 points après dix glissés, et un geste du haut à -605 (#765, #767).
-    static func defilement(_ cadre: CGRect?, fenetre: CGRect, essais: Int) -> (remonte: Bool, glisses: Int) {
-        guard let cadre, !cadre.isEmpty, fenetre.height > 0 else { return (false, essais) }
+    /// Sur une fenêtre large, un élément tout entier à gauche du milieu est dans la colonne de gauche : posé
+    /// au milieu, le doigt tombait dans celle de la fiche, et la liste ne défilait pas (#819).
+    static func defilement(_ cadre: CGRect?, fenetre: CGRect, essais: Int) -> Defilement {
+        guard let cadre, !cadre.isEmpty, fenetre.height > 0 else {
+            return Defilement(remonte: false, glisses: essais, colonne: 0.5)
+        }
         let ecart = max(cadre.maxY - fenetre.maxY, fenetre.minY - cadre.minY, 0)
-        return (cadre.minY < fenetre.minY, max(essais, Int((ecart / (fenetre.height / 4)).rounded(.up)) + 2))
+        let aGauche = fenetre.width >= fenetreLarge && cadre.maxX < fenetre.midX
+        return Defilement(
+            remonte: cadre.minY < fenetre.minY,
+            glisses: max(essais, Int((ecart / (fenetre.height / 4)).rounded(.up)) + 2),
+            colonne: aGauche ? (cadre.midX - fenetre.minX) / fenetre.width : 0.5)
     }
 
     /// Le glissé qui amène un élément sous `barre` (`amener(_:sous:)`), en parts de la hauteur de `fenetre` :
@@ -80,6 +96,20 @@ enum Attente {
     static func masque(_ cadre: CGRect, barre: CGRect, auPremierPlan: () -> Bool, membre: () -> Bool) -> Bool {
         cadre.maxY > barre.minY && !porte(cadre, barre: barre, membre: membre) && auPremierPlan()
     }
+
+    /// La barre de navigation du HAUT cache-t-elle `cadre` (#499) ? S'il commence au-dessus de son bas,
+    /// dans sa largeur (l'iPad en montre deux côte à côte), qu'elle ne le porte pas et qu'elle est au
+    /// premier plan. Plus bas, aucune requête.
+    static func masqueEnHaut(
+        _ cadre: CGRect, barre: CGRect, auPremierPlan: () -> Bool, membre: () -> Bool
+    ) -> Bool {
+        cadre.minY < barre.maxY && (barre.minX..<barre.maxX).contains(cadre.midX)
+            && !porte(cadre, barre: barre, membre: membre) && auPremierPlan()
+    }
+
+    /// Au-dessus de cette ordonnée, un élément peut être passé sous une barre du haut : une barre
+    /// repliée ou celle d'une feuille finit avant ; sur une fenêtre large, une feuille centrée descend.
+    static func basDesBarresDuHaut(largeur: CGFloat) -> CGFloat { largeur >= fenetreLarge ? 420 : 200 }
 
     /// La largeur, en points, d'où une feuille ne remplit plus la fenêtre (l'iPad, le pliable ouvert) :
     /// ses bords comptent alors dans la zone utile (`dansSaListe`, #776). Au-dessus de tout iPhone debout.

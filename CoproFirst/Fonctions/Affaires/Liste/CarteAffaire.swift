@@ -31,6 +31,8 @@ struct CarteAffaire: View {
                 // Le nombre de suites, sur la ligne du classement : la gouttière du site, couchée
                 // en une ligne au téléphone (coprofirst#3853) — à la teinte de la nature du dossier.
                 PastilleSuites(nombre: affaire.suites, teinte: palette[keyPath: teinteDeLaNature])
+                // Qui a la main, au bout de cette ligne (#819).
+                PastilleDeLaMain(main: affaire.quiALaMain)
                 if !tailleTexte.isAccessibilitySize { Spacer(minLength: 0) }
                 Text(affaire.numero)
                     .font(.caption.monospacedDigit())
@@ -50,7 +52,12 @@ struct CarteAffaire: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                 : AnyLayout(RangeesQuiPassent(espacement: 12))
             pied {
-                PastilleStatut(statut: affaire.statut, libelle: affaire.statutLibelle)
+                // L'état dit la main en tête de carte ; ici, seulement chez qui (#819). Une
+                // installation qui ne le sert pas garde la pastille d'état.
+                if affaire.quiALaMain == nil {
+                    PastilleStatut(statut: affaire.statut, libelle: affaire.statutLibelle)
+                }
+                PastilleDesPrestataires(main: affaire.quiALaMain)
                 PastilleLecture(lecture: affaire.lecture)
                 EtiquetteLieu(lieu: affaire.lieu)
                 if let messages = affaire.messages {
@@ -102,7 +109,7 @@ struct CarteAffaire: View {
         var morceaux: [String] = []
         if affaire.urgente { morceaux.append(Langue.texte("Urgent")) }
         morceaux.append(affaire.titre)
-        morceaux.append(affaire.statutLibelle)
+        morceaux += affaire.quiALaMain?.enClair ?? [affaire.statutLibelle]
         if archive { morceaux.append(Langue.texte("archivée")) }
         morceaux.append(FormatsDuSite.relatif(affaire.creeLe))
         if TextesSuites.aMontrer(affaire.suites) { morceaux.append(TextesSuites.enClair(affaire.suites)) }
