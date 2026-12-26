@@ -3535,16 +3535,6 @@
         }
       }
     },
-    "Bail créé, mais daté d'aujourd'hui : corrigez-le pour retirer sa date d'entrée." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lease created, but dated today: edit it to remove its move-in date."
-          }
-        }
-      }
-    },
     "Bail en cours" : {
       "localizations" : {
         "en" : {
@@ -6675,16 +6665,6 @@
         }
       }
     },
-    "Elles s’ouvriront ici à la prochaine mise à jour de la résidence." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "They will open here at the residence's next update."
-          }
-        }
-      }
-    },
     "Email" : {
       "localizations" : {
         "en" : {
@@ -6851,16 +6831,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upkeep, repairs"
-          }
-        }
-      }
-    },
-    "Entrée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move-in"
           }
         }
       }
@@ -7971,16 +7941,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It will stay read by the website administrator only, and it will be closed. For a request to the co-owned building, you will open a new case."
-          }
-        }
-      }
-    },
-    "Il s’ouvrira ici à la prochaine mise à jour de la résidence." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It will open here after the residence’s next update."
           }
         }
       }
@@ -9255,16 +9215,6 @@
         }
       }
     },
-    "Le plan des lots n’est pas encore servi à l’application" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The unit map is not yet available in the app"
-          }
-        }
-      }
-    },
     "Le premier est celui que montre le Kanban." : {
       "localizations" : {
         "en" : {
@@ -9675,16 +9625,6 @@
         }
       }
     },
-    "Les fiches ne sont pas encore servies à l’application" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Records are not available in the app yet"
-          }
-        }
-      }
-    },
     "Les idées décidées sont rangées dans les Archives, ci-dessous." : {
       "localizations" : {
         "en" : {
@@ -9761,16 +9701,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes, the inventory and the creation of a lease by a co-owner are done on the residence's website."
-          }
-        }
-      }
-    },
-    "Les notes, l'inventaire, les accès d'un bail et la création d'un bail par un copropriétaire se font sur le site de la résidence." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notes, inventory, a lease's accesses and a lease created by a co-owner are handled on the residence's website."
           }
         }
       }
@@ -11896,16 +11826,6 @@
         }
       }
     },
-    "Ouvrir l’Espace CS sur le site" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open the co-owners' council area on the website"
-          }
-        }
-      }
-    },
     "Ouvrir mon espace" : {
       "localizations" : {
         "en" : {
@@ -13112,16 +13032,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When the co-owners' council or the administrator marks a news item as urgent, your phone rings and the notification shows the start of the text. Your phone reads it from your residence: Apple does not receive it."
-          }
-        }
-      }
-    },
-    "Quand le conseil syndical ou l'administrateur marque une actualité urgente, votre téléphone sonne. Le message ne dit rien de son contenu : vous le lisez ici." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When the co-owners' council or the administrator marks a news item as urgent, your phone rings. The message says nothing about its content: you read it here."
           }
         }
       }
@@ -18539,16 +18449,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "🏢 Owned units"
-          }
-        }
-      }
-    },
-    "🏢 Propriétaire :" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🏢 Landlord:"
           }
         }
       }
