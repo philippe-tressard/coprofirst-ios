@@ -33,6 +33,11 @@ struct NiveauxDuPlan: Sendable {
         etages(de: batiment).min { abs($0.etage) < abs($1.etage) }
     }
 
+    /// Les lots qui mènent le plan : ceux que la recherche trouve, sinon le lot désigné depuis sa fiche.
+    static func aSuivre(trouves: Set<Int>, designe: Int?) -> Set<Int> {
+        trouves.isEmpty ? Set([designe].compactMap { $0 }) : trouves
+    }
+
     /// Ce qui s'ouvre quand ces lots sont désignés : le niveau affiché s'il en porte un, sinon le premier qui
     /// en porte ; rien à désigner et rien d'ouvert, le premier bâtiment.
     func suivre(_ allumes: Set<Int>, depuis actuel: Choix?) -> Choix? {

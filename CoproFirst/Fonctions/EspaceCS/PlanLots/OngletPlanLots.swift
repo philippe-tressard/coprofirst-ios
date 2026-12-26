@@ -93,7 +93,8 @@ private struct PlanLotsDuConseil: View {
 
     @ViewBuilder private func contenu(_ lu: PlanCharge) -> some View {
         let trouves = lu.schema.trouves(recherche)
-        let allumes = Set(trouves.map(\.id) + [designe].compactMap { $0 })
+        let cherches = Set(trouves.map(\.id))
+        let allumes = cherches.union([designe].compactMap { $0 })
         let affichee = lu.niveaux.isEmpty ? VueDuPlan.coupe : vue
         if lu.niveaux.isEmpty, let residence = lu.residence {
             DessinDeResidence(plan: residence)
@@ -115,7 +116,8 @@ private struct PlanLotsDuConseil: View {
         } else if affichee == .plan {
             PlanDesNiveaux(
                 service: service, installation: installation, niveaux: NiveauxDuPlan(niveaux: lu.niveaux),
-                residence: lu.residence, allumes: allumes, actualisation: actualisation)
+                residence: lu.residence, allumes: allumes,
+                suivis: NiveauxDuPlan.aSuivre(trouves: cherches, designe: designe), actualisation: actualisation)
         } else {
             CoupeDesLots(schema: lu.schema, allumes: allumes)
         }

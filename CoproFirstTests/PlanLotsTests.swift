@@ -39,6 +39,22 @@ private let plan = NiveauxDuPlan(niveaux: [
     #expect(plan.suivre([], depuis: enB) == enB)
 }
 
+@Test func apresUnLotDesigneLaRechercheMeneToujoursLePlan() {
+    // Le site suit ce que la recherche trouve, et le lot demandé seulement sans elle (`suivre` de `PlanNiveaux`).
+    let designe = NiveauxDuPlan.Choix(batiment: "A", niveau: 2)
+    #expect(NiveauxDuPlan.aSuivre(trouves: [31], designe: 15) == [31])
+    #expect(NiveauxDuPlan.aSuivre(trouves: [], designe: 15) == [15])
+    #expect(NiveauxDuPlan.aSuivre(trouves: [], designe: nil).isEmpty)
+    #expect(
+        plan.suivre(NiveauxDuPlan.aSuivre(trouves: [31], designe: 15), depuis: designe)
+            == .init(batiment: "B", niveau: 5))
+}
+
+@Test func unNiveauSupprimeQuitteLEcran() {
+    let disparu = NiveauxDuPlan.Choix(batiment: "A", niveau: 999)
+    #expect(plan.suivre([], depuis: disparu) == .init(batiment: "A", niveau: 3))
+}
+
 @Test func changerDeBatimentGardeLEtageQuandIlExiste() {
     #expect(plan.changer(pour: "B", depuis: .init(batiment: "A", niveau: 2)) == .init(batiment: "B", niveau: 5))
     // Sans le même étage : le plus proche du sol, et le plus bas à égalité, comme le site.
