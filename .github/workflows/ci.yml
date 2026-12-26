@@ -427,6 +427,7 @@ jobs:
             -only-testing:CoproFirstUITests/AffairesUITests/testCommandeNOuvreUneNouvelleAffaire
             -only-testing:CoproFirstUITests/PrestatairesAffaireUITests
             -only-testing:CoproFirstUITests/CartesDuFilUITests/testLeConseilModifieLAffaireDepuisLeBandeau
+            -only-testing:CoproFirstUITests/CartesDuFilUITests/testLeTitrePasseSousLaBarreDeLaFeuilleSeToucheQuandMeme
             -only-testing:CoproFirstUITests/SondageUITests
             -only-testing:CoproFirstUITests/ModerationUITests/testLeProfilListeLesPersonnesMasqueesEtLesDemasque
             -only-testing:CoproFirstUITests/SaisieAffaireUITests

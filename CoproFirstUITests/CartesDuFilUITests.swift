@@ -133,6 +133,31 @@ final class CartesDuFilUITests: XCTestCase {
         XCTAssertTrue(modifiee.apparait(), "le nouveau titre, relu")
     }
 
+    /// Le champ du titre passé sous la barre de la feuille se touche quand même (#499) : un glissé trop long
+    /// l'y laissait, et le toucher commun l'éloignait au lieu de le ramener. Glissé ici exprès, au point près.
+    @MainActor
+    func testLeTitrePasseSousLaBarreDeLaFeuilleSeToucheQuandMeme() throws {
+        let app = lancer()
+        let carte = app.buttons["fil.ticket_ouvert:41"]
+        XCTAssertTrue(carte.apparait())
+        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0041"))
+        app.ouvrirModificationAffaire()
+        let titre = app.textFields["modifier.titre"], barre = app.navigationBars["Modifier"]
+        XCTAssertTrue(app.amener(titre))
+        let fenetre = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        Attente.repeter(auPlus: 6, tantQue: titre.frame.midY >= barre.frame.maxY) {
+            let ecart = titre.frame.midY - barre.frame.maxY + 14
+            let depart = fenetre.withOffset(CGVector(dx: barre.frame.midX, dy: barre.frame.maxY + ecart + 40))
+            depart.press(
+                forDuration: 0.05, thenDragTo: depart.withOffset(CGVector(dx: 0, dy: -ecart)),
+                withVelocity: 200, thenHoldForDuration: 0.2)
+        }
+        app.immobile(titre)
+        XCTAssertLessThan(titre.frame.midY, barre.frame.maxY, "le titre est passé sous la barre")
+        app.saisir(" nord", dans: titre)
+        XCTAssertTrue((titre.value as? String)?.contains("nord") == true, "\(titre.value ?? "")")
+    }
+
     /// ✏️ selon la saisie du compte (#110), comme la Création : A-0041 est un sinistre urgent
     /// (l'urgence y est essentielle). Passée en question, son urgence se range dans « Plus de
     /// détails », qui s'ouvre d'office puisqu'elle porte une valeur ; en Complète, tout reste

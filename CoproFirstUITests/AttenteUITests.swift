@@ -109,6 +109,31 @@ final class AttenteUITests: XCTestCase {
         XCTAssertTrue(absent == (0.25, 0.6), "l'iPhone, élément absent : inchangé")
     }
 
+    /// Un champ passé sous la barre d'une feuille de l'iPad se ramène en DESCENDANT, d'un doigt posé dans la
+    /// feuille (#499, main ae1f3031, « Échantillon (iPad 2/2) ») : la géométrie mesurée de « Modifier ».
+    func testUnChampPasseSousLaBarreDUneFeuilleRedescend() {
+        let ipad = CGRect(x: 0, y: 0, width: 1032, height: 1376)
+        let feuille = CGRect(x: 226, y: 358, width: 580, height: 650)
+        let barre = CGRect(x: 226, y: 368, width: 580, height: 54)
+        let titre = CGRect(x: 266, y: 390, width: 500, height: 22)
+        XCTAssertTrue(Attente.defilement(titre, fenetre: ipad, haut: barre.maxY, essais: 10).remonte)
+        XCTAssertFalse(Attente.defilement(titre, fenetre: ipad, essais: 10).remonte, "aucune barre ne le cache")
+
+        let retour = Attente.retour(sous: barre, fenetre: ipad, glisses: 10)
+        XCTAssertGreaterThan(retour.depart * ipad.height, barre.maxY, "sous la barre, pas au-dessus de la feuille")
+        XCTAssertLessThan(retour.arrivee * ipad.height, feuille.maxY, "dans la feuille")
+        XCTAssertGreaterThanOrEqual(
+            CGFloat(retour.fois) * (retour.arrivee - retour.depart), 10 * 0.25, "il revient d'aussi loin")
+
+        let enPage = Attente.Glisse(depart: 0.25, arrivee: 0.5, fois: 10)
+        let enHaut = CGRect(x: 0, y: 32, width: 1032, height: 54)
+        XCTAssertEqual(Attente.retour(sous: enHaut, fenetre: ipad, glisses: 10), enPage, "une page")
+        XCTAssertEqual(Attente.retour(sous: nil, fenetre: ipad, glisses: 10), enPage, "aucune barre")
+        let iphone = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let interdit: () -> CGRect? = { XCTFail("requête inutile"); return nil }
+        XCTAssertEqual(Attente.retour(sous: interdit(), fenetre: iphone, glisses: 10), enPage, "inchangé")
+    }
+
     /// Un bouton passé ENTIER derrière la barre d'onglets flottante n'en est pas un onglet (#590).
     /// La géométrie est celle du rouge de main 21651bf (run 48924691630) : `avis.9.retirer` de
     /// y 813,3 à 847, la barre de 791 à 874. Contenu dans son cadre, il passait pour l'un de ses
