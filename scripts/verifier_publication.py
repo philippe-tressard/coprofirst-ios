@@ -20,6 +20,8 @@ Une fiche iPhone illisible, absente ou d'une autre app : INCONNU, jamais vert ; 
 vide quand la fiche iPhone se lit : l'Apple TV n'est pas publiée (rouge).
 Une version sortie sur l'Apple TV SEULE (`TV_SEULE`, la 1.3 du 30/11/2026, #320) n'exige de
 l'iPhone qu'une fiche lisible : il garde sa version d'avant, et la montre n'est pas jugée.
+À l'inverse, une version sortie SANS l'Apple TV (`SANS_TV`, la 1.5, #829) ne juge pas la fiche
+tvOS : la TV garde sa version d'avant.
 
 La version voulue : celle de `project.yml` (lue par `avant_soumission.version`), ou
 `--version X.Y.Z`, ou `--etiquette` (la plus haute étiquette `v*`, le mode du passage
@@ -58,6 +60,9 @@ PLATEFORMES: dict[str, str | None] = {"montre": "1.2.0", "tv": "1.3.0"}
 #: version d'avant (la 1.2). Sans cette liste, l'étiquette v1.3.0 resterait rouge chaque jour
 #: au passage « Publication constatée », et ouvrirait un ticket au bout de DELAI_REVUE_JOURS.
 TV_SEULE: frozenset[str] = frozenset({"1.3.0"})
+#: Les versions soumises SANS l'Apple TV, alors que `PLATEFORMES` l'embarque : la TV garde sa
+#: version d'avant (la 1.4). Sans cette liste, l'étiquette v1.5.0 rougirait chaque jour (#829).
+SANS_TV: frozenset[str] = frozenset({"1.5.0"})
 #: Depuis quelle version la fiche est AUSSI en anglais (#540), et les magasins où le lire. Les
 #: deux anglais s'ajoutent à la fiche, R.-U. et É.-U. (décision de Philippe du 12/12/2026, #571) :
 #: CHACUN des deux magasins sert la description anglaise, le repli d'Apple n'est pas supposé.
@@ -112,7 +117,8 @@ def exigee(plateforme: str, voulue: str, plateformes: dict[str, str | None]) -> 
 
 def juger(voulue: str, fiche: dict | None, fiche_tv: dict | None,
           plateformes: dict[str, str | None] = PLATEFORMES,
-          tv_seule: frozenset[str] = TV_SEULE) -> list[tuple[str, str, str]]:
+          tv_seule: frozenset[str] = TV_SEULE,
+          sans_tv: frozenset[str] = SANS_TV) -> list[tuple[str, str, str]]:
     """Fonction pure (standards/04 §11) : (sujet, état, détail) pour chaque plateforme attendue."""
     servie, raison = _servie(fiche)
     if servie is None:
@@ -130,7 +136,7 @@ def juger(voulue: str, fiche: dict | None, fiche_tv: dict | None,
         montre = _appareil(servie, "Watch")
         lignes.append(("Apple Watch", OK if publiee and montre else ROUGE,
                        "la fiche servie la nomme" if montre else "la fiche servie ne nomme aucune Apple Watch"))
-    if exigee("tv", voulue, plateformes):
+    if exigee("tv", voulue, plateformes) and normaliser(voulue) not in sans_tv:
         lignes.append(("Apple TV", *juger_tv(voulue, fiche_tv)))
     return lignes
 
@@ -239,6 +245,17 @@ def autotest() -> int:
             rate.append(f"TV seule : {v} / {f} / tv={ft} : {a} attendu")
     if verdict(juger("1.3.0", fiche("1.2"), tv13, avec_tv, frozenset())) != 1:
         rate.append("hors TV_SEULE, une 1.3 non servie sur iPhone doit rougir")
+    # Sans l'Apple TV (la 1.5) : la TV reste en 1.4 sans rougir ni ligne ; l'iPhone et la montre restent
+    # exigés, et la version d'après (1.6) exige de nouveau la TV.
+    tv14, exclues = fiche("1.4", ("AppleTV4-AppleTV4",)), frozenset({"1.5.0"})
+    for v, f, ft, a in [("1.5.0", fiche("1.5"), tv14, 0), ("v1.5", fiche("1.5"), None, 0), ("1.5.0", fiche("1.4"), tv14, 1),
+                        ("1.5.0", fiche("1.5", ("iPhone17-iPhone17",)), tv14, 1), ("1.5.0", None, tv14, 2),
+                        ("1.6.0", fiche("1.6"), tv14, 1)]:
+        lignes = juger(v, f, ft, avec_tv, frozenset(), exclues)
+        if verdict(lignes) != a or (v != "1.6.0" and any(s == "Apple TV" for s, _, _ in lignes)):
+            rate.append(f"sans l'Apple TV : {v} / {f} / tv={ft} : {a} attendu")
+    if verdict(juger("1.5.0", fiche("1.5"), tv14, avec_tv, frozenset(), frozenset())) != 1:
+        rate.append("hors SANS_TV, une 1.5 non servie sur l'Apple TV doit rougir")
     # La fiche en anglais (1.4, #540) : chaque magasin la sert ; avant la 1.4, aucune ligne.
     en, fr = fiche("1.4", description="CoproFirst is the app. More."), fiche("1.4", description="CoproFirst est l'application.")
     for v, fiches, amorce, a in [
