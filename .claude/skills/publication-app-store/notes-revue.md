@@ -21,6 +21,7 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 |---|---|
 | La démo se joint depuis l'accueil, sans compte personnel | `Entree/Demo/DemoView.swift` : un personnage ouvre la connexion pré-remplie sur `demo.coprofirst.fr` |
 | La caméra ne lit que le QR code de la fiche d'arrivée | `NSCameraUsageDescription` de `project.yml`, `Entree/Decouverte/ScannerQRView.swift` |
+| La passkey (nouvelle en 1.5) ne s'offre que si la résidence la sert : dans l'app sur un domaine de ses droits (#725), par la page de connexion du site dans le navigateur du système ailleurs (#804) ; jamais sur la démo. La voie du navigateur n'est **pas essayée sur un iPhone** et ne s'annonce pas dans les nouveautés ; elle se dit ici (règle 2.3.1(a) d'Apple ; Philippe, 26/12/2026) | `VoiePasskey.swift` › `PasskeysDeLApp.voie` |
 | Face ID ne sert qu'à rouvrir la session | `NSFaceIDUsageDescription`, `Session/Biometrie.swift` |
 | Une notification poussée n'arrive que pour une actualité marquée urgente, l'autorisation demandée après un geste (relais allumé le 25/12/2026, #318) ; le relais de l'éditeur ne voit que le jeton d'appareil et un identifiant opaque, Apple une phrase fixe et cet identifiant ; l'appareil lit le reste sur la résidence (#809) | `Fonctions/Notifications/Push/RelaisPush.swift` › `static let courant = RelaisPush(allume: true, depuis: .plancher)` ; `OffrePush.swift` ; `Avertissement/BanniereDetaillee.swift`, par l'extension `CoproFirstAvertissement` |
 | Le niveau *time-sensitive* ne sert qu'aux actualités urgentes : la résidence le pose, l'app n'en ajoute jamais | `project.yml` (droits) ; `BanniereDetailleeTests` ; `confidentialite.md` §4 |
@@ -62,19 +63,21 @@ HOW TO REVIEW
 3. The demo holds fictitious data only.
 
 ACCOUNTS
+"Sign in with a passkey" (new) shows if the residence offers it: in the app or, outside
+the app's domains, on its sign-in page in the system browser. Not in the demo.
 Accounts are opened by each residence's administrators, who check that the person
-lives there; the app itself only links to the residence's web sign-up form.
+lives there; the app only links to the residence's web sign-up form.
 Account deletion: More > Profile (on iPad: Profile in the sidebar) > "Delete my
 account" (below "Your rights (GDPR)"). The user reads what will be erased, confirms
 with their password and may give a reason; the request goes to the residence's
 administrators, who process it within the delay shown on screen (30 days at most).
-The user can withdraw it until then. The demo accounts accept the request but are
-never erased: the whole flow can be tried.
+It can be withdrawn until then. Demo accounts accept the request but are never
+erased: the whole flow can be tried.
 
 USER-GENERATED CONTENT
-Residents can post cases, community ads, comments and replies, visible only to the
-members of their own residence (a closed community of verified residents). Any
-content can be reported to the residence's co-owners' council (French "conseil
+Residents can post cases, community ads, comments and replies, visible only to their
+own residence (a closed community of verified residents). Any
+content can be reported to the co-owners' council (French "conseil
 syndical") from the content itself, with a mandatory reason; the council moderates
 it. This covers cases and their follow-ups, ads, ideas, replies and comments.
 Blocking: on an ad, a reply or a follow-up, "Hide what … posts" hides everything
@@ -85,8 +88,8 @@ people".
 AI-GENERATED CONTENT
 Residence > Rules lets a resident ask a question about the co-ownership rules; the
 answer is written by an AI model, labelled as an indicative opinion, with the model
-named. Each answer has "Report an issue with the assistant's answer" right below that
-label, with a mandatory reason, sent to the council.
+named. Below it, "Report an issue with the assistant's answer" (mandatory reason) goes
+to the council.
 
 PERMISSIONS
 - Camera: only to scan the arrival sheet's QR code.
@@ -105,14 +108,13 @@ the user can opt out in Profile > "Your rights (GDPR)" > "Refuse the collection 
 browsing statistics".
 
 APPLE WATCH
-The Apple Watch app is read-only: it shows the notices (the bell) of the last
-residence opened on the paired iPhone. To try it, sign in to the demo on the iPhone
-and open the residence: the iPhone gives the watch a token that can only read the
-notices (30 days, revocable), and the watch lists them, unread first. Signing out
-on the iPhone revokes the watch's access.
+Read-only: it shows the notices (the bell) of the last residence opened on the
+paired iPhone. To try it, sign in to the demo on the
+iPhone: it gives the watch a token that only reads the notices (30 days, revocable);
+the watch lists them, unread first. Signing out on the iPhone revokes it.
 
 SOURCE CODE
-The app is free software (AGPL-3.0 with an additional permission for App Store
+Free software (AGPL-3.0 with an additional permission for App Store
 distribution). Its source is linked from More > About (on iPad: About in the sidebar).
 ```
 
