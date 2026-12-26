@@ -85,12 +85,6 @@ protocol ServiceProfil: Sendable {
     func batiments(_ installation: Installation) async throws -> [BatimentResidence]
 }
 
-/// Le fichier où l'export de la télémétrie s'écrit, pour le partager : nommé une fois, lu par le
-/// service réel et sa réplique simulée (#604).
-enum ExportTelemetrie {
-    static var fichier: URL { FileManager.default.temporaryDirectory.appending(path: "mes-donnees-telemetrie.json") }
-}
-
 extension Parcours {
     /// Les deux réalisations s'y conforment (`ProfilTests` le vérifie à la compilation).
     var serviceProfil: any ServiceProfil {

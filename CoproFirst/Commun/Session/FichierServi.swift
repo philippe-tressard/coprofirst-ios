@@ -18,7 +18,8 @@ extension ServiceAPI {
         nom: String?, defaut: String, appel: () async throws -> Void
     ) async throws -> URL {
         let donnees = try await octetsServis(appel)
-        return try Fichiers.ecrire(donnees, sous: ["documents"], nom: Fichiers.nomSur(nom, defaut: defaut))
+        return try Fichiers.ecrire(
+            donnees, nom: Fichiers.nomSur(nom, defaut: defaut), racine: Fichiers.Copie.documents.adresse)
     }
 
     /// Les octets d'une telle route, sans les écrire : le logo d'une résidence (#345).
