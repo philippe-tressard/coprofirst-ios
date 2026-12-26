@@ -188,7 +188,8 @@ Apple TV :
 • Elle se parcourt à la télécommande : un clic ouvre un élément en entier ; la barre du haut mène aux Alertes, au Fil, à la Communauté et aux Réglages.
 ```
 
-- **1.5** (build 8, #829) — **sur TestFlight depuis le 26/12/2026** (`880d1b06`), pas soumise : iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui
+- **1.5** (#829) — build 8 **sur TestFlight depuis le 26/12/2026** (`880d1b06`), qui **ne se soumet pas** : un build 9
+  le remplace, avec le titre de la cloche en entier (#834). Pas soumise : iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui
   garde la 1.4 (`SANS_TV` de `verifier_publication.py`). La première qui affiche une actualité ⚡ hors
   de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne, une vraie
   alerte ⚡. La connexion par le navigateur (#804) y est, **sans être annoncée ni essayée** : elle ne se
