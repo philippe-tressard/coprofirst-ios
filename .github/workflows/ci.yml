@@ -5,7 +5,8 @@
 # les tests unitaires (avec SwiftLint), l'échantillon iPad en deux parties et les tests d'interface en sept lots ;
 # l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui ne
 # touche que la documentation ou l'outillage hors build n'occupe aucun exécutant macOS (#204, #486) ;
-# une PR d'une seule cible (Apple TV, montre, iPhone) ne joue que ses jobs (#459).
+# une PR d'une seule cible (Apple TV, montre, iPhone) ne joue que ses jobs (#459) ; une PR en
+# brouillon n'en joue aucun, et son check requis reste rouge jusqu'à « prête » (#826).
 # Actions épinglées par SHA de commit : une étiquette se déplace, un SHA non.
 name: CI
 
@@ -13,6 +14,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call: # la CI complète d'un brouillon, à la demande (ci-a-la-demande.yml, #826)
 
 permissions:
   contents: read
@@ -66,6 +69,7 @@ jobs:
         id: lue
         env:
           EVENEMENT: ${{ github.event_name }}
+          BROUILLON: ${{ github.event.pull_request.draft == true }}
           BASE: ${{ github.event.pull_request.base.sha }}
           TETE: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -485,6 +489,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Chaque job macOS vert, ou sauté par la portée lue
         env:
+          BROUILLON: ${{ github.event.pull_request.draft == true }}
           DETECTION: ${{ needs.detection.result }}
           JOUER: ${{ needs.detection.outputs.jouer }}
           BESOINS: ${{ toJSON(needs) }}

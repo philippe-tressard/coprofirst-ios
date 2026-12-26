@@ -77,6 +77,8 @@ STDERR_MAX = 300
 DISPENSES = {
     ("ci.yml", "ios"): "l'agrégat requis ne tourne que sur les PR (`if: … pull_request`) : un rouge de PR se voit "
                        "sur la PR, et chaque job de main a sa propre alerte",
+    ("ci-a-la-demande.yml", "complete"): "appelle `ci.yml`, dont chaque job porte sa propre alerte ; un job appelant "
+                                         "n'a pas de pas (#826)",
     ("depot-a-jour.yml", "juger"): "exécute le code des PR au jeton en lecture seule : sans droit d'écrire "
                                    "un ticket, son rouge est signalé par « agir », qui le suit toujours",
 }

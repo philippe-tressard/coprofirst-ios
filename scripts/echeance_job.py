@@ -35,6 +35,9 @@ import time
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 CI = ".github/workflows/ci.yml"
+A_LA_DEMANDE = ".github/workflows/ci-a-la-demande.yml"
+#: Un job qui appelle un workflow du dépôt (`workflow_call`).
+APPELLE = re.compile(r"^    uses:[ \t]*\./(\.github/workflows/\S+\.yml)[ \t]*$", re.MULTILINE)
 #: Après la coupure : le résumé du passage, l'artefact du lot rouge, l'alerte (19 s mesurées).
 MARGE = 300
 #: Au poste, sans échéance.
@@ -75,13 +78,23 @@ def refus(workflow: str) -> list[str]:
     return fautes
 
 
+def texte_du_job(chemin: str, job: str) -> str | None:
+    """Le job dans son workflow, ou dans un workflow du dépôt que celui-ci appelle : dans un
+    workflow appelé, `GITHUB_WORKFLOW_REF` nomme l'APPELANT, et `GITHUB_JOB` le job appelé (#826)."""
+    lu = (RACINE / chemin).read_text(encoding="utf-8")
+    for candidat in [lu, *((RACINE / c).read_text(encoding="utf-8") for c in APPELLE.findall(lu) if (RACINE / c).is_file())]:
+        if (texte := jobs(candidat).get(job)) is not None:
+            return texte
+    return None
+
+
 def ecrire(environnement: dict[str, str], maintenant: float) -> tuple[int, str]:
     job = environnement.get("GITHUB_JOB", "")
     ref = environnement.get("GITHUB_WORKFLOW_REF", "")
     chemin = re.search(r"(\.github/workflows/[^@]+)@", ref)
     if not job or not chemin or not (RACINE / chemin.group(1)).is_file():
         return 2, f"❓ INCONNU : job ou workflow illisible (GITHUB_JOB={job!r}, GITHUB_WORKFLOW_REF={ref!r})"
-    texte = jobs((RACINE / chemin.group(1)).read_text(encoding="utf-8")).get(job)
+    texte = texte_du_job(chemin.group(1), job)
     limite = limite_minutes(texte) if texte is not None else None
     if limite is None:
         return 2, f"❓ INCONNU : timeout-minutes du job {job} illisible dans {chemin.group(1)}"
@@ -124,6 +137,10 @@ def autotest() -> bool:
         ecrire({"GITHUB_JOB": "echantillons", "GITHUB_WORKFLOW_REF": f"o/d/{CI}@refs/heads/main"}, 100)
         == (0, f"ECHEANCE_JOB={100 + limite_minutes(jobs(ci)['echantillons']) * 60}"),
         ecrire({"GITHUB_JOB": "absent", "GITHUB_WORKFLOW_REF": f"o/d/{CI}@refs/heads/main"}, 0)[0] == 2,
+        # ci.yml APPELÉ : GITHUB_WORKFLOW_REF nomme l'appelant, le job se lit dans l'appelé (#826).
+        ecrire({"GITHUB_JOB": "echantillons", "GITHUB_WORKFLOW_REF": f"o/d/{A_LA_DEMANDE}@refs/heads/x"}, 100)
+        == (0, f"ECHEANCE_JOB={100 + limite_minutes(jobs(ci)['echantillons']) * 60}"),
+        ecrire({"GITHUB_JOB": "absent", "GITHUB_WORKFLOW_REF": f"o/d/{A_LA_DEMANDE}@refs/heads/x"}, 0)[0] == 2,
         ecrire({}, 0)[0] == 2,
     ]
     for numero, ok in enumerate(cas, 1):
