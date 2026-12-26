@@ -48,6 +48,13 @@ extension Parcours {
         if attente.adresse == installation.adresse { montrer(attente.ecran, dans: installation) }
     }
 
+    /// La cloche s'est refermée : l'écran de l'alerte qu'on y a touchée, s'il y en a une (#809).
+    func suivreLAlerteTouchee() {
+        guard let destination = porte.apresLaCloche else { return }
+        porte.apresLaCloche = nil
+        suivre(destination, decouvrir: false)
+    }
+
     /// Une résidence peut-elle s'ouvrir d'elle-même (le retour par Face ID, au lancement) ?
     /// Pas sous un lien qui en vise une autre : la connexion du lien est par-dessus, et
     /// c'est elle que l'utilisateur regarde.

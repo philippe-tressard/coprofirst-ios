@@ -74,9 +74,10 @@ private struct BoutonCloche: View {
 }
 
 extension View {
-    /// La feuille des notifications de la résidence ouverte (la cloche, une notification touchée).
-    func feuilleNotifications(_ installation: Installation, ouverte: Binding<Bool>) -> some View {
-        sheet(isPresented: ouverte) {
+    /// La feuille des notifications de la résidence ouverte (la cloche, une notification touchée) ;
+    /// refermée sur une alerte touchée, elle rend la main à l'écran que celle-ci ouvre (#809).
+    func feuilleNotifications(_ parcours: Parcours, _ installation: Installation, ouverte: Binding<Bool>) -> some View {
+        sheet(isPresented: ouverte, onDismiss: parcours.suivreLAlerteTouchee) {
             NavigationStack {
                 NotificationsView(installation: installation, enFeuille: true)
             }

@@ -14,13 +14,17 @@ struct NotificationRecue: Hashable, Sendable, Identifiable, Codable {
     var lue: Bool
     let urgente: Bool
     let creeLe: Date
+    /// Le chemin du site de ce dont elle parle (`/tickets/34`), servi ; `nil` sans page. Seul
+    /// l'iPhone l'ouvre (`Destination.deLAlerte`, #809).
+    var lien: String?
 }
 
 extension NotificationRecue {
     init(lue notification: Components.Schemas.NotificationRead) {
         self.init(
             id: notification.id, type: notification._type, titre: notification.titre, corps: notification.corps,
-            lue: notification.lue, urgente: notification.urgente, creeLe: notification.creeLe)
+            lue: notification.lue, urgente: notification.urgente, creeLe: notification.creeLe,
+            lien: notification.lien)
     }
 
     /// Les deux sections du site : « Aujourd'hui », ce sont les 24 DERNIÈRES HEURES
