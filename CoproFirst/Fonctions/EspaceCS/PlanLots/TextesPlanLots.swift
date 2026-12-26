@@ -41,6 +41,8 @@ enum TextesPlanLots {
     static func lot(_ numero: String) -> String { Langue.texte("lot \(numero)") }
     static func nomEtPorte(_ nom: String, _ porte: String) -> String { Langue.texte("\(nom), n° \(porte)") }
 
+    static func photosDe(_ lot: String) -> String { Langue.texte("Photos de \(lot)") }
+
     // Le plan
     static var toucher: String { Langue.texte("Touchez un lot pour le nommer et ouvrir sa fiche.") }
     static func fiche(_ lot: String) -> String { Langue.texte("Fiche : \(lot)") }

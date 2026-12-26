@@ -93,6 +93,12 @@ struct CadreAOnglets: View {
     }
 
     private func contenu(_ actif: OngletDuSite) -> some View {
+        ScrollViewReader { defilement in
+            page(actif).environment(\.defilementDePage, defilement)
+        }
+    }
+
+    private func page(_ actif: OngletDuSite) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 BarreOnglets(onglets: barre, actif: Binding { actif.id } set: { choisi = $0 })

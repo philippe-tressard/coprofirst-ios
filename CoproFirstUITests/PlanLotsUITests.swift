@@ -69,6 +69,25 @@ final class PlanLotsUITests: XCTestCase {
 
         app.toucher(app.elementAcces("planLots.case.15"), jusqua: app.elementAcces("fiche.plan"))
         app.toucher(app.elementAcces("fiche.plan"), jusqua: app.elementAcces("plan.dessin.3"))
+        XCTAssertTrue(app.elementAcces("plan.nomme").apparait(), "le lot demandé est nommé, sans le toucher")
+        XCTAssertTrue(app.elementAcces("plan.tout").isEnabled, "sa petite forme s'ouvre agrandie")
         LancementCaptures.capturer("cs-plan-6-lot-allume")
+    }
+
+    @MainActor
+    func testAuGrandTexteLaCoupeDefileJusquAuLotDemande() throws {
+        // Le titre, les onglets et la recherche remplissent l'écran : la case est plus bas.
+        let app = LancementCaptures.lancer(taille: .ax5, arguments: [])
+        ouvrirLEspaceCS(app)
+        app.toucherLOnglet(app.elementAcces("onglet.fiches"), jusqua: app.elementAcces("fiches.recherche"))
+        // La liste ne se construit qu'en défilant jusqu'à elle.
+        let personne = app.elementAcces("fiches.ligne.personne.12")
+        XCTAssertTrue(app.amener(personne), "la personne du lot 31 est dans la liste")
+        app.toucher(personne, jusqua: app.elementAcces("fiche.titre"))
+        app.toucher(app.elementAcces("fiche.lien.lot.31"), jusqua: app.elementAcces("fiche.plan"))
+        app.toucher(app.elementAcces("fiche.plan"), jusqua: app.elementAcces("planLots.case.31"))
+        let case31 = app.elementAcces("planLots.case.31")
+        XCTAssertTrue(case31.attendre("isHittable == true"), "la case du lot demandé est à l'écran")
+        LancementCaptures.capturer("cs-plan-7-defile")
     }
 }

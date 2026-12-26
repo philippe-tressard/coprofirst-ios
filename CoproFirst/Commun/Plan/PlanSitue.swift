@@ -14,6 +14,8 @@ struct PlanSitue<Suite: View>: View {
     var approcher = false
     /// L'Espace CS : la forme touchée s'allume (`fiches` de `PlanNiveau.svelte`).
     var marquerLeTouche = false
+    /// Le lot demandé : sa forme s'ouvre nommée, et grossie si elle est petite (`ouvrir` de `PlanNiveau.svelte`).
+    var vise: Int?
     /// Sous le nom du lot touché, d'après ses lots ; aucun tant que rien n'est touché.
     @ViewBuilder let suite: ([LotDeZoneDuPlan]) -> Suite
     @State private var vue: CGRect?
@@ -52,6 +54,11 @@ struct PlanSitue<Suite: View>: View {
             boutons
             LegendeDuPlan(etage: etage)
             Text(TextesPlan.source).font(.caption).foregroundStyle(palette.textMuted)
+        }
+        .onChange(of: vise, initial: true) { _, lot in
+            guard let lot, let zone = etage.zones.first(where: { $0.lots.contains { $0.id == lot } }) else { return }
+            touches = zone.lots
+            vue = GeometriePlan.vueSur(zone.points, centre: zone.centre, dans: etage.cadre)
         }
     }
 

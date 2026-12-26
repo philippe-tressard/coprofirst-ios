@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import CoreGraphics
 import Testing
 
 @testable import CoproFirst
@@ -68,6 +69,22 @@ private let plan = NiveauxDuPlan(niveaux: [
     #expect(schema.cases.map(\.repere) == ["31", "21", "5 & 6", "90"])
     #expect(schema.trouves("parking 5").map(\.id) == [450])
     #expect(schema.trouves("  ").isEmpty)
+    // Les photos : celles du sous-sol et celles d'une place.
+    #expect(schema.blocs.map(\.photos) == [[], ["/uploads/sous-sol.jpg"], []])
+    #expect(schema.cases.flatMap(\.photos) == ["/uploads/place.jpg"])
+}
+
+@Test func unLotDemandeSeVoitDAssezPres() {
+    let cadre = CGRect(x: 0, y: 0, width: 24, height: 16)
+    let carre = { (cote: CGFloat) in [CGPoint(x: 1, y: 1), CGPoint(x: 1 + cote, y: 1 + cote)] }
+    // Une petite forme grossit : un sixième de la largeur, quatre fois au plus.
+    let grossi = { (cote: CGFloat) in
+        GeometriePlan.zoom(GeometriePlan.vueSur(carre(cote), centre: .init(x: 1, y: 1), dans: cadre), dans: cadre)
+    }
+    #expect(grossi(2) == 2)
+    #expect(grossi(0.5) == 4)
+    // Une grande forme laisse le plan entier.
+    #expect(GeometriePlan.vueSur(carre(8), centre: .init(x: 5, y: 5), dans: cadre) == cadre)
 }
 
 @Test func leContourNeSeTraceQuePourUneResidenceSituee() throws {

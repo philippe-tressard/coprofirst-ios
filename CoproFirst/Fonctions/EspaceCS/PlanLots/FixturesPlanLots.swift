@@ -18,10 +18,11 @@ enum FixturesPlanLots {
                  {"id": 15, "numero": "15", "numero_usage": "21", "nature": "appartement",
                   "libelle_nature": "Appartement", "nom_du_lot": "Logement 21 (lot 15)"}]}]}],
          "sous_sols": [
-           {"etage": -2, "libelle": "Sous-sol 2", "circulations": [
+           {"etage": -2, "libelle": "Sous-sol 2", "photos": ["/uploads/sous-sol.jpg"], "circulations": [
               {"code": "asc-b", "libelle": "Ascenseur B", "lots": [
                  {"id": 450, "numero": "450", "numero_usage": "5 & 6", "nature": "parking",
-                  "libelle_nature": "Parking", "nom_du_lot": "Parking 5 & 6 (lot 450)"}]}]}],
+                  "libelle_nature": "Parking", "nom_du_lot": "Parking 5 & 6 (lot 450)",
+                  "photos": ["/uploads/place.jpg"]}]}]}],
          "non_situes": [
            {"id": 90, "numero": "90", "nature": "cave", "libelle_nature": "Cave", "nom_du_lot": "Cave (lot 90)"}]}
         """#
@@ -36,8 +37,8 @@ enum FixturesPlanLots {
          "cadre": [0, 0, 24, 16], "cadre_atelier": [0, 0, 24, 16],
          "contours": [[[1, 1], [23, 1], [23, 15], [1, 15]]], "orientations": {"haut": "Rue"}, "revision": 1,
          "legende": [{"teinte": "autre_lot", "libelle": "Lot"}],
-         "zones": [{"id": 31, "nature": "lot", "teinte": "autre_lot", "libelle": "21", "centre": [6, 5],
-           "points": [[1, 1], [11, 1], [11, 9], [1, 9]], "seuils": [], "portes": [],
+         "zones": [{"id": 31, "nature": "lot", "teinte": "autre_lot", "libelle": "21", "centre": [2.5, 2],
+           "points": [[1, 1], [4, 1], [4, 3], [1, 3]], "seuils": [], "portes": [],
            "lots": [{"id": 15, "nom_du_lot": "Logement 21 (lot 15)", "numero": "21", "nature": "logement"}]}]}
         """#
 

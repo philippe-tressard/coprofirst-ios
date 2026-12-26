@@ -13,6 +13,8 @@ struct PlanDesNiveaux: View {
     let allumes: Set<Int>
     /// Ceux qui mènent d'un niveau à l'autre (`aSuivre`).
     let suivis: Set<Int>
+    /// Le lot désigné depuis sa fiche : son niveau s'ouvre d'assez près pour qu'on le lise.
+    let vise: Int?
     let actualisation: Int
     @State private var choix: NiveauxDuPlan.Choix?
     @State private var lus: [Int: EtagePlan] = [:]
@@ -35,7 +37,7 @@ struct PlanDesNiveaux: View {
                 if choix.residence, let residence {
                     DessinDeResidence(plan: residence)
                 } else if let etage = lus[choix.niveau] {
-                    PlanSitue(titre: nil, etage: etage, allumes: allumes, marquerLeTouche: true) {
+                    PlanSitue(titre: nil, etage: etage, allumes: allumes, marquerLeTouche: true, vise: vise) {
                         fiches($0)
                     }
                     .id(etage.id)

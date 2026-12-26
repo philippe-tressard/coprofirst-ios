@@ -12386,6 +12386,16 @@
         }
       }
     },
+    "Photos de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos of %@"
+          }
+        }
+      }
+    },
     "Pièces jointes%@%lld" : {
       "localizations" : {
         "en" : {
