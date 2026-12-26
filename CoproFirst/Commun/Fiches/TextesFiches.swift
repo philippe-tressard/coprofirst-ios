@@ -54,7 +54,8 @@ enum TextesFiches {
     static var plusTard: String {
         Langue.texte("Elles s’ouvriront ici à la prochaine mise à jour de la résidence.")
     }
-    static var espaceSurLeSite: String { Langue.texte("Ouvrir l’Espace CS sur le site") }
+
+    static var voirSurLePlan: String { Langue.texte("Voir sur le plan des lots") }
 
     // Les sections
     static var identite: String { Langue.texte("Identité et contact") }

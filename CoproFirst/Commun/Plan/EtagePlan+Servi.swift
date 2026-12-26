@@ -28,6 +28,22 @@ extension EtagePlan {
     }
 }
 
+extension Components.Schemas.NiveauDeMesLots {
+    /// Le niveau que le conseil lit (#747), réduit à ce qui se trace : un seul branchement vers le dessin.
+    init(_ lu: Components.Schemas.NiveauPlan) {
+        self.init(
+            batiment: lu.batiment, batimentId: lu.batimentId, cadre: lu.cadre, contours: lu.contours,
+            entrees: lu.entrees, etage: lu.etage, id: lu.id, legende: lu.legende, legendeSignes: lu.legendeSignes,
+            libelle: lu.libelle, lots: lu.lots, orientations: lu.orientations, portions: lu.portions,
+            signes: lu.signes,
+            zones: lu.zones.map {
+                Components.Schemas.ZoneAuTrait(
+                    centre: $0.centre, id: $0.id, libelle: $0.libelle, lots: $0.lots, partagee: $0.partagee,
+                    points: $0.points, seuils: $0.seuils, teinte: $0.teinte)
+            })
+    }
+}
+
 extension ZoneDuPlan {
     init?(_ lu: Components.Schemas.ZoneAuTrait) {
         guard let centre = CGPoint(servi: lu.centre) else { return nil }
@@ -71,7 +87,8 @@ extension OpenAPIArrayContainer {
 }
 
 extension CGPoint {
-    fileprivate init?(servi: OpenAPIArrayContainer) {
+    /// `[x, y]`, en mètres.
+    init?(servi: OpenAPIArrayContainer) {
         guard let n = servi.nombres, n.count == 2 else { return nil }
         self.init(x: n[0], y: n[1])
     }

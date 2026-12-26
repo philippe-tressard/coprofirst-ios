@@ -30,5 +30,7 @@ enum OngletsEspaceCS {
         "fiches": OngletFiches.self,
 
         "baux": OngletBauxCS.self,
+
+        "plan-lots": OngletPlanLots.self,
     ]
 }

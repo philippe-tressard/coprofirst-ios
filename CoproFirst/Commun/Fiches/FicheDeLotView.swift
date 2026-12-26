@@ -58,8 +58,22 @@ struct FicheDeLotView: View {
                 if let explication = fiche.explication {
                     Text(explication).font(.footnote).foregroundStyle(palette.textMuted)
                 }
+                if let montrer = source.versLePlan, source.installation.sert(.planDuConseil) {
+                    lienVersLePlan { montrer(fiche.lot.id) }
+                }
             }
         }
+    }
+
+    /// « Voir sur le plan des lots » (`lienDuPlan` du site) : l'onglet du plan, ce lot allumé.
+    private func lienVersLePlan(_ geste: @escaping () -> Void) -> some View {
+        Button(action: geste) {
+            Label(TextesFiches.voirSurLePlan, systemImage: "building.2")
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Mise.cible)
+        }
+        .tint(palette.primary)
+        .elementIdentifie("fiche.plan", lu: TextesFiches.voirSurLePlan)
     }
 
     private func carte(_ personne: PersonneDeFiche) -> some View {

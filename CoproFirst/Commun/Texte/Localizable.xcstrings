@@ -433,12 +433,32 @@
         }
       }
     },
+    "%@ lot trouvé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ unit found"
+          }
+        }
+      }
+    },
     "%@ lots" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ units"
+          }
+        }
+      }
+    },
+    "%@ lots trouvés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ units found"
           }
         }
       }
@@ -873,6 +893,17 @@
         }
       }
     },
+    "%@, n° %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, no. %@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
     "%@. En saisie essentielle, les autres sections se rangent dans « Plus de détails », avec leur valeur par défaut. Ce choix vaut pour votre compte, sur tous vos appareils." : {
       "localizations" : {
         "en" : {
@@ -1270,6 +1301,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1"
+          }
+        }
+      }
+    },
+    "214, parking 12…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "214, parking space 12…"
           }
         }
       }
@@ -2644,6 +2685,16 @@
         }
       }
     },
+    "Aucun lot enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No unit recorded."
+          }
+        }
+      }
+    },
     "Aucun lot rattaché" : {
       "localizations" : {
         "en" : {
@@ -3710,6 +3761,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Block / home"
+          }
+        }
+      }
+    },
+    "Bâtiment non renseigné : la fiche du lot dit ce qui manque." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block not recorded: the unit’s record says what is missing."
           }
         }
       }
@@ -5450,6 +5511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Correct"
+          }
+        }
+      }
+    },
+    "Coupe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section"
           }
         }
       }
@@ -7334,6 +7405,16 @@
         }
       }
     },
+    "Fiche : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record: %@"
+          }
+        }
+      }
+    },
     "Fiche établie le %@" : {
       "localizations" : {
         "en" : {
@@ -7894,6 +7975,16 @@
         }
       }
     },
+    "Il s’ouvrira ici à la prochaine mise à jour de la résidence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will open here after the residence’s next update."
+          }
+        }
+      }
+    },
     "Il vous faut votre mot de passe actuel, puis le nouveau saisi deux fois." : {
       "localizations" : {
         "en" : {
@@ -8070,6 +8161,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task health could not be shown"
+          }
+        }
+      }
+    },
+    "Impossible d’afficher le plan des lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to show the unit map"
           }
         }
       }
@@ -8954,6 +9055,16 @@
         }
       }
     },
+    "Le contour des bâtiments de la résidence, à l’échelle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The outline of the residence’s blocks, to scale."
+          }
+        }
+      }
+    },
     "Le contrat" : {
       "localizations" : {
         "en" : {
@@ -9140,6 +9251,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The plan of your floor could not be loaded: %@"
+          }
+        }
+      }
+    },
+    "Le plan des lots n’est pas encore servi à l’application" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The unit map is not yet available in the app"
           }
         }
       }
@@ -11104,6 +11225,16 @@
         }
       }
     },
+    "Non situés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not located"
+          }
+        }
+      }
+    },
     "Notation enregistrée" : {
       "localizations" : {
         "en" : {
@@ -12295,12 +12426,32 @@
         }
       }
     },
+    "Plan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        }
+      }
+    },
     "Plan : %@, %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan: %@, %@"
+          }
+        }
+      }
+    },
+    "Plan de la résidence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Residence plan"
           }
         }
       }
@@ -14455,6 +14606,16 @@
         }
       }
     },
+    "Sans circulation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No access route"
+          }
+        }
+      }
+    },
     "Sans compte" : {
       "localizations" : {
         "en" : {
@@ -14601,6 +14762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scan to open in the app"
+          }
+        }
+      }
+    },
+    "Schéma, pas à l’échelle : les cases suivent les numéros, pas leur place sur le palier. Une case ouvre la fiche du lot." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagram, not to scale: the boxes follow the numbers, not their place on the landing. A box opens the unit’s record."
           }
         }
       }
@@ -15581,6 +15752,16 @@
         }
       }
     },
+    "Touchez un lot pour le nommer et ouvrir sa fiche." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a unit to see its name and open its record."
+          }
+        }
+      }
+    },
     "Toujours clair" : {
       "localizations" : {
         "en" : {
@@ -16431,6 +16612,16 @@
         }
       }
     },
+    "Voir sur le plan des lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See on the unit map"
+          }
+        }
+      }
+    },
     "Voir sur le site" : {
       "localizations" : {
         "en" : {
@@ -16961,6 +17152,16 @@
         }
       }
     },
+    "Vue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
     "Vues" : {
       "localizations" : {
         "en" : {
@@ -17097,6 +17298,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "personal document"
+          }
+        }
+      }
+    },
+    "dont %@ pas encore dessiné : il est dans la coupe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of them not drawn yet: it is in the section."
+          }
+        }
+      }
+    },
+    "dont %@ pas encore dessinés : ils sont dans la coupe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of them not drawn yet: they are in the section."
           }
         }
       }
@@ -17337,6 +17558,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "read-only"
+          }
+        }
+      }
+    },
+    "lot %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unit %@"
           }
         }
       }
@@ -17920,6 +18151,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Floor"
+          }
+        }
+      }
+    },
+    "Étage non renseigné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floor not recorded"
           }
         }
       }

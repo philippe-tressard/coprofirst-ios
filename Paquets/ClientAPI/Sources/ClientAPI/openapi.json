@@ -4077,6 +4077,32 @@
         "title": "BaseModel",
         "type": "object"
       },
+      "BatimentEnCoupe": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "niveaux": {
+            "items": {
+              "$ref": "#/components/schemas/Niveau"
+            },
+            "title": "Niveaux",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "libelle",
+          "niveaux"
+        ],
+        "title": "BatimentEnCoupe",
+        "type": "object"
+      },
       "BatimentLettre": {
         "properties": {
           "id": {
@@ -4100,6 +4126,24 @@
           "libelle"
         ],
         "title": "BatimentLettre",
+        "type": "object"
+      },
+      "BatimentPlan": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "libelle"
+        ],
+        "title": "BatimentPlan",
         "type": "object"
       },
       "BatimentPublic": {
@@ -4873,6 +4917,54 @@
           "annees"
         ],
         "title": "CarnetLu",
+        "type": "object"
+      },
+      "CaseLot": {
+        "description": "Un lot dans le schéma : de quoi le nommer et le retrouver, rien de plus.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle_nature": {
+            "title": "Libelle Nature",
+            "type": "string"
+          },
+          "nature": {
+            "title": "Nature",
+            "type": "string"
+          },
+          "nom_courant": {
+            "title": "Nom Courant",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          },
+          "numero": {
+            "title": "Numero",
+            "type": "string"
+          },
+          "numero_usage": {
+            "title": "Numero Usage",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "nature",
+          "libelle_nature",
+          "nom_du_lot"
+        ],
+        "title": "CaseLot",
         "type": "object"
       },
       "CategorieAnnonce": {
@@ -6565,6 +6657,84 @@
           "echeances"
         ],
         "title": "ConstatConservation",
+        "type": "object"
+      },
+      "ContourPlan": {
+        "properties": {
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "centre": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Centre",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "default": "",
+            "title": "Libelle",
+            "type": "string"
+          },
+          "notable": {
+            "title": "Notable",
+            "type": "boolean"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "rang": {
+            "title": "Rang",
+            "type": "integer"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "surface": {
+            "title": "Surface",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "points",
+          "centre",
+          "surface",
+          "rang",
+          "notable"
+        ],
+        "title": "ContourPlan",
         "type": "object"
       },
       "ContratARenouveler": {
@@ -11771,6 +11941,35 @@
         "title": "GroupeCarnet",
         "type": "object"
       },
+      "GroupeCirculation": {
+        "description": "Les lots d'un niveau du sous-sol que dessert une même circulation.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "libelle": {
+            "default": "",
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/CaseLot"
+            },
+            "title": "Lots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lots"
+        ],
+        "title": "GroupeCirculation",
+        "type": "object"
+      },
       "GroupeEntree": {
         "properties": {
           "ids": {
@@ -15037,6 +15236,61 @@
         "description": "Ce qu'un point du dessin signale (#3999).",
         "title": "NatureSigne"
       },
+      "NatureZone": {
+        "anyOf": [
+          {
+            "enum": [
+              "lot",
+              "balcon",
+              "terrasse",
+              "escalier",
+              "ascenseur",
+              "cage",
+              "couloir",
+              "hall",
+              "rampe",
+              "sas",
+              "local_technique"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Ce qu'est une zone : un lot, ce qui le prolonge dehors, ou une partie commune.",
+        "title": "NatureZone"
+      },
+      "Niveau": {
+        "description": "Un étage d'un bâtiment, au-dessus du sol.",
+        "properties": {
+          "etage": {
+            "title": "Etage",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/CaseLot"
+            },
+            "title": "Lots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "etage",
+          "libelle",
+          "lots"
+        ],
+        "title": "Niveau",
+        "type": "object"
+      },
       "NiveauDeMesLots": {
         "description": "Un niveau où j'ai un lot. `lots` ne porte que les miens.",
         "properties": {
@@ -15173,6 +15427,334 @@
           "zones"
         ],
         "title": "NiveauDeMesLots",
+        "type": "object"
+      },
+      "NiveauNeuf": {
+        "properties": {
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "copier_de": {
+            "title": "Copier De",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "etage": {
+            "maximum": 50.0,
+            "minimum": -2.0,
+            "title": "Etage",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "etage"
+        ],
+        "title": "NiveauNeuf",
+        "type": "object"
+      },
+      "NiveauPlan": {
+        "properties": {
+          "batiment": {
+            "title": "Batiment",
+            "type": "string"
+          },
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cadre": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Cadre",
+            "type": "array"
+          },
+          "cadre_atelier": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Cadre Atelier",
+            "type": "array"
+          },
+          "contours": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Contours",
+            "type": "array"
+          },
+          "entrees": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EntreePlan"
+            },
+            "title": "Entrees",
+            "type": "array"
+          },
+          "etage": {
+            "title": "Etage",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "legende": {
+            "items": {
+              "$ref": "#/components/schemas/EntreeLegende"
+            },
+            "title": "Legende",
+            "type": "array"
+          },
+          "legende_signes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SigneChoix"
+            },
+            "title": "Legende Signes",
+            "type": "array"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "orientations": {
+            "$ref": "#/components/schemas/Orientations"
+          },
+          "portions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Portion"
+            },
+            "title": "Portions",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "signes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SignePlan"
+            },
+            "title": "Signes",
+            "type": "array"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ZonePlan"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "contours",
+          "orientations",
+          "cadre",
+          "legende",
+          "id",
+          "batiment",
+          "etage",
+          "libelle",
+          "lots",
+          "revision",
+          "cadre_atelier",
+          "zones"
+        ],
+        "title": "NiveauPlan",
+        "type": "object"
+      },
+      "NiveauResume": {
+        "properties": {
+          "batiment": {
+            "title": "Batiment",
+            "type": "string"
+          },
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "etage": {
+            "title": "Etage",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "batiment",
+          "etage",
+          "libelle",
+          "lots"
+        ],
+        "title": "NiveauResume",
+        "type": "object"
+      },
+      "NiveauSaisi": {
+        "properties": {
+          "contours": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "maxItems": 100,
+              "minItems": 3,
+              "type": "array"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Contours",
+            "type": "array"
+          },
+          "orientations": {
+            "$ref": "#/components/schemas/OrientationsSaisies",
+            "default": {
+              "bas": "",
+              "droite": "",
+              "gauche": "",
+              "haut": ""
+            }
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "signes": {
+            "items": {
+              "$ref": "#/components/schemas/SigneSaisi"
+            },
+            "maxItems": 200,
+            "title": "Signes",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "zones": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ZoneSaisie"
+            },
+            "maxItems": 600,
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "revision",
+          "contours"
+        ],
+        "title": "NiveauSaisi",
+        "type": "object"
+      },
+      "NiveauSousSol": {
+        "properties": {
+          "circulations": {
+            "items": {
+              "$ref": "#/components/schemas/GroupeCirculation"
+            },
+            "title": "Circulations",
+            "type": "array"
+          },
+          "etage": {
+            "title": "Etage",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "etage",
+          "libelle",
+          "circulations"
+        ],
+        "title": "NiveauSousSol",
         "type": "object"
       },
       "NomRendu": {
@@ -15903,6 +16485,36 @@
           }
         },
         "title": "Orientations",
+        "type": "object"
+      },
+      "OrientationsSaisies": {
+        "properties": {
+          "bas": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Bas",
+            "type": "string"
+          },
+          "droite": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Droite",
+            "type": "string"
+          },
+          "gauche": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Gauche",
+            "type": "string"
+          },
+          "haut": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Haut",
+            "type": "string"
+          }
+        },
+        "title": "OrientationsSaisies",
         "type": "object"
       },
       "PageTop": {
@@ -17011,6 +17623,87 @@
           "type"
         ],
         "title": "PieceJointeRecue",
+        "type": "object"
+      },
+      "PlanResidence": {
+        "properties": {
+          "adresse_lue": {
+            "default": "",
+            "title": "Adresse Lue",
+            "type": "string"
+          },
+          "angle": {
+            "default": 0.0,
+            "title": "Angle",
+            "type": "number"
+          },
+          "batiments": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BatimentPlan"
+            },
+            "title": "Batiments",
+            "type": "array"
+          },
+          "contours": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ContourPlan"
+            },
+            "title": "Contours",
+            "type": "array"
+          },
+          "hauteur": {
+            "default": 0.0,
+            "title": "Hauteur",
+            "type": "number"
+          },
+          "largeur": {
+            "default": 0.0,
+            "title": "Largeur",
+            "type": "number"
+          },
+          "lu_le": {
+            "format": "date-time",
+            "title": "Lu Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parcelles": {
+            "default": [],
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Parcelles",
+            "type": "array"
+          },
+          "situe": {
+            "default": false,
+            "title": "Situe",
+            "type": "boolean"
+          },
+          "source": {
+            "default": "Sources : IGN — BD TOPO®, cadastre (API Carto), Base adresse nationale ; Licence Ouverte 2.0",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "title": "PlanResidence",
         "type": "object"
       },
       "PointCreate": {
@@ -20173,6 +20866,38 @@
         "title": "Sauvegarde",
         "type": "object"
       },
+      "SchemaCoupe": {
+        "properties": {
+          "batiments": {
+            "items": {
+              "$ref": "#/components/schemas/BatimentEnCoupe"
+            },
+            "title": "Batiments",
+            "type": "array"
+          },
+          "non_situes": {
+            "items": {
+              "$ref": "#/components/schemas/CaseLot"
+            },
+            "title": "Non Situes",
+            "type": "array"
+          },
+          "sous_sols": {
+            "items": {
+              "$ref": "#/components/schemas/NiveauSousSol"
+            },
+            "title": "Sous Sols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "batiments",
+          "sous_sols",
+          "non_situes"
+        ],
+        "title": "SchemaCoupe",
+        "type": "object"
+      },
       "Segment": {
         "properties": {
           "surligne": {
@@ -20354,6 +21079,44 @@
           "libelle"
         ],
         "title": "SignePlan",
+        "type": "object"
+      },
+      "SigneSaisi": {
+        "properties": {
+          "angle": {
+            "default": 0,
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Angle",
+            "type": "integer"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureSigne"
+          },
+          "point": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Point",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nature",
+          "point"
+        ],
+        "title": "SigneSaisi",
         "type": "object"
       },
       "SmtpTestPayload": {
@@ -24962,6 +25725,219 @@
           "lots"
         ],
         "title": "ZoneAuTrait",
+        "type": "object"
+      },
+      "ZonePlan": {
+        "properties": {
+          "centre": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Centre",
+            "type": "array"
+          },
+          "circulation_perimetre_id": {
+            "title": "Circulation Perimetre Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "colonne": {
+            "title": "Colonne",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/LotDeZone"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureZone"
+          },
+          "nom": {
+            "default": "",
+            "title": "Nom",
+            "type": "string"
+          },
+          "partagee": {
+            "default": false,
+            "title": "Partagee",
+            "type": "boolean"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "portes": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Portes",
+            "type": "array"
+          },
+          "seuils": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Seuils",
+            "type": "array"
+          },
+          "teinte": {
+            "title": "Teinte",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "teinte",
+          "libelle",
+          "centre",
+          "points",
+          "seuils",
+          "lots",
+          "nature",
+          "portes"
+        ],
+        "title": "ZonePlan",
+        "type": "object"
+      },
+      "ZoneSaisie": {
+        "properties": {
+          "circulation_perimetre_id": {
+            "title": "Circulation Perimetre Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "colonne": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Colonne",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lot_ids": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "title": "Lot Ids",
+            "type": "array"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/NatureZone"
+          },
+          "nom": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Nom",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 100,
+            "minItems": 3,
+            "title": "Points",
+            "type": "array"
+          },
+          "portes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 10,
+            "title": "Portes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nature",
+          "points"
+        ],
+        "title": "ZoneSaisie",
         "type": "object"
       },
       "_AnglaisSaisi": {
@@ -39187,6 +40163,38 @@
         ]
       }
     },
+    "/lots/schema-coupe": {
+      "get": {
+        "description": "Où se trouve chaque lot : bâtiments, étages, sous-sols par circulation (#3855).\n\nRéservé au conseil et à l'administration. La réponse ne porte que la situation des\nlots, ni personne ni tantième : l'ouvrir à d'autres lecteurs ne demandera que ce droit.",
+        "operationId": "get_lots_schema_coupe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaCoupe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Schema Coupe",
+        "tags": [
+          "lots"
+        ]
+      }
+    },
     "/lots/{lot_id}/etage": {
       "patch": {
         "description": "L'étage d'UN de MES lots, modifiable depuis le profil (#835).\n\n## Ce que cet endpoint écrit, et ce qu'il n'écrit pas\n\n`Lot.etage` seul. Le lot porte le reste du patrimoine — numéro, superficie,\ntantièmes, bâtiment — et rien de tout cela ne s'ouvre ici : la liste blanche\nest le schéma lui-même, à un champ.\n\n## Pourquoi l'association ACTIVE, et pas le repli par rôle\n\n`get_lot` laisse un admin ou un conseiller lire n'importe quel lot. Ce repli\nn'a pas sa place sur une **écriture** : ils ont déjà l'écran du patrimoine,\navec ses contrôles, et un conseiller qui modifierait depuis son profil un lot\nqui n'est pas le sien écrirait une donnée partagée par un chemin prévu pour\nla sienne. L'endpoint exige donc un `UserLot` actif — pour tout le monde.\n\n## ⚠️ Ce que ce choix accepte, dit une fois\n\n`Lot.etage` est une donnée de **patrimoine** : elle sert aux imports, aux\nfiches et aux affiches. Deux écrans l'écrivent désormais, avec deux niveaux\nde contrôle — celui-ci et l'administration. Arbitré par Philippe le\n09/09/2026, après que l'alternative (lecture seule + signalement) a été\nposée : c'est l'occupant qui sait à quel étage il vit, et le faire passer par\nun ticket pour corriger un chiffre était la friction de trop.",
@@ -40276,6 +41284,38 @@
         ]
       }
     },
+    "/plan": {
+      "get": {
+        "description": "Le plan de la résidence : parcelles et contours des bâtiments, prêts à tracer.",
+        "operationId": "get_plan",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
     "/plan/mes-niveaux": {
       "get": {
         "description": "Les niveaux où se trouvent mes lots ; les autres lots y sont muets.\n\nAucun identifiant n'est reçu : il n'y a pas d'autre lot à demander.",
@@ -40307,6 +41347,210 @@
           }
         },
         "summary": "Mes Niveaux",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/niveaux": {
+      "get": {
+        "description": "Les niveaux dessinés, et les lots de chacun.",
+        "operationId": "get_plan_niveaux",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NiveauResume"
+                  },
+                  "title": "Response Get Plan Niveaux",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister",
+        "tags": [
+          "plan"
+        ]
+      },
+      "post": {
+        "description": "Un niveau au contour de son bâtiment, ou la copie d'un autre sans ses lots.",
+        "operationId": "post_plan_niveaux",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NiveauNeuf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NiveauResume"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Creer",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/niveaux/{niveau_id}": {
+      "delete": {
+        "description": "Retire un niveau et ses zones. Les lots n'y perdent rien : le plan les illustre.",
+        "operationId": "delete_plan_niveaux_niveau_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "niveau_id",
+            "required": true,
+            "schema": {
+              "title": "Niveau Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer",
+        "tags": [
+          "plan"
+        ]
+      },
+      "get": {
+        "description": "Un niveau et ses zones, prêts à tracer.",
+        "operationId": "get_plan_niveaux_niveau_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "niveau_id",
+            "required": true,
+            "schema": {
+              "title": "Niveau Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NiveauPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire",
+        "tags": [
+          "plan"
+        ]
+      },
+      "put": {
+        "description": "Remplace le dessin du niveau par celui de l'éditeur.",
+        "operationId": "put_plan_niveaux_niveau_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "niveau_id",
+            "required": true,
+            "schema": {
+              "title": "Niveau Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NiveauSaisi"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NiveauPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enregistrer",
         "tags": [
           "plan"
         ]

@@ -47,6 +47,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : un badge du lot confié à une personne extérieure — servi depuis v4.7.0 (contrat 3.18.0).
     static let personneExterieure = VersionContrat(3, 18, 0)
 
+    /// Au-dessus du plancher : le plan des lots du conseil — servi depuis v4.37.0 (contrat 4.12.0).
+    static let planDuConseil = VersionContrat(4, 12, 0)
+
     /// Au-dessus du plancher : la proposition de reclassement d'un dossier Bug — servi depuis v4.6.0 (contrat 3.17.0).
     static let reclassement = VersionContrat(3, 17, 0)
 
