@@ -11395,6 +11395,16 @@
         }
       }
     },
+    "Ouvre ce dont parle la notification" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens what the notification is about"
+          }
+        }
+      }
+    },
     "Ouvre l'annuaire du syndic" : {
       "localizations" : {
         "en" : {

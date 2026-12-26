@@ -11,6 +11,8 @@ enum TextesNotifications {
     static var anciennes: String { Langue.texte("Plus anciennes") }
     static var toutMarquerLu: String { Langue.texte("Tout marquer lu") }
     static var marquerLu: String { Langue.texte("Marquer lu") }
+    /// L'indication VoiceOver d'une alerte qui s'ouvre (#809).
+    static var ouvrir: String { Langue.texte("Ouvre ce dont parle la notification") }
     static var urgent: String { Langue.texte("Urgent") }
     static var vide: String { Langue.texte("Aucune notification") }
     static var videDetail: String { Langue.texte("Vous êtes à jour !") }

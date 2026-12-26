@@ -155,6 +155,8 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
         3, "les barres d'un graphique (4 et 2 pt), à l'échelle de leur épaisseur (24/11/2026)"),
     ("CoproFirst/Fonctions/Residence/Apercu+Residence.swift", "chemins"): (
         2, "des entrées SIMULÉES du carnet, à la forme que sert le serveur (`lien`) (24/11/2026)"),
+    ("CoproFirst/Fonctions/Notifications/BoiteSimulee.swift", "chemins"): (
+        1, "une alerte SIMULÉE de la cloche, à la forme que sert le serveur (`lien`) (25/12/2026, #809)"),
     ("CoproFirst/Entree/Contenu/Vitrine.swift", "lectures"): (
         1, "`contenu.json` du SITE coprofirst.fr, pas l'API d'une installation (#51)"),
     ("CoproFirst/Session/PreuveAASA.swift", "adresses"): (
