@@ -30,6 +30,9 @@ CI à lire le Swift de TOUTES les cibles (`scripts/portee.py`) — une PR de la 
 pas sans lui ; il attend `construire`, qui le suit donc. L'archive (`archive-montre`) est le seul
 build Release de l'iPhone : elle suit l'iPhone ET la montre (#406).
 
+Une PR en BROUILLON (`BROUILLON=true` dans l'environnement) ne joue aucun job macOS (#826) :
+l'agrégat reste rouge (`scripts/agregat-ci.sh`), et tout part quand elle devient « prête ».
+
 Sur `main`, chaque job parle pour lui-même : la portée ne vaut que pour les PR.
 
 `--autotest` : un fichier de la TV, de la montre, partagé, inconnu, une liste vide, la
@@ -40,6 +43,7 @@ lit (au moins un chemin par cible).
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import sys
@@ -125,8 +129,10 @@ def cibles_de(chemin: str, lue: dict[str, list[str]]) -> set[str]:
     return {c for c, chemins in lue.items() if any(chemin == p or chemin.startswith(p + "/") for p in chemins)}
 
 
-def jouer(chemins: list[str], lue: dict[str, list[str]]) -> tuple[list[str], str]:
+def jouer(chemins: list[str], lue: dict[str, list[str]], brouillon: bool = False) -> tuple[list[str], str]:
     """PURE : (jobs à jouer, motif). Défaut fermé : TOUS."""
+    if brouillon:
+        return [], "PR en brouillon : aucun job macOS avant « prête », l'agrégat reste rouge (#826)"
     chemins = [c.strip() for c in chemins if c.strip()]
     if not chemins:
         return list(TOUS), "liste vide (push sur main, ou illisible) : tout se joue"
@@ -157,6 +163,12 @@ def ecarts(projet: str, existe) -> list[str]:
     fautes += [f"❓ INCONNU : project.yml, cible « {c} » : aucun chemin lu — sa portée ne se dérive pas"
                for c, chemins in sorted(lue.items()) if not chemins]
     return fautes
+
+
+#: L'état de brouillon, lu par la détection ET par l'agrégat (#826) : `false` hors d'une PR.
+BROUILLON = "BROUILLON: ${{ github.event.pull_request.draft == true }}"
+#: Les trois types par défaut de GitHub, qu'une liste écrite REMPLACE, et le passage à « prête ».
+TYPES = {"opened", "synchronize", "reopened", "ready_for_review"}
 
 
 #: La garde d'un job macOS : la liste servie par la détection le nomme.
@@ -191,6 +203,12 @@ def ecarts_workflow(ci: str) -> list[str]:
             if manquants:
                 fautes.append(f"❌ ci.yml, job « {job} » : attend {', '.join(sorted(manquants))}, que la famille "
                               f"« {famille} » saute — il serait sauté en cascade (#459)")
+    types = re.search(r"(?m)^  pull_request:\n    types: \[([^\]\n]*)\]$", ci)
+    if manquants := TYPES - set(re.findall(r"\w+", types.group(1) if types else "")):
+        fautes.append(f"❌ ci.yml, pull_request : types sans {', '.join(sorted(manquants))} — une PR ne serait pas "
+                      "jugée, ou un brouillon devenu « prêt » ne jouerait rien (#826)")
+    fautes += [f"❌ ci.yml, job « {job} » : ne lit pas `{BROUILLON}` (#826)"
+               for job in ("detection", "ios") if BROUILLON not in lus.get(job, "")]
     agregat = lus.get("ios", "")
     if "needs.detection.outputs.jouer" not in agregat:
         fautes.append("❌ ci.yml, job « ios » : l'agrégat ne lit pas la liste servie (needs.detection.outputs.jouer) — "
@@ -204,17 +222,22 @@ def autotest_workflow() -> bool:
     def job(nom, besoins="detection", macos=True):
         return (f"  {nom}:\n    needs: {besoins}\n    if: {garde(nom)}\n"
                 + ("    runs-on: macos-latest\n" if macos else "") + "    steps: []\n")
-    ci = ("name: CI\njobs:\n  detection:\n    outputs:\n      jouer: ${{ steps.lue.outputs.jouer }}\n"
-          "    steps:\n      - run: python3 -I scripts/portee_cibles.py\n"
+    ci = ("name: CI\non:\n  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review]\n"
+          "jobs:\n  detection:\n    outputs:\n      jouer: ${{ steps.lue.outputs.jouer }}\n"
+          f"    steps:\n      - env:\n          {BROUILLON}\n        run: python3 -I scripts/portee_cibles.py\n"
           + job("construire") + job("unitaires", "[detection, construire]") + job("interface", "[detection, construire]")
           + job("echantillons", "[detection, construire]") + job("archive-montre") + job("montre") + job("ecran-de-hall")
-          + "  ios:\n    if: always()\n    steps:\n      - env:\n          JOUER: ${{ needs.detection.outputs.jouer }}\n")
+          + f"  ios:\n    if: always()\n    steps:\n      - env:\n          {BROUILLON}\n"
+          + "          JOUER: ${{ needs.detection.outputs.jouer }}\n")
     ok = ecarts_workflow(ci) == []
     ok &= len(ecarts_workflow(ci.replace(garde("montre"), "needs.detection.outputs.macos == 'true'"))) == 1
     ok &= len(ecarts_workflow(ci + job("neuf"))) == 1                                  # un job macOS non déclaré
     ok &= len(ecarts_workflow(ci.replace("needs: detection\n    if: " + garde("ecran-de-hall"),
                                          "needs: [detection, interface]\n    if: " + garde("ecran-de-hall")))) == 1
     ok &= len(ecarts_workflow(ci.replace("JOUER: ${{ needs.detection.outputs.jouer }}", "X: y"))) == 1
+    ok &= len(ecarts_workflow(ci.replace(", ready_for_review", ""))) == 1          # « prête » ne lance rien
+    ok &= len(ecarts_workflow(ci.replace("synchronize, ", ""))) == 1               # un type par défaut perdu
+    ok &= len(ecarts_workflow(ci.replace(BROUILLON, "X: y"))) == 2                 # ni détection ni agrégat
     ok &= ecarts_workflow("name: CI\n")[0].startswith("❓")
     return bool(ok)
 
@@ -278,6 +301,9 @@ schemes:
         if (obtenu := jouer(chemins, lue)[0]) != attendu:
             print(f"❌ autotest : « {nom} » : {obtenu} au lieu de {attendu}")
             ok = False
+    if any(jouer(c, lue, brouillon=True)[0] for c in ([], ["Paquets/ClientAPI/Package.swift"], ["CoproFirst/Charte/Charte.swift"])):
+        print("❌ autotest : un brouillon joue un job macOS (#826)")
+        ok = False
     if jouer(["CoproFirstTV/A.swift"], {})[0] != list(TOUS):
         print("❌ autotest : une carte illisible ne joue pas tout")
         ok = False
@@ -330,7 +356,7 @@ def main() -> int:
         for f in fautes:
             print(f)
         return 2 if fautes and all(f.startswith("❓") for f in fautes) else (1 if fautes else 0)
-    jobs, motif = jouer(sys.stdin.read().splitlines(), lire_carte())
+    jobs, motif = jouer(sys.stdin.read().splitlines(), lire_carte(), os.environ.get("BROUILLON") == "true")
     print(motif, file=sys.stderr)
     print(f"jouer={json.dumps(jobs)}")
     return 0
