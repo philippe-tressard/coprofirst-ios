@@ -13,6 +13,8 @@ include:
   # Les cibles de l'Apple Watch (#226), à part pour la même raison (#675) : les juges lisent le
   # projet entier, ses inclusions permanentes comprises (scripts/projet_entier.py).
   - path: project-montre.yml
+  # L'extension de notification de l'iPhone (#809), à part de même.
+  - path: project-avertissement.yml
 options:
   bundleIdPrefix: fr.coprofirst
   deploymentTarget:
@@ -68,6 +70,8 @@ targets:
         buildPhase: resources
     dependencies:
       - package: ClientAPI
+      # L'extension qui lit l'alerte à son arrivée (#809), embarquée dans l'app.
+      - target: CoproFirstAvertissement
     info:
       path: CoproFirst/Info.plist
       properties:
@@ -128,6 +132,12 @@ targets:
           # `https://coprofirst.fr/app/retour` qu'à une app associée à ce domaine. Aucune passkey
           # ne s'y présente (`RetourDeConnexion.hote`) ; pas d'`applinks:`, que rien n'exige.
           - webcredentials:coprofirst.fr
+        # Le Trousseau (#809) : le groupe de l'app D'ABORD — le premier est celui par défaut, où la
+        # session et le profil restent —, puis celui que l'extension de notification partage, pour
+        # le seul jeton de lecture d'une alerte (`CoffreDAvertissement.groupe`).
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)fr.coprofirst.app
+          - $(AppIdentifierPrefix)fr.coprofirst.app.avertissement
     settings:
       base:
         # FIGÉ le 01/11/2026 : c'est un contrat — liens universels

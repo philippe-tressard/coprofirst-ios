@@ -22,8 +22,8 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 | La démo se joint depuis l'accueil, sans compte personnel | `Entree/Demo/DemoView.swift` : un personnage ouvre la connexion pré-remplie sur `demo.coprofirst.fr` |
 | La caméra ne lit que le QR code de la fiche d'arrivée | `NSCameraUsageDescription` de `project.yml`, `Entree/Decouverte/ScannerQRView.swift` |
 | Face ID ne sert qu'à rouvrir la session | `NSFaceIDUsageDescription`, `Session/Biometrie.swift` |
-| Cette version n'envoie aucune notification poussée et n'en demande pas l'autorisation : la cloche se lit dans l'app (#343) | `Fonctions/Notifications/Push/RelaisPush.swift` › `static let courant = RelaisPush(allume: false, depuis: .plancher)` ; `NotificationsPush.swift` › `offreDue` exige `relais.sert(…)`. Le jour où #318 rallume le relais, la ligne de la 1.1 revient (étiquette `v1.1.0`) : offre après un geste, charge sans donnée personnelle, niveau *time-sensitive* des avis urgents |
-| Les droits `aps-environment` et *time-sensitive* restent dans l'app, inutilisés tant que le relais est éteint | `project.yml` (droits) ; la fiche de confidentialité l'assume (`confidentialite.md` §1) |
+| Une notification poussée n'arrive que pour une actualité marquée urgente, l'autorisation demandée après un geste (relais allumé le 25/12/2026, #318) ; le relais de l'éditeur ne voit que le jeton d'appareil et un identifiant opaque, Apple une phrase fixe et cet identifiant ; l'appareil lit le reste sur la résidence (#809) | `Fonctions/Notifications/Push/RelaisPush.swift` › `static let courant = RelaisPush(allume: true, depuis: .plancher)` ; `OffrePush.swift` ; `Avertissement/BanniereDetaillee.swift`, par l'extension `CoproFirstAvertissement` |
+| Le niveau *time-sensitive* ne sert qu'aux actualités urgentes : la résidence le pose, l'app n'en ajoute jamais | `project.yml` (droits) ; `BanniereDetailleeTests` ; `confidentialite.md` §4 |
 | Contenu d'utilisateurs : signalement au conseil syndical — un dossier, une suite, une annonce, une idée, une réponse, un commentaire | `Commun/Composants/SignalementAuConseil.swift` ; affaire et suites (#286) : `BandeauAffaire.swift`, `GestesHistorique.swift` |
 | Réponse de l'assistant (IA) : signalable depuis l'avis | `Fonctions/Residence/QuestionReglementView.swift` (#286, décision du 17/11/2026 « 2a ») |
 | Blocage d'un auteur : « Masquer ce que publie… », pour soi seul, défait dans le Profil | `Commun/Composants/MasquageAuteur.swift`, `Fonctions/Profil/PersonnesMasquees.swift` (#286, décision du 17/11/2026, qui remplace l'arbitrage du 12/11 de #167) ; au plancher depuis v3.121.2 (#313) : toute résidence qui s'ouvre les sert |
@@ -45,8 +45,8 @@ D'où deux textes, chacun sous le plafond : `scripts/fiche_magasin.py` le mesure
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a
 co-owned building (French "copropriété") installs on its own server. There is no
-central directory: the app opens by typing the residence's address, scanning the QR
-code of the arrival sheet, or the built-in demo.
+central directory: the app opens by the residence's address, the QR code of the
+arrival sheet, or the built-in demo.
 
 LANGUAGE
 The app is in French and English. It follows the device's language unless the account
@@ -89,11 +89,11 @@ named. Each answer has "Report an issue with the assistant's answer" right below
 label, with a mandatory reason, sent to the council.
 
 PERMISSIONS
-- Camera: only to scan the QR code of the residence's arrival sheet.
-- Face ID: only to reopen the session without typing the password again.
-- Notifications: this version sends no push notification and never asks for the
-  permission; notices are read under the bell. The push and time-sensitive entitlements
-  are present but unused.
+- Camera: only to scan the arrival sheet's QR code.
+- Face ID: only to reopen the session without retyping the password.
+- Notifications: asked only after a tap under the bell; sent only for news flagged
+  urgent (time-sensitive). The developer's relay gets the device token and a random
+  ID; Apple, a fixed sentence. The device reads the notice from the residence.
 
 PRIVACY
 No tracking, no advertising, no third-party analytics, no in-app purchase. Data is

@@ -49,6 +49,13 @@ final class EtatCommunaute {
         return []
     }
 
+    /// La rubrique qu'une alerte demande (#809) ; avant que l'accès soit lu, `ouvrir` en juge.
+    func demander(_ rubrique: String) {
+        guard let demandee = OngletCommunaute(rawValue: rubrique), onglets.isEmpty || onglets.contains(demandee)
+        else { return }
+        onglet = demandee
+    }
+
     /// GET /auth/me, puis les rubriques que la règle des onglets ouvre. Un motif de
     /// refus que la réserve n'explique pas (une suspension) ferme tout, l'Avis
     /// compris : l'écran dit alors la phrase du serveur, mot pour mot.

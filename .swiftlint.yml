@@ -6,6 +6,7 @@ included:
   - CoproFirst
   - CoproFirstTests
   - CoproFirstUITests
+  - CoproFirstAvertissement
   - CoproFirstTV
   - CoproFirstTVTests
   - CoproFirstTVUITests

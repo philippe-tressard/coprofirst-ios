@@ -38,6 +38,10 @@ protocol ServiceAppareils: Sendable {
     func enregistrerAppareil(_ appareil: AppareilPush, dans installation: Installation) async throws
     /// DELETE /appareils/{abonnement} : l'abonnement d'un autre compte rend 404.
     func retirerAppareil(_ abonnement: String, dans installation: Installation) async throws
+    /// POST /appareils/{abonnement}/jeton-lecture (#809) : le jeton par lequel l'extension lira
+    /// l'alerte, application fermée. Rendu une fois, il remplace le précédent. À demander derrière
+    /// `installation.sert(.avertissement)`, l'appareil enregistré.
+    func jetonDeLecture(_ abonnement: String, dans installation: Installation) async throws -> FicheDAvertissement
 }
 
 extension ServiceCoproFirst {
@@ -64,6 +68,21 @@ extension ServiceAPI: ServiceAppareils {
         }
         switch sortie {
         case .noContent: return
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
+
+    func jetonDeLecture(_ abonnement: String, dans installation: Installation) async throws -> FicheDAvertissement {
+        let sortie = try await appeler {
+            try await client(installation.adresse).postAppareilsAbonnementJetonLecture(
+                path: .init(abonnement: abonnement))
+        }
+        switch sortie {
+        case .created(let cree):
+            let emis = try cree.body.json
+            return FicheDAvertissement(
+                adresse: installation.adresse, jeton: JetonMasque(emis.jeton), expireLe: emis.expireLe)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }

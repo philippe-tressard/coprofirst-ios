@@ -2840,6 +2840,50 @@
         "title": "AutoMatchRelance",
         "type": "object"
       },
+      "AvertissementLu": {
+        "description": "La dernière alerte ⚡ du compte, telle qu'une bannière la montre.",
+        "properties": {
+          "etiquettes": {
+            "items": {
+              "$ref": "#/components/schemas/EtiquetteFil"
+            },
+            "title": "Etiquettes",
+            "type": "array"
+          },
+          "extrait": {
+            "title": "Extrait",
+            "type": "string"
+          },
+          "lien": {
+            "title": "Lien",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notification_id": {
+            "title": "Notification Id",
+            "type": "integer"
+          },
+          "titre": {
+            "title": "Titre",
+            "type": "string"
+          },
+          "urgente": {
+            "title": "Urgente",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "notification_id",
+          "titre",
+          "etiquettes",
+          "extrait",
+          "urgente"
+        ],
+        "title": "AvertissementLu",
+        "type": "object"
+      },
       "AvisCreate": {
         "properties": {
           "consentement_publication": {
@@ -12589,6 +12633,26 @@
           "portee"
         ],
         "title": "JetonEcran",
+        "type": "object"
+      },
+      "JetonLectureEmis": {
+        "description": "Le jeton de lecture d'un téléphone, en clair — rendu UNE fois.",
+        "properties": {
+          "expire_le": {
+            "format": "date-time",
+            "title": "Expire Le",
+            "type": "string"
+          },
+          "jeton": {
+            "title": "Jeton",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jeton",
+          "expire_le"
+        ],
+        "title": "JetonLectureEmis",
         "type": "object"
       },
       "JournalCourriels": {
@@ -31949,6 +32013,43 @@
         ]
       }
     },
+    "/appareils/avertissement": {
+      "get": {
+        "description": "La dernière alerte ⚡ du compte, pour la bannière du téléphone. 404 s'il n'y en a pas\nde récente, ou si la personne ne lit plus l'actualité dont elle parle.",
+        "operationId": "get_appareils_avertissement",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvertissementLu"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "JetonAppareil": []
+          }
+        ],
+        "summary": "Lire Avertissement",
+        "tags": [
+          "appareils"
+        ]
+      }
+    },
     "/appareils/{abonnement}": {
       "delete": {
         "description": "Retire l'appareil de la personne — l'abonnement d'un autre compte rend 404.",
@@ -31980,6 +32081,49 @@
           }
         },
         "summary": "Retirer Appareil",
+        "tags": [
+          "appareils"
+        ]
+      }
+    },
+    "/appareils/{abonnement}/jeton-lecture": {
+      "post": {
+        "description": "Émet le jeton par lequel CE téléphone lira la dernière alerte, application fermée.\nIl remplace le précédent, qui cesse aussitôt de servir.",
+        "operationId": "post_appareils_abonnement_jeton_lecture",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "abonnement",
+            "required": true,
+            "schema": {
+              "title": "Abonnement",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JetonLectureEmis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Emettre Jeton Lecture",
         "tags": [
           "appareils"
         ]

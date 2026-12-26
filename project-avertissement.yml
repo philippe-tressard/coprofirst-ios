@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+# SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+#
+# Inclus par project.yml, toujours (#809) : l'extension de service de notification de l'iPhone.
+targets:
+  # iOS la réveille à l'arrivée d'une alerte ⚡ (`mutable-content`) : elle lit l'alerte par le jeton
+  # de lecture de l'appareil et rend le titre, les pastilles et le texte. Elle compile nommément ce
+  # qu'elle partage avec l'app, qui le teste ; ni session, ni réglages, ni catalogue de textes.
+  CoproFirstAvertissement:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: CoproFirstAvertissement
+      - path: CoproFirst/Fonctions/Notifications/Push/Avertissement
+      - path: CoproFirst/Session/CoffreDuCompte.swift
+      - path: CoproFirst/Commun/Texte/Genere/Separateur.swift
+    dependencies:
+      - package: ClientAPI
+    entitlements:
+      path: CoproFirstAvertissement/CoproFirstAvertissement.entitlements
+      properties:
+        # Le groupe partagé SEUL : la session de l'app n'est pas à sa portée.
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)fr.coprofirst.app.avertissement
+    info:
+      path: CoproFirstAvertissement/Info.plist
+      properties:
+        CFBundleDisplayName: CoproFirst
+        CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ServiceAvertissement
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.coprofirst.app.avertissement
+        PRODUCT_NAME: CoproFirstAvertissement
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: "NO"

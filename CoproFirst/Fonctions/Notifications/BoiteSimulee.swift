@@ -17,7 +17,10 @@ enum BoiteSimulee {
             NotificationRecue(
                 id: 5, type: "ticket_update", titre: "Votre dossier avance",
                 corps: "<p>Le dossier <strong>« Fuite au 3ème étage »</strong> est passé chez le prestataire.</p>",
-                lue: false, urgente: false, creeLe: il(1.5), lien: "/tickets/41"),
+                lue: false, urgente: false, creeLe: il(1.5), lien: "/tickets/41",
+                etiquettes: [
+                    .init(texte: "Ascenseur", teinte: "badge-gray"), .init(texte: "Bât. A", teinte: "badge-gray"),
+                ]),
             NotificationRecue(
                 id: 4, type: "urgence", titre: "Coupure d'eau jeudi matin",
                 // Plus de trois lignes, et sans lien : la seule dont le toucher déplie le texte (#809).
