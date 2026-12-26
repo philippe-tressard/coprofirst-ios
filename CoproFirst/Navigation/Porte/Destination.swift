@@ -53,6 +53,8 @@ struct EtatPorte: Equatable {
     /// L'affaire montrée en feuille, quand l'onglet des affaires n'est pas dans la barre.
     var affaireEnFeuille: AffaireEnFeuille?
     var pageWeb: PageWeb?
+    /// Ce qu'ouvre l'alerte touchée dans la cloche, une fois sa feuille refermée (#809).
+    var apresLaCloche: Destination?
     /// L'onglet demandé d'une page, jusqu'à ce que son cadre l'ouvre (`CadreAOnglets`, #750).
     var ongletVise: OngletVise?
 }

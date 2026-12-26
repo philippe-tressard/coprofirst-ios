@@ -30,13 +30,6 @@ struct OngletFiches: OngletDePage {
     }
 }
 
-/// Ce qu'une fiche emporte pour en ouvrir une autre : une fiche poussée ne lit pas l'environnement de celle
-/// d'où elle vient.
-struct SourceDesFiches {
-    let service: any ServiceFiches
-    let installation: Installation
-}
-
 /// La résidence sert un contrat antérieur aux fiches lues ici (4.4.0) :
 /// l'onglet le dit, et mène à l'Espace CS du site.
 private struct FichesPlusTard: View {

@@ -49,8 +49,7 @@ extension XCUIApplication {
     ///   qui va de 78 à 132.
     /// - PR #707 et #714 : la pastille `bat_a` de l'annonce du hall, poussée sous « Espace CS » par le
     ///   glissé qui la sortait du clavier.
-    /// Par petits glissés précis, comme `amener` : le contenu DESCEND si l'élément est absent (une
-    /// grille quittée plus haut) ou sous la barre, et MONTE s'il est sous le clavier. `false` sinon.
+    /// Par petits glissés (`Attente.glisseSous`), vers le bas s'il est absent ou sous la barre. `false` sinon.
     @discardableResult
     func amener(_ element: XCUIElement, sous barre: XCUIElement, essais: Int = 8) -> Bool {
         let fenetre = windows.firstMatch
@@ -62,7 +61,8 @@ extension XCUIApplication {
             return 0
         }
         Attente.repeter(auPlus: essais, tantQue: sens() != 0) {
-            let (depart, arrivee) = sens() > 0 ? (element.exists ? (0.3, 0.45) : (0.25, 0.6)) : (0.45, 0.3)
+            let (depart, arrivee) = Attente.glisseSous(
+                barre.exists ? barre.frame : nil, sens: sens(), present: element.exists, fenetre: fenetre.frame)
             fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: depart)).press(
                 forDuration: 0.05, thenDragTo: fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: arrivee)))
         }
@@ -78,8 +78,8 @@ extension XCUIApplication {
         let trajet = Attente.defilement(element.exists ? element.frame : nil, fenetre: fenetre.frame, essais: essais)
         for (depart, arrivee) in trajet.remonte ? [(0.25, 0.5), (0.5, 0.25)] : [(0.5, 0.25), (0.25, 0.5)] {
             let atteint = Attente.repeter(auPlus: trajet.glisses, tantQue: !(element.exists && arrive())) {
-                let vers = fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: arrivee))
-                fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: depart))
+                let vers = fenetre.coordinate(withNormalizedOffset: CGVector(dx: trajet.colonne, dy: arrivee))
+                fenetre.coordinate(withNormalizedOffset: CGVector(dx: trajet.colonne, dy: depart))
                     .press(forDuration: 0.05, thenDragTo: vers)
             }
             if atteint { break }

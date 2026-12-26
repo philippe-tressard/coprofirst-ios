@@ -399,6 +399,7 @@ jobs:
         # CarnetUITests (#350) : le carnet de l'iPhone pliable, joué en classe régulière
         # (`-posture deplie`) ; il ne se jouait nulle part en CI. Chaque classe de l'iPad seul
         # est nommée ici en entier, scripts/verifier-ci.py le tient.
+        # SaisieAffaireUITests (#807) : le défilement d'une feuille centrée, que l'iPhone n'a pas.
         env:
           APPAREIL: ipad
           SANS_BUILD: oui
@@ -424,6 +425,7 @@ jobs:
             -only-testing:CoproFirstUITests/CartesDuFilUITests/testLeConseilModifieLAffaireDepuisLeBandeau
             -only-testing:CoproFirstUITests/SondageUITests
             -only-testing:CoproFirstUITests/ModerationUITests/testLeProfilListeLesPersonnesMasqueesEtLesDemasque
+            -only-testing:CoproFirstUITests/SaisieAffaireUITests
         run: |
           # Une partie vide jouerait TOUTE la suite : INCONNU, rien ne se joue.
           read -ra filtres <<< "${!PARTIE:-}"

@@ -11,10 +11,13 @@ import SwiftUI
 struct PastilleStatut: View {
     let statut: String
     let libelle: String
+    /// Plus petite : au pied de la gouttière, comme sur le site.
+    var compacte = false
 
-    init(statut: String, libelle: String) {
+    init(statut: String, libelle: String, compacte: Bool = false) {
         self.statut = statut
         self.libelle = libelle
+        self.compacte = compacte
     }
 
     init(_ etat: EtatServi) {
@@ -22,7 +25,8 @@ struct PastilleStatut: View {
     }
 
     var body: some View {
-        PastilleTeinte(libelle: libelle, badge: StatutsAffaire.pastilles[statut] ?? "badge-gray")
+        PastilleTeinte(
+            libelle: libelle, badge: StatutsAffaire.pastilles[statut] ?? "badge-gray", compacte: compacte)
             .accessibilityLabel(Text("Statut : \(libelle)"))
     }
 }
@@ -33,7 +37,9 @@ struct PastilleDeLaMain: View {
 
     var body: some View {
         if let main, let mot = main.capsule {
-            PastilleStatut(statut: main.teinte, libelle: mot)
+            PastilleStatut(statut: main.teinte, libelle: mot, compacte: true)
+                // La même borne que sa voisine `PastilleSuites` : la gouttière reste en petit.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .accessibilityLabel(Text("État : \(mot)"))
         }
     }

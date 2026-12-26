@@ -45,6 +45,7 @@ enum TextesAcces {
     static var votreProprietaire: String { Langue.texte("Votre propriétaire") }
     static var proprietaireSansCompte: String { Langue.texte("Propriétaire sans compte") }
     static var bailIllisible: String { Langue.texte("Impossible de charger votre bail") }
+    static var bauxIllisibles: String { Langue.texte("Erreur de chargement des baux") }
     static var aucunBadgeConfie: String {
         Langue.texte("Aucun Vigik ni télécommande ne vous a été confié pour ce lot.")
     }

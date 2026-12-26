@@ -45,7 +45,7 @@ struct LotsDuLocataire: View {
             if !possedes.isEmpty {
                 Intertitre(titre: TextesAcces.lotsEnPropriete, compte: possedes.count)
                 ChargesSurLeSite()
-                ForEach(possedes) { CarteLot(lot: $0) }
+                ForEach(possedes) { carteAvecPlan($0) }
             }
         }
     }
@@ -65,7 +65,15 @@ struct LotsDuLocataire: View {
     @ViewBuilder private func lotsLoues(_ loues: [LotDuCompte]) -> some View {
         if !loues.isEmpty {
             Intertitre(titre: TextesAcces.lotsLoues, compte: loues.count)
-            ForEach(loues) { CarteLot(lot: $0) }
+            ForEach(loues) { carteAvecPlan($0) }
+        }
+    }
+
+    private func carteAvecPlan(_ lot: LotDuCompte) -> some View {
+        CarteLot(lot: lot) {
+            EmptyView()
+        } pied: {
+            PlanDuLot(lot: lot.id)
         }
     }
 
@@ -92,6 +100,7 @@ struct LotsDuLocataire: View {
                     historique: historiques.map(HistoriqueSousLeBail.duBail), badges: location.badges
                 ) {
                     CaracteristiquesDuLot(lot: location.lot)
+                    PlanDuLot(lot: location.bail.enCours ? location.lot.id : nil)
                     if location.bail.enCours {
                         LignesDeBadges(
                             bail: location.id, acces: location.badges, vide: TextesAcces.aucunBadgeConfie
