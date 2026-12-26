@@ -98,7 +98,22 @@ Privacy. CoproFirst connects to your residence's website, whose address you ente
 ```
 <!-- /description:en -->
 
-*What's New in This Version* (1.4) — la version française est dans SKILL.md :
+*What's New in This Version* (1.5) — la version française est dans SKILL.md :
+
+```text
+• News your residence marks as urgent can sound on your iPhone and show the start of its text, if you agree.
+• The bell: the title, the labels, then three lines of text; a tap opens what the notice is about.
+• Sign in with a passkey, in the app or through the browser, if your residence offers it.
+• My units & access: "My record" and its PDF, and "Where my unit is" on the floor plan.
+• Leases: tenants can hand back a unit, landlords can remove a tenant without a lease; both can comment on a lease and read its history.
+• An access fob can be entrusted to someone outside the residence; landlords hand over and take back the fobs of each lease.
+• Cases and feed: who is handling it, and the number of follow-ups, on each card.
+• Request access: your residence's form opens in the app.
+• Co-owners' council: the records of people and units, the leases and a tenant's arrival.
+• Easier to read in very large text and in dark mode, and many fixes.
+```
+
+*What's New in This Version* (1.4), publiée :
 
 ```text
 • CoproFirst now speaks English: the app follows the language of your device, and you can change it in Profile > Language.

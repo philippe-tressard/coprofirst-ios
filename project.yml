@@ -39,8 +39,8 @@ settings:
     DEVELOPMENT_TEAM: GUX8KASNTG
     CODE_SIGN_STYLE: Automatic
     # La version publiée suivante ; chaque version soumise porte son étiquette vX.Y.Z.
-    MARKETING_VERSION: "1.4"
-    CURRENT_PROJECT_VERSION: "7"
+    MARKETING_VERSION: "1.5"
+    CURRENT_PROJECT_VERSION: "8"
     LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
     SWIFT_EMIT_LOC_STRINGS: "YES"
 settingGroups:
