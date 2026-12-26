@@ -28,8 +28,10 @@ relus dans sa documentation le 11/11/2026. **Les relire avant chaque saisie.**
 
 ## 1. Le choix : déclarer ce qui part vers la résidence
 
-L'app n'envoie rien à l'éditeur : elle parle à **l'installation que l'utilisateur a
-choisie** (le site de sa résidence), qui garde ce qu'il y écrit. Apple définit la
+L'app n'envoie rien à l'éditeur elle-même : elle parle à **l'installation que l'utilisateur a
+choisie** (le site de sa résidence), qui garde ce qu'il y écrit. **Une exception, côté serveur**
+(coprofirst v4.1.0, #813) : si la résidence active le service `remontee_bugs`, coupé par défaut,
+elle transmet à l'éditeur un dossier « Bug » et les réponses de son auteur (§5). Apple définit la
 « collecte » comme une donnée transmise hors de l'appareil et gardée par le développeur ou
 ses partenaires. Une app cliente d'un serveur tenu par un tiers peut soutenir qu'elle ne
 collecte rien.
@@ -155,8 +157,8 @@ est dans son annexe, [`confidentialite-apple-watch.md`](confidentialite-apple-wa
 
 ## 5. Le questionnaire « App Privacy » : les réponses
 
-**« Collectez-vous des données depuis cette app ? » → Oui** (§1). Puis cocher ces neuf
-types, et eux seuls. Pour **chacun** : lié à l'identité de l'utilisateur : **Oui** ;
+**« Collectez-vous des données depuis cette app ? » → Oui** (§1). Puis cocher ces dix
+types, et eux seuls (le dixième, *Customer Support*, publié dans App Store Connect le 25/12/2026, #813). Pour **chacun** : lié à l'identité de l'utilisateur : **Oui** ;
 utilisé pour le suivi (*tracking*) : **Non** ; finalité **App Functionality** seule — sauf
 *Product Interaction*, finalité **Analytics** seule.
 
@@ -167,11 +169,22 @@ utilisé pour le suivi (*tracking*) : **Non** ; finalité **App Functionality** 
 | `NSPrivacyCollectedDataTypeEmailAddress` | Contact Info › Email Address | le courriel de connexion | `CoproFirst/Session/ServiceAPI.swift` › `body: .json(.init(email: email, password: motDePasse))` |
 | `NSPrivacyCollectedDataTypePhoneNumber` | Contact Info › Phone Number | le téléphone du profil | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `telephone: saisie.telephone.nulSiVide` |
 | `NSPrivacyCollectedDataTypeEmailsOrTextMessages` | User Content › Emails or Text Messages | les messages d'une affaire | `CoproFirst/Session/ServiceAPI+Detail.swift` › `postTicketsTicketIdMessages(` |
+| `NSPrivacyCollectedDataTypeCustomerSupport` | User Content › Customer Support | un dossier « Bug » et les réponses de son auteur, que la résidence transmet à l'éditeur si elle a activé `remontee_bugs` (#813) : titre, description, rôle, nom de la résidence, lien et date du dossier, gardés 12 mois dans un dépôt privé chez GitHub ; ni nom ni adresse de l'auteur, mais le lien mène à son dossier, donc « lié à l'identité » | `CoproFirst/Fonctions/Affaires/Donnees/ServiceAffaires+API.swift` › `postTickets(body: .json(corps))` |
 | `NSPrivacyCollectedDataTypeOtherUserContent` | User Content › Other User Content | affaires, annonces, idées, avis, votes, questions, demandes de badge | `CoproFirst/Fonctions/Affaires/Donnees/ServiceAffaires+API.swift` › `postTickets(body: .json(corps))` |
 | `NSPrivacyCollectedDataTypeUserID` | Identifiers › User ID | le compte et sa session (cookies posés par la résidence), et le jeton de l'Apple Watch | `CoproFirst/Session/ServiceAPI.swift` › `poserCookie("refresh_token", valeur: jeton.enClair, installation)` |
 | `NSPrivacyCollectedDataTypeDeviceID` | Identifiers › Device ID | le jeton d'appareil d'APNs et l'abonnement ; l'Apple Watch reliée au compte (sa plateforme, ses dates) | `CoproFirst/Fonctions/Notifications/Push/ServiceAppareils.swift` › `abonnement: appareil.abonnement` |
 | `NSPrivacyCollectedDataTypeOtherDataTypes` | Other Data › Other Data Types | mot de passe à la connexion, société, fonction, statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `societe: saisie.societe.nulSiVide` |
 | `NSPrivacyCollectedDataTypeProductInteraction` | Usage Data › Product Interaction | les écrans vus, sous le chemin de la page équivalente du site (`/tickets/12`, `/admin#telemetry`), et le canal « App iPhone » : la mesure d'audience de la résidence (coprofirst#2726), liée au compte comme celle du site, **jamais** si le compte l'a refusée au Profil ; la classe de l'appareil (iPhone, iPad, Mac, Vision Pro — coprofirst#2774, #229), une catégorie qui ne fait pas un type de plus ; ni identifiant d'appareil ni modèle ; la TV d'un compte et l'Apple Watch (#456) comptent aussi leurs pages vues (le Fil, la cloche ; classes « Apple TV », « Apple Watch »), liées au compte de leur jeton, sur une installation qui dit son contrat (2.19.0, coprofirst#3195, au plancher depuis #473 ; un contrat absent n'envoie rien) | `CoproFirst/Session/Audience/EnvoiAudience.swift` › `postTelemetryCollect(body: .json(lot))` ; `CoproFirst/Session/Audience/MesureAudience+Residence.swift` › `return profil?.refusMesure == false` ; `CoproFirst/Session/Audience/MesureAudience+Residence.swift` › `var mesurableParLaMontre: Bool { sert(.plancher) && profil?.refusMesure != true }` ; `CoproFirstTV/Audience/MesureDeLaTV.swift` › `var mesurable: Bool { residence.sert(.plancher) }` |
+
+**Pourquoi *Customer Support*** (règle d'Apple relue le 25/12/2026, « App privacy details ») : ce
+type est « Data generated by the user during a customer support request », et *Other User
+Content* n'est que le reste. La finalité *App Functionality* comprend l'assistance, et *Analytics* est
+chez Apple l'étude du comportement des personnes, pas la correction d'un défaut : elle ne se coche pas
+ici, à l'inverse de Google Play (coprofirst-android#704). La dispense
+des demandes d'assistance facultatives ne joue pas : elle veut, entre autres, le nom du compte
+affiché dans le formulaire d'envoi, que « Nouveau dossier » ne montre pas. Une lecture prudente,
+comme au §1. Une correction (`patchTicketsTicketId`) en est aussi : le serveur relit le dossier au
+moment de l'envoyer.
 
 **Ce qui n'est PAS coché, et pourquoi :**
 
@@ -222,12 +235,12 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postMontres` | `DeviceID` |
 | `postMontresMontreIdRenouveler` | `DeviceID` |
 | `deleteMontresMontreId` | `DeviceID` |
-| `postTickets` | `OtherUserContent` |
-| `patchTicketsTicketId` | `OtherUserContent` |
-| `postTicketsTicketIdEvolutions` | `OtherUserContent` |
+| `postTickets` | `OtherUserContent` `CustomerSupport` |
+| `patchTicketsTicketId` | `OtherUserContent` `CustomerSupport` |
+| `postTicketsTicketIdEvolutions` | `OtherUserContent` `CustomerSupport` |
 | `patchTicketsTicketIdEvolutionsEvolId` | `OtherUserContent` |
 | `deleteTicketsTicketIdEvolutionsEvolId` | — |
-| `postTicketsTicketIdMessages` | `EmailsOrTextMessages` |
+| `postTicketsTicketIdMessages` | `EmailsOrTextMessages` `CustomerSupport` |
 | `patchTicketsTicketIdMessagesMsgId` | `EmailsOrTextMessages` |
 | `deleteTicketsTicketIdMessagesMsgId` | — |
 | `postTicketsTicketIdReclassement` | — |
@@ -363,6 +376,7 @@ sont appelées nulle part.
 
 Le contrôle le redit à chaque passage (INCONNU, jamais conforme) :
 
+- quelles résidences ont activé `remontee_bugs` ;
 - ce que chaque installation garde et journalise : c'est son code et sa politique ;
 - ce que le relais garde (spec : rien, son journal ne porte aucun jeton) ;
 - ce que la page de confidentialité du site affiche : son dépôt a son contrôle
@@ -384,7 +398,7 @@ changé.
 |---|---|
 | App Store Connect › Apps › CoproFirst › *App Privacy* › *Privacy Policy* › *Edit* | *Privacy Policy URL* : `https://coprofirst.fr/confidentialite.html` — laisser *User Privacy Choices URL* vide |
 | même page › *Get Started* | « Do you or your third-party partners collect data from this app? » → **Yes, we collect data from this app** |
-| l'écran des types de données | cocher les neuf cases de la colonne « Case d'App Store Connect » du §5, aucune autre |
+| l'écran des types de données | cocher les dix cases de la colonne « Case d'App Store Connect » du §5, aucune autre |
 | chaque type, l'un après l'autre | usage : **App Functionality** seule — **Analytics** seule pour *Product Interaction* ; *linked to the user's identity* : **Yes** ; *used for tracking* : **No** |
 | même page › *Publish* | publier les réponses ; relire l'étiquette affichée : « Data Linked to You », aucune ligne « Data Used to Track You » |
 | la version › *App Information* / fiche › *Description* | remplacer la description entière par le bloc « Description » ci-dessous |
@@ -407,7 +421,9 @@ l'étiquette `v1.1.0`. Le texte ci-dessous est celui de la version suivante, cor
 leurs photos et leurs documents sans les joindre (« s'ajoutent depuis le site »,
 `NouvelleAffaireView.swift`), et l'app tient le relais des notifications éteint
 (`RelaisPush.courant`) — ni offre, ni autorisation demandée. La phrase de la 1.1 sur la
-notification générique et l'avis urgent revient quand #318 rallume le relais. La puce
+notification générique et l'avis urgent revient quand #318 rallume le relais. Le 25/12/2026 (#813),
+la promesse que rien n'est gardé par l'éditeur devient l'exception des dossiers « Bug », dans les
+mots de la fiche Play (coprofirst-android#704). La puce
 « Dossiers » (« Affaires » jusqu'au plancher v3.155.0, #667) est celle de la fiche Play
 (coprofirst-android#318), à l'identique : la fiche Play la reprend aussi.
 
@@ -427,9 +443,9 @@ En français ou en anglais : l'application suit la langue de votre appareil, et 
 
 Pour entrer : saisissez l'adresse de votre résidence, scannez le QR code de votre fiche d'arrivée, ou essayez la démonstration. Face ID peut protéger votre session.
 
-CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos données restent chez votre résidence.
+CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos données sont gardées par votre résidence.
 
-Confidentialité. CoproFirst se connecte au site de votre résidence, dont vous saisissez l'adresse ou scannez le QR code. Ce que vous y lisez et y écrivez est gardé par votre résidence, pas par l'éditeur de l'application. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; vous pouvez le refuser dans votre profil. Les notifications se lisent dans l'application, sous la cloche : cette version n'en envoie aucune sur l'écran de l'appareil et n'en demande pas l'autorisation.
+Confidentialité. CoproFirst se connecte au site de votre résidence, dont vous saisissez l'adresse ou scannez le QR code. Ce que vous lisez et écrivez est gardé par votre résidence. Une exception, coupée par défaut : si votre résidence l'active, un dossier « Bug » et vos réponses sont aussi transmis à l'éditeur, sans votre nom, pour corriger le défaut. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; vous pouvez le refuser dans votre profil. Les notifications se lisent dans l'application, sous la cloche : cette version n'en envoie aucune sur l'écran de l'appareil et n'en demande pas l'autorisation.
 ```
 <!-- /description -->
 
