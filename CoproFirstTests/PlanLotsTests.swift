@@ -50,7 +50,7 @@ private let plan = NiveauxDuPlan(niveaux: [
     #expect(schema.blocs.map(\.id) == ["batiment.1", "sous-sol.-2", "non-situes"])
     #expect(schema.cases.map(\.id) == [31, 15, 450, 90])
     #expect(schema.cases.map(\.repere) == ["31", "21", "5 & 6", "90"])
-    #expect(schema.trouves("place 5").map(\.id) == [450])
+    #expect(schema.trouves("parking 5").map(\.id) == [450])
     #expect(schema.trouves("  ").isEmpty)
 }
 

@@ -21,7 +21,7 @@ enum FixturesPlanLots {
            {"etage": -2, "libelle": "Sous-sol 2", "circulations": [
               {"code": "asc-b", "libelle": "Ascenseur B", "lots": [
                  {"id": 450, "numero": "450", "numero_usage": "5 & 6", "nature": "parking",
-                  "libelle_nature": "Parking", "nom_du_lot": "Place 5 & 6 (lot 450)"}]}]}],
+                  "libelle_nature": "Parking", "nom_du_lot": "Parking 5 & 6 (lot 450)"}]}]}],
          "non_situes": [
            {"id": 90, "numero": "90", "nature": "cave", "libelle_nature": "Cave", "nom_du_lot": "Cave (lot 90)"}]}
         """#
@@ -47,7 +47,7 @@ enum FixturesPlanLots {
          "revision": 1, "legende": [{"teinte": "autre_lot", "libelle": "Lot"}],
          "zones": [{"id": 11, "nature": "lot", "teinte": "autre_lot", "libelle": "5 & 6", "centre": [40, 15],
            "points": [[20, 8], [60, 8], [60, 22], [20, 22]], "seuils": [], "portes": [],
-           "lots": [{"id": 450, "nom_du_lot": "Place 5 & 6 (lot 450)", "numero": "5 & 6", "nature": "parking"}]}]}
+           "lots": [{"id": 450, "nom_du_lot": "Parking 5 & 6 (lot 450)", "numero": "5 & 6", "nature": "parking"}]}]}
         """#
 
     static let planResidence = #"""
