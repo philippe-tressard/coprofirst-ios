@@ -73,6 +73,14 @@ final class AccesUITests: XCTestCase {
         app.toucher(app.elementAcces("mafiche.exporter"), jusqua: app.elementAcces("QLPreviewControllerView"))
     }
 
+    /// Le seul lien de « Ma fiche » : ses dossiers, poussés dans la pile de la page (#792).
+    @MainActor
+    func testUnDossierDeMaFicheSOuvre() throws {
+        let app = ouvrirAcces(["-contrat", "4.14.0"])
+        app.toucher(app.elementAcces("onglet.fiche"), jusqua: app.elementAcces("fiche.titre"))
+        app.toucher(app.elementAcces("fiche.dossier.41"), jusqua: app.elementAcces("affaire.partager"))
+    }
+
     @MainActor
     func testSansLaRoutePasDOngletMaFiche() throws {
         let app = ouvrirAcces(["-contrat", "4.13.0"])

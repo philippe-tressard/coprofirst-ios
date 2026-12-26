@@ -17,6 +17,8 @@ struct SectionsLotsEtBaux: View {
         ) {
             ForEach(lots) { lot in CarteDuLotLie(lot: lot, source: source) }
         }
+        // « Ma fiche » seule donne les étages (`avecMesEtages`) : une fiche du conseil n'en montre pas encore.
+        PlansDesLots(lots: lots.map { (id: $0.id, nom: $0.nom) })
         SectionBaux(baux: baux, source: source)
     }
 }

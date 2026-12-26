@@ -35,6 +35,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : sa propre fiche et son PDF — servi depuis v4.38.0 (contrat 4.14.0).
     static let maFiche = VersionContrat(4, 14, 0)
 
+    /// Au-dessus du plancher : le plan de l'étage de ses lots — servi depuis v4.37.0 (contrat 4.12.0).
+    static let mesNiveaux = VersionContrat(4, 12, 0)
+
     /// Au-dessus du plancher : le nom d'un lot par sa porte ou sa place, plus par le numéro de l'acte — servi depuis v4.30.0 (contrat 4.4.0).
     static let nomDuLot = VersionContrat(4, 4, 0)
 

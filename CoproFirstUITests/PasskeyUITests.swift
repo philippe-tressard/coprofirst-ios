@@ -74,4 +74,24 @@ final class PasskeyUITests: XCTestCase {
         ConfirmationHoteUITests.confirmer(app, jusqua: phrase)
         XCTAssertTrue(app.elementAcces("connexion.passkey").exists)
     }
+
+    /// Profil › Sécurité (#814) : « Passkeys » mène au site, où elles s'enregistrent.
+    @MainActor
+    func testLeProfilMeneAuSitePourSesPasskeys() throws {
+        let app = LancementCaptures.lancer(arguments: ["-passkey", "reussie", "-contrat", "3.20.0"])
+        app.ouvrirLeProfil()
+        let ligne = app.elementAcces("profil.passkeys")
+        XCTAssertTrue(app.amener(ligne), "la résidence offre les passkeys : la ligne paraît")
+        LancementCaptures.capturer("profil-passkeys")
+        app.toucher(ligne, jusqua: app.elementAcces("passkey.siteSimule.enregistrer"))
+    }
+
+    /// Une résidence qui n'offre pas les passkeys : aucune ligne.
+    @MainActor
+    func testSansPasskeysLeProfilNEnDitRien() throws {
+        let app = LancementCaptures.lancer()
+        app.ouvrirLeProfil()
+        XCTAssertTrue(app.amener(app.libelleAcces("Modifier le mot de passe")), "la section Sécurité est là")
+        XCTAssertFalse(app.elementAcces("profil.passkeys").sonde())
+    }
 }

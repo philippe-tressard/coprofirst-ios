@@ -21,67 +21,6 @@ extension ContexteOnglet {
     var serviceBadges: (any ServiceBadgesCS)? { service as? any ServiceBadgesCS }
 }
 
-/// Un badge ou une télécommande de la copropriété (`AccesAdminOut`).
-struct AccesDuParc: Hashable, Sendable, Identifiable {
-    let type: TypeAcces
-    let numero: Int
-    var code: String
-    var porteurNom: String
-    /// Le rang du porteur affiché, nom PUIS prénom, comparable entre Vigik et
-    /// télécommandes (#55) : le tri « par porteur » le lit, jamais `porteurNom` (qui
-    /// commence par le prénom). Le serveur le calcule parmi toutes les personnes connues,
-    /// comptes et fichier des lots (contrat 3.10.0, coprofirst#3607) ; sans personne à
-    /// nommer, il suit le dernier.
-    var porteurRang: Int
-    var porteurId: Int?
-    /// Nommé par le fichier des lots, faute de compte (`porteur_sans_compte`, contrat
-    /// 3.10.0, #659, au plancher depuis v3.155.0) : une pastille, comme le site.
-    var porteurSansCompte = false
-    var lotLibelle: String?
-    var statut: String
-    var chezLocataire: Bool
-    /// Ce locataire, nommé par le serveur (`locataire_nom`, contrat 3.41.0, au-dessus du plancher, #758).
-    var locataireNom: String?
-    /// Ce qu'il ouvre, nommé par le serveur (`perimetre_libelle`, contrat 1.24.0, #130).
-    var perimetreLibelle: String?
-    /// Détenu par un prestataire du carnet (`prestataire_id`, contrat 3.14.0, au-dessus du
-    /// plancher, coprofirst-ios#690) : `porteurNom` le nomme, une pastille le dit, comme le site.
-    var parUnPrestataire = false
-    /// Une exception décidée par le conseil (`exception_cs`, contrat 3.14.0, #3702) : ce qu'il
-    /// ouvre s'écarte exprès de la règle de la copropriété.
-    var exceptionCS = false
-    /// Le commentaire du conseil (`commentaire`, contrat 3.14.0, #3702) — servi au conseil
-    /// seul, jamais au porteur (`AccesDetenu` ne le porte pas).
-    var commentaire: String?
-
-    /// La personne extérieure qui l'a en main (`personne_exterieure`, contrat 3.18.0, au-dessus
-    /// du plancher, #720) : sans porteur, le badge reste au lot ; une mention la nomme.
-    var personneExterieure: PersonneExterieure?
-
-    /// La dernière modification (`modifie_le`, contrat 3.16.0, #719) : `nil` quand le serveur ne la sait pas.
-    var modifieLe: Date?
-    /// Qui l'a faite (`modifie_par_nom`) : `nil` avant le 18/12/2026, ou quand le serveur ne la sait pas.
-    var modifiePar: String?
-
-    /// Ce que l'accès ouvre, à montrer : le lieu servi (`""` → rien).
-    var lieu: String? { LieuServi.lieu(perimetreLibelle) }
-
-    /// « Chez le locataire — Prénom NOM », sans le nom quand le serveur ne le sert pas ; rien ailleurs.
-    var chezQui: String? {
-        guard chezLocataire else { return nil }
-        return [TextesAcces.chezLeLocataire, locataireNom].compactMap { $0 }.joined(separator: Separateur.tiret)
-    }
-
-    var id: String { "\(type.rawValue)-\(numero)" }
-
-    /// L'ordre « par porteur » du site : le rang servi, SEUL (#659). Le serveur range le
-    /// stock en dernier ; trier à part les lignes sans `porteurId` rejetait en fin les
-    /// badges du lot sans détenteur.
-    static func parPorteur(_ a: AccesDuParc, _ b: AccesDuParc) -> Bool {
-        a.porteurRang < b.porteurRang
-    }
-}
-
 extension ServiceAPI: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         let client = client(installation.adresse)

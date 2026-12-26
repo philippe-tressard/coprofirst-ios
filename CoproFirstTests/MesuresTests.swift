@@ -124,6 +124,29 @@ private let propresAIOS: [String: MesurePropre] = [
             + "onglets, les accès, les délégations et les prestataires ; le site n'a pas de jeton de "
             + "largeur de contenu",
         depuis: "17/11/2026"),
+    "zoomPlanMax": MesurePropre(
+        valeur: Mise.zoomPlanMax, ecart: nil,
+        raison: "le plan des lots (#747) : au-delà, un trait de porte remplit l'écran ; le site borne de même "
+            + "(`plan/zoom.ts`), sans jeton",
+        depuis: "25/12/2026"),
+    "zoomPlanOuverture": MesurePropre(
+        valeur: Mise.zoomPlanOuverture, ecart: nil,
+        raison: "l'agrandissement au plus quand le plan s'ouvre près de mon lot (#747) ; le site n'a pas de jeton",
+        depuis: "25/12/2026"),
+    "textePlanLisible": MesurePropre(
+        valeur: Mise.textePlanLisible, ecart: nil,
+        raison: "sous cette taille le numéro de mon lot ne se lit pas d'un coup d'œil (#747) ; le site n'a pas de "
+            + "jeton",
+        depuis: "25/12/2026"),
+    "textePlan": MesurePropre(
+        valeur: Mise.textePlan, ecart: nil,
+        raison: "la taille à l'écran du nom d'une zone du plan (#747), en points ; le site écrit 20 px en dur "
+            + "(`plan/zoom.ts`), sans jeton",
+        depuis: "25/12/2026"),
+    "texteMonLot": MesurePropre(
+        valeur: Mise.texteMonLot, ecart: nil,
+        raison: "celle du numéro de mon lot, seul écrit dans Mes lots (#747) ; 40 px en dur au site, sans jeton",
+        depuis: "25/12/2026"),
 ]
 
 /// Les mesures que `Mise` déclare, lues dans sa source : `static let <nom>: CGFloat`.

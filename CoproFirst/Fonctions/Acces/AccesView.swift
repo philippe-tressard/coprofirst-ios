@@ -49,6 +49,7 @@ struct AccesView: View {
             .largeurDeLecture()
         }
         .background(palette.bg)
+        .avecMesEtages(service, contexte.installation, version: versionFiche)
         .actualisable {
             await charger(service)
             versionFiche += 1
@@ -92,6 +93,12 @@ struct AccesView: View {
                     OngletMaFiche(service: fiches, installation: contexte.installation).id(versionFiche)
                 } else {
                     MessageErreur(texte: TextesAcces.ficheIndisponible)
+                }
+            case "location" where etat.droits.coproprietaire && !etat.bauxLus:
+                if let echec = etat.echecDesBaux {
+                    BauxIllisibles(phrase: echec) { await charger(service) }
+                } else {
+                    SqueletteLots().redacted(reason: .placeholder).accessibilityLabel("Chargement")
                 }
             case "location":
                 ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux)

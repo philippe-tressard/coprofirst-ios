@@ -3,6 +3,7 @@
 
 import Foundation
 import HTTPTypes
+import OpenAPIRuntime
 import Testing
 
 @testable import CoproFirst
@@ -128,5 +129,78 @@ private typealias Fixtures = FixturesHistoriqueDuBail
         let (etat, serveur) = await charger([:], .badgesDesBaux)
         #expect(etat.locations == .nonServies)
         #expect(serveur.routes.contains(Self.monBail) && !serveur.routes.contains(Self.locations))
+    }
+}
+
+/// Une lecture refusée ne se rend ni « Vacant » au bailleur, ni « Aucun bail actif » au locataire (#818).
+@MainActor
+@Suite struct BauxNonLusTests {
+    private func charger(_ servis: [String: (HTTPResponse.Status, String)], _ statut: String) async -> EtatAcces {
+        let etat = EtatAcces()
+        await etat.charger(
+            residence(.plancher), avec: ServiceAPI(transport: { _ in ServeurParMethode(servis) }),
+            droits: DroitsAcces(ProfilResidence(statut: statut, roles: ["résident"])))
+        return etat
+    }
+
+    @Test func desBauxRefusesNeSontPasDesBauxLus() async {
+        let etat = await charger(["GET /lots/mes-lots": (.ok, FixturesAcces.mesLots)], "copropriétaire_bailleur")
+        #expect(etat.phase == .pret && !etat.lots.isEmpty)
+        #expect(!etat.bauxLus && etat.echecDesBaux != nil, "rien lu : aucun lot vacant, et l'échec se dit")
+    }
+
+    /// La réponse retenue puis refusée : tant qu'elle manque, l'écran charge ; refusée, l'échec se dit.
+    @Test func desBauxRetenusNeDisentRienPuisLeRefusSeDit() async {
+        let serveur = ServeurRetenu(
+            ["GET /lots/mes-lots": (.ok, FixturesAcces.mesLots)], retient: "/bailleur/mes-baux")
+        let etat = EtatAcces()
+        let lecture = Task {
+            await etat.charger(
+                residence(.plancher), avec: ServiceAPI(transport: { _ in serveur }),
+                droits: DroitsAcces(ProfilResidence(statut: "copropriétaire_bailleur", roles: ["résident"])))
+        }
+        while !(await serveur.retenu) { await Task.yield() }
+        #expect(etat.phase == .chargement && !etat.bauxLus && etat.echecDesBaux == nil)
+        await serveur.refuser()
+        await lecture.value
+        #expect(etat.phase == .pret && !etat.bauxLus && etat.echecDesBaux != nil)
+    }
+
+    @Test func uneListeServieVideEstUnVraiVide() async {
+        let etat = await charger(["GET /bailleur/mes-baux": (.ok, "[]")], "copropriétaire_bailleur")
+        #expect(etat.bauxLus && etat.echecDesBaux == nil && etat.baux.isEmpty)
+    }
+
+    @Test func unBailRefuseSousLAncienContratSeDit() async {
+        let etat = await charger(["GET /bailleur/mon-bail": (.internalServerError, "")], "locataire")
+        guard case .illisibles = etat.locations else {
+            Issue.record("l'échec doit se dire : \(etat.locations)")
+            return
+        }
+    }
+}
+
+/// Sert comme `ServeurParMethode`, sauf la route retenue : elle attend `refuser()`, puis répond 500.
+private actor ServeurRetenu: ClientTransport {
+    private let serveur: ServeurParMethode
+    private let route: String
+    private var attente: CheckedContinuation<Void, Never>?
+
+    init(_ servis: [String: (HTTPResponse.Status, String)], retient route: String) {
+        serveur = ServeurParMethode(servis)
+        self.route = route
+    }
+
+    var retenu: Bool { attente != nil }
+
+    func refuser() { attente?.resume() }
+
+    func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
+        -> (HTTPResponse, HTTPBody?) {
+        guard request.path?.contains(route) == true else {
+            return try await serveur.send(request, body: body, baseURL: baseURL, operationID: operationID)
+        }
+        await withCheckedContinuation { attente = $0 }
+        return (HTTPResponse(status: .internalServerError), nil)
     }
 }

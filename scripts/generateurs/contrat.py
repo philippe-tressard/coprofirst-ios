@@ -118,6 +118,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # l'alerte que lit l'extension de notification, application fermée (`BanniereDetaillee`).
     "avertissement": ("v4.42.0", "l'alerte lue pour la bannière du téléphone",
                       ("/appareils/{abonnement}/jeton-lecture", "/appareils/avertissement")),
+    # « Où se trouve mon lot » (coprofirst#3990, #747) : le plan de l'étage de ses lots, voisins muets. Au
+    # contrat 4.12.0, le premier à servir les portions et la pièce partagée — comme l'app Android.
+    "mesNiveaux": ("v4.37.0", "le plan de l'étage de ses lots", ("/plan/mes-niveaux",)),
 }
 
 

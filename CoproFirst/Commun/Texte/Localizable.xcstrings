@@ -52,6 +52,16 @@
     "%@ : %@" : {
       "shouldTranslate" : false
     },
+    "%@ : la pièce dessinée réunit plusieurs lots, son emplacement exact n’y figure pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: the room drawn holds several units; its exact position is not shown."
+          }
+        }
+      }
+    },
     "%@ : retiré" : {
       "localizations" : {
         "en" : {
@@ -1640,6 +1650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show a new code"
+          }
+        }
+      }
+    },
+    "Agrandir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in"
           }
         }
       }
@@ -6794,6 +6814,16 @@
         }
       }
     },
+    "Erreur de chargement des baux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error loading the leases"
+          }
+        }
+      }
+    },
     "Erreur de chargement" : {
       "localizations" : {
         "en" : {
@@ -8954,12 +8984,12 @@
         }
       }
     },
-    "Le plan de vos lots reste sur le site." : {
+    "Le plan de votre étage n’a pas pu être chargé : %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The plan of your units stays on the website."
+            "value" : "The plan of your floor could not be loaded: %@"
           }
         }
       }
@@ -9470,6 +9500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes, inventory, a lease's accesses and a lease created by a co-owner are handled on the residence's website."
+          }
+        }
+      }
+    },
+    "Les passkeys s’ajoutent et se retirent sur le site de la résidence, après vous y être connecté." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys are added and removed on the residence’s website, once you are signed in there."
           }
         }
       }
@@ -11605,6 +11645,16 @@
         }
       }
     },
+    "Où se trouve mon lot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where my unit is"
+          }
+        }
+      }
+    },
     "PLAN" : {
       "localizations" : {
         "en" : {
@@ -11835,6 +11885,36 @@
         }
       }
     },
+    "Pas encore dessiné sur le plan :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not drawn on the plan yet:"
+          }
+        }
+      }
+    },
+    "Pas encore dessinés sur le plan :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not drawn on the plan yet:"
+          }
+        }
+      }
+    },
+    "Passkeys" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys"
+          }
+        }
+      }
+    },
     "Perdu" : {
       "localizations" : {
         "en" : {
@@ -12015,12 +12095,32 @@
         }
       }
     },
+    "Plan : %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: %@, %@"
+          }
+        }
+      }
+    },
     "Plan des lots" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unit map"
+          }
+        }
+      }
+    },
+    "Plan indicatif, dessiné d’après les contours du cadastre et de la BD TOPO de l’IGN. Il situe les lots ; il ne vaut ni mesurage, ni titre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicative plan, drawn from the land-register and IGN BD TOPO outlines. It shows where the units are; it is neither an official measurement nor a title deed."
           }
         }
       }
@@ -13671,6 +13771,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Written with the assistant"
+          }
+        }
+      }
+    },
+    "Réduire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom out"
           }
         }
       }
@@ -15427,6 +15537,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select all"
+          }
+        }
+      }
+    },
+    "Tout voir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See it all"
           }
         }
       }
