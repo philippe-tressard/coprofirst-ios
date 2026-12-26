@@ -39,22 +39,20 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 ## Texte à coller : iPhone, iPad et Apple Watch
 
 Chaque plateforme a sa page dans App Store Connect, et son champ « Remarques » plafonne
-à **4000 caractères** (refus constaté le 29/11/2026 : le texte commun en comptait 5038).
+à **4000 octets** (refus constaté le 29/11/2026 : le texte commun en comptait 5038).
 D'où deux textes, chacun sous le plafond : `scripts/fiche_magasin.py` le mesure.
 
 ```text
 CoproFirst is the companion app of CoproFirst, an open-source platform that a
-co-owned building (French "copropriété") installs on its own server. Each residence
-has its own address and there is no central directory, so the app opens one of
-three ways: typing the residence's address, scanning the QR code printed on
-the arrival sheet, or the built-in demo.
+co-owned building (French "copropriété") installs on its own server. There is no
+central directory: the app opens by typing the residence's address, scanning the QR
+code of the arrival sheet, or the built-in demo.
 
 LANGUAGE
 The app is in French and English. It follows the device's language unless the account
-chose one: if a demo persona shows French, Plus > Profil > Langue > English (the
-French names of More > Profile > Language) switches it at once. Labels below are the
-English ones. Residents' posts stay as written
-(French in the demo).
+chose one: if a demo persona shows French, Plus > Profil > Langue > English (More >
+Profile > Language) switches it at once. Labels below are the English ones. Residents'
+posts stay as written (French in the demo).
 
 HOW TO REVIEW
 1. On the welcome screen, tap the demo entry and pick any persona.
@@ -94,15 +92,17 @@ PERMISSIONS
 - Camera: only to scan the QR code of the residence's arrival sheet.
 - Face ID: only to reopen the session without typing the password again.
 - Notifications: this version sends no push notification and never asks for the
-  permission; notices are read in the app, under the bell. The push and time-sensitive
-  entitlements are present but unused for now.
+  permission; notices are read under the bell. The push and time-sensitive entitlements
+  are present but unused.
 
 PRIVACY
 No tracking, no advertising, no third-party analytics, no in-app purchase. Data is
-sent only to the residence the user chose, never to the developer. Like its website,
-the residence counts the screens viewed for its own visit statistics (declared as
-Usage Data > Product Interaction, Analytics); the user can opt out in Profile >
-"Your rights (GDPR)" > "Refuse the collection of browsing statistics".
+sent only to the residence the user chose. If the residence opted in, its server
+passes "Bug" cases and the author's replies to the developer, without their name
+(declared as Customer Support). Like its website,
+the residence counts the screens viewed (declared as Product Interaction, Analytics);
+the user can opt out in Profile > "Your rights (GDPR)" > "Refuse the collection of
+browsing statistics".
 
 APPLE WATCH
 The Apple Watch app is read-only: it shows the notices (the bell) of the last

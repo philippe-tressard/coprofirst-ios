@@ -14,8 +14,10 @@ ou de la fiche. Un envoi neuf, une API neuve, un module neuf : les trois bougent
 ensemble.
 
 Les données ci-dessous partent vers l'installation que l'utilisateur a choisie (le
-site de sa résidence), jamais vers l'éditeur de l'app ; elles se déclarent quand
-même, parce qu'elles quittent l'appareil et y sont gardées (la fiche dit pourquoi).
+site de sa résidence) ; elles se déclarent parce qu'elles quittent l'appareil et y
+sont gardées (la fiche dit pourquoi). L'app n'envoie rien à l'éditeur elle-même, mais
+la résidence peut lui transmettre un dossier « Bug » et les réponses de son auteur,
+service coupé par défaut : c'est CustomerSupport (#813).
 
 Les écrans vus (ProductInteraction, coprofirst#2726) partent pour la mesure d'audience de
 la résidence, liés au compte, sauf refus dans le Profil : finalité Analytics, pas de
@@ -69,6 +71,18 @@ une catégorie, jamais un modèle ni un identifiant, aucun type de donnée de pl
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeEmailsOrTextMessages</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCustomerSupport</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
