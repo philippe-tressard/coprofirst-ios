@@ -7,7 +7,7 @@ import SwiftUI
 /// depuis coprofirst v4.17.0 n'a d'autre geste que d'enregistrer sa passkey — le serveur lui
 /// refuse tout le reste (403 `passkey_a_enregistrer`). L'app ne la crée pas : la page du site
 /// l'enregistre (`CheminDuSite.passkeyObligatoire`), ouverte dans Safari, DANS l'app
-/// (`PageWebView`, jamais `openURL`). La page fermée, le compte se relit : le drapeau tombé,
+/// (`SiteDansLApp`, jamais `openURL`). La page fermée, le compte se relit : le drapeau tombé,
 /// la porte se lève (`RacineView`). Tirer vers le bas relit aussi. Comme l'Android (#638).
 struct PortePasskeyAEnregistrer: View {
     let installation: Installation
@@ -47,7 +47,7 @@ struct PortePasskeyAEnregistrer: View {
         }
         .sheet(
             item: $site, onDismiss: { Task { await parcours.rafraichirProfil() } },
-            content: { page in SiteDeLaPasskey(url: page.url) })
+            content: { page in SiteDansLApp(url: page.url) })
     }
 }
 
@@ -68,43 +68,3 @@ enum TextesPortePasskey {
         Langue.texte("Une fois la passkey enregistrée, fermez la page : la résidence s’ouvre.")
     }
 }
-
-/// La page du site où une passkey s'enregistre (la porte, et Profil › Sécurité, #814) ; sous l'API
-/// simulée, un site simulé qui l'enregistre sans réseau.
-struct SiteDeLaPasskey: View {
-    let url: URL
-    @Environment(Parcours.self) private var parcours
-
-    var body: some View {
-        #if DEBUG
-        if let simule = parcours.service as? ServiceSimule {
-            SiteSimuleDeLaPasskey(service: simule)
-        } else {
-            PageWebView(url: url).ignoresSafeArea()
-        }
-        #else
-        PageWebView(url: url).ignoresSafeArea()
-        #endif
-    }
-}
-
-#if DEBUG
-/// Le site simulé (`-api-simulee`) : un geste enregistre la passkey et referme la page, comme
-/// la personne le ferait sur le site — la fermeture suit le chemin réel (relecture du compte).
-private struct SiteSimuleDeLaPasskey: View {
-    let service: ServiceSimule
-    @Environment(\.dismiss) private var fermer
-
-    var body: some View {
-        Button {
-            service.enregistrerLaPasskeySurLeSite()
-            fermer()
-        } label: {
-            Text(verbatim: "Passkey enregistrée — fermer")  // langue : page de l'API simulée, jamais servie
-        }
-        .buttonStyle(.plein)
-        .padding(Mise.marge)
-        .accessibilityIdentifier("passkey.siteSimule.enregistrer")
-    }
-}
-#endif

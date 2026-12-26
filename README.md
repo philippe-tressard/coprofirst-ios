@@ -228,7 +228,7 @@ APPAREIL=montre bash scripts/tests-simulateur.sh
 ## Écrans livrés
 
 Accueil, En savoir plus, connexion en un écran (résidence reconnue par son
-adresse ou son QR code — aucun annuaire), Face ID proposé après la première
+adresse ou son QR code — aucun annuaire ; « Demander l'accès » et « Mot de passe oublié ? » ouvrent le site dans l'app, #822), Face ID proposé après la première
 connexion — l'activation dit ce qui garde la session : Face ID, ou le seul
 verrouillage de l'appareil quand la biométrie manque —, démo, puis le fil de la résidence, jour par jour, et ses dossiers.
 Un compte au mot de passe temporaire (les deux comptes initiaux d'une installation neuve,

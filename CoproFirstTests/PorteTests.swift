@@ -269,3 +269,16 @@ func unOngletViseSuitSaPage(_ presentation: PresentationNavigation) throws {
     #expect(parcours.porte.pageWeb?.url == url)
     #expect(parcours.ouverte == tilleuls)
 }
+
+/// Demander l'accès et retrouver son mot de passe : le site, dans l'app, et la connexion reste derrière (#822).
+@MainActor @Test(arguments: [CheminDuSite.inscription, CheminDuSite.motDePasseOublie])
+func avantLaConnexionLeSiteSOuvreDansLApp(_ chemin: String) throws {
+    let parcours = try parcoursDeTest()
+    parcours.ouvrirSurLeSite(chemin)
+    #expect(parcours.porte.pageWeb == nil, "aucune résidence reconnue : rien à ouvrir")
+    parcours.reconnue = tilleuls
+    let avant = parcours.chemin
+    parcours.ouvrirSurLeSite(chemin)
+    #expect(parcours.porte.pageWeb?.url.absoluteString == "https://tilleuls.example.com\(chemin)")
+    #expect(parcours.chemin == avant && parcours.porte.enAttente == nil)
+}

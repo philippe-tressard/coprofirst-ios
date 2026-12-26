@@ -10,7 +10,6 @@ struct ConnexionView: View {
     @Environment(Parcours.self) private var parcours
     @Environment(Reseau.self) private var reseau
     @Environment(\.palette) private var palette
-    @Environment(\.openURL) private var ouvrirLien
     @State private var saisieResidence = ""
     @State private var decouverte = EtatDecouverte()
     @State private var email = ""
@@ -87,7 +86,7 @@ struct ConnexionView: View {
                 ChampSaisie(
                     libelle: Langue.texte("Mot de passe"), champ: { champMotDePasse },
                     enErreur: erreur == .identifiantsRefuses)
-                Button("Mot de passe oublié ?") { ouvrirSurLeSite("auth/mot-de-passe-oublie") }
+                Button("Mot de passe oublié ?") { parcours.ouvrirSurLeSite(CheminDuSite.motDePasseOublie) }
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(palette.primary)
                     .frame(maxWidth: .infinity, minHeight: Mise.cible, alignment: .trailing)
@@ -113,10 +112,11 @@ struct ConnexionView: View {
                 }
                 HStack(spacing: 4) {
                     Text("Pas encore de compte ?").foregroundStyle(palette.textMuted)
-                    Button("Demander l'accès") { ouvrirSurLeSite("auth/inscription") }
+                    Button("Demander l'accès") { parcours.ouvrirSurLeSite(CheminDuSite.inscription) }
                         .fontWeight(.semibold)
                         .foregroundStyle(palette.primary)
                         .disabled(parcours.reconnue == nil)
+                        .accessibilityIdentifier("connexion.demanderAcces")
                 }
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, minHeight: Mise.cible)
@@ -279,11 +279,6 @@ struct ConnexionView: View {
             _ = await parcours.service.activerFaceID(installation)
         }
         await parcours.ouvrirApresLeCompte(installation)
-    }
-
-    private func ouvrirSurLeSite(_ chemin: String) {
-        guard let installation = parcours.reconnue else { return }
-        ouvrirLien(installation.adresse.appending(path: chemin))
     }
 
     private func montrer(_ nouvelle: ErreurService) {

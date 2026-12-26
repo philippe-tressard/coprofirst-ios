@@ -30,4 +30,9 @@ enum CheminDuSite {
     /// La page où l'administrateur enregistre sa passkey, hors du menu : la route du site,
     /// `routes/auth/passkey-obligatoire` — la porte de la passkey à enregistrer (#742).
     static let passkeyObligatoire = "/auth/passkey-obligatoire"
+
+    /// « Demander l'accès » et « Mot de passe oublié ? » de la connexion, hors du menu : les routes du site,
+    /// `routes/auth/inscription` et `routes/auth/mot-de-passe-oublie` (#822).
+    static let inscription = "/auth/inscription"
+    static let motDePasseOublie = "/auth/mot-de-passe-oublie"
 }
