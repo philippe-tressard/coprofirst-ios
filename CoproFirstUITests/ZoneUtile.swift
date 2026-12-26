@@ -10,7 +10,11 @@ extension XCUIApplication {
     /// reste dans l'arbre (`Attente.masqueEnHaut`). Lue seulement pour un `cadre` assez haut pour passer
     /// dessous : ailleurs, aucune requête de plus (#780). `zoneUtile` retire les barres du bas.
     func sousLaBarreDuHaut(_ zone: CGRect, de element: XCUIElement, cadre: CGRect) -> CGRect {
-        guard cadre.minY < Attente.basDesBarresDuHaut(largeur: zone.width) else { return zone }
+        // La largeur de la FENÊTRE : sur l'iPad la zone est réduite à sa liste (`dansSaListe`), et une
+        // feuille centrée descend plus bas. Elle ne se lit que pour un cadre assez haut.
+        guard cadre.minY < Attente.basDesBarresDuHaut(largeur: Attente.fenetreLarge),
+              cadre.minY < Attente.basDesBarresDuHaut(largeur: frame.width)
+        else { return zone }
         var libre = zone
         for barre in navigationBars.allElementsBoundByIndex {
             let sienne = barre.frame
