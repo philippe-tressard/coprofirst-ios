@@ -6,4 +6,6 @@
 struct SourceDesFiches {
     let service: any ServiceFiches
     let installation: Installation
+    /// Montre un lot sur le plan des lots ; absent là où aucun plan ne s'ouvre (« Ma fiche »).
+    var versLePlan: (@MainActor (Int) -> Void)?
 }

@@ -33,8 +33,10 @@ struct PlanDesNiveaux: View {
                 if choix.residence, let residence {
                     DessinDeResidence(plan: residence)
                 } else if let etage = lus[choix.niveau] {
-                    PlanSitue(titre: nil, etage: etage, allumes: allumes) { lots in fiches(lots) }
-                        .id(etage.id)
+                    PlanSitue(titre: nil, etage: etage, allumes: allumes, marquerLeTouche: true) {
+                        fiches($0)
+                    }
+                    .id(etage.id)
                 } else if let erreur {
                     MessageErreur(texte: erreur) { essai += 1 }
                 } else {
@@ -42,9 +44,10 @@ struct PlanDesNiveaux: View {
                 }
             }
         }
-        .onChange(of: allumes, initial: true) { _, ids in
-            choix = niveaux.suivre(ids, depuis: choix)
-        }
+        // Au retour d'une fiche, le niveau choisi reste : on ne suit qu'une recherche ou une liste qui change.
+        .onAppear { if choix == nil { choix = niveaux.suivre(allumes, depuis: nil) } }
+        .onChange(of: allumes) { _, ids in choix = niveaux.suivre(ids, depuis: choix) }
+        .onChange(of: niveaux.niveaux.map(\.id)) { choix = niveaux.suivre(allumes, depuis: choix) }
         .task(id: demande) { await lire() }
     }
 
@@ -103,7 +106,7 @@ struct PlanDesNiveaux: View {
         } catch is CancellationError {
             return
         } catch {
-            if lus[id] == nil { erreur = ErreurService.depuis(error).phrase }
+            if lus[id] == nil, !Task.isCancelled { erreur = ErreurService.depuis(error).phrase }
         }
     }
 }

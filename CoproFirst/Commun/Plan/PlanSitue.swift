@@ -12,6 +12,8 @@ struct PlanSitue<Suite: View>: View {
     let allumes: Set<Int>
     /// « Mes lots » : le plan s'ouvre assez près pour que mon numéro s'y lise (#3999).
     var approcher = false
+    /// L'Espace CS : la forme touchée s'allume (`fiches` de `PlanNiveau.svelte`).
+    var marquerLeTouche = false
     /// Sous le nom du lot touché, d'après ses lots ; aucun tant que rien n'est touché.
     @ViewBuilder let suite: ([LotDeZoneDuPlan]) -> Suite
     @State private var vue: CGRect?
@@ -53,13 +55,15 @@ struct PlanSitue<Suite: View>: View {
         }
     }
 
+    private var marques: Set<Int> { marquerLeTouche ? allumes.union(touches.map(\.id)) : allumes }
+
     private var dessin: some View {
         let cotes = etage.orientations
         return VStack(spacing: 4) {
             cote(cotes.haut)
             HStack(spacing: 4) {
                 coteDebout(cotes.gauche, -90)
-                DessinDePlan(etage: etage, allumes: allumes, vue: vueCourante, mesure: mesurer) { zone in
+                DessinDePlan(etage: etage, allumes: marques, vue: vueCourante, mesure: mesurer) { zone in
                     touches = zone?.lots ?? []
                 }
                 .frame(maxHeight: 480)

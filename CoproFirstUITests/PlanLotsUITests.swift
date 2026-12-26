@@ -8,9 +8,19 @@ final class PlanLotsUITests: XCTestCase {
     @MainActor
     private func ouvrirLePlan(_ arguments: [String], jusqua attendu: String) -> XCUIApplication {
         let app = LancementCaptures.lancer(arguments: arguments)
-        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        ouvrirLEspaceCS(app)
         app.toucherLOnglet(app.elementAcces("onglet.plan-lots"), jusqua: app.elementAcces(attendu))
         return app
+    }
+
+    /// « Plus » sur iPhone, la barre latérale sur iPad, comme `ouvrirLeProfil`.
+    @MainActor
+    private func ouvrirLEspaceCS(_ app: XCUIApplication) {
+        let attendu = app.elementAcces("onglet.validations")
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            return app.ouvrirDansPlus("Espace CS", jusqua: attendu)
+        }
+        app.toucher(app.elementAcces("barre.espace-cs"), jusqua: attendu)
     }
 
     @MainActor
@@ -43,6 +53,23 @@ final class PlanLotsUITests: XCTestCase {
         XCTAssertTrue(
             app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label CONTAINS 'pas encore dessiné'")).firstMatch.apparait())
+    }
+
+    @MainActor
+    func testDeLaFicheDUnLotAuPlanQuiLAllume() throws {
+        // Depuis les Fiches, un lot pas dessiné : la coupe. Puis depuis le plan lui-même, un lot dessiné.
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.12.0"])
+        ouvrirLEspaceCS(app)
+        app.toucherLOnglet(
+            app.elementAcces("onglet.fiches"), jusqua: app.elementAcces("fiches.ligne.personne.12"))
+        app.toucher(app.elementAcces("fiches.ligne.personne.12"), jusqua: app.elementAcces("fiche.titre"))
+        app.toucher(app.elementAcces("fiche.lien.lot.31"), jusqua: app.elementAcces("fiche.plan"))
+        app.toucher(app.elementAcces("fiche.plan"), jusqua: app.elementAcces("planLots.case.31"))
+        LancementCaptures.capturer("cs-plan-5-depuis-la-fiche")
+
+        app.toucher(app.elementAcces("planLots.case.15"), jusqua: app.elementAcces("fiche.plan"))
+        app.toucher(app.elementAcces("fiche.plan"), jusqua: app.elementAcces("plan.dessin.3"))
+        LancementCaptures.capturer("cs-plan-6-lot-allume")
     }
 
     @MainActor

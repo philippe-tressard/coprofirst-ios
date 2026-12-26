@@ -11,6 +11,7 @@ import SwiftUI
 struct OngletFiches: OngletDePage {
     let contexte: ContexteOnglet
     @State private var choisie: FicheAOuvrir?
+    @Environment(Parcours.self) private var parcours
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
@@ -21,6 +22,7 @@ struct OngletFiches: OngletDePage {
                 installation: contexte.installation)
         } else if let service = contexte.serviceFiches {
             let source = SourceDesFiches(service: service, installation: contexte.installation)
+                .menantAuPlan($choisie, par: parcours)
             ListeEtFiche(selection: $choisie, memoire: "fiches") {
                 RechercheFiches(source: source, actualisation: contexte.actualisation)
             } fiche: { cible in

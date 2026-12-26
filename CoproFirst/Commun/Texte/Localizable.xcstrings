@@ -16382,6 +16382,16 @@
         }
       }
     },
+    "Voir sur le plan des lots" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See on the unit map"
+          }
+        }
+      }
+    },
     "Voir sur le site" : {
       "localizations" : {
         "en" : {

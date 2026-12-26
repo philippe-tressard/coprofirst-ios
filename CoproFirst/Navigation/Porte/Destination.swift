@@ -57,6 +57,8 @@ struct EtatPorte: Equatable {
     var apresLaCloche: Destination?
     /// L'onglet demandé d'une page, jusqu'à ce que son cadre l'ouvre (`CadreAOnglets`, #750).
     var ongletVise: OngletVise?
+    /// Le lot à montrer sur le plan des lots, jusqu'à ce que l'onglet le prenne (`?lot=` du site, #747).
+    var lotDuPlan: Int?
 }
 
 /// Un onglet du site, et la page qui le porte : `espace-cs` › `baux`.

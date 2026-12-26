@@ -8,6 +8,7 @@ import SwiftUI
 struct OngletPlanLots: OngletDePage {
     let contexte: ContexteOnglet
     @State private var choisie: FicheAOuvrir?
+    @Environment(Parcours.self) private var parcours
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
@@ -22,7 +23,9 @@ struct OngletPlanLots: OngletDePage {
                     service: service, installation: contexte.installation, actualisation: contexte.actualisation)
             } fiche: { cible in
                 SuiteDeFiches(
-                    depart: cible, source: SourceDesFiches(service: fiches, installation: contexte.installation))
+                    depart: cible,
+                    source: SourceDesFiches(service: fiches, installation: contexte.installation)
+                        .menantAuPlan($choisie, par: parcours))
             }
         } else {
             MessageErreur(texte: TextesOnglets.serviceAbsent)
@@ -41,6 +44,9 @@ private struct PlanLotsDuConseil: View {
     @State private var essai = 0
     @State private var recherche = ""
     @State private var vue = VueDuPlan.plan
+    /// Le lot désigné depuis sa fiche : allumé avec ceux que la recherche trouve (`?lot=` du site).
+    @State private var designe: Int?
+    @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
 
     private struct PlanCharge {
@@ -70,11 +76,24 @@ private struct PlanLotsDuConseil: View {
             }
         }
         .task(id: demande) { await lire() }
+        .onChange(of: parcours.porte.lotDuPlan, initial: true) { _, lot in
+            guard let lot else { return }
+            designe = lot
+            recherche = ""
+            parcours.porte.lotDuPlan = nil
+            montrerLeDesigne()
+        }
+    }
+
+    /// Le plan s'il dessine le lot désigné, la coupe sinon (`vueDe` du site).
+    private func montrerLeDesigne() {
+        guard let designe, let lu else { return }
+        vue = lu.niveaux.contains { $0.lots.contains(designe) } ? .plan : .coupe
     }
 
     @ViewBuilder private func contenu(_ lu: PlanCharge) -> some View {
         let trouves = lu.schema.trouves(recherche)
-        let allumes = Set(trouves.map(\.id))
+        let allumes = Set(trouves.map(\.id) + [designe].compactMap { $0 })
         let affichee = lu.niveaux.isEmpty ? VueDuPlan.coupe : vue
         if lu.niveaux.isEmpty, let residence = lu.residence {
             DessinDeResidence(plan: residence)
@@ -118,15 +137,18 @@ private struct PlanLotsDuConseil: View {
             async let niveaux = service.niveauxDuPlan(installation)
             let (coupe, dessines) = try await (schema, niveaux)
             // Le contour ne fait qu'accompagner : sans lui, le plan et la coupe restent lisibles.
-            let residence = try? await service.planDeResidence(installation)
+            let residence: PlanDeResidence?
+            do { residence = try await service.planDeResidence(installation) } catch { residence = lu?.residence }
             try Task.checkCancellation()
+            let premiere = lu == nil
             lu = PlanCharge(schema: coupe, niveaux: dessines, residence: residence)
+            if premiere { montrerLeDesigne() }
             erreur = nil
         } catch is CancellationError {
             return
         } catch {
             // Une relecture qui échoue ne retire pas ce qui est déjà lu.
-            if lu == nil { erreur = ErreurService.depuis(error).phrase }
+            if lu == nil, !Task.isCancelled { erreur = ErreurService.depuis(error).phrase }
         }
     }
 }
