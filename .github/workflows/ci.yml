@@ -394,9 +394,8 @@ jobs:
         with:
           produits: "true"
       - name: Échantillon iPad (iPad Pro 13 pouces), sans build (#461)
-        # L'app est universelle (#219) : un ÉCHANTILLON sur iPad — la conformité du plist,
-        # l'entrée et la connexion. La suite complète sur iPad se joue au poste avant la
-        # fusion d'un lot iPad (#220).
+        # L'app est universelle (#219) : un ÉCHANTILLON sur iPad — conformité du plist, entrée et
+        # connexion. La suite complète s'y joue au poste avant la fusion d'un lot iPad (#220).
         # ParcoursUITests test par test : ses trois tests de la barre du bas n'ont pas cours
         # sur iPad, où la barre latérale les remplace (BarreLateraleUITests, #221).
         # ModerationUITests : le seul test du Profil, qui prouve `ouvrirLeProfil` par la barre
@@ -429,6 +428,7 @@ jobs:
             -only-testing:CoproFirstUITests/AffairesUITests/testCommandeNOuvreUneNouvelleAffaire
             -only-testing:CoproFirstUITests/PrestatairesAffaireUITests
             -only-testing:CoproFirstUITests/CartesDuFilUITests/testLeConseilModifieLAffaireDepuisLeBandeau
+            -only-testing:CoproFirstUITests/CartesDuFilUITests/testLeTitrePasseSousLaBarreDeLaFeuilleSeToucheQuandMeme
             -only-testing:CoproFirstUITests/SondageUITests
             -only-testing:CoproFirstUITests/ModerationUITests/testLeProfilListeLesPersonnesMasqueesEtLesDemasque
             -only-testing:CoproFirstUITests/SaisieAffaireUITests

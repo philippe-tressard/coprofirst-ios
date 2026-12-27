@@ -52,14 +52,17 @@ enum Attente {
     /// bas de page restait à 4 909 points après dix glissés, et un geste du haut à -605 (#765, #767).
     /// Sur une fenêtre large, un élément tout entier à gauche du milieu est dans la colonne de gauche : posé
     /// au milieu, le doigt tombait dans celle de la fiche, et la liste ne défilait pas (#819).
-    static func defilement(_ cadre: CGRect?, fenetre: CGRect, essais: Int) -> Defilement {
+    /// `haut` : le bas de la barre qui cache l'élément, quand une le cache. Comparé au haut de la fenêtre, un
+    /// champ passé sous la barre d'une feuille était dit « pas au-dessus », et dix glissés l'éloignaient (#499).
+    static func defilement(_ cadre: CGRect?, fenetre: CGRect, haut: CGFloat? = nil, essais: Int) -> Defilement {
         guard let cadre, !cadre.isEmpty, fenetre.height > 0 else {
             return Defilement(remonte: false, glisses: essais, colonne: 0.5)
         }
-        let ecart = max(cadre.maxY - fenetre.maxY, fenetre.minY - cadre.minY, 0)
+        let haut = max(haut ?? fenetre.minY, fenetre.minY)
+        let ecart = max(cadre.maxY - fenetre.maxY, haut - cadre.minY, 0)
         let aGauche = fenetre.width >= fenetreLarge && cadre.maxX < fenetre.midX
         return Defilement(
-            remonte: cadre.minY < fenetre.minY,
+            remonte: cadre.minY < haut,
             glisses: max(essais, Int((ecart / (fenetre.height / 4)).rounded(.up)) + 2),
             colonne: aGauche ? (cadre.midX - fenetre.minX) / fenetre.width : 0.5)
     }
@@ -76,6 +79,26 @@ enum Attente {
         guard fenetre.width >= fenetreLarge, let barre = barre() else { return (depart, present ? 0.45 : 0.6) }
         let dessous = max(depart, (barre.maxY + 24) / fenetre.height)
         return (dessous, dessous + 0.15)
+    }
+
+    /// Le glissé d'`amener` qui fait DESCENDRE le contenu, et combien. De 0,25 à 0,5 de la fenêtre ; mais une
+    /// feuille de l'iPad commence plus bas (y 358 sur 1 376) : parti de 344, au-dessus d'elle, le glissé ne
+    /// faisait rien défiler, et l'élément dépassé ne revenait jamais (#499). Il part alors sous sa barre, court
+    /// (`glisseSous`), et d'autant plus souvent.
+    static func retour(sous barre: @autoclosure () -> CGRect?, fenetre: CGRect, glisses: Int) -> Glisse {
+        let enPage = Glisse(depart: 0.25, arrivee: 0.5, fois: glisses)
+        guard fenetre.width >= fenetreLarge, let barre = barre(), barre.maxY + 24 > enPage.depart * fenetre.height
+        else { return enPage }
+        let (depart, arrivee) = glisseSous(barre, sens: 1, present: false, fenetre: fenetre)
+        let part = (enPage.arrivee - enPage.depart) / (arrivee - depart)
+        return Glisse(depart: depart, arrivee: arrivee, fois: Int((CGFloat(glisses) * part).rounded(.up)))
+    }
+
+    /// Un glissé vertical, en parts de la hauteur de la fenêtre, et combien de fois au plus.
+    struct Glisse: Equatable {
+        let depart: CGFloat
+        let arrivee: CGFloat
+        let fois: Int
     }
 
     /// La barre du BAS qui couvre `cadre` (le clavier, la barre d'onglets) PORTE-t-elle
