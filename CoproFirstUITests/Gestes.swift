@@ -481,3 +481,17 @@ extension XCUIApplication {
         }
     }
 }
+
+// Ici, et non dans `LancementCaptures.swift` : la cible de la montre compile ce fichier, pas l'autre.
+extension XCUIApplication {
+    /// L'iPhone pliable, au nom du simulateur : ses deux écrans trompent XCTest (#852).
+    static let pliable =
+        ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"]?.hasPrefix("iPhone Duo") == true
+
+    /// L'écran de l'app : son cadre. Sauf sur l'iPhone pliable ouvert, dont XCTest donne le cadre EN
+    /// PORTRAIT (669 × 951) quand l'app et ses éléments sont en paysage (951 × 669), quelle que soit
+    /// l'orientation demandée (mesuré, iOS 27.2, 27/12/2026) : tout intercalaire y passait pour hors
+    /// de l'écran. Sa fenêtre, elle, dit vrai.
+    @MainActor
+    var ecran: CGRect { XCUIApplication.pliable ? windows.firstMatch.frame : frame }
+}

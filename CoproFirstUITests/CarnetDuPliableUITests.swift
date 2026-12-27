@@ -22,7 +22,7 @@ final class CarnetDuPliableUITests: XCTestCase {
     private static let sousLHeure: CGFloat = 123.5
 
     override func setUpWithError() throws {
-        try XCTSkipUnless(LancementCaptures.pliable, "la bande de l'heure : iPhone pliable ouvert")
+        try XCTSkipUnless(XCUIApplication.pliable, "la bande de l'heure : iPhone pliable ouvert")
     }
 
     @MainActor

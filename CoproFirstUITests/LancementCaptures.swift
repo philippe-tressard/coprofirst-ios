@@ -10,9 +10,6 @@ import XCTest
 enum LancementCaptures {
     private static let environnement = ProcessInfo.processInfo.environment
 
-    /// L'iPhone pliable, au nom du simulateur : ses deux écrans trompent XCTest (#852).
-    static let pliable = environnement["SIMULATOR_DEVICE_NAME"]?.hasPrefix("iPhone Duo") == true
-
     /// Une taille de texte imposée au lancement, quoi que dise l'environnement — et
     /// quoi qu'on ait réglé sur le simulateur, qui l'emporte sinon.
     enum Taille: String {
@@ -44,17 +41,9 @@ enum LancementCaptures {
         let fichier = URL(fileURLWithPath: dossier)
             .appendingPathComponent(nom + (suffixe.isEmpty ? "" : "-" + suffixe) + ".png")
         // Ouvert, le pliable garde pour écran principal celui du dehors, éteint : le plus grand est le bon.
-        let captures = pliable ? XCUIScreen.screens.map { $0.screenshot() } : [XCUIScreen.main.screenshot()]
+        let captures =
+            XCUIApplication.pliable ? XCUIScreen.screens.map { $0.screenshot() } : [XCUIScreen.main.screenshot()]
         let vue = captures.max { $0.image.size.width < $1.image.size.width }
         try? vue?.pngRepresentation.write(to: fichier)
     }
-}
-
-extension XCUIApplication {
-    /// L'écran de l'app : son cadre. Sauf sur l'iPhone pliable ouvert, dont XCTest donne le cadre EN
-    /// PORTRAIT (669 × 951) quand l'app et ses éléments sont en paysage (951 × 669), quelle que soit
-    /// l'orientation demandée (mesuré, iOS 27.2, 27/12/2026) : tout intercalaire y passait pour hors
-    /// de l'écran. Sa fenêtre, elle, dit vrai.
-    @MainActor
-    var ecran: CGRect { LancementCaptures.pliable ? windows.firstMatch.frame : frame }
 }
