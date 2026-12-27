@@ -7,7 +7,7 @@ Le 27/12/2026, la PR réunie de la 1.5 a rougi en CI sur l'Apple Watch : `Gestes
 appelait `ecran`, déclaré dans `LancementCaptures.swift`, que la cible de la montre ne compile
 pas. L'iPhone, qui compile tout le dossier, était vert au poste.
 
-Chaque paquet d'interface qui prend ses fichiers UN À UN chez un autre (lu dans le projet entier,
+Chaque paquet d'interface qui prend des sources chez un autre (lu dans le projet entier,
 aucune liste ici) passe par `swiftc -typecheck` : ses sources, sa plateforme, sa version
 minimale. C'est le compilateur qui juge — chercher les noms au texte confondait `etat`, `lancer`
 ou `titre` d'un fichier à l'autre —, sans construire l'app : quelques secondes.
@@ -52,10 +52,19 @@ class Inconnu(ValueError):
     """Rien ne se juge : sortie 2, jamais un vert."""
 
 
+def couvre(source: str, chemin: str) -> bool:
+    """`chemin` est cette source, ou se trouve sous elle."""
+    return chemin == source or chemin.startswith(source.rstrip("/") + "/")
+
+
 def partages(projet: str, genre: str) -> dict[str, dict]:
-    """PURE : les cibles de ce type qui nomment au moins un fichier Swift, donc le partagent."""
-    return {nom: c for nom, c in empreinte_tests.cibles(projet).items()
-            if c["type"] == genre and any(s.endswith(".swift") for s in c["sources"])}
+    """PURE : les cibles de ce type qui prennent des sources, fichiers ou dossiers, chez une autre ;
+    `communs` les nomme. Celle qui compile le dossier entier n'emprunte rien."""
+    toutes = {nom: c for nom, c in empreinte_tests.cibles(projet).items() if c["type"] == genre}
+    communs = {nom: [s for s in c["sources"] if any(couvre(t, s) and t != s for autre, d in toutes.items()
+                                                    if autre != nom for t in d["sources"])]
+               for nom, c in toutes.items()}
+    return {nom: {**c, "communs": communs[nom]} for nom, c in toutes.items() if communs[nom]}
 
 
 def reglages(projet: str, nom: str, texte: str) -> tuple[str, str, str]:
@@ -138,11 +147,10 @@ def rappels(projet: str, touches: list[str] | None) -> list[str]:
     familles: dict[str, set[str]] = {}
     for genre in ("bundle.ui-testing", "bundle.unit-test"):
         for nom, cible in partages(projet, genre).items():
-            communs = {s for s in cible["sources"] if s.endswith(".swift")}
-            familles.setdefault(portee_cibles.famille_de_cible(nom) or nom, set()).update(communs)
+            familles.setdefault(portee_cibles.famille_de_cible(nom) or nom, set()).update(cible["communs"])
     lignes = []
     for famille, communs in sorted(familles.items()):
-        vus = sorted(communs if touches is None else communs & set(touches))
+        vus = sorted(communs if touches is None else {t for t in touches if any(couvre(c, t) for c in communs)})
         if vus:
             quoi = "lot illisible" if touches is None else ", ".join(pathlib.PurePosixPath(v).name for v in vus)
             lignes.append(f"👉 essais partagés touchés ({quoi}) : jouer aussi APPAREIL={famille} bash scripts/tests-simulateur.sh")
@@ -185,6 +193,11 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
 targets:
+  TelephoneUnitaires:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Unitaires
   Telephone:
     type: bundle.ui-testing
     platform: iOS
@@ -222,6 +235,9 @@ def autotest() -> int:
     montre = partages(PROJET_ESSAI, "bundle.ui-testing")
     attendre(list(montre) == [MONTRE], "la cible qui partage se dérive du projet, celle du dossier entier n'en est pas")
     attendre(list(partages(PROJET_ESSAI, "bundle.unit-test")) == ["CoproFirstWatchTests"], "un paquet unitaire partagé se nomme")
+    range_ = PROJET_ESSAI.replace("Telephone/Gestes.swift", "Telephone/Communs")
+    attendre(list(partages(range_, "bundle.ui-testing")) == [MONTRE], "un DOSSIER partagé garde la cible jugée")
+    attendre(len(rappels(range_, ["Telephone/Communs/Gestes.swift"])) == 1, "un fichier d'un dossier partagé se rappelle")
     bloc = montre[MONTRE]["texte"]
     attendre(reglages(PROJET_ESSAI, MONTRE, bloc) == ("watchsimulator", "arm64-apple-watchos10.0-simulator", "6"),
              "plateforme, version minimale et Swift se lisent dans le projet")
