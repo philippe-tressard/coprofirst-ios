@@ -214,7 +214,7 @@ extension XCUIApplication {
             point = visible(element)
         }
         guard let point else {
-            XCTFail("à toucher : \(element) hors de l'écran (\(element.frame) dans \(frame))", file: file, line: line)
+            XCTFail("à toucher : \(element) hors de l'écran (\(element.frame) dans \(ecran))", file: file, line: line)
             return
         }
         // Par une coordonnée, TOUJOURS — son centre, ou le centre de sa partie visible s'il dépasse
@@ -411,7 +411,7 @@ extension XCUIApplication {
     /// Sur l'iPhone, elle descend jusqu'en bas : rien de plus à lire. Ailleurs, DEUX instantanés : neuf
     /// requêtes à la place, et l'échantillon iPad prenait 14 min de plus (#780).
     private func dansSaListe(_ element: XCUIElement) -> CGRect {
-        let ecran = frame
+        let ecran = self.ecran
         guard ecran.width >= Attente.fenetreLarge, let vu = try? element.snapshot(), !vu.identifier.isEmpty,
               let arbre = try? snapshot(), let liste = Self.liste(portant: vu, dans: arbre) else { return ecran }
         return ecran.intersection(liste)
@@ -465,7 +465,8 @@ extension XCUIApplication {
         var haut = clavier.frame.minY
         let predictions = descendants(matching: .any).matching(identifier: "SystemInputAssistantView").firstMatch
         if predictions.exists, !predictions.frame.isEmpty { haut = min(haut, predictions.frame.minY) }
-        return CGRect(x: frame.minX, y: haut, width: frame.width, height: max(0, frame.maxY - haut))
+        let ecran = self.ecran
+        return CGRect(x: ecran.minX, y: haut, width: ecran.width, height: max(0, ecran.maxY - haut))
     }
 
     /// Attend que l'élément ne bouge plus : deux cadres égaux à un quart de seconde d'écart
