@@ -7,13 +7,13 @@ import Testing
 
 @testable import CoproFirst
 
-// La connexion par passkey (#725) : les formes échangées avec le serveur, la porte, le
-// domaine, et la cérémonie entière par le client généré, l'appareil remplacé.
+// La connexion par passkey (#725) : les formes échangées avec le serveur, le domaine où elle
+// s'offre, et la cérémonie entière par le client généré, l'appareil remplacé.
 
 private let hote = "5hostachy.fr"
 private let residence = Installation(
     adresse: URL(string: "https://\(hote)") ?? URL(filePath: "/"), nom: "Résidence d'essai", aUnLogo: false,
-    versionContrat: VersionContrat.passkeys.description)
+    versionContrat: VersionContrat.plancher.description)
 
 /// Le défi tel que `options_de_connexion` le sert (`options_to_json_dict` de py_webauthn).
 private func defiServi(rpId: String = hote) -> String {
@@ -92,11 +92,8 @@ private final class AppareilDeTest: PresentateurPasskey, @unchecked Sendable {
 
 // MARK: - Où elle s'offre
 
-@Test func laPasskeyNeSOffreQuAuDomaineInscritEtAuContratQuiLaSert() {
+@Test func laPasskeyNeSOffreQuAuDomaineInscrit() {
     #expect(PasskeysDeLApp.voie(residence) == .native)
-    var ancienne = residence
-    ancienne.versionContrat = VersionContrat.plancher.description
-    #expect(PasskeysDeLApp.voie(ancienne) == .aucune, "sous la porte : le bouton ne s'offre pas")
     var ailleurs = residence
     ailleurs.adresse = URL(string: "https://residence.example.com") ?? ailleurs.adresse
     #expect(PasskeysDeLApp.voie(ailleurs) != .native, "un domaine que les droits ne déclarent pas")
@@ -168,15 +165,6 @@ private final class AppareilDeTest: PresentateurPasskey, @unchecked Sendable {
         try await service.connecterParPasskey(residence)
     }
     #expect(!serveur.routes.contains("POST /auth/refresh"), "une passkey refusée ne renouvelle rien")
-}
-
-@Test func sousLaPorteRienNePart() async {
-    let serveur = ServeurParMethode([:])
-    var ancienne = residence
-    ancienne.versionContrat = VersionContrat.plancher.description
-    let service = ServiceAPI(transport: { _ in serveur }, presentateur: AppareilDeTest())
-    await #expect(throws: ErreurPasskey.impossible) { try await service.connecterParPasskey(ancienne) }
-    #expect(serveur.routes.isEmpty)
 }
 
 // MARK: - Le mot de passe seul d'un administrateur qui a sa passkey

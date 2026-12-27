@@ -14,10 +14,8 @@ import Foundation
 protocol ServiceAcces: Sendable {
     /// GET /lots/mes-lots : les lots du COMPTE, et seulement eux (jamais ceux d'un voisin).
     func mesLots(_ installation: Installation) async throws -> [LotDuCompte]
-    /// GET /bailleur/mon-bail : le bail du locataire, `nil` sans bail.
-    func monBail(_ installation: Installation) async throws -> BailDuLocataire?
-    /// GET /bailleur/mes-baux (copropriétaire) ou /bailleur/tous-les-baux (conseil).
-    func baux(_ installation: Installation, tous: Bool) async throws -> [Bail]
+    /// GET /bailleur/mes-baux : les baux du copropriétaire.
+    func baux(_ installation: Installation) async throws -> [Bail]
     /// GET /acces/mes-vigiks ou /acces/mes-telecommandes : ce que l'on détient.
     func mesAcces(_ type: TypeAcces, dans installation: Installation) async throws -> [AccesDetenu]
     /// GET /bailleur/mes-acces-recus : ce que le bailleur a confié au locataire.
@@ -141,10 +139,8 @@ struct AccesDetenu: Hashable, Sendable, Identifiable {
 
     /// « Confier », « Modifier la personne », « Reprendre » s'offrent-ils ? Ce que le serveur
     /// permet (`peut_confier`), sur un accès qu'on a en main — ni perdu, ni chez le locataire
-    /// (`confiable` de `MesAcces.svelte`) —, et derrière la porte de la route.
-    func confiable(dans installation: Installation) -> Bool {
-        peutConfier && statut != "perdu" && chezLocataire != true && installation.sert(.personneExterieure)
-    }
+    /// (`confiable` de `MesAcces.svelte`).
+    var confiable: Bool { peutConfier && statut != "perdu" && chezLocataire != true }
 }
 
 /// Un bail (`BailOut`).
@@ -185,6 +181,10 @@ struct Bail: Hashable, Sendable, Identifiable {
             || Components.Schemas.StatutBail.Connue(rawValue: statut) == nil
     }
     var termine: Bool { statut == "termine" }
+    /// Une sortie enregistrée d'avance dont le jour n'est pas venu : elle s'annule encore (coprofirst#4132, #832).
+    func sortieAVenir(apres jour: String = FormatsDuSite.jourISO(.now)) -> Bool {
+        enCours && (dateSortieReelle.map { $0 > jour } ?? false)
+    }
     var nomLocataire: String {
         FormatsDuSite.nom(servi: locataireNomServi)
     }
@@ -198,6 +198,12 @@ extension [Bail] {
     /// l'Espace CS (`bauxParEtat` du site, coprofirst#3918).
     var enCours: [Bail] { filter(\.enCours) }
     var termines: [Bail] { filter(\.termine) }
+    /// Le bail de qui EST sur ce lot (`bailEnPlace` du site, coprofirst#4132) : un lot en a deux en cours quand
+    /// l'arrivant est enregistré avant le départ — celui dont la sortie est enregistrée l'occupe encore.
+    func enPlace(lot: Int) -> Bail? {
+        let duLot = enCours.filter { $0.lotId == lot }
+        return duLot.first { $0.dateSortieReelle != nil } ?? duLot.first
+    }
 }
 
 /// Un objet remis au locataire (`ObjetOut`).
@@ -210,35 +216,6 @@ struct ObjetRemis: Hashable, Sendable, Identifiable {
     var statut: String
     var remisLe: String?
     var renduLe: String?
-}
-
-/// Le bail vu du locataire (`BailLocataireOut`).
-struct BailDuLocataire: Hashable, Sendable {
-    let id: Int
-    var statut: String
-    var lotBatimentNom: String?
-    var lotNumero: String?
-    /// Le nom du lot (`lot_nom`, contrat 4.4.0, #766) ; `nil` d'une installation antérieure.
-    var lotNom: String?
-    var lotType: String?
-    var lotTypeAppartement: String?
-    var lotEtage: Int?
-    var lotSuperficie: Double?
-    var dateEntree: String
-    /// `date_entree_connue`, comme d'un bail lu par son bailleur (`Bail.entreeConnue`).
-    var entreeConnue = true
-    var dateSortiePrevue: String?
-    var bailleurPrenom: String
-    var bailleurNom: String
-    var bailleurEmail: String?
-    var bailleurTelephone: String?
-    /// L'étage du lot en clair (« 2ème »), tel que le serveur le sert (`lot_etage_libelle`,
-    /// contrat 1.21.0, #127) ; facultatif au contrat : non servi, le nombre.
-    var lotEtageLibelle: String?
-    /// `bailleur_nom_affiche` servi (contrat 1.25.0, #135).
-    var bailleurNomServi: String?
-
-    var nomBailleur: String { FormatsDuSite.nom(servi: bailleurNomServi) }
 }
 
 /// Une demande d'accès (`CommandeAccesCreate`).

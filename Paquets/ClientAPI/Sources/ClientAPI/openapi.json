@@ -59,6 +59,13 @@
       "AccesAdminBody": {
         "description": "Ce que le conseil syndical saisit — à la création comme à la correction.\n\n⚠️ **Tous les champs sont optionnels**, y compris à la création : c'est un\n`PATCH` partiel qui les réemploie. Le seul vraiment requis à la création est\nle `code`, et c'est le geste qui l'exige, pas le schéma — un schéma qui\nrendrait `code` obligatoire empêcherait de s'en servir pour la correction.",
         "properties": {
+          "bail_id": {
+            "title": "Bail Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "code": {
             "title": "Code",
             "type": [
@@ -88,6 +95,14 @@
               "null"
             ]
           },
+          "note_occupant": {
+            "maxLength": 1000,
+            "title": "Note Occupant",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "perimetre_cible": {
             "items": {
               "type": "string"
@@ -97,6 +112,9 @@
               "array",
               "null"
             ]
+          },
+          "personne_exterieure": {
+            "$ref": "#/components/schemas/PersonneExterieureBody"
           },
           "porteur_id": {
             "title": "Porteur Id",
@@ -111,6 +129,11 @@
               "integer",
               "null"
             ]
+          },
+          "sans_personne_exterieure": {
+            "default": false,
+            "title": "Sans Personne Exterieure",
+            "type": "boolean"
           },
           "statut": {
             "$ref": "#/components/schemas/StatutAcces"
@@ -189,6 +212,13 @@
           },
           "modifie_par_nom": {
             "title": "Modifie Par Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note_occupant": {
+            "title": "Note Occupant",
             "type": [
               "string",
               "null"
@@ -1582,6 +1612,70 @@
         "title": "AgendaServi",
         "type": "object"
       },
+      "Alerte": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lots_non_places",
+                  "ecart_tantiemes",
+                  "tantiemes_non_mesures",
+                  "place_loin",
+                  "colonne_decalee",
+                  "chevauchement",
+                  "hors_contour"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Code"
+          },
+          "lieu": {
+            "default": "",
+            "title": "Lieu",
+            "type": "string"
+          },
+          "mesure": {
+            "title": "Mesure",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "niveau_id": {
+            "title": "Niveau Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "objets": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Objets",
+            "type": "array"
+          },
+          "zones": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "Alerte",
+        "type": "object"
+      },
       "AlerteLue": {
         "properties": {
           "code": {
@@ -1668,6 +1762,21 @@
           "rendu"
         ],
         "title": "Anglais",
+        "type": "object"
+      },
+      "Angle": {
+        "properties": {
+          "angle": {
+            "maximum": 360.0,
+            "minimum": -360.0,
+            "title": "Angle",
+            "type": "number"
+          }
+        },
+        "required": [
+          "angle"
+        ],
+        "title": "Angle",
         "type": "object"
       },
       "Annonce": {
@@ -2704,7 +2813,10 @@
           "date_entree": {
             "format": "date",
             "title": "Date Entree",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "date_sortie_prevue": {
             "format": "date",
@@ -2766,8 +2878,7 @@
           }
         },
         "required": [
-          "lot_ids",
-          "date_entree"
+          "lot_ids"
         ],
         "title": "ArrivantCreate",
         "type": "object"
@@ -2814,6 +2925,51 @@
           "comptes"
         ],
         "title": "Arrivee",
+        "type": "object"
+      },
+      "AtelierNiveau": {
+        "description": "Ce que l'éditeur propose pour un niveau.",
+        "properties": {
+          "circulations": {
+            "items": {
+              "$ref": "#/components/schemas/CirculationDuNiveau"
+            },
+            "title": "Circulations",
+            "type": "array"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/LotAPlacer"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "natures": {
+            "items": {
+              "$ref": "#/components/schemas/NatureChoix"
+            },
+            "title": "Natures",
+            "type": "array"
+          },
+          "niveau": {
+            "$ref": "#/components/schemas/NiveauPlan"
+          },
+          "signes": {
+            "items": {
+              "$ref": "#/components/schemas/SigneChoix"
+            },
+            "title": "Signes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "niveau",
+          "lots",
+          "circulations",
+          "natures",
+          "signes"
+        ],
+        "title": "AtelierNiveau",
         "type": "object"
       },
       "AutoMatchRelance": {
@@ -3337,7 +3493,10 @@
           "date_entree": {
             "format": "date",
             "title": "Date Entree",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "date_sortie_prevue": {
             "format": "date",
@@ -3398,8 +3557,7 @@
           }
         },
         "required": [
-          "lot_ids",
-          "date_entree"
+          "lot_ids"
         ],
         "title": "BailCreateMulti",
         "type": "object"
@@ -3700,6 +3858,11 @@
             "title": "Date Entree",
             "type": "string"
           },
+          "date_entree_connue": {
+            "default": true,
+            "title": "Date Entree Connue",
+            "type": "boolean"
+          },
           "date_sortie_prevue": {
             "format": "date",
             "title": "Date Sortie Prevue",
@@ -3719,6 +3882,13 @@
               "null"
             ]
           },
+          "lot_batiment_situation": {
+            "title": "Lot Batiment Situation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "lot_etage": {
             "title": "Lot Etage",
             "type": [
@@ -3731,12 +3901,24 @@
             "title": "Lot Etage Libelle",
             "type": "string"
           },
+          "lot_etage_libelle_complet": {
+            "default": "",
+            "title": "Lot Etage Libelle Complet",
+            "type": "string"
+          },
           "lot_id": {
             "title": "Lot Id",
             "type": "integer"
           },
           "lot_libelle_type_complet": {
             "title": "Lot Libelle Type Complet",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lot_nom": {
+            "title": "Lot Nom",
             "type": [
               "string",
               "null"
@@ -3879,8 +4061,6 @@
             ]
           },
           "locataire_nom_affiche": {
-            "description": "« Prénom NOM » du locataire saisi au bail (`utils/noms`) — `''` s'il manque (#2633).",
-            "readOnly": true,
             "title": "Locataire Nom Affiche",
             "type": "string"
           },
@@ -4017,6 +4197,14 @@
       },
       "BailUpdate": {
         "properties": {
+          "date_entree": {
+            "format": "date",
+            "title": "Date Entree",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "date_sortie_prevue": {
             "format": "date",
             "title": "Date Sortie Prevue",
@@ -4925,6 +5113,57 @@
         "title": "CandidateFusion",
         "type": "object"
       },
+      "CandidatsPlan": {
+        "properties": {
+          "adresse": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Adresse",
+            "type": "array"
+          },
+          "adresse_lue": {
+            "title": "Adresse Lue",
+            "type": "string"
+          },
+          "hauteur": {
+            "title": "Hauteur",
+            "type": "number"
+          },
+          "largeur": {
+            "title": "Largeur",
+            "type": "number"
+          },
+          "parcelles": {
+            "items": {
+              "$ref": "#/components/schemas/ParcelleCandidate"
+            },
+            "title": "Parcelles",
+            "type": "array"
+          },
+          "source": {
+            "default": "Sources : IGN — BD TOPO®, cadastre (API Carto), Base adresse nationale ; Licence Ouverte 2.0",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adresse_lue",
+          "largeur",
+          "hauteur",
+          "adresse",
+          "parcelles"
+        ],
+        "title": "CandidatsPlan",
+        "type": "object"
+      },
       "CarnetLu": {
         "description": "Le carnet de ce lecteur (#2505 : typé, il était déclaré `{}` au contrat).",
         "properties": {
@@ -4999,6 +5238,14 @@
               "string",
               "null"
             ]
+          },
+          "photos": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
           }
         },
         "required": [
@@ -5317,6 +5564,42 @@
         "title": "ChoixPalette",
         "type": "object"
       },
+      "ChoixParcelles": {
+        "properties": {
+          "parcelles": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Parcelles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parcelles"
+        ],
+        "title": "ChoixParcelles",
+        "type": "object"
+      },
+      "CirculationDuNiveau": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "libelle"
+        ],
+        "title": "CirculationDuNiveau",
+        "type": "object"
+      },
       "Classement": {
         "description": "Ce que le geste a fait — le bilan, et l'affaire qui a reçu le message.",
         "properties": {
@@ -5534,6 +5817,13 @@
         "properties": {
           "batiment": {
             "title": "Batiment",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "batiment_situation": {
+            "title": "Batiment Situation",
             "type": [
               "string",
               "null"
@@ -7515,6 +7805,32 @@
         "title": "ContratRead",
         "type": "object"
       },
+      "ControlesPlan": {
+        "properties": {
+          "alertes": {
+            "items": {
+              "$ref": "#/components/schemas/Alerte"
+            },
+            "title": "Alertes",
+            "type": "array"
+          },
+          "lots_places": {
+            "title": "Lots Places",
+            "type": "integer"
+          },
+          "lots_total": {
+            "title": "Lots Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alertes",
+          "lots_places",
+          "lots_total"
+        ],
+        "title": "ControlesPlan",
+        "type": "object"
+      },
       "CopiesArchivesAffaires": {
         "properties": {
           "copies": {
@@ -8248,6 +8564,148 @@
         "title": "DeclarerBadgeBody",
         "type": "object"
       },
+      "DecoupageDemande": {
+        "description": "Le dessin en cours, et l'ordre des lots de chaque côté du couloir.",
+        "properties": {
+          "contours": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "maxItems": 100,
+              "minItems": 3,
+              "type": "array"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Contours",
+            "type": "array"
+          },
+          "rangees": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Rangees",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "zones": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ZoneSaisie"
+            },
+            "maxItems": 600,
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "contours"
+        ],
+        "title": "DecoupageDemande",
+        "type": "object"
+      },
+      "DecoupagePropose": {
+        "properties": {
+          "couloir": {
+            "title": "Couloir",
+            "type": "boolean"
+          },
+          "horizontal": {
+            "title": "Horizontal",
+            "type": "boolean"
+          },
+          "rangees": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LotDuDecoupage"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LotDuDecoupage"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Rangees",
+            "type": "array"
+          },
+          "remplacees": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Remplacees",
+            "type": "array"
+          },
+          "surface_libre": {
+            "title": "Surface Libre",
+            "type": "number"
+          },
+          "tantiemes": {
+            "title": "Tantiemes",
+            "type": "boolean"
+          },
+          "tient": {
+            "title": "Tient",
+            "type": "boolean"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ZoneSaisie"
+            },
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "required": [
+          "horizontal",
+          "couloir",
+          "tantiemes",
+          "tient",
+          "rangees",
+          "zones",
+          "remplacees",
+          "surface_libre"
+        ],
+        "title": "DecoupagePropose",
+        "type": "object"
+      },
       "DelegationAidant": {
         "description": "Une délégation active vue par son aidant : qui il aide (`utils/lecture_utilisateur`).",
         "properties": {
@@ -8540,6 +8998,70 @@
           "intervalle"
         ],
         "title": "DemandeAppairage",
+        "type": "object"
+      },
+      "DemandeDeDefi": {
+        "properties": {
+          "mot_de_passe": {
+            "title": "Mot De Passe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mot_de_passe"
+        ],
+        "title": "DemandeDeDefi",
+        "type": "object"
+      },
+      "DemandeDeDepart": {
+        "properties": {
+          "fournisseur": {
+            "maxLength": 20,
+            "title": "Fournisseur",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fournisseur"
+        ],
+        "title": "DemandeDeDepart",
+        "type": "object"
+      },
+      "DemandeDeLiaison": {
+        "properties": {
+          "fournisseur": {
+            "maxLength": 20,
+            "title": "Fournisseur",
+            "type": "string"
+          },
+          "mot_de_passe": {
+            "title": "Mot De Passe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fournisseur",
+          "mot_de_passe"
+        ],
+        "title": "DemandeDeLiaison",
+        "type": "object"
+      },
+      "DemandeDeSecours": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "mot_de_passe": {
+            "title": "Mot De Passe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "mot_de_passe"
+        ],
+        "title": "DemandeDeSecours",
         "type": "object"
       },
       "DemandeDecision": {
@@ -9140,6 +9662,24 @@
           "modele"
         ],
         "title": "DemandeTarif",
+        "type": "object"
+      },
+      "DepartServi": {
+        "properties": {
+          "adresse": {
+            "title": "Adresse",
+            "type": "string"
+          },
+          "navigateur": {
+            "title": "Navigateur",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adresse",
+          "navigateur"
+        ],
+        "title": "DepartServi",
         "type": "object"
       },
       "Deplacement": {
@@ -9933,6 +10473,35 @@
           "perimetre_libelle"
         ],
         "title": "EntreeCarnetLue",
+        "type": "object"
+      },
+      "EntreeExterne": {
+        "description": "La session est ouverte (`utilisateur`), ou aucun compte n'est lié (`inscription`).",
+        "properties": {
+          "email": {
+            "default": "",
+            "title": "Email",
+            "type": "string"
+          },
+          "fournisseur": {
+            "title": "Fournisseur",
+            "type": "string"
+          },
+          "inscription": {
+            "title": "Inscription",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "utilisateur": {
+            "$ref": "#/components/schemas/UserRead"
+          }
+        },
+        "required": [
+          "fournisseur"
+        ],
+        "title": "EntreeExterne",
         "type": "object"
       },
       "EntreeLegende": {
@@ -11711,6 +12280,24 @@
         "title": "FluxSante",
         "type": "object"
       },
+      "FournisseurServi": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "nom"
+        ],
+        "title": "FournisseurServi",
+        "type": "object"
+      },
       "FusionEntree": {
         "properties": {
           "conciliations": {
@@ -12379,6 +12966,65 @@
         "title": "Identite",
         "type": "object"
       },
+      "IdentiteLue": {
+        "description": "Un lien du compte — jamais le sujet.",
+        "properties": {
+          "cree_le": {
+            "format": "date-time",
+            "title": "Cree Le",
+            "type": "string"
+          },
+          "fournisseur": {
+            "title": "Fournisseur",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "utilisee_le": {
+            "format": "date-time",
+            "title": "Utilisee Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fournisseur",
+          "nom",
+          "cree_le"
+        ],
+        "title": "IdentiteLue",
+        "type": "object"
+      },
+      "IdentitePresentee": {
+        "description": "L'identité Google ou Apple prouvée juste avant (`auth/identites_externes`, #3775).",
+        "properties": {
+          "jeton": {
+            "maxLength": 100,
+            "title": "Jeton",
+            "type": "string"
+          },
+          "navigateur": {
+            "maxLength": 100,
+            "title": "Navigateur",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jeton",
+          "navigateur"
+        ],
+        "title": "IdentitePresentee",
+        "type": "object"
+      },
       "IndicateurDuree": {
         "properties": {
           "indicateur": {
@@ -12823,6 +13469,19 @@
           }
         },
         "title": "LibellePerimetreEntree",
+        "type": "object"
+      },
+      "LienDeSecours": {
+        "properties": {
+          "jeton": {
+            "title": "Jeton",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jeton"
+        ],
+        "title": "LienDeSecours",
         "type": "object"
       },
       "LienRead": {
@@ -13360,6 +14019,13 @@
               "null"
             ]
           },
+          "lot_batiment_situation": {
+            "title": "Lot Batiment Situation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "lot_etage": {
             "title": "Lot Etage",
             "type": [
@@ -13370,6 +14036,11 @@
           "lot_etage_libelle": {
             "default": "",
             "title": "Lot Etage Libelle",
+            "type": "string"
+          },
+          "lot_etage_libelle_complet": {
+            "default": "",
+            "title": "Lot Etage Libelle Complet",
             "type": "string"
           },
           "lot_id": {
@@ -13461,6 +14132,44 @@
           "password"
         ],
         "title": "LoginRequest",
+        "type": "object"
+      },
+      "LotAPlacer": {
+        "properties": {
+          "au_niveau": {
+            "title": "Au Niveau",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nature": {
+            "title": "Nature",
+            "type": "string"
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          },
+          "numero": {
+            "title": "Numero",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nom_du_lot",
+          "numero",
+          "nature",
+          "au_niveau",
+          "place"
+        ],
+        "title": "LotAPlacer",
         "type": "object"
       },
       "LotARendre": {
@@ -13555,6 +14264,18 @@
               "string",
               "null"
             ]
+          },
+          "batiment_situation": {
+            "title": "Batiment Situation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "box": {
+            "default": false,
+            "title": "Box",
+            "type": "boolean"
           },
           "circulation": {
             "$ref": "#/components/schemas/PerimetreDuLot"
@@ -13825,6 +14546,81 @@
         "title": "LotDeZone",
         "type": "object"
       },
+      "LotDuDecoupage": {
+        "description": "Un lot de la proposition — ou des lots réunis.",
+        "properties": {
+          "a_verifier": {
+            "default": false,
+            "title": "A Verifier",
+            "type": "boolean"
+          },
+          "ecart": {
+            "title": "Ecart",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lot_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Lot Ids",
+            "type": "array"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "reserve": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sans_tantiemes",
+                  "autre_niveau"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Reserve"
+          },
+          "surface": {
+            "title": "Surface",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lot_ids",
+          "nom",
+          "surface"
+        ],
+        "title": "LotDuDecoupage",
+        "type": "object"
+      },
+      "LotNomme": {
+        "properties": {
+          "nom_courant": {
+            "maxLength": 60,
+            "title": "Nom Courant",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom_du_lot"
+        ],
+        "title": "LotNomme",
+        "type": "object"
+      },
       "LotPropose": {
         "properties": {
           "acces": {
@@ -13857,8 +14653,27 @@
               "null"
             ]
           },
+          "batiment_situation": {
+            "title": "Batiment Situation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "box": {
+            "default": false,
+            "title": "Box",
+            "type": "boolean"
+          },
           "circulation": {
             "$ref": "#/components/schemas/PerimetreDuLot"
+          },
+          "designation_reglement": {
+            "title": "Designation Reglement",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "est_logement_de_reference": {
             "default": false,
@@ -13910,6 +14725,13 @@
           },
           "nature": {
             "title": "Nature",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nom_courant": {
+            "title": "Nom Courant",
             "type": [
               "string",
               "null"
@@ -14007,6 +14829,18 @@
               "string",
               "null"
             ]
+          },
+          "batiment_situation": {
+            "title": "Batiment Situation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "box": {
+            "default": false,
+            "title": "Box",
+            "type": "boolean"
           },
           "circulation": {
             "$ref": "#/components/schemas/PerimetreDuLot"
@@ -15077,6 +15911,46 @@
         "title": "MessageCreate",
         "type": "object"
       },
+      "MessageRelaye": {
+        "additionalProperties": false,
+        "description": "Un message de l'éditeur, au format fermé de `remontees_bug.contrat` : le relais ne\nrend que ceux-là, et seulement ceux des tickets de l'installation qui relève.",
+        "properties": {
+          "association": {
+            "description": "ne croire que l'éditeur",
+            "title": "Association",
+            "type": "string"
+          },
+          "auteur": {
+            "description": "ne croire que l'éditeur ou ses robots",
+            "title": "Auteur",
+            "type": "string"
+          },
+          "corps": {
+            "description": "lire le message, au format fermé",
+            "title": "Corps",
+            "type": "string"
+          },
+          "id": {
+            "description": "ne relayer qu'une fois un même message",
+            "title": "Id",
+            "type": "integer"
+          },
+          "numero": {
+            "description": "retrouver le dossier du ticket",
+            "title": "Numero",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "corps",
+          "association",
+          "auteur"
+        ],
+        "title": "MessageRelaye",
+        "type": "object"
+      },
       "MessageUpdate": {
         "description": "Corriger son message (#2722) : le texte, et les pièces si on les renvoie.",
         "properties": {
@@ -15261,6 +16135,28 @@
           "avec_lieu"
         ],
         "title": "MoyenRead",
+        "type": "object"
+      },
+      "NatureChoix": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/NatureZone"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "sur_le_dessin": {
+            "default": "",
+            "title": "Sur Le Dessin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "libelle"
+        ],
+        "title": "NatureChoix",
         "type": "object"
       },
       "NatureServie": {
@@ -15811,6 +16707,14 @@
           "libelle": {
             "title": "Libelle",
             "type": "string"
+          },
+          "photos": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
           }
         },
         "required": [
@@ -15819,6 +16723,20 @@
           "circulations"
         ],
         "title": "NiveauSousSol",
+        "type": "object"
+      },
+      "NomCourant": {
+        "properties": {
+          "nom_courant": {
+            "maxLength": 60,
+            "title": "Nom Courant",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "NomCourant",
         "type": "object"
       },
       "NomRendu": {
@@ -16175,6 +17093,7 @@
         "type": "object"
       },
       "ObjetOut": {
+        "description": "Le même, pour le bailleur et le conseil.",
         "properties": {
           "bail_id": {
             "title": "Bail Id",
@@ -16244,8 +17163,8 @@
           "statut",
           "remis_le",
           "rendu_le",
-          "notes",
-          "cree_le"
+          "cree_le",
+          "notes"
         ],
         "title": "ObjetOut",
         "type": "object"
@@ -16645,6 +17564,57 @@
         "title": "PaletteRead",
         "type": "object"
       },
+      "ParcelleCandidate": {
+        "properties": {
+          "contenance": {
+            "title": "Contenance",
+            "type": "integer"
+          },
+          "distance": {
+            "title": "Distance",
+            "type": "number"
+          },
+          "idu": {
+            "title": "Idu",
+            "type": "string"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "proposee": {
+            "title": "Proposee",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "idu",
+          "libelle",
+          "contenance",
+          "distance",
+          "proposee",
+          "points"
+        ],
+        "title": "ParcelleCandidate",
+        "type": "object"
+      },
       "PartAppareil": {
         "description": "Une classe d'appareil sous son canal (#2774). `part` : en pour cent des vues DU\nCANAL, calculée par le serveur ; `non_precise` regroupe les vues sans appareil.",
         "properties": {
@@ -16860,6 +17830,60 @@
           }
         },
         "title": "Participation",
+        "type": "object"
+      },
+      "PasskeyAEnregistrer": {
+        "properties": {
+          "nom": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Nom",
+            "type": "string"
+          },
+          "reponse": {
+            "additionalProperties": true,
+            "title": "Reponse",
+            "type": "object"
+          }
+        },
+        "required": [
+          "nom",
+          "reponse"
+        ],
+        "title": "PasskeyAEnregistrer",
+        "type": "object"
+      },
+      "PasskeyLue": {
+        "description": "Ce que la personne voit de sa passkey — jamais sa clé ni son identifiant.",
+        "properties": {
+          "cree_le": {
+            "format": "date-time",
+            "title": "Cree Le",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "utilisee_le": {
+            "format": "date-time",
+            "title": "Utilisee Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "cree_le"
+        ],
+        "title": "PasskeyLue",
         "type": "object"
       },
       "PasskeyPresentee": {
@@ -17654,6 +18678,23 @@
         "title": "PersonneNommee",
         "type": "object"
       },
+      "PhotosCible": {
+        "description": "Les photos de la cible après la retouche.",
+        "properties": {
+          "photos": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "photos"
+        ],
+        "title": "PhotosCible",
+        "type": "object"
+      },
       "PieceJointeRecue": {
         "description": "Ce que rend `POST /uploads/fichier` — typé dans le contrat (#2508).",
         "properties": {
@@ -18013,6 +19054,41 @@
           }
         },
         "title": "PointUpdate",
+        "type": "object"
+      },
+      "PorteEnregistree": {
+        "properties": {
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          },
+          "numero_usage": {
+            "maxLength": 20,
+            "title": "Numero Usage",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "nom_du_lot"
+        ],
+        "title": "PorteEnregistree",
+        "type": "object"
+      },
+      "PorteOuPlace": {
+        "properties": {
+          "numero_usage": {
+            "maxLength": 20,
+            "title": "Numero Usage",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "PorteOuPlace",
         "type": "object"
       },
       "PorteProposee": {
@@ -19435,6 +20511,19 @@
         "title": "Rattachement",
         "type": "object"
       },
+      "RattachementContour": {
+        "properties": {
+          "batiment_id": {
+            "title": "Batiment Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "title": "RattachementContour",
+        "type": "object"
+      },
       "RattachementLocation": {
         "properties": {
           "lot_ids": {
@@ -20182,6 +21271,34 @@
         "title": "ReponseNotification",
         "type": "object"
       },
+      "ReponseSignalement": {
+        "additionalProperties": false,
+        "description": "Ce que le relais rend — sans rien répéter de la demande.",
+        "properties": {
+          "commentaire_id": {
+            "default": 0,
+            "description": "ne relayer qu'une fois une réponse",
+            "title": "Commentaire Id",
+            "type": "integer"
+          },
+          "messages": {
+            "description": "écrire au dossier les messages de l'éditeur",
+            "items": {
+              "$ref": "#/components/schemas/MessageRelaye"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "numero": {
+            "default": 0,
+            "description": "ranger le numéro du ticket ouvert",
+            "title": "Numero",
+            "type": "integer"
+          }
+        },
+        "title": "ReponseSignalement",
+        "type": "object"
+      },
       "RepriseRead": {
         "description": "Ce qu'un point ouvert dans un autre mode, il y a moins de deux heures, propose.",
         "properties": {
@@ -20264,6 +21381,45 @@
           "acces"
         ],
         "title": "ResultatConciliation",
+        "type": "object"
+      },
+      "ResultatOption": {
+        "description": "Une réponse et son décompte, tels que `votes_communaute.resultats_par_sondage`\nles calcule : la fiche et la carte lisent la même part (#3060, #3829).",
+        "properties": {
+          "champ_libre": {
+            "default": false,
+            "title": "Champ Libre",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "nb_votes": {
+            "default": 0,
+            "title": "Nb Votes",
+            "type": "integer"
+          },
+          "ordre": {
+            "default": 0,
+            "title": "Ordre",
+            "type": "integer"
+          },
+          "part": {
+            "default": 0,
+            "title": "Part",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "libelle"
+        ],
+        "title": "ResultatOption",
         "type": "object"
       },
       "ResultatRecherche": {
@@ -20557,6 +21713,43 @@
         "title": "ResumesRedigesRead",
         "type": "object"
       },
+      "RetouchePhotos": {
+        "description": "Ce qu'on ajoute et ce qu'on retire, sur UNE cible : `etage` ou `lot_id`.",
+        "properties": {
+          "ajouter": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Ajouter",
+            "type": "array"
+          },
+          "etage": {
+            "title": "Etage",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lot_id": {
+            "title": "Lot Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "retirer": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Retirer",
+            "type": "array"
+          }
+        },
+        "title": "RetouchePhotos",
+        "type": "object"
+      },
       "Retour": {
         "properties": {
           "arrivants": {
@@ -20638,6 +21831,36 @@
           "en_attente"
         ],
         "title": "RetourArrivants",
+        "type": "object"
+      },
+      "RetourIdentite": {
+        "description": "Ce que le fournisseur a rendu, et le secret de l'onglet qui avait commencé.",
+        "properties": {
+          "code": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "etat": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Etat",
+            "type": "string"
+          },
+          "navigateur": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Navigateur",
+            "type": "string"
+          }
+        },
+        "required": [
+          "etat",
+          "code",
+          "navigateur"
+        ],
+        "title": "RetourIdentite",
         "type": "object"
       },
       "RetourLot": {
@@ -21485,6 +22708,16 @@
           "question": {
             "title": "Question",
             "type": "string"
+          },
+          "resultats": {
+            "items": {
+              "$ref": "#/components/schemas/ResultatOption"
+            },
+            "title": "Resultats",
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "resultats_publics": {
             "title": "Resultats Publics",
@@ -24370,6 +25603,9 @@
               "null"
             ]
           },
+          "identite_externe": {
+            "$ref": "#/components/schemas/IdentitePresentee"
+          },
           "nom": {
             "title": "Nom",
             "type": "string"
@@ -24390,7 +25626,10 @@
           },
           "password": {
             "title": "Password",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "prenom": {
             "title": "Prenom",
@@ -24426,7 +25665,6 @@
           "nom",
           "prenom",
           "email",
-          "password",
           "consentement_rgpd"
         ],
         "title": "UserCreate",
@@ -24968,6 +26206,16 @@
             "title": "Opt Out Telemetrie",
             "type": "boolean"
           },
+          "passkey_a_enregistrer": {
+            "default": false,
+            "title": "Passkey A Enregistrer",
+            "type": "boolean"
+          },
+          "passkey_exigee": {
+            "default": false,
+            "title": "Passkey Exigee",
+            "type": "boolean"
+          },
           "photo_url": {
             "title": "Photo Url",
             "type": [
@@ -25025,6 +26273,11 @@
             "default": "essentielle",
             "title": "Saisie Affaire Effective",
             "type": "string"
+          },
+          "sans_mot_de_passe": {
+            "default": false,
+            "title": "Sans Mot De Passe",
+            "type": "boolean"
           },
           "societe": {
             "title": "Societe",
@@ -26229,7 +27482,7 @@
   "info": {
     "description": "API de gestion de copropriétés",
     "title": "CoproFirst API",
-    "version": "3.16.0"
+    "version": "4.19.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -26377,6 +27630,50 @@
           }
         },
         "summary": "List Imports",
+        "tags": [
+          "acces"
+        ]
+      }
+    },
+    "/acces/admin/imports-export/{type_cle}": {
+      "get": {
+        "description": "Les badges d'un type tels qu'ils sont aujourd'hui, dans les colonnes de l'import.",
+        "operationId": "get_acces_admin_imports_export_type_cle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_cle",
+            "required": true,
+            "schema": {
+              "title": "Type Cle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Le fichier, avec son type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exporter Au Format D Import",
         "tags": [
           "acces"
         ]
@@ -27396,7 +28693,8 @@
     },
     "/acces/admin/{type_cle}/export.csv": {
       "get": {
-        "description": "Le parc d'UN type, en CSV — une ligne par accès.\n\n## Deux fichiers, et non plus un (15/09/2026)\n\nLe 14/09, un fichier unique avait été arbitré : *« un fichier se trie et se\nfiltre dans un tableur ; deux obligent à les rapprocher à la main »*.\nL'usage a tranché l'inverse :\n\n> « ne fais pas qu'un seul export en format CSV, mais 2 : l'un pour les vigik\n>   et l'autre pour les télécommandes »\n\nEt c'est cohérent avec ce que le reste du produit dit de ces deux objets :\nils n'ont ni les mêmes accès possibles (`codes_autorises`), ni le même\nrapport au lot (`acces_suit_le_lot`), ni les mêmes colonnes utiles. Les\nempiler dans un tableur obligeait à filtrer sur « Type » avant tout usage.\n\n🔒 **Une seule écriture du format.** La route est paramétrée par le\ndescripteur, comme les trois autres de ce fichier : ajouter un troisième\ntype d'accès — une clé, un bip — donnera son export sans qu'on touche ici.\nDeux fonctions `exporter_vigiks` / `exporter_telecommandes` auraient divergé\nà la première colonne ajoutée.",
+        "deprecated": true,
+        "description": "Le même parc, en CSV — gardé pour le contrat des apps en circulation, dépréciée.",
         "operationId": "get_acces_admin_type_cle_export_csv",
         "parameters": [
           {
@@ -27419,6 +28717,50 @@
               }
             },
             "description": "Le fichier CSV, séparé par des points-virgules"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exporter Parc Csv",
+        "tags": [
+          "acces"
+        ]
+      }
+    },
+    "/acces/admin/{type_cle}/export.xlsx": {
+      "get": {
+        "description": "Le parc d'UN type, en classeur Excel — une ligne par accès, rangées par bâtiment\npuis par nom de famille.\n\n🔒 **Une seule écriture du format.** La route est paramétrée par le descripteur :\nun troisième type d'accès aura son export sans qu'on touche ici. Deux fonctions\n`exporter_vigiks` / `exporter_telecommandes` auraient divergé à la première colonne.",
+        "operationId": "get_acces_admin_type_cle_export_xlsx",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_cle",
+            "required": true,
+            "schema": {
+              "title": "Type Cle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Le fichier, avec son type"
           },
           "422": {
             "content": {
@@ -29191,6 +30533,47 @@
         ]
       }
     },
+    "/admin/fiches/lots/{lot_id}/pdf": {
+      "get": {
+        "operationId": "get_admin_fiches_lots_lot_id_pdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "title": "Lot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "La fiche d'un lot en PDF (CS/Admin)",
+        "tags": [
+          "admin",
+          "fiches-conseil"
+        ]
+      }
+    },
     "/admin/fiches/personnes/{compte_id}": {
       "get": {
         "operationId": "get_admin_fiches_personnes_compte_id",
@@ -29228,6 +30611,47 @@
           }
         },
         "summary": "La fiche d'une personne (CS/Admin)",
+        "tags": [
+          "admin",
+          "fiches-conseil"
+        ]
+      }
+    },
+    "/admin/fiches/personnes/{compte_id}/pdf": {
+      "get": {
+        "operationId": "get_admin_fiches_personnes_compte_id_pdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "compte_id",
+            "required": true,
+            "schema": {
+              "title": "Compte Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "La fiche d'une personne en PDF (CS/Admin)",
         "tags": [
           "admin",
           "fiches-conseil"
@@ -29398,6 +30822,48 @@
           }
         },
         "summary": "La fiche d'une personne sans compte (CS/Admin)",
+        "tags": [
+          "admin",
+          "fiches-conseil"
+        ]
+      }
+    },
+    "/admin/fiches/sans-compte/{reference}/pdf": {
+      "get": {
+        "operationId": "get_admin_fiches_sans_compte_reference_pdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "pattern": "^(bail|fichier)-[0-9]{1,9}$",
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "La fiche d'une personne sans compte en PDF (CS/Admin)",
         "tags": [
           "admin",
           "fiches-conseil"
@@ -32277,7 +33743,7 @@
     },
     "/auth/change-password": {
       "post": {
-        "description": "Change son mot de passe, et ferme les autres sessions du compte.\n\n🔴 Cette route n'avait **ni** limitation de débit — alors qu'elle éprouve un\nmot de passe en `verify_password` — **ni** révocation de session : la porte\njumelle (`reset_password`) révoquait, celle-ci non (#1027). La session de\nl'appelant survit ; toutes les autres tombent.",
+        "description": "Change son mot de passe, et ferme les autres sessions du compte.\n\n🔴 Cette route n'avait **ni** limitation de débit — alors qu'elle éprouve un\nmot de passe — **ni** révocation de session : la porte\njumelle (`reset_password`) révoquait, celle-ci non (#1027). La session de\nl'appelant survit ; toutes les autres tombent.",
         "operationId": "post_auth_change_password",
         "requestBody": {
           "content": {
@@ -32400,6 +33866,272 @@
           }
         },
         "summary": "Demander Suppression",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/identites": {
+      "get": {
+        "description": "Les comptes Google et Apple liés au mien.",
+        "operationId": "get_auth_identites",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IdentiteLue"
+                  },
+                  "title": "Response Get Auth Identites",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister Mes Identites",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/identites/connexion": {
+      "post": {
+        "description": "Ouvre la session du compte lié — la même que `POST /auth/login` —, ou une inscription\nquand aucun ne l'est. Un compte qui porte la même ADRESSE n'est jamais ouvert.",
+        "operationId": "post_auth_identites_connexion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetourIdentite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntreeExterne"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Entrer Par Un Fournisseur",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/identites/connexion/depart": {
+      "post": {
+        "description": "Où aller s'identifier — public, et ne dit rien de personne.",
+        "operationId": "post_auth_identites_connexion_depart",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeDeDepart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartServi"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Partir Pour Entrer",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/identites/fournisseurs": {
+      "get": {
+        "description": "Les fournisseurs que cette installation sert — une liste vide : aucun bouton.",
+        "operationId": "get_auth_identites_fournisseurs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FournisseurServi"
+                  },
+                  "title": "Response Get Auth Identites Fournisseurs",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lister Les Fournisseurs",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/identites/liaison": {
+      "post": {
+        "description": "Lie l'identité prouvée à mon compte, et me prévient par courriel.",
+        "operationId": "post_auth_identites_liaison",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetourIdentite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentiteLue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lier Mon Compte",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/identites/liaison/depart": {
+      "post": {
+        "description": "Où aller pour lier son compte, contre le mot de passe : comme une passkey, un lien\nest un moyen durable d'entrer, et une session laissée ouverte n'y suffit pas.",
+        "operationId": "post_auth_identites_liaison_depart",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeDeLiaison"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartServi"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Partir Pour Lier",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/identites/{identite_id}": {
+      "delete": {
+        "description": "Retire un de mes liens, et ferme mes autres sessions. 409 : c'est mon seul moyen\nd'entrer.",
+        "operationId": "delete_auth_identites_identite_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identite_id",
+            "required": true,
+            "schema": {
+              "title": "Identite Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirer Une Identite",
         "tags": [
           "auth"
         ]
@@ -32745,6 +34477,82 @@
         ]
       }
     },
+    "/auth/passkeys": {
+      "get": {
+        "description": "Les passkeys du compte, pour les voir et les retirer.",
+        "operationId": "get_auth_passkeys",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PasskeyLue"
+                  },
+                  "title": "Response Get Auth Passkeys",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister Passkeys",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "Garde la passkey que l'appareil vient de créer pour le défi tiré, et prévient\nla personne par courriel — si ce n'est pas elle, elle le saura.",
+        "operationId": "post_auth_passkeys",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAEnregistrer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyLue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enregistrer Une Passkey",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/passkeys/connexion": {
       "post": {
         "description": "Ouvre une session sur la preuve d'une passkey — la même que `POST /auth/login`.",
@@ -32806,6 +34614,156 @@
           }
         },
         "summary": "Demander Un Defi De Connexion",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/passkeys/defi": {
+      "post": {
+        "description": "Le défi d'un enregistrement, contre le mot de passe du compte : une session\nlaissée ouverte ne suffit pas à poser un moyen d'entrer durable.",
+        "operationId": "post_auth_passkeys_defi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeDeDefi"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Auth Passkeys Defi",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Demander Un Defi D Enregistrement",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/passkeys/secours": {
+      "post": {
+        "description": "L'appareil perdu : sur la preuve du mot de passe, un lien part à l'adresse du compte\npour retirer ses passkeys. Le refus d'un mot de passe faux est celui de la connexion ;\nun compte qui n'exige pas de passkey ne reçoit rien, sans que la réponse le dise.",
+        "operationId": "post_auth_passkeys_secours",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeDeSecours"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Demander Le Lien De Secours",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/passkeys/secours/servir": {
+      "post": {
+        "description": "Retire les passkeys du compte que le lien désigne et ferme toutes ses sessions : la\nconnexion suivante, par mot de passe, mène à l'enregistrement d'une passkey neuve.\nAppelée par un geste de la page, jamais à l'ouverture du lien : une messagerie qui\nanalyse les liens reçus l'ouvre avant la personne (#1549).",
+        "operationId": "post_auth_passkeys_secours_servir",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LienDeSecours"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Servir Le Lien De Secours",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/passkeys/{passkey_id}": {
+      "delete": {
+        "description": "Retire une passkey de la personne ; ses autres sessions ferment, celle-ci reste.",
+        "operationId": "delete_auth_passkeys_passkey_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "passkey_id",
+            "required": true,
+            "schema": {
+              "title": "Passkey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirer Une Passkey",
         "tags": [
           "auth"
         ]
@@ -33627,6 +35585,49 @@
         ]
       }
     },
+    "/bailleur/arrivants/{bail_id}/annuler-sortie": {
+      "post": {
+        "description": "Conseil / admin : annuler une sortie enregistrée d'avance (#4132).",
+        "operationId": "post_bailleur_arrivants_bail_id_annuler_sortie",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BailArrivantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Annuler Sortie D Arrivant",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
     "/bailleur/arrivants/{bail_id}/bienvenue": {
       "post": {
         "description": "Conseil / admin : publier le message de bienvenue du locataire — une fois par personne.",
@@ -34312,6 +36313,49 @@
           }
         },
         "summary": "Historique Des Acces",
+        "tags": [
+          "bailleur"
+        ]
+      }
+    },
+    "/bailleur/baux/{bail_id}/annuler-sortie": {
+      "post": {
+        "description": "Le locataire reste : la sortie enregistrée d'avance s'annule (#4132).",
+        "operationId": "post_bailleur_baux_bail_id_annuler_sortie",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bail_id",
+            "required": true,
+            "schema": {
+              "title": "Bail Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Annuler Sortie Du Bail",
         "tags": [
           "bailleur"
         ]
@@ -35509,7 +37553,7 @@
     },
     "/bailleur/tous-les-baux": {
       "get": {
-        "description": "Admin / CS : liste de tous les baux (tous statuts, tous bailleurs).",
+        "description": "Admin / CS : tous les baux qui ONT un bailleur (tous statuts).\n\n⚠️ Divergence déclarée (#3778) : les baux sans bailleur — le locataire arrivant\nsaisi par le conseil sur le lot d'un copropriétaire sans compte — n'y sont pas.\nLes apps publiées lisent cette route et décodent `bailleur_id` comme un entier ;\nle site lit `GET /bailleur/baux-du-conseil`, qui les sert tous.",
         "operationId": "get_bailleur_tous_les_baux",
         "responses": {
           "200": {
@@ -39526,6 +41570,39 @@
         ]
       }
     },
+    "/lots/admin/etat-descriptif/export.xlsx": {
+      "get": {
+        "description": "L'état descriptif tel que l'application le connaît, au format de l'import (#4030).",
+        "operationId": "get_lots_admin_etat_descriptif_export_xlsx",
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Le fichier, avec son type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exporter Etat Descriptif",
+        "tags": [
+          "lots"
+        ]
+      }
+    },
     "/lots/admin/etat-descriptif/gabarit": {
       "get": {
         "description": "Le classeur VIDE, en-têtes seuls : produit par la même source que la lecture.",
@@ -39743,6 +41820,39 @@
           }
         },
         "summary": "Auto Resoudre Imports",
+        "tags": [
+          "lots"
+        ]
+      }
+    },
+    "/lots/admin/imports/export.xlsx": {
+      "get": {
+        "description": "Les lots et leurs copropriétaires d'aujourd'hui, au format de l'import (#4030).",
+        "operationId": "get_lots_admin_imports_export_xlsx",
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Le fichier, avec son type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exporter Les Lots",
         "tags": [
           "lots"
         ]
@@ -40027,6 +42137,59 @@
         ]
       }
     },
+    "/lots/admin/{lot_id}/nom-courant": {
+      "patch": {
+        "description": "Le nom que les résidents emploient (#3959) — et rien d'autre : la désignation du\nrèglement vient de l'acte, un import suivant garde ce nom.",
+        "operationId": "patch_lots_admin_lot_id_nom_courant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "title": "Lot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NomCourant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotNomme"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nommer Le Lot",
+        "tags": [
+          "lots"
+        ]
+      }
+    },
     "/lots/admin/{lot_id}/perimetres": {
       "post": {
         "description": "Un périmètre posé à la main (`derive = faux`) : une re-dérivation le garde.",
@@ -40131,6 +42294,59 @@
           }
         },
         "summary": "Retirer Un Perimetre",
+        "tags": [
+          "lots"
+        ]
+      }
+    },
+    "/lots/admin/{lot_id}/porte": {
+      "patch": {
+        "description": "La porte ou la place d'un lot, corrigée à la main (#3860) — et rien d'autre.\n\nElle n'était écrite que par l'import de l'état descriptif : une place mal saisie\n(« 86 » pour « 66 ») obligeait à tout réimporter. ⚠️ Un import suivant la réécrit\ndepuis son fichier (`etat_descriptif_application`) : l'écran le dit, et le fichier\nse corrige aussi.",
+        "operationId": "patch_lots_admin_lot_id_porte",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "title": "Lot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PorteOuPlace"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PorteEnregistree"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Corriger La Porte",
         "tags": [
           "lots"
         ]
@@ -41460,6 +43676,133 @@
         ]
       }
     },
+    "/plan/angle": {
+      "put": {
+        "description": "L'angle dont on tourne le plan pour le montrer.",
+        "operationId": "put_plan_angle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Angle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tourner",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/contours/{contour_id}": {
+      "put": {
+        "description": "Rattache un contour à un bâtiment de la base, ou l'en détache (`batiment_id` nul).",
+        "operationId": "put_plan_contours_contour_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contour_id",
+            "required": true,
+            "schema": {
+              "title": "Contour Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RattachementContour"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rattacher",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/controles": {
+      "get": {
+        "description": "Ce qui ne tombe pas juste dans le plan : des alertes, jamais des refus.",
+        "operationId": "get_plan_controles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlesPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Controles",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
     "/plan/mes-niveaux": {
       "get": {
         "description": "Les niveaux où se trouvent mes lots ; les autres lots y sont muets.\n\nAucun identifiant n'est reçu : il n'y a pas d'autre lot à demander.",
@@ -41700,6 +44043,261 @@
         ]
       }
     },
+    "/plan/niveaux/{niveau_id}/atelier": {
+      "get": {
+        "description": "Le niveau, et ce que l'éditeur propose : lots à placer, circulations, natures.",
+        "operationId": "get_plan_niveaux_niveau_id_atelier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "niveau_id",
+            "required": true,
+            "schema": {
+              "title": "Niveau Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtelierNiveau"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ouvrir L Atelier",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/niveaux/{niveau_id}/decoupage": {
+      "post": {
+        "description": "Un découpage du dessin reçu, d'après les tantièmes. Rien n'est enregistré.",
+        "operationId": "post_plan_niveaux_niveau_id_decoupage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "niveau_id",
+            "required": true,
+            "schema": {
+              "title": "Niveau Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecoupageDemande"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecoupagePropose"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Proposer Un Decoupage",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/parcelles": {
+      "post": {
+        "description": "Les parcelles autour de l'adresse de la copropriété, la plus probable proposée.",
+        "operationId": "post_plan_parcelles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatsPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Parcelles",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/photos": {
+      "post": {
+        "description": "Ajoute et retire des photos d'un sous-sol (`etage`) ou d'un de ses lots (`lot_id`).",
+        "operationId": "post_plan_photos",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetouchePhotos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotosCible"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retoucher",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/situer": {
+      "post": {
+        "description": "Lit les bâtiments des parcelles choisies et les enregistre comme contours du plan.",
+        "operationId": "post_plan_situer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChoixParcelles"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResidence"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Situer",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
+    "/plan/zones/{zone_id}/reporter": {
+      "post": {
+        "description": "Pose une cage à la même place sur tous les niveaux qu'elle traverse.",
+        "operationId": "post_plan_zones_zone_id_reporter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zone_id",
+            "required": true,
+            "schema": {
+              "title": "Zone Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NiveauPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reporter",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
     "/plateforme/aiguillage": {
       "get": {
         "description": "L'écran de connexion est-il celui de l'hôte commun ? Une réponse, jamais une erreur :\n`false` ailleurs — sous l'adresse d'une copropriété comme sur une installation propre.\nElle ne dit rien de plus que l'hôte que le visiteur a lui-même demandé.",
@@ -41844,6 +44442,28 @@
           }
         },
         "summary": "Recevoir Rapport",
+        "tags": [
+          "plateforme"
+        ]
+      }
+    },
+    "/plateforme/signalements": {
+      "post": {
+        "description": "Un geste sur le dépôt des signalements, pour une réplique au bail cru.",
+        "operationId": "post_plateforme_signalements",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseSignalement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Relayer",
         "tags": [
           "plateforme"
         ]

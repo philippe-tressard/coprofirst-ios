@@ -5,7 +5,7 @@ import Foundation
 
 /// Les badges et télécommandes d'un bail (#754, #770, coprofirst#3934) : le bailleur confie et reprend les siens,
 /// de TOUS ses lots ; le conseil, ceux du lot, tant qu'aucun copropriétaire n'y est inscrit. Chacun par ses routes
-/// (`acces-bail.ts` du site), derrière `VersionContrat.accesDuBail` (contrat 3.36.0) ; le serveur reste le juge.
+/// (`acces-bail.ts` du site) ; le serveur reste le juge.
 /// Un geste rend les badges PARTIS : l'avis suit la réponse, jamais la demande (coprofirst#3962).
 protocol ServiceAccesDuBail: Sendable {
     /// GET /bailleur/baux/{bail_id}/acces, ou …/arrivants/… (conseil) : les badges, et ce qui les rend transférables.
@@ -19,7 +19,7 @@ protocol ServiceAccesDuBail: Sendable {
     func rendre(_ badges: BadgesDesignes?, bail: Int, par lecteur: LecteurDuBail, dans installation: Installation)
         async throws -> [AccesDuBail]
     /// GET /bailleur/acces-des-baux, ou …-du-conseil : ceux de tous les baux en cours, par bail, en UNE lecture
-    /// (porte `VersionContrat.badgesDesBaux`, contrat 3.41.0, #756).
+    /// (#756).
     func badgesDesBaux(vusPar lecteur: LecteurDuBail, dans installation: Installation) async throws
         -> [Int: [AccesDuBail]]
     /// GET …/{bail_id}/acces/historique, par la route du conseil ou celle du bailleur.
@@ -65,20 +65,18 @@ struct AccesDuBail: Hashable, Sendable, Identifiable {
 struct BailDesBadges: Hashable, Sendable {
     let id: Int
     let lotId: Int
-    /// Un badge « chez le locataire » du lot sans qu'un bail l'ait remis (l'import, une déclaration) se reprend
-    /// aussi, seul ou par « Tout récupérer » : depuis le contrat 3.41.0 (coprofirst#3955, #3962).
-    let sansBailCompris: Bool
 
-    init(_ bail: Bail, dans installation: Installation) {
+    init(_ bail: Bail) {
         id = bail.id
         lotId = bail.lotId
-        sansBailCompris = installation.sert(.badgesDesBaux)
     }
 
-    /// En main du locataire par CE bail, ou par son lot : il se rend (`seRend`).
+    /// En main du locataire par CE bail, ou par son lot : il se rend (`seRend`). Un badge « chez le locataire »
+    /// du lot sans qu'un bail l'ait remis (l'import, une déclaration) se reprend aussi, seul ou par « Tout
+    /// récupérer » (coprofirst#3955, #3962).
     func rend(chezLocataire: Bool, bail: Int?, lot: Int?) -> Bool {
         guard chezLocataire else { return false }
-        guard let bail else { return sansBailCompris && lot == lotId }
+        guard let bail else { return lot == lotId }
         return bail == id
     }
 

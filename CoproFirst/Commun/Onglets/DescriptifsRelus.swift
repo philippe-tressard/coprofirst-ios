@@ -43,6 +43,7 @@ enum DescriptifsRelus {
 
         "espace-cs.annuaire": "7ebef4c5",
         "espace-cs.fiches": "5ada45b9",
+        "espace-cs.plan-lots": "dc8ccd73",
 
         "admin.telemetry": "d6000b57",
 

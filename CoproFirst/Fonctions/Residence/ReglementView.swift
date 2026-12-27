@@ -169,6 +169,11 @@ private struct FormulaireQuestion: View {
                 }
                 .accessibilityLabel(TextesReglement.votreQuestion)
                 .accessibilityIdentifier("reglement.question")
+            if let avertissement = etat.avertissementQuestion {
+                Text(avertissement).font(.footnote).foregroundStyle(palette.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("reglement.question.avertissement")
+            }
             if let empechement {
                 Text(empechement).font(.footnote).foregroundStyle(palette.textMuted)
             }

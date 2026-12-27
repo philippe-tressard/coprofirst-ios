@@ -93,7 +93,7 @@ private struct ContenuAcces: View {
                             ForEach(Array(detenus.enumerated()), id: \.element.id) { rang, acces in
                                 if rang > 0 { Divider().padding(.vertical, 8) }
                                 LigneAcces(
-                                    acces: acces, confiable: acces.confiable(dans: installation),
+                                    acces: acces, confiable: acces.confiable,
                                     montrerRemise: !etat.droits.locataire,
                                     signaler: { aSignaler = acces }, confier: { aConfier = acces },
                                     reprendre: { aReprendre = acces })

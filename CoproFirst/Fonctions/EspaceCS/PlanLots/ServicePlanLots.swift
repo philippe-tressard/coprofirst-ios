@@ -31,6 +31,8 @@ struct CaseDeLot: Sendable, Equatable, Identifiable {
     var libelleNature: String
     var nomCourant: String?
     var nom: String
+    /// Les photos de la place (coprofirst#3856), servies au conseil seul.
+    var photos: [String] = []
 
     /// La porte ou la place quand on la connaît, sinon le numéro de l'acte (`CaseLotPlan.svelte`).
     var repere: String { numeroUsage ?? numero }
@@ -47,6 +49,8 @@ struct BlocDeCoupe: Sendable, Equatable, Identifiable {
     let id: String
     var titre: String
     var aide: String?
+    /// Celles d'un niveau de sous-sol.
+    var photos: [String] = []
     var rangees: [RangeeDeLots]
 }
 

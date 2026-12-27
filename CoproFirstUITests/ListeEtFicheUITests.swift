@@ -42,7 +42,7 @@ final class ListeEtFicheUITests: XCTestCase {
     @MainActor
     func testUneFicheEnOuvreUneAutreSansPerdreLaListe() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-api-simulee", "-ecran", "fil", "-contrat", "4.4.0"]
+        app.launchArguments = ["-api-simulee", "-ecran", "fil"]
         app.launch()
         app.toucher(app.elementAcces("barre.espace-cs"), jusqua: app.elementAcces("onglet.validations"))
         let personne = app.elementAcces("fiches.ligne.personne.11")

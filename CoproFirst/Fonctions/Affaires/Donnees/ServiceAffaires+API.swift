@@ -7,7 +7,7 @@ import Foundation
 /// Le menu Affaires par le client GÉNÉRÉ — aucune route écrite à la main.
 extension ServiceAPI: ServiceAffaires {
     func affaires(_ installation: Installation) async throws -> [Affaire] {
-        // Le corps gardé : les suites et la main s'y relisent au-dessus du plancher (#3853, #4056).
+        // Le corps gardé : les suites et la main s'y relisent un à un (#3853, #4056).
         let client = client(installation.adresse)
         let servie = try await appeler { try await CorpsServi.garder { try await client.getTickets() } }
         switch servie.sortie {

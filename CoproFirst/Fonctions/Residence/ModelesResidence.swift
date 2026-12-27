@@ -149,6 +149,9 @@ struct EtatReglement: Hashable, Sendable {
     var disponible: Bool
     var texteDisponible: Bool
     var lienReglement: String?
+    /// Ce que le serveur dit sous le champ de la question, dans la langue du compte (coprofirst#4131,
+    /// #830) ; `nil` : rien — l'app n'écrit pas cette phrase.
+    var avertissementQuestion: String?
 }
 
 /// Une question posée à l'assistant, et sa réponse (QuestionReglementRead).

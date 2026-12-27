@@ -240,7 +240,7 @@ func unAutreEmetteurNEnvoieRien(emetteur: String) async {
 
 @Test func uneInstallationTropAncienneNOuvreRien() async {
     var ancienne = residence
-    ancienne.versionContrat = VersionContrat.passkeys.description
+    ancienne.versionContrat = VersionContrat.plancher.description
     let serveur = ServeurParMethode([:])
     let navigateur = NavigateurDeTest.honnete()
     await #expect(throws: ErreurPasskey.impossible) { try await entrer(ancienne, serveur, navigateur) }
@@ -257,8 +257,8 @@ func unAutreEmetteurNEnvoieRien(emetteur: String) async {
         return PasskeysDeLApp.voie(installation, ios: ios)
     }
     #expect(voie() == .navigateur)
-    #expect(voie { $0.versionContrat = VersionContrat.passkeys.description } == .residenceAMettreAJour)
-    #expect(voie { $0.versionContrat = VersionContrat.plancher.description } == .aucune)
+    #expect(voie { $0.versionContrat = VersionContrat.plancher.description } == .residenceAMettreAJour)
+    #expect(voie { $0.versionContrat = nil } == .aucune, "contrat jamais lu : INCONNU")
     #expect(voie { $0.demonstration = true } == .aucune)
     #expect(voie { $0.demonstration = nil } == .aucune, "retenue avant #804, pas encore relue")
     #expect(voie(iOS(17, 3)) == .iosAMettreAJour)

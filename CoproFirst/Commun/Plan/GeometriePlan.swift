@@ -68,6 +68,16 @@ enum GeometriePlan {
         return zoomer(cadre, de: facteur, autour: centre, dans: cadre)
     }
 
+    /// La forme d'un lot demandé, vue d'assez près : environ un sixième de la largeur, jamais plus de
+    /// `zoomPlanOuverture` ; une forme déjà grande laisse le plan entier.
+    static func vueSur(_ points: [CGPoint], centre: CGPoint, dans cadre: CGRect) -> CGRect {
+        let abscisses = points.map(\.x), ordonnees = points.map(\.y)
+        let cote = max(
+            (abscisses.max() ?? 0) - (abscisses.min() ?? 0), (ordonnees.max() ?? 0) - (ordonnees.min() ?? 0))
+        let facteur = cote > 0 ? min(Mise.zoomPlanOuverture, cadre.width / (cote * 6)) : 1
+        return facteur > 1 ? zoomer(cadre, de: facteur, autour: centre, dans: cadre) : cadre
+    }
+
     /// La barre d'échelle, en mètres : la plus longue des longueurs rondes qui tient au tiers de la largeur.
     static func barreDEchelle(largeur: CGFloat) -> Int {
         [20, 10, 5, 2].first { CGFloat($0) <= largeur / 3 } ?? 1

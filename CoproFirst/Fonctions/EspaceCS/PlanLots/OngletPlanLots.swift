@@ -13,11 +13,7 @@ struct OngletPlanLots: OngletDePage {
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
     var body: some View {
-        if !contexte.installation.sert(.planDuConseil) {
-            OngletPlusTard(
-                titre: TextesPlanLots.plusTardTitre, texte: TextesPlanLots.plusTard, identifiant: "planLots.plusTard",
-                installation: contexte.installation)
-        } else if let service = contexte.service as? any ServicePlanLots, let fiches = contexte.serviceFiches {
+        if let service = contexte.service as? any ServicePlanLots, let fiches = contexte.serviceFiches {
             ListeEtFiche(selection: $choisie, memoire: "plan-lots") {
                 PlanLotsDuConseil(
                     service: service, installation: contexte.installation, actualisation: contexte.actualisation)
@@ -46,6 +42,7 @@ private struct PlanLotsDuConseil: View {
     @State private var vue = VueDuPlan.plan
     /// Le lot désigné depuis sa fiche : allumé avec ceux que la recherche trouve (`?lot=` du site).
     @State private var designe: Int?
+    @State private var aMontrer: Int?
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
 
@@ -79,6 +76,7 @@ private struct PlanLotsDuConseil: View {
         .onChange(of: parcours.porte.lotDuPlan, initial: true) { _, lot in
             guard let lot else { return }
             designe = lot
+            aMontrer = lot
             recherche = ""
             parcours.porte.lotDuPlan = nil
             montrerLeDesigne()
@@ -117,9 +115,10 @@ private struct PlanLotsDuConseil: View {
             PlanDesNiveaux(
                 service: service, installation: installation, niveaux: NiveauxDuPlan(niveaux: lu.niveaux),
                 residence: lu.residence, allumes: allumes,
-                suivis: NiveauxDuPlan.aSuivre(trouves: cherches, designe: designe), actualisation: actualisation)
+                suivis: NiveauxDuPlan.aSuivre(trouves: cherches, designe: designe), vise: designe,
+                actualisation: actualisation)
         } else {
-            CoupeDesLots(schema: lu.schema, allumes: allumes)
+            CoupeDesLots(schema: lu.schema, allumes: allumes, installation: installation, aMontrer: $aMontrer)
         }
     }
 

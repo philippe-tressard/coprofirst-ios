@@ -17,7 +17,7 @@ extension CaseDeLot {
     init(_ lu: Components.Schemas.CaseLot) {
         self.init(
             id: lu.id, numero: lu.numero, numeroUsage: lu.numeroUsage?.nulSiVide, libelleNature: lu.libelleNature,
-            nomCourant: lu.nomCourant?.nulSiVide, nom: lu.nomDuLot)
+            nomCourant: lu.nomCourant?.nulSiVide, nom: lu.nomDuLot, photos: lu.photos ?? [])
     }
 }
 
@@ -35,7 +35,7 @@ extension SchemaDeCoupe {
         }
         blocs += lu.sousSols.map { niveau in
             BlocDeCoupe(
-                id: "sous-sol.\(niveau.etage)", titre: niveau.libelle,
+                id: "sous-sol.\(niveau.etage)", titre: niveau.libelle, photos: niveau.photos ?? [],
                 rangees: niveau.circulations.map {
                     RangeeDeLots(
                         intitule: $0.libelle?.nulSiVide ?? TextesPlanLots.sansCirculation,

@@ -15,7 +15,7 @@ enum IssuePasskeySimulee: String, Sendable {
 }
 
 /// La connexion par passkey simulée : sans feuille du système ni requête, à la forme du
-/// service réel — la même porte de version, les mêmes erreurs.
+/// service réel — les mêmes erreurs.
 extension ServiceSimule {
     /// La règle RÉELLE, la résidence simulée inscrite aux droits — sauf `-passkey-par-navigateur`.
     func voieDeLaPasskey(_ installation: Installation) -> VoiePasskey {

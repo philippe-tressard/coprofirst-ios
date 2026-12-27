@@ -3,12 +3,12 @@
 
 import XCTest
 
-/// Rendre un lot, le retirer, commenter un bail (#820, coprofirst#4055), contre l'API simulée au contrat 4.18.0 : le
+/// Rendre un lot, le retirer, commenter un bail (#820, coprofirst#4055), contre l'API simulée : le
 /// geste joué, et l'état qui reste — la carte partie, le mot dans l'historique.
 final class RetourDeLotUITests: XCTestCase {
     @MainActor
-    private func ouvrir(_ compte: String, contrat: String = "4.18.0", jusqua: String) -> XCUIApplication {
-        let app = LancementCaptures.lancer(arguments: ["-compte", compte, "-contrat", contrat, "-avis-durable"])
+    private func ouvrir(_ compte: String, jusqua: String) -> XCUIApplication {
+        let app = LancementCaptures.lancer(arguments: ["-compte", compte, "-avis-durable"])
         let page = app.elementAcces("onglet.lots")
         app.toucher(app.tabBars.firstMatch.buttons["Accès"], jusqua: page)
         XCTAssertTrue(app.elementAcces(jusqua).apparait())
@@ -81,13 +81,5 @@ final class RetourDeLotUITests: XCTestCase {
         app.deplier(rendus)
         XCTAssertTrue(app.elementDisant("bail.geste", "Lot retiré au locataire").apparait())
         LancementCaptures.capturer("retour-8-archives")
-    }
-
-    /// Sous le contrat 4.18.0, la page reste celle d'avant.
-    @MainActor
-    func testSousLaPorteAucunGeste() throws {
-        let app = ouvrir("locataire", contrat: "4.5.0", jusqua: "bail.gestes.3")
-        XCTAssertFalse(app.elementAcces("bail.commenter.3").exists)
-        XCTAssertFalse(app.elementAcces("lot.rendre.refus.15").exists)
     }
 }

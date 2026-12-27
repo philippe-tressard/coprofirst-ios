@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN. -->
-<!-- Source : philippe-tressard/coprofirst v4.5.0 (commit a5eb984788c2c9813f3bdf3cf998c069c5eaea19), front/src/lib/icones-svg.json (activity). -->
+<!-- Source : philippe-tressard/coprofirst v4.44.0 (commit 94624c6741391b661a945b75d62660a85d4fce84), front/src/lib/icones-svg.json (activity). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#000000"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>

@@ -127,11 +127,10 @@ extension ServiceSimule: ServiceHistoriqueDuBail {
     /// le bail 5 n'a que ses remises — aucune tant que rien n'a bougé ; au bailleur, elles précèdent ses gestes (#770).
     func historiqueDuBail(_ bail: Int, vuPar lecteur: LecteurDesBaux, dans installation: Installation) async throws
         -> [GesteDuBail] {
-        try await repondreAuHistorique(installation)
+        try await repondreAuHistorique()
         // Les commentaires et le retour du lot (#820) sont les plus récents.
         return try (retours.gestes[bail] ?? []) + gestesServis(bail, vuPar: lecteur)
     }
-
     private func gestesServis(_ bail: Int, vuPar lecteur: LecteurDesBaux) throws -> [GesteDuBail] {
         switch (lecteur, bail) {
         case (.conseil, 5): return try remises(bail)
@@ -153,20 +152,19 @@ extension ServiceSimule: ServiceHistoriqueDuBail {
 
     func bauxSupprimes(vusPar lecteur: LecteurDesBaux, dans installation: Installation) async throws
         -> [BailSupprime] {
-        try await repondreAuHistorique(installation)
+        try await repondreAuHistorique()
         return lecteur == .locataire ? [] : try FixturesHistoriqueDuBail.supprimesLus()
     }
 
     func mesLocations(_ installation: Installation) async throws -> [Location] {
-        try await repondreAuHistorique(installation)
+        try await repondreAuHistorique()
         guard DroitsOnglet(profil: profilSimule).locataire else { return [] }
         let rendus = try retours.rendus
         return try FixturesHistoriqueDuBail.locationsLues().map { rendus.contains($0.lot.id) ? $0.rendue : $0 }
     }
 
-    private func repondreAuHistorique(_ installation: Installation) async throws {
+    private func repondreAuHistorique() async throws {
         try await Task.sleep(for: .milliseconds(250))
-        guard installation.sert(.historiqueDuBail) else { throw ErreurService.depuisLecture(404) }
     }
 }
 #endif

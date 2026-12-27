@@ -5,10 +5,9 @@ import XCTest
 
 /// La proposition de reclassement d'un dossier Bug (#717, coprofirst#3733) : l'encart sous la
 /// carte, chaque bouton confirmé, l'encart retiré une fois décidé — contre l'API simulée, dont
-/// le dossier Bug 47 reçoit la proposition. La résidence sert le contrat 3.17.0 (`-contrat`) :
-/// la porte du reclassement y est ouverte. Captures : `LancementCaptures`.
+/// le dossier Bug 47 reçoit la proposition. Captures : `LancementCaptures`.
 final class ReclassementUITests: XCTestCase {
-    private static let lancement = ["-lien", "https://tilleuls.example.com/tickets/47", "-contrat", "3.17.0"]
+    private static let lancement = ["-lien", "https://tilleuls.example.com/tickets/47"]
 
     @MainActor
     func testReclasserLeDossierRetireLEncart() throws {
@@ -47,11 +46,4 @@ final class ReclassementUITests: XCTestCase {
         XCTAssertTrue(encart.disparait(), "gardé privé, l'encart s'en va")
     }
 
-    /// Une résidence qui ne sert pas la route (au plancher) : aucun encart.
-    @MainActor
-    func testSousLaPorteAucunEncart() throws {
-        let app = LancementCaptures.lancer(arguments: ["-lien", "https://tilleuls.example.com/tickets/47"])
-        XCTAssertTrue(app.attendreDetailAffaire("A-0047"))
-        XCTAssertFalse(app.elementAcces("reclassement.encart").exists)
-    }
 }

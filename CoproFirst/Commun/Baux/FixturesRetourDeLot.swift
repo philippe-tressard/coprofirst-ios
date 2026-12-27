@@ -110,13 +110,13 @@ extension ServiceSimule: ServiceRetourDeLot {
     var retours: RetoursSimules { get throws { try modifierSimule(depuis: RetoursSimules.init) { $0 } } }
 
     func lotsARendre(_ installation: Installation) async throws -> [LotARendre] {
-        try await repondreAuRetour(installation)
+        try await repondreAuRetour()
         guard DroitsOnglet(profil: profilSimule).locataire else { return [] }
         return try retours.aRendre
     }
 
     func rendre(lot: Int, motif: MotifDuRetour, commentaire: String?, dans installation: Installation) async throws {
-        try await repondreAuRetour(installation)
+        try await repondreAuRetour()
         let loues = try FixturesAcces.lots(FixturesRetourDeLot.loueSansBail)
         let bail = try FixturesHistoriqueDuBail.locationsLues().first { $0.lot.id == lot && $0.bail.enCours }?.id
         try modifierSimule(depuis: RetoursSimules.init) { retours in
@@ -138,12 +138,12 @@ extension ServiceSimule: ServiceRetourDeLot {
     }
 
     func locatairesSansBail(_ installation: Installation) async throws -> [LocataireSansBail] {
-        try await repondreAuRetour(installation)
+        try await repondreAuRetour()
         return try retours.sansBail
     }
 
     func retirer(_ locataire: LocataireSansBail, commentaire: String?, dans installation: Installation) async throws {
-        try await repondreAuRetour(installation)
+        try await repondreAuRetour()
         try modifierSimule(depuis: RetoursSimules.init) { retours in
             guard retours.sansBail.contains(locataire) else {
                 throw ErreurService.refus(.init(phrase: "Locataire introuvable"))
@@ -159,7 +159,7 @@ extension ServiceSimule: ServiceRetourDeLot {
 
     func commenter(bail: Int, _ commentaire: String, par lecteur: LecteurDesBaux, dans installation: Installation)
         async throws {
-        try await repondreAuRetour(installation)
+        try await repondreAuRetour()
         guard !commentaire.isEmpty else { throw ErreurService.inattendue(422) }
         try modifierSimule(depuis: RetoursSimules.init) { retours in
             retours.gestes[bail, default: []].insert(
@@ -168,13 +168,12 @@ extension ServiceSimule: ServiceRetourDeLot {
     }
 
     func lotsRendus(vusPar lecteur: LecteurDesBaux, dans installation: Installation) async throws -> [LotRendu] {
-        try await repondreAuRetour(installation)
+        try await repondreAuRetour()
         return try lecteur == .locataire ? retours.lotsDuLocataire : retours.lotsDuBailleur
     }
 
-    private func repondreAuRetour(_ installation: Installation) async throws {
+    private func repondreAuRetour() async throws {
         try await Task.sleep(for: .milliseconds(250))
-        guard installation.sert(.retourDeLot) else { throw ErreurService.depuisLecture(404) }
     }
 }
 #endif

@@ -5,9 +5,7 @@ import Foundation
 
 /// Ce qu'Espace CS › Baux demande au serveur (#744 ; dans Mes lots avant coprofirst#3918) : tous les
 /// baux, puis enregistrer le locataire qui emménage, corriger ou terminer un bail, qu'il ait un
-/// bailleur inscrit ou non (#723, coprofirst#3778). Les routes sont servies au contrat 3.19.0
-/// (v4.9.0), au-dessus du plancher : `VersionContrat.arrivants` ouvre la porte (`LectureBauxCS`) —
-/// le serveur reste le juge (`require_cs_or_admin`).
+/// bailleur inscrit ou non (#723, coprofirst#3778) — le serveur reste le juge (`require_cs_or_admin`).
 ///
 /// Réalisé par `ServiceAPI` et `ServiceSimule`, dans ce dossier.
 protocol ServiceArrivants: Sendable {
@@ -20,8 +18,9 @@ protocol ServiceArrivants: Sendable {
     /// PATCH /bailleur/arrivants/{bail_id} : corriger UN bail (`corriger(_:_:parmi:dans:)` pour la personne).
     func corriger(bail: Int, _ envoyee: CorrectionBail.Envoyee, dans installation: Installation) async throws
     /// POST /bailleur/arrivants/{bail_id}/terminer : `jour` (AAAA-MM-JJ), sinon le serveur prend aujourd'hui.
-    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws
-    /// POST /bailleur/arrivants/{bail_id}/bienvenue (porte `VersionContrat.bienvenue`) : publier le message de
+    /// Rend le bail : une date à venir le laisse en cours (coprofirst#4132).
+    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws -> Bail
+    /// POST /bailleur/arrivants/{bail_id}/bienvenue : publier le message de
     /// bienvenue de la PERSONNE du bail, une fois. Rend s'il part au groupe : la case cochée n'est pas l'envoi.
     func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool
 }
@@ -45,20 +44,6 @@ extension ServiceArrivants {
         }
     }
 
-    /// Enregistrer un arrivant dont personne ne connaît la date d'entrée (contrat 3.41.0, coprofirst#3956, #756) :
-    /// la création du plancher l'exige, elle part donc à la date du jour, que la correction efface aussitôt. Un
-    /// échec de la seconde ne redemande pas la première (un bail de plus) : la phrase dit ce qui reste à faire.
-    func accueillirAuLot(_ saisie: SaisieArrivant, dans installation: Installation) async throws -> PhraseAvis {
-        let crees = try await enregistrer(saisie, dans: installation)
-        do {
-            for bail in crees where !saisie.entreeConnue {
-                try await corriger(bail: bail.id, .init(report: nil, entree: .inconnue), dans: installation)
-            }
-            return PhraseAvis(texte: TextesArrivants.crees(crees.count))
-        } catch {
-            return PhraseAvis(texte: TextesArrivants.creeAuJour, ton: .warning)
-        }
-    }
 }
 
 extension Parcours {
@@ -77,7 +62,7 @@ struct SaisieArrivant: Hashable, Sendable {
     var courriel = ""
     var telephone = ""
     var entree = Date.now
-    /// Faux : personne ne connaît la date (#756) ; `entree` porte alors le jour, que la création exige.
+    /// Faux : personne ne connaît la date (#756), elle ne part pas.
     var entreeConnue = true
     var avecSortiePrevue = false
     var sortiePrevue = Date.now
@@ -89,7 +74,7 @@ struct SaisieArrivant: Hashable, Sendable {
     var envoye: Envoye {
         Envoye(
             lotIds: lotIds.sorted(), prenom: prenom.nulSiVide, nom: nom.nulSiVide, courriel: courriel.nulSiVide,
-            telephone: telephone.nulSiVide, entree: FormatsDuSite.jourISO(entreeConnue ? entree : .now),
+            telephone: telephone.nulSiVide, entree: entreeConnue ? FormatsDuSite.jourISO(entree) : nil,
             sortiePrevue: avecSortiePrevue ? FormatsDuSite.jourISO(sortiePrevue) : nil)
     }
 
@@ -99,7 +84,7 @@ struct SaisieArrivant: Hashable, Sendable {
         let nom: String?
         let courriel: String?
         let telephone: String?
-        let entree: String
+        let entree: String?
         let sortiePrevue: String?
     }
 }

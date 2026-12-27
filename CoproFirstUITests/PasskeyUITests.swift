@@ -4,13 +4,11 @@
 import XCTest
 
 /// La connexion par passkey (#725), contre l'API simulée : la feuille d'iOS n'est pas pilotée,
-/// l'appareil simulé dit ce qu'il en fait (`-passkey`). La résidence sert le contrat 3.20.0
-/// (`-contrat`) : la porte de la passkey y est ouverte. Captures : `LancementCaptures`.
+/// l'appareil simulé dit ce qu'il en fait (`-passkey`). Captures : `LancementCaptures`.
 final class PasskeyUITests: XCTestCase {
     @MainActor
-    private static func lancer(_ issue: String, contrat: String? = "3.20.0") -> XCUIApplication {
-        LancementCaptures.lancer(
-            ecran: "connexion", arguments: ["-passkey", issue] + (contrat.map { ["-contrat", $0] } ?? []))
+    private static func lancer(_ issue: String) -> XCUIApplication {
+        LancementCaptures.lancer(ecran: "connexion", arguments: ["-passkey", issue])
     }
 
     /// Aucune adresse à saisir : la passkey ouvre la résidence, sans confirmation d'hôte —
@@ -49,14 +47,6 @@ final class PasskeyUITests: XCTestCase {
         XCTAssertFalse(app.elementAcces("connexion.passkey.echec").sonde(), "aucune phrase d'échec")
     }
 
-    /// Une résidence qui ne sert pas la connexion par passkey (au plancher) : aucun bouton.
-    @MainActor
-    func testSousLaPorteAucunBouton() throws {
-        let app = Self.lancer("reussie", contrat: nil)
-        XCTAssertTrue(app.elementAcces("connexion.valider").apparait(), "l'écran est posé")
-        XCTAssertFalse(app.elementAcces("connexion.passkey").sonde(), "pas de passkey sous la porte")
-    }
-
     /// Le mot de passe seul d'un administrateur qui a sa passkey : la phrase du serveur, qui
     /// mène au bouton de la passkey, juste dessous.
     @MainActor
@@ -78,7 +68,7 @@ final class PasskeyUITests: XCTestCase {
     /// Profil › Sécurité (#814) : « Passkeys » mène au site, où elles s'enregistrent.
     @MainActor
     func testLeProfilMeneAuSitePourSesPasskeys() throws {
-        let app = LancementCaptures.lancer(arguments: ["-passkey", "reussie", "-contrat", "3.20.0"])
+        let app = LancementCaptures.lancer(arguments: ["-passkey", "reussie"])
         app.ouvrirLeProfil()
         let ligne = app.elementAcces("profil.passkeys")
         XCTAssertTrue(app.amener(ligne), "la résidence offre les passkeys : la ligne paraît")

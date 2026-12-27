@@ -40,7 +40,6 @@ enum TextesAcces {
     static var questionsLocationSurLeSite: String {
         Langue.texte("Les questions sur votre location se répondent sur le site de la résidence.")
     }
-    static var proprietaire: String { Langue.texte("🏢 Propriétaire :") }
     // Ses baux, par propriétaire (`LotsLocataire`, contrat 4.5.0, #767)
     static var votreProprietaire: String { Langue.texte("Votre propriétaire") }
     static var proprietaireSansCompte: String { Langue.texte("Propriétaire sans compte") }
@@ -133,6 +132,10 @@ enum TextesAcces {
     static var nonRenseignee: String { Langue.texte("non renseignée") }
     static var sortiePrevue: String { Langue.texte("Sortie prévue :") }
     static var sortieReelle: String { Langue.texte("Sortie réelle :") }
+    static var sortieEnregistree: String { Langue.texte("Sortie enregistrée :") }
+    static func jourInclus(_ jour: String) -> String { Langue.texte("\(jour) inclus") }
+    static var annulerSortie: String { Langue.texte("Annuler la sortie") }
+    static var sortieAnnulee: String { Langue.texte("Sortie annulée") }
     static func inventaire(_ n: Int) -> String {
         n == 1 ? Langue.texte("Inventaire (1 objet)") : Langue.texte("Inventaire (\(String(n)) objets)")
     }
