@@ -188,12 +188,14 @@ Apple TV :
 • Elle se parcourt à la télécommande : un clic ouvre un élément en entier ; la barre du haut mène aux Alertes, au Fil, à la Communauté et aux Réglages.
 ```
 
-- **1.5** (build 10, #829) — **en préparation** : ni archivée, ni envoyée, chacun de ces gestes attend l'accord écrit
-  de Philippe, et la soumission un autre. Deux builds envoyés à TestFlight ne se soumettent pas : le 8 (`880d1b06`,
+- **1.5** (build 11, #829) — **en préparation** : l'envoi du 11 à TestFlight interne a l'accord écrit de Philippe
+  (27/12/2026, une fois ses contrôles verts) ; la soumission en attend un autre. Deux builds envoyés à TestFlight ne se soumettent pas : le 8 (`880d1b06`,
   26/12), où la cloche coupait un titre et la barre du Fil le logement (#834) ; le 9 (`ae1f3031`, 27/12), où la liste
-  des Dossiers coupait des mots (#839). Le 10 part de `main`, au plancher v4.44.0 (contrat 4.19.0 : la déclaration
+  des Dossiers coupait des mots (#839). Le 10 (`ad5f1acb`, 27/12), archivé, n'a jamais été envoyé : le menu de
+  l'iPhone Duo ouvert y prenait une seconde colonne à côté de l'heure (#852). Le 11 part de `main`, au plancher v4.44.0 (contrat 4.19.0 : la déclaration
   coprofirst se fait à ce plancher, plus à v4.5.0) ; il porte aussi la sortie à venir d'un bail (#832), les photos du
-  plan des lots (#747) et la case courriel du Profil (#831), à essayer.
+  plan des lots (#747), la case courriel du Profil (#831), l'arrivée ou l'achat déclaré (#837) et la cloche par jour
+  (#838), à essayer.
   iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui garde la 1.4 (`SANS_TV` de `verifier_publication.py`). La première qui affiche une actualité ⚡ hors
   de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne, une vraie
   alerte ⚡. La connexion par le navigateur (#804) y est, **sans être annoncée ni essayée** : elle ne se
@@ -214,6 +216,8 @@ Nouveautés de la 1.5, en français (l'anglais : `fiche-anglaise.md`) — iPhone
 • Dossiers et Fil : qui a la main, et le nombre de suites, sur chaque carte.
 • Demander l'accès : le formulaire de votre résidence s'ouvre dans l'app.
 • Conseil syndical : les fiches des personnes et des lots, les baux et l'arrivée d'un locataire.
+• Profil : dites que vous venez d'emménager ou d'acheter, si vous le souhaitez ; le conseil syndical prépare votre arrivée.
+• iPhone Duo ouvert : le menu passe sous l'heure, et la page gagne en largeur.
 • Meilleure lecture en très grand texte et en thème sombre, et de nombreuses corrections.
 ```
 
