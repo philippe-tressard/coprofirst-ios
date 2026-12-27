@@ -170,6 +170,32 @@ private func objet(_ octets: Data?) throws -> [String: Any] {
         lue.emmenage = false
         #expect(!lue.aReglerSansBien, "deux « non » n'ont rien à régler")
     }
+
+    @Test func laReponseRegleLaCaseNouvelArrivant() {
+        let oui = ArriveeDeclaree(renseignee: true, emmenage: true)
+        let non = ArriveeDeclaree(renseignee: true, emmenage: false)
+        var arrivant = CaseNouvelArrivant()
+        arrivant.suivre(oui, apres: nil)
+        #expect(arrivant.cochee, "« J'emménage » coche la case")
+        arrivant.suivre(non, apres: oui)
+        #expect(!arrivant.cochee, "complétée en « non », la réponse la décoche")
+
+        arrivant.suivre(oui, apres: non)
+        arrivant.cochee = false
+        arrivant.suivre(ArriveeDeclaree(renseignee: true, emmenage: true, achat: true), apres: oui)
+        #expect(!arrivant.cochee, "la même réponse relue ne recoche pas la case décochée")
+    }
+
+    /// Le conseil n'attend pas la fin de la lecture : la réponse lue après coup ne défait pas son choix.
+    @Test func laPremiereLectureNeDefaitPasLeChoixDuConseil() {
+        for (choix, reponse) in [(true, false), (false, true)] {
+            var arrivant = CaseNouvelArrivant()
+            arrivant.cochee = true
+            arrivant.cochee = choix
+            arrivant.suivre(ArriveeDeclaree(renseignee: true, emmenage: reponse), apres: nil)
+            #expect(arrivant.cochee == choix, "choisi \(choix), répondu \(reponse)")
+        }
+    }
 }
 
 @Suite struct ServiceArriveeTests {

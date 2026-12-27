@@ -18,7 +18,7 @@ struct ValidationCompteFeuille: View {
     let fait: (PhraseAvis?) -> Void
     /// `nil` : la résidence ne sert pas la déclaration, ou ce profil n'a pas de question.
     @State private var arrivee: ArriveeDuCompte?
-    @State private var nouvelArrivant = false
+    @State private var nouvelArrivant = CaseNouvelArrivant()
     @State private var accueil = AccueilArrivant()
     @State private var envoi = false
     @State private var erreur: String?
@@ -39,7 +39,7 @@ struct ValidationCompteFeuille: View {
     var body: some View {
         FeuilleDeSaisie(titre: compte.nomAffiche, erreur: erreur) {
             Section {
-                Toggle(isOn: $nouvelArrivant.animation(.snappy)) {
+                Toggle(isOn: $nouvelArrivant.cochee.animation(.snappy)) {
                     Label(TextesComptesCS.nouvelArrivant, systemImage: "house")
                         .font(.headline)
                 }
@@ -49,7 +49,7 @@ struct ValidationCompteFeuille: View {
                 let miseEnGarde = Text(TextesComptesCS.nouvelArrivantMiseEnGarde).italic()
                 Text("\(TextesComptesCS.nouvelArrivantAide) \(miseEnGarde)")
             }
-            if nouvelArrivant {
+            if nouvelArrivant.cochee {
                 Section {
                     LabeledContent(TextesComptesCS.batimentLogement) {
                         TextField(TextesComptesCS.batimentIndication, text: $accueil.batiment)
@@ -81,8 +81,8 @@ struct ValidationCompteFeuille: View {
         }
         .disabled(envoi)
         .task { await arrivee?.lire() }
-        .onChange(of: arrivee?.lue?.emmenage) { _, emmenage in
-            withAnimation(.snappy) { nouvelArrivant = emmenage == true }
+        .onChange(of: arrivee?.lue) { avant, lue in
+            withAnimation(.snappy) { nouvelArrivant.suivre(lue, apres: avant) }
         }
     }
 
@@ -96,7 +96,7 @@ struct ValidationCompteFeuille: View {
         envoi = true
         defer { envoi = false }
         do {
-            fait(try await valider(nouvelArrivant ? accueil : nil, rattacher))
+            fait(try await valider(nouvelArrivant.cochee ? accueil : nil, rattacher))
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
