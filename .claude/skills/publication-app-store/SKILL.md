@@ -209,6 +209,7 @@ Nouveautés de la 1.5, en français (l'anglais : `fiche-anglaise.md`) — iPhone
 • Connexion avec une passkey dans l'app, si votre résidence la propose.
 • Mes lots & accès : « Ma fiche » et son PDF, et « Où se trouve mon lot » sur le plan de l'étage.
 • Baux : le locataire rend un lot, le bailleur retire un locataire sans bail ; chacun commente un bail et en lit l'historique.
+• Baux : une sortie enregistrée à l'avance laisse le bail en cours jusqu'au jour dit, et peut s'annuler.
 • Un badge peut être confié à une personne extérieure ; le bailleur remet et reprend les badges de chaque bail.
 • Dossiers et Fil : qui a la main, et le nombre de suites, sur chaque carte.
 • Demander l'accès : le formulaire de votre résidence s'ouvre dans l'app.
