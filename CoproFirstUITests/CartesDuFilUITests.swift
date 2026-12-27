@@ -146,7 +146,8 @@ final class CartesDuFilUITests: XCTestCase {
         XCTAssertTrue(app.amener(titre))
         let fenetre = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
         Attente.repeter(auPlus: 6, tantQue: titre.frame.midY >= barre.frame.maxY) {
-            let ecart = titre.frame.midY - barre.frame.maxY + 14
+            // Borné : le doigt part de la feuille, sur l'iPhone aussi, où le titre est au bas de l'écran.
+            let ecart = min(titre.frame.midY - barre.frame.maxY + 14, app.frame.height * 0.3)
             let depart = fenetre.withOffset(CGVector(dx: barre.frame.midX, dy: barre.frame.maxY + ecart + 40))
             depart.press(
                 forDuration: 0.05, thenDragTo: depart.withOffset(CGVector(dx: 0, dy: -ecart)),
