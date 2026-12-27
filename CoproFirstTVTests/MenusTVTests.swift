@@ -75,14 +75,15 @@ private func element(_ numero: Int, type: String, il heures: Double, maintenant:
 
 // MARK: - Le menu Alertes
 
-/// Les deux sections de la cloche et sa date, la règle de l'iPhone et du site : les 24 dernières
-/// heures, l'heure seule ; au-delà, la date courte.
+/// Les sections de la cloche et sa date, la règle de l'iPhone et du site : au jour de Paris,
+/// l'heure seule aujourd'hui et hier ; avant, la date courte.
 @Test func lesAlertesSeRangentCommeLaCloche() throws {
     let maintenant = Date.now
     let cloche = try FilSimule.fil().cloche
     let sections = NotificationRecue.sections(cloche, maintenant: maintenant)
     #expect(sections.aujourdhui.map(\.id) == [5, 4])
-    #expect(sections.anciennes.map(\.id) == [3, 2])
+    #expect(sections.hier.map(\.id) == [3])
+    #expect(sections.anciennes.map(\.id) == [2])
     let recente = try #require(cloche.first)
     #expect(recente.quand(maintenant: maintenant) == FormatsDuSite.heure(recente.creeLe))
     let ancienne = try #require(cloche.last)

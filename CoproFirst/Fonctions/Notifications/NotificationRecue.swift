@@ -36,19 +36,27 @@ extension NotificationRecue {
             lien: notification.lien)
     }
 
-    /// Les deux sections du site : « Aujourd'hui », ce sont les 24 DERNIÈRES HEURES
-    /// (`notifications/+page.svelte`, fenêtre glissante), pas le jour du calendrier. La cloche de
-    /// l'iPhone et le menu Alertes de l'Apple TV (#582) les lisent ici.
-    static func sections(
-        _ liste: [NotificationRecue], maintenant: Date = .now
-    ) -> (aujourdhui: [NotificationRecue], anciennes: [NotificationRecue]) {
-        let seuil = maintenant.addingTimeInterval(-24 * 3600)
-        return (liste.filter { $0.creeLe >= seuil }, liste.filter { $0.creeLe < seuil })
+    /// Les trois sections de la cloche, au jour de PARIS comme le Fil (#838, coprofirst#4173) ;
+    /// une date un peu en avance sur l'appareil reste d'aujourd'hui. La cloche de l'iPhone et le
+    /// menu Alertes de l'Apple TV (#582) les lisent ici.
+    static func sections(_ liste: [NotificationRecue], maintenant: Date = .now) -> SectionsDeCloche {
+        let ages = liste.map { (alerte: $0, age: Chronologie.joursDepuis($0.creeLe, maintenant: maintenant)) }
+        return SectionsDeCloche(
+            aujourdhui: ages.filter { $0.age <= 0 }.map(\.alerte),
+            hier: ages.filter { $0.age == 1 }.map(\.alerte),
+            anciennes: ages.filter { $0.age > 1 }.map(\.alerte))
     }
 
-    /// Dans les 24 heures, l'heure seule ; au-delà, la date courte — comme le site.
+    /// Aujourd'hui et hier, l'heure seule ; avant, la date courte.
     func quand(maintenant: Date = .now) -> String {
-        creeLe > maintenant.addingTimeInterval(-24 * 3600)
+        Chronologie.joursDepuis(creeLe, maintenant: maintenant) <= 1
             ? FormatsDuSite.heure(creeLe) : FormatsDuSite.dateCourte(creeLe)
     }
+}
+
+/// La cloche rangée par jour ; une section vide ne s'affiche pas.
+struct SectionsDeCloche {
+    let aujourdhui: [NotificationRecue]
+    let hier: [NotificationRecue]
+    let anciennes: [NotificationRecue]
 }
