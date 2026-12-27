@@ -19,13 +19,17 @@ struct AProposView: View {
             Section { marque }.listRowBackground(palette.surface)
             Section("Informations légales") {
                 NavigationLink {
-                    PageLegaleView(titre: TextesDuPied.mentions.libelle, html: lu?.mentionsLegales, logicielLibre: true)
+                    PageLegaleView(
+                        titre: TextesDuPied.mentions.libelle, cle: .mentions, servi: lu?.mentionsLegales,
+                        installation: installation, logicielLibre: true)
                 } label: {
                     Label(TextesDuPied.mentions.libelle, systemImage: "building.columns")
                 }
                 .accessibilityIdentifier("a-propos.mentions")
                 NavigationLink {
-                    PageLegaleView(titre: TextesDuPied.confidentialite.libelle, html: lu?.confidentialite)
+                    PageLegaleView(
+                        titre: TextesDuPied.confidentialite.libelle, cle: .confidentialite, servi: lu?.confidentialite,
+                        installation: installation)
                 } label: {
                     Label(TextesDuPied.confidentialite.libelle, systemImage: "hand.raised")
                 }
@@ -113,7 +117,7 @@ struct AProposView: View {
 
     private func charger() async {
         do {
-            let reponse = try await parcours.serviceAPropos.aPropos(installation)
+            let reponse = try await parcours.serviceAPropos.aPropos(installation, langue: Langue.courante.rawValue)
             withAnimation(.snappy) {
                 lu = reponse
                 erreur = nil
@@ -121,50 +125,5 @@ struct AProposView: View {
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error) }
         }
-    }
-}
-
-/// Un texte légal de la résidence (`PageLegale.svelte`) : le HTML servi, rendu en texte
-/// riche. Les mentions légales finissent, comme sur le site, par « Logiciel libre ».
-struct PageLegaleView: View {
-    let titre: String
-    let html: String?
-    var logicielLibre = false
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if let html, case let texte = TexteRiche(html: html), !texte.vide {
-                    texte.font(.body).foregroundStyle(palette.text).tint(palette.primary).textSelection(.enabled)
-                } else {
-                    Text("La résidence n'a pas encore publié ce texte.")
-                        .font(.body).foregroundStyle(palette.textMuted)
-                }
-                if logicielLibre {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(TextesDuPied.source.libelle).font(.titre(.title3)).foregroundStyle(palette.text)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(
-                            (try? AttributedString(
-                                markdown: Langue.texte(
-                                    """
-                                    Ce site et cette app reposent sur **\(TextesDuPied.nomPlateforme)**, distribué \
-                                    sous la [\(TextesDuPied.licenceNom)](\(TextesDuPied.licenceURL)) \
-                                    (\(TextesDuPied.licenceSPDX)) : chacun peut l'utiliser, l'étudier, le modifier \
-                                    et le redistribuer, à condition de publier ses modifications sous la même \
-                                    licence. Le code est sur [GitHub](\(TextesDuPied.depotSource)).
-                                    """))) ?? AttributedString(TextesDuPied.licenceNom)
-                        )
-                        .font(.body).foregroundStyle(palette.text).tint(palette.primary)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Mise.marge)
-        }
-        .background(palette.bg)
-        .navigationTitle(titre)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -92,7 +92,7 @@ def vocabulaire_retire(cles) -> list[str]:
 PHRASE_COUPEE = re.compile(r'\*\*\\\([^"\n]*?\)\*\*[^"\n\\]*\\\(|\\\([^"\n]*?\)[^"\n\\*]*\*\*\\\(')
 
 #: Les littéraux affichés hors d'une position traduite, au plus — il ne fait que DESCENDRE.
-PLAFOND_LITTERAUX = 6
+PLAFOND_LITTERAUX = 4
 
 #: Les fichiers de données simulées et d'aperçus : ce qu'une copropriété aurait saisi.
 SIMULATION = re.compile(r"(Fixtures|Simule|Simulee|Apercus?|LancementSimule|ApercusDeSaisie)[^/]*\.swift$")
