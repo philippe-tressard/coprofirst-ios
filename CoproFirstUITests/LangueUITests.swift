@@ -34,6 +34,11 @@ final class LangueUITests: XCTestCase {
 
         app.toucher(choix.buttons["English"])
         XCTAssertTrue(app.navigationBars["Profile"].apparait(), "l'anglais s'applique sans relancer")
+        // (#854) Le texte des droits, en anglais, sous l'avis que le français fait foi.
+        let avis = app.elementAcces("profil.droits.avis")
+        XCTAssertTrue(app.amener(avis, essais: 20), "l'avis de traduction")
+        XCTAssertTrue(app.elementAcces("profil.droits").label.hasPrefix("Under the GDPR"))
+        LancementCaptures.capturer("profil-droits-en")
         // La langue s'applique en reconstruisant l'app depuis sa racine (`langueAppliquee`) : la
         // page reprend en haut, la section revient sous le pli.
         XCTAssertTrue(app.amener(choix), "la section Langue, en anglais")

@@ -265,19 +265,23 @@ private struct SectionDroits: View {
 
     var body: some View {
         Section {
-            Text("""
-                Conformément au RGPD, vous pouvez exercer vos droits d'accès, rectification, portabilité \
-                et effacement en contactant le responsable de traitement à l'adresse indiquée dans la \
-                politique de confidentialité.
-                """)
+            Text(TextesDroits.droits())
                 .font(.footnote)
                 .foregroundStyle(palette.textMuted)
+                .accessibilityIdentifier("profil.droits")
+            if let avis = TextesDroits.avisDeTraduction() {
+                Text(avis).font(.caption).italic().foregroundStyle(palette.textMuted)
+                    .accessibilityIdentifier("profil.droits.avis")
+            }
             Link(
                 "Politique de confidentialité",
                 destination: CheminDuSite.adresse(
                     chemin: CheminDuSite.politiqueDeConfidentialite, sur: installation.adresse))
             Toggle("Refuser la collecte de statistiques de navigation", isOn: refus)
                 .gesteEnLigne()
+            Text(TextesDroits.noteStatistiques())
+                .font(.footnote)
+                .foregroundStyle(palette.textMuted)
             if let export {
                 ShareLink(item: export) { Label("Partager l'export", systemImage: "square.and.arrow.up") }
             } else {

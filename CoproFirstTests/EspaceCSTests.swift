@@ -41,7 +41,7 @@ private let toutes = PagesParDefaut.toutes
     for id in OngletsEspaceCS.ecrans.keys {
         #expect(duSite.contains(id), "« \(id) » : inconnu de la page espace-cs")
     }
-    #expect(OngletsEspaceCS.ecrans["validations"] == OngletComptesCS.self)
+    #expect(OngletsEspaceCS.ecrans["validations"] == OngletValidationsCS.self)
     #expect(OngletsEspaceCS.ecrans["badges"] == OngletBadgesCS.self)
     #expect(OngletsEspaceCS.ecrans["annuaire"] == OngletAnnuaireCS.self)
     #expect(OngletsEspaceCS.ecrans["fiches"] == OngletFiches.self)
@@ -62,7 +62,7 @@ private let toutes = PagesParDefaut.toutes
     // Ceux qui promettent un geste laissé au site se taisent, d'UNE table (#358, #355, #402) ;
     // qu'un tu serve encore, `scripts/verifier-descriptifs.py` le juge.
     let tus = DescriptifsRelus.tus.keys.filter { $0.hasPrefix("espace-cs.") }.map { String($0.dropFirst(10)) }
-    #expect(Set(tus) == ["reporting", "badges", "annonces-hall", "baux"])
+    #expect(Set(tus) == ["reporting", "badges", "annonces-hall"])
     for tu in tus { #expect(EspaceCSView.descriptifs[tu] == nil, "« \(tu) » : affiché malgré DescriptifsRelus") }
     #expect(EspaceCSView.descriptifs.count == TablesEspaceCS.descriptifs.count - tus.count)
     #expect(TablesEspaceCS.civilites.first == AnnuaireCS.civiliteParDefaut)
