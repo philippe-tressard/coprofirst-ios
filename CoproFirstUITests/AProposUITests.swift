@@ -5,6 +5,17 @@ import XCTest
 
 /// « À propos » : les pages légales dans la langue de l'interface (#854).
 final class AProposUITests: XCTestCase {
+    /// En français, le texte qui fait foi se lit seul : ni avis ni lien.
+    @MainActor
+    func testEnFrancaisLaPageSeLitSansAvis() throws {
+        let app = LancementCaptures.lancer()
+        app.ouvrirDansPlus("À propos", jusqua: app.elementAcces("a-propos.mention"))
+        app.toucher(app.elementAcces("a-propos.mentions"), jusqua: app.elementAcces("a-propos.texte-legal"))
+        XCTAssertTrue(app.libelleAcces("Éditeur").exists, "le texte de la résidence")
+        XCTAssertFalse(app.elementAcces("a-propos.avis-langue").exists)
+        XCTAssertFalse(app.elementAcces("a-propos.version-qui-fait-foi").exists)
+    }
+
     /// En anglais : une traduction publiée se lit sous l'avis servi, dont le lien montre ici la
     /// version qui fait foi ; un texte non traduit reste en français, sous l'avis et sans lien.
     @MainActor
@@ -28,7 +39,7 @@ final class AProposUITests: XCTestCase {
         XCTAssertTrue(avis.disparait() && !lien.exists, "le français fait foi : plus d'avis")
 
         let mentions = app.elementAcces("a-propos.mentions")
-        app.toucher(app.navigationBars.buttons.element(boundBy: 0), jusqua: mentions)
+        app.toucher(app.navigationBars["Privacy"].buttons.firstMatch, jusqua: mentions)
         app.toucher(mentions, jusqua: avis)
         XCTAssertTrue(avis.label.hasPrefix("This text is not yet available"), "resté en français")
         XCTAssertTrue(app.libelleAcces("Éditeur").exists && !lien.exists)

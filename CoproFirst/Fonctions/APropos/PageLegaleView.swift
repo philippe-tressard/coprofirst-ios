@@ -30,8 +30,8 @@ struct PageLegaleView: View {
                 if let erreur { MessageErreur(texte: erreur.phrase) }
                 if let affiche, case let texte = TexteRiche(html: affiche.html), !texte.vide {
                     texte.font(.body).foregroundStyle(palette.text).tint(palette.primary).textSelection(.enabled)
-                        // Le lecteur d'écran d'une interface anglaise lit en français un texte
-                        // resté en français, comme `lang="fr"` au site.
+                        // La langue du TEXTE, pas de l'interface (`lang="fr"` au site). Son
+                        // effet sur la voix de VoiceOver n'est pas vérifié.
                         .environment(\.locale, Locale(identifier: affiche.langue))
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("a-propos.texte-legal")
