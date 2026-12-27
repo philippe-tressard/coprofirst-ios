@@ -65,7 +65,9 @@ final class ModerationUITests: XCTestCase {
         app.retenir(achat)
         let cave = app.elementAcces("arrivee.bien.cave")
         XCTAssertTrue(app.amener(cave, essais: 20), "les biens concernés")
-        app.toucher(cave, jusqua: app.elementAcces("arrivee.numero.cave"))
+        app.retenir(cave)
+        // Sur iPad, la feuille est plus basse : le champ que la case ouvre se crée sous son bord.
+        XCTAssertTrue(app.amener(app.elementAcces("arrivee.numero.cave"), essais: 20), "son numéro")
         LancementCaptures.capturer("arrivee-2-profil-questions")
         app.toucher(app.elementAcces("arrivee.enregistrer"))
 

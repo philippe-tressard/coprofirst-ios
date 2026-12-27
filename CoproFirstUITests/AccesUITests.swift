@@ -334,9 +334,16 @@ extension XCUIApplication {
     /// « Plus », puis l'entrée de ce libellé JUSQU'À `effet`, ce que la page ouverte montre
     /// d'abord : un toucher de navigation perdu se reprend, déclaré, tant que la ligne est là
     /// (`toucher(_:jusqua:)`, #183). Aux grandes tailles, la ligne est sous le pli : la liste ne
-    /// la crée qu'au défilement.
+    /// la crée qu'au défilement. Sur iPad en plein écran, la barre latérale, où « Plus » n'existe pas (#221).
     @MainActor
     func ouvrirDansPlus(_ libelle: String, jusqua effet: XCUIElement) {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let entree = descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier BEGINSWITH 'barre.' AND label BEGINSWITH %@", libelle))
+                .firstMatch
+            XCTAssertTrue(entree.apparait(), "« \(libelle) » dans la barre latérale")
+            return toucher(entree, jusqua: effet)
+        }
         let plus = descendants(matching: .any)["Plus"].firstMatch
         XCTAssertTrue(plus.apparait())
         // Jusqu'au titre de la page Plus : nu, un toucher perdu sur un simulateur froid laissait
@@ -351,17 +358,10 @@ extension XCUIApplication {
     }
 
     /// Le Profil, par le chemin de l'appareil — la seule voie des tests qui partent du Profil
-    /// (#336) : « Plus » sur iPhone ; sur iPad en plein écran, la barre latérale, où « Plus »
-    /// n'existe pas (#221). Jusqu'à son titre : un toucher perdu se reprend (#183).
+    /// (#336). Jusqu'à son titre : un toucher perdu se reprend (#183).
     @MainActor
     func ouvrirLeProfil() {
-        let titre = navigationBars["Profil"]
-        guard UIDevice.current.userInterfaceIdiom == .pad else {
-            return ouvrirDansPlus("Profil", jusqua: titre)
-        }
-        let entree = descendants(matching: .any).matching(identifier: "barre.profil").firstMatch
-        XCTAssertTrue(entree.apparait(), "« Profil » dans la barre latérale")
-        toucher(entree, jusqua: titre)
+        ouvrirDansPlus("Profil", jusqua: navigationBars["Profil"])
     }
 
     @MainActor
