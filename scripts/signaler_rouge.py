@@ -18,7 +18,11 @@ copies en cinq workflows jusqu'au 16/12/2026.
 Quand : un passage planifié, ou une poussée ou un lancement à la main sur `main` — jamais une
 PR ni une autre branche : son auteur voit le rouge là où il travaille. Un ticket ouvert par
 workflow, reconnu à son titre exact ; un échec suivant le complète, au plus une fois toutes les
-`DELAI_HEURES` (standards/07 §3). Il se ferme à la main, avec le passage vert qui le prouve.
+`DELAI_HEURES` PAR CAUSE — le job et son test, son contrôle ou son étape (`causes_ci.py`, standards/07
+§3) : une cause neuve, ou illisible, parle tout de suite. Le délai court depuis le dernier signalement
+de CETTE cause ; jusqu'au 27/12/2026 il courait depuis la dernière modification du ticket, et un
+commentaire à la main taisait tous les rouges (#841). Il se ferme à la main, avec le passage vert qui
+le prouve.
 
 Un job coupé par son `timeout-minutes` finit `cancelled`, pas `failure` : sous `if: failure()`
 seul, l'alerte était sautée, et la montre coupée sur main le 25/11/2026 n'a ouvert aucun ticket
@@ -56,8 +60,6 @@ Sortie : 0 signalé ou rien à signaler, 1 envoi impossible ou écart. `--autote
 
 from __future__ import annotations
 
-import contextlib
-import io
 import json
 import os
 import pathlib
@@ -66,6 +68,9 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import causes_ci  # noqa: E402  (ce qui est tombé, et ce qui en est déjà dit, #841)
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 WORKFLOWS = RACINE / ".github" / "workflows"
@@ -99,26 +104,31 @@ def titre(workflow: str) -> str:
     return f"CI rouge : {workflow}"
 
 
-def decider(evenement: str, ref: str, workflow: str, ouverts: list[dict], maintenant: datetime) -> tuple[str, str]:
-    """PURE : ("rien", raison) | ("creer", titre) | ("commenter", numéro)."""
+def decider(evenement: str, ref: str, workflow: str, tickets: list[dict], causes: list[str],
+            maintenant: datetime) -> tuple[str, str]:
+    """PURE : ("rien", raison) | ("creer", titre) | ("commenter", numéro).
+
+    tickets : ceux du workflow, ouverts, avec leurs commentaires ; causes : vide, illisible."""
     if evenement != "schedule" and not (evenement in ("push", "workflow_dispatch") and ref == "refs/heads/main"):
         return "rien", f"{evenement} sur {ref} : le rouge se voit là où l'on travaille"
-    for ticket in ouverts:
-        if ticket.get("title") == titre(workflow):
-            vu = datetime.fromisoformat(ticket.get("updatedAt", "1970-01-01T00:00:00Z").replace("Z", "+00:00"))
-            if maintenant - vu < timedelta(hours=DELAI_HEURES):
-                return "rien", f"déjà signalé au ticket #{ticket['number']} il y a moins de {DELAI_HEURES} h"
-            return "commenter", str(ticket["number"])
-    return "creer", titre(workflow)
+    if not tickets:
+        return "creer", titre(workflow)
+    numero = str(min(t["number"] for t in tickets))
+    if causes and causes_ci.deja_dites(tickets, causes, maintenant, timedelta(hours=DELAI_HEURES)) == causes:
+        return "rien", f"déjà signalé au ticket #{numero} il y a moins de {DELAI_HEURES} h"
+    return "commenter", numero
 
 
-def corps(env: dict) -> str:
+def corps(env: dict, causes: list[str], illisible: str = "") -> str:
     adresse = f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{env.get('GITHUB_REPOSITORY', '?')}"
+    dites = "\n".join(f"- `{c}`" for c in causes) or f"- illisible ({illisible}) : signalé sans délai"
     return (f"❌ « {env.get('GITHUB_WORKFLOW', '?')} », job `{env.get('GITHUB_JOB', '?')}`, rouge "
             f"ou coupé par sa limite de durée ({env.get('GITHUB_EVENT_NAME', '?')}, commit {env.get('GITHUB_SHA', '?')[:7]}) : "
-            f"{adresse}/actions/runs/{env.get('GITHUB_RUN_ID', '?')}\n\nUn main rouge passe avant tout autre "
+            f"{adresse}/actions/runs/{env.get('GITHUB_RUN_ID', '?')}\n\nCause :\n{dites}\n\n"
+            "Un main rouge passe avant tout autre "
             "lot (standards/09 §8 bis). Le même test sur main avant de parler d'instabilité. Signalé par "
-            "`scripts/signaler_rouge.py` (#362) ; fermer au passage vert qui le prouve.")
+            f"`scripts/signaler_rouge.py` (#362), au plus une fois par cause toutes les {DELAI_HEURES} h (#841) ; "
+            "fermer au passage vert qui le prouve.\n\n" + "\n".join(map(causes_ci.marque, causes)))
 
 
 def motif(erreur: Exception) -> str:
@@ -169,7 +179,23 @@ def remplace(env: dict, gh) -> int | None:
         return None
 
 
-def signaler(env: dict, gh) -> int:
+def tickets_ouverts(depot: str, workflow: str, gh) -> list[dict]:
+    """Les tickets ouverts sous le titre du workflow, chacun avec ses commentaires. Une histoire qui ne
+    se lit pas ne prouve aucun signalement : le ticket seul, et l'alerte part."""
+    tickets = []
+    for t in json.loads(gh(["issue", "list", "-R", depot, "--state", "open", "--limit", "200", "--json", "number,title"])):
+        if t.get("title") != titre(workflow):
+            continue
+        try:
+            lu = json.loads(gh(["issue", "view", str(t["number"]), "-R", depot, "--json", "author,body,createdAt,comments"]))
+            tickets.append({**lu, "number": t["number"]})
+        except (TypeError, ValueError, subprocess.CalledProcessError) as erreur:
+            print(f"signaler_rouge : histoire du ticket #{t['number']} illisible ({motif(erreur)}) — l'alerte part")
+            tickets.append({"number": t["number"]})
+    return tickets
+
+
+def signaler(env: dict, gh, racine: pathlib.Path = RACINE, dort=time.sleep) -> int:
     depot, workflow = env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_WORKFLOW", "")
     if not depot or not workflow:
         print("::error::GITHUB_REPOSITORY ou GITHUB_WORKFLOW absent : rien n'a été signalé")
@@ -178,18 +204,22 @@ def signaler(env: dict, gh) -> int:
         print(f"signaler_rouge : rien à signaler (annulé par la poussée suivante : le run {suivant} juge "
               "un main qui contient celle-ci, #497)")
         return 0
+    causes, illisible = [], ""
     try:
-        ouverts = json.loads(gh(["issue", "list", "-R", depot, "--state", "open", "--limit", "200",
-                                 "--json", "number,title,updatedAt"]))
-        geste, valeur = decider(env.get("GITHUB_EVENT_NAME", ""), env.get("GITHUB_REF", ""), workflow, ouverts,
-                                datetime.now(timezone.utc))
+        causes = causes_ci.causes(env, gh, racine, dort)
+    except (OSError, causes_ci.CauseIllisible) as erreur:
+        illisible = motif(erreur)
+    print(f"signaler_rouge : cause — {' ; '.join(causes) or 'illisible, ' + illisible}")
+    try:
+        geste, valeur = decider(env.get("GITHUB_EVENT_NAME", ""), env.get("GITHUB_REF", ""), workflow,
+                                tickets_ouverts(depot, workflow, gh), causes, datetime.now(timezone.utc))
         if geste == "rien":
             print(f"signaler_rouge : rien à signaler ({valeur})")
         elif geste == "commenter":
-            gh(["issue", "comment", valeur, "-R", depot, "--body", corps(env)])
+            gh(["issue", "comment", valeur, "-R", depot, "--body", corps(env, causes, illisible)])
             print(f"signaler_rouge : ticket #{valeur} complété")
         else:
-            base = ["issue", "create", "-R", depot, "--title", valeur, "--body", corps(env)]
+            base = ["issue", "create", "-R", depot, "--title", valeur, "--body", corps(env, causes, illisible)]
             try:
                 print(gh([*base, "--label", ETIQUETTE]).strip())
             except subprocess.CalledProcessError as refus:
@@ -217,6 +247,8 @@ def ecarts_action(action: str | None) -> list[str]:
         fautes.append(f"❌ l'action d'alerte ne finit pas par `{PAS}` sous `GH_TOKEN: ${{{{ github.token }}}}`")
     if "ETAT_JOB: ${{ job.status }}" not in action:
         fautes.append("❌ l'action d'alerte ne passe pas `ETAT_JOB: ${{ job.status }}` : une annulation se lirait en rouge")
+    if "JOB_ID: ${{ job.check_run_id }}" not in action:
+        fautes.append("❌ l'action d'alerte ne passe pas `JOB_ID: ${{ job.check_run_id }}` : aucune cause ne se lirait (#841)")
     return fautes
 
 
@@ -256,122 +288,11 @@ def ecarts(fichiers: dict[str, str], action: str | None = "") -> list[str]:
     return fautes
 
 
-def autotest() -> bool:
-    t = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
-    ouvert = [{"number": 7, "title": titre("CI"), "updatedAt": "2026-11-23T06:00:00Z"}]
-    recent = [{"number": 7, "title": titre("CI"), "updatedAt": "2026-11-24T11:30:00Z"}]
-    ok = decider("push", "refs/heads/main", "CI", [], t)[0] == "creer"
-    ok &= decider("schedule", "refs/heads/main", "CI", ouvert, t) == ("commenter", "7")
-    ok &= decider("schedule", "refs/heads/main", "CI", recent, t)[0] == "rien"
-    ok &= decider("pull_request", "refs/pull/3/merge", "CI", [], t)[0] == "rien"
-    ok &= decider("push", "refs/heads/claude/x", "CI", [], t)[0] == "rien"
-    alerte = f"      - name: Alerte\n        if: failure() || cancelled()\n        {ACTION}\n"
-    sain = "permissions:\n  issues: write\njobs:\n  a:\n    steps:\n      - run: x\n" + alerte
-    action = (f"runs:\n  using: composite\n  steps:\n    - env:\n        GH_TOKEN: ${{{{ github.token }}}}\n"
-              f"        ETAT_JOB: ${{{{ job.status }}}}\n      run: {PAS}\n")
-    ok &= ecarts({"w.yml": sain}, action) == []
-    ok &= len(ecarts({"w.yml": sain.replace(ACTION, f"run: {PAS}")}, action)) == 1             # recopiée en ligne
-    ok &= ecarts({"w.yml": sain.replace("      - run: x\n", f"      # {PAS}\n      - run: x\n")}, action) == []
-    ok &= ecarts({"w.yml": sain.replace("- name: Alerte\n        if:", "- if:")}, action) == []  # le pas sans nom
-    ok &= len(ecarts({"w.yml": sain.replace("- name: Alerte\n        if: failure() || ", "- if: ")}, action)) == 1
-    ok &= len(ecarts({"w.yml": sain}, None)) == 1                                              # action absente
-    ok &= len(ecarts({"w.yml": sain}, action.replace("GH_TOKEN", "JETON"))) == 1              # sans le jeton
-    ok &= len(ecarts({"w.yml": sain}, action.replace("ETAT_JOB", "ETAT"))) == 1               # sans l'état du job
-    ok &= len(ecarts({"w.yml": sain}, action + "    - run: apres\n")) == 1                    # pas en dernier
-    ok &= len(ecarts({"w.yml": sain}, action.replace("composite", "node20"))) == 1           # pas composite
-    ok &= len(ecarts({"w.yml": sain + "  b:\n    steps:\n      - run: y\n"}, action)) == 1          # un job muet
-    ok &= len(ecarts({"w.yml": sain.replace("        if: failure() || cancelled()\n", "")}, action)) == 1  # sans condition
-    muet = sain.replace(" || cancelled()", "")
-    ok &= len(ecarts({"w.yml": muet}, action)) == 1                                                    # coupure muette
-    annule = muet.replace("jobs:\n", "concurrency:\n  group: g\n  cancel-in-progress: true\njobs:\n")
-    ok &= ecarts({"w.yml": annule}, action) == []                                                      # annuler est la règle
-    ok &= ecarts({"w.yml": sain.replace("|| cancelled()", "|| cancelled() || needs.a.result != 'success'")}, action) == []
-    ok &= len(ecarts({"w.yml": sain + "      - run: apres\n"}, action)) == 1                         # pas le dernier
-    ok &= len(ecarts({"w.yml": sain.replace("  issues: write\n", "")}, action)) == 1                # sans le droit
-    ok &= len(ecarts({"depot-a-jour.yml": sain}, action)) == 1                                         # dispense sans objet
-    ok &= ecarts({}, action) != []
-    propre = sain.replace("      - run: x\n", "      - name: Ticket\n        id: t\n        run: gh issue create\n")
-    ok &= len(ecarts({"w.yml": propre}, action)) == 1                                                  # deux tickets
-    taire = "if: (failure() || cancelled()) && steps.%s.outcome != 'success'"
-    ok &= ecarts({"w.yml": propre.replace("if: failure() || cancelled()", taire % "t")}, action) == []
-    ok &= len(ecarts({"w.yml": propre.replace("if: failure() || cancelled()", taire % "u")}, action)) == 1
-    sortie: list[list[str]] = []
-
-    def gh(args: list[str]) -> str:
-        sortie.append(args)
-        return "[]" if args[:2] == ["issue", "list"] else "https://x/1\n"
-    env = {"GITHUB_REPOSITORY": "d/r", "GITHUB_WORKFLOW": "CI", "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main"}
-    with contextlib.redirect_stdout(io.StringIO()):
-        ok &= signaler(env, gh) == 0 and sortie[-1][:2] == ["issue", "create"]
-
-    def joue(faux) -> tuple[int, list[str]]:
-        dit = io.StringIO()
-        with contextlib.redirect_stdout(dit):
-            code = signaler(env, faux)
-        return code, dit.getvalue().splitlines()
-
-    def refuse(args: list[str], dit: str) -> str:
-        raise subprocess.CalledProcessError(1, ["gh", *args], stderr=dit)
-    # Un `gh` en échec : ce qu'il a dit est au message, en UNE ligne et tronqué (#476).
-    code, lignes = joue(lambda a: refuse(a, "HTTP 502: Bad Gateway\n::warning::x\n" + "y" * 900))
-    ok &= code == 1 and len(lignes) == 1 and lignes[0].startswith("::error::")
-    ok &= "HTTP 502: Bad Gateway ::warning::x" in "".join(lignes) and len("".join(lignes)) < 700
-    code, lignes = joue(lambda a: refuse(a, ""))
-    ok &= code == 1 and len(lignes) == 1 and "rien écrit" in lignes[0]                        # un `gh` muet se dit
-    # L'étiquette refusée ne tait pas l'alerte, et son refus se lit.
-    code, lignes = joue(lambda a: refuse(a, "label not found") if "--label" in a else gh(a))
-    ok &= code == 0 and "label not found" in lignes[0] and lignes[-1] == "https://x/1"
-    ok &= autotest_remplace(env)
-    return bool(ok)
-
-
-def autotest_remplace(env: dict) -> bool:
-    """#497 : annulé et remplacé, rien ; annulé sans remplaçant, ou question en échec, l'alerte."""
-    def faux(runs: list[int], appels: list[list[str]]):
-        def gh(args: list[str]) -> str:
-            appels.append(args)
-            if args[:1] == ["api"] and args[1].endswith("/runs/100"):
-                return json.dumps({"id": 100, "workflow_id": 9})
-            if args[:1] == ["api"]:
-                return json.dumps({"workflow_runs": [{"id": r} for r in runs]})
-            return "[]" if args[:2] == ["issue", "list"] else "https://x/1\n"
-        return gh
-
-    def cree(env_: dict, gh) -> bool:
-        appels: list[list[str]] = []
-        with contextlib.redirect_stdout(io.StringIO()):
-            code = signaler(env_, faux(gh, appels))
-        return code == 0 and any(a[:2] == ["issue", "create"] for a in appels)
-    juge = {**env, "GITHUB_RUN_ID": "100", "JUGE_ANNULE": "true"}
-    ok = not cree(juge, [101, 100, 99])                     # deux poussées rapprochées : rien
-    ok &= cree(juge, [100, 99])                             # annulation étrangère : l'alerte
-    ok &= cree({**juge, "JUGE_ANNULE": "false"}, [101])     # un rouge, pas une annulation : l'alerte
-    ok &= cree({**env, "GITHUB_RUN_ID": "100"}, [101])        # sans la variable : l'alerte
-
-    # Un job annulé en cours de route (26/12/2026, run 51933642340) : remplacé, rien ; coupé par sa limite,
-    # sans échéance lisible ou sans remplaçant, l'alerte (#406, #476).
-    arrete = {**env, "GITHUB_RUN_ID": "100", "ETAT_JOB": "cancelled"}
-    loin, passee = str(int(time.time()) + 3600), str(int(time.time()) - 5)
-    ok &= not cree({**arrete, "ECHEANCE_JOB": loin}, [101, 100])
-    ok &= cree({**arrete, "ECHEANCE_JOB": loin}, [100, 99])
-    ok &= cree({**arrete, "ECHEANCE_JOB": passee}, [101, 100])
-    ok &= cree({**arrete, "ECHEANCE_JOB": str(int(time.time()) + 20)}, [101])  # l'échéance s'écrit après le début du job
-    ok &= cree(arrete, [101]) and cree({**arrete, "ECHEANCE_JOB": "x"}, [101])
-    ok &= cree({**arrete, "ETAT_JOB": "failure", "ECHEANCE_JOB": loin}, [101])  # un vrai rouge, remplacé ou non
-
-    def casse(args: list[str]) -> str:
-        if args[:1] == ["api"]:
-            raise subprocess.CalledProcessError(1, ["gh", *args], stderr="HTTP 502")
-        return "[]" if args[:2] == ["issue", "list"] else "https://x/1\n"
-    with contextlib.redirect_stdout(io.StringIO()):
-        ok &= signaler(juge, casse) == 0                    # question en échec : l'alerte part quand même
-    ok &= remplacant("100", [{"id": "x"}]) is None and remplacant("100", []) is None
-    return bool(ok)
-
-
 def main() -> int:
     if sys.argv[1:] == ["--autotest"]:
-        ok = autotest()
+        import signaler_rouge_autotest
+
+        ok = signaler_rouge_autotest.autotest(sys.modules[__name__])
         print("✅ autotest de l'alerte d'un rouge" if ok else "❌ autotest de l'alerte d'un rouge en échec")
         return 0 if ok else 1
     if sys.argv[1:] == ["--signaler"]:

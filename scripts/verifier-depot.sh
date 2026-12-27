@@ -89,7 +89,8 @@ if [ "${1:-}" = "--ecrire-licence" ]; then
 fi
 
 ECHECS=0
-echec() { echo "❌ $*"; ECHECS=$((ECHECS + 1)); }
+# En CI, le contrôle tombé se note : le job n'a qu'une étape, et l'alerte se tait par cause (#841).
+echec() { echo "❌ $*"; ECHECS=$((ECHECS + 1)); python3 -I scripts/causes_ci.py noter ecart "$*"; }
 # Les règles par motif (couleurs, lecture de coprofirst, portes de la session et des aperçus,
 # attentes des tests) : motifs, refus et autotests dans scripts/regles-depot.sh.
 # shellcheck source=scripts/regles-depot.sh

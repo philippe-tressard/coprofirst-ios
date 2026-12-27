@@ -18,6 +18,7 @@ struct OngletBauxCS: OngletDePage {
     @State private var badges = BadgesDesBaux()
     @State private var commentaires = EtatDesRetours()
     @Environment(\.palette) private var palette
+    @Environment(Parcours.self) private var parcours
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
@@ -33,6 +34,18 @@ struct OngletBauxCS: OngletDePage {
                 if let arrivants { feuilleDe(quoi, arrivants).feuilleACrans(pleine: quoi.pleine) }
             })
             .gestesDeRetour(retours) { await charger() }
+            .onChange(of: parcours.porte.bailAPreparer, initial: true) { preparer() }
+            .onChange(of: lu == nil) { preparer() }
+            // Baux illisibles, onglet quitté : le bail en attente ne s'ouvre pas plus tard, dans une autre résidence.
+            .onDisappear { parcours.porte.bailAPreparer = nil }
+    }
+
+    /// Le bail préparé depuis une fiche (#837) s'ouvre une fois les baux lus : le formulaire dit celui qu'il
+    /// remplace.
+    private func preparer() {
+        guard lu != nil, let bail = parcours.porte.bailAPreparer else { return }
+        parcours.porte.bailAPreparer = nil
+        feuille = .arrivant(bail)
     }
 
     private var arrivants: (any ServiceArrivants)? { contexte.service as? any ServiceArrivants }
@@ -85,7 +98,7 @@ struct OngletBauxCS: OngletDePage {
     }
 
     private var boutonArrivant: some View {
-        Button { feuille = .arrivant } label: { Image(systemName: "plus").font(.body.weight(.semibold)) }
+        Button { feuille = .arrivant(nil) } label: { Image(systemName: "plus").font(.body.weight(.semibold)) }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.circle)
             .tint(palette.primaryPlein)
@@ -113,9 +126,10 @@ struct OngletBauxCS: OngletDePage {
             TerminerBailView(bail: bail, installation: installation, service: arrivants, fait: fait)
         case .bienvenue(let bail):
             BienvenueView(bail: bail, installation: installation, service: arrivants, fait: dire)
-        case .arrivant:
+        case .arrivant(let prepare):
             NouvelArrivantView(
-                installation: installation, service: arrivants, baux: lu?.baux.enCours ?? [], fait: dire)
+                installation: installation, service: arrivants, baux: lu?.baux.enCours ?? [], prepare: prepare,
+                fait: dire)
         }
     }
 
@@ -149,7 +163,8 @@ struct LectureBauxCS: Sendable {
 
 /// Les feuilles d'un bail que le conseil tient (#723, #754, #760).
 enum FeuilleBail: Identifiable {
-    case arrivant
+    /// Vide, ou préparé depuis la fiche d'un locataire (#837).
+    case arrivant(BailAPreparer?)
     case corriger(Bail)
     case acces(Bail)
     case terminer(Bail)

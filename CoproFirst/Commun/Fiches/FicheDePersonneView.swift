@@ -8,6 +8,9 @@ import SwiftUI
 struct FicheDePersonneView: View {
     let fiche: FicheDePersonne
     let source: SourceDesFiches
+    /// Ce que dit un geste fait sur la fiche, et la relire ensuite ; absents, elle se lit seulement (« Ma fiche »).
+    var avis: AvisDuGeste?
+    var relire: () -> Void = {}
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -25,6 +28,13 @@ struct FicheDePersonneView: View {
         } sections: {
             SectionDeFiche(titre: TextesFiches.identite) { identite }
             SectionsLotsEtBaux(lots: fiche.lots, baux: fiche.baux, source: source)
+            if let avis,
+                let arrivee = ArriveeDuCompte(
+                    compte: compte.id, statut: compte.statut, service: source.service,
+                    installation: source.installation)
+            {
+                ArriveeSurLaFiche(compte: compte, source: source, avis: avis, relire: relire, arrivee: arrivee)
+            }
             SectionDeFiche(
                 titre: TextesFiches.mandatsEtDelegations, compte: fiche.mandats.count + fiche.delegations.count
             ) {

@@ -32,11 +32,12 @@ source outillage.env
 ROUGES=0
 INCONNUS=0
 DUREES=()
+# Ce qui arrête se note pour l'alerte (scripts/causes_ci.py, #841) : un INCONNU est une panne distante.
 juger() { # libellé code
   case $2 in
     0) ;;
-    2) echo "❓ INCONNU : $1"; INCONNUS=$((INCONNUS + 1)) ;;
-    *) echo "❌ $1"; ROUGES=$((ROUGES + 1)) ;;
+    2) echo "❓ INCONNU : $1"; INCONNUS=$((INCONNUS + 1)); python3 -I scripts/causes_ci.py noter panne ;;
+    *) echo "❌ $1"; ROUGES=$((ROUGES + 1)); python3 -I scripts/causes_ci.py noter ecart "$1" ;;
   esac
 }
 # $1 limite (s), $2 libellé, puis la commande : jouée sous la borne, jugée (0 vert, 2

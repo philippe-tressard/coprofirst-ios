@@ -245,7 +245,8 @@ la suppression est une **demande** traitée par l'administration (arbitrage du 1
 
 `python3 scripts/avant_soumission.py` juge le commit exact à soumettre (`HEAD` =
 `origin/main`, ou le commit de l'archive donné par `--commit-archive`, avec `--archive` : #482) et refuse sur le moindre rouge comme sur un INCONNU : CI complète verte
-(interface comprise), concordance avec le contrat servi en production, contrôle du dépôt,
+(interface comprise ; jugée sur le commit exact, donc jamais par le run d'une PR : à défaut d'un push sur `main`,
+`gh workflow run ci-a-la-demande.yml --ref <branche>`), concordance avec le contrat servi en production, contrôle du dépôt,
 aucun ticket `bloque-soumission` ouvert,
 version **déclarée** sur `main` de coprofirst (plancher et commit annoncé, #789 : absente, rouge ; coprofirst
 illisible, INCONNU), écrans principaux en sombre et en très grand

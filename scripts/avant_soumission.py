@@ -13,8 +13,9 @@ Ce qu'elle juge, sur le commit EXACT qui sera soumis (le `HEAD`, égal à `origi
 2. la version : `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` de `project.yml` ;
    l'étiquette `vX.Y.Z` n'est sur aucun AUTRE commit, et le build monte depuis la
    dernière version étiquetée (App Store Connect refuse un build déjà envoyé) ;
-3. la CI complète de ce commit (`ci.yml`) : terminée, chaque job vert, tests d'interface
-   compris — une CI « documentation seule » qui les a sautés ne suffit pas ;
+3. la CI complète de CE commit : le run de `ci.yml` au push de `main`, ou `ci-a-la-demande.yml` lancé
+   sur sa branche — jamais le run d'une PR, qui juge sa réunion avec `main` ; terminée, chaque job vert,
+   tests d'interface compris — une CI « documentation seule » qui les a sautés ne suffit pas ;
 4. la concordance avec le contrat SERVI en production (`concordance.py --plancher`, qui
    mesure chaque installation connue) ;
 5. le contrôle du dépôt (`verifier-depot.sh` : confidentialité déclarée = code, licences…) ;
@@ -103,14 +104,27 @@ def version(project_yml: str) -> tuple[str, str] | None:
 #: parle pour lui-même. Tout autre job sauté est un rouge.
 SAUTES_PERMIS = frozenset({"Build, tests, SwiftLint"})
 LOT_INTERFACE = re.compile(r"^Interface \((\d+)/(\d+)\)$")
+#: Les runs qui récupèrent le commit lui-même. Celui d'une PR porte le même `headSha`, mais construit
+#: la réunion de sa tête et de `main` : vert, il ne dit rien du commit qu'on archive (#829).
+DU_COMMIT = frozenset({"push", "workflow_dispatch"})
+#: Le job de `ci-a-la-demande.yml` qui appelle ci.yml : GitHub préfixe de son nom chaque job appelé.
+APPELANT = "Complète / "
+
+
+def runs_du_commit(runs: list[dict]) -> list[dict]:
+    """Les runs qui jugent le commit exact, le plus récent d'abord."""
+    return sorted((r for r in runs if r.get("event") in DU_COMMIT), key=lambda r: r["databaseId"], reverse=True)
 
 
 def juger_ci(runs: list[dict], jobs: list[dict]) -> tuple[str, str]:
-    """Le dernier run de ci.yml du commit, et ses jobs : tous verts, CHAQUE lot d'interface
+    """Le dernier run du commit exact, et ses jobs : tous verts, CHAQUE lot d'interface
     compris (k/N, de 1 à N) — un lot remplacé dans sa file (#235) n'a pas joué."""
-    if not runs:
-        return INCONNU, "aucun run de ci.yml sur ce commit"
-    dernier = runs[0]
+    du_commit = runs_du_commit(runs)
+    if not du_commit:
+        return INCONNU, (("seule la CI d'une PR a joué, sur sa réunion avec main" if runs else "aucune CI sur ce commit")
+                         + " : gh workflow run ci-a-la-demande.yml --ref <branche du commit>")
+    dernier = du_commit[0]
+    jobs = [{**j, "name": j["name"].removeprefix(APPELANT)} for j in jobs]
     if dernier.get("status") != "completed":
         return INCONNU, f"run {dernier.get('databaseId')} pas terminé ({dernier.get('status')})"
     if dernier.get("conclusion") != "success":
@@ -243,16 +257,18 @@ def etapes(confirmees: set[str], commit_archive: str | None = None,
         avant = version(ancien_yml) if code_t == 0 else None
         faites.append(("version", *juger_version(lue, etiquette, porte[:7] if ailleurs else None, precedente, avant)))
 
-    code, sortie = lancer("gh", "run", "list", "--workflow", "ci.yml", "--commit", sha,
-                          "--json", "databaseId,status,conclusion", "--limit", "1")
+    lectures = [lancer("gh", "run", "list", "--workflow", workflow, "--commit", sha,
+                       "--json", "databaseId,event,status,conclusion", "--limit", "20")
+                for workflow in ("ci.yml", "ci-a-la-demande.yml")]
     try:
-        runs = json.loads(sortie) if code == 0 else None
+        illisible = next((sortie for code, sortie in lectures if code != 0), None)
+        runs = [] if illisible is not None else [r for _, sortie in lectures for r in json.loads(sortie)]
         jobs = []
-        if runs:
-            code_j, sortie_j = lancer("gh", "run", "view", str(runs[0]["databaseId"]), "--json", "jobs")
+        if juges := runs_du_commit(runs):
+            code_j, sortie_j = lancer("gh", "run", "view", str(juges[0]["databaseId"]), "--json", "jobs")
             jobs = json.loads(sortie_j)["jobs"] if code_j == 0 else []
-        faites.append(("CI complète", *juger_ci(runs, jobs)) if runs is not None
-                      else ("CI complète", INCONNU, f"gh illisible : {sortie[:120]}"))
+        faites.append(("CI complète", *juger_ci(runs, jobs)) if illisible is None
+                      else ("CI complète", INCONNU, f"gh illisible : {illisible[:120]}"))
     except (ValueError, KeyError) as erreur:
         faites.append(("CI complète", INCONNU, f"réponse de gh illisible ({erreur!r})"))
 
@@ -347,7 +363,10 @@ def autotest() -> int:
     if version("    MARKETING_VERSION: \n") is not None:
         rate.append("version absente : None")
     interface = {"name": "Interface (1/1)", "conclusion": "success"}
-    vert = {"databaseId": 1, "status": "completed", "conclusion": "success"}
+    vert = {"databaseId": 1, "status": "completed", "conclusion": "success", "event": "push"}
+    demande = {**vert, "databaseId": 2, "event": "workflow_dispatch"}
+    appele = {"name": "Complète / Interface (1/1)", "conclusion": "success"}
+    saute = {"name": "Complète / Build, tests, SwiftLint", "conclusion": "skipped"}
     cas = [
         ([], [], INCONNU), ([{**vert, "status": "in_progress"}], [], INCONNU),
         ([{**vert, "conclusion": "failure"}], [], ROUGE),
@@ -360,10 +379,25 @@ def autotest() -> int:
                   {"name": "Interface (2/2)", "conclusion": "cancelled"}], ROUGE),
         ([vert], [{"name": "Interface (2/2)", "conclusion": "success"},
                   {"name": "Interface (1/2)", "conclusion": "success"}], OK),
+        # Le run d'une PR juge la réunion de sa tête et de `main`, pas le commit : il ne prouve rien ici.
+        ([{**vert, "event": "pull_request"}], [interface], INCONNU),
+        ([{**vert, "databaseId": 3, "event": "pull_request"}, vert], [interface], OK),
+        ([{**vert, "databaseId": 3, "event": "pull_request"}, {**vert, "conclusion": "failure"}], [interface], ROUGE),
+        ([{c: v for c, v in vert.items() if c != "event"}], [interface], INCONNU),
+        # La CI à la demande (#826) juge le commit exact : ses jobs portent le nom de celui qui l'appelle.
+        ([demande], [appele, saute], OK), ([demande], [saute], ROUGE),
+        ([demande], [appele, {**appele, "name": "Complète / Unitaires", "conclusion": "failure"}], ROUGE),
+        ([{**demande, "status": "queued"}], [], INCONNU),
+        # Deux preuves du même commit : la plus récente parle, dans quelque ordre que gh les rende.
+        ([{**vert, "conclusion": "cancelled"}, demande], [appele, saute], OK),
+        ([vert, {**demande, "conclusion": "failure"}], [appele], ROUGE),
     ]
     for runs, jobs, attendu in cas:
         if juger_ci(runs, jobs)[0] != attendu:
             rate.append(f"CI {runs} {jobs} : {attendu} attendu")
+    appel = (RACINE / ".github/workflows/ci-a-la-demande.yml").read_text(encoding="utf-8")
+    if f"    name: {APPELANT.removesuffix(' / ')}\n    uses: ./.github/workflows/ci.yml\n" not in appel:
+        rate.append(f"ci-a-la-demande.yml : le job qui appelle ci.yml ne se nomme plus « {APPELANT.removesuffix(' / ')} »")
     a, b = "a" * 40, "b" * 40
     for args, attendu in [((a, a, "", True, None, False), OK), ((a, b, "", True, None, False), ROUGE),
                           ((a, a, " M x", True, None, False), ROUGE), ((a, a, "", False, None, False), INCONNU),

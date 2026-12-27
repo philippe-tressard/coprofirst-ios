@@ -96,12 +96,17 @@ extension OngletComptesCS {
     fileprivate func gestesSurComptes(_ contenu: some View, _ service: any ServiceComptesCS) -> some View {
         contenu
             .sheet(item: $aValider, onDismiss: { contexte.avis.feuilleFermee() }, content: { compte in
-                ValidationCompteFeuille(compte: compte) { accueil in
-                    try await etat.valider(compte, accueil: accueil, service, contexte.installation)
+                let arrivee = ArriveeDuCompte(
+                    compte: compte.id, statut: compte.statut, service: contexte.service,
+                    installation: contexte.installation)
+                ValidationCompteFeuille(compte: compte, arrivee: arrivee) { accueil, rattacher in
+                    try await etat.valider(
+                        compte, accueil: accueil, rattacher: rattacher, service, contexte.installation)
                 } fait: { annonce in
                     if let annonce { contexte.avis.direApresFermeture(annonce) }
                 }
-                .feuilleACrans()
+                // À mi-hauteur, les réponses tombaient sous le bord (#837).
+                .feuilleACrans(pleine: arrivee != nil)
             })
             .confirmationDialog(
                 aRejeter.map { TextesComptesCS.rejeterCompte($0.nomAffiche) } ?? "",

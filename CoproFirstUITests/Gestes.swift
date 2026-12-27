@@ -69,24 +69,6 @@ extension XCUIApplication {
         return sens() == 0
     }
 
-    /// `amener`, arrivé quand `arrive` le dit (l'élément existe en plus).
-    @discardableResult
-    func amener(_ element: XCUIElement, essais: Int, jusqua arrive: () -> Bool) -> Bool {
-        _ = element.sonde()
-        let fenetre = windows.firstMatch
-        // Arrivé dans un sens, l'autre n'est pas tenté : `repeter` rend `true`.
-        let trajet = Attente.defilement(element.exists ? element.frame : nil, fenetre: fenetre.frame, essais: essais)
-        for (depart, arrivee) in trajet.remonte ? [(0.25, 0.5), (0.5, 0.25)] : [(0.5, 0.25), (0.25, 0.5)] {
-            let atteint = Attente.repeter(auPlus: trajet.glisses, tantQue: !(element.exists && arrive())) {
-                let vers = fenetre.coordinate(withNormalizedOffset: CGVector(dx: trajet.colonne, dy: arrivee))
-                fenetre.coordinate(withNormalizedOffset: CGVector(dx: trajet.colonne, dy: depart))
-                    .press(forDuration: 0.05, thenDragTo: vers)
-            }
-            if atteint { break }
-        }
-        return element.exists
-    }
-
     /// L'élément d'une rangée qui défile de côté (la barre d'onglets d'une page, #295), amené
     /// dans la fenêtre par de petits glissés horizontaux SUR SA RANGÉE, à sa hauteur : `amener`
     /// fait défiler la page de haut en bas et n'y arrive jamais. « Dans la fenêtre » se lit sur

@@ -187,9 +187,9 @@ private let camille = LocataireSansBail(lot: 417, lotNom: "Local à vélos (lot 
     /// Le serveur compte des caractères Unicode : un émoji composé en fait plusieurs, et ne se coupe pas.
     @Test func leCommentaireTientDansLaBorne() {
         let limite = LimitesDuCommentaire.caracteres
-        #expect(SaisieDuGeste.borne(String(repeating: "é", count: limite)).count == limite)
-        #expect(SaisieDuGeste.borne(String(repeating: "a", count: limite + 1)).count == limite)
-        let familles = SaisieDuGeste.borne(String(repeating: "👨‍👩‍👧", count: limite))
+        #expect(String(repeating: "é", count: limite).borne(a: limite).count == limite)
+        #expect(String(repeating: "a", count: limite + 1).borne(a: limite).count == limite)
+        let familles = String(repeating: "👨‍👩‍👧", count: limite).borne(a: limite)
         #expect(familles.unicodeScalars.count <= limite && familles.allSatisfy { $0 == "👨‍👩‍👧" })
     }
 

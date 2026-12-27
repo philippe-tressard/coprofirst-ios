@@ -20,12 +20,15 @@ extension ServiceAPI: ServiceProfil {
     func modifierIdentite(_ saisie: SaisieIdentite, ancienne: String, dans installation: Installation)
         async throws -> Bool {
         let nouvelle = saisie.changeAdresse(ancienne)
+        // Un champ absent laisse le serveur inchangé : la société vidée part vide, comme sur le site, là où elle
+        // sert à retrouver des lots (#837).
+        let societe = saisie.societe.nulSiVide ?? (installation.sert(.arriveeDeclaree) ? "" : nil)
         let corps = Components.Schemas.MeUpdate(
             email: nouvelle ? saisie.email.trimmingCharacters(in: .whitespaces) : nil,
             fonction: saisie.fonction.nulSiVide, motDePasseActuel: nouvelle ? saisie.motDePasseActuel : nil,
             nom: saisie.nom.trimmingCharacters(in: .whitespaces),
             prenom: saisie.prenom.trimmingCharacters(in: .whitespaces),
-            societe: saisie.societe.nulSiVide, telephone: saisie.telephone.nulSiVide)
+            societe: societe, telephone: saisie.telephone.nulSiVide)
         try await modifier(corps, installation)
         return nouvelle
     }
