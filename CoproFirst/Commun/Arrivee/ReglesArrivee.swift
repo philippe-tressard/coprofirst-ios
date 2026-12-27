@@ -160,3 +160,23 @@ extension BienDeclare {
         return [nature, numero].compactMap { $0?.nulSiVide }.joined(separator: " ")
     }
 }
+
+/// La case « Nouvel Arrivant » d'une validation (`ValidationCompte.svelte`) : « J'emménage » la coche quand la
+/// réponse arrive ou change, « non » la décoche. Le conseil n'attend pas la lecture : la première réponse lue ne
+/// défait pas ce qu'il a déjà choisi (#837).
+struct CaseNouvelArrivant {
+    private var retenue = false
+    private var choisie = false
+
+    /// L'écrire, c'est le geste du conseil.
+    var cochee: Bool {
+        get { retenue }
+        set { (retenue, choisie) = (newValue, true) }
+    }
+
+    /// `avant` : `nil` à la première lecture.
+    mutating func suivre(_ lue: ArriveeDeclaree?, apres avant: ArriveeDeclaree?) {
+        guard let lue, lue.emmenage != avant?.emmenage, avant != nil || !choisie else { return }
+        retenue = lue.emmenage == true
+    }
+}
