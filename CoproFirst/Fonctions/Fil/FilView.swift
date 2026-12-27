@@ -26,6 +26,12 @@ struct FilView: View {
     @Namespace private var zoom
     @Environment(\.dynamicTypeSize) private var taille
     @Environment(\.colonneDeFiche) private var colonne
+    @Environment(\.horizontalSizeClass) private var classe
+    @Environment(\.ficheParDessus) private var parDessus
+
+    /// Où va la fiche d'une carte : la règle de `ListeEtFiche`, lue ici aussi parce qu'un résumé
+    /// en dépend (`Disposition.enFeuille`, #857).
+    private var disposition: Disposition { .pour(classe, colonneFournie: colonne != nil, parDessus: parDessus) }
 
     /// Le logement va dans la barre sous un grand titre seulement : un titre en ligne (tailles
     /// d'accessibilité) ou en tête (fiche ouverte à côté, la page à la largeur de sa liste)
@@ -203,19 +209,16 @@ struct FilView: View {
         .actualisable { await charger() }
     }
 
-    /// Un résumé s'ouvre en feuille ; le reste, en fiche — et, dans le carnet, sur la page
-    /// de son jour, d'où qu'on la touche (la semaine se referme alors). Une carte de la
-    /// semaine se retrouve au fil par son identifiant : son jour servi la distingue.
+    /// Une carte s'ouvre en fiche — et, dans le carnet, sur la page de son jour, d'où qu'on la
+    /// touche (la semaine se referme alors) ; un résumé, en feuille quand la fiche n'aurait pas
+    /// sa place à côté (`Disposition.enFeuille`). Une carte de la semaine se retrouve au fil par
+    /// son identifiant : son jour servi la distingue.
     private func ouvrir(_ element: ElementDuFil) {
         let rang = jours.firstIndex { $0.elements.contains { $0.id == element.id } }
         let auFil = rang.flatMap { jours[$0].elements.first { $0.id == element.id } } ?? element
         guard semaine != nil else {
             if let rang { rangDuJour = rang }
-            if case .resume = auFil.cible { resume = auFil } else { choisi = auFil }
-            return
-        }
-        if case .resume = auFil.cible {
-            resume = auFil
+            if disposition.enFeuille(auFil.cible) { resume = auFil } else { choisi = auFil }
             return
         }
         choisir(auFil)
@@ -300,6 +303,16 @@ struct EnTeteJour: View {
             .padding(.vertical, 8)
             .background(.bar)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension Disposition {
+    /// Un résumé n'a pas d'écran à lui : en pile, une feuille le montre sans quitter le fil. Dès
+    /// qu'une page de droite existe (carnet du pliable, iPad en paysage), il s'y ouvre comme les
+    /// autres cartes — en feuille, il couvrait les deux pages, la droite sur « Aucune sélection ».
+    func enFeuille(_ cible: CibleDuFil) -> Bool {
+        guard case .resume = cible else { return false }
+        return self == .pile
     }
 }
 

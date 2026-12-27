@@ -3,7 +3,8 @@
 
 import SwiftUI
 
-/// Un élément sans écran natif — ou sans page sur le site : son résumé, jamais rien.
+/// Un élément sans écran natif — ou sans page sur le site : son résumé, jamais rien. En
+/// feuille sur l'iPhone, en fiche à droite du fil quand elle a sa place (`Disposition.enFeuille`).
 struct ResumeFeuille: View {
     let element: ElementDuFil
     let installation: Installation
@@ -46,6 +47,7 @@ struct ResumeFeuille: View {
                     .padding(.top, 6)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Mise.marge)
         }
         .background(palette.bg)

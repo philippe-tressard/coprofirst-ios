@@ -3,8 +3,8 @@
 
 import SwiftUI
 
-/// Une carte du fil qui s'ouvre : son écran (affaire, actualité, sondage, document),
-/// poussé ou à côté du fil (`ListeEtFiche`, #222), ou sa feuille (résumé) — c'est
+/// Une carte du fil qui s'ouvre : son écran (affaire, actualité, sondage, document, résumé),
+/// poussé ou à côté du fil (`ListeEtFiche`, #222) ; en pile, un résumé va en feuille — c'est
 /// l'écran du fil qui en décide (`ouvrir`). Le toucher se voit à l'instant.
 struct CarteOuvrable: View {
     let element: ElementDuFil
