@@ -94,4 +94,77 @@ final class PlanLotsUITests: XCTestCase {
         XCTAssertTrue(case31.attendre("isHittable == true"), "la case du lot demandé est à l'écran")
         LancementCaptures.capturer("cs-plan-7-defile")
     }
+
+    @MainActor
+    func testLeMemeLotDesigneDeuxFoisSeRecadre() throws {
+        // Fiche du lot 31, puis la coupe et la fiche du 15 : « Voir sur le plan » mène au plan, deux fois.
+        let app = ouvrirLePlan(jusqua: "plan.dessin.1")
+        app.toucher(app.libelleAcces("Coupe"), jusqua: app.elementAcces("planLots.case.15"))
+        designerLe15(app)
+        let tout = app.elementAcces("plan.tout")
+        XCTAssertTrue(tout.attendre("isEnabled == true"), "le lot désigné s'ouvre agrandi")
+        app.toucher(tout)
+        XCTAssertTrue(tout.attendre("isEnabled == false"), "le plan entier")
+
+        // Au retour d'une fiche, le niveau et le cadrage restent.
+        app.toucher(app.elementAcces("planLots.fiche.15"), jusqua: app.elementAcces("fiche.titre"))
+        app.toucher(app.navigationBars.buttons.firstMatch, jusqua: app.elementAcces("plan.dessin.3"))
+        XCTAssertTrue(tout.apparait())
+        XCTAssertFalse(tout.isEnabled, "rien n'a été demandé : le plan n'a pas bougé")
+
+        // Le même lot demandé de nouveau : il se recadre.
+        app.toucher(app.elementAcces("planLots.fiche.15"), jusqua: app.elementAcces("fiche.plan"))
+        app.toucher(app.elementAcces("fiche.plan"), jusqua: app.elementAcces("plan.dessin.3"))
+        XCTAssertTrue(tout.attendre("isEnabled == true"), "désigné de nouveau, le lot se recadre")
+    }
+
+    @MainActor
+    func testUnAutreEtageChoisiResteAuRetourDUneFiche() throws {
+        let app = ouvrirLePlan(jusqua: "plan.dessin.1")
+        let piece = app.elementAcces("plan.zone.11")
+        app.toucher(piece, jusqua: app.elementAcces("planLots.fiche.450"))
+        app.toucher(app.elementAcces("planLots.etage.3"), jusqua: app.elementAcces("plan.dessin.3"))
+        // Rien de désigné : le lot touché s'allume.
+        let lot15 = app.elementAcces("plan.zone.31")
+        XCTAssertTrue(lot15.apparait())
+        XCTAssertFalse(lot15.isSelected)
+        app.toucher(lot15, jusqua: app.elementAcces("planLots.fiche.15"))
+        XCTAssertTrue(lot15.attendre("isSelected == true"), "le lot touché est allumé")
+        LancementCaptures.capturer("cs-plan-8-lot-touche")
+
+        app.toucher(app.elementAcces("planLots.fiche.15"), jusqua: app.elementAcces("fiche.titre"))
+        app.toucher(app.navigationBars.buttons.firstMatch, jusqua: app.elementAcces("plan.dessin.3"))
+        XCTAssertFalse(app.elementAcces("plan.dessin.1").exists, "l'étage choisi reste")
+    }
+
+    /// De la coupe, la fiche du lot 15, puis « Voir sur le plan des lots ».
+    @MainActor
+    private func designerLe15(_ app: XCUIApplication) {
+        app.toucher(app.elementAcces("planLots.case.15"), jusqua: app.elementAcces("fiche.plan"))
+        app.toucher(app.elementAcces("fiche.plan"), jusqua: app.elementAcces("plan.dessin.3"))
+    }
+
+    @MainActor
+    func testAuGrandTexteLaCoupeAmeneLeLotTrouve() throws {
+        let app = LancementCaptures.lancer(taille: .ax5, arguments: [])
+        ouvrirLEspaceCS(app)
+        app.toucherLOnglet(app.elementAcces("onglet.plan-lots"), jusqua: app.elementAcces("planLots.vue"))
+        // La cave, dernière case de la coupe, cherchée depuis le plan : la coupe s'ouvre sur elle.
+        app.saisir("cave\n", dans: app.elementAcces("planLots.recherche"))
+        let cave = app.elementAcces("planLots.case.90")
+        app.toucher(app.libelleAcces("Coupe"), jusqua: cave)
+        XCTAssertTrue(cave.attendre("isHittable == true"), "la case trouvée est amenée à l'écran")
+        LancementCaptures.capturer("cs-plan-9-trouve")
+    }
+
+    @MainActor
+    func testAuGrandTexteLaRechercheValideeSurLaCoupeAmeneLeLot() throws {
+        let app = LancementCaptures.lancer(taille: .ax5, arguments: [])
+        ouvrirLEspaceCS(app)
+        app.toucherLOnglet(app.elementAcces("onglet.plan-lots"), jusqua: app.elementAcces("planLots.vue"))
+        app.toucher(app.libelleAcces("Coupe"), jusqua: app.elementAcces("planLots.case.31"))
+        app.saisir("cave\n", dans: app.elementAcces("planLots.recherche"))
+        let cave = app.elementAcces("planLots.case.90")
+        XCTAssertTrue(cave.attendre("isHittable == true"), "la case trouvée est amenée à l'écran")
+    }
 }

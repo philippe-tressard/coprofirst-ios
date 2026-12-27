@@ -14,7 +14,7 @@ struct PlanDesNiveaux: View {
     /// Ceux qui mènent d'un niveau à l'autre (`aSuivre`).
     let suivis: Set<Int>
     /// Le lot désigné depuis sa fiche : son niveau s'ouvre d'assez près pour qu'on le lise.
-    let vise: Int?
+    let vise: LotVise?
     let actualisation: Int
     @State private var choix: NiveauxDuPlan.Choix?
     @State private var lus: [Int: EtagePlan] = [:]
@@ -51,6 +51,8 @@ struct PlanDesNiveaux: View {
         // Au retour d'une fiche, le niveau choisi reste : on ne suit qu'une recherche ou une liste qui change.
         .onAppear { if choix == nil { choix = niveaux.suivre(suivis, depuis: nil) } }
         .onChange(of: suivis) { _, ids in choix = niveaux.suivre(ids, depuis: choix) }
+        // Le même lot désigné de nouveau ne change pas `suivis` : son niveau se rouvre quand même.
+        .onChange(of: vise) { choix = niveaux.suivre(suivis, depuis: choix) }
         .onChange(of: niveaux.niveaux.map(\.id)) { choix = niveaux.suivre(suivis, depuis: choix) }
         .task(id: demande) { await lire() }
     }

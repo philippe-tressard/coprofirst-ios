@@ -15,6 +15,26 @@ protocol ServicePlanLots: Sendable {
     func planDeResidence(_ installation: Installation) async throws -> PlanDeResidence?
 }
 
+/// Ce que l'onglet tient d'une lecture.
+struct PlanDesLotsLu: Sendable {
+    var schema: SchemaDeCoupe
+    var niveaux: [NiveauResume]
+    var residence: PlanDeResidence?
+}
+
+extension ServicePlanLots {
+    /// La coupe et les niveaux ensemble, puis le contour : il ne fait qu'accompagner, et une relecture qui
+    /// le rate garde celui d'avant.
+    func lire(_ installation: Installation, apres ancien: PlanDesLotsLu?) async throws -> PlanDesLotsLu {
+        async let schema = schemaEnCoupe(installation)
+        async let niveaux = niveauxDuPlan(installation)
+        let (coupe, dessines) = try await (schema, niveaux)
+        let residence: PlanDeResidence?
+        do { residence = try await planDeResidence(installation) } catch { residence = ancien?.residence }
+        return PlanDesLotsLu(schema: coupe, niveaux: dessines, residence: residence)
+    }
+}
+
 struct NiveauResume: Sendable, Equatable, Identifiable {
     let id: Int
     var batimentId: Int?
@@ -65,6 +85,12 @@ struct SchemaDeCoupe: Sendable, Equatable {
         return cases.filter {
             Recherche.contientTousLesMots([$0.numero, $0.numeroUsage, $0.nom], recherche)
         }
+    }
+
+    /// Le lot que la coupe amène à l'écran : le premier que la recherche trouve, dans l'ordre de la coupe,
+    /// sinon celui désigné depuis sa fiche.
+    func aAmener(recherche: String, designe: Int?) -> Int? {
+        trouves(recherche).first?.id ?? designe
     }
 }
 
