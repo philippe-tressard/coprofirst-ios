@@ -251,7 +251,9 @@ aucun ticket `bloque-soumission` ouvert,
 version **déclarée** sur `main` de coprofirst (plancher et commit annoncé, #789 : absente, rouge ; coprofirst
 illisible, INCONNU), écrans principaux en sombre et en très grand
 texte au simulateur (captures dans `.build/Soumission/`), menu de l'iPhone Duo OUVERT, joué au poste parce que la CI
-le saute (`scripts/ecran_pliable.py`, charnière ouverte, un test sauté = INCONNU, #852). Ce que seul Philippe voit —
+le saute (`scripts/ecran_pliable.py`, un test sauté = INCONNU, #852) — **avant de lancer, OUVRIR la charnière** de
+l'« iPhone Duo » d'usine : outil du simulateur `set_posture`, `state: open`, relu par `posture` ; le script ne
+l'ouvre pas, fermée il refuse. La remettre ensuite comme elle était. Ce que seul Philippe voit —
 captures déposées, notes de version, étiquette App Privacy, rendu validé — se confirme
 nommément par `--confirme`. La liste fait foi dans le script
 (`CONFIRMATIONS`), elle ne se recopie pas ici. Tout vert, `--etiqueter` relit la

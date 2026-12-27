@@ -7,7 +7,8 @@ Jusqu'à la 1.4, le menu du Duo ouvert prenait une seconde colonne à côté de 
 rien ne le disait : la CI n'a pas ce simulateur (iOS 27.1 au moins), `CarnetDuPliableUITests` s'y
 saute, et un test sauté ne rougit rien. Il se joue donc ici, au poste, par
 `avant_soumission.py` : sur l'« iPhone Duo » d'usine (un simulateur renommé ferait sauter les
-tests), charnière OUVERTE. Pas de Duo, un test sauté, un résumé illisible : INCONNU, donc un refus.
+tests), charnière OUVERTE : ce script ne l'ouvre pas, fermée la classe échoue en le disant. Pas de Duo, un
+test sauté, un résumé illisible ou que ce passage n'a pas écrit : INCONNU, donc un refus.
 
 Usage : python3 scripts/ecran_pliable.py [--autotest]
 Sortie : 0 vert, 1 rouge, 2 INCONNU.
@@ -20,6 +21,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 OK, ROUGE, INCONNU = "✅", "❌", "❓"
@@ -51,6 +53,20 @@ def juger(code: int, resume: object) -> tuple[str, str]:
     return OK, f"{CLASSE} : {passes} joué(s), aucun sauté ; captures dans .build/Soumission, à REGARDER"
 
 
+def passage(commande: list[str], chemin: pathlib.Path = RESUME, env: dict[str, str] | None = None) -> tuple[str, str]:
+    """Joue `commande` et juge le résumé qu'ELLE a écrit : l'ancien s'efface d'abord, il serait cru."""
+    try:
+        chemin.unlink(missing_ok=True)
+        fini = subprocess.run(commande, cwd=RACINE, check=False, capture_output=True, env=env)
+    except OSError as erreur:
+        return INCONNU, f"le passage n'a pas pu partir : {erreur}"
+    try:
+        resume = json.loads(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        resume = None
+    return juger(fini.returncode, resume)
+
+
 def ecran_du_pliable() -> tuple[str, str]:
     """(état, ce qui se dit) : le menu du pliable ouvert, joué sur l'iPhone Duo."""
     if not (RACINE / "CoproFirstUITests" / f"{CLASSE}.swift").is_file():
@@ -63,15 +79,9 @@ def ecran_du_pliable() -> tuple[str, str]:
         return INCONNU, "simctl ne liste pas les simulateurs"
     if not udid:
         return INCONNU, f"aucun simulateur « {NOM} » d'usine : en créer un (Xcode › Devices and Simulators)"
-    fini = subprocess.run(
-        ["bash", "scripts/tests-simulateur.sh", f"-only-testing:CoproFirstUITests/{CLASSE}"], cwd=RACINE, check=False,
-        capture_output=True, env={**os.environ, "DESTINATION": f"platform=iOS Simulator,id={udid}",
-                                  "TEST_RUNNER_CAPTURES": ".build/Soumission"})
-    try:
-        resume = json.loads(RESUME.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        resume = None
-    return juger(fini.returncode, resume)
+    return passage(["bash", "scripts/tests-simulateur.sh", f"-only-testing:CoproFirstUITests/{CLASSE}"],
+                   env={**os.environ, "DESTINATION": f"platform=iOS Simulator,id={udid}",
+                        "TEST_RUNNER_CAPTURES": ".build/Soumission"})
 
 
 def autotest() -> int:
@@ -88,6 +98,17 @@ def autotest() -> int:
         (0, {"passedTests": 5, "skippedTests": 0}, OK), (0, {"passedTests": 4, "skippedTests": 1}, INCONNU),
         (0, {"passedTests": 0, "skippedTests": 5}, INCONNU), (0, {"passedTests": 5}, INCONNU), (0, None, INCONNU),
         (1, {"passedTests": 4, "skippedTests": 0}, ROUGE), (2, None, INCONNU)] if juger(code, resume)[0] != attendu]
+    vert = json.dumps({"passedTests": 5, "skippedTests": 0})
+    ecrit = "import pathlib, sys; pathlib.Path(sys.argv[1]).write_text(sys.argv[2])"
+    with tempfile.TemporaryDirectory() as dossier:
+        chemin = pathlib.Path(dossier) / "resume.json"
+        for cas, commande, attendu in [
+                ("résumé réécrit", [sys.executable, "-I", "-c", ecrit, str(chemin), vert], OK),
+                ("ancien résumé vert, passage muet sorti en 0", [sys.executable, "-I", "-c", ""], INCONNU),
+                ("commande introuvable", [str(chemin) + ".absente"], INCONNU)]:
+            chemin.write_text(vert, encoding="utf-8")
+            if (rendu := passage(commande, chemin))[0] != attendu:
+                rate.append(f"{cas} : {attendu} attendu, {rendu}")
     for r in rate:
         print(f"❌ autotest : {r}")
     print("✅ ecran_pliable : autotest" if not rate else f"── {len(rate)} cas en échec")
