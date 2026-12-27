@@ -17,7 +17,8 @@ Le job « Portée de la PR » passe par ce script la liste que rend `portee_cibl
 Tout joue dans tous les autres cas : le passage de chaque nuit, une relance (`gh run rerun <n>` rejoue tout
 sur ce commit : c'est le geste d'avant soumission, `avant_soumission.py` exigeant une CI jouée sur le commit
 exact), un arbre jamais jugé, un job que la portée avait sauté sur la PR, une API illisible. Jamais un saut
-sur une PR. Un job attendu par un autre qui joue (`construire`) joue avec lui.
+sur une PR. Un job attendu par un autre qui joue (`construire`) joue avec lui, et tous ceux qui prennent
+son produit rejouent dessus : un vert ne vaut que pour le build qu'il a éprouvé.
 
 Les noms des jobs se lisent dans `ci.yml` : même arbre, donc mêmes noms. `fautes_ci`, que `verifier-ci.py`
 appelle, tient les workflows à cette règle. Jumeau de `deja_juge.py` de coprofirst-android (#755).
@@ -99,12 +100,13 @@ def juger(arbre: str, depot: str, lire: Callable[[str], dict]) -> tuple[list[str
 
 
 def reste(jouer: list[str], epargnes: list[str]) -> list[str]:
-    """Ce qui joue : la liste sans les épargnés, plus ce que ces jobs-là attendent."""
-    joues = {j for j in jouer if j not in epargnes}
-    for cle, bloc in blocs().items():
-        besoins = re.search(r"(?m)^    needs: (.*)$", bloc)
-        if cle in joues and besoins:
-            joues |= set(re.findall(r"[\w-]+", besoins.group(1))) & set(jouer)
+    """Ce qui joue : la liste sans les épargnés, plus ce que ces jobs-là attendent et tout ce qui l'attend."""
+    lus = {cle: re.search(r"(?m)^    needs: (.*)$", bloc) for cle, bloc in blocs().items()}
+    besoins = {cle: set(re.findall(r"[\w-]+", m.group(1))) & set(jouer) for cle, m in lus.items() if m and cle in jouer}
+    joues, avant = {j for j in jouer if j not in epargnes}, None
+    while joues != avant:
+        avant = set(joues)
+        joues |= {b for cle in avant for b in besoins.get(cle, ())} | {cle for cle, bs in besoins.items() if bs & avant}
     return [j for j in jouer if j in joues]
 
 
@@ -171,6 +173,7 @@ def autotest() -> bool:
 
     ci = (portee_cibles.RACINE / WORKFLOW).read_text(encoding="utf-8")
     appelant = (portee_cibles.RACINE / APPELANT).read_text(encoding="utf-8")
+    du_build = [j for j in tous if j in ("unitaires", "construire", "interface", "echantillons")]
     cas = {
         "la PR a tout jugé vert": (rendu(), []),
         "une PR garde sa portée": (rendu({**push, "GITHUB_EVENT_NAME": "pull_request"}, jouer=["montre"]), ["montre"]),
@@ -182,9 +185,10 @@ def autotest() -> bool:
         "marque d'un autre workflow": (rendu(execution={**run, "path": APPELANT}), tous),
         "la montre rouge joue seule": (rendu(les_jobs=liste(montre=un("montre", "failure"))), ["montre"]),
         "un job sauté sur la PR joue": (rendu(les_jobs=liste(ecran_de_hall=un("ecran-de-hall", "skipped"))), ["ecran-de-hall"]),
-        "un lot rouge : l'interface et son build": (rendu(les_jobs=liste(interface=un("interface", "failure"))), ["construire", "interface"]),
-        "un lot manquant : l'interface et son build": (rendu(les_jobs=liste(interface=jobs["interface"][1:])), ["construire", "interface"]),
-        "un lot en cours": (rendu(les_jobs=liste(interface=un("interface", None))), ["construire", "interface"]),
+        "un lot rouge : le build et tout ce qui le prend": (rendu(les_jobs=liste(interface=un("interface", "failure"))), du_build),
+        "un lot manquant : de même": (rendu(les_jobs=liste(interface=jobs["interface"][1:])), du_build),
+        "un lot en cours : de même": (rendu(les_jobs=liste(interface=un("interface", None))), du_build),
+        "le build rouge : tout ce qui le prend": (rendu(les_jobs=liste(construire=un("construire", "failure"))), du_build),
         "API illisible : tout joue": (rendu(lire=illisible), tous),
         "règle : le dépôt": (fautes_ci(ci, appelant), []),
         "règle : sans passage de nuit": (len(fautes_ci(ci.replace("  schedule:\n", "  x:\n"), appelant)), 1),
