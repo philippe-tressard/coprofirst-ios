@@ -33,10 +33,19 @@ import Testing
 }
 
 @Test func laNoteDesStatistiquesSeLitDansLesDeuxLangues() {
-    let francais = TextesDroits.noteStatistiques(dans: .fr)
-    #expect(francais.hasPrefix("Les pages et les onglets que vous ouvrez sont rattachés à votre compte : "))
-    #expect(francais.hasSuffix("utilisez le bouton ci-dessous."))
-    let anglais = TextesDroits.noteStatistiques(dans: .en)
-    #expect(anglais.hasPrefix("The pages and tabs you open are linked to your account: "))
-    #expect(anglais.hasSuffix("use the button below."))
+    let francais =
+        "Les pages et les onglets que vous ouvrez sont rattachés à votre compte : l'administration du site "
+        + "voit quels écrans servent, qui utilise le site et quels comptes ne viennent plus. Les erreurs, les "
+        + "durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte. "
+        + "Ces statistiques ne contiennent aucune donnée personnelle sensible et ne sont jamais partagées avec "
+        + "des tiers. Votre refus arrête toute la collecte tant que vous êtes connecté ; pour effacer ce qui "
+        + "est déjà rattaché à votre compte, utilisez le bouton ci-dessous."
+    let anglais =
+        "The pages and tabs you open are linked to your account: the site's administration sees which screens"
+        + " are used, who uses the site and which accounts no longer visit. Errors, display times and forms "
+        + "opened or sent are counted without being linked to your account. These statistics contain no "
+        + "sensitive personal data and are never shared with third parties. Refusing stops all collection while"
+        + " you are signed in; to erase what is already linked to your account, use the button below."
+    #expect(TextesDroits.noteStatistiques(dans: .fr) == francais)
+    #expect(TextesDroits.noteStatistiques(dans: .en) == anglais)
 }
