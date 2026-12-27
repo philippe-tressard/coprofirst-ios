@@ -91,7 +91,9 @@ struct ReponsesDuCompte: View {
                 LigneFiche(libelle: ligne.libelle, valeur: ligne.valeur)
             }
             if modifiable {
-                Button(TextesArrivee.completer) { aCompleter = lue }
+                Button { aCompleter = lue } label: {
+                    Text(TextesArrivee.completer).frame(minHeight: Mise.cible).contentShape(.rect)
+                }
                     .gesteEnLigne()
                     .accessibilityIdentifier("arrivee.completer")
                     .sheet(item: $aCompleter, onDismiss: refermee) { lue in

@@ -323,7 +323,8 @@ private func objet(_ octets: Data?) throws -> [String: Any] {
         #expect(envoye.lotIds == [31] && envoye.compte == 12 && envoye.entree == "2026-12-15" && envoye.nom == nil)
         #expect(!SaisieArrivant(prepare: bail).incomplete, "le compte fait foi : aucun nom à saisir")
         let vide = SaisieArrivant(prepare: nil)
-        #expect(vide == SaisieArrivant(entree: vide.entree, entreeConnue: false), "sans fiche, rien n'est repris")
+        let vierge = SaisieArrivant(entreeConnue: false).envoye
+        #expect(vide.envoye == vierge && !vide.entreeConnue, "sans fiche, rien n'est repris")
         #expect(vide.incomplete)
     }
 
