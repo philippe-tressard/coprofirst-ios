@@ -15,8 +15,8 @@ final class CarnetDuPliableUITests: XCTestCase {
     /// masquées, iPhone Duo, iOS 27.2, 27/12/2026). Une seule règle, toutes langues.
     private static let coin: CGFloat = 10
 
-    /// Une entrée qui commence plus bas ne montre rien : son image serait dans le fondu du bas.
-    private static let horsDeVue: CGFloat = 16.5
+    /// Une entrée qui commence plus bas ne montre rien : son image, 3 points plus bas, est effacée.
+    private static let horsDeVue: CGFloat = 13
 
     /// Le bas de l'heure et de la batterie (mesuré, iOS 27.2), à l'arrondi près.
     private static let sousLHeure: CGFloat = 123.5

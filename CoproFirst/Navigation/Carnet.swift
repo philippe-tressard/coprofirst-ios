@@ -70,7 +70,7 @@ struct Intercalaires: View {
     private static let serragesSousLHeure = [
         Serrage(), Serrage(ecart: 4, filet: 8), Serrage(ecart: 2, filet: 4), Serrage(ecart: 0, filet: 2),
         Serrage(ecart: 0, filet: 0), Serrage(ecart: 0, filet: 0, petiteImage: true),
-        Serrage(ecart: 0, filet: 0, defile: true),
+        Serrage(ecart: 0, filet: 2, defile: true),
     ]
     /// Le serrage retenu sous l'heure, que mesure `choixDuSerrage`.
     @State private var serrageRetenu = Serrage()
@@ -122,14 +122,14 @@ struct Intercalaires: View {
     }
 
     /// Quand la colonne défile, elle s'efface au-dessus du coin arrondi de l'écran, qui couperait
-    /// l'entrée du bas.
+    /// l'entrée du bas : à treize, la douzième est entière, et rien ne se voit de la dernière.
     @ViewBuilder private var finDeLaTranche: some View {
         if let bande {
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
                 LinearGradient(
                     colors: [palette.surface.opacity(0), palette.surface], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 12)
+                    .frame(height: 6)
                 palette.surface.frame(height: BandeDeLHeure.coin)
             }
             .frame(height: bande.hauteur + BandeDeLHeure.coin)
