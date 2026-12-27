@@ -209,7 +209,8 @@ private struct CompteurFile: View {
     }
 }
 
-private struct TitreFile: View {
+/// Le titre d'une partie de la file.
+struct TitreFile: View {
     let texte: String
     @Environment(\.palette) private var palette
 

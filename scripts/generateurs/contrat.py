@@ -59,6 +59,8 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "/auth/mon-arrivee", "/admin/utilisateurs/{utilisateur_id}/arrivee",
         "/admin/utilisateurs/{utilisateur_id}/arrivee/traiter",
         "/admin/utilisateurs/{utilisateur_id}/societe/confirmer")),
+    # Les départs que le conseil suit (coprofirst#4132, #840) : porte sans route, l'app n'ouvre que la page du site.
+    "departsDuConseil": ("v4.56.0", "l'entrée « Départs » de l'Espace CS, qui ouvre le site", ()),
 }
 
 

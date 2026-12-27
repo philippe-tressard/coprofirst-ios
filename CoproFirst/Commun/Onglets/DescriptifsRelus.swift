@@ -39,6 +39,7 @@ enum DescriptifsRelus {
         "mon-lot.lots": "64afc6d9",
         "mon-lot.location": "1212e8fd",
 
+        "espace-cs.validations": "3da87d9a",
         "espace-cs.annuaire": "7ebef4c5",
         "espace-cs.baux": "76f6ae5b",
         "espace-cs.fiches": "5ada45b9",

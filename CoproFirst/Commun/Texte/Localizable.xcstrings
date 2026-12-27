@@ -6615,6 +6615,16 @@
         }
       }
     },
+    "Départs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Departures"
+          }
+        }
+      }
+    },
     "Dépassé" : {
       "localizations" : {
         "en" : {
@@ -9821,6 +9831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The codes of the access fobs handed over will be set on the ordered unit. Leave empty if you don't know them yet."
+          }
+        }
+      }
+    },
+    "Les comptes des personnes parties, et leur fermeture, se suivent sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts of people who have left, and when they close, are followed on the website."
           }
         }
       }

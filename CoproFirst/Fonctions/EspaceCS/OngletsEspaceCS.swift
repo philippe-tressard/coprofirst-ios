@@ -15,7 +15,7 @@ import SwiftUI
 @MainActor
 enum OngletsEspaceCS {
     static let ecrans: [String: any OngletDePage.Type] = [
-        "validations": OngletComptesCS.self,
+        "validations": OngletValidationsCS.self,
 
         "badges": OngletBadgesCS.self,
 

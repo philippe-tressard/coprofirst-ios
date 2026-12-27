@@ -19,4 +19,7 @@ extension VersionContrat {
 
     /// Au-dessus du plancher : la connexion de l'app par le navigateur — servi depuis v4.45.0 (contrat 4.20.0).
     static let connexionApp = VersionContrat(4, 20, 0)
+
+    /// Au-dessus du plancher : l'entrée « Départs » de l'Espace CS, qui ouvre le site — servi depuis v4.56.0 (contrat 4.30.0).
+    static let departsDuConseil = VersionContrat(4, 30, 0)
 }

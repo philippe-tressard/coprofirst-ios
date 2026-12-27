@@ -26,6 +26,7 @@ final class EspaceCSUITests: XCTestCase {
         let compte = app.elementAcces("cs.compte.501")
         XCTAssertTrue(compte.apparait(), "la file des comptes")
         XCTAssertTrue(app.elementAcces("cs.compteur.comptes").exists)
+        XCTAssertFalse(app.elementAcces("cs.departs.sur-le-site").exists, "pas de départs sous le 4.30.0")
         LancementCaptures.capturer("cs-1-comptes-et-acces")
         let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
         app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
@@ -80,6 +81,17 @@ final class EspaceCSUITests: XCTestCase {
         app.retenir(aPlusieurs)
         app.toucher(app.elementAcces("arrivee.enregistrer"))
         XCTAssertTrue(app.libelleAcces("Achat à plusieurs, Oui").apparait(), "la réponse complétée se relit")
+    }
+
+    /// (#840) Les départs se suivent sur le site : l'entrée ne s'offre qu'à une résidence qui les a.
+    @MainActor
+    func testLesDepartsRenvoientAuSite() throws {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.30.0"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let departs = app.elementAcces("cs.departs.sur-le-site")
+        app.amener(departs)
+        XCTAssertTrue(departs.apparait())
+        LancementCaptures.capturer("cs-3-departs")
     }
 
     /// Une commande : acceptée avec le code du badge remis.
