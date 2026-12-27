@@ -5,19 +5,16 @@ import ClientAPI
 import Foundation
 
 /// La proposition de reclassement d'un dossier Bug par le client généré (#717) : les deux
-/// routes de `/tickets/{id}/reclassement` (contrat 3.17.0, au-dessus du plancher).
+/// routes de `/tickets/{id}/reclassement`.
 extension ServiceAPI {
     /// GET /tickets/{id}/reclassement : la proposition servie à l'auteur, ou `nil`.
     ///
-    /// Seulement pour un dossier Bug, et derrière sa porte : une résidence plus ancienne ne
-    /// connaît pas la route. Rien ne se dit sur un échec — ni l'erreur, ni l'absence (le
+    /// Seulement pour un dossier Bug. Rien ne se dit sur un échec — ni l'erreur, ni l'absence (le
     /// serveur sert `null` : sans proposition, il n'y a rien à montrer), ni hors ligne : la
     /// fiche s'ouvre sans l'encart, comme le site.
     func propositionReclassement(de affaire: DetailAffaire, dans installation: Installation) async
         -> PropositionReclassement? {
-        guard affaire.categorie == SaisieAffaire.bogue, installation.sert(.reclassement) else {
-            return nil
-        }
+        guard affaire.categorie == SaisieAffaire.bogue else { return nil }
         let sortie = try? await appeler {
             try await client(installation.adresse).getTicketsTicketIdReclassement(path: .init(ticketId: affaire.id))
         }

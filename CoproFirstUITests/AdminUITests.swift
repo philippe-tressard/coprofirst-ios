@@ -36,7 +36,7 @@ final class AdminUITests: XCTestCase {
     /// l'administrateur du conseil arrive sur l'onglet de l'Espace CS.
     @MainActor
     func testDAuditLotsOnVaAuxBauxDeLEspaceCS() throws {
-        let app = ouvrirLeParametrage(["-compte", "administrateur", "-contrat", "3.19.0"])
+        let app = ouvrirLeParametrage(["-compte", "administrateur"])
         let chemin = app.elementAcces("site.chemin.audit_lots")
         app.toucherLOnglet(app.elementAcces("onglet.sur-le-site"), jusqua: chemin)
         app.toucher(chemin, jusqua: app.elementRetenu("onglet.baux"))

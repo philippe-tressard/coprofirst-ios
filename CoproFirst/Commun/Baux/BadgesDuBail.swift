@@ -10,7 +10,7 @@ import SwiftUI
 @Observable
 final class BadgesDesBaux {
     enum Etat: Equatable {
-        /// Pas encore lus, ou d'une résidence qui ne les sert pas (sous le contrat 3.41.0) : rien ne s'affiche.
+        /// Pas encore lus : rien ne s'affiche.
         case nonLus
         case illisibles
         case lus([Int: [AccesDuBail]])
@@ -23,17 +23,13 @@ final class BadgesDesBaux {
     }
 
     private(set) var etat = Etat.nonLus
-    /// Monte à chaque relecture demandée : un historique des badges resté ouvert se relit, même d'une résidence qui
-    /// ne sert pas les badges sous les baux.
-    private(set) var version = 0
     /// Un geste est en route : les autres attendent son retour et la relecture.
     fileprivate(set) var envoi = false
     @ObservationIgnored private var rang = 0
 
     func relire(_ service: (any ServiceAccesDuBail)?, vusPar lecteur: LecteurDuBail, dans installation: Installation)
         async {
-        version += 1
-        guard installation.sert(.badgesDesBaux), let service else { return }
+        guard let service else { return }
         rang += 1
         let mien = rang
         do {
@@ -80,12 +76,12 @@ struct BadgesSousLesBaux {
     private let avis: AvisDuGeste
     let ouvrir: (Bail) -> Void
 
-    /// `nil` sous la porte : aucune de ces routes ne part.
+    /// `nil` d'un service qui ne sait pas les lire : aucune de ces routes ne part.
     init?(
         _ service: Any?, badges: BadgesDesBaux, tenusPar lecteur: LecteurDuBail, dans installation: Installation,
         avis: AvisDuGeste, ouvrir: @escaping (Bail) -> Void
     ) {
-        guard installation.sert(.accesDuBail), let service = service as? any ServiceAccesDuBail else { return nil }
+        guard let service = service as? any ServiceAccesDuBail else { return nil }
         self.badges = badges
         self.lecteur = lecteur
         self.installation = installation
@@ -113,7 +109,7 @@ struct BadgesSousLesBaux {
     func affecterLesRecommandes(_ bail: Bail) async {
         await agir {
             let liste = try await service.acces(bail: bail.id, vuPar: lecteur, dans: installation)
-            let choix = ChoixDesAcces(bail: BailDesBadges(bail, dans: installation), lectureSeule: false, liste: liste)
+            let choix = ChoixDesAcces(bail: BailDesBadges(bail), lectureSeule: false, liste: liste)
             guard !choix.aTransferer.isEmpty else {
                 return PhraseAvis(texte: TextesAccesDuBail.rienAAffecter, ton: .info)
             }
@@ -182,7 +178,7 @@ struct BadgesDuBail: View {
     }
 
     private func gestes(_ acces: AccesDuBail) -> some View {
-        let cible = BailDesBadges(bail, dans: sous.installation)
+        let cible = BailDesBadges(bail)
         return ForEach(GesteDeBadge.allCases.filter { $0.sOffre(acces, bail: cible) }, id: \.self) { geste in
             Button { Task { await sous.deplacer(acces, geste, bail: bail) } } label: {
                 LibelleDeGeste(titre: geste.libelle)

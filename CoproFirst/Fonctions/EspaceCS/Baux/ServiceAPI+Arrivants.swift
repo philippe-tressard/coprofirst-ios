@@ -4,8 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// Les arrivants du conseil par le client GÉNÉRÉ (#723) : les routes `/bailleur/arrivants*` sont
-/// déclarées au-dessus du plancher (`AU_DESSUS_DU_PLANCHER`, porte `VersionContrat.arrivants`).
+/// Les arrivants du conseil par le client GÉNÉRÉ (#723) : les routes `/bailleur/arrivants*`.
 extension ServiceAPI: ServiceArrivants {
     func bauxDuConseil(_ installation: Installation) async throws -> [Bail] {
         let servie = try await appeler {
@@ -21,7 +20,7 @@ extension ServiceAPI: ServiceArrivants {
     func tousLesLots(_ installation: Installation) async throws -> [LotDuCompte] {
         let sortie = try await appeler { try await client(installation.adresse).getLotsAdminTous() }
         switch sortie {
-        case .ok(let ok): return try ok.body.json.map { LotDuCompte($0, nommeParSaPorte: installation.sert(.nomDuLot)) }
+        case .ok(let ok): return try ok.body.json.map { LotDuCompte($0) }
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -44,8 +43,10 @@ extension ServiceAPI: ServiceArrivants {
     }
 
     func corriger(bail: Int, _ envoyee: CorrectionBail.Envoyee, dans installation: Installation) async throws {
+        let dateEntree: String? = if case .le(let jour) = envoyee.entree { jour } else { nil }
         let corps = Components.Schemas.BailUpdate(
-            dateSortiePrevue: envoyee.sortiePrevue, locataireEmail: envoyee.coordonnees?.courriel,
+            dateEntree: dateEntree, dateSortiePrevue: envoyee.sortiePrevue,
+            locataireEmail: envoyee.coordonnees?.courriel,
             locataireNom: envoyee.coordonnees?.nom, locatairePrenom: envoyee.coordonnees?.prenom,
             locataireTelephone: envoyee.coordonnees?.telephone)
         let sortie = try await CorpsEnvoye.completer(avec: envoyee.ajouts) {
@@ -61,13 +62,13 @@ extension ServiceAPI: ServiceArrivants {
         }
     }
 
-    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws {
+    func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws -> Bail {
         let sortie = try await appeler {
             try await client(installation.adresse).postBailleurArrivantsBailIdTerminer(
                 path: .init(bailId: bail), body: .json(.init(dateSortieReelle: jour)))
         }
         switch sortie {
-        case .ok: return
+        case .ok(let ok): return Bail(try ok.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }
@@ -124,15 +125,10 @@ extension Bail {
 
 extension CorrectionBail.Envoyee {
     /// Ce que le type généré du corps tait. Le serveur ne lit que les champs ENVOYÉS (`model_fields_set`) : un champ
-    /// vidé ou une sortie décochée part en `null` explicite, comme le site. La date d'entrée est au-dessus du type
-    /// (contrat 3.41.0, #756) : l'écran ne la touche que derrière la porte.
+    /// vidé, une sortie décochée ou une date d'entrée dite inconnue part en `null` explicite, comme le site.
     fileprivate var ajouts: [String: String?] {
         var ajouts: [String: String?] = [:]
-        switch entree {
-        case .inchangee: break
-        case .inconnue: ajouts["date_entree"] = .some(nil)
-        case .le(let jour): ajouts["date_entree"] = jour
-        }
+        if entree == .inconnue { ajouts["date_entree"] = .some(nil) }
         if avecLaSortie, sortiePrevue == nil { ajouts["date_sortie_prevue"] = .some(nil) }
         if let coordonnees {
             if coordonnees.prenom == nil { ajouts["locataire_prenom"] = .some(nil) }

@@ -271,28 +271,28 @@ jobs:
         ${{ github.event_name == 'push' && format('ci-interface-main-{0}', matrix.lot)
         || format('ci-interface-{0}-{1}', github.run_id, matrix.lot) }}
       cancel-in-progress: false
-    # Les tests d'interface font ~248 min en médiane (26/12/2026) : sept lots, chacun sous BUDGET_LOT.
+    # Les tests d'interface font ~248 min en médiane (26/12/2026) : huit lots, chacun sous BUDGET_LOT.
     timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        lot: [1, 2, 3, 4, 5, 6, 7]
+        lot: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       # Les lots 1 à 6, nommés classe par classe ; le DERNIER lot joue TOUT le reste — une
       # classe neuve y tombe d'office, aucune n'est oubliée. Les classes de l'iPad seul
       # (BarreLaterale, ListeEtFiche, Carnet) restent au dernier lot, où l'iPhone les saute :
       # elles se jouent dans l'échantillon iPad (job echantillons), que verifier-ci.py tient (#350).
       # Répartis sur la MÉDIANE de chaque test, ramenée à un runner moyen, lue dans les journaux de
-      # trois runs verts du 25/12/2026 et du run 51962577233 (26/12/2026), où le dernier lot, qui
-      # reçoit d'office les classes neuves (Plan des lots, Mes lots : 22 min), montait à 64 min :
-      # 37, 37, 38, 37, 37, 37 et 34 min, échauffement compris. Sept lots depuis #770.
-      # L'équilibre se juge chaque jour (scripts/equilibre_lots.py). Avant : git log -L.
+      # trois runs verts du 25/12/2026 et du run 51962577233 (26/12/2026) ; les classes et les tests
+      # venus ensuite (#747, #832) comptent leur durée au poste × 2,25. Huit lots depuis la PR 833 :
+      # 32, 33, 38, 37, 32, 33, 30 et 34 min, échauffement compris. L'équilibre se juge chaque jour
+      # (scripts/equilibre_lots.py). Avant : git log -L.
       # Un lot ajouté = une entrée de la matrice et un LOT_ de plus (#243).
       LOT_1: >-
-        AffairesUITests PlanLotsUITests FichesCSUITests EcheanceUITests LiensUITests
+        AffairesUITests PlanLotsUITests EcheanceUITests LiensUITests
         NatureUITests InstallationSuspendueUITests
       LOT_2: >-
-        SaisieAffaireUITests ApercusSaisieUITests TelevisionsUITests GrandTexteUITests
+        SaisieAffaireUITests TelevisionsUITests GrandTexteUITests
         ConfirmationHoteUITests LogoResidenceUITests PiecesJointesUITests ConnexionUITests ClocheUITests
       LOT_3: >-
         AccesUITests ParcoursUITests PushUITests ResidenceUITests VitrineUITests
@@ -300,16 +300,18 @@ jobs:
         AdminUITests HistoriqueUITests AvisReglementUITests MessagesAffaireUITests ReclassementUITests
         RetourUITests ProtectionUITests SuitesUITests LangueUITests ConnexionParNavigateurUITests
       LOT_5: >-
-        PrestatairesUITests PrestatairesAffaireUITests EspaceCSUITests SuppressionCompteUITests
+        PrestatairesUITests PrestatairesAffaireUITests SuppressionCompteUITests
         HorsLigneUITests
       LOT_6: >-
-        BauxCSUITests CartesDuFilUITests SondageUITests DelegationsCSUITests
+        BauxCSUITests CartesDuFilUITests SondageUITests
+      LOT_7: >-
+        CadreAOngletsUITests FichesCSUITests DelegationsCSUITests EspaceCSUITests ApercusSaisieUITests
       # Minutes de l'étape de tests : sous le plafond du job (70), pour qu'un lot qui grossit
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les tests, plus 5 à 7 min de mise en route (simulateur, app et
       # runner installés). Un runner lent étire les tests d'un lot jusqu'à 1,47 fois (#326) :
-      # 1,47 × 38 + 7 ≈ 63 pour le lot le plus lourd, AU-DESSUS de 62 (1,35 au pire des quatre runs
-      # ci-dessus : 58) — la prochaine classe longue demande un huitième lot. 62 laisse 8 min
+      # 1,47 × 38 + 7 ≈ 63 pour le lot le plus lourd (le 3), AU-DESSUS de 62 (1,35 au pire des quatre
+      # runs ci-dessus : 58) — à rééquilibrer si une de ses classes grossit. 62 laisse 8 min
       # pour que le bilan s'écrive. Les lots ne ralentissent pas ensemble dans un même run
       # (#412) : un dépassement nomme d'abord un lot trop lourd, à rééquilibrer ici.
       BUDGET_LOT: 62
@@ -392,9 +394,8 @@ jobs:
         with:
           produits: "true"
       - name: Échantillon iPad (iPad Pro 13 pouces), sans build (#461)
-        # L'app est universelle (#219) : un ÉCHANTILLON sur iPad — la conformité du plist,
-        # l'entrée et la connexion. La suite complète sur iPad se joue au poste avant la
-        # fusion d'un lot iPad (#220).
+        # L'app est universelle (#219) : un ÉCHANTILLON sur iPad — conformité du plist, entrée et
+        # connexion. La suite complète s'y joue au poste avant la fusion d'un lot iPad (#220).
         # ParcoursUITests test par test : ses trois tests de la barre du bas n'ont pas cours
         # sur iPad, où la barre latérale les remplace (BarreLateraleUITests, #221).
         # ModerationUITests : le seul test du Profil, qui prouve `ouvrirLeProfil` par la barre

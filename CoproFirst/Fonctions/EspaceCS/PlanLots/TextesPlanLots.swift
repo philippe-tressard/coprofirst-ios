@@ -41,17 +41,13 @@ enum TextesPlanLots {
     static func lot(_ numero: String) -> String { Langue.texte("lot \(numero)") }
     static func nomEtPorte(_ nom: String, _ porte: String) -> String { Langue.texte("\(nom), n° \(porte)") }
 
+    static func photosDe(_ lot: String) -> String { Langue.texte("Photos de \(lot)") }
+
     // Le plan
     static var toucher: String { Langue.texte("Touchez un lot pour le nommer et ouvrir sa fiche.") }
     static func fiche(_ lot: String) -> String { Langue.texte("Fiche : \(lot)") }
     static var planResidence: String { Langue.texte("Plan de la résidence") }
     static var contourResidence: String {
         Langue.texte("Le contour des bâtiments de la résidence, à l’échelle.")
-    }
-
-    // Une résidence qui ne sert pas encore le plan à l'app
-    static var plusTardTitre: String { Langue.texte("Le plan des lots n’est pas encore servi à l’application") }
-    static var plusTard: String {
-        Langue.texte("Il s’ouvrira ici à la prochaine mise à jour de la résidence.")
     }
 }

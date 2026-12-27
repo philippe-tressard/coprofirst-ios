@@ -22,7 +22,7 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     var lotLibelle: String?
     var statut: String
     var chezLocataire: Bool
-    /// Ce locataire, nommé par le serveur (`locataire_nom`, contrat 3.41.0, au-dessus du plancher, #758).
+    /// Ce locataire, nommé par le serveur (`locataire_nom`, contrat 3.41.0, #758).
     var locataireNom: String?
     /// Ce qu'il ouvre, nommé par le serveur (`perimetre_libelle`, contrat 1.24.0, #130).
     var perimetreLibelle: String?

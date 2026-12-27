@@ -10,15 +10,12 @@ import Testing
 
 // Un badge du lot confié à une personne extérieure (#720, coprofirst#3777, contrat 3.18.0) : la
 // personne et le geste se relisent dans le corps servi, au-dessus du plancher ; le geste ne
-// s'offre que sur `peut_confier` servi, derrière la porte de la route ; le PUT et le DELETE
+// s'offre que sur `peut_confier` servi ; le PUT et le DELETE
 // partent tels que le contrat les veut, et un refus se dit avec la phrase du serveur.
 
-/// Une résidence qui sert `contrat` : au plancher, la porte de la personne extérieure est fermée.
-private func residence(_ contrat: VersionContrat = .personneExterieure) -> Installation {
-    Installation(
-        adresse: URL(string: "https://badges.test")!, nom: "Résidence", aUnLogo: false,
-        versionContrat: contrat.description)
-}
+private let residence = Installation(
+    adresse: URL(string: "https://badges.test")!, nom: "Résidence", aUnLogo: false,
+    versionContrat: VersionContrat.plancher.description)
 
 /// `GET /acces/mes-vigiks` tel que le sert coprofirst v4.7.0 : un badge en main d'une personne
 /// extérieure, un autre que le compte peut confier.
@@ -39,7 +36,7 @@ private let vigiksAuPlancher = #"""
     """#
 
 private func mesVigiks(_ corps: String) async throws -> [AccesDetenu] {
-    try await ServiceAPI(transport: { _ in TransportFixe(corps: corps) }).mesAcces(.vigik, dans: residence())
+    try await ServiceAPI(transport: { _ in TransportFixe(corps: corps) }).mesAcces(.vigik, dans: residence)
 }
 
 private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool = false, peutConfier: Bool = true)
@@ -87,11 +84,10 @@ private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool
 
 @Suite struct PersonneExterieureGesteTests {
     @Test func leGesteSuitLeDroitServiEtLaPorte() {
-        #expect(badge().confiable(dans: residence()))
-        #expect(!badge(peutConfier: false).confiable(dans: residence()), "le serveur ne le permet pas")
-        #expect(!badge(statut: "perdu").confiable(dans: residence()), "perdu : en main de personne")
-        #expect(!badge(chezLocataire: true).confiable(dans: residence()), "chez le locataire")
-        #expect(!badge().confiable(dans: residence(.plancher)), "porte fermée, même sur `peut_confier`")
+        #expect(badge().confiable)
+        #expect(!badge(peutConfier: false).confiable, "le serveur ne le permet pas")
+        #expect(!badge(statut: "perdu").confiable, "perdu : en main de personne")
+        #expect(!badge(chezLocataire: true).confiable, "chez le locataire")
     }
 
     @Test func laSaisieExigeFonctionEtNomEtVideLesFacultatifs() {
@@ -131,7 +127,7 @@ private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool
         saisie.telephone = "01 99 00 00 21"
         var acces = badge(21)
         acces.type = TypeAcces.telecommande.rawValue
-        try await ServiceAPI(transport: { _ in serveur }).confier(acces, a: saisie, dans: residence())
+        try await ServiceAPI(transport: { _ in serveur }).confier(acces, a: saisie, dans: residence)
         #expect(serveur.routes == [route])
         let corps = try #require(serveur.corps(de: route))
         let lu = try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])
@@ -144,7 +140,7 @@ private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool
     @Test func reprendreAttend204() async throws {
         let route = "DELETE /acces/vigik/12/personne-exterieure"
         let serveur = ServeurParMethode([route: (.noContent, "")])
-        try await ServiceAPI(transport: { _ in serveur }).reprendre(badge(12), dans: residence())
+        try await ServiceAPI(transport: { _ in serveur }).reprendre(badge(12), dans: residence)
         #expect(serveur.routes == [route])
     }
 
@@ -160,7 +156,7 @@ private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool
         saisie.fonction = "Proche"
         saisie.nom = "Sacha EXEMPLE"
         do {
-            try await ServiceAPI(transport: { _ in serveur }).confier(badge(), a: saisie, dans: residence())
+            try await ServiceAPI(transport: { _ in serveur }).confier(badge(), a: saisie, dans: residence)
             Issue.record("le refus doit remonter")
         } catch {
             #expect(ErreurService.depuis(error).phrase == phrase)
@@ -175,9 +171,9 @@ private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool
         var saisie = SaisiePersonneExterieure()
         saisie.fonction = "Proche"
         saisie.nom = "Sacha EXEMPLE"
-        try simules.confier(onze, a: saisie, porteOuverte: true)
+        try simules.confier(onze, a: saisie)
         #expect(try simules.detenus(.vigik).first { $0.id == 11 }?.personneExterieure?.nom == "Sacha EXEMPLE")
-        try simules.reprendre(onze, porteOuverte: true)
+        try simules.reprendre(onze)
         #expect(try simules.detenus(.vigik).first { $0.id == 11 }?.personneExterieure == nil)
     }
 
@@ -188,11 +184,8 @@ private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool
         saisie.fonction = "Proche"
         saisie.nom = "Sacha EXEMPLE"
         let perdu = try #require(detenus.first { $0.statut == "perdu" })
-        #expect(throws: ErreurService.self) { try simules.confier(perdu, a: saisie, porteOuverte: true) }
+        #expect(throws: ErreurService.self) { try simules.confier(perdu, a: saisie) }
         let onze = try #require(detenus.first { $0.id == 11 })
-        #expect(throws: ErreurService.self, "sous la porte : 404") {
-            try simules.confier(onze, a: saisie, porteOuverte: false)
-        }
     }
 
     @Test func perduLaFicheSEfface() throws {

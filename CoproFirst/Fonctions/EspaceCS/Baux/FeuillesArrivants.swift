@@ -26,7 +26,7 @@ struct NouvelArrivantView: View {
         self.baux = baux
         self.fait = fait
         // Facultative, elle part vide, comme sur le site : le jour de la saisie n'est pas celui de l'entrée.
-        _saisie = State(initialValue: SaisieArrivant(entreeConnue: !installation.sert(.badgesDesBaux)))
+        _saisie = State(initialValue: SaisieArrivant(entreeConnue: false))
     }
 
     var body: some View {
@@ -61,9 +61,7 @@ struct NouvelArrivantView: View {
                     .accessibilityIdentifier("arrivant.telephone")
             }
             Section {
-                ChampEntree(
-                    connue: $saisie.entreeConnue, entree: $saisie.entree,
-                    facultative: installation.sert(.badgesDesBaux), identifiant: "arrivant.entree")
+                ChampEntree(connue: $saisie.entreeConnue, entree: $saisie.entree, identifiant: "arrivant.entree")
                 Toggle(TextesArrivants.sortiePrevue, isOn: $saisie.avecSortiePrevue.animation(.snappy))
                 if saisie.avecSortiePrevue {
                     DatePicker(
@@ -84,7 +82,7 @@ struct NouvelArrivantView: View {
     /// Un lot à cocher : son intitulé, et le locataire qu'il remplace quand le lot est loué.
     private func ligne(_ lot: LotDuCompte) -> some View {
         let coche = saisie.lotIds.contains(lot.id)
-        let remplace = baux.first { $0.lotId == lot.id && $0.enCours }
+        let remplace = baux.enPlace(lot: lot.id)
         return LigneACocher(coche: coche, identifiant: "arrivant.lot.\(lot.id)") {
             if coche { saisie.lotIds.remove(lot.id) } else { saisie.lotIds.insert(lot.id) }
         } contenu: {
@@ -115,7 +113,8 @@ struct NouvelArrivantView: View {
         envoi = true
         defer { envoi = false }
         do {
-            fait(try await service.accueillirAuLot(saisie, dans: installation))
+            let crees = try await service.enregistrer(saisie, dans: installation)
+            fait(PhraseAvis(texte: TextesArrivants.crees(crees.count)))
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
@@ -123,23 +122,20 @@ struct NouvelArrivantView: View {
     }
 }
 
-/// La date d'entrée, que l'interrupteur dit connue ou non ; sous le contrat 3.41.0, elle est exigée (#756).
+/// La date d'entrée, que l'interrupteur dit connue ou non (#756).
 private struct ChampEntree: View {
     @Binding var connue: Bool
     @Binding var entree: Date
-    let facultative: Bool
     let identifiant: String
 
     var body: some View {
-        if facultative {
-            Toggle(isOn: $connue.animation(.snappy)) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(TextesArrivants.dateEntree)
-                    if !connue { Text(TextesAcces.nonRenseignee).font(.footnote).foregroundStyle(.secondary) }
-                }
+        Toggle(isOn: $connue.animation(.snappy)) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(TextesArrivants.dateEntree)
+                if !connue { Text(TextesAcces.nonRenseignee).font(.footnote).foregroundStyle(.secondary) }
             }
-            .accessibilityIdentifier(identifiant)
         }
+        .accessibilityIdentifier(identifiant)
         if connue {
             DatePicker(TextesArrivants.dateEntree, selection: $entree, displayedComponents: .date)
                 .accessibilityIdentifier("\(identifiant).date")
@@ -203,15 +199,12 @@ struct CorrigerBailView: View {
                     if !baux.autresDeLaPersonne(que: bail).isEmpty { Text(TextesArrivants.autresBauxSuivent) }
                 }
             }
-            if installation.sert(.badgesDesBaux) {
-                Section {
-                    ChampEntree(
-                        connue: $correction.entreeConnue, entree: $correction.entree, facultative: true,
-                        identifiant: "bail.entree")
-                } footer: {
-                    if !bail.entreeConnue, correction.entreeConnue, !baux.autresSansEntree(que: bail).isEmpty {
-                        Text(TextesArrivants.memeEntree)
-                    }
+            Section {
+                ChampEntree(
+                    connue: $correction.entreeConnue, entree: $correction.entree, identifiant: "bail.entree")
+            } footer: {
+                if !bail.entreeConnue, correction.entreeConnue, !baux.autresSansEntree(que: bail).isEmpty {
+                    Text(TextesArrivants.memeEntree)
                 }
             }
             Section {
@@ -255,12 +248,19 @@ struct TerminerBailView: View {
     @State private var envoi = false
     @State private var erreur: String?
     @Environment(\.dismiss) private var fermer
+    @Environment(\.palette) private var palette
 
     var body: some View {
         FeuilleDeSaisie(titre: TextesArrivants.terminer, erreur: erreur) {
             Section {
                 Text(TextesArrivants.confirmerLaFin(bail.nomLocataire))
                 DatePicker(TextesArrivants.dateSortieReelle, selection: $sortie, displayedComponents: .date)
+                let jour = FormatsDuSite.jourISO(sortie)
+                if installation.sert(.annulerSortie), jour > FormatsDuSite.jourISO(.now) {
+                    Text(TextesArrivants.gardeSesBadges(FormatsDuSite.dateCourte(jour)))
+                        .font(.footnote)
+                        .foregroundStyle(palette.textMuted)
+                }
             }
         } barre: {
             BoutonsFeuille(
@@ -274,8 +274,12 @@ struct TerminerBailView: View {
         envoi = true
         defer { envoi = false }
         do {
-            try await service.terminer(bail: bail.id, le: FormatsDuSite.jourISO(sortie), dans: installation)
-            fait(TextesArrivants.termine)
+            let rendu = try await service.terminer(
+                bail: bail.id, le: FormatsDuSite.jourISO(sortie), dans: installation)
+            // Une date à venir n'éteint rien aujourd'hui (coprofirst#4132) : on ne dit pas « terminé ».
+            fait(rendu.enCours
+                ? TextesArrivants.accesGardes(FormatsDuSite.dateCourte(rendu.dateSortieReelle))
+                : TextesArrivants.termine)
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
@@ -297,14 +301,16 @@ enum TextesArrivants {
     static var corriger: String { Langue.texte("Corriger") }
     static var terminer: String { Langue.texte("Terminer") }
     static var termine: String { Langue.texte("Bail terminé") }
+    static func gardeSesBadges(_ jour: String) -> String {
+        Langue.texte("Le locataire garde son lot et ses badges jusqu’au \(jour) inclus.")
+    }
+    static func accesGardes(_ jour: String) -> String {
+        Langue.texte("Sortie enregistrée : accès gardés jusqu’au \(jour) inclus")
+    }
     static func remplace(_ nom: String) -> String { Langue.texte("remplace \(nom)") }
     static func confirmerLaFin(_ nom: String) -> String { Langue.texte("Confirmer la fin du bail de \(nom) ?") }
     static func crees(_ n: Int) -> String {
         n > 1 ? Langue.texte("\(String(n)) baux créés") : Langue.texte("Bail créé")
-    }
-    /// La création est faite, sa date n'a pas pu s'effacer (`accueillirAuLot`).
-    static var creeAuJour: String {
-        Langue.texte("Bail créé, mais daté d'aujourd'hui : corrigez-le pour retirer sa date d'entrée.")
     }
     static var memeEntree: String {
         Langue.texte("Ses autres baux sans date d'entrée prennent la même.")
@@ -326,19 +332,11 @@ enum TextesArrivants {
     static var autresBauxSuivent: String {
         Langue.texte("Ses autres baux en cours prennent les mêmes coordonnées.")
     }
-    /// La résidence confie les badges d'un bail par l'app (#754) : il en reste moins au site.
-    static func gestesSurLeSite(accesDansLApp: Bool) -> String {
-        accesDansLApp
-            ? Langue.texte("""
-                Les notes, l'inventaire et la création d'un bail par un copropriétaire se font sur le site \
-                de la résidence.
-                """)
-            : gestesSurLeSite
-    }
-    private static var gestesSurLeSite: String {
+    /// Ce qui reste au site sous les baux du conseil : les badges d'un bail se confient par l'app (#754).
+    static var gestesSurLeSite: String {
         Langue.texte("""
-            Les notes, l'inventaire, les accès d'un bail et la création d'un bail par un copropriétaire \
-            se font sur le site de la résidence.
+            Les notes, l'inventaire et la création d'un bail par un copropriétaire se font sur le site \
+            de la résidence.
             """)
     }
 }

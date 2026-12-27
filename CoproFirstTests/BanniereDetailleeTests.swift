@@ -138,18 +138,16 @@ private struct AppAvecAccord {
     let coffre = CoffreDAvertissement(CoffreEnMemoire())
     let residence: Installation
 
-    init(contrat: String) async {
+    init() async {
         let suite = UserDefaults(suiteName: "banniere-tests-\(UUID().uuidString)") ?? .standard
-        var servie = ServiceSimule.residence
-        servie.versionContrat = contrat
-        residence = servie
+        residence = ServiceSimule.residence
         parcours = Parcours(
             service: ServiceSimule(delai: .zero),
             connues: InstallationsConnues(reglages: suite, coffre: CoffreEnMemoire()))
         push = NotificationsPush(
             centre: CentreSimule(.accordee), reglages: suite, environnement: .developpement,
             relais: .allumeAuPlancher, avertissements: coffre)
-        parcours.ouvrir(servie)
+        parcours.ouvrir(residence)
         await push.attacher(parcours)
         await push.jetonRecu(CentreSimule.jeton)
     }
@@ -157,8 +155,7 @@ private struct AppAvecAccord {
 
 @MainActor
 @Test func lAppareilEnregistreLaisseSonJetonPuisLeReprendALaDeconnexion() async throws {
-    let app = await AppAvecAccord(contrat: "4.17.0")
-    #expect(app.push.bannieresDetaillees)
+    let app = await AppAvecAccord()
     let abonnement = try #require(app.push.abonnements.existant(pour: app.residence))
     for _ in 0..<200 where app.coffre.fiche(abonnement) == nil { try? await Task.sleep(for: .milliseconds(10)) }
     #expect(app.coffre.fiche(abonnement)?.adresse == app.residence.adresse)
@@ -167,17 +164,8 @@ private struct AppAvecAccord {
 }
 
 @MainActor
-@Test func uneResidencePlusAncienneNeSeVoitPasDemanderDeJeton() async throws {
-    let app = await AppAvecAccord(contrat: "4.16.0")
-    #expect(!app.push.bannieresDetaillees, "l'offre ne promet pas ce que cette résidence ne sert pas")
-    let abonnement = try #require(app.push.abonnements.existant(pour: app.residence))
-    try? await Task.sleep(for: .milliseconds(400))
-    #expect(app.coffre.fiche(abonnement) == nil)
-}
-
-@MainActor
 @Test func toucherLaBanniereOuvreCeDontElleParleSinonLaCloche() async throws {
-    let app = await AppAvecAccord(contrat: "4.17.0")
+    let app = await AppAvecAccord()
     let parcours = app.parcours
     let abonnement = app.push.abonnements.abonnement(pour: app.residence)
     app.push.touchee(AlerteTouchee(abonnement: abonnement, lien: "/annuaire", notification: 7))

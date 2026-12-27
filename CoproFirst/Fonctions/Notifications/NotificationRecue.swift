@@ -17,8 +17,8 @@ struct NotificationRecue: Hashable, Sendable, Identifiable, Codable {
     /// Le chemin du site de ce dont elle parle (`/tickets/34`), servi ; `nil` sans page. Seul
     /// l'iPhone l'ouvre (`Destination.deLAlerte`, #809).
     var lien: String?
-    /// Ses pastilles, servies avec elle (`etiquettes`, contrat 4.17.0) ; `nil` : une installation
-    /// antérieure, ou une cloche gardée avant (#809). L'iPhone seul les relit.
+    /// Ses pastilles, servies avec elle (`etiquettes`) ; `nil` : illisibles, ou une cloche gardée
+    /// avant (#809). L'iPhone seul les relit.
     var etiquettes: [Etiquette]?
 
     /// Une pastille servie : son texte, dans la langue du lecteur, et la classe `badge-*` du site.

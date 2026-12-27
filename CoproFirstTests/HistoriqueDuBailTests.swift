@@ -8,11 +8,10 @@ import Testing
 
 @testable import CoproFirst
 
-// L'historique d'un bail, les baux supprimés et tous les baux du locataire (#767, coprofirst#3974, contrat
-// 4.5.0) : chacun lit par SA route, aucune ne part sous la porte, un échec ne se rend jamais comme un vide, et
-// le locataire ne fait que lire.
+// L'historique d'un bail, les baux supprimés et tous les baux du locataire (#767, coprofirst#3974) : chacun
+// lit par SA route, un échec ne se rend jamais comme un vide, et le locataire ne fait que lire.
 
-private func residence(_ contrat: VersionContrat = .historiqueDuBail) -> Installation {
+private func residence(_ contrat: VersionContrat = .plancher) -> Installation {
     Installation(
         adresse: URL(string: "https://historique.test")!, nom: "Résidence", aUnLogo: false,
         versionContrat: contrat.description)
@@ -54,9 +53,8 @@ private typealias Fixtures = FixturesHistoriqueDuBail
     }
 
     @Test(arguments: LecteurDesBaux.allCases)
-    func sousLaPorteAucunHistorique(_ lecteur: LecteurDesBaux) {
-        #expect(HistoriquesDesBaux(ServiceAPI(), vusPar: lecteur, dans: residence(.badgesDesBaux)) == nil)
-        #expect(HistoriquesDesBaux(nil, vusPar: lecteur, dans: residence()) == nil, "service absent")
+    func sansServiceAucunHistorique(_ lecteur: LecteurDesBaux) {
+        #expect(HistoriquesDesBaux(nil, vusPar: lecteur, dans: residence()) == nil)
     }
 
     @Test(arguments: LecteurDesBaux.allCases)
@@ -71,15 +69,13 @@ private typealias Fixtures = FixturesHistoriqueDuBail
 @MainActor
 @Suite struct LocationsTests {
     private static let locations = "GET /bailleur/mes-locations"
-    private static let monBail = "GET /bailleur/mon-bail"
 
     private func charger(
-        _ servis: [String: (HTTPResponse.Status, String)], _ contrat: VersionContrat = .historiqueDuBail,
-        dans etat: EtatAcces = EtatAcces()
+        _ servis: [String: (HTTPResponse.Status, String)], dans etat: EtatAcces = EtatAcces()
     ) async -> (EtatAcces, ServeurParMethode) {
         let serveur = ServeurParMethode(servis)
         await etat.charger(
-            residence(contrat), avec: ServiceAPI(transport: { _ in serveur }),
+            residence(), avec: ServiceAPI(transport: { _ in serveur }),
             droits: DroitsAcces(ProfilResidence(statut: "locataire", roles: ["résident"])))
         return (etat, serveur)
     }
@@ -95,7 +91,7 @@ private typealias Fixtures = FixturesHistoriqueDuBail
         #expect(groupes.map { $0.baux.map(\.id) } == [[3, 7], [8]])
         #expect(groupes.map(\.baux[0].proprietaire.nom) == ["Sacha EXEMPLE", "Propriétaire sans compte"])
         #expect(lues.filter(\.bail.termine).map(\.id) == [2])
-        #expect(!serveur.routes.contains(Self.monBail), "toutes ses locations remplacent le bail unique")
+        #expect(!serveur.routes.contains("GET /bailleur/mon-bail"), "toutes ses locations, jamais le bail unique")
         #expect(serveur.routes.allSatisfy { $0.hasPrefix("GET ") }, "le locataire ne fait que lire")
     }
 
@@ -123,12 +119,6 @@ private typealias Fixtures = FixturesHistoriqueDuBail
         let avant = etat.locations
         _ = await charger([:], dans: etat)
         #expect(etat.locations == avant, "un échec garde ce qui était lu")
-    }
-
-    @Test func sousLaPorteLeBailUniqueReste() async throws {
-        let (etat, serveur) = await charger([:], .badgesDesBaux)
-        #expect(etat.locations == .nonServies)
-        #expect(serveur.routes.contains(Self.monBail) && !serveur.routes.contains(Self.locations))
     }
 }
 

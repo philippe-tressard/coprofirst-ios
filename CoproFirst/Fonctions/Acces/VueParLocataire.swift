@@ -17,7 +17,7 @@ struct VueParLocataire: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        let groupes = GroupeAcces.grouper(baux.filter(\.enCours), objets: objets, dans: installation)
+        let groupes = GroupeAcces.grouper(baux.filter(\.enCours), objets: objets)
         VStack(alignment: .leading, spacing: 12) {
             Intertitre(titre: TextesAcces.vueParLocataire)
             if let erreur { MessageErreur(texte: erreur) }
@@ -102,18 +102,18 @@ struct GroupeAcces: Identifiable, Hashable {
 
     /// Le groupement du site : courriel normalisé, sinon « prénom|nom » ; les objets
     /// d'un groupe sont ceux que « Tout récupérer » reprend : en main par l'un de ses baux (`BailDesBadges.rend`).
-    static func grouper(_ baux: [Bail], objets: [AccesDetenu], dans installation: Installation) -> [GroupeAcces] {
+    static func grouper(_ baux: [Bail], objets: [AccesDetenu]) -> [GroupeAcces] {
         var groupes: [GroupeAcces] = []
         for bail in baux {
             let email = bail.locataireEmail?.trimmingCharacters(in: .whitespaces).lowercased() ?? ""
             let cle = email.isEmpty ? "\(bail.locatairePrenom ?? "")|\(bail.locataireNom ?? "")" : email
             if let i = groupes.firstIndex(where: { $0.id == cle }) {
-                groupes[i].baux.append(BailDesBadges(bail, dans: installation))
+                groupes[i].baux.append(BailDesBadges(bail))
             } else {
                 groupes.append(
                     GroupeAcces(
                         id: cle, nom: bail.nomLocataire, email: bail.locataireEmail,
-                        baux: [BailDesBadges(bail, dans: installation)], objets: []))
+                        baux: [BailDesBadges(bail)], objets: []))
             }
         }
         for i in groupes.indices {

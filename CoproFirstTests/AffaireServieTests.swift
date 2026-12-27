@@ -125,10 +125,13 @@ struct AffaireServieTests {
     // MARK: - #127 : l'étage en clair d'un bail et d'un rapprochement
 
     @Test func lEtageDuBailSeLitTelQueServi() throws {
-        let bail = try FixturesAcces.monBailLu()
-        #expect(bail.lotEtageLibelle == "2ème")
-        let json = FixturesAcces.monBail.replacingOccurrences(of: #", "lot_etage_libelle": "2ème""#, with: "")
-        let anterieur = BailDuLocataire(try Relecture.generee(Components.Schemas.BailLocataireOut.self, json: json))
-        #expect(anterieur.lotEtageLibelle == nil && anterieur.lotEtage == 2, "non servi (facultatif) : le nombre")
+        let lot = try FixturesHistoriqueDuBail.locationsLues()[0].lot
+        #expect(lot.etageLu == "2ème")
+        let json = FixturesHistoriqueDuBail.mesLocations.replacingOccurrences(
+            of: #""lot_etage_libelle": "2ème", "#, with: "")
+        #expect(json != FixturesHistoriqueDuBail.mesLocations)
+        let lues = try Relecture.generee([Components.Schemas.LocationOut].self, json: json)
+        let tu = Location(try #require(lues.first)).lot
+        #expect(tu.etageLibelle == nil && tu.etageLu == "2", "non servi (facultatif) : le nombre")
     }
 }

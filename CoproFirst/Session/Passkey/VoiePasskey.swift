@@ -14,7 +14,7 @@ enum VoiePasskey: Equatable, Sendable {
     case adresseDeclaree(URL)
     /// iOS ne sait pas rendre la main à l'app par une adresse `https`.
     case iosAMettreAJour
-    /// Elle sert les passkeys, pas encore leur connexion par le navigateur.
+    /// Elle sert les passkeys, pas encore leur connexion par le navigateur (porte `.connexionApp`).
     case residenceAMettreAJour
     /// Rien à offrir ni à dire.
     case aucune
@@ -54,7 +54,8 @@ enum PasskeysDeLApp {
         _ installation: Installation, domaines: Set<String> = domaines,
         ios: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion
     ) -> VoiePasskey {
-        guard installation.sert(.passkeys) else { return .aucune }
+        // Contrat absent ou illisible : INCONNU, rien ne s'offre ni ne se dit.
+        guard installation.sert(.plancher) else { return .aucune }
         if domaines.contains(installation.hote.lowercased()) { return .native }
         // `nil` : retenue avant #804 et pas encore relue. INCONNU, rien ne se dit d'elle.
         guard installation.demonstration == false else { return .aucune }

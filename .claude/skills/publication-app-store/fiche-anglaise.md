@@ -103,7 +103,7 @@ Privacy. CoproFirst connects to your residence's website, whose address you ente
 ```text
 • News your residence marks as urgent can sound on your iPhone and show the start of its text, if you agree.
 • The bell: the title, the labels, then three lines of text; a tap opens what the notice is about.
-• Sign in with a passkey, in the app or through the browser, if your residence offers it.
+• Sign in with a passkey in the app, if your residence offers it.
 • My units & access: "My record" and its PDF, and "Where my unit is" on the floor plan.
 • Leases: tenants can hand back a unit, landlords can remove a tenant without a lease; both can comment on a lease and read its history.
 • An access fob can be entrusted to someone outside the residence; landlords hand over and take back the fobs of each lease.

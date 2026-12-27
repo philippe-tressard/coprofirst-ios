@@ -5,9 +5,8 @@ import ClientAPI
 import Foundation
 
 /// Ce que l'onglet « Fiches » de l'Espace CS demande à une installation (#746, coprofirst#3780) :
-/// la recherche à filtres, la fiche complète d'une personne, avec ou sans compte, et celle d'un lot. Les routes sont
-/// au-dessus du plancher : l'écran ne les appelle que derrière `installation.sert(.fiches)`. Le
-/// serveur les refuse à qui n'est pas du conseil (`require_cs_or_admin`).
+/// la recherche à filtres, la fiche complète d'une personne, avec ou sans compte, et celle d'un lot. Le
+/// serveur refuse ses routes à qui n'est pas du conseil (`require_cs_or_admin`).
 protocol ServiceFiches: Sendable {
     /// GET /admin/fiches/recherche.
     func rechercherFiches(_ criteres: CriteresFiches, dans installation: Installation) async throws -> FichesTrouvees

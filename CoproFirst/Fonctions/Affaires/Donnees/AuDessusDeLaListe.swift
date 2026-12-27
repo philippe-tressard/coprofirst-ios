@@ -4,13 +4,12 @@
 import ClientAPI
 import Foundation
 
-/// Ce que GET /tickets sert AU-DESSUS du plancher (`FixturesDetailAffaire.auDessus`) et que le
-/// type généré jette : le nombre de suites (`nombre_suites`, coprofirst#3853) et qui a la main
+/// Ce que GET /tickets sert hors du type généré (`LUS_UN_A_UN`, #727) : le nombre de suites (`nombre_suites`, coprofirst#3853) et qui a la main
 /// (`a_la_main`, `prestataires_en_main`, coprofirst#4056, #819). Relu dans le corps servi
 /// (`CorpsServi.garder`), par numéro.
 ///
-/// Tout vient du SERVEUR, pour ce lecteur : l'app ne recalcule rien. Le jour où le plancher les
-/// sert, ils se lisent par le type généré et ce relais se retire (`verifier-fixtures.py` le dira).
+/// Tout vient du SERVEUR, pour ce lecteur : l'app ne recalcule rien. Le plancher les sert ; ils
+/// restent lus ici pour qu'un champ illisible ne fasse pas échouer toute la liste.
 struct AuDessusDeLaListe: Sendable {
     private let parId: [Int: Champs]
 

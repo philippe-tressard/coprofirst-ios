@@ -1,17 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
 import HTTPTypes
 import Testing
 
 @testable import CoproFirst
 
-// Contrat 3.41.0 (#756, #758, coprofirst#3955 à #3962) : la date d'entrée que personne ne connaît ne s'affiche,
-// ne se préremplit ni ne se renvoie JAMAIS ; les badges se lisent et se déplacent sous leur bail ; un badge remis
-// nomme son locataire. Sous la porte, tout reste comme avant.
+// #756, #758, coprofirst#3955 à #3962 : la date d'entrée que personne ne connaît ne s'affiche, ne se
+// préremplit ni ne se renvoie JAMAIS ; les badges se lisent et se déplacent sous leur bail ; un badge remis
+// nomme son locataire.
 
-private func residence(_ contrat: VersionContrat = .badgesDesBaux) -> Installation {
+private func residence(_ contrat: VersionContrat = .plancher) -> Installation {
     Installation(
         adresse: URL(string: "https://badges-bail.test")!, nom: "Résidence", aUnLogo: false,
         versionContrat: contrat.description)
@@ -85,33 +86,26 @@ private func acces(
         #expect(serveur.routes == [patch(5), patch(6), patch(5)])
     }
 
-    /// La création exige une date : inconnue, elle s'efface aussitôt ; connue, rien ne suit.
-    @Test func creerSansDateLEffaceEnsuite() async throws {
+    /// Inconnue, la date ne part pas (`ArrivantCreate.date_entree` est facultative au contrat) ; connue,
+    /// elle part, et la simulation la lit de même.
+    @Test func creerSansDateNEnEnvoieAucune() async throws {
         let creer = "POST /bailleur/arrivants"
         let un = try FixturesArrivants.sansBailleur.dropFirstLastObject()
-        let serveur = ServeurParMethode([creer: (.created, "[\(un)]"), patch(5): (.ok, un)])
+        let serveur = ServeurParMethode([creer: (.created, "[\(un)]")])
         let service = ServiceAPI(transport: { _ in serveur })
         var saisie = SaisieArrivant(entreeConnue: false)
         saisie.lotIds = [450]
         saisie.nom = "EXEMPLE"
-        #expect(try await service.accueillirAuLot(saisie, dans: residence()).ton == .success)
-        #expect(serveur.routes == [creer, patch(5)])
-        #expect(try objet(serveur.corps(de: patch(5)))["date_entree"] is NSNull)
+        _ = try await service.enregistrer(saisie, dans: residence())
+        #expect(serveur.routes == [creer])
+        #expect(try !objet(serveur.corps(de: creer)).keys.contains("date_entree"))
+        let cree = try #require(try BauxSimules().enregistrer(saisie.envoye).first)
+        #expect(!cree.entreeConnue)
 
         saisie.entreeConnue = true
-        _ = try await service.accueillirAuLot(saisie, dans: residence())
-        #expect(serveur.routes == [creer, patch(5), creer])
-    }
-
-    /// Le bail est créé : un échec de l'effacement se dit, et ne fait pas recommencer la création.
-    @Test func unEffacementManqueSeDitSansRecreer() async throws {
-        let un = try FixturesArrivants.sansBailleur.dropFirstLastObject()
-        let serveur = ServeurParMethode(["POST /bailleur/arrivants": (.created, "[\(un)]")])
-        var saisie = SaisieArrivant(entreeConnue: false)
-        saisie.lotIds = [450]
-        saisie.nom = "EXEMPLE"
-        let avis = try await ServiceAPI(transport: { _ in serveur }).accueillirAuLot(saisie, dans: residence())
-        #expect(avis == PhraseAvis(texte: TextesArrivants.creeAuJour, ton: .warning))
+        saisie.entree = try #require(FormatsDuSite.lire("2026-11-15"))
+        _ = try await service.enregistrer(saisie, dans: residence())
+        #expect(try objet(serveur.corps(de: creer))["date_entree"] as? String == "2026-11-15")
     }
 
     @Test func lesFichesLaDisentAussi() throws {
@@ -122,22 +116,26 @@ private func acces(
         #expect(TextesFiches.periode(connu) == TextesFiches.duAu(bail.entree, bail.sortie))
     }
 
-    @Test func leBailDuLocataireLaLitDuCorps() {
-        #expect(!EntreeDuBail.connue(corps: Data(#"{"date_entree_connue": false}"#.utf8)))
-        #expect(EntreeDuBail.connue(corps: Data("{}".utf8)), "absente : connue, comme avant")
+    /// Les baux du locataire la disent de même ; absente, elle est connue.
+    @Test func leBailDuLocataireLaLitAussi() throws {
+        #expect(try FixturesHistoriqueDuBail.locationsLues().map(\.bail.entreeConnue) == [true, false, true, true])
+        let tue = FixturesHistoriqueDuBail.mesLocations.replacingOccurrences(
+            of: #""date_entree_connue": false, "#, with: "")
+        #expect(tue != FixturesHistoriqueDuBail.mesLocations)
+        let lues = try Relecture.generee([Components.Schemas.LocationOut].self, json: tue).map(Location.init)
+        #expect(lues.map(\.bail.entreeConnue) == [true, true, true, true])
     }
 }
 
 @Suite struct BadgesSousLesBauxTests {
-    /// Un badge du lot chez le locataire sans bail se rend depuis 3.41.0, pas avant ; celui d'un autre, jamais.
+    /// Un badge du lot chez le locataire sans bail se rend ; celui d'un autre bail ou d'un autre lot, jamais.
     @Test func ceQuiSeRendEtSeRemet() throws {
         let bail = try deuxBaux()[0]
-        let ici = BailDesBadges(bail, dans: residence())
-        let avant = BailDesBadges(bail, dans: residence(.bienvenue))
+        let ici = BailDesBadges(bail)
         let sien = acces(1, chez: true, bail: 5)
         let sansBail = acces(2, chez: true)
-        #expect(ici.rend(sien) && avant.rend(sien) && !ici.remet(sien))
-        #expect(ici.rend(sansBail) && !avant.rend(sansBail) && ici.remet(sansBail))
+        #expect(ici.rend(sien) && !ici.remet(sien))
+        #expect(ici.rend(sansBail) && ici.remet(sansBail))
         #expect(!ici.rend(acces(3, chez: true, bail: 9)) && !ici.rend(acces(4, chez: true, lot: 15)))
         #expect(!ici.rend(acces(5)) && ici.remet(acces(5)))
         #expect(ChoixDesAcces(bail: ici, lectureSeule: false, liste: [sansBail]).toutRecuperable)
@@ -160,8 +158,7 @@ private func acces(
         let badges = BadgesDesBaux()
         let serveur = ServeurParMethode([:])
         let service = ServiceAPI(transport: { _ in serveur })
-        await badges.relire(service, vusPar: .conseil, dans: residence(.bienvenue))
-        #expect(badges.etat == .nonLus && serveur.routes.isEmpty, "sous la porte, rien ne part")
+        #expect(badges.etat == .nonLus)
         await badges.relire(service, vusPar: .conseil, dans: residence())
         #expect(badges.etat == .illisibles)
     }
@@ -174,10 +171,8 @@ private func acces(
         #expect(BadgesDesBaux.Etat.illisibles.acces(5) == nil)
     }
 
-    @Test func laSimulationRendLeBadgeSansBailAuDessusSeulement() throws {
-        let tout = BadgesDesignes([])
-        #expect(try BadgesSimules().rendre(tout, bail: 5).isEmpty)
-        #expect(try BadgesSimules().rendre(tout, bail: 5, sansBailCompris: true).map(\.code) == ["TC-4503"])
+    @Test func laSimulationRendAussiLeBadgeSansBail() throws {
+        #expect(try BadgesSimules().rendre(BadgesDesignes([]), bail: 5).map(\.code) == ["TC-4503"])
     }
 
     @Test func rienNeRevientSeDitAutrement() {
@@ -190,8 +185,7 @@ private func acces(
         let bail = try deuxBaux()[0]
         let sansBail = AccesDetenu(
             id: 1, code: "X", statut: "actif", type: "vigik", chezLocataire: true, lotId: bail.lotId)
-        #expect(GroupeAcces.grouper([bail], objets: [sansBail], dans: residence())[0].objets == [sansBail])
-        #expect(GroupeAcces.grouper([bail], objets: [sansBail], dans: residence(.bienvenue))[0].objets.isEmpty)
+        #expect(GroupeAcces.grouper([bail], objets: [sansBail])[0].objets == [sansBail])
     }
 }
 
@@ -200,8 +194,9 @@ private func acces(
         let simule = ServiceSimule(delai: .zero)
         let nomme = try #require(try await simule.parc(residence()).first { $0.code == "417D5927" })
         #expect(nomme.chezQui == TextesAcces.chezLeLocataire + Separateur.tiret + "Dominique FICTIF")
-        let avant = try #require(try await simule.parc(residence(.bienvenue)).first { $0.code == "417D5927" })
-        #expect(avant.chezQui == TextesAcces.chezLeLocataire, "non servi : sans nom")
+        var sansNom = nomme
+        sansNom.locataireNom = nil
+        #expect(sansNom.chezQui == TextesAcces.chezLeLocataire, "non servi : sans nom")
     }
 
     @Test func laFicheDuLotAussi() throws {

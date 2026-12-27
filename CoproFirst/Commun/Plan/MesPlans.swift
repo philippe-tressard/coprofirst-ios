@@ -3,8 +3,8 @@
 
 import SwiftUI
 
-/// Les étages des lots du compte, lus une fois pour l'écran. `nil` dans l'environnement : la résidence ne sert
-/// pas le plan, ou il se lit encore — rien ne s'affiche.
+/// Les étages des lots du compte, lus une fois pour l'écran. `nil` dans l'environnement : il se lit encore, ou le
+/// service ne sait pas le lire — rien ne s'affiche.
 struct MesEtages {
     var etages: [EtagePlan] = []
     /// Non vide : ils n'ont pas pu se lire.
@@ -16,7 +16,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Lit `GET /plan/mes-niveaux` derrière sa porte, et le donne aux vues qui situent un lot. `version` change
+    /// Lit `GET /plan/mes-niveaux`, et le donne aux vues qui situent un lot. `version` change
     /// quand la page se relit.
     func avecMesEtages(_ service: Any, _ installation: Installation, version: Int = 0) -> some View {
         modifier(LectureDeMesEtages(service: service as? any ServicePlan, installation: installation, version: version))
@@ -33,7 +33,7 @@ private struct LectureDeMesEtages: ViewModifier {
         content
             .environment(\.mesEtages, lus)
             .task(id: version) {
-                guard installation.sert(.mesNiveaux), let service else { return }
+                guard let service else { return }
                 do {
                     lus = MesEtages(etages: try await service.mesNiveaux(installation))
                 } catch is CancellationError {

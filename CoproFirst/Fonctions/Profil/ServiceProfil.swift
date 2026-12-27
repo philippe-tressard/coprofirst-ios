@@ -24,6 +24,9 @@ struct Compte: Hashable, Sendable {
     var refusTelemetrie: Bool
     /// `nom_affiche` servi (contrat 1.25.0, #135).
     var nomServi: String?
+    /// `regle_autres_batiments_mail` servi (contrat 4.21.0, coprofirst#4133) : la case courriel « Des autres
+    /// bâtiments » agit-elle pour ce compte ? `nil` d'une résidence qui ne le sert pas.
+    var regleAutresBatimentsMail: Bool?
 
     /// « Prénom NOM » servi.
     var nomAffiche: String { FormatsDuSite.nom(servi: nomServi) }

@@ -4,7 +4,7 @@
 import ClientAPI
 import Foundation
 
-/// Ce qu'un bail sert au-dessus du plancher, relu dans le corps servi (`CorpsServi.garder`) de
+/// Ce qu'un bail sert hors du type généré (`LUS_UN_A_UN`, #727), relu dans le corps servi (`CorpsServi.garder`) de
 /// `BailOut` et de `BailArrivantOut`, par numéro de bail (contrat 3.36.0, coprofirst#3934, #3936, #754) :
 /// - `locataire_cle` : la PERSONNE du locataire — ses baux forment un bloc, qu'il ait un compte ou non ;
 /// - `acces_par_le_conseil` (route du conseil seule) : le conseil confie et reprend les badges de ce bail ;
@@ -40,7 +40,7 @@ struct BauxServisAuDessus: Sendable {
 }
 
 extension Bail {
-    /// Une liste de baux servie, et ce que son corps dit au-dessus du plancher — le MÊME branchement
+    /// Une liste de baux servie, et ce que son corps dit hors du type généré — le MÊME branchement
     /// pour les routes du bailleur, celle du conseil et l'API simulée.
     static func lus(_ servis: [some BailServi], corps: Data?) -> [Bail] {
         let auDessus = BauxServisAuDessus(corps: corps)
@@ -63,13 +63,6 @@ enum EntreeDuBail {
         -> String {
         connue ? format(jour) : TextesAcces.nonRenseignee
     }
-
-    /// `date_entree_connue` d'UN bail servi seul (`mon-bail`) ; absent, la date est connue.
-    static func connue(corps: Data?) -> Bool {
-        Relecture.auDessusDuPlancher(Champ.self, corps: corps)?.dateEntreeConnue ?? true
-    }
-
-    private struct Champ: Decodable { let dateEntreeConnue: Bool? }
 }
 
 extension [Bail] {

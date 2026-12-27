@@ -3,12 +3,12 @@
 
 import Foundation
 
-/// Les pastilles de la cloche, servies au-dessus du plancher (`etiquettes` de `NotificationRead`,
-/// contrat 4.17.0, coprofirst#4053, #809), relues dans le corps servi (`CorpsServi.garder`).
+/// Les pastilles de la cloche, lues une à une (`etiquettes` de `NotificationRead`,
+/// coprofirst#4053, #809 ; `LUS_UN_A_UN`) : relues dans le corps servi (`CorpsServi.garder`).
 struct EtiquettesServies: Sendable {
     private let parId: [Int: [NotificationRecue.Etiquette]]
 
-    /// Le corps de GET /notifications ; illisible ou d'une installation antérieure : aucune pastille.
+    /// Le corps de GET /notifications ; illisible : aucune pastille.
     init(corps: Data?) {
         let relues = Relecture.auDessusDuPlancher([Champs].self, corps: corps) ?? []
         parId = Dictionary(

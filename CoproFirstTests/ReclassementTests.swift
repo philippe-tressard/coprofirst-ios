@@ -9,12 +9,11 @@ import Testing
 
 @testable import CoproFirst
 
-// La proposition de reclassement d'un dossier Bug (#717, coprofirst#3733, contrat 3.17.0) : lue
-// seulement pour un dossier Bug, derrière sa porte ; rien ne se montre sur `null` ni sur une
-// erreur ; la décision part telle que le contrat la veut.
+// La proposition de reclassement d'un dossier Bug (#717, coprofirst#3733) : lue seulement pour un
+// dossier Bug ; rien ne se montre sur `null` ni sur une erreur ; la décision part telle que le
+// contrat la veut.
 
-/// Une résidence qui sert `contrat` : au plancher, la porte du reclassement est fermée.
-private func residence(_ contrat: VersionContrat = .reclassement) -> Installation {
+private func residence(_ contrat: VersionContrat = .plancher) -> Installation {
     Installation(
         adresse: URL(string: "https://reclassement.test")!, nom: "Résidence", aUnLogo: false,
         versionContrat: contrat.description)
@@ -58,12 +57,6 @@ private func detail(_ serveur: ServeurParMethode, _ installation: Installation =
     @Test func horsDUnDossierBugLaRouteNEstPasAppelee() async throws {
         let serveur = serveur(categorie: "panne")
         #expect(try await detail(serveur).reclassement == nil)
-        #expect(!serveur.routes.contains("GET /tickets/9/reclassement"))
-    }
-
-    @Test func uneResidenceSousLaPorteNeLaConnaitPas() async throws {
-        let serveur = serveur()
-        #expect(try await detail(serveur, residence(.plancher)).reclassement == nil)
         #expect(!serveur.routes.contains("GET /tickets/9/reclassement"))
     }
 
@@ -127,9 +120,8 @@ private func detail(_ serveur: ServeurParMethode, _ installation: Installation =
         #expect(apres.reclassement == nil)
     }
 
-    @Test func derriereSaPorteCommeLeServiceReel() async throws {
+    @Test func unAutreDossierNEnAPasCommeChezLeServiceReel() async throws {
         let service = ServiceSimule(delai: .zero)
-        #expect(try await service.affaire(47, dans: residence(.plancher)).reclassement == nil)
         #expect(try await service.affaire(41, dans: residence()).reclassement == nil, "pas un dossier Bug")
     }
 }

@@ -121,7 +121,7 @@ import Testing
 @Test func lesBauxSeGroupentParLocataire() throws {
     let baux = try FixturesAcces.bauxLus()
     #expect(GroupesDeBaux.parLocataire(baux).map(\.cle) == ["compte:81", "nom:locataire du lot 32", "compte:80"])
-    // Une installation antérieure ne sert pas la clé : le bail 4, sans compte, fait groupe seul.
+    // Sans clé servie : le bail 4, sans compte, fait groupe seul.
     let avant = baux.map { bail in
         var ancien = bail
         ancien.cleServie = nil
@@ -134,7 +134,7 @@ import Testing
     let bail = try FixturesAcces.bauxLus()[0]
     let confie = AccesDetenu(id: 1, code: "X", statut: "actif", type: "vigik", chezLocataire: true, bailId: bail.id)
     let garde = AccesDetenu(id: 2, code: "Y", statut: "actif", type: "vigik", chezLocataire: false, bailId: bail.id)
-    let groupes = GroupeAcces.grouper([bail], objets: [confie, garde], dans: ServiceSimule.residence)
+    let groupes = GroupeAcces.grouper([bail], objets: [confie, garde])
     #expect(groupes.count == 1)
     #expect(groupes[0].objets == [confie])
 }
@@ -163,23 +163,13 @@ import Testing
     }
 }
 
-/// « Ma fiche » : seulement d'une résidence qui la sert (#792).
-@MainActor
-@Test func maFicheSeMasqueSansLaRoute() {
-    let etat = EtatAcces()
-    etat.droits = DroitsAcces(ProfilResidence(statut: "locataire", roles: ["résident"]))
-    #expect(!etat.onglets.map(\.id).contains("fiche"))
-    etat.ficheServie = true
-    #expect(etat.onglets.map(\.id).contains("fiche"))
-}
-
 /// « Gestion locative » : ouverte par le site à tous, masquée par l'écran à qui ne
 /// gère pas de bail (masquage qui dépend des données).
 @MainActor
 @Test func laGestionLocativeSeMasqueSansBail() {
     let etat = EtatAcces()
     etat.droits = DroitsAcces(ProfilResidence(statut: "locataire", roles: ["résident"]))
-    #expect(etat.onglets.map(\.id) == ["lots", "badges", "telecommandes"])
+    #expect(etat.onglets.map(\.id) == ["lots", "badges", "telecommandes", "fiche"])
     etat.droits = DroitsAcces(ProfilResidence(statut: "copropriétaire_bailleur", roles: ["propriétaire"]))
-    #expect(etat.onglets.map(\.id) == ["lots", "badges", "telecommandes", "location"])
+    #expect(etat.onglets.map(\.id) == ["lots", "badges", "telecommandes", "location", "fiche"])
 }

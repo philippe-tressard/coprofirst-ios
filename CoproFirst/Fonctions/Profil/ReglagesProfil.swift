@@ -32,6 +32,36 @@ struct LecturePreferences: Equatable {
     }
 }
 
+/// Une case d'un canal de notification (`PreferencesAffichageNotifs.svelte`, coprofirst#4133). `regle` est SERVI
+/// (`Compte.regleAutresBatimentsMail`) : à `false`, la case courriel « Des autres bâtiments » n'agit pas pour ce
+/// compte et se tait — sa valeur repart intacte à l'enregistrement. `nil` : une résidence qui ne le sert pas, les
+/// deux cases et les mots d'avant.
+struct CaseDeNotification: Equatable {
+    let cle: String
+    let libelle: String
+
+    static func montrees(_ canal: CanalNotifications, regle: Bool?) -> [CaseDeNotification] {
+        let mon = regle == nil
+            ? Langue.texte("De mon ou mes bâtiments")
+            : Langue.texte("De mon ou mes bâtiments, et tous les documents publiés")
+        let premiere = CaseDeNotification(cle: canal.mon, libelle: mon)
+        // `AUTRES_BATIMENTS` du site : la case courriel, seule à pouvoir se taire.
+        guard regle != false || canal.autres != "autres_batiments_mail" else { return [premiere] }
+        return [premiere, CaseDeNotification(cle: canal.autres, libelle: Langue.texte("Des autres bâtiments"))]
+    }
+
+    /// Ce qui arrive toujours, sous les cases.
+    static func toujoursRecu(regle: Bool?) -> String {
+        regle == nil
+            ? Langue.texte("Ce qui concerne votre compte — validation, rôle, demande traitée — vous parvient toujours.")
+            : Langue.texte("""
+                Ce qui concerne votre compte — validation, rôle — vous parvient toujours. La réponse à une demande \
+                de badge arrive toujours dans l’application ; son e-mail suit la première case des notifications \
+                par e-mail.
+                """)
+    }
+}
+
 /// « Ce que j'affiche » : la restriction aux bâtiments, puis les deux canaux de
 /// notification, deux cases chacun. Ce qui concerne le compte arrive toujours.
 struct PreferencesView: View {
@@ -59,8 +89,7 @@ struct PreferencesView: View {
             }
             ForEach(TablesProfil.canauxNotifications, id: \.mon) { canal in
                 Section(canal.titre) {
-                    caseDe(Langue.texte("De mon ou mes bâtiments"), cle: canal.mon)
-                    caseDe(Langue.texte("Des autres bâtiments"), cle: canal.autres)
+                    ForEach(cases(canal), id: \.cle) { caseDe($0.libelle, cle: $0.cle) }
                 }
             }
             Section {
@@ -76,8 +105,12 @@ struct PreferencesView: View {
                 .listRowInsets(.init())
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Ce qui concerne votre compte — validation, rôle, demande traitée — vous parvient toujours.")
-                    if !lecture.heritees.isEmpty {
+                    Text(CaseDeNotification.toujoursRecu(regle: compte.regleAutresBatimentsMail))
+                        .accessibilityIdentifier("preferences.toujours")
+                    // Seule une case MONTRÉE peut se dire « par défaut ».
+                    if TablesProfil.canauxNotifications.flatMap(cases).contains(where: {
+                        lecture.heritees.contains($0.cle)
+                    }) {
                         Text("""
                             Les réglages marqués « par défaut » n'ont jamais été modifiés : enregistrez \
                             pour en faire votre choix.
@@ -102,6 +135,10 @@ struct PreferencesView: View {
         }
     }
 
+    private func cases(_ canal: CanalNotifications) -> [CaseDeNotification] {
+        CaseDeNotification.montrees(canal, regle: compte.regleAutresBatimentsMail)
+    }
+
     private func caseDe(_ libelle: String, cle: String) -> some View {
         Toggle(isOn: Binding(get: { lecture.valeurs[cle] ?? false }, set: { lecture.valeurs[cle] = $0 })) {
             VStack(alignment: .leading, spacing: 2) {
@@ -111,6 +148,7 @@ struct PreferencesView: View {
                 }
             }
         }
+        .accessibilityIdentifier("preferences.\(cle)")
     }
 
     private func enregistrer() async {

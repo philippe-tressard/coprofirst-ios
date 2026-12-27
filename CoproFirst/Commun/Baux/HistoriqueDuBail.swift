@@ -4,8 +4,8 @@
 import Foundation
 
 /// L'historique d'un bail — qui a fait quoi, et quand, badges compris — et les baux supprimés
-/// (coprofirst#3974, #767). Routes au-dessus du plancher, derrière `VersionContrat.historiqueDuBail`
-/// (contrat 4.5.0) : chacun lit par la SIENNE, le serveur tait au locataire ce qui ne le regarde pas.
+/// (coprofirst#3974, #767) : chacun lit par la SIENNE des routes, le serveur tait au locataire ce qui ne le
+/// regarde pas.
 protocol ServiceHistoriqueDuBail: Sendable {
     /// GET /bailleur/baux/{bail_id}/historique, …/arrivants/… (conseil) ou …/mes-locations/… (locataire).
     func historiqueDuBail(_ bail: Int, vuPar lecteur: LecteurDesBaux, dans installation: Installation) async throws
@@ -13,7 +13,7 @@ protocol ServiceHistoriqueDuBail: Sendable {
     /// GET /bailleur/baux-supprimes, …-du-conseil ou /bailleur/mes-locations-supprimees.
     func bauxSupprimes(vusPar lecteur: LecteurDesBaux, dans installation: Installation) async throws
         -> [BailSupprime]
-    /// GET /bailleur/mes-locations : TOUS les baux du locataire, terminés compris — `mon-bail` n'en sert qu'un.
+    /// GET /bailleur/mes-locations : TOUS les baux du locataire, terminés compris.
     func mesLocations(_ installation: Installation) async throws -> [Location]
 }
 
@@ -47,10 +47,9 @@ struct HistoriquesDesBaux: Sendable {
     let installation: Installation
     private let service: any ServiceHistoriqueDuBail
 
-    /// `nil` sous la porte : aucune de ces routes ne part.
+    /// `nil` d'un service qui ne sait pas les lire : aucune de ces routes ne part.
     init?(_ service: Any?, vusPar lecteur: LecteurDesBaux, dans installation: Installation) {
-        guard installation.sert(.historiqueDuBail), let service = service as? any ServiceHistoriqueDuBail
-        else { return nil }
+        guard let service = service as? any ServiceHistoriqueDuBail else { return nil }
         self.lecteur = lecteur
         self.installation = installation
         self.service = service
@@ -62,17 +61,6 @@ struct HistoriquesDesBaux: Sendable {
 
     func supprimes() async throws -> [BailSupprime] {
         try await service.bauxSupprimes(vusPar: lecteur, dans: installation)
-    }
-}
-
-/// L'historique plié sous chaque bail — UN seul : celui du bail contient déjà les remises de badges.
-enum HistoriqueSousLeBail {
-    case duBail(HistoriquesDesBaux)
-    /// Une résidence entre les contrats 3.36.0 et 4.5.0, au bailleur (#754).
-    case desBadges(@MainActor (Bail) async throws -> [RemiseAcces])
-
-    var historiques: HistoriquesDesBaux? {
-        if case .duBail(let historiques) = self { historiques } else { nil }
     }
 }
 

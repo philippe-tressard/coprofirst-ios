@@ -36,6 +36,20 @@ final class ModerationUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("Ce que publie Le syndic est masqué pour vous").apparait())
     }
 
+    /// Profil › Ce que j'affiche : un résident n'a pas la case courriel « Des autres bâtiments » (#831).
+    func testUnResidentNaPasLaCaseCourrielDesAutresBatiments() throws {
+        let app = LancementCaptures.lancer(arguments: ["-compte", "resident"])
+        app.ouvrirLeProfil()
+        let entree = app.elementAcces("Ce que j'affiche")
+        Attente.repeter(auPlus: 8, tantQue: entree.sonde() == false) { app.swipeUp() }
+        app.toucher(entree, jusqua: app.elementAcces("preferences.mon_batiment_mail"))
+        let cloche = app.elementAcces("preferences.autres_batiments_app")
+        Attente.repeter(auPlus: 8, tantQue: cloche.sonde() == false) { app.swipeUp() }
+        XCTAssertTrue(cloche.exists, "la cloche garde ses deux cases")
+        XCTAssertFalse(app.elementAcces("preferences.autres_batiments_mail").exists)
+        LancementCaptures.capturer("preferences-resident")
+    }
+
     /// Profil › Personnes masquées : la liste servie, puis « Ne plus masquer » la retire.
     func testLeProfilListeLesPersonnesMasqueesEtLesDemasque() throws {
         let app = LancementCaptures.lancer(arguments: porte)
