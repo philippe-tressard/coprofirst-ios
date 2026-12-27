@@ -349,7 +349,7 @@ soit son profil, appaire son Apple TV avec le code qu'elle affiche et un nom, vo
 de l'iPhone ne la retire pas. L'onglet « Écrans du hall » de l'Espace CS (#295), retiré de
 l'app par #443, a quitté le site avec la coupure des écrans de hall (#464).
 **Sur l'iPhone pliable** ouvert (#119, livré par #275), l'app se lit comme un carnet : les
-pages en intercalaires sur la tranche droite, le fil une journée par double page (la
+pages en intercalaires sur la tranche droite, sous l'heure (#852), le fil une journée par double page (la
 fiche ouverte en face) ; **pincer** ouvre la semaine du lundi au dimanche (#277), chaque
 carte au jour où le serveur la range — son échéance, sa publication sinon —, et
 **écarter les doigts** sur un jour ramène sa page (un fondu au mouvement réduit, une action

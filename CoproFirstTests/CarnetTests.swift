@@ -73,6 +73,32 @@ struct CarnetTests {
                 < .large, "un nom renommé trop long descend sous la taille par défaut plutôt que de se couper")
     }
 
+    /// La bande de l'heure (#852), aux mesures de l'iPhone Duo ouvert (iOS 27.2, 27/12/2026).
+    @Test func laTrancheSePoseSousLHeureQuandIOSLuiReserveUneBande() {
+        let camera = CGRect(x: 215.7, y: 611, width: 58, height: 37)
+        let heure = CGRect(x: 867, y: 0, width: 84, height: 124)
+        func bande(_ droite: CGFloat, haut: CGFloat = 0, bas: CGFloat = 34, _ zones: CGRect...) -> BandeDeLHeure? {
+            BandeDeLHeure(
+                marges: EdgeInsets(top: haut, leading: 0, bottom: bas, trailing: droite),
+                ecran: EcranMasque(taille: CGSize(width: 951, height: 669), zones: zones))
+        }
+        #expect(bande(84, camera, heure)?.largeur == 84)
+        #expect(bande(84, camera, heure)?.sousLHeure == 124)
+        #expect(bande(84, haut: 24, heure)?.sousLHeure == 100, "compté depuis la zone sûre, pas depuis l'écran")
+        #expect(bande(84, heure)?.hauteur == 535, "de l'heure au coin arrondi")
+        #expect(bande(84, bas: 265, heure) == bande(84, heure), "le clavier ne change rien au menu")
+
+        #expect(bande(0, heure) == nil, "aucune marge à droite : l'iPad, le portrait")
+        #expect(bande(84) == nil, "iOS ne dit rien de masqué (avant 27.1) : la tranche d'avant")
+        #expect(bande(84, camera) == nil, "la caméra n'est pas dans la bande")
+        #expect(
+            bande(84, CGRect(x: 807, y: 0, width: 144, height: 82)) == nil,
+            "en pleine rotation : l'heure de l'autre sens, plus large que la bande")
+        #expect(bande(20, CGRect(x: 931, y: 0, width: 20, height: 124)) == nil, "trop étroite pour un doigt")
+        #expect(
+            bande(84, CGRect(x: 867, y: 0, width: 84, height: 500)) == nil, "trop peu de place sous l'heure")
+    }
+
     @Test func seulsLOuvertEtLEntrouvertSontOuverts() {
         #expect(Posture.deplie.ouverte)
         #expect(Posture.entrouvert.ouverte)

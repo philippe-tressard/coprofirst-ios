@@ -23,7 +23,8 @@ Ce qu'elle juge, sur le commit EXACT qui sera soumis (le `HEAD`, égal à `origi
 7. la version DÉCLARÉE dans coprofirst, sur `main` : entrée, plancher et commit annoncé
    (`declaration_coprofirst.py`, #789) — sans elle, le compte rendu dit quoi déclarer ;
 8. les écrans principaux en SOMBRE et en très grand texte (`GrandTexteUITests`, au
-   simulateur, captures dans `.build/Soumission/`) ;
+   simulateur, captures dans `.build/Soumission/`), puis le menu de l'iPhone pliable OUVERT, que la CI
+   saute faute de simulateur (`ecran_pliable.py`, #852) ;
 9. ce que seul Philippe voit — captures déposées (iPhone ; iPad 13 pouces), notes de
    version, étiquette App Privacy saisie, rendu validé — se CONFIRME par `--confirme`,
    nommément ; sans confirmation : INCONNU.
@@ -62,13 +63,14 @@ import tempfile
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 import declaration_coprofirst as coprofirst  # noqa: E402  (déclarée avant d'être étiquetée, #789)
+import ecran_pliable  # noqa: E402  (l'iPhone pliable ouvert, que la CI ne joue pas, #852)
 import trace_focus  # noqa: E402  (la trace des builds de test, refusée dans l'archive, #736)
 from generateurs import _plancher  # noqa: E402  (la version sur laquelle l'app se génère)
 OK, ROUGE, INCONNU = "✅", "❌", "❓"
 LABEL = "bloque-soumission"
 #: Ce que seul Philippe peut voir : il le confirme, nommément (`--confirme`).
 CONFIRMATIONS = {
-    "captures": "captures déposées dans App Store Connect (iPhone ; iPad 13 pouces ; Apple Watch depuis "
+    "captures": "captures déposées dans App Store Connect (iPhone ; iPhone Duo OUVERT ; iPad 13 pouces ; Apple Watch depuis "
                 "la 1.2 ; Apple TV sur la version tvOS quand la version l'embarque, #426), dans CHAQUE "
                 "langue de la fiche (français ; anglais R.-U. et É.-U. depuis la 1.4)",
     "rattachement": "build de CETTE version rattaché à la version iOS (et tvOS quand elle l'embarque) "
@@ -231,7 +233,7 @@ def verdict(etapes: list[tuple[str, str, str]]) -> int:
 
 def etapes(confirmees: set[str], commit_archive: str | None = None,
            archive: pathlib.Path | None = None) -> tuple[list[tuple[str, str, str]], str | None, str]:
-    """Les neuf jugements (onze avec l'archive), le numéro de version (s'il se lit) et le commit."""
+    """Les dix jugements (douze avec l'archive), le numéro de version (s'il se lit) et le commit."""
     faites: list[tuple[str, str, str]] = []
     _, sha = lancer("git", "rev-parse", "HEAD")
     code_f, _ = lancer("git", "fetch", "--quiet", "--tags", "origin", "main")
@@ -289,10 +291,12 @@ def etapes(confirmees: set[str], commit_archive: str | None = None,
                    f"label {LABEL} absent ou gh illisible" if not existe or bloquants is None
                    else f"ouverts : {', '.join(f'#{n}' for n in bloquants)}" if bloquants else "aucun"))
 
-    code, sortie = lancer("env", "TEST_RUNNER_THEME=sombre", "TEST_RUNNER_CAPTURES=.build/Soumission",
-                          "bash", "scripts/tests-simulateur.sh", "-only-testing:CoproFirstUITests/GrandTexteUITests")
+    captures = f"TEST_RUNNER_CAPTURES={ecran_pliable.dossier_des_captures()}"
+    code, sortie = lancer("env", "TEST_RUNNER_THEME=sombre", captures, "bash", "scripts/tests-simulateur.sh",
+                          "-only-testing:CoproFirstUITests/GrandTexteUITests")
     faites.append(("sombre et très grand texte", OK if code == 0 else INCONNU if code == 2 else ROUGE,
                    "GrandTexteUITests vert, captures dans .build/Soumission" if code == 0 else sortie[-160:]))
+    faites.append(("iPhone pliable ouvert (#852)", *ecran_pliable.ecran_du_pliable()))
 
     faites.append(("déclaration coprofirst", *juger_declaration(etiquette, sha)) if etiquette
                   else ("déclaration coprofirst", INCONNU, "version illisible"))
