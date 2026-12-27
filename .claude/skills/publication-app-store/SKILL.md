@@ -188,9 +188,12 @@ Apple TV :
 • Elle se parcourt à la télécommande : un clic ouvre un élément en entier ; la barre du haut mène aux Alertes, au Fil, à la Communauté et aux Réglages.
 ```
 
-- **1.5** (build 9, #829) — **envoyée à App Store Connect le 27/12/2026 à 00:37** (`ae1f3031`), sur l'accord
-  écrit de Philippe ; traitement d'Apple à constater. **Pas soumise** : c'est un autre accord. Le build 8 (`880d1b06`,
-  TestFlight, 26/12) ne se soumet pas : la cloche y coupait un titre, la barre du Fil le logement (#834).
+- **1.5** (build 10, #829) — **en préparation** : ni archivée, ni envoyée, chacun de ces gestes attend l'accord écrit
+  de Philippe, et la soumission un autre. Deux builds envoyés à TestFlight ne se soumettent pas : le 8 (`880d1b06`,
+  26/12), où la cloche coupait un titre et la barre du Fil le logement (#834) ; le 9 (`ae1f3031`, 27/12), où la liste
+  des Dossiers coupait des mots (#839). Le 10 part de `main`, au plancher v4.44.0 (contrat 4.19.0 : la déclaration
+  coprofirst se fait à ce plancher, plus à v4.5.0) ; il porte aussi la sortie à venir d'un bail (#832), les photos du
+  plan des lots (#747) et la case courriel du Profil (#831), à essayer.
   iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui garde la 1.4 (`SANS_TV` de `verifier_publication.py`). La première qui affiche une actualité ⚡ hors
   de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne, une vraie
   alerte ⚡. La connexion par le navigateur (#804) y est, **sans être annoncée ni essayée** : elle ne se
@@ -206,6 +209,7 @@ Nouveautés de la 1.5, en français (l'anglais : `fiche-anglaise.md`) — iPhone
 • Connexion avec une passkey dans l'app, si votre résidence la propose.
 • Mes lots & accès : « Ma fiche » et son PDF, et « Où se trouve mon lot » sur le plan de l'étage.
 • Baux : le locataire rend un lot, le bailleur retire un locataire sans bail ; chacun commente un bail et en lit l'historique.
+• Baux : une sortie enregistrée à l'avance laisse le bail en cours jusqu'au jour dit, et peut s'annuler.
 • Un badge peut être confié à une personne extérieure ; le bailleur remet et reprend les badges de chaque bail.
 • Dossiers et Fil : qui a la main, et le nombre de suites, sur chaque carte.
 • Demander l'accès : le formulaire de votre résidence s'ouvre dans l'app.

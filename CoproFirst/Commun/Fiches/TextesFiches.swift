@@ -183,5 +183,7 @@ enum TextesFiches {
     static var exporterEnPDF: String { Langue.texte("Exporter en PDF") }
     static var enPreparation: String { Langue.texte("En préparation") }
     static var exportImpossible: String { Langue.texte("Erreur lors de l’export.") }
-    static var surLeSite: String { Langue.texte("L’export en PDF et le plan des lots restent sur le site.") }
+    static var surLeSite: String {
+        Langue.texte("L’export en PDF reste sur le site. Le plan des lots s’ouvre depuis la fiche d’un lot.")
+    }
 }

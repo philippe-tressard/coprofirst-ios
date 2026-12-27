@@ -10195,12 +10195,12 @@
         }
       }
     },
-    "L’export en PDF et le plan des lots restent sur le site." : {
+    "L’export en PDF reste sur le site. Le plan des lots s’ouvre depuis la fiche d’un lot." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PDF export and the unit map stay on the website."
+            "value" : "PDF export stays on the website. The unit map opens from a unit’s record."
           }
         }
       }
