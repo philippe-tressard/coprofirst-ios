@@ -310,6 +310,24 @@ FAUX
   journal_essai="$cas testDeux]' started."$'\n'"$signal"
   scenario "signal 19 seul : rouge" 65 '{"result":"Failed","failedTests":1,"testFailures":['"$deux"']}' 0 65 non
   journal_essai=$avant
+  # Aucune cause du runner (#856) : en CI, le test tombé se rejoue seul et se consigne ; une 3e chute, un
+  # registre muet, ou le poste (sans jeton, l'essai d'au-dessus) : rouge.
+  local tombe='{"result":"Failed","failedTests":1,"testFailures":['"$assertion"']}'
+  printf '#!/bin/bash\n[ -f "$FAUX_DOSSIER/registre" ] && cat "$FAUX_DOSSIER/registre"\n' > "$d/gh"
+  chmod +x "$d/gh"
+  export INSTABLES=$d/instables
+  JETON_REGISTRE=x PATH=$d:$PATH GITHUB_REPOSITORY=x/y scenario "test instable, registre muet : rouge" 65 "$tombe" 0 65 non "$vert"
+  echo '{"artifacts":[]}' > "$d/registre"
+  JETON_REGISTRE=x PATH=$d:$PATH GITHUB_REPOSITORY=x/y scenario "test instable rejoué rouge : rouge" 65 "$tombe" 65 65 oui "$vert"
+  [ ! -d "$INSTABLES" ] || { echo "❌ un test resté rouge au rejeu se consigne instable (#856)"; rate=$((rate + 1)); }
+  JETON_REGISTRE=x PATH=$d:$PATH GITHUB_REPOSITORY=x/y scenario "test instable rejoué vert : vert" 65 "$tombe" 0 0 oui "$vert"
+  grep -q '^test-without-building .*-only-testing:CoproFirstUITests/AffairesUITests/testUn ' "$d/appels" \
+    && [ -f "$INSTABLES/instable-AffairesUITests.testUn/tests.log" ] \
+    || { echo "❌ le test instable ne se rejoue pas seul, ou ne se consigne pas (#856)"; rate=$((rate + 1)); }
+  local jour; jour=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+  echo '{"artifacts":[{"created_at":"'"$jour"'"},{"created_at":"'"$jour"'"}]}' > "$d/registre"
+  JETON_REGISTRE=x PATH=$d:$PATH GITHUB_REPOSITORY=x/y scenario "test instable à sa 3e chute : rouge" 65 "$tombe" 0 65 non "$vert"
+  unset INSTABLES
   scenario "une assertion : pas de relance" 65 '{"result":"Failed","failedTests":2,"testFailures":['"$acces,$assertion"']}' 0 65 non
   scenario "résumé illisible : INCONNU" 65 "" 0 65 non
   # Le runner jamais initialisé, aucun test joué (#50, 19/11/2026) : le passage rejoué une

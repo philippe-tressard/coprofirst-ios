@@ -7,7 +7,8 @@ Les lots de `ci.yml` se répartissent à la main sur la médiane de chaque class
 notion s'est défaite quatre fois (#243, #301, #492, #610) : une classe neuve tombe d'office au
 dernier lot, une classe grossit, et rien ne le dit tant qu'un lot n'est pas coupé. Ce juge, joué
 chaque jour par `.github/workflows/sante-main.yml`, lit la durée de l'étape de tests de chaque
-lot (`Interface (n/N)`) sur les `FENETRE` dernières exécutions vertes de `ci.yml` sur `main`, et
+lot (`Interface (n/N)`) sur les `FENETRE` dernières exécutions vertes de `ci.yml` sur `main` qui ont JOUÉ
+l'interface — une fusion ne la rejoue pas quand sa PR l'a jugée verte sur le même arbre (#856) —, et
 décide, sur une fonction pure :
 
 - la médiane d'un lot au-delà de `PART_BUDGET` de `BUDGET_LOT` (lu dans `ci.yml`, jamais
@@ -82,7 +83,9 @@ def durees(executions: list[dict]) -> tuple[dict[int, list[float]], int | None, 
     (six puis sept, #770), les plus anciennes ne se comparent plus et ne comptent pas."""
     par_lot: dict[int, list[float]] = {}
     total = premiere = None
-    for execution in executions[:FENETRE]:
+    jouees = [e for e in executions if any(JOB.match(j.get("name", "")) and j.get("conclusion") == "success"
+                                           for j in e.get("jobs", []))]
+    for execution in jouees[:FENETRE]:
         for job in execution.get("jobs", []):
             nom = JOB.match(job.get("name", ""))
             if not nom or job.get("conclusion") != "success":
@@ -189,6 +192,8 @@ def autotest() -> bool:
         (bilan(egal, None, True), ("inconnu", "rien")),                                       # budget illisible
         (bilan([execution(30, 32, 31, 33, 30, 34, conclusion="failure")] * 10, 62, True), ("inconnu", "rien")),
         (bilan(egal + [execution(10, 50, 10, 50, 10, 50)] * 5, 62, False), ("vert", "rien")),  # hors fenêtre
+        # Dix fusions qui n'ont pas rejoué l'interface (#856) ne prennent la place d'aucune mesure.
+        (bilan([execution(30, 32, 31, 33, 30, 34, conclusion="skipped")] * 10 + egal, 62, True), ("vert", "fermer")),
     ]
     ok = all((b.verdict, b.ticket) == attendu for b, attendu in cas)
     ok = ok and budget_lu("env:\n      BUDGET_LOT: 62\n") == 62 and budget_lu("BUDGET_LOT: 6\nBUDGET_LOT: 7") is None

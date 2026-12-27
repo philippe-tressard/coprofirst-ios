@@ -84,7 +84,8 @@ jobs:
         run: |
           TICKET=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$ETIQUETTE" --state open --limit 100 \
             --json number,title | python3 -I scripts/equilibre_lots.py choisir)
-          gh run list --repo "$GITHUB_REPOSITORY" --branch main --workflow ci.yml --status success --limit 10 \
+          # 40 : les fusions qui n'ont pas rejoué l'interface ne comptent pas (#856).
+          gh run list --repo "$GITHUB_REPOSITORY" --branch main --workflow ci.yml --status success --limit 40 \
             --json databaseId --jq '.[].databaseId' \
             | while read -r id; do gh run view "$id" --repo "$GITHUB_REPOSITORY" --json databaseId,headSha,createdAt,jobs; done \
             | jq -s . | python3 -I scripts/equilibre_lots.py decider "$TICKET" --rapport "$RUNNER_TEMP/$ETIQUETTE.md" \

@@ -75,6 +75,8 @@ HORS_BUILD = (
     "scripts/equilibre_lots.py", "scripts/alerte_planifiee.sh",
     "scripts/verifier_publication.py", "scripts/fiche_magasin.py", "scripts/avant_soumission.py",
     "scripts/ecran_pliable.py",
+    # Le garde d'envoi, au poste (#856).
+    "scripts/compiler-avant-envoi.sh", "scripts/essai_envoi.py",
     "scripts/declaration_coprofirst.py",
     # Ce qui ÉCRIT des fichiers suivis, au poste : un résultat changé est un fichier changé, qui lance tout.
     "scripts/generer.py", "scripts/generateurs/", "scripts/images_logo.py", "scripts/importer-logo.sh",

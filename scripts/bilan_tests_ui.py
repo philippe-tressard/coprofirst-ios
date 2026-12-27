@@ -27,7 +27,8 @@ Appelé par `scripts/tests-simulateur.sh` (#50). Deux lectures :
   une cause déclarée dans `CAUSES_RELANCE`, ou sur la suite d'un lancement expiré du test
   joué juste avant, lue au journal (#806), et pas plus de `PLAFOND_TESTS` tests.
   Imprime alors un `-only-testing:` par test (sortie 0) ; sinon le motif du refus
-  (sortie 1) ; un résumé illisible rend INCONNU (sortie 2), jamais une relance.
+  (sortie 1), et `rejeu_instable.py` juge s'il se rejoue une fois, consigné (#856) ; un résumé
+  illisible rend INCONNU (sortie 2), jamais une relance.
 - `relance-verte <résumé.json> <n>` — la relance ne compte verte que si son résumé
   dit les n tests rejoués et passés — un `XCTExpectFailure` passé compris (#616).
 - `joues <résumé.json>` — un passage sorti en 0 n'est vert que s'il a joué des tests :
@@ -63,7 +64,7 @@ CAUSES_RELANCE = {
     # #282, run 44135010683 (essai 1, échantillon iPad) : la photographie de l'arbre
     # d'accessibilité n'aboutit pas, l'app vivante — la marche d'avant « Lost connection »
     # (#50). « main thread busy » n'y est PAS : c'est le fil de l'APP qui ne répond plus,
-    # un gel possible de l'app, que rien ne doit relancer en silence.
+    # un gel possible de l'app, que rien ne doit relancer en silence (rejoué, il se consigne : #856).
     "Timed out while evaluating UI query": "photographie de l'arbre d'accessibilité expirée (runner saturé)",
     # #474, run 47339386968 (job 145067159866) : XCTest bloque dans « Check for interrupting
     # elements » et le canal d'accessibilité du RUNNER expire ; les autres tests passent. Seule
