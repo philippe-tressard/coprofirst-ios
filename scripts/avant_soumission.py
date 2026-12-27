@@ -102,10 +102,6 @@ def version(project_yml: str) -> tuple[str, str] | None:
     return ".".join(nombres + ["0"] * (3 - len(nombres))), build[1]
 
 
-#: Les seuls jobs qui se sautent sur un push de main : l'agrégat (`ios`), qui ne tourne
-#: que sur une PR (`if: … github.event_name == 'pull_request'`) — sur main, chaque job
-#: parle pour lui-même. Tout autre job sauté n'a pas joué sur ce commit : INCONNU (#856).
-SAUTES_PERMIS = frozenset({portee_cibles.REQUIS, portee_cibles.NOM_AGREGAT})
 LOT_INTERFACE = re.compile(r"^Interface \((\d+)/(\d+)\)$")
 #: Les runs qui récupèrent le commit lui-même. Celui d'une PR porte le même `headSha`, mais construit
 #: la réunion de sa tête et de `main` : vert, il ne dit rien du commit qu'on archive (#829).
@@ -135,7 +131,9 @@ def juger_ci(runs: list[dict], jobs: list[dict]) -> tuple[str, str]:
     rouges = [j["name"] for j in jobs if j.get("conclusion") not in ("success", "skipped")]
     if rouges:
         return ROUGE, f"jobs non verts : {', '.join(rouges)} — relancer le run (gh run rerun)"
-    if sautes := [j["name"] for j in jobs if j.get("conclusion") == "skipped" and j["name"] not in SAUTES_PERMIS]:
+    # L'agrégat (`ios`) ne tourne que sur une PR : sur main, chaque job parle pour lui-même, et lui seul se
+    # saute. Tout autre job sauté n'a pas joué sur ce commit : INCONNU (#856).
+    if sautes := [j["name"] for j in jobs if j.get("conclusion") == "skipped" and not portee_cibles.est_l_agregat(j["name"])]:
         # Une fusion ne rejoue pas ce que sa PR a jugé vert (#856) ; une relance joue tout, sur ce commit.
         return INCONNU, f"jobs pas joués sur ce commit : {', '.join(sautes)} — gh run rerun {dernier['databaseId']}"
     lots = [LOT_INTERFACE.match(j["name"]) for j in jobs]
@@ -373,7 +371,8 @@ def autotest() -> int:
     vert = {"databaseId": 1, "status": "completed", "conclusion": "success", "event": "push"}
     demande = {**vert, "databaseId": 2, "event": "workflow_dispatch"}
     appele = {"name": "Complète / Interface (1/1)", "conclusion": "success"}
-    saute = {"name": f"Complète / {portee_cibles.NOM_AGREGAT}", "conclusion": "skipped"}
+    brut = "Build, tests, SwiftLint${{ ((github.event.pull_request.draft && ', brouillon non joué') || '') }}"  # rendu par l'API
+    saute = {"name": f"Complète / {brut}", "conclusion": "skipped"}
     cas = [
         ([], [], INCONNU), ([{**vert, "status": "in_progress"}], [], INCONNU),
         ([{**vert, "conclusion": "failure"}], [], ROUGE),
@@ -381,7 +380,8 @@ def autotest() -> int:
         ([vert], [interface, {"name": "Unitaires", "conclusion": "failure"}], ROUGE),
         ([vert], [interface, {"name": "Documentation seule ?", "conclusion": "skipped"}], INCONNU),
         ([{**vert, "event": "schedule"}], [interface], OK),
-        *(([vert], [interface, {"name": nom, "conclusion": "skipped"}], OK) for nom in sorted(SAUTES_PERMIS)),
+        *(([vert], [interface, {"name": nom, "conclusion": "skipped"}], attendu) for nom, attendu in (
+            ("Build, tests, SwiftLint", OK), (brut, OK), ("Build, tests, SwiftLint et montre", INCONNU))),
         ([vert], [interface, {"name": "Interface (2/2)", "conclusion": "success"}], ROUGE),
         ([vert], [{"name": "Interface (1/2)", "conclusion": "success"},
                   {"name": "Interface (2/2)", "conclusion": "cancelled"}], ROUGE),

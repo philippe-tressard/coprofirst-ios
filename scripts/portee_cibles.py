@@ -172,13 +172,18 @@ BROUILLON = "BROUILLON: ${{ github.event.pull_request.draft == true }}"
 TYPES = {"opened", "synchronize", "reopened", "ready_for_review"}
 #: Le check que la protection de main exige ; un brouillon ne le rapporte pas, même sauté (#856).
 REQUIS = "Build, tests, SwiftLint"
-#: Le nom de l'agrégat dans ci.yml. Joué, il s'évalue en `REQUIS` ; SAUTÉ (brouillon, push de main), l'API
-#: rend ce texte tel quel, sans l'évaluer (constaté sur la PR 861, run 52182805970).
+#: Le nom de l'agrégat dans ci.yml. Joué, il s'évalue en `REQUIS` ; sauté, voir `est_l_agregat`.
 NOM_AGREGAT = REQUIS + "${{ github.event.pull_request.draft && ', brouillon non joué' || '' }}"
 AGREGAT_D_UN_BROUILLON = (
     f"    name: {NOM_AGREGAT}\n",
     "    if: always() && github.event_name == 'pull_request' && !github.event.pull_request.draft\n",
 )
+
+
+def est_l_agregat(nom: str) -> bool:
+    """Le nom que l'API rend pour l'agrégat. SAUTÉ (brouillon, push de main), l'expression n'est pas évaluée, et
+    GitHub la réécrit à sa façon (parenthèses ajoutées, run 52183994150) : seul son début se compare."""
+    return nom == REQUIS or nom.startswith(REQUIS + "${{")
 
 
 #: La garde d'un job macOS : la liste servie par la détection le nomme.
