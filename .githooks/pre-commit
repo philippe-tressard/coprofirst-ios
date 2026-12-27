@@ -6,9 +6,10 @@
 # Refuse un commit sur une branche en retard sur origin/main (standards/08 §2) — le contrôle a une
 # source unique dans claude-config (skills/nouveau-projet/retard-amont.sh, #738), appelée, jamais
 # recopiée —, puis joue SwiftLint `--strict`, à la version de la CI (#491) — d'abord, il prend une
-# demi-seconde —, puis rejoue les garde-fous du dépôt : exactement le job « Dépôt » de la CI, plancher,
-# logo et REUSE compris (#241). SwiftLint absent ou à une autre version : INCONNU, le commit est
-# refusé ; le retard, lui, dit INCONNU sans bloquer quand le réseau ou le script manque.
+# demi-seconde —, fait compiler à la montre et à la TV les essais d'interface qu'elles partagent avec
+# l'iPhone (quelques secondes), puis rejoue les garde-fous du dépôt : exactement le job « Dépôt » de la
+# CI, plancher, logo et REUSE compris (#241). SwiftLint absent ou à une autre version, SDK absent :
+# INCONNU, le commit est refusé ; le retard, lui, dit INCONNU sans bloquer quand le réseau ou le script manque.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -18,4 +19,5 @@ if [ -x "$retard_amont" ]; then "$retard_amont" "$BRANCHE_TRAVAIL" || exit 1
 else echo "⚠ pre-commit : $retard_amont absent — retard sur l'amont NON mesuré (INCONNU)." >&2; fi
 
 bash scripts/style-avant-commit.sh
+python3 -I scripts/verifier-essais-partages.py
 bash scripts/verifier-depot.sh

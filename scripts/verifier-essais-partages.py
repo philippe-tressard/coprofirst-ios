@@ -12,11 +12,13 @@ aucune liste ici) passe par `swiftc -typecheck` : ses sources, sa plateforme, sa
 minimale. C'est le compilateur qui juge — chercher les noms au texte confondait `etat`, `lancer`
 ou `titre` d'un fichier à l'autre —, sans construire l'app : quelques secondes.
 
-Ce qu'il ne juge PAS, et le dit : les paquets unitaires partagés, qui importent l'app et ne se
-vérifient qu'en la construisant (`APPAREIL=… bash scripts/tests-simulateur.sh`) ; les
-avertissements, dont les réglages diffèrent de ceux de Xcode.
+Ce qu'il ne juge PAS : les paquets unitaires partagés, qui importent l'app et ne se vérifient
+qu'en la construisant ; ce que fait un essai qui compile ; les avertissements, dont les réglages
+diffèrent de ceux de Xcode. Quand le lot (depuis `origin/main`, index compris) touche un fichier
+d'essais partagé, il nomme donc l'appareil à jouer — et se tait sinon : un rappel de chaque
+passage ne se lit plus. Le code de l'APP partagé n'en déclenche pas (plus d'une fusion sur deux).
 
-Au poste seulement, jamais dans le job « Dépôt » (ubuntu, sans SDK d'Apple).
+Au hook pre-commit seulement, jamais dans le job « Dépôt » (ubuntu, sans SDK d'Apple).
 Sortie : 0 conforme, 1 une cible ne compile pas, 2 INCONNU (SDK absent, module introuvable,
 délai dépassé, projet illisible). `--autotest` : la lecture du projet partout ; le vrai
 compilateur, sur deux cibles d'essai, là où il y a un SDK de la montre.
@@ -34,6 +36,7 @@ import tempfile
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
 import empreinte_tests  # noqa: E402  (les cibles, et l'empreinte écrite au build)
+import portee_cibles  # noqa: E402  (la famille d'une cible : « montre », « tv », #459)
 import projet_entier  # noqa: E402  (project.yml et ses inclusions, en un texte, #675)
 
 LIMITE = 180
@@ -122,6 +125,30 @@ def juger(racine: pathlib.Path, projet: str, nom: str, cible: dict) -> tuple[int
         return 2, [str(erreur)]
 
 
+def lot(racine: pathlib.Path) -> list[str] | None:
+    """Les fichiers du lot : de la base commune avec `origin/main` à l'index. `None` : illisible."""
+    lu = subprocess.run(["git", "diff", "--cached", "--name-only", "--no-renames", "--merge-base", "origin/main"],
+                        cwd=racine, capture_output=True, text=True)
+    return lu.stdout.splitlines() if lu.returncode == 0 else None
+
+
+def rappels(projet: str, touches: list[str] | None) -> list[str]:
+    """PURE : l'appareil à jouer pour chaque famille dont le lot touche un essai partagé. Un lot
+    illisible (`None`) les nomme toutes."""
+    familles: dict[str, set[str]] = {}
+    for genre in ("bundle.ui-testing", "bundle.unit-test"):
+        for nom, cible in partages(projet, genre).items():
+            communs = {s for s in cible["sources"] if s.endswith(".swift")}
+            familles.setdefault(portee_cibles.famille_de_cible(nom) or nom, set()).update(communs)
+    lignes = []
+    for famille, communs in sorted(familles.items()):
+        vus = sorted(communs if touches is None else communs & set(touches))
+        if vus:
+            quoi = "lot illisible" if touches is None else ", ".join(pathlib.PurePosixPath(v).name for v in vus)
+            lignes.append(f"👉 essais partagés touchés ({quoi}) : jouer aussi APPAREIL={famille} bash scripts/tests-simulateur.sh")
+    return lignes
+
+
 def controler(racine: pathlib.Path) -> int:
     try:
         projet = projet_entier.texte(projet_entier.lecteur(racine))
@@ -145,11 +172,12 @@ def controler(racine: pathlib.Path) -> int:
     codes = {code for code, _ in rendus.values()}
     if codes == {0}:
         print(f"✅ essais partagés : {', '.join(rendus)} compilent dans leur cible")
-    if restent := partages(projet, "bundle.unit-test"):
-        print(f"   non jugés ici, l'app doit être construite : {', '.join(restent)} (tests-simulateur.sh, APPAREIL=…)")
+    for ligne in rappels(projet, lot(racine)):
+        print(ligne)
     return 1 if 1 in codes else max(codes)
 
 
+#: Les noms des cibles de la montre sont les vrais : leur famille en dépend.
 PROJET_ESSAI = """options:
   deploymentTarget:
     watchOS: "10.0"
@@ -162,18 +190,19 @@ targets:
     platform: iOS
     sources:
       - path: Telephone
-  Montre:
+  CoproFirstWatchUITests:
     type: bundle.ui-testing
     platform: watchOS
     sources:
       - path: Montre
       - path: Telephone/Gestes.swift
-  MontreUnitaires:
+  CoproFirstWatchTests:
     type: bundle.unit-test
     platform: watchOS
     sources:
-      - path: Telephone/Gestes.swift
+      - path: Unitaires/Formats.swift
 """
+MONTRE = "CoproFirstWatchUITests"
 
 
 def autotest() -> int:
@@ -185,16 +214,16 @@ def autotest() -> int:
 
     def refuse(texte: str, projet: str = PROJET_ESSAI) -> bool:
         try:
-            reglages(projet, "Montre", texte)
+            reglages(projet, MONTRE, texte)
         except Inconnu:
             return True
         return False
 
     montre = partages(PROJET_ESSAI, "bundle.ui-testing")
-    attendre(list(montre) == ["Montre"], "la cible qui partage se dérive du projet, celle du dossier entier n'en est pas")
-    attendre(list(partages(PROJET_ESSAI, "bundle.unit-test")) == ["MontreUnitaires"], "un paquet unitaire partagé se nomme")
-    bloc = montre["Montre"]["texte"]
-    attendre(reglages(PROJET_ESSAI, "Montre", bloc) == ("watchsimulator", "arm64-apple-watchos10.0-simulator", "6"),
+    attendre(list(montre) == [MONTRE], "la cible qui partage se dérive du projet, celle du dossier entier n'en est pas")
+    attendre(list(partages(PROJET_ESSAI, "bundle.unit-test")) == ["CoproFirstWatchTests"], "un paquet unitaire partagé se nomme")
+    bloc = montre[MONTRE]["texte"]
+    attendre(reglages(PROJET_ESSAI, MONTRE, bloc) == ("watchsimulator", "arm64-apple-watchos10.0-simulator", "6"),
              "plateforme, version minimale et Swift se lisent dans le projet")
     attendre(refuse(bloc + "        excludes:\n"), "`excludes` : INCONNU")
     attendre(refuse(bloc.replace("watchOS", "visionOS")), "plateforme inconnue : INCONNU")
@@ -206,6 +235,14 @@ def autotest() -> int:
     attendre(verdict(1, "error: unable to find sdk\n")[0] == 2, "erreur sans fichier : INCONNU")
     attendre(verdict(2, faute)[0] == 2, "délai dépassé : INCONNU, même après une erreur")
     attendre(verdict(1, "")[0] == 2, "compilateur muet : INCONNU")
+
+    # Le rappel : le lot touche un essai partagé, d'interface ou unitaire ; sinon, rien.
+    for touche in ("Telephone/Gestes.swift", "Unitaires/Formats.swift"):
+        dits = rappels(PROJET_ESSAI, ["README.md", touche])
+        attendre(len(dits) == 1 and "APPAREIL=montre " in dits[0] and pathlib.PurePosixPath(touche).name in dits[0],
+                 f"{touche} touché : l'appareil se nomme, {dits}")
+    attendre(rappels(PROJET_ESSAI, ["Telephone/Captures.swift", "Montre/Essai.swift"]) == [], "rien de partagé : aucun rappel")
+    attendre(len(rappels(PROJET_ESSAI, None)) == 1, "lot illisible : le rappel sort")
 
     # Le vrai compilateur, sur la faute du 27/12/2026 : l'aide d'un fichier que la montre ne prend pas.
     try:
@@ -223,14 +260,14 @@ def autotest() -> int:
             }.items():
                 (racine / chemin).parent.mkdir(exist_ok=True)
                 (racine / chemin).write_text(texte, encoding="utf-8")
-            code, lignes = juger(racine, PROJET_ESSAI, "Montre", montre["Montre"])
+            code, lignes = juger(racine, PROJET_ESSAI, MONTRE, montre[MONTRE])
             attendre(code == 1 and len(lignes) == 1 and "Gestes.swift" in lignes[0] and "ecran" in lignes[0],
                      f"l'aide absente de la cible se refuse : {code} {lignes}")
-            complete = {**montre["Montre"], "sources": [*montre["Montre"]["sources"], "Telephone/Captures.swift"]}
-            code, lignes = juger(racine, PROJET_ESSAI, "Montre", complete)
+            complete = {**montre[MONTRE], "sources": [*montre[MONTRE]["sources"], "Telephone/Captures.swift"]}
+            code, lignes = juger(racine, PROJET_ESSAI, MONTRE, complete)
             attendre(code == 0, f"l'aide ajoutée à la cible, tout compile : {code} {lignes}")
             perdue = {**complete, "sources": ["Montre", "Telephone/Perdu.swift"]}
-            attendre(juger(racine, PROJET_ESSAI, "Montre", perdue)[0] == 2, "source introuvable : INCONNU")
+            attendre(juger(racine, PROJET_ESSAI, MONTRE, perdue)[0] == 2, "source introuvable : INCONNU")
     for quoi in fautes:
         print(f"❌ {quoi}")
     if not fautes:
