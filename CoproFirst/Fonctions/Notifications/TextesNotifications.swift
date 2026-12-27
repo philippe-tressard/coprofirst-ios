@@ -8,6 +8,7 @@ import Foundation
 enum TextesNotifications {
     static var titre: String { Langue.texte("Notifications") }
     static var aujourdhui: String { Langue.texte("Aujourd'hui") }
+    static var hier: String { Langue.texte("Hier") }
     static var anciennes: String { Langue.texte("Plus anciennes") }
     static var toutMarquerLu: String { Langue.texte("Tout marquer lu") }
     static var marquerLu: String { Langue.texte("Marquer lu") }

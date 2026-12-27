@@ -3,6 +3,18 @@
 
 import SwiftUI
 
+/// Un lot demandé au plan. Chaque demande diffère de la précédente, même pour le même lot : il se recadre ;
+/// un retour de fiche, lui, ne demande rien.
+struct LotVise: Hashable, Sendable {
+    let lot: Int
+    private let rang: Int
+
+    init(_ lot: Int, apres precedente: LotVise?) {
+        self.lot = lot
+        rang = (precedente?.rang ?? 0) + 1
+    }
+}
+
 /// Un étage et ce qu'il situe (`NiveauSitue.svelte`) : le titre, le bâtiment et l'étage avant le dessin, les
 /// gestes, la légende et la source.
 struct PlanSitue<Suite: View>: View {
@@ -15,14 +27,14 @@ struct PlanSitue<Suite: View>: View {
     /// L'Espace CS : la forme touchée s'allume (`fiches` de `PlanNiveau.svelte`).
     var marquerLeTouche = false
     /// Le lot demandé : sa forme s'ouvre nommée, et grossie si elle est petite (`ouvrir` de `PlanNiveau.svelte`).
-    var vise: Int?
+    var vise: LotVise?
     /// Sous le nom du lot touché, d'après ses lots ; aucun tant que rien n'est touché.
     @ViewBuilder let suite: ([LotDeZoneDuPlan]) -> Suite
     @State private var vue: CGRect?
     @State private var place = CGSize.zero
     @State private var touches: [LotDeZoneDuPlan] = []
-    /// Le lot déjà ouvert : au retour d'une fiche, le plan reste où on l'a laissé.
-    @State private var ouvert: Int?
+    /// La demande déjà servie : au retour d'une fiche, le plan reste où on l'a laissé.
+    @State private var ouvert: LotVise?
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduit
 
@@ -57,11 +69,11 @@ struct PlanSitue<Suite: View>: View {
             LegendeDuPlan(etage: etage)
             Text(TextesPlan.source).font(.caption).foregroundStyle(palette.textMuted)
         }
-        .onChange(of: vise, initial: true) { _, lot in
-            guard let lot, lot != ouvert,
-                let zone = etage.zones.first(where: { $0.lots.contains { $0.id == lot } })
+        .onChange(of: vise, initial: true) { _, demande in
+            guard let demande, demande != ouvert,
+                let zone = etage.zones.first(where: { $0.lots.contains { $0.id == demande.lot } })
             else { return }
-            ouvert = lot
+            ouvert = demande
             touches = zone.lots
             vue = GeometriePlan.vueSur(zone.points, centre: zone.centre, dans: etage.cadre)
         }
@@ -119,8 +131,10 @@ struct PlanSitue<Suite: View>: View {
     ) -> some View {
         Button(action: geste) { Label(libelle, systemImage: symbole) }
             .buttonStyle(.bordered)
-            .disabled(!actif)
             .elementIdentifie(identifiant, lu: libelle)
+            .accessibilityAddTraits(.isButton)
+            // Après l'élément unique : posé avant, VoiceOver ne le disait plus grisé.
+            .disabled(!actif)
     }
 
     private func zoomer(_ facteur: CGFloat) {

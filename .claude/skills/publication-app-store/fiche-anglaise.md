@@ -111,6 +111,8 @@ Privacy. CoproFirst connects to your residence's website, whose address you ente
 • Cases and feed: who is handling it, and the number of follow-ups, on each card.
 • Request access: your residence's form opens in the app.
 • Co-owners' council: the records of people and units, the leases and a tenant's arrival.
+• Profile: say that you have just moved in or bought, if you wish; the co-owners' council prepares your arrival.
+• iPhone Duo unfolded: the menu sits under the clock, and the page gets wider.
 • Easier to read in very large text and in dark mode, and many fixes.
 ```
 

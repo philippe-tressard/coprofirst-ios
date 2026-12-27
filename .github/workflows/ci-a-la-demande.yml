@@ -6,8 +6,9 @@
 #   gh workflow run ci-a-la-demande.yml --ref <branche>
 # Un workflow à part, qui APPELLE ci.yml : ses checks se nomment « Complète / … », jamais comme le
 # check requis (un job sauté du même nom vaudrait un vert), et `gh run list --workflow ci.yml`
-# (santé de main, équilibre des lots, avant soumission) ne le compte pas. Il ne remplace pas la CI
-# de la PR : il juge la branche seule, sans `main`.
+# (santé de main, équilibre des lots) ne le compte pas. Il ne remplace pas la CI de la PR : il juge
+# la branche seule, sans `main` — c'est pourquoi `scripts/avant_soumission.py` l'accepte comme preuve
+# du commit d'une archive, et refuse celle de la PR (#829).
 name: CI à la demande
 
 on:

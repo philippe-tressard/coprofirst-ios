@@ -75,6 +75,27 @@ final class CarnetUITests: XCTestCase {
         XCTAssertTrue(duJour.apparait(), "le lendemain ramène aujourd'hui")
     }
 
+    /// Un élément sans écran à lui (un point du conseil : `CibleDuFil.resume`) s'ouvre sur la page
+    /// de droite, comme un dossier : en feuille, il couvrait les deux pages, la droite toujours sur
+    /// « Aucune sélection » (#857). Demandé par `-ouvrir` puis au toucher, après un autre.
+    @MainActor
+    func testUnResumeSOuvreSurLaPageDeDroite() throws {
+        let app = lancer("-ouvrir", "point_conseil:2")
+        let resume = app.elementAcces("resume")
+        let point = app.buttons["fil.point_conseil:2"]
+        XCTAssertTrue(resume.apparait(), "le résumé demandé")
+        XCTAssertTrue(app.elementRetenu("fil.point_conseil:2").apparait(), "sa carte soulignée : une fiche")
+        XCTAssertGreaterThanOrEqual(
+            try resume.snapshot().frame.minX, try point.snapshot().frame.maxX, "à droite de la page du jour")
+
+        app.toucher(app.elementAcces("carnet.lendemain"))
+        app.toucher(app.buttons["fil.sondage_ouvert:3"], jusqua: app.elementAcces("sondage.question"))
+        XCTAssertTrue(resume.disparait(), "le sondage remplace le résumé")
+        app.toucher(app.elementAcces("carnet.veille"))
+        app.toucher(point, jusqua: resume)
+        XCTAssertTrue(app.elementAcces("sondage.question").disparait(), "et le résumé, le sondage")
+    }
+
     /// Un élément demandé au lancement (une notification touchée, `-ouvrir`) s'ouvre sur la
     /// page de son jour, même quand le carnet reconstruit le Fil au lancement : la charnière
     /// arrive après le premier écran (#119).

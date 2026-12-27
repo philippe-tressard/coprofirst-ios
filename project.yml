@@ -42,7 +42,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     # La version publiée suivante ; chaque version soumise porte son étiquette vX.Y.Z.
     MARKETING_VERSION: "1.5"
-    CURRENT_PROJECT_VERSION: "10"
+    CURRENT_PROJECT_VERSION: "11"
     LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
     SWIFT_EMIT_LOC_STRINGS: "YES"
 settingGroups:
@@ -242,7 +242,7 @@ targets:
       - path: CoproFirst/Fonctions/Notifications/NotificationRecue.swift
       - path: CoproFirst/Fonctions/Notifications/TypeNotification.swift
       - path: CoproFirst/Fonctions/Notifications/Genere/TypesNotification.swift
-      # Les mots de la cloche, que le menu Alertes reprend (#582) : « Aujourd'hui », « Plus anciennes ».
+      # Les mots de la cloche, que le menu Alertes reprend (#582) : « Aujourd'hui », « Hier », « Plus anciennes ».
       - path: CoproFirst/Fonctions/Notifications/TextesNotifications.swift
       # Ses données simulées (Debug) : les jeux de démo du Fil, de la cloche et de la
       # Communauté, et la photo dessinée de l'API simulée — ceux de l'iPhone, jamais une copie.

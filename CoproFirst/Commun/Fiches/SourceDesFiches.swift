@@ -8,4 +8,6 @@ struct SourceDesFiches {
     let installation: Installation
     /// Montre un lot sur le plan des lots ; absent là où aucun plan ne s'ouvre (« Ma fiche »).
     var versLePlan: (@MainActor (Int) -> Void)?
+    /// Ouvre le bail d'un arrivant à préparer (#837) ; absent là où aucun bail ne s'enregistre.
+    var versLeBail: (@MainActor (BailAPreparer) -> Void)?
 }

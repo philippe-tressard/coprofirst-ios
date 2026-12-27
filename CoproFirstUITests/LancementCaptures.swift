@@ -40,6 +40,10 @@ enum LancementCaptures {
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "-")
         let fichier = URL(fileURLWithPath: dossier)
             .appendingPathComponent(nom + (suffixe.isEmpty ? "" : "-" + suffixe) + ".png")
-        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: fichier)
+        // Ouvert, le pliable garde pour écran principal celui du dehors, éteint : le plus grand est le bon.
+        let captures =
+            XCUIApplication.pliable ? XCUIScreen.screens.map { $0.screenshot() } : [XCUIScreen.main.screenshot()]
+        let vue = captures.max { $0.image.size.width < $1.image.size.width }
+        try? vue?.pngRepresentation.write(to: fichier)
     }
 }

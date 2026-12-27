@@ -59,6 +59,8 @@ struct EtatPorte: Equatable {
     var ongletVise: OngletVise?
     /// Le lot à montrer sur le plan des lots, jusqu'à ce que l'onglet le prenne (`?lot=` du site, #747).
     var lotDuPlan: Int?
+    /// Le bail à préparer depuis la fiche d'une personne, jusqu'à ce que l'onglet Baux le prenne (#837).
+    var bailAPreparer: BailAPreparer?
 }
 
 /// Un onglet du site, et la page qui le porte : `espace-cs` › `baux`.

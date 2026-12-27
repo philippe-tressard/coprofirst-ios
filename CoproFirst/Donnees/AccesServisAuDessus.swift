@@ -7,7 +7,8 @@ import Foundation
 /// d'`AccesPorteur` (Mes lots & accès) et d'`AccesAdminOut` (le parc du conseil) — UNE lecture
 /// par liste, par numéro d'accès. Une liste à la fois : les numéros des badges et des
 /// télécommandes se chevauchent.
-/// - `personne_exterieure` et `peut_confier` (contrat 3.18.0, coprofirst#3777, #720) ;
+/// - `personne_exterieure` et `peut_confier` (contrat 3.18.0, coprofirst#3777, #720), et dans la
+///   personne `masquee` (contrat 4.29.0, coprofirst#4181) ;
 /// - `note_occupant` et `modifie_le` d'`AccesPorteur` (contrat 3.27.0, coprofirst#3849) : la
 ///   note que le conseil écrit POUR l'occupant, et la date de la dernière modification, sans
 ///   son auteur ;
@@ -33,7 +34,7 @@ struct AccesServisAuDessus: Sendable {
             let fonction = lue.fonction, !fonction.isEmpty, let nom = lue.nom, !nom.isEmpty
         else { return nil }
         return PersonneExterieure(id: numero, fonction: fonction, nom: nom, telephone: lue.telephone,
-                                  courriel: lue.courriel)
+                                  courriel: lue.courriel, masquee: lue.masquee ?? false)
     }
 
     func locataireNom(_ id: Int) -> String? { parId[id]?.locataireNom?.nulSiVide }
@@ -68,5 +69,6 @@ struct AccesServisAuDessus: Sendable {
         let nom: String?
         let telephone: String?
         let courriel: String?
+        let masquee: Bool?
     }
 }

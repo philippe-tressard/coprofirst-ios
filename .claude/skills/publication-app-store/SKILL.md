@@ -188,12 +188,14 @@ Apple TV :
 • Elle se parcourt à la télécommande : un clic ouvre un élément en entier ; la barre du haut mène aux Alertes, au Fil, à la Communauté et aux Réglages.
 ```
 
-- **1.5** (build 10, #829) — **en préparation** : ni archivée, ni envoyée, chacun de ces gestes attend l'accord écrit
-  de Philippe, et la soumission un autre. Deux builds envoyés à TestFlight ne se soumettent pas : le 8 (`880d1b06`,
+- **1.5** (build 11, #829) — **en préparation** : l'envoi du 11 à TestFlight interne a l'accord écrit de Philippe
+  (27/12/2026, une fois ses contrôles verts) ; la soumission en attend un autre. Deux builds envoyés à TestFlight ne se soumettent pas : le 8 (`880d1b06`,
   26/12), où la cloche coupait un titre et la barre du Fil le logement (#834) ; le 9 (`ae1f3031`, 27/12), où la liste
-  des Dossiers coupait des mots (#839). Le 10 part de `main`, au plancher v4.44.0 (contrat 4.19.0 : la déclaration
+  des Dossiers coupait des mots (#839). Le 10 (`ad5f1acb`, 27/12), archivé, n'a jamais été envoyé : le menu de
+  l'iPhone Duo ouvert y prenait une seconde colonne à côté de l'heure (#852). Le 11 part de `main`, au plancher v4.44.0 (contrat 4.19.0 : la déclaration
   coprofirst se fait à ce plancher, plus à v4.5.0) ; il porte aussi la sortie à venir d'un bail (#832), les photos du
-  plan des lots (#747) et la case courriel du Profil (#831), à essayer.
+  plan des lots (#747), la case courriel du Profil (#831), l'arrivée ou l'achat déclaré (#837) et la cloche par jour
+  (#838), à essayer.
   iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui garde la 1.4 (`SANS_TV` de `verifier_publication.py`). La première qui affiche une actualité ⚡ hors
   de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne, une vraie
   alerte ⚡. La connexion par le navigateur (#804) y est, **sans être annoncée ni essayée** : elle ne se
@@ -214,6 +216,8 @@ Nouveautés de la 1.5, en français (l'anglais : `fiche-anglaise.md`) — iPhone
 • Dossiers et Fil : qui a la main, et le nombre de suites, sur chaque carte.
 • Demander l'accès : le formulaire de votre résidence s'ouvre dans l'app.
 • Conseil syndical : les fiches des personnes et des lots, les baux et l'arrivée d'un locataire.
+• Profil : dites que vous venez d'emménager ou d'acheter, si vous le souhaitez ; le conseil syndical prépare votre arrivée.
+• iPhone Duo ouvert : le menu passe sous l'heure, et la page gagne en largeur.
 • Meilleure lecture en très grand texte et en thème sombre, et de nombreuses corrections.
 ```
 
@@ -230,7 +234,7 @@ Fait pour la 1.0, à ne pas refaire — et à reprendre pour chaque version :
 | **Icônes** (1.2, 27/11/2026) | App Store Connect refuse l'archive iPhone dont la montre embarquée n'a pas d'icône (ITMS-90713, ITMS-90391). La montre a son catalogue (`CoproFirstWatch/Ressources/Assets.xcassets`, rendu par `scripts/images_logo.py`) et `scripts/verifier-archive-montre.sh` exige une icône compilée et nommée de l'iPhone et de la montre. Avant d'envoyer, « Validate App » dans l'Organizer joue les mêmes contrôles sans déposer de build. |
 | **Contrôler l'app construite, pas `project.yml`** | Le 12/11/2026, l'archive Release sortait **iPhone et iPad** (XcodeGen posait `1,2` sur la cible) et une version écrite en dur. `ConformiteAppStoreTests` lit le plist de l'app construite ; relire aussi `codesign -d --entitlements` et la présence des symboles de simulation (aucun). |
 | **Jouer le geste exigé par la revue** | La feuille « Supprimer mon compte » **ne s'ouvrait pas** (attachée à la `Section` d'une `List`) et aucun test ne le voyait. `SuppressionCompteUITests` joue le parcours. Toute règle d'Apple qui demande un geste dans l'app se joue **à l'écran** avant l'envoi. |
-| **Captures** | iPhone « Dynamic Island, écran moyen » : **1206 × 2622**, PNG sans transparence, 10 au plus. Produites au simulateur par défaut, thème clair, avec `TEST_RUNNER_CAPTURES` ; dans App Store Connect, l'onglet **« Aperçus d'app et captures d'écran »** — pas « En-tête et résultats de recherche », dont la zone n'accepte que 5244 × 2950. **iPad** (app universelle depuis #219) : captures **iPad 13 pouces** (2064 × 2752 ou 2048 × 2732, portrait ou paysage), au simulateur « iPad Pro 13-inch » (`APPAREIL=ipad`). iPhone Duo : 2 captures neuves à la 1.2 (#427). **Depuis la 1.2** : captures **Apple Watch** sur la version iOS (une seule taille pour toutes les langues ; à la 1.2, Ultra 4, 3 captures), et, quand une version tvOS sort, captures **Apple TV** (1920 × 1080 ou 3840 × 2160, paysage) — tailles à relire sur la page « Screenshot specifications » d'Apple avant de produire. |
+| **Captures** | iPhone « Dynamic Island, écran moyen » : **1206 × 2622**, PNG sans transparence, 10 au plus. Produites au simulateur par défaut, thème clair, avec `TEST_RUNNER_CAPTURES` ; dans App Store Connect, l'onglet **« Aperçus d'app et captures d'écran »** — pas « En-tête et résultats de recherche », dont la zone n'accepte que 5244 × 2950. **iPad** (app universelle depuis #219) : captures **iPad 13 pouces** (2064 × 2752 ou 2048 × 2732, portrait ou paysage), au simulateur « iPad Pro 13-inch » (`APPAREIL=ipad`). iPhone Duo : 2 captures neuves à la 1.2 (#427) ; **chaque capture du Duo se REGARDE bords compris** — le menu sous l'heure, dans sa bande, jamais en seconde colonne : le défaut se voyait sur celles de la 1.4 et personne ne l'a relevé avant Philippe, le 27/12/2026 (#852). **Depuis la 1.2** : captures **Apple Watch** sur la version iOS (une seule taille pour toutes les langues ; à la 1.2, Ultra 4, 3 captures), et, quand une version tvOS sort, captures **Apple TV** (1920 × 1080 ou 3840 × 2160, paysage) — tailles à relire sur la page « Screenshot specifications » d'Apple avant de produire. |
 | **Fiche** | Textes, notes de revue (`notes-revue.md`), compte de démonstration `user-copro@demo.coprofirst.fr`, confidentialité (à la 1.0 : 8 types, tous « Fonctionnement de l'app », liés à l'identité, sans suivi ; depuis la 1.1, ce que dit `confidentialite.md` §5), classification **4+** (contenu généré par les utilisateurs : Oui ; réseaux sociaux et messagerie : Non), gratuite, **174 pays** (la Chine continentale retirée le 30/11/2026 : « Conformité de l'app » y exige une évaluation de sécurité, une déclaration du contenu généré par IA et un numéro ICP, sans objet pour une app française), **Mac et Vision décochés**. |
 | **Publication** | Le choix « manuelle » du 13/11 n'a **pas** tenu : l'app est sortie dès l'approbation. **Vérifier le bouton radio avant « Ajouter pour vérification »** si l'on veut garder la main. |
 | **UE (DSA)** | Statut **non-commerçant** déclaré le 13/11/2026 (Business › Conformité) : app gratuite, libre, à titre personnel. À revoir si l'offre hébergée payante démarre — ticket #194. |
@@ -245,11 +249,15 @@ la suppression est une **demande** traitée par l'administration (arbitrage du 1
 
 `python3 scripts/avant_soumission.py` juge le commit exact à soumettre (`HEAD` =
 `origin/main`, ou le commit de l'archive donné par `--commit-archive`, avec `--archive` : #482) et refuse sur le moindre rouge comme sur un INCONNU : CI complète verte
-(interface comprise), concordance avec le contrat servi en production, contrôle du dépôt,
+(interface comprise ; jugée sur le commit exact, donc jamais par le run d'une PR : à défaut d'un push sur `main`,
+`gh workflow run ci-a-la-demande.yml --ref <branche>`), concordance avec le contrat servi en production, contrôle du dépôt,
 aucun ticket `bloque-soumission` ouvert,
 version **déclarée** sur `main` de coprofirst (plancher et commit annoncé, #789 : absente, rouge ; coprofirst
 illisible, INCONNU), écrans principaux en sombre et en très grand
-texte au simulateur (captures dans `.build/Soumission/`). Ce que seul Philippe voit —
+texte au simulateur (captures dans `.build/Soumission/`), menu de l'iPhone Duo OUVERT, joué au poste parce que la CI
+le saute (`scripts/ecran_pliable.py`, un test sauté = INCONNU, #852) — **avant de lancer, OUVRIR la charnière** de
+l'« iPhone Duo » d'usine : outil du simulateur `set_posture`, `state: open`, relu par `posture` ; le script ne
+l'ouvre pas, fermée il refuse. La remettre ensuite comme elle était. Ce que seul Philippe voit —
 captures déposées, notes de version, étiquette App Privacy, rendu validé — se confirme
 nommément par `--confirme`. La liste fait foi dans le script
 (`CONFIRMATIONS`), elle ne se recopie pas ici. Tout vert, `--etiqueter` relit la

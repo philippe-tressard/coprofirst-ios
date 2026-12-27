@@ -18,7 +18,7 @@ final class SuppressionCompteUITests: XCTestCase {
     func testLaDemandeSeFaitAvecLeMotDePasseEtSeRetire() throws {
         let app = ouvrirLeProfil()
         let demander = app.elementAcces("profil.suppression.demander")
-        XCTAssertTrue(app.amener(demander, essais: 40), "le geste, sous « Vos droits »")
+        XCTAssertTrue(app.amenerAuBout(demander), "le geste, sous « Vos droits »")
         LancementCaptures.capturer("suppression-1-invitation")
         // La feuille s'ouvre JUSQU'À son titre : sous charge, le toucher se perdait et la
         // feuille ne montait pas (main b247512, lot 3, #282).
@@ -74,7 +74,7 @@ final class SuppressionCompteUITests: XCTestCase {
         let tout = app.descendants(matching: .any)
         let partager = tout["Partager l'export"].firstMatch
         let exporter = tout["Exporter mes données de navigation"].firstMatch
-        XCTAssertTrue(app.amener(exporter, essais: 40), "le geste, sous « Vos droits »")
+        XCTAssertTrue(app.amenerAuBout(exporter), "le geste, sous « Vos droits »")
         app.toucher(exporter, jusqua: partager, essais: 40)
         app.toucher(partager, jusqua: tout["ActivityListView"].firstMatch, essais: 40)
     }

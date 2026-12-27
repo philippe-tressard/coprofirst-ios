@@ -22,7 +22,7 @@ Ce que l'app sait faire : « Écrans livrés » ci-dessous et
 <https://apps.apple.com/fr/app/coprofirst/id6834326392>. La 1.0 y est entrée le
 14/11/2026, la 1.1 (build 2, étiquette `v1.1.0`) le 18/11/2026 (#263), la 1.2 (build 3), avec
 l'Apple Watch, le 28/11/2026 (#427), et l'Apple TV en 1.3 (build 4) le 30/11/2026 (#320) ; `main`
-prépare la 1.5 (build 10, #829), après la 1.4, première en français et en anglais (#540). Ce que le
+prépare la 1.5 (build 11, #829), après la 1.4, première en français et en anglais (#540). Ce que le
 magasin sert : `python3 scripts/verifier_publication.py`. Comment elle sort : « Sortir une version ».
 
 ## Sortir une version
@@ -88,7 +88,7 @@ brew install xcodegen swiftlint
 ( . ./outillage.env && pipx install "reuse[charset-normalizer]==$REUSE_VERSION" )
 ```
 
-Armer le hook pre-commit, qui refuse un commit en retard sur `origin/main` (le contrôle de retard partagé de claude-config, #738), joue SwiftLint `--strict` (#491) puis rejoue `scripts/verifier-depot.sh` :
+Armer le hook pre-commit, qui refuse un commit en retard sur `origin/main` (le contrôle de retard partagé de claude-config, #738), joue SwiftLint `--strict` (#491), vérifie que les essais d'interface partagés compilent chez la montre et la TV (`scripts/verifier-essais-partages.py`), puis rejoue `scripts/verifier-depot.sh` :
 
 ```bash
 git config core.hooksPath .githooks
@@ -155,7 +155,7 @@ clic en plein écran — son texte entier puis ses photos défilent seuls, ↑ �
 main, Lecture/Pause arrête ou reprend, Retour referme ; son QR code est agrandi à côté. Le
 carrousel ne bouge plus tant que le focus y est, et un glissé au bord le fait avancer. Plus
 aucune tuile ne grandit seule. La barre du haut mène de l'Accueil aux menus **Alertes** (toute
-la cloche, lues comprises, en « Aujourd'hui » et « Plus anciennes » comme sur l'iPhone ; celle
+la cloche, lues comprises, en « Aujourd'hui », « Hier » et « Plus anciennes » comme sur l'iPhone ; celle
 qui a le focus se lit à droite), **Fil** (tout le Fil, jour par jour, filtré par rubrique) et
 **Communauté** (tous les sondages ouverts, les idées à soutenir et les petites annonces en
 cours, en trois colonnes — la tête de chacune est à la une de l'Accueil), puis à Réglages ;
@@ -313,6 +313,7 @@ et « 🔑 Accès » lui confie ou reprend les badges du lot, sauf si un copropr
 là et dans Mes lots. Au contrat 3.38.0 (v4.27.0, #760), « 👋 Message de bienvenue » l'annonce, une seule fois, moins de deux mois après son entrée (#768). Au contrat
 3.41.0 (v4.28.0, #756, #758), les badges se lisent sous leur bail, la date d'entrée peut rester inconnue, un badge remis
 nomme son locataire ; le bailleur remet et reprend les siens dans Mes lots, un à un, par « 🪄 Auto » ou « 🔑 Accès » (3.36.0, #770). Au contrat 4.1.0 (v4.29.0, #761), un lot dit son nom courant et la désignation du règlement ; partout, il porte le nom que le serveur lui donne (#766). Au contrat 4.5.0 (v4.31.0, #767), chaque bail dit son historique, les baux supprimés sont aux Archives, et le locataire lit tous ses lots loués par propriétaire. Au contrat 4.18.0 (v4.43.0, #820), le locataire rend un lot en disant pourquoi, le bailleur en retire un à qui n'a pas de bail, chacun commente un bail — un mot daté, qui ne se modifie pas —, et les lots rendus sans bail ont leur historique. Au contrat 4.23.0 (v4.47.0, #832), une sortie à venir garde le bail en cours : il se dit « Sortie enregistrée », jour compris, et « Annuler la sortie » la défait, chez le bailleur comme au conseil. Mes lots y mène le conseil (#750). Au contrat 4.14.0 (v4.38.0, #792), « Ma fiche », à tout profil : ses informations réunies, des autres le nom seul, et son PDF. Au contrat 4.12.0 (v4.37.0, #747), Mes lots et « Ma fiche » situent ses lots sur le plan de leur étage, et Espace CS › Plan des lots montre au conseil les niveaux dessinés et la coupe, d'où il ouvre la fiche d'un lot — et d'où la coupe ouvre les photos des sous-sols et des places.
+**L'arrivée ou l'achat déclaré** (coprofirst v4.52.0, contrat 4.28.0, #837, coprofirst#4130) : au Profil, un copropriétaire ou un locataire dit qu'il vient d'acheter ou d'emménager, tout facultatif, et l'efface quand il veut ; le conseil lit ses réponses en approuvant son compte et sur sa fiche, coche les lots de sa société, prépare le bail d'un locataire ou note un bien comme traité.
 **Les fiches du conseil** (coprofirst v4.30.0, contrat 4.4.0, #746, #755, #764, #765, coprofirst#3780) : dans
 Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien, bail, badge, à
 vérifier) et lit sa fiche complète, d'où il ouvre le lot, le dossier et chaque personne nommée, avec ou sans compte.
@@ -348,7 +349,7 @@ soit son profil, appaire son Apple TV avec le code qu'elle affiche et un nom, vo
 de l'iPhone ne la retire pas. L'onglet « Écrans du hall » de l'Espace CS (#295), retiré de
 l'app par #443, a quitté le site avec la coupure des écrans de hall (#464).
 **Sur l'iPhone pliable** ouvert (#119, livré par #275), l'app se lit comme un carnet : les
-pages en intercalaires sur la tranche droite, le fil une journée par double page (la
+pages en intercalaires sur la tranche droite, sous l'heure (#852), le fil une journée par double page (la
 fiche ouverte en face) ; **pincer** ouvre la semaine du lundi au dimanche (#277), chaque
 carte au jour où le serveur la range — son échéance, sa publication sinon —, et
 **écarter les doigts** sur un jour ramène sa page (un fondu au mouvement réduit, une action

@@ -35,6 +35,15 @@ private let vigiksAuPlancher = #"""
       "perimetre_libelle": "", "cree_le": "2025-01-10T09:00:00Z"}]
     """#
 
+/// Un badge confié, sa fiche servie avec ou sans le champ `masquee` (`suite`).
+private func vigikConfie(_ fonction: String, _ nom: String, _ suite: String) -> String {
+    #"""
+    [{"id": 11, "code": "A1", "statut": "actif", "chez_locataire": false, "lot_id": 15, "perimetre_cible": [],
+      "perimetre_libelle": "", "cree_le": "2025-01-10T09:00:00Z", "peut_confier": true,
+      "personne_exterieure": {"id": 4, "fonction": "\#(fonction)", "nom": "\#(nom)"\#(suite)}}]
+    """#
+}
+
 private func mesVigiks(_ corps: String) async throws -> [AccesDetenu] {
     try await ServiceAPI(transport: { _ in TransportFixe(corps: corps) }).mesAcces(.vigik, dans: residence)
 }
@@ -65,6 +74,30 @@ private func badge(_ id: Int = 11, statut: String = "actif", chezLocataire: Bool
         #expect(lus.count == 1)
         #expect(lus[0].personneExterieure == nil)
         #expect(!lus[0].peutConfier)
+    }
+
+    /// La fiche d'avant une vente (`masquee`, contrat 4.29.0) : le libellé servi, en français ou en
+    /// anglais, passe tel quel ; on ne la corrige pas et la saisie s'ouvre vierge (#850).
+    @Test(arguments: [
+        ("Confié avant la vente", "nom connu du conseil syndical"),
+        ("Handed over before the sale", "name known to the co-ownership board"),
+    ])
+    func uneFicheMasqueeSeConfieSurUneSaisieVierge(fonction: String, nom: String) async throws {
+        let lu = try #require(try await mesVigiks(vigikConfie(fonction, nom, #", "masquee": true"#)).first)
+        let personne = try #require(lu.personneExterieure)
+        #expect(personne.masquee)
+        #expect(personne.fonction == fonction && personne.nom == nom, "le libellé servi, tel quel")
+        #expect(lu.confiable, "on confie de nouveau")
+        #expect(lu.ficheACorriger == nil)
+        #expect(SaisiePersonneExterieure(personne) == SaisiePersonneExterieure())
+    }
+
+    @Test(arguments: [#", "masquee": false"#, ""])
+    func uneFicheLueSeCorrige(masquee: String) async throws {
+        let lu = try #require(try await mesVigiks(vigikConfie("Proche", "Sacha EXEMPLE", masquee)).first)
+        #expect(lu.personneExterieure?.masquee == false)
+        #expect(lu.ficheACorriger == lu.personneExterieure)
+        #expect(SaisiePersonneExterieure(lu.personneExterieure).nom == "Sacha EXEMPLE")
     }
 
     @Test func uneFicheSansNomOuIllisibleNEstPasUnePersonne() {

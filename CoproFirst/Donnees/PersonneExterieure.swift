@@ -19,6 +19,10 @@ struct PersonneExterieure: Hashable, Sendable {
     var nom: String
     var telephone: String?
     var courriel: String?
+    /// La fiche d'avant une vente, que ce lecteur ne lit pas (`masquee`, contrat 4.29.0,
+    /// coprofirst#4181) : `fonction` et `nom` portent alors le libellé servi, affiché tel quel,
+    /// qui n'est le nom de personne — on ne le corrige pas, on confie de nouveau.
+    var masquee = false
 }
 
 /// Ce qu'on saisit d'elle (`PersonneExterieureBody`) : sa fonction et son nom ; un
@@ -32,12 +36,14 @@ struct SaisiePersonneExterieure: Hashable, Sendable {
 
     init() {}
 
-    /// La saisie de la fiche servie — pour la corriger (`saisieDePersonne` du site).
+    /// La saisie de la fiche servie — pour la corriger (`saisieDePersonne` du site). Sans
+    /// personne, ou devant une fiche masquée : vierge.
     init(_ personne: PersonneExterieure?) {
-        fonction = personne?.fonction ?? ""
-        nom = personne?.nom ?? ""
-        telephone = personne?.telephone ?? ""
-        courriel = personne?.courriel ?? ""
+        guard let personne, !personne.masquee else { return }
+        fonction = personne.fonction
+        nom = personne.nom
+        telephone = personne.telephone ?? ""
+        courriel = personne.courriel ?? ""
     }
 
     /// Il manque la fonction ou le nom : les deux seuls champs requis (`personneIncomplete`).

@@ -69,24 +69,6 @@ extension XCUIApplication {
         return sens() == 0
     }
 
-    /// `amener`, arrivé quand `arrive` le dit (l'élément existe en plus).
-    @discardableResult
-    func amener(_ element: XCUIElement, essais: Int, jusqua arrive: () -> Bool) -> Bool {
-        _ = element.sonde()
-        let fenetre = windows.firstMatch
-        // Arrivé dans un sens, l'autre n'est pas tenté : `repeter` rend `true`.
-        let trajet = Attente.defilement(element.exists ? element.frame : nil, fenetre: fenetre.frame, essais: essais)
-        for (depart, arrivee) in trajet.remonte ? [(0.25, 0.5), (0.5, 0.25)] : [(0.5, 0.25), (0.25, 0.5)] {
-            let atteint = Attente.repeter(auPlus: trajet.glisses, tantQue: !(element.exists && arrive())) {
-                let vers = fenetre.coordinate(withNormalizedOffset: CGVector(dx: trajet.colonne, dy: arrivee))
-                fenetre.coordinate(withNormalizedOffset: CGVector(dx: trajet.colonne, dy: depart))
-                    .press(forDuration: 0.05, thenDragTo: vers)
-            }
-            if atteint { break }
-        }
-        return element.exists
-    }
-
     /// L'élément d'une rangée qui défile de côté (la barre d'onglets d'une page, #295), amené
     /// dans la fenêtre par de petits glissés horizontaux SUR SA RANGÉE, à sa hauteur : `amener`
     /// fait défiler la page de haut en bas et n'y arrive jamais. « Dans la fenêtre » se lit sur
@@ -232,7 +214,7 @@ extension XCUIApplication {
             point = visible(element)
         }
         guard let point else {
-            XCTFail("à toucher : \(element) hors de l'écran (\(element.frame) dans \(frame))", file: file, line: line)
+            XCTFail("à toucher : \(element) hors de l'écran (\(element.frame) dans \(ecran))", file: file, line: line)
             return
         }
         // Par une coordonnée, TOUJOURS — son centre, ou le centre de sa partie visible s'il dépasse
@@ -429,7 +411,7 @@ extension XCUIApplication {
     /// Sur l'iPhone, elle descend jusqu'en bas : rien de plus à lire. Ailleurs, DEUX instantanés : neuf
     /// requêtes à la place, et l'échantillon iPad prenait 14 min de plus (#780).
     private func dansSaListe(_ element: XCUIElement) -> CGRect {
-        let ecran = frame
+        let ecran = self.ecran
         guard ecran.width >= Attente.fenetreLarge, let vu = try? element.snapshot(), !vu.identifier.isEmpty,
               let arbre = try? snapshot(), let liste = Self.liste(portant: vu, dans: arbre) else { return ecran }
         return ecran.intersection(liste)
@@ -483,7 +465,8 @@ extension XCUIApplication {
         var haut = clavier.frame.minY
         let predictions = descendants(matching: .any).matching(identifier: "SystemInputAssistantView").firstMatch
         if predictions.exists, !predictions.frame.isEmpty { haut = min(haut, predictions.frame.minY) }
-        return CGRect(x: frame.minX, y: haut, width: frame.width, height: max(0, frame.maxY - haut))
+        let ecran = self.ecran
+        return CGRect(x: ecran.minX, y: haut, width: ecran.width, height: max(0, ecran.maxY - haut))
     }
 
     /// Attend que l'élément ne bouge plus : deux cadres égaux à un quart de seconde d'écart
@@ -497,4 +480,18 @@ extension XCUIApplication {
             avant = apres
         }
     }
+}
+
+// Ici, et non dans `LancementCaptures.swift` : la cible de la montre compile ce fichier, pas l'autre.
+extension XCUIApplication {
+    /// L'iPhone pliable, au nom du simulateur : ses deux écrans trompent XCTest (#852).
+    static let pliable =
+        ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"]?.hasPrefix("iPhone Duo") == true
+
+    /// L'écran de l'app : son cadre. Sauf sur l'iPhone pliable ouvert, dont XCTest donne le cadre EN
+    /// PORTRAIT (669 × 951) quand l'app et ses éléments sont en paysage (951 × 669), quelle que soit
+    /// l'orientation demandée (mesuré, iOS 27.2, 27/12/2026) : tout intercalaire y passait pour hors
+    /// de l'écran. Sa fenêtre, elle, dit vrai.
+    @MainActor
+    var ecran: CGRect { XCUIApplication.pliable ? windows.firstMatch.frame : frame }
 }

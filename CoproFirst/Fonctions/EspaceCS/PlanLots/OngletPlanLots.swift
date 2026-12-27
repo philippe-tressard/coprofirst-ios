@@ -21,7 +21,7 @@ struct OngletPlanLots: OngletDePage {
                 SuiteDeFiches(
                     depart: cible,
                     source: SourceDesFiches(service: fiches, installation: contexte.installation)
-                        .menantAuPlan($choisie, par: parcours))
+                        .menantAuxOnglets($choisie, par: parcours))
             }
         } else {
             MessageErreur(texte: TextesOnglets.serviceAbsent)
@@ -35,22 +35,16 @@ private struct PlanLotsDuConseil: View {
     let service: any ServicePlanLots
     let installation: Installation
     let actualisation: Int
-    @State private var lu: PlanCharge?
+    @State private var lu: PlanDesLotsLu?
     @State private var erreur: String?
     @State private var essai = 0
     @State private var recherche = ""
     @State private var vue = VueDuPlan.plan
     /// Le lot désigné depuis sa fiche : allumé avec ceux que la recherche trouve (`?lot=` du site).
-    @State private var designe: Int?
+    @State private var designe: LotVise?
     @State private var aMontrer: Int?
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
-
-    private struct PlanCharge {
-        var schema: SchemaDeCoupe
-        var niveaux: [NiveauResume]
-        var residence: PlanDeResidence?
-    }
 
     private struct Demande: Hashable {
         let actualisation: Int
@@ -75,7 +69,7 @@ private struct PlanLotsDuConseil: View {
         .task(id: demande) { await lire() }
         .onChange(of: parcours.porte.lotDuPlan, initial: true) { _, lot in
             guard let lot else { return }
-            designe = lot
+            designe = LotVise(lot, apres: designe)
             aMontrer = lot
             recherche = ""
             parcours.porte.lotDuPlan = nil
@@ -86,13 +80,20 @@ private struct PlanLotsDuConseil: View {
     /// Le plan s'il dessine le lot désigné, la coupe sinon (`vueDe` du site).
     private func montrerLeDesigne() {
         guard let designe, let lu else { return }
-        vue = lu.niveaux.contains { $0.lots.contains(designe) } ? .plan : .coupe
+        vue = lu.niveaux.contains { $0.lots.contains(designe.lot) } ? .plan : .coupe
     }
 
-    @ViewBuilder private func contenu(_ lu: PlanCharge) -> some View {
+    /// Sur la coupe, le lot allumé est amené à l'écran, désigné ou trouvé ; jamais à la frappe, qui ferait
+    /// fuir le champ sous le doigt.
+    private func amenerLAllume() {
+        guard let lu, let lot = lu.schema.aAmener(recherche: recherche, designe: designe?.lot) else { return }
+        aMontrer = lot
+    }
+
+    @ViewBuilder private func contenu(_ lu: PlanDesLotsLu) -> some View {
         let trouves = lu.schema.trouves(recherche)
         let cherches = Set(trouves.map(\.id))
-        let allumes = cherches.union([designe].compactMap { $0 })
+        let allumes = cherches.union([designe?.lot].compactMap { $0 })
         let affichee = lu.niveaux.isEmpty ? VueDuPlan.coupe : vue
         if lu.niveaux.isEmpty, let residence = lu.residence {
             DessinDeResidence(plan: residence)
@@ -104,8 +105,10 @@ private struct PlanLotsDuConseil: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("planLots.vue")
+            .onChange(of: vue) { _, choisie in if choisie == .coupe { amenerLAllume() } }
         }
         ChampRecherche(texte: $recherche, indication: TextesPlanLots.indication, identifiant: "planLots.recherche")
+            .onSubmit { if affichee == .coupe { amenerLAllume() } }
         if !recherche.trimmingCharacters(in: .whitespaces).isEmpty {
             compte(trouves, dessines: Set(lu.niveaux.flatMap(\.lots)), affichee: affichee)
         }
@@ -115,7 +118,7 @@ private struct PlanLotsDuConseil: View {
             PlanDesNiveaux(
                 service: service, installation: installation, niveaux: NiveauxDuPlan(niveaux: lu.niveaux),
                 residence: lu.residence, allumes: allumes,
-                suivis: NiveauxDuPlan.aSuivre(trouves: cherches, designe: designe), vise: designe,
+                suivis: NiveauxDuPlan.aSuivre(trouves: cherches, designe: designe?.lot), vise: designe,
                 actualisation: actualisation)
         } else {
             CoupeDesLots(schema: lu.schema, allumes: allumes, installation: installation, aMontrer: $aMontrer)
@@ -134,15 +137,10 @@ private struct PlanLotsDuConseil: View {
 
     private func lire() async {
         do {
-            async let schema = service.schemaEnCoupe(installation)
-            async let niveaux = service.niveauxDuPlan(installation)
-            let (coupe, dessines) = try await (schema, niveaux)
-            // Le contour ne fait qu'accompagner : sans lui, le plan et la coupe restent lisibles.
-            let residence: PlanDeResidence?
-            do { residence = try await service.planDeResidence(installation) } catch { residence = lu?.residence }
+            let nouveau = try await service.lire(installation, apres: lu)
             try Task.checkCancellation()
             let premiere = lu == nil
-            lu = PlanCharge(schema: coupe, niveaux: dessines, residence: residence)
+            lu = nouveau
             if premiere { montrerLeDesigne() }
             erreur = nil
         } catch is CancellationError {

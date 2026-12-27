@@ -19,14 +19,14 @@ struct NouvelArrivantView: View {
     @Environment(\.palette) private var palette
 
     init(
-        installation: Installation, service: any ServiceArrivants, baux: [Bail], fait: @escaping (PhraseAvis) -> Void
+        installation: Installation, service: any ServiceArrivants, baux: [Bail], prepare: BailAPreparer? = nil,
+        fait: @escaping (PhraseAvis) -> Void
     ) {
         self.installation = installation
         self.service = service
         self.baux = baux
         self.fait = fait
-        // Facultative, elle part vide, comme sur le site : le jour de la saisie n'est pas celui de l'entrée.
-        _saisie = State(initialValue: SaisieArrivant(entreeConnue: false))
+        _saisie = State(initialValue: SaisieArrivant(prepare: prepare))
     }
 
     var body: some View {
@@ -42,26 +42,11 @@ struct NouvelArrivantView: View {
             } footer: {
                 Text(TextesArrivants.remplacement)
             }
-            Section(TextesArrivants.locataire) {
-                TextField(TextesArrivants.prenom, text: $saisie.prenom)
-                    .textContentType(.givenName)
-                    .accessibilityIdentifier("arrivant.prenom")
-                TextField(TextesArrivants.nom, text: $saisie.nom)
-                    .textContentType(.familyName)
-                    .accessibilityIdentifier("arrivant.nom")
-                TextField(TextesArrivants.courriel, text: $saisie.courriel)
-                    .keyboardType(.emailAddress)
-                    .textContentType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .accessibilityIdentifier("arrivant.courriel")
-                TextField(TextesArrivants.telephone, text: $saisie.telephone)
-                    .keyboardType(.phonePad)
-                    .textContentType(.telephoneNumber)
-                    .accessibilityIdentifier("arrivant.telephone")
-            }
+            if let compte = saisie.compte { LocataireInscrit(nom: compte.nom) } else { coordonnees }
             Section {
-                ChampEntree(connue: $saisie.entreeConnue, entree: $saisie.entree, identifiant: "arrivant.entree")
+                ChampDateFacultative(
+                    libelle: TextesArrivants.dateEntree, connue: $saisie.entreeConnue, date: $saisie.entree,
+                    identifiant: "arrivant.entree")
                 Toggle(TextesArrivants.sortiePrevue, isOn: $saisie.avecSortiePrevue.animation(.snappy))
                 if saisie.avecSortiePrevue {
                     DatePicker(
@@ -77,6 +62,27 @@ struct NouvelArrivantView: View {
         }
         .disabled(envoi)
         .task { await lireLesLots() }
+    }
+
+    private var coordonnees: some View {
+        Section(TextesArrivants.locataire) {
+            TextField(TextesArrivants.prenom, text: $saisie.prenom)
+                .textContentType(.givenName)
+                .accessibilityIdentifier("arrivant.prenom")
+            TextField(TextesArrivants.nom, text: $saisie.nom)
+                .textContentType(.familyName)
+                .accessibilityIdentifier("arrivant.nom")
+            TextField(TextesArrivants.courriel, text: $saisie.courriel)
+                .keyboardType(.emailAddress)
+                .textContentType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("arrivant.courriel")
+            TextField(TextesArrivants.telephone, text: $saisie.telephone)
+                .keyboardType(.phonePad)
+                .textContentType(.telephoneNumber)
+                .accessibilityIdentifier("arrivant.telephone")
+        }
     }
 
     /// Un lot à cocher : son intitulé, et le locataire qu'il remplace quand le lot est loué.
@@ -98,7 +104,9 @@ struct NouvelArrivantView: View {
 
     private func lireLesLots() async {
         do {
-            lots = try await service.tousLesLots(installation)
+            // Le lot d'un bail préparé vient en tête : coché plus bas, il ne se verrait pas.
+            let tous = try await service.tousLesLots(installation)
+            lots = tous.filter { saisie.lotIds.contains($0.id) } + tous.filter { !saisie.lotIds.contains($0.id) }
         } catch {
             lots = []
             erreur = ErreurService.depuis(error).phrase
@@ -122,23 +130,17 @@ struct NouvelArrivantView: View {
     }
 }
 
-/// La date d'entrée, que l'interrupteur dit connue ou non (#756).
-private struct ChampEntree: View {
-    @Binding var connue: Bool
-    @Binding var entree: Date
-    let identifiant: String
+/// Le locataire qui a un compte : son nom, et pourquoi ses coordonnées ne se saisissent pas.
+private struct LocataireInscrit: View {
+    let nom: String
 
     var body: some View {
-        Toggle(isOn: $connue.animation(.snappy)) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(TextesArrivants.dateEntree)
-                if !connue { Text(TextesAcces.nonRenseignee).font(.footnote).foregroundStyle(.secondary) }
-            }
-        }
-        .accessibilityIdentifier(identifiant)
-        if connue {
-            DatePicker(TextesArrivants.dateEntree, selection: $entree, displayedComponents: .date)
-                .accessibilityIdentifier("\(identifiant).date")
+        Section {
+            LabeledContent(TextesArrivants.locataire, value: nom)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("bail.locataire")
+        } footer: {
+            Text(TextesArrivants.leCompteFaitFoi)
         }
     }
 }
@@ -172,11 +174,7 @@ struct CorrigerBailView: View {
     var body: some View {
         FeuilleDeSaisie(titre: TextesArrivants.corriger, erreur: erreur) {
             if correction.parUnCompte {
-                Section {
-                    LabeledContent(TextesArrivants.locataire, value: bail.nomLocataire)
-                } footer: {
-                    Text(TextesArrivants.leCompteFaitFoi)
-                }
+                LocataireInscrit(nom: bail.nomLocataire)
             } else {
                 Section {
                     TextField(TextesArrivants.prenom, text: $correction.prenom)
@@ -200,8 +198,9 @@ struct CorrigerBailView: View {
                 }
             }
             Section {
-                ChampEntree(
-                    connue: $correction.entreeConnue, entree: $correction.entree, identifiant: "bail.entree")
+                ChampDateFacultative(
+                    libelle: TextesArrivants.dateEntree, connue: $correction.entreeConnue, date: $correction.entree,
+                    identifiant: "bail.entree")
             } footer: {
                 if !bail.entreeConnue, correction.entreeConnue, !baux.autresSansEntree(que: bail).isEmpty {
                     Text(TextesArrivants.memeEntree)

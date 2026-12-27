@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 import CoreGraphics
+import Foundation
 import Testing
 
 @testable import CoproFirst
@@ -104,4 +105,43 @@ private let plan = NiveauxDuPlan(niveaux: [
 @Test func lesDeuxServicesRealisentLePlanDesLots() {
     let _: any ServicePlanLots = ServiceAPI()
     let _: any ServicePlanLots = ServiceSimule(delai: .zero)
+}
+
+@Test func leMemeLotDemandeDeuxFoisFaitDeuxDemandes() {
+    let premiere = LotVise(15, apres: nil)
+    #expect(LotVise(15, apres: premiere) != premiere)
+    #expect(LotVise(15, apres: premiere).lot == 15)
+}
+
+@Test func laCoupeAmeneLeLotTrouveSinonLeLotDesigne() throws {
+    let schema = try FixturesPlanLots.schema()
+    #expect(schema.aAmener(recherche: "cave", designe: 15) == 90)
+    #expect(schema.aAmener(recherche: "", designe: 15) == 15)
+    #expect(schema.aAmener(recherche: "introuvable", designe: nil) == nil)
+}
+
+/// Le contour se lit une fois, puis échoue.
+private actor ContourCapricieux: ServicePlanLots {
+    private var lectures = 0
+
+    func schemaEnCoupe(_ installation: Installation) async throws -> SchemaDeCoupe { SchemaDeCoupe() }
+    func niveauxDuPlan(_ installation: Installation) async throws -> [NiveauResume] { [] }
+    func niveauDuPlan(_ id: Int, dans installation: Installation) async throws -> EtagePlan {
+        throw CancellationError()
+    }
+    func planDeResidence(_ installation: Installation) async throws -> PlanDeResidence? {
+        lectures += 1
+        guard lectures == 1 else { throw URLError(.timedOut) }
+        return try FixturesPlanLots.residence()
+    }
+}
+
+@Test func uneRelectureRateeDuContourGardeCeluiDAvant() async throws {
+    let service = ContourCapricieux()
+    let adresse = try #require(URL(string: "https://residence.example.com"))
+    let installation = try #require(Installation(adresse: adresse, config: ["site_nom": "Les Tilleuls"]))
+    let premiere = try await service.lire(installation, apres: nil)
+    let seconde = try await service.lire(installation, apres: premiere)
+    #expect(premiere.residence != nil)
+    #expect(seconde.residence?.batiments.map(\.libelle) == ["Bât. A"])
 }

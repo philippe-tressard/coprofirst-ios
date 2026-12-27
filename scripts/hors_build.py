@@ -63,7 +63,8 @@ HORS_BUILD = (
     "scripts/verifier-ci.py", "scripts/verifier-confidentialite.py",
     "scripts/confidentialite_autotest.py", "scripts/confidentialite_cibles.py", "scripts/verifier-dependances.py",
     "scripts/verifier-lectures-projet.py",
-    "scripts/verifier-descriptifs.py", "scripts/verifier-ecritures-vues.py", "scripts/verifier-fixtures.py",
+    "scripts/verifier-descriptifs.py", "scripts/verifier-ecritures-vues.py", "scripts/verifier-essais-partages.py",
+    "scripts/verifier-fixtures.py",
     "scripts/verifier-hotes.py", "scripts/verifier-identifiants.py", "scripts/verifier-identites.py",
     "scripts/verifier-jetons.py", "scripts/verifier-logo.sh", "scripts/verifier-numeros.py",
     "scripts/verifier-parite.py", "scripts/verifier-refus.py", "scripts/verifier-regles-servies.py",
@@ -73,6 +74,7 @@ HORS_BUILD = (
     "scripts/concordance.py", "scripts/tickets_concordance.py", "scripts/sante_main.py", "scripts/depot_a_jour.py",
     "scripts/equilibre_lots.py", "scripts/alerte_planifiee.sh",
     "scripts/verifier_publication.py", "scripts/fiche_magasin.py", "scripts/avant_soumission.py",
+    "scripts/ecran_pliable.py",
     "scripts/declaration_coprofirst.py",
     # Ce qui ÉCRIT des fichiers suivis, au poste : un résultat changé est un fichier changé, qui lance tout.
     "scripts/generer.py", "scripts/generateurs/", "scripts/images_logo.py", "scripts/importer-logo.sh",

@@ -69,29 +69,12 @@ enum TextesAdmin {
     }
 }
 
-/// Ce qu'un onglet du Paramétrage laisse au site : une phrase, et le lien vers l'onglet
-/// du site qui le porte en entier.
-struct RenvoiAuSite: View {
-    let texte: String
-    let onglet: String
-    let adresse: URL
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(texte, systemImage: "safari")
-                .font(.footnote)
-                .foregroundStyle(palette.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-            if let route = TablesAdmin.routes[onglet], let lien = OngletSurLeSite.lien(route, sur: adresse) {
-                Link(destination: lien) {
-                    Label(TextesAdmin.surLeSite, systemImage: "arrow.up.forward.square")
-                        .font(.footnote.weight(.semibold))
-                }
-                .tint(palette.primary)
-                .accessibilityIdentifier("admin.\(onglet).sur-le-site")
-            }
-        }
-        .padding(.top, 8)
+extension RenvoiAuSite {
+    /// Vers l'onglet du Paramétrage qui porte en entier ce qu'un onglet de l'app laisse au site.
+    init(texte: String, onglet: String, adresse: URL) {
+        self.init(
+            texte: texte, route: TablesAdmin.routes[onglet],
+            identifiant: ["admin", onglet, "sur-le-site"].joined(separator: "."),
+            adresse: adresse)
     }
 }

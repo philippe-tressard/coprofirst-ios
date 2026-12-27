@@ -36,17 +36,30 @@ final class EtatComptesCS {
     /// du SERVEUR, avec son ton (#55) : l'app ne compose plus « Compte activé. », et un
     /// avertissement (« ⚠️ Aucun lot trouvé dans l'import ») reste un avertissement.
     func valider(
-        _ compte: CompteEnAttente, accueil: AccueilArrivant?, _ service: any ServiceComptesCS,
-        _ installation: Installation
+        _ compte: CompteEnAttente, accueil: AccueilArrivant?, rattacher: (@MainActor () async throws -> Void)? = nil,
+        _ service: any ServiceComptesCS, _ installation: Installation
     ) async throws -> PhraseAvis? {
         enCours = compte.id
         defer { enCours = nil }
         let annonce = try await service.traiterCompte(compte.id, valider: true, dans: installation)
         comptes.removeAll { $0.id == compte.id }
-        guard let accueil else { return annonce }
-        try await service.accueillir(compte.id, accueil, dans: installation)
-        let phrases = [annonce?.texte, TextesComptesCS.accueilEnvoye].compactMap(\.self)
-        return PhraseAvis(texte: phrases.joined(separator: " "), ton: annonce?.ton ?? .success)
+        // Le compte est validé : un lot de la société qui ne se rattache pas ne défait rien, il se dit.
+        var lots: PhraseAvis?
+        if let rattacher {
+            do {
+                try await rattacher()
+                lots = PhraseAvis(texte: TextesArrivee.rattaches, ton: .success)
+            } catch {
+                lots = PhraseAvis(
+                    texte: TextesArrivee.nonRattaches(ErreurService.depuis(error).phrase), ton: .warning)
+            }
+        }
+        if let accueil { try await service.accueillir(compte.id, accueil, dans: installation) }
+        guard accueil != nil || lots != nil else { return annonce }
+        let phrases = [annonce?.texte, lots?.texte, accueil == nil ? nil : TextesComptesCS.accueilEnvoye]
+        return PhraseAvis(
+            texte: phrases.compactMap(\.self).joined(separator: " "),
+            ton: lots?.ton == .warning ? .warning : annonce?.ton ?? .success)
     }
 
     func rejeter(

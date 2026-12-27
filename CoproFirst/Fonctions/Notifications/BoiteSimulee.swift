@@ -13,6 +13,9 @@ enum BoiteSimulee {
     static func initiale(nombre: Int?) -> [NotificationRecue] {
         let maintenant = Date()
         func il(_ heures: Double) -> Date { maintenant.addingTimeInterval(-heures * 3600) }
+        // Deux d'aujourd'hui et une d'hier quelle que soit l'heure du lancement (#838).
+        let minuit = Chronologie.calendrier.startOfDay(for: maintenant)
+        func ceJour(_ part: Double) -> Date { minuit.addingTimeInterval(maintenant.timeIntervalSince(minuit) * part) }
         let recentes = [
             NotificationRecue(
                 // Un titre sur deux lignes ET un texte coupé à trois : ensemble, le titre perdait la sienne (#834).
@@ -20,7 +23,7 @@ enum BoiteSimulee {
                 corps: "<p>Le dossier <strong>« Fuite au 3ème étage »</strong> est passé chez le prestataire, "
                     + "qui rappelle sous huit jours pour fixer la date de sa visite et demande que l'accès "
                     + "à la gaine technique soit dégagé d'ici là.</p>",
-                lue: false, urgente: false, creeLe: il(1.5), lien: "/tickets/41",
+                lue: false, urgente: false, creeLe: ceJour(0.9), lien: "/tickets/41",
                 etiquettes: [
                     .init(texte: "Ascenseur", teinte: "badge-gray"), .init(texte: "Bât. A", teinte: "badge-gray"),
                 ]),
@@ -30,11 +33,11 @@ enum BoiteSimulee {
                 corps: "<p>L'eau sera coupée de 8 h à 11 h dans les bâtiments A et B. Pensez à remplir une "
                     + "carafe la veille, à fermer vos robinets avant de partir et à laisser couler l'eau "
                     + "quelques minutes à la reprise, le temps qu'elle redevienne claire.</p>",
-                lue: false, urgente: true, creeLe: il(5)),
+                lue: false, urgente: true, creeLe: ceJour(0.5)),
             NotificationRecue(
                 id: 3, type: "sondage", titre: "Nouveau sondage",
                 corps: "<p>Quel jour pour la fête des voisins ? Votre avis compte.</p>",
-                lue: true, urgente: false, creeLe: il(30), lien: "/sondages/12"),
+                lue: true, urgente: false, creeLe: minuit.addingTimeInterval(-9 * 3600), lien: "/sondages/12"),
             NotificationRecue(
                 id: 2, type: "system", titre: "Compte validé",
                 corps: "<p>Le conseil syndical a validé votre compte. Bienvenue !</p>",

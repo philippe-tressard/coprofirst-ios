@@ -46,6 +46,7 @@ autotest() {
   cp "$source/scripts/style-avant-commit.sh" "$d/depot/scripts/"
   cp "$source/outillage.env" "$source/.swiftlint.yml" "$d/depot/"
   printf '#!/bin/bash\ntouch depot.joue\n' > "$d/depot/scripts/verifier-depot.sh"
+  printf 'import os, sys\nsys.exit(int(os.environ.get("ESSAIS", "0")))\n' > "$d/depot/scripts/verifier-essais-partages.py"
   printf '#!/bin/bash\n[ "${1:-}" = version ] && { echo "$VERSION_FACTICE"; exit 0; }\n[[ " $* " == *" --strict "* ]] || exit 0\n! grep -rq "^struct Essai$" CoproFirst\n' \
     > "$d/faux/swiftlint"
   chmod +x "$d/faux/swiftlint"
@@ -73,6 +74,8 @@ autotest() {
 
   printf %s "$propre" > "$d/depot/CoproFirst/Essai.swift"
   joue "dépôt propre" "$faux" "$epingle" 0 oui
+  ESSAIS=1 joue "essai partagé qui ne compile pas chez la montre" "$faux" "$epingle" 1 non
+  ESSAIS=2 joue "essais partagés non jugés" "$faux" "$epingle" 2 non
   joue "version étrangère" "$faux" "0.0.1" 2 non
   joue "SwiftLint absent" "$d/sans:/usr/bin:/bin" "" 2 non
   printf %s "$faute" > "$d/depot/CoproFirst/Essai.swift"

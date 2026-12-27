@@ -34,6 +34,16 @@ struct ListeEtFicheTests {
         #expect(Disposition.pour(.regular, colonneFournie: false) == .coteACote, "sans colonne : le repli")
     }
 
+    /// Un résumé du fil (point du conseil, annonce…) suit la fiche dès qu'une page de droite
+    /// existe ; en feuille, il couvrait les deux pages du Duo ouvert (#857).
+    @Test func unResumeDuFilNEstEnFeuilleQuEnPile() {
+        let resume = CibleDuFil.resume(lien: nil)
+        #expect(Disposition.pile.enFeuille(resume), "iPhone, iPad en portrait : la feuille")
+        #expect(!Disposition.colonne.enFeuille(resume), "carnet, iPad en paysage : la page de droite")
+        #expect(!Disposition.coteACote.enFeuille(resume), "le repli côte à côte de même")
+        #expect(!Disposition.pile.enFeuille(.affaire(id: 41)), "le reste a toujours son écran")
+    }
+
     /// L'iPad en portrait : deux colonnes, la fiche par-dessus la liste ; en paysage, liste
     /// et fiche côte à côte. Liste, fiche et barre en portrait étaient illisibles.
     @Test func enPortraitLaFicheVaParDessus() {

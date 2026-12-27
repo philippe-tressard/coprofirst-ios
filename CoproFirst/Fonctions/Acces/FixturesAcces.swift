@@ -81,12 +81,18 @@ enum FixturesAcces {
           {"id": 21, "code": "TC-2048", "statut": "actif", "chez_locataire": false, "lot_id": 450,
            "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 5 & 6 (lot 450)",
            "cree_le": "2025-03-01T10:00:00Z", "personne_exterieure": null, "peut_confier": true,
-           "note_occupant": "Ouvre les deux portails du parking.", "modifie_le": "2026-11-05T09:15:00Z"}
+           "note_occupant": "Ouvre les deux portails du parking.", "modifie_le": "2026-11-05T09:15:00Z"},
+          {"id": 22, "code": "TC-2049", "statut": "actif", "chez_locataire": false, "lot_id": 450,
+           "perimetre_cible": [], "perimetre_libelle": "", "lot_libelle": "Place 5 & 6 (lot 450)",
+           "cree_le": "2025-03-01T10:00:00Z", "peut_confier": true,
+           "personne_exterieure": {"id": 6, "fonction": "Confié avant la vente",
+            "nom": "nom connu du conseil syndical", "telephone": null, "courriel": null, "masquee": true}}
         ]
         """#
 
     /// La personne extérieure et le geste : servis au-dessus du plancher (contrat 3.18.0,
-    /// coprofirst#3777, #720).
+    /// coprofirst#3777, #720). La télécommande TC-2049 porte une fiche d'avant la vente, que le
+    /// compte ne lit pas : `masquee` (contrat 4.29.0, coprofirst#4181), dans la personne.
     static let auDessus = AuDessusDuPlancher(
         schema: "AccesPorteur", champs: ["personne_exterieure", "peut_confier"], contrat: "3.18.0")
 
