@@ -2927,6 +2927,329 @@
         "title": "Arrivee",
         "type": "object"
       },
+      "ArriveeCompletee": {
+        "description": "Ce que le conseil enregistre — sur les réponses qu'il a LUES.",
+        "properties": {
+          "achat": {
+            "title": "Achat",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "achat_a_plusieurs": {
+            "title": "Achat A Plusieurs",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ancien_coproprietaire": {
+            "maxLength": 120,
+            "title": "Ancien Coproprietaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "biens": {
+            "items": {
+              "$ref": "#/components/schemas/BienSaisi"
+            },
+            "maxItems": 10,
+            "title": "Biens",
+            "type": "array"
+          },
+          "date_arrivee": {
+            "format": "date",
+            "title": "Date Arrivee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emmenage": {
+            "title": "Emmenage",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "nom_interphone": {
+            "maxLength": 120,
+            "title": "Nom Interphone",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "societe": {
+            "maxLength": 500,
+            "title": "Societe",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "title": "ArriveeCompletee",
+        "type": "object"
+      },
+      "ArriveeDuConseil": {
+        "properties": {
+          "achat": {
+            "title": "Achat",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "achat_a_plusieurs": {
+            "title": "Achat A Plusieurs",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ancien_coproprietaire": {
+            "title": "Ancien Coproprietaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ancien_inutile": {
+            "default": false,
+            "title": "Ancien Inutile",
+            "type": "boolean"
+          },
+          "biens": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BienATraiter"
+            },
+            "title": "Biens",
+            "type": "array"
+          },
+          "date_arrivee": {
+            "format": "date",
+            "title": "Date Arrivee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emmenage": {
+            "title": "Emmenage",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "interphone_inutile": {
+            "default": false,
+            "title": "Interphone Inutile",
+            "type": "boolean"
+          },
+          "lignes_de_la_societe": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LigneDeSociete"
+            },
+            "title": "Lignes De La Societe",
+            "type": "array"
+          },
+          "nom_interphone": {
+            "title": "Nom Interphone",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renseignee": {
+            "default": false,
+            "title": "Renseignee",
+            "type": "boolean"
+          },
+          "societe": {
+            "title": "Societe",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "traitee": {
+            "default": false,
+            "title": "Traitee",
+            "type": "boolean"
+          },
+          "version": {
+            "default": "",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "title": "ArriveeDuConseil",
+        "type": "object"
+      },
+      "ArriveeLue": {
+        "description": "Ce que la personne lit de ses propres réponses.",
+        "properties": {
+          "achat": {
+            "title": "Achat",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "achat_a_plusieurs": {
+            "title": "Achat A Plusieurs",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ancien_coproprietaire": {
+            "title": "Ancien Coproprietaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ancien_inutile": {
+            "default": false,
+            "title": "Ancien Inutile",
+            "type": "boolean"
+          },
+          "biens": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BienLu"
+            },
+            "title": "Biens",
+            "type": "array"
+          },
+          "date_arrivee": {
+            "format": "date",
+            "title": "Date Arrivee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emmenage": {
+            "title": "Emmenage",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "interphone_inutile": {
+            "default": false,
+            "title": "Interphone Inutile",
+            "type": "boolean"
+          },
+          "nom_interphone": {
+            "title": "Nom Interphone",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renseignee": {
+            "default": false,
+            "title": "Renseignee",
+            "type": "boolean"
+          },
+          "societe": {
+            "title": "Societe",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "traitee": {
+            "default": false,
+            "title": "Traitee",
+            "type": "boolean"
+          }
+        },
+        "title": "ArriveeLue",
+        "type": "object"
+      },
+      "ArriveeSaisie": {
+        "properties": {
+          "achat": {
+            "title": "Achat",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "achat_a_plusieurs": {
+            "title": "Achat A Plusieurs",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ancien_coproprietaire": {
+            "maxLength": 120,
+            "title": "Ancien Coproprietaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "biens": {
+            "items": {
+              "$ref": "#/components/schemas/BienSaisi"
+            },
+            "maxItems": 10,
+            "title": "Biens",
+            "type": "array"
+          },
+          "date_arrivee": {
+            "format": "date",
+            "title": "Date Arrivee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emmenage": {
+            "title": "Emmenage",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "nom_interphone": {
+            "maxLength": 120,
+            "title": "Nom Interphone",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "societe": {
+            "maxLength": 500,
+            "title": "Societe",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "ArriveeSaisie",
+        "type": "object"
+      },
       "AtelierNiveau": {
         "description": "Ce que l'éditeur propose pour un niveau.",
         "properties": {
@@ -4511,6 +4834,108 @@
           "noeud"
         ],
         "title": "BattementTache",
+        "type": "object"
+      },
+      "BienATraiter": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lots": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LotSuggere"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "nature": {
+            "title": "Nature",
+            "type": "string"
+          },
+          "numero": {
+            "title": "Numero",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "traite": {
+            "title": "Traite",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nature",
+          "traite"
+        ],
+        "title": "BienATraiter",
+        "type": "object"
+      },
+      "BienLu": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nature": {
+            "title": "Nature",
+            "type": "string"
+          },
+          "numero": {
+            "title": "Numero",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "traite": {
+            "title": "Traite",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nature",
+          "traite"
+        ],
+        "title": "BienLu",
+        "type": "object"
+      },
+      "BienSaisi": {
+        "properties": {
+          "nature": {
+            "$ref": "#/components/schemas/NatureBien"
+          },
+          "numero": {
+            "maxLength": 20,
+            "title": "Numero",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "nature"
+        ],
+        "title": "BienSaisi",
+        "type": "object"
+      },
+      "BienTraite": {
+        "description": "`bien_id` vide : toute la déclaration, biens restants compris.",
+        "properties": {
+          "bien_id": {
+            "title": "Bien Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "title": "BienTraite",
         "type": "object"
       },
       "BienvenueIn": {
@@ -13716,6 +14141,30 @@
         "title": "LigneDeCle",
         "type": "object"
       },
+      "LigneDeSociete": {
+        "description": "Une ligne du fichier des lots au nom de la société déclarée : proposée, jamais appliquée.",
+        "properties": {
+          "import_id": {
+            "title": "Import Id",
+            "type": "integer"
+          },
+          "nom_du_fichier": {
+            "title": "Nom Du Fichier",
+            "type": "string"
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "import_id",
+          "nom_du_fichier",
+          "nom_du_lot"
+        ],
+        "title": "LigneDeSociete",
+        "type": "object"
+      },
       "LigneLue": {
         "properties": {
           "batiment": {
@@ -15027,6 +15476,24 @@
         "title": "LotSansBailOut",
         "type": "object"
       },
+      "LotSuggere": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom_du_lot"
+        ],
+        "title": "LotSuggere",
+        "type": "object"
+      },
       "MaFiche": {
         "description": "Mon dossier, dans l'ordre de ses sections — celui de la fiche du conseil.",
         "properties": {
@@ -16136,6 +16603,15 @@
         ],
         "title": "MoyenRead",
         "type": "object"
+      },
+      "NatureBien": {
+        "enum": [
+          "logement",
+          "cave",
+          "parking"
+        ],
+        "title": "NatureBien",
+        "type": "string"
       },
       "NatureChoix": {
         "properties": {
@@ -22418,6 +22894,24 @@
           "email"
         ],
         "title": "SmtpTestPayload",
+        "type": "object"
+      },
+      "SocieteConfirmee": {
+        "properties": {
+          "import_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Import Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "import_ids"
+        ],
+        "title": "SocieteConfirmee",
         "type": "object"
       },
       "SondageCreate": {
@@ -32543,6 +33037,205 @@
         ]
       }
     },
+    "/admin/utilisateurs/{utilisateur_id}/arrivee": {
+      "get": {
+        "operationId": "get_admin_utilisateurs_utilisateur_id_arrivee",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "utilisateur_id",
+            "required": true,
+            "schema": {
+              "title": "Utilisateur Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArriveeDuConseil"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire Arrivee",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "description": "Le conseil complète ou corrige ce que la personne a répondu.",
+        "operationId": "put_admin_utilisateurs_utilisateur_id_arrivee",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "utilisateur_id",
+            "required": true,
+            "schema": {
+              "title": "Utilisateur Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArriveeCompletee"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArriveeDuConseil"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Completer Arrivee",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/utilisateurs/{utilisateur_id}/arrivee/traiter": {
+      "post": {
+        "description": "Un bien est réglé ; le dernier efface la date, les biens et l'achat à plusieurs.",
+        "operationId": "post_admin_utilisateurs_utilisateur_id_arrivee_traiter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "utilisateur_id",
+            "required": true,
+            "schema": {
+              "title": "Utilisateur Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BienTraite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArriveeDuConseil"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Traiter Arrivee",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/utilisateurs/{utilisateur_id}/societe/confirmer": {
+      "post": {
+        "description": "Ces lignes du fichier, au nom de la société déclarée, sont bien les lots de ce compte.",
+        "operationId": "post_admin_utilisateurs_utilisateur_id_societe_confirmer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "utilisateur_id",
+            "required": true,
+            "schema": {
+              "title": "Utilisateur Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SocieteConfirmee"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArriveeDuConseil"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirmer Societe",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/annonces": {
       "get": {
         "operationId": "get_annonces",
@@ -34437,6 +35130,77 @@
           }
         },
         "summary": "Export Telemetrie",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/mon-arrivee": {
+      "get": {
+        "operationId": "get_auth_mon_arrivee",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArriveeLue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mon Arrivee",
+        "tags": [
+          "auth"
+        ]
+      },
+      "put": {
+        "description": "Remplace mes réponses. Rien n'est transféré : le conseil syndical vérifie.",
+        "operationId": "put_auth_mon_arrivee",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArriveeSaisie"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArriveeLue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enregistrer Mon Arrivee",
         "tags": [
           "auth"
         ]

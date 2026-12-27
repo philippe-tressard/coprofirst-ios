@@ -22,9 +22,9 @@ struct DroitsAcces: Hashable, Sendable {
 
     var locataire: Bool { onglet.locataire }
     /// Copropriétaire qui LOUE son lot.
-    var bailleur: Bool { statut == "copropriétaire_bailleur" }
+    var bailleur: Bool { statut == StatutDuCompte.coproprietaireBailleur }
     /// Copropriétaire qui HABITE son lot.
-    var resident: Bool { statut == "copropriétaire_résident" }
+    var resident: Bool { statut == StatutDuCompte.coproprietaireResident }
     var coproprietaire: Bool { bailleur || resident }
     /// `isCS` : conseil syndical ou administration.
     var conseil: Bool { onglet.cs }

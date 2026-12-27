@@ -32,12 +32,54 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(nouvelArrivant.apparait(), "la feuille d'approbation")
         // L'interrupteur, à droite de la ligne : toucher son libellé ne le bascule pas.
         app.basculer(nouvelArrivant)
+        XCTAssertFalse(app.elementAcces("arrivee.completer").exists, "une résidence antérieure n'en dit rien (#837)")
         LancementCaptures.capturer("cs-2-approuver-nouvel-arrivant")
         app.toucher(app.elementAcces("cs.validation.enregistrer"))
         XCTAssertTrue(compte.disparait(), "le compte quitte la file")
         accepterUneCommande(app)
         chercherUnBadge(app)
         ouvrirLAnnuaire(app)
+    }
+
+    /// (#837) Approuver un compte qui a dit son arrivée : ses réponses se lisent, « Nouvel arrivant » est reprise
+    /// et se décoche, un lot de sa société ne se rattache que coché.
+    @MainActor
+    func testLeConseilApprouveUnCompteQuiADitSonArrivee() throws {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.28.0"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        // Cochée d'avance, la case se voit à l'ouverture, sans défiler : « Approuver » est en haut de la feuille.
+        let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
+        app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
+        XCTAssertTrue(nouvelArrivant.attendre("value == '1'"), "« J'emménage » coche la case")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(nouvelArrivant.frame), "visible sans défiler")
+        LancementCaptures.capturer("arrivee-4-validation")
+        app.basculer(nouvelArrivant)
+
+        completerUneReponse(app)
+        XCTAssertTrue(app.amener(nouvelArrivant, essais: 20))
+        XCTAssertEqual(nouvelArrivant.value as? String, "0", "compléter ne recoche pas la case décochée")
+        let lot = app.elementAcces("arrivee.societe.71")
+        XCTAssertTrue(app.amener(lot, essais: 20), "les lots de la société")
+        app.retenir(lot)
+        LancementCaptures.capturer("arrivee-5-validation-societe")
+        app.toucher(app.elementAcces("cs.validation.enregistrer"))
+        XCTAssertTrue(
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS 'Lots de la société rattachés'")).firstMatch.apparait())
+        XCTAssertTrue(app.elementAcces("cs.compte.501").disparait(), "le compte quitte la file")
+    }
+
+    /// « Compléter », une feuille posée sur la feuille d'approbation : la réponse enregistrée s'y relit.
+    @MainActor
+    private func completerUneReponse(_ app: XCUIApplication) {
+        let completer = app.elementAcces("arrivee.completer")
+        XCTAssertTrue(app.amener(completer, essais: 20), "les réponses, lues")
+        app.toucher(completer, jusqua: app.elementAcces("arrivee.enregistrer"))
+        let aPlusieurs = app.elementAcces("arrivee.plusieurs.oui")
+        XCTAssertTrue(app.amener(aPlusieurs, essais: 20), "« Achat à plusieurs »")
+        app.retenir(aPlusieurs)
+        app.toucher(app.elementAcces("arrivee.enregistrer"))
+        XCTAssertTrue(app.libelleAcces("Achat à plusieurs, Oui").apparait(), "la réponse complétée se relit")
     }
 
     /// Une commande : acceptée avec le code du badge remis.

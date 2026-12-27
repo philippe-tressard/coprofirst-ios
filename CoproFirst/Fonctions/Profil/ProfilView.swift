@@ -4,13 +4,14 @@
 import SwiftUI
 
 /// Plus › Profil, dans l'ordre du site : la résidence et le statut, les informations
-/// personnelles, la sécurité, la saisie d'une affaire, l'apparence, ce que j'affiche, les droits RGPD — puis
-/// tout en bas les gestes de sortie, « Se déconnecter » en rouge.
+/// personnelles, l'arrivée ou l'achat déclaré (#837), la sécurité, la saisie d'une affaire, l'apparence, ce que
+/// j'affiche, les droits RGPD — puis tout en bas les gestes de sortie, « Se déconnecter » en rouge.
 struct ProfilView: View {
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @State private var geste: GesteDeSortie?
     @State private var compte: Compte?
+    @State private var arrivee: ArriveeDeclaree?
     @State private var erreur: ErreurService?
     @State private var identite = false
     @State private var phrase: String?
@@ -27,6 +28,12 @@ struct ProfilView: View {
                 }
                 if let compte {
                     sectionIdentite(compte)
+                    if let service = ouverte.arrivees(par: parcours.service) {
+                        SectionArrivee(
+                            questions: QuestionsDArrivee(statut: compte.statut), lue: $arrivee, service: service,
+                            installation: ouverte
+                        ) { phrase = $0 }
+                    }
                     sectionSecurite(ouverte)
                     SectionSaisieAffaire(installation: ouverte)
                     // La langue du compte (contrat 3.1.0, #540), dans l'ordre du site : saisie, langue, thème.
@@ -108,9 +115,19 @@ struct ProfilView: View {
                 compte = lu
                 erreur = nil
             }
+            await lireLArrivee(lu, installation)
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error) }
         }
+    }
+
+    /// Sans réponse du serveur, ou pour un profil sans question, la section ne paraît pas : rien ne le dit.
+    private func lireLArrivee(_ compte: Compte, _ installation: Installation) async {
+        guard !QuestionsDArrivee(statut: compte.statut).aucune,
+            let service = installation.arrivees(par: parcours.service)
+        else { return withAnimation(.snappy) { arrivee = nil } }
+        guard let lue = try? await service.monArrivee(installation) else { return }
+        withAnimation(.snappy) { arrivee = lue }
     }
 
     /// La résidence, puis « Résidence & statut » du site : profil d'utilisateur,

@@ -127,8 +127,11 @@ final class BauxSimules: @unchecked Sendable {
     func conseil() throws -> [Bail] { try verrou.withLock { try charges() } }
 
     /// Un bail par lot ; les baux en cours du lot sont terminés à la date d'entrée (le remplacement du serveur).
-    func enregistrer(_ arrivant: SaisieArrivant.Envoye) throws -> [Bail] {
-        guard !arrivant.lotIds.isEmpty, arrivant.nom != nil else { throw ErreurService.inattendue(422) }
+    /// `inscrit` : le locataire qui a un compte, dont le serveur lit le nom.
+    func enregistrer(_ arrivant: SaisieArrivant.Envoye, inscrit: CompteLocataire? = nil) throws -> [Bail] {
+        guard !arrivant.lotIds.isEmpty, arrivant.nom != nil || inscrit != nil else {
+            throw ErreurService.inattendue(422)
+        }
         return try verrou.withLock {
             var liste = try charges()
             var crees: [Bail] = []
@@ -142,11 +145,13 @@ final class BauxSimules: @unchecked Sendable {
                 }
                 let nom = arrivant.nom ?? ""
                 var neuf = Bail(
-                    id: prochain, lotId: lot, statut: "actif", locataireId: nil, locatairePrenom: arrivant.prenom,
-                    locataireNom: nom, locataireEmail: arrivant.courriel, locataireTelephone: arrivant.telephone,
+                    id: prochain, lotId: lot, statut: "actif", locataireId: inscrit?.id,
+                    locatairePrenom: arrivant.prenom, locataireNom: nom, locataireEmail: arrivant.courriel,
+                    locataireTelephone: arrivant.telephone,
                     dateEntree: entree, dateSortiePrevue: arrivant.sortiePrevue, dateSortieReelle: nil,
                     notes: nil, objets: [],
-                    locataireNomServi: [arrivant.prenom, nom.uppercased()].compactMap { $0 }.joined(separator: " "))
+                    locataireNomServi: inscrit?.nom
+                        ?? [arrivant.prenom, nom.uppercased()].compactMap { $0 }.joined(separator: " "))
                 neuf.entreeConnue = arrivant.entree != nil
                 neuf.poserLaCle()
                 neuf.accesParLeConseil = true
@@ -258,7 +263,7 @@ extension ServiceSimule: ServiceArrivants {
 
     func enregistrer(_ arrivant: SaisieArrivant, dans installation: Installation) async throws -> [Bail] {
         try await Task.sleep(for: .milliseconds(400))
-        return try BauxSimules.partage.enregistrer(arrivant.envoye)
+        return try BauxSimules.partage.enregistrer(arrivant.envoye, inscrit: arrivant.compte)
     }
 
     func corriger(bail: Int, _ correction: CorrectionBail.Envoyee, dans installation: Installation) async throws {

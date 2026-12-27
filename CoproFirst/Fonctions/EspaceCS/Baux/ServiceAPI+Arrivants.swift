@@ -30,8 +30,8 @@ extension ServiceAPI: ServiceArrivants {
         let envoye = arrivant.envoye
         let corps = Components.Schemas.ArrivantCreate(
             dateEntree: envoye.entree, dateSortiePrevue: envoye.sortiePrevue,
-            locataireEmail: envoye.courriel, locataireNom: envoye.nom, locatairePrenom: envoye.prenom,
-            locataireTelephone: envoye.telephone, lotIds: envoye.lotIds)
+            locataireEmail: envoye.courriel, locataireId: envoye.compte, locataireNom: envoye.nom,
+            locatairePrenom: envoye.prenom, locataireTelephone: envoye.telephone, lotIds: envoye.lotIds)
         let sortie = try await appeler {
             try await client(installation.adresse).postBailleurArrivants(body: .json(corps))
         }

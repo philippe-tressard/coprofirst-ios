@@ -50,6 +50,45 @@ final class ModerationUITests: XCTestCase {
         LancementCaptures.capturer("preferences-resident")
     }
 
+    /// Profil › Votre arrivée ou votre achat (#837) : la personne répond, relit, puis efface tout.
+    func testUnResidentDitSonAchatPuisEffaceSesReponses() throws {
+        let app = LancementCaptures.lancer(arguments: porte + ["-contrat", "4.28.0"])
+        app.ouvrirLeProfil()
+        let repondre = app.elementAcces("profil.arrivee.repondre")
+        XCTAssertTrue(app.amener(repondre, essais: 30), "la section, sous les informations personnelles")
+        XCTAssertTrue(app.elementAcces("profil.arrivee.invitation").exists, "rien n'est encore répondu")
+        LancementCaptures.capturer("arrivee-1-profil-invitation")
+
+        let achat = app.elementAcces("arrivee.achat.oui")
+        app.toucher(repondre, jusqua: achat)
+        XCTAssertFalse(app.elementAcces("arrivee.bien.cave").exists, "une question suit la réponse d'avant")
+        app.retenir(achat)
+        let cave = app.elementAcces("arrivee.bien.cave")
+        XCTAssertTrue(app.amener(cave, essais: 20), "les biens concernés")
+        app.retenir(cave)
+        // Sur iPad, la feuille est plus basse : le champ que la case ouvre se crée sous son bord.
+        XCTAssertTrue(app.amener(app.elementAcces("arrivee.numero.cave"), essais: 20), "son numéro")
+        LancementCaptures.capturer("arrivee-2-profil-questions")
+        app.toucher(app.elementAcces("arrivee.enregistrer"))
+
+        let effacer = app.elementAcces("profil.arrivee.effacer")
+        XCTAssertTrue(app.libelleAcces("Réponses enregistrées").apparait())
+        app.toucher(app.descendants(matching: .any)["OK"].firstMatch)
+        XCTAssertTrue(app.amener(effacer, essais: 30), "les réponses se relisent")
+        LancementCaptures.capturer("arrivee-3-profil-reponses")
+        app.toucher(effacer, jusqua: app.libelleAcces("Le conseil syndical ne les lira plus."))
+        app.toucher(app.elementAcces("profil.arrivee.effacer.confirmer"))
+        XCTAssertTrue(app.libelleAcces("Réponses effacées").apparait())
+    }
+
+    /// Une résidence plus ancienne ne sert pas la déclaration : le profil s'ouvre sans la section (#837).
+    func testUneResidenceAnterieureNeDemandeRienDeLArrivee() throws {
+        let app = LancementCaptures.lancer(arguments: porte)
+        app.ouvrirLeProfil()
+        XCTAssertTrue(app.amener(app.elementAcces("profil.masquees"), essais: 40), "le profil, lu jusque-là")
+        XCTAssertFalse(app.elementAcces("profil.arrivee.repondre").exists)
+    }
+
     /// Profil › Personnes masquées : la liste servie, puis « Ne plus masquer » la retire.
     func testLeProfilListeLesPersonnesMasqueesEtLesDemasque() throws {
         let app = LancementCaptures.lancer(arguments: porte)
