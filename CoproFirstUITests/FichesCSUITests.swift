@@ -14,6 +14,16 @@ final class FichesCSUITests: XCTestCase {
         return app
     }
 
+    /// La fiche d'une personne, sur une résidence qui sert l'arrivée déclarée (#837) ; en très grand texte, sa ligne
+    /// est sous le bord.
+    @MainActor
+    private func ouvrirLaFiche(_ ligne: String) -> XCUIApplication {
+        let app = ouvrirLesFiches(["-contrat", "4.28.0"], jusqua: "fiches.recherche")
+        XCTAssertTrue(app.amener(app.elementAcces(ligne), essais: 20), "la ligne de la personne")
+        app.toucher(app.elementAcces(ligne), jusqua: app.elementAcces("fiche.titre"))
+        return app
+    }
+
     @MainActor
     func testDUnePersonneASonLotPuisAuProprietaire() throws {
         let app = ouvrirLesFiches(jusqua: "fiches.ligne.personne.12")
@@ -77,8 +87,7 @@ final class FichesCSUITests: XCTestCase {
     /// formulaire, son lot coché et son compte en place de ses coordonnées.
     @MainActor
     func testLaFicheDUnLocatairePrepareSonBail() throws {
-        let app = ouvrirLesFiches(["-contrat", "4.28.0"], jusqua: "fiches.ligne.personne.12")
-        app.toucher(app.elementAcces("fiches.ligne.personne.12"), jusqua: app.elementAcces("fiche.titre"))
+        let app = ouvrirLaFiche("fiches.ligne.personne.12")
         let preparer = app.elementAcces("arrivee.bail.31")
         XCTAssertTrue(app.amener(preparer, essais: 20), "le lot retrouvé")
         LancementCaptures.capturer("arrivee-6-fiche-locataire")
@@ -91,8 +100,7 @@ final class FichesCSUITests: XCTestCase {
     /// (#837) Un achat se règle bien par bien, et un lot de la société ne se rattache que coché.
     @MainActor
     func testLaFicheDUnAcheteurSeRegleBienParBien() throws {
-        let app = ouvrirLesFiches(["-contrat", "4.28.0"], jusqua: "fiches.ligne.personne.11")
-        app.toucher(app.elementAcces("fiches.ligne.personne.11"), jusqua: app.elementAcces("fiche.titre"))
+        let app = ouvrirLaFiche("fiches.ligne.personne.11")
         let traite = app.elementAcces("arrivee.traite.3")
         XCTAssertTrue(app.amener(traite, essais: 20), "la cave déclarée")
         LancementCaptures.capturer("arrivee-8-fiche-achat")

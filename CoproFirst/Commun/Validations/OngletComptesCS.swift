@@ -105,7 +105,7 @@ extension OngletComptesCS {
                 } fait: { annonce in
                     if let annonce { contexte.avis.direApresFermeture(annonce) }
                 }
-                // Les réponses au-dessus, la case cochée d'avance tombait sous le bord à mi-hauteur (#837).
+                // À mi-hauteur, les réponses tombaient sous le bord (#837).
                 .feuilleACrans(pleine: arrivee != nil)
             })
             .confirmationDialog(

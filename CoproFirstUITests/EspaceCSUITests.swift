@@ -47,18 +47,18 @@ final class EspaceCSUITests: XCTestCase {
     func testLeConseilApprouveUnCompteQuiADitSonArrivee() throws {
         let app = LancementCaptures.lancer(arguments: ["-contrat", "4.28.0"])
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
-        let completer = app.elementAcces("arrivee.completer")
-        app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: completer)
-        XCTAssertTrue(completer.apparait(), "les réponses, lues")
-        LancementCaptures.capturer("arrivee-4-validation")
-
-        let lot = app.elementAcces("arrivee.societe.71")
-        XCTAssertTrue(app.amener(lot), "les lots de la société")
-        app.retenir(lot)
+        // Cochée d'avance, la case se voit à l'ouverture, sans défiler : « Approuver » est en haut de la feuille.
         let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
-        XCTAssertTrue(app.amener(nouvelArrivant))
-        XCTAssertEqual(nouvelArrivant.value as? String, "1", "« J'emménage » coche la case")
+        app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
+        XCTAssertTrue(nouvelArrivant.attendre("value == '1'"), "« J'emménage » coche la case")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(nouvelArrivant.frame), "visible sans défiler")
+        LancementCaptures.capturer("arrivee-4-validation")
         app.basculer(nouvelArrivant)
+
+        XCTAssertTrue(app.amener(app.elementAcces("arrivee.completer"), essais: 20), "les réponses, lues")
+        let lot = app.elementAcces("arrivee.societe.71")
+        XCTAssertTrue(app.amener(lot, essais: 20), "les lots de la société")
+        app.retenir(lot)
         LancementCaptures.capturer("arrivee-5-validation-societe")
         app.toucher(app.elementAcces("cs.validation.enregistrer"))
         XCTAssertTrue(

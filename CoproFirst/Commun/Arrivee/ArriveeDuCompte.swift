@@ -94,15 +94,15 @@ struct ReponsesDuCompte: View {
                 Button { aCompleter = lue } label: {
                     Text(TextesArrivee.completer).frame(minHeight: Mise.cible).contentShape(.rect)
                 }
-                    .gesteEnLigne()
-                    .accessibilityIdentifier("arrivee.completer")
-                    .sheet(item: $aCompleter, onDismiss: refermee) { lue in
-                        FeuilleArrivee(questions: arrivee.questions, lue: lue, parLeConseil: true) { envoyee in
-                            try await arrivee.completer(envoyee, version: lue.version)
-                            enregistre = true
-                        }
-                        .feuilleACrans()
+                .gesteEnLigne()
+                .accessibilityIdentifier("arrivee.completer")
+                .sheet(item: $aCompleter, onDismiss: refermee) { lue in
+                    FeuilleArrivee(questions: arrivee.questions, lue: lue, parLeConseil: true) { envoyee in
+                        try await arrivee.completer(envoyee, version: lue.version)
+                        enregistre = true
                     }
+                    .feuilleACrans()
+                }
             }
         } else if let erreur = arrivee.erreur {
             Text(erreur).font(.subheadline).foregroundStyle(palette.textMuted)

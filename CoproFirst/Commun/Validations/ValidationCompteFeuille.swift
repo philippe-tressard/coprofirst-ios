@@ -5,7 +5,8 @@ import SwiftUI
 
 /// Approuver un compte (`ValidationCompte.svelte`) : la case « Nouvel Arrivant », qui
 /// ouvre deux champs et déclenche l'accueil ; puis l'enregistrement. Ce que la personne a dit de son arrivée se
-/// lit au-dessus (#837) : « J'emménage » coche la case, que le conseil peut décocher.
+/// lit dessous (#837) : « J'emménage » coche la case, que le conseil peut décocher. Cochée d'avance, elle se voit
+/// avant « Approuver », en haut de la feuille : le site la montre après les réponses, son bouton est au pied.
 struct ValidationCompteFeuille: View {
     /// L'accueil demandé, puis le rattachement des lots cochés de la société.
     typealias Validation = (
@@ -37,18 +38,6 @@ struct ValidationCompteFeuille: View {
 
     var body: some View {
         FeuilleDeSaisie(titre: compte.nomAffiche, erreur: erreur) {
-            if let arrivee {
-                Section(TextesArrivee.titreFiche) { ReponsesDuCompte(arrivee: arrivee) }
-                if arrivee.lue?.lotsDeSociete.isEmpty == false {
-                    Section {
-                        LotsDeLaSociete(arrivee: arrivee)
-                    } header: {
-                        Text(TextesArrivee.lotsDeSociete)
-                    } footer: {
-                        Text(TextesArrivee.lotsDeSocieteAide)
-                    }
-                }
-            }
             Section {
                 Toggle(isOn: $nouvelArrivant.animation(.snappy)) {
                     Label(TextesComptesCS.nouvelArrivant, systemImage: "house")
@@ -72,6 +61,18 @@ struct ValidationCompteFeuille: View {
                     }
                 }
                 .transition(.opacity)
+            }
+            if let arrivee {
+                Section(TextesArrivee.titreFiche) { ReponsesDuCompte(arrivee: arrivee) }
+                if arrivee.lue?.lotsDeSociete.isEmpty == false {
+                    Section {
+                        LotsDeLaSociete(arrivee: arrivee)
+                    } header: {
+                        Text(TextesArrivee.lotsDeSociete)
+                    } footer: {
+                        Text(TextesArrivee.lotsDeSocieteAide)
+                    }
+                }
             }
         } barre: {
             BoutonsFeuille(
