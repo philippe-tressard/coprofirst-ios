@@ -28,6 +28,14 @@ OK, ROUGE, INCONNU = "✅", "❌", "❓"
 CLASSE = "CarnetDuPliableUITests"
 NOM, TYPE = "iPhone Duo", "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo"
 RESUME = RACINE / ".build" / "Resultats" / "resume.json"
+CAPTURES = RACINE / ".build" / "Soumission"
+
+
+def dossier_des_captures() -> str:
+    """`TEST_RUNNER_CAPTURES` : ABSOLU et créé d'avance. Le runner ne part pas du dépôt, et son écriture
+    rate en silence : « .build/Soumission » n'a rien reçu jusqu'au 27/12/2026."""
+    CAPTURES.mkdir(parents=True, exist_ok=True)
+    return str(CAPTURES)
 
 
 def pliable(liste: object) -> str | None:
@@ -50,7 +58,17 @@ def juger(code: int, resume: object) -> tuple[str, str]:
         return INCONNU, "résumé du passage illisible"
     if sautes or not passes:
         return INCONNU, f"{CLASSE} : {passes} joué(s), {sautes} sauté(s) — un test sauté ne prouve rien"
-    return OK, f"{CLASSE} : {passes} joué(s), aucun sauté ; captures dans .build/Soumission, à REGARDER"
+    return OK, f"{CLASSE} : {passes} joué(s), aucun sauté"
+
+
+def avec_captures(verdict: tuple[str, str], dossier: pathlib.Path) -> tuple[str, str]:
+    """Un vert dont aucune capture n'est écrite n'a rien à faire REGARDER : INCONNU."""
+    if verdict[0] != OK:
+        return verdict
+    ecrites = len(list(dossier.glob("duo-*.png")))
+    if not ecrites:
+        return INCONNU, f"{verdict[1]}, mais aucune capture dans {dossier}"
+    return OK, f"{verdict[1]} ; {ecrites} captures dans .build/Soumission, à REGARDER"
 
 
 def passage(commande: list[str], chemin: pathlib.Path = RESUME, env: dict[str, str] | None = None) -> tuple[str, str]:
@@ -79,9 +97,13 @@ def ecran_du_pliable() -> tuple[str, str]:
         return INCONNU, "simctl ne liste pas les simulateurs"
     if not udid:
         return INCONNU, f"aucun simulateur « {NOM} » d'usine : en créer un (Xcode › Devices and Simulators)"
-    return passage(["bash", "scripts/tests-simulateur.sh", f"-only-testing:CoproFirstUITests/{CLASSE}"],
-                   env={**os.environ, "DESTINATION": f"platform=iOS Simulator,id={udid}",
-                        "TEST_RUNNER_CAPTURES": ".build/Soumission"})
+    dossier = dossier_des_captures()
+    for ancienne in CAPTURES.glob("duo-*.png"):
+        ancienne.unlink()
+    return avec_captures(
+        passage(["bash", "scripts/tests-simulateur.sh", f"-only-testing:CoproFirstUITests/{CLASSE}"],
+                env={**os.environ, "DESTINATION": f"platform=iOS Simulator,id={udid}",
+                     "TEST_RUNNER_CAPTURES": dossier}), CAPTURES)
 
 
 def autotest() -> int:
@@ -109,6 +131,12 @@ def autotest() -> int:
             chemin.write_text(vert, encoding="utf-8")
             if (rendu := passage(commande, chemin))[0] != attendu:
                 rate.append(f"{cas} : {attendu} attendu, {rendu}")
+        for cas, attendu in [("vert sans capture", INCONNU), ("vert avec capture", OK)]:
+            if (rendu := avec_captures((OK, "x"), pathlib.Path(dossier)))[0] != attendu:
+                rate.append(f"{cas} : {attendu} attendu, {rendu}")
+            pathlib.Path(dossier, "duo-x.png").touch()
+        if avec_captures((ROUGE, "x"), pathlib.Path(dossier))[0] != ROUGE:
+            rate.append("un rouge reste rouge, captures ou non")
     for r in rate:
         print(f"❌ autotest : {r}")
     print("✅ ecran_pliable : autotest" if not rate else f"── {len(rate)} cas en échec")

@@ -291,8 +291,9 @@ def etapes(confirmees: set[str], commit_archive: str | None = None,
                    f"label {LABEL} absent ou gh illisible" if not existe or bloquants is None
                    else f"ouverts : {', '.join(f'#{n}' for n in bloquants)}" if bloquants else "aucun"))
 
-    code, sortie = lancer("env", "TEST_RUNNER_THEME=sombre", "TEST_RUNNER_CAPTURES=.build/Soumission",
-                          "bash", "scripts/tests-simulateur.sh", "-only-testing:CoproFirstUITests/GrandTexteUITests")
+    captures = f"TEST_RUNNER_CAPTURES={ecran_pliable.dossier_des_captures()}"
+    code, sortie = lancer("env", "TEST_RUNNER_THEME=sombre", captures, "bash", "scripts/tests-simulateur.sh",
+                          "-only-testing:CoproFirstUITests/GrandTexteUITests")
     faites.append(("sombre et très grand texte", OK if code == 0 else INCONNU if code == 2 else ROUGE,
                    "GrandTexteUITests vert, captures dans .build/Soumission" if code == 0 else sortie[-160:]))
     faites.append(("iPhone pliable ouvert (#852)", *ecran_pliable.ecran_du_pliable()))
