@@ -25,7 +25,9 @@ ESSAIS=4
 ATTENTE=10
 
 telecharger() { # url empreinte destination
-  curl -fsSL --retry "$ESSAIS" --retry-all-errors --retry-delay "$ATTENTE" -o "$3" "$1"
+  # Un hébergeur en panne fait tomber tous les jobs : une seule cause pour l'alerte (#841).
+  curl -fsSL --retry "$ESSAIS" --retry-all-errors --retry-delay "$ATTENTE" -o "$3" "$1" \
+    || { python3 -I scripts/causes_ci.py noter panne; exit 1; }
   echo "$2  $3" | shasum -a 256 -c - >/dev/null \
     || { echo "❌ empreinte inattendue : $1" >&2; exit 1; }
 }
@@ -35,6 +37,7 @@ telecharger() { # url empreinte destination
 # impossible à lancer : INCONNU, sortie 2.
 autotest() {
   local port="" i bon
+  unset RUNNER_TEMP  # ses refus sont voulus : rien ne se note
   d=$(mktemp -d)  # globale : le nettoyage de sortie la lit après le retour de la fonction
   printf outil > "$d/corps"
   bon=$(shasum -a 256 "$d/corps" | cut -d' ' -f1)
