@@ -10,7 +10,7 @@ le 26/12/2026, un signalement a tu douze heures un rouge qui n'avait rien à voi
     python3 -I scripts/causes_ci.py --autotest
 
 - L'ÉTAPE se lit chez GitHub, par l'identifiant du job (`JOB_ID`, posé par l'action d'alerte) : aucun
-  `id` à écrire dans les workflows. Sonde du 27/12/2026 (run 52039322481) : l'étape tombée se lit
+  `id` à écrire dans les workflows. Sondes du 27/12/2026 (runs 52039322481, 52040819674) : l'étape tombée se lit
   pendant que le job tourne, parfois quelques secondes APRÈS sa chute — on relit, au plus `LECTURES`
   fois. Toujours rien : la cause est ILLISIBLE, et l'alerte parle ; jamais « rien n'est tombé ».
 - Le TEST se lit dans `.build/Resultats*` (`tests-simulateur.sh`) : la relance s'il y en a eu une,
