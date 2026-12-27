@@ -37,18 +37,50 @@ private func alerte(_ id: Int, ilYA heures: Double, lue: Bool = false, maintenan
         creeLe: maintenant.addingTimeInterval(-heures * 3600))
 }
 
+/// Une heure de Paris, écrite avec son décalage : l'essai ne dépend ni du jour ni du fuseau.
+private func paris(_ iso: String) throws -> Date { try #require(ISO8601DateFormatter().date(from: iso)) }
+
+private func recue(_ id: Int, le iso: String) throws -> NotificationRecue {
+    NotificationRecue(
+        id: id, type: "t", titre: "Alerte \(id)", corps: "", lue: false, urgente: false, creeLe: try paris(iso))
+}
+
+@Test func unQuartDHeureApresMinuitCeDeLaVeilleEstHier() throws {
+    let maintenant = try paris("2026-12-27T00:10:00+01:00")
+    let cloche = [
+        try recue(1, le: "2026-12-27T00:05:00+01:00"), try recue(2, le: "2026-12-26T23:50:00+01:00"),
+        try recue(3, le: "2026-12-26T00:00:00+01:00"), try recue(4, le: "2026-12-25T23:59:00+01:00"),
+    ]
+    let sections = NotificationRecue.sections(cloche, maintenant: maintenant)
+    #expect(sections.aujourdhui.map(\.id) == [1], "le jour de Paris, comme le fil")
+    #expect(sections.hier.map(\.id) == [2, 3], "minuit pile est déjà la veille")
+    #expect(sections.anciennes.map(\.id) == [4])
+    #expect(cloche[1].quand(maintenant: maintenant) == FormatsDuSite.heure(cloche[1].creeLe), "hier : l'heure")
+    #expect(cloche[3].quand(maintenant: maintenant) == FormatsDuSite.dateCourte(cloche[3].creeLe))
+}
+
+/// Le 29/03/2026 n'a que 23 heures, le 25/10/2026 en a 25 : le jour se compte, pas les heures.
 @MainActor
-@Test func aujourdhuiCeSontLesVingtQuatreDernieresHeures() async {
-    let maintenant = Date(timeIntervalSince1970: 1_800_000_000)
+@Test func unJourDeChangementDHeureResteUnJour() async throws {
+    let printemps = try paris("2026-03-30T00:30:00+02:00")
+    let avant = NotificationRecue.sections(
+        [try recue(1, le: "2026-03-29T00:10:00+01:00"), try recue(2, le: "2026-03-28T23:50:00+01:00")],
+        maintenant: printemps)
+    #expect(avant.hier.map(\.id) == [1])
+    #expect(avant.anciennes.map(\.id) == [2])
+
+    let automne = try paris("2026-10-25T23:30:00+01:00")
     let etat = EtatNotifications()
-    let service = Refus(liste: [
-        alerte(1, ilYA: 1, maintenant: maintenant), alerte(2, ilYA: 23.9, maintenant: maintenant),
-        alerte(3, ilYA: 24.1, maintenant: maintenant),
-    ])
-    await etat.charger(ServiceSimule.residence, avec: service)
-    let sections = etat.sections(maintenant: maintenant)
-    #expect(sections.aujourdhui.map(\.id) == [1, 2], "fenêtre glissante, comme le site")
-    #expect(sections.anciennes.map(\.id) == [3])
+    await etat.charger(ServiceSimule.residence, avec: Refus(liste: [try recue(3, le: "2026-10-25T00:10:00+02:00")]))
+    let apres = etat.sections(maintenant: automne)
+    #expect(apres.aujourdhui.map(\.id) == [3], "plus de 24 heures, le même jour")
+    #expect(apres.hier.isEmpty && apres.anciennes.isEmpty, "une section vide ne s'affiche pas")
+}
+
+@Test func uneAlerteEnAvanceSurLAppareilEstDAujourdhui() throws {
+    let cloche = [try recue(1, le: "2026-12-27T00:00:30+01:00")]
+    let sections = NotificationRecue.sections(cloche, maintenant: try paris("2026-12-26T23:59:50+01:00"))
+    #expect(sections.aujourdhui.map(\.id) == [1])
 }
 
 @MainActor

@@ -72,8 +72,8 @@ final class EtatNotifications {
     var nonLues: Int { liste.filter { !$0.lue }.count }
     var lues: Int { liste.count - nonLues }
 
-    /// Les deux sections du site (`NotificationRecue.sections`).
-    func sections(maintenant: Date = .now) -> (aujourdhui: [NotificationRecue], anciennes: [NotificationRecue]) {
+    /// Les sections de la cloche (`NotificationRecue.sections`).
+    func sections(maintenant: Date = .now) -> SectionsDeCloche {
         NotificationRecue.sections(liste, maintenant: maintenant)
     }
 

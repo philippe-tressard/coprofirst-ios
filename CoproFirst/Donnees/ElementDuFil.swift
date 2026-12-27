@@ -99,17 +99,7 @@ struct JourDuFil: Identifiable, Hashable, Sendable {
     var id: Date { jour }
 }
 
-enum Chronologie {
-    /// Le calendrier du fil : le jour de PARIS, celui que le serveur sert (`FluxItem.jour`) et
-    /// que `FormatsDuSite` écrit, quel que soit le fuseau de l'appareil (#522). Il suivait
-    /// l'appareil : hors de Paris, la semaine du carnet et le jour servi divergeaient.
-    static let calendrier: Calendar = {
-        var calendrier = Calendar(identifier: .gregorian)
-        calendrier.locale = Locale(identifier: "fr_FR")
-        calendrier.timeZone = FormatsDuSite.paris
-        return calendrier
-    }()
-
+extension Chronologie {
     /// Les éléments rangés jour par jour, le plus récent en tête.
     static func parJour(_ elements: [ElementDuFil]) -> [JourDuFil] {
         Dictionary(grouping: elements) { calendrier.startOfDay(for: $0.date) }
@@ -122,12 +112,11 @@ enum Chronologie {
         let quantieme = calendrier.component(.day, from: jour)
         let numero = quantieme == 1 ? Langue.texte("1ᵉʳ") : String(quantieme)
         let jourSemaine = FormatsDuSite.jourDeLaSemaine(jour)
-        if calendrier.isDate(jour, inSameDayAs: maintenant) {
+        let age = joursDepuis(jour, maintenant: maintenant)
+        if age == 0 {
             return "\(Langue.texte("Aujourd'hui"))\(Separateur.point)\(jourSemaine) \(numero)".uppercased()
         }
-        if let hier = calendrier.date(byAdding: .day, value: -1, to: maintenant),
-            calendrier.isDate(jour, inSameDayAs: hier)
-        {
+        if age == 1 {
             return "\(Langue.texte("Hier"))\(Separateur.point)\(jourSemaine) \(numero)".uppercased()
         }
         let memeAnnee = calendrier.isDate(jour, equalTo: maintenant, toGranularity: .year)

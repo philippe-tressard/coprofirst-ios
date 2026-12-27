@@ -61,7 +61,7 @@ LOCALES_ADMISES: dict[str, str] = {
     "CoproFirst/Commun/Texte/Recherche.swift":
         "le repli sans accents ni casse de la recherche (`contientTousLesMots` du site) : une règle "
         "de comparaison, pas un affichage — la même dans les deux langues",
-    "CoproFirst/Donnees/ElementDuFil.swift":
+    "CoproFirst/Commun/Texte/Chronologie.swift":
         "le calendrier du fil (`Chronologie`) : la semaine de Paris, du lundi, quelle que soit la langue (#522)",
     "CoproFirst/Fonctions/Admin/Utilisateurs/EtatUtilisateursAdmin.swift":
         "l'ordre des comptes (`comparerParNom` du site, `localeCompare(…, 'fr')`) : le même dans les deux langues",

@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// Les alertes de l'utilisateur dans la résidence ouverte — la cloche les ouvre en
-/// feuille. Sections « Aujourd'hui » et « Plus anciennes », comme le site.
+/// feuille. Sections « Aujourd'hui », « Hier » et « Plus anciennes », comme le site.
 ///
 /// Les gestes se VOIENT (retour de Philippe, 05/11/2026 : 146 notifications, « pas la
 /// possibilité de les supprimer ou de tout marquer comme lu ») : « Tout marquer lu » en
@@ -46,6 +46,7 @@ struct NotificationsView: View {
                 if etat.lues > 0 { gesteSurLesLues }
                 let sections = etat.sections()
                 section(TextesNotifications.aujourdhui, sections.aujourdhui)
+                section(TextesNotifications.hier, sections.hier)
                 section(TextesNotifications.anciennes, sections.anciennes)
             }
         }

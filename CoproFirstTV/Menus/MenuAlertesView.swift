@@ -3,8 +3,8 @@
 
 import SwiftUI
 
-/// Le menu Alertes (#582) : toute la cloche du compte, lue ou non, dans les deux sections de la
-/// cloche de l'iPhone et du site (« Aujourd'hui », les 24 dernières heures ; « Plus anciennes »).
+/// Le menu Alertes (#582) : toute la cloche du compte, lue ou non, dans les sections de la
+/// cloche de l'iPhone et du site (« Aujourd'hui », « Hier », « Plus anciennes », au jour de Paris).
 /// À gauche, une ligne par alerte ; à droite, celle qui a le focus, lue ; un clic l'ouvre en
 /// plein écran. La TV ne marque rien lu (portée « tv », lecture seule) : on les lit dans l'app.
 struct MenuAlertesView: View {
@@ -49,6 +49,7 @@ struct MenuAlertesView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: MiseTV.joint) {
                     section(TextesNotifications.aujourdhui, sections.aujourdhui)
+                    section(TextesNotifications.hier, sections.hier)
                     section(TextesNotifications.anciennes, sections.anciennes)
                 }
                 // La place du soulèvement de la ligne qui a le focus : il ne se coupe pas aux bords.
