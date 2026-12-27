@@ -14,30 +14,9 @@ struct CarteAffaire: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Aux tailles d'accessibilité, l'en-tête passe en colonne au lieu de se couper.
-            let enTete =
-                tailleTexte.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-                : AnyLayout(HStackLayout(spacing: 8))
-            enTete {
-                Text(FormatsDuSite.relatif(affaire.creeLe))
-                    .font(.footnote)
-                    .foregroundStyle(palette.textMuted)
-                if affaire.urgente {
-                    Text("Urgent")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(palette.danger)
-                }
-                // Le nombre de suites, sur la ligne du classement : la gouttière du site, couchée
-                // en une ligne au téléphone (coprofirst#3853) — à la teinte de la nature du dossier.
-                PastilleSuites(nombre: affaire.suites, teinte: palette[keyPath: teinteDeLaNature])
-                // Qui a la main, au bout de cette ligne (#819).
-                PastilleDeLaMain(main: affaire.quiALaMain)
-                if !tailleTexte.isAccessibilitySize { Spacer(minLength: 0) }
-                Text(affaire.numero)
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(palette.textMuted)
-            }
+            EnTeteDeCarte(
+                date: FormatsDuSite.relatif(affaire.creeLe), urgente: affaire.urgente, suites: affaire.suites,
+                teinte: palette[keyPath: teinteDeLaNature], main: affaire.quiALaMain, numero: affaire.numero)
             Text(affaire.titre)
                 .font(.headline)
                 .foregroundStyle(palette.text)
