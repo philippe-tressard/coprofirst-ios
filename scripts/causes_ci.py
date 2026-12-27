@@ -13,8 +13,8 @@ le 26/12/2026, un signalement a tu douze heures un rouge qui n'avait rien à voi
   `id` à écrire dans les workflows. Sondes du 27/12/2026 (runs 52039322481, 52040819674) : l'étape tombée se lit
   pendant que le job tourne, parfois quelques secondes APRÈS sa chute — on relit, au plus `LECTURES`
   fois. Toujours rien : la cause est ILLISIBLE, et l'alerte parle ; jamais « rien n'est tombé ».
-- Le TEST se lit dans `.build/Resultats*` (`tests-simulateur.sh`) : la relance s'il y en a eu une,
-  sinon le passage ; le dernier test commencé si xcodebuild s'est tu (#457). Au-delà de
+- Le TEST se lit dans `.build/Resultats*` (`tests-simulateur.sh`) : le résumé de la relance s'il
+  existe, sinon celui du passage ; le dernier test commencé si xcodebuild s'est tu (#457). Au-delà de
   `NOMMES_MAX`, une seule cause : l'app entière est en cause, pas trente tests.
 - Une étape qui joue plusieurs contrôles, ou qui lit un serveur distant, le NOTE (`noter`). Une panne
   distante est la même cause dans tous les jobs, sauf si l'étape a aussi trouvé un écart.
@@ -100,15 +100,16 @@ def tests_tombes(racine: pathlib.Path) -> list[str]:
     """Les tests en échec du passage de ce job, ou celui sur lequel xcodebuild s'est tu."""
     tombes: set[str] = set()
     for dossier in sorted((racine / ".build").glob("Resultats*")):
-        relance = (dossier / "relance.log").exists()
         coupe = dossier / "coupe"
         if coupe.exists():
             if coupe.read_text(encoding="utf-8").strip() == "silence":
-                journal = (dossier / ("relance.log" if relance else "tests.log")).read_text(encoding="utf-8", errors="replace")
+                relance = dossier / "relance.log"
+                journal = (relance if relance.exists() else dossier / "tests.log").read_text(encoding="utf-8", errors="replace")
                 if debuts := list(DEBUT_TEST.finditer(journal)):
                     tombes.add("{cible}/{classe}/{methode}() muet".format(**debuts[-1].groupdict()))
             continue
-        resume = dossier / ("relance.json" if relance else "resume.json")
+        # Le résumé de la relance ne s'écrit que si elle sort en 0 ; rouge, elle a rejoué ceux du passage.
+        resume = next((f for n in ("relance.json", "resume.json") if (f := dossier / n).exists()), dossier / "resume.json")
         if not resume.exists():
             continue  # rien n'a joué jusqu'au résumé (build, runner) : l'étape le dit
         try:

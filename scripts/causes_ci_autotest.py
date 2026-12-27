@@ -93,8 +93,8 @@ def autotest(c) -> int:
                                  "relance.json": resume("FilUITests/testUn()")}), [un])
     cas("une relance verte ne nomme aucun test (le budget du lot est tombé)",
         lire([tombee], fichiers={"resume.json": resume("FilUITests/testUn()"), "relance.log": "", "relance.json": resume()}), seul)
-    cas("une relance sans résumé ne nomme pas les tests du passage",
-        lire([tombee], fichiers={"resume.json": resume("FilUITests/testUn()"), "relance.log": ""}), seul)
+    cas("une relance rouge n'écrit pas de résumé : les tests du passage, ceux qu'elle a rejoués",
+        lire([tombee], fichiers={"resume.json": resume("FilUITests/testUn()"), "relance.log": ""}), [un])
     cas("tests verts, l'étape d'après tombe", lire([tombee], fichiers={"resume.json": resume()}), seul)
     cas("aucun résumé (build, runner)", lire([tombee], fichiers={"tests.log": JOURNAL}), seul)
     cas("un résumé illisible", lire([tombee], fichiers={"resume.json": ""}), "illisible")
