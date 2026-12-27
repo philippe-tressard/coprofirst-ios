@@ -155,7 +155,7 @@ clic en plein écran — son texte entier puis ses photos défilent seuls, ↑ �
 main, Lecture/Pause arrête ou reprend, Retour referme ; son QR code est agrandi à côté. Le
 carrousel ne bouge plus tant que le focus y est, et un glissé au bord le fait avancer. Plus
 aucune tuile ne grandit seule. La barre du haut mène de l'Accueil aux menus **Alertes** (toute
-la cloche, lues comprises, en « Aujourd'hui » et « Plus anciennes » comme sur l'iPhone ; celle
+la cloche, lues comprises, en « Aujourd'hui », « Hier » et « Plus anciennes » comme sur l'iPhone ; celle
 qui a le focus se lit à droite), **Fil** (tout le Fil, jour par jour, filtré par rubrique) et
 **Communauté** (tous les sondages ouverts, les idées à soutenir et les petites annonces en
 cours, en trois colonnes — la tête de chacune est à la une de l'Accueil), puis à Réglages ;
