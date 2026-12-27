@@ -55,7 +55,9 @@ final class EspaceCSUITests: XCTestCase {
         LancementCaptures.capturer("arrivee-4-validation")
         app.basculer(nouvelArrivant)
 
-        XCTAssertTrue(app.amener(app.elementAcces("arrivee.completer"), essais: 20), "les réponses, lues")
+        completerUneReponse(app)
+        XCTAssertTrue(app.amener(nouvelArrivant, essais: 20))
+        XCTAssertEqual(nouvelArrivant.value as? String, "0", "compléter ne recoche pas la case décochée")
         let lot = app.elementAcces("arrivee.societe.71")
         XCTAssertTrue(app.amener(lot, essais: 20), "les lots de la société")
         app.retenir(lot)
@@ -65,6 +67,19 @@ final class EspaceCSUITests: XCTestCase {
             app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label CONTAINS 'Lots de la société rattachés'")).firstMatch.apparait())
         XCTAssertTrue(app.elementAcces("cs.compte.501").disparait(), "le compte quitte la file")
+    }
+
+    /// « Compléter », une feuille posée sur la feuille d'approbation : la réponse enregistrée s'y relit.
+    @MainActor
+    private func completerUneReponse(_ app: XCUIApplication) {
+        let completer = app.elementAcces("arrivee.completer")
+        XCTAssertTrue(app.amener(completer, essais: 20), "les réponses, lues")
+        app.toucher(completer, jusqua: app.elementAcces("arrivee.enregistrer"))
+        let aPlusieurs = app.elementAcces("arrivee.plusieurs.oui")
+        XCTAssertTrue(app.amener(aPlusieurs, essais: 20), "« Achat à plusieurs »")
+        app.retenir(aPlusieurs)
+        app.toucher(app.elementAcces("arrivee.enregistrer"))
+        XCTAssertTrue(app.libelleAcces("Achat à plusieurs, Oui").apparait(), "la réponse complétée se relit")
     }
 
     /// Une commande : acceptée avec le code du badge remis.
