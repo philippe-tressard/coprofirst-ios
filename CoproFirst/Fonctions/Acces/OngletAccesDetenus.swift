@@ -231,12 +231,13 @@ private struct LigneAcces: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// « Confier » ou « Modifier la personne », puis « Reprendre » si quelqu'un l'a en main.
+    /// « Confier » ou « Modifier la personne » (une fiche lue), puis « Reprendre » si quelqu'un
+    /// l'a en main, sa fiche masquée comprise (`ConfierBadge.svelte`).
     @ViewBuilder
     private var gestes: some View {
-        let confiee = acces.personneExterieure != nil
-        geste(confiee ? TextesPersonneExterieure.modifier : TextesPersonneExterieure.confier, "confier", confier)
-        if confiee { geste(TextesPersonneExterieure.reprendre, "reprendre", reprendre) }
+        let corrigeable = acces.ficheACorriger != nil
+        geste(corrigeable ? TextesPersonneExterieure.modifier : TextesPersonneExterieure.confier, "confier", confier)
+        if acces.personneExterieure != nil { geste(TextesPersonneExterieure.reprendre, "reprendre", reprendre) }
     }
 
     private func geste(_ libelle: String, _ identifiant: String, _ action: @escaping () -> Void) -> some View {

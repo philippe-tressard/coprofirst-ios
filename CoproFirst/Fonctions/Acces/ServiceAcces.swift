@@ -141,6 +141,9 @@ struct AccesDetenu: Hashable, Sendable, Identifiable {
     /// permet (`peut_confier`), sur un accès qu'on a en main — ni perdu, ni chez le locataire
     /// (`confiable` de `MesAcces.svelte`).
     var confiable: Bool { peutConfier && statut != "perdu" && chezLocataire != true }
+    /// La fiche qu'on peut corriger : celle de la personne qui l'a en main, sauf masquée — on
+    /// confie alors de nouveau, sur une saisie vierge (#850).
+    var ficheACorriger: PersonneExterieure? { personneExterieure.flatMap { $0.masquee ? nil : $0 } }
 }
 
 /// Un bail (`BailOut`).

@@ -31,7 +31,7 @@ struct ConfierAccesView: View {
         self.installation = installation
         self.service = service
         self.fait = fait
-        _saisie = State(initialValue: SaisiePersonneExterieure(acces.personneExterieure))
+        _saisie = State(initialValue: SaisiePersonneExterieure(acces.ficheACorriger))
     }
 
     var body: some View {
@@ -82,7 +82,7 @@ struct ConfierAccesView: View {
                 envoi: envoi, actif: !saisie.incomplete, identifiant: "acces.personne.enregistrer", envoyer: envoyer)
         }
         .disabled(envoi)
-        .onAppear { champ = acces.personneExterieure == nil ? .fonction : nil }
+        .onAppear { champ = acces.ficheACorriger == nil ? .fonction : nil }
     }
 
     private func envoyer() async {

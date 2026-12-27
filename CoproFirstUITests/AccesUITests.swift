@@ -228,6 +228,29 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("acces.confier.11").apparait(), "le badge se confie de nouveau")
     }
 
+    /// La fiche d'avant une vente, que le compte ne lit pas (#850) : « Confier » au lieu de
+    /// « Modifier la personne », « Reprendre » gardé, et la saisie s'ouvre vierge.
+    @MainActor
+    func testUneFicheMasqueeSeConfieSurUneSaisieVierge() throws {
+        let app = ouvrirAcces()
+        let lue = app.elementAcces("acces.confier.12")
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: lue)
+        XCTAssertTrue(lue.label.contains("Modifier la personne"), "une fiche lue se corrige : \(lue.label)")
+
+        let confier = app.elementAcces("acces.confier.22")
+        app.toucher(app.elementAcces("onglet.telecommandes"), jusqua: confier)
+        XCTAssertEqual(confier.label, "Confier")
+        XCTAssertTrue(app.elementAcces("acces.reprendre.22").exists, "elle se reprend")
+        app.capturerAcces("acces-9-personne-masquee", dans: self)
+
+        app.toucher(confier, jusqua: app.elementAcces("acces.personne.fonction"))
+        let enregistrer = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier == %@ AND isEnabled == false", "acces.personne.enregistrer")
+        ).firstMatch
+        XCTAssertTrue(enregistrer.exists, "vierge : le libellé servi n'est pas repris")
+        app.capturerAcces("acces-10-confier-masquee", dans: self)
+    }
+
     /// Sous un badge : son lot, « Modifié le … » et la note du conseil pour l'occupant ; « Chez le
     /// locataire » sur le badge remis, au copropriétaire (coprofirst#3849). Une note de blancs ne se
     /// montre pas.
