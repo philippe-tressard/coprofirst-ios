@@ -480,9 +480,9 @@ jobs:
     # (scripts/agregat-ci.sh et son autotest). Un job ajouté à `needs` est exigé d'office, sans
     # ligne de plus ici (#288) ; scripts/verifier-ci.py refuse un job macOS absent de `needs`. Sur les PR seulement : sur main, une interface remplacée
     # dans sa file (#235) le rendrait vert sans avoir joué, ou rouge sans faute — chaque job
-    # y parle pour lui-même. Un brouillon ne le joue pas et le NOMME autrement (#856) : gris, et le check
-    # requis n'est jamais rapporté — sauté sous son nom, il vaudrait un vert.
-    name: ${{ github.event.pull_request.draft && 'Brouillon, tests non joués' || 'Build, tests, SwiftLint' }}
+    # y parle pour lui-même. Un brouillon le saute (#856) : gris, sous un autre nom — sauté sous le nom exigé, il
+    # vaudrait un vert. GitHub rend le nom d'un job sauté SANS l'évaluer, d'où l'expression à la fin du nom.
+    name: Build, tests, SwiftLint${{ github.event.pull_request.draft && ', brouillon non joué' || '' }}
     needs: [detection, unitaires, montre, archive-montre, echantillons, ecran-de-hall, construire, interface]
     if: always() && github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest

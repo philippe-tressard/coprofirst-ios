@@ -64,6 +64,7 @@ RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 import declaration_coprofirst as coprofirst  # noqa: E402  (déclarée avant d'être étiquetée, #789)
 import ecran_pliable  # noqa: E402  (l'iPhone pliable ouvert, que la CI ne joue pas, #852)
+import portee_cibles  # noqa: E402  (le nom de l'agrégat, joué ou sauté, #856)
 import trace_focus  # noqa: E402  (la trace des builds de test, refusée dans l'archive, #736)
 from generateurs import _plancher  # noqa: E402  (la version sur laquelle l'app se génère)
 OK, ROUGE, INCONNU = "✅", "❌", "❓"
@@ -104,7 +105,7 @@ def version(project_yml: str) -> tuple[str, str] | None:
 #: Les seuls jobs qui se sautent sur un push de main : l'agrégat (`ios`), qui ne tourne
 #: que sur une PR (`if: … github.event_name == 'pull_request'`) — sur main, chaque job
 #: parle pour lui-même. Tout autre job sauté n'a pas joué sur ce commit : INCONNU (#856).
-SAUTES_PERMIS = frozenset({"Build, tests, SwiftLint"})
+SAUTES_PERMIS = frozenset({portee_cibles.REQUIS, portee_cibles.NOM_AGREGAT})
 LOT_INTERFACE = re.compile(r"^Interface \((\d+)/(\d+)\)$")
 #: Les runs qui récupèrent le commit lui-même. Celui d'une PR porte le même `headSha`, mais construit
 #: la réunion de sa tête et de `main` : vert, il ne dit rien du commit qu'on archive (#829).
@@ -372,7 +373,7 @@ def autotest() -> int:
     vert = {"databaseId": 1, "status": "completed", "conclusion": "success", "event": "push"}
     demande = {**vert, "databaseId": 2, "event": "workflow_dispatch"}
     appele = {"name": "Complète / Interface (1/1)", "conclusion": "success"}
-    saute = {"name": "Complète / Build, tests, SwiftLint", "conclusion": "skipped"}
+    saute = {"name": f"Complète / {portee_cibles.NOM_AGREGAT}", "conclusion": "skipped"}
     cas = [
         ([], [], INCONNU), ([{**vert, "status": "in_progress"}], [], INCONNU),
         ([{**vert, "conclusion": "failure"}], [], ROUGE),
@@ -380,7 +381,7 @@ def autotest() -> int:
         ([vert], [interface, {"name": "Unitaires", "conclusion": "failure"}], ROUGE),
         ([vert], [interface, {"name": "Documentation seule ?", "conclusion": "skipped"}], INCONNU),
         ([{**vert, "event": "schedule"}], [interface], OK),
-        ([vert], [interface, {"name": "Build, tests, SwiftLint", "conclusion": "skipped"}], OK),
+        *(([vert], [interface, {"name": nom, "conclusion": "skipped"}], OK) for nom in sorted(SAUTES_PERMIS)),
         ([vert], [interface, {"name": "Interface (2/2)", "conclusion": "success"}], ROUGE),
         ([vert], [{"name": "Interface (1/2)", "conclusion": "success"},
                   {"name": "Interface (2/2)", "conclusion": "cancelled"}], ROUGE),

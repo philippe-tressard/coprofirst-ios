@@ -172,8 +172,11 @@ BROUILLON = "BROUILLON: ${{ github.event.pull_request.draft == true }}"
 TYPES = {"opened", "synchronize", "reopened", "ready_for_review"}
 #: Le check que la protection de main exige ; un brouillon ne le rapporte pas, même sauté (#856).
 REQUIS = "Build, tests, SwiftLint"
+#: Le nom de l'agrégat dans ci.yml. Joué, il s'évalue en `REQUIS` ; SAUTÉ (brouillon, push de main), l'API
+#: rend ce texte tel quel, sans l'évaluer (constaté sur la PR 861, run 52182805970).
+NOM_AGREGAT = REQUIS + "${{ github.event.pull_request.draft && ', brouillon non joué' || '' }}"
 AGREGAT_D_UN_BROUILLON = (
-    f"    name: ${{{{ github.event.pull_request.draft && 'Brouillon, tests non joués' || '{REQUIS}' }}}}\n",
+    f"    name: {NOM_AGREGAT}\n",
     "    if: always() && github.event_name == 'pull_request' && !github.event.pull_request.draft\n",
 )
 
