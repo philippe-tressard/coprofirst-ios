@@ -29,6 +29,7 @@ import Foundation
 /// `-charniere-tardive`, lue après le Fil chargé, comme sur l'appareil (#350) ;
 /// `-contrat <version>` : le contrat que sert la résidence (une porte au-dessus du plancher,
 /// le jour où il y en a une ; #286, #313).
+/// `-mesure-a-demander` : le compte n'a pas répondu à la question de la mesure d'audience (#858) ;
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
 /// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre,
 /// et ce que l'appareil en fait (#725) ; avec `-passkey-par-navigateur`, la résidence est hors des
@@ -161,6 +162,7 @@ enum LancementSimule {
             simule.profilSimule.libelleLogement = "Bât 4 (A), T4 duplex, 12ème étage, porte gauche"
         }
         simule.refuserFaceID = arguments.contains("-faceid-refuse")
+        simule.profilSimule.mesureADemander = arguments.contains("-mesure-a-demander")
         simule.ficheAbsente = arguments.contains("-fiche-absente")
         if let lecture = argument("-hors-ligne", arguments) {
             simule.horsLigneSimule = true

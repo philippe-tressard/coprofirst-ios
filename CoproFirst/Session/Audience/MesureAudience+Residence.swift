@@ -8,7 +8,8 @@ import Foundation
 /// Rien ne se note — défaut FERMÉ :
 /// - si le compte a refusé la mesure, ou si son refus n'est pas encore connu
 ///   (`ProfilResidence.refusMesure`, servi par GET /auth/me) : on ne collecte pas ce que le
-///   serveur jetterait ;
+///   serveur jetterait. Un compte qui n'a pas répondu à la question de la mesure (#858) n'a
+///   pas refusé : ses pages partent, et le serveur les compte sans le compte ;
 /// - si l'installation ne dit pas servir au moins le plancher (`version_contrat` absent,
 ///   illisible ou ancien) : une installation antérieure au contrat 1.31.0 ignorerait le
 ///   canal et compterait les vues de l'app comme celles du site. Le plancher le sert ;

@@ -80,6 +80,9 @@ final class Parcours {
     var avis: String?
     /// La feuille des notifications (la cloche), une seule pour tout l'espace ouvert.
     var clocheOuverte = false
+    /// La résidence dont la question de la mesure a été fermée sans réponse : elle revient à l'ouverture
+    /// suivante, comme au site (#858). Rien n'en est gardé sur l'appareil.
+    var mesureFermee: URL?
     /// Ce qui suit l'ouverture et la fermeture d'une résidence : les notifications push
     /// (#17), la liaison avec l'Apple Watch (#226). Aucun dans les aperçus.
     @ObservationIgnored var abonnes = AbonnesSession()
@@ -228,6 +231,7 @@ final class Parcours {
         connues.oublierFaceID(installation)
         connues.oublierLeCompte(installation)
         audience.oublier()
+        mesureFermee = nil
         changerDeResidence = false
         ouverte = nil
         reconnue = installation

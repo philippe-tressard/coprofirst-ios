@@ -32,19 +32,34 @@ enum FixturesCompte {
          "passkey_a_enregistrer": false, "regle_autres_batiments_mail": true}
         """#
 
+    /// Un compte qui n'a pas répondu à la question de la mesure d'audience : le serveur sert aussi « refus » (#858).
+    static let mesureSansReponse = #"""
+        {"id": 11, "prenom": "Camille", "nom": "Exemple", "email": "camille.exemple@example.com", "actif": true,
+         "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "", "est_moderateur": true,
+         "role": "admin", "statut": "copropriétaire_résident", "cree_le": "2026-12-17T08:00:00Z",
+         "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
+         "opt_out_telemetrie": true, "telemetrie_a_demander": true}
+        """#
+
     /// Le compte relu par le type GÉNÉRÉ, comme le service réel.
     static func lu(_ json: String) -> ProfilResidence? {
-        (try? Relecture.generee(Components.Schemas.UserRead.self, json: json)).map(ProfilResidence.init(_:))
+        (try? Relecture.generee(Components.Schemas.UserRead.self, json: json))
+            .map { ProfilResidence($0, corps: Data(json.utf8)) }
     }
 
     /// Au-dessus du plancher : la case courriel « Des autres bâtiments » agit-elle pour ce compte (#831) ?
     static let auDessus = AuDessusDuPlancher(
         schema: "UserRead", champs: ["regle_autres_batiments_mail"], contrat: "4.21.0")
 
+    /// Au-dessus du plancher : la question de la mesure d'audience (coprofirst#4226, #858).
+    static let auDessusMesure = AuDessusDuPlancher(
+        schema: "UserRead", champs: ["telemetrie_a_demander"], contrat: "4.32.0")
+
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [
         Reponse(nom: "sansPasskey", schema: "UserRead", json: sansPasskey),
         Reponse(nom: "avecPasskey", schema: "UserRead", json: avecPasskey),
+        Reponse(nom: "mesureSansReponse", schema: "UserRead", json: mesureSansReponse),
     ]
 }
 #endif

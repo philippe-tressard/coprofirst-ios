@@ -45,6 +45,7 @@ struct OngletsView: View {
             .presentationDragIndicator(.visible)
         }
         .feuilleNotifications(parcours, installation, ouverte: $parcours.clocheOuverte)
+        .questionMesure(installation)
         // La barre dépend des rôles : ils se relisent à l'ouverture de la résidence.
         .task { await parcours.rafraichirProfil() }
         // Les pages vues partent au passage en arrière-plan, comme au `visibilitychange` du site.

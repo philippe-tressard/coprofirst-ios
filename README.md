@@ -378,8 +378,11 @@ mot. Le **carnet d'entretien** marque « À venir » un contrat qui n'a pas comm
 **Mesure d'audience** (coprofirst#2726, #198, contrat 1.31.0) : chaque écran vu part à la
 résidence sous le chemin de la page équivalente du site (`/tickets/12`, `/admin#telemetry`)
 et le canal « App iPhone », par lots de 20 au plus, toutes les 30 s et au passage en
-arrière-plan — comme le site, que le tableau de bord mêle alors à l'app. Rien ne part si le
-compte l'a refusée au Profil, ni vers une résidence qui ne dit pas servir au moins le
+arrière-plan — comme le site, que le tableau de bord mêle alors à l'app. La mesure ne se
+rattache au compte qu'**avec son accord** (coprofirst#4226, #858, contrat 4.32.0), demandé à
+l'ouverture puis au Profil ; sans réponse, les pages sont comptées sans le compte (une
+résidence plus ancienne garde l'interrupteur de refus). Rien ne part si le
+compte l'a refusée, ni vers une résidence qui ne dit pas servir au moins le
 plancher de l'app (une installation antérieure au contrat 1.31.0 compterait l'app comme le
 site ; une version illisible ne dit rien, #254), ni hors ligne ; aucun identifiant d'appareil,
 seulement sa classe — iPhone, iPad, Mac, Vision Pro (coprofirst#2774, #229). La **TV d'un
