@@ -206,6 +206,32 @@ final class SondageUITests: XCTestCase {
         XCTAssertTrue(vu(app, "reponses.entete", "Commentaires (4)"), "le commentaire du vote rejoint le fil")
     }
 
+    /// Quitter la page ne perd pas ce qu'on y écrivait (#863) : la fiche se reconstruit, comme à un pliage.
+    /// Envoyé, le commentaire ne revient pas.
+    @MainActor
+    func testCeQuOnEcritDansLeSondageRevientQuandOnLeRouvre() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "iPad : la rotation le prouve (ListeEtFiche)")
+        let app = ouvrirLeSondage()
+        saisir("Avec plaisir", dans: "sondage.commentaire", app)
+        saisir("Je viendrai", dans: "reponses.saisie", app)
+        rouvrirLeSondage(app)
+        XCTAssertTrue(vu(app, "sondage.commentaire", "Avec plaisir"), "le commentaire du vote")
+        XCTAssertTrue(vu(app, "reponses.saisie", "Je viendrai"), "le commentaire du fil")
+
+        toucher(app.elementAcces("reponses.envoyer"), dans: app)
+        XCTAssertTrue(vu(app, "reponses.entete", "Commentaires (4)"), "publié")
+        rouvrirLeSondage(app)
+        XCTAssertNotNil(ramener(app.elementAcces("reponses.saisie"), dans: app))
+        XCTAssertNotEqual(app.elementAcces("reponses.saisie").value as? String, "Je viendrai", "envoyé, oublié")
+    }
+
+    @MainActor
+    private func rouvrirLeSondage(_ app: XCUIApplication) {
+        let carte = app.elementAcces("fil.sondage_ouvert:3")
+        app.toucher(app.navigationBars.buttons.firstMatch, jusqua: carte)
+        app.toucher(carte, jusqua: app.elementAcces("sondage.question"))
+    }
+
     @MainActor
     func testLeFilDesCommentairesSeLitSeCompleteEtSeModere() throws {
         let app = ouvrirLeSondage()

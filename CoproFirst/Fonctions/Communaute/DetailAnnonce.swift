@@ -45,6 +45,7 @@ struct DetailAnnonce: View {
                 if annonce.estAuteur == true { suivi(annonce) }
                 FilReponses(
                     reponses: annonce.reponses ?? [], moi: etat.moi?.id, gestes: gestes, retrait: retrait,
+                    brouillon: "reponse.annonce.\(annonce.id)",
                     invite: Langue.texte("Une question sur cette annonce ?"))
             }
             .scrollContentBackground(.hidden)
