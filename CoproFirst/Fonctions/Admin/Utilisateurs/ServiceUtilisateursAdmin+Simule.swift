@@ -34,8 +34,11 @@ extension ServiceSimule: ServiceUtilisateursAdmin {
         }
     }
 
-    func changerRole(_ id: Int, role: String, geste: GesteRole, dans installation: Installation) async throws {
+    func changerRole(
+        _ id: Int, role: String, geste: GesteRole, motDePasse: String?, dans installation: Installation
+    ) async throws {
         try await Task.sleep(for: .milliseconds(300))
+        if motDePasse == "refuse" { throw ErreurService.refus(.init(phrase: "Mot de passe actuel incorrect.")) }
         try modifierSimule(depuis: FixturesUtilisateursAdmin.lus) { comptes in
             guard let rang = comptes.firstIndex(where: { $0.id == id }),
                 let servi = comptes[rang].gestesRoles.firstIndex(where: { $0.role == role && $0.geste == geste })
@@ -43,6 +46,16 @@ extension ServiceSimule: ServiceUtilisateursAdmin {
             comptes[rang].roles.removeAll { $0 == role }
             if geste == .ajouter { comptes[rang].roles.append(role) }
             comptes[rang].gestesRoles[servi] = GesteDeRole(role: role, geste: geste == .ajouter ? .retirer : .ajouter)
+        }
+    }
+
+    func confirmerNom(_ id: Int, dans installation: Installation) async throws {
+        try await Task.sleep(for: .milliseconds(300))
+        try modifierSimule(depuis: FixturesUtilisateursAdmin.lus) { comptes in
+            guard let rang = comptes.firstIndex(where: { $0.id == id }) else {
+                throw ErreurService.refus(.init(phrase: "Utilisateur introuvable"))
+            }
+            comptes[rang].ancienNom = nil
         }
     }
 

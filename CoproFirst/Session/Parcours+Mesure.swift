@@ -4,12 +4,29 @@
 import Foundation
 
 extension Parcours {
-    /// La question se pose-t-elle à l'ouverture ? Compte lu à l'instant et sans réponse, en ligne, et pas déjà
+    /// La question se pose-t-elle à l'ouverture ? Compte lu à l'instant, en ligne, et le serveur le dit
+    /// (coprofirst#4255) — d'une installation antérieure : tant qu'il n'y a pas de réponse. Pas déjà
     /// fermée — ni écartée par ce qui a ouvert l'app (`suivreDeDehors`). Après « Ouvrir avec Face ID ? », une
     /// seule feuille à la fois.
     func mesureAPoser(_ installation: Installation) -> Bool {
         !proposerFaceID && consultation == nil && mesureFermee != installation.adresse
-            && mesureLue == installation.adresse && ouverteAJour?.profil?.mesureADemander == true
+            && mesureLue == installation.adresse && laQuestionEstDue
+    }
+
+    private var laQuestionEstDue: Bool {
+        let profil = ouverteAJour?.profil
+        return (profil?.questionMesureAPoser ?? profil?.mesureADemander) == true
+    }
+
+    /// La fenêtre fermée par la personne, sans répondre : elle ne revient plus, sur aucun appareil. Écartée
+    /// par ce qui vient de dehors, ce n'est pas fermée : rien ne part. Pendant qu'une réponse s'envoie non
+    /// plus. Un échec ne se dit pas — elle reviendrait une autre fois.
+    @discardableResult
+    func fermerQuestionMesure(_ installation: Installation) -> Task<Void, Never>? {
+        guard mesureAPoser(installation) else { return nil }
+        mesureFermee = installation.adresse
+        guard !audience.suspendue, installation.sert(.questionMesure) else { return nil }
+        return Task { try? await serviceProfil.fermerQuestionMesure(installation) }
     }
 
     /// La réponse à la question de la mesure d'audience (coprofirst#4226, #858). L'envoi se coupe AVANT et
@@ -23,6 +40,7 @@ extension Parcours {
         if ouverte?.adresse == installation.adresse, var profil = ouverteAJour?.profil {
             profil.refusMesure = !accepte
             profil.mesureADemander = false
+            profil.questionMesureAPoser = profil.questionMesureAPoser.map { _ in false }
             connues.noter(profil, pour: installation)
         }
         await rafraichirProfil()

@@ -1345,6 +1345,16 @@
         }
       }
     },
+    "A changé de nom, avant : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed name, formerly: %@"
+          }
+        }
+      }
+    },
     "A-t-elle acheté récemment ?" : {
       "localizations" : {
         "en" : {
@@ -5271,6 +5281,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirm the end of the lease of %@?"
+          }
+        }
+      }
+    },
+    "Confirmer son nouveau nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm their new name"
           }
         }
       }
@@ -16332,6 +16352,16 @@
         }
       }
     },
+    "Tous les administrateurs en seront prévenus par courriel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All administrators will be told by email."
+          }
+        }
+      }
+    },
     "Tous les badges Vigik et télécommandes de la copropriété, avec leur porteur et leur lot, à tenir à jour et à exporter. Le fichier du syndic s’importe depuis l’administration (Admin › Imports)." : {
       "localizations" : {
         "en" : {
@@ -16962,6 +16992,16 @@
         }
       }
     },
+    "Utilisateur mis à jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User updated."
+          }
+        }
+      }
+    },
     "Utilisateurs" : {
       "localizations" : {
         "en" : {
@@ -17088,16 +17128,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vigik access fobs and remote controls"
-          }
-        }
-      }
-    },
-    "Voir la politique complète" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See the full policy"
           }
         }
       }
@@ -17298,6 +17328,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Apple TV shows your alerts, the Feed and the Community, as you see them in CoproFirst. It cannot change anything, and stays active as long as it is switched on at least once a month."
+          }
+        }
+      }
+    },
+    "Votre accord aide à voir ce qui sert vraiment et à améliorer le site. Sans ces informations, ce sera plus difficile. Vous restez libre de votre réponse." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your agreement helps show what is really used and improve the site. Without this information, that will be harder. The choice is entirely yours."
           }
         }
       }

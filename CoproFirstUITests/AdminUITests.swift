@@ -76,6 +76,35 @@ final class AdminUITests: XCTestCase {
         LancementCaptures.capturer("admin-3-fiche-votre-compte")
     }
 
+    /// #859 : « + Admin » demande le mot de passe, un refus reste dans la feuille ; le nom
+    /// changé se confirme depuis la fiche.
+    @MainActor
+    func testLeRoleSousMotDePasseEtLeNomAConfirmer() throws {
+        let app = ouvrirLeParametrage(["-compte", "administrateur"])
+        app.toucherLOnglet(
+            app.elementAcces("onglet.utilisateurs"), jusqua: app.elementAcces("admin.utilisateurs.recherche"))
+        ouvrirLaFiche("alix", 13, app)
+        let ajouter = app.elementAcces("admin.fiche.role.admin")
+        Attente.repeter(auPlus: 6, tantQue: !ajouter.sonde()) { app.swipeUp() }
+        let motDePasse = app.elementAcces("admin.role.motDePasse")
+        app.toucher(ajouter, jusqua: motDePasse)
+        LancementCaptures.capturer("admin-3-role-mot-de-passe")
+        app.saisir("refuse", dans: motDePasse)
+        app.toucher(app.elementAcces("admin.role.confirmer"))
+        XCTAssertTrue(app.libelleAcces("Mot de passe actuel incorrect.").apparait(), "la phrase du serveur")
+        app.saisir("-bis", dans: motDePasse)
+        app.toucher(app.elementAcces("admin.role.confirmer"))
+        XCTAssertTrue(motDePasse.disparait(), "le rôle donné ferme la feuille")
+        XCTAssertTrue(app.elementAcces("admin.fiche.fermer").disparait(), "puis la fiche")
+
+        ouvrirLaFiche("dominique", 12, app)
+        let confirmerLeNom = app.elementAcces("admin.fiche.confirmer-nom")
+        XCTAssertTrue(confirmerLeNom.apparait(), "un nom à confirmer")
+        LancementCaptures.capturer("admin-3-nom-a-confirmer")
+        app.toucher(confirmerLeNom)
+        XCTAssertTrue(app.elementAcces("admin.fiche.fermer").disparait(), "le geste ferme la fiche")
+    }
+
     @MainActor
     func testLaMaintenanceDeLOperateur() throws {
         let app = ouvrirLeParametrage(["-compte", "operateur"])

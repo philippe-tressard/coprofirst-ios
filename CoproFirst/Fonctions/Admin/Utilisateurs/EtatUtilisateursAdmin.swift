@@ -79,13 +79,25 @@ final class EtatUtilisateursAdmin {
     /// autres (un rôle ne se retire jamais à son dernier titulaire, `gestes_roles`).
     func changerRole(
         _ utilisateur: UtilisateurAdmin, _ offert: GesteDeRole, _ service: any ServiceUtilisateursAdmin,
-        _ installation: Installation
+        _ installation: Installation, motDePasse: String? = nil
     ) async throws -> String {
         enCours = utilisateur.id
         defer { enCours = nil }
-        try await service.changerRole(utilisateur.id, role: offert.role, geste: offert.geste, dans: installation)
+        try await service.changerRole(
+            utilisateur.id, role: offert.role, geste: offert.geste, motDePasse: motDePasse, dans: installation)
         await charger(service, installation)
         return TextesUtilisateursAdmin.roleChange(offert, utilisateur.nomAffiche)
+    }
+
+    /// Le nouveau nom confirmé, puis la liste relue : elle seule sert `ancien_nom`.
+    func confirmerNom(
+        _ utilisateur: UtilisateurAdmin, _ service: any ServiceUtilisateursAdmin, _ installation: Installation
+    ) async throws -> String {
+        enCours = utilisateur.id
+        defer { enCours = nil }
+        try await service.confirmerNom(utilisateur.id, dans: installation)
+        await charger(service, installation)
+        return TextesUtilisateursAdmin.compteMisAJour
     }
 
     func relancerRapprochement(
@@ -196,6 +208,13 @@ enum TextesUtilisateursAdmin {
             : Langue.texte("Retirer le rôle \(role) de \(destinataire) ?")
     }
     static var notifie: String { Langue.texte("Cette personne recevra une notification.") }
+    // Le mot de passe d'un rôle et le nom changé (#859) — `QuestionRole.svelte` et
+    // `FormulaireUtilisateur.svelte` de coprofirst 4.62.0.
+    static var prevenus: String { Langue.texte("Tous les administrateurs en seront prévenus par courriel.") }
+    static var votreMotDePasse: String { Langue.texte("Votre mot de passe") }
+    static func aChangeDeNom(_ nom: String) -> String { Langue.texte("A changé de nom, avant : \(nom)") }
+    static var confirmerNouveauNom: String { Langue.texte("Confirmer son nouveau nom") }
+    static var compteMisAJour: String { Langue.texte("Utilisateur mis à jour.") }
     // Le compte du lecteur et l'instance commune (#94) — `OngletUtilisateurs.svelte` et
     // `GestesRolesCompte.svelte` de coprofirst, absents de `tables-clients.json`.
     static var votreCompte: String { Langue.texte("votre compte") }

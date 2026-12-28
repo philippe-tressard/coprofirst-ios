@@ -30,6 +30,8 @@ import Foundation
 /// `-contrat <version>` : le contrat que sert la résidence (une porte au-dessus du plancher,
 /// le jour où il y en a une ; #286, #313).
 /// `-mesure-a-demander` : le compte n'a pas répondu à la question de la mesure d'audience (#858) ;
+/// `-question-mesure oui|non` : ce que le serveur dit de la fenêtre à cette ouverture (absent : il ne le dit pas) ;
+/// `-delai-profil <ms>` : le compte lu en <ms> ;
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
 /// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre,
 /// et ce que l'appareil en fait (#725) ; avec `-passkey-par-navigateur`, la résidence est hors des
@@ -163,7 +165,9 @@ enum LancementSimule {
         }
         simule.refuserFaceID = arguments.contains("-faceid-refuse")
         simule.profilSimule.mesureADemander = arguments.contains("-mesure-a-demander")
+        simule.profilSimule.questionMesureAPoser = argument("-question-mesure", arguments).map { $0 == "oui" }
         simule.ficheAbsente = arguments.contains("-fiche-absente")
+        simule.delaiProfil = .milliseconds(argument("-delai-profil", arguments).flatMap(Int.init) ?? 200)
         if let lecture = argument("-hors-ligne", arguments) {
             simule.horsLigneSimule = true
             switch lecture {

@@ -130,6 +130,11 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     var repriseRefusee = false
     /// La fiche de la copropriété jamais saisie (`-fiche-absente`) : le 404 de `GET /copropriete` (#645).
     var ficheAbsente = false
+    /// Les « fermée sans réponse » reçues (#858), et de quoi les faire échouer.
+    var fermeturesDeQuestion = 0
+    var fermetureRefusee = false
+    /// La lecture du compte (`-delai-profil <ms>`) : lente, comme un vrai réseau (#858).
+    var delaiProfil = Duration.milliseconds(200)
 
     func reprendre(_ installation: Installation) async throws {
         guard aUneSessionGardee(installation), !refuserFaceID else { throw ErreurService.sessionExpiree }
@@ -143,7 +148,7 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     }
 
     func profil(_ installation: Installation) async throws -> ProfilResidence {
-        try await Task.sleep(for: .milliseconds(200))
+        try await Task.sleep(for: delaiProfil)
         try exigerSession(installation)
         return profilSimule
     }

@@ -22,4 +22,7 @@ extension VersionContrat {
 
     /// Au-dessus du plancher : l'entrée « Départs » de l'Espace CS, qui ouvre le site — servi depuis v4.56.0 (contrat 4.30.0).
     static let departsDuConseil = VersionContrat(4, 30, 0)
+
+    /// Au-dessus du plancher : la question de la mesure fermée sans réponse — servi depuis v4.63.0 (contrat 4.37.0).
+    static let questionMesure = VersionContrat(4, 37, 0)
 }

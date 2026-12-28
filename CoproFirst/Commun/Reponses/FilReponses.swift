@@ -68,9 +68,12 @@ struct FilReponses: View {
     let gestes: GestesReponses
     /// Tenu par l'écran, qui pose `.confirmationDeRetrait` sur sa liste.
     let retrait: RetraitDeReponse
+    /// Le nom sous lequel la réponse en cours se garde : un par élément (#863).
+    let brouillon: String
     var invite = Langue.texte("Votre réponse…")
     /// L'en-tête de la section ; celui de la Communauté par défaut.
     var entete: (Int) -> String = FilReponses.enteteReponses
+    @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @State private var texte = ""
     @State private var envoi = false
@@ -150,6 +153,7 @@ struct FilReponses: View {
                 .accessibilityLabel("Répondre")
                 .accessibilityIdentifier("reponses.envoyer")
             }
+            .brouillonGarde(brouillon, $texte, vide: "")
             .listRowBackground(palette.surface)
         } header: {
             Text(entete(reponses.count))
@@ -170,9 +174,13 @@ struct FilReponses: View {
         guard !contenu.isEmpty else { return }
         envoi = true
         defer { envoi = false }
+        let ecrit = texte
+        parcours.brouillons.oublier(brouillon)
         if await gestes.publier(contenu) {
             texte = ""
             saisie = false
+        } else {
+            parcours.brouillons.remettre(ecrit, sous: brouillon)
         }
     }
 }

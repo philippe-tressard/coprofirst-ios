@@ -79,6 +79,8 @@ protocol ServiceProfil: Sendable {
     func choisirLangue(_ langue: Langue?, dans installation: Installation) async throws
     /// PATCH /auth/me/opt-out-telemetrie ; GET (export) et DELETE /auth/me/telemetrie.
     func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws
+    /// POST /auth/question-mesure/fermer (contrat 4.37.0) : la fenêtre fermée sans réponse.
+    func fermerQuestionMesure(_ installation: Installation) async throws
     func exporterTelemetrie(_ installation: Installation) async throws -> URL
     func effacerTelemetrie(_ installation: Installation) async throws
     /// GET /auth/me/demandes-modification ; POST /auth/me/demande-modification ; GET /auth/batiments.

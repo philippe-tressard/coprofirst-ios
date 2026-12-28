@@ -61,6 +61,8 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "/admin/utilisateurs/{utilisateur_id}/societe/confirmer")),
     # Les départs que le conseil suit (coprofirst#4132, #840) : porte sans route, l'app n'ouvre que la page du site.
     "departsDuConseil": ("v4.56.0", "l'entrée « Départs » de l'Espace CS, qui ouvre le site", ()),
+    # La fenêtre de la mesure fermée sans réponse ne revient plus (coprofirst#4255, #858).
+    "questionMesure": ("v4.63.0", "la question de la mesure fermée sans réponse", ("/auth/question-mesure/fermer",)),
 }
 
 

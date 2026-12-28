@@ -186,7 +186,9 @@ struct DetailIdee: View {
                         .font(.body).foregroundStyle(palette.text).tint(palette.primary)
                 }
                 .listRowBackground(palette.surface)
-                FilReponses(reponses: idee.reponses ?? [], moi: etat.moi?.id, gestes: gestes, retrait: retrait)
+                FilReponses(
+                    reponses: idee.reponses ?? [], moi: etat.moi?.id, gestes: gestes, retrait: retrait,
+                    brouillon: "reponse.idee.\(idee.id)")
             }
             .scrollContentBackground(.hidden)
             .background(palette.bg)

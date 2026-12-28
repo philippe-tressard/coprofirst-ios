@@ -27,7 +27,8 @@ final class CadreAOngletsUITests: XCTestCase {
         app.toucherLOnglet(
             app.elementAcces("onglet.utilisateurs"), jusqua: app.elementAcces("admin.utilisateurs.recherche"))
         let compte = app.elementAcces("admin.utilisateur.15")
-        XCTAssertTrue(app.amener(compte), "le compte est dans la liste")
+        // Onze glissés au très grand texte, la ligne du compte 12 disant aussi son ancien nom (#859).
+        XCTAssertTrue(app.amener(compte, essais: 20), "le compte est dans la liste")
         app.toucher(compte, jusqua: app.elementAcces("admin.fiche.fermer"))
         app.toucherJusquaDisparition(app.elementAcces("admin.fiche.fermer"))
         XCTAssertTrue(compte.attendre("isHittable == true"), "la page est restée défilée sur la ligne")

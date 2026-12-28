@@ -41,6 +41,16 @@ enum FixturesCompte {
          "opt_out_telemetrie": true, "telemetrie_a_demander": true}
         """#
 
+    /// Le même, d'une installation 4.63.0 à sa première visite : sans réponse, et rien à montrer (coprofirst#4255).
+    static let questionPasEncore = #"""
+        {"id": 11, "prenom": "Camille", "nom": "Exemple", "email": "camille.exemple@example.com", "actif": true,
+         "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "", "est_moderateur": true,
+         "role": "admin", "statut": "copropriétaire_résident", "cree_le": "2026-12-17T08:00:00Z",
+         "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
+         "opt_out_telemetrie": true, "telemetrie_a_demander": true,
+         "telemetrie_question_a_poser": false}
+        """#
+
     /// Le compte relu par le type GÉNÉRÉ, comme le service réel.
     static func lu(_ json: String) -> ProfilResidence? {
         (try? Relecture.generee(Components.Schemas.UserRead.self, json: json))
@@ -55,11 +65,16 @@ enum FixturesCompte {
     static let auDessusMesure = AuDessusDuPlancher(
         schema: "UserRead", champs: ["telemetrie_a_demander"], contrat: "4.32.0")
 
+    /// Au-dessus du plancher : le moment de la question (coprofirst#4255, #858).
+    static let auDessusMoment = AuDessusDuPlancher(
+        schema: "UserRead", champs: ["telemetrie_question_a_poser"], contrat: "4.37.0")
+
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [
         Reponse(nom: "sansPasskey", schema: "UserRead", json: sansPasskey),
         Reponse(nom: "avecPasskey", schema: "UserRead", json: avecPasskey),
         Reponse(nom: "mesureSansReponse", schema: "UserRead", json: mesureSansReponse),
+        Reponse(nom: "questionPasEncore", schema: "UserRead", json: questionPasEncore),
     ]
 }
 #endif

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
+import ClientAPI
 import Foundation
+import HTTPTypes
+import OpenAPIRuntime
 import Testing
 
 @testable import CoproFirst
@@ -9,14 +12,17 @@ import Testing
 // La mesure d'audience ne se rattache au compte qu'avec son accord (coprofirst#4226, #858).
 
 @MainActor
-private func parcoursOuvert() throws -> (Parcours, ServiceSimule) {
+private func parcoursOuvert(
+    contrat: VersionContrat = .plancher, question: Bool? = nil
+) throws -> (Parcours, ServiceSimule) {
     let reglages = try #require(UserDefaults(suiteName: "tests.\(UUID().uuidString)"))
     let service = ServiceSimule(delai: .milliseconds(1))
     service.profilSimule.mesureADemander = true
+    service.profilSimule.questionMesureAPoser = question
     let parcours = Parcours(
         service: service, connues: InstallationsConnues(reglages: reglages, coffre: CoffreEnMemoire()))
     var residence = ServiceSimule.residence
-    residence.versionContrat = VersionContrat.plancher.description
+    residence.versionContrat = contrat.description
     parcours.ouvrir(residence, premiereConnexion: true)
     // Face ID écarté : sa feuille passe avant la question (essai d'interface de la première connexion).
     parcours.proposerFaceID = false
@@ -101,5 +107,133 @@ struct AccordMesureTests {
         await parcours.rafraichirProfil()
         #expect(parcours.ouverteAJour?.profil?.mesureADemander == true)
         #expect(parcours.mesureAPoser(ServiceSimule.residence) == false)
+    }
+}
+
+/// Le moment de la question et sa fermeture, tels que la résidence les dit (coprofirst#4255, contrat 4.37.0).
+@MainActor
+struct MomentDeLaQuestionTests {
+    private let adresse = ServiceSimule.residence.adresse
+
+    /// La résidence ouverte, son compte lu, d'une installation qui sert la fermeture.
+    private func lu(question: Bool? = true, contrat: VersionContrat = .questionMesure) async throws -> ResidenceLue {
+        let (parcours, service) = try parcoursOuvert(contrat: contrat, question: question)
+        await parcours.rafraichirProfil()
+        return ResidenceLue(parcours: parcours, service: service, residence: try #require(parcours.ouverte))
+    }
+
+    private struct ResidenceLue {
+        let parcours: Parcours
+        let service: ServiceSimule
+        let residence: Installation
+    }
+
+    @Test func leChampServiSeLitDuCorps() throws {
+        let profil = try #require(FixturesCompte.lu(FixturesCompte.questionPasEncore))
+        #expect(profil.questionMesureAPoser == false)
+        #expect(profil.mesureADemander == true)
+        #expect(try #require(FixturesCompte.lu(FixturesCompte.mesureSansReponse)).questionMesureAPoser == nil)
+    }
+
+    @Test func leServeurDitQuandLaPoser() async throws {
+        let premiere = try await lu(question: false)
+        let (pasEncore, residence) = (premiere.parcours, premiere.residence)
+        #expect(pasEncore.mesureAPoser(residence) == false, "sans réponse, mais pas à cette ouverture")
+        let seconde = try await lu(question: true)
+        let (due, autre) = (seconde.parcours, seconde.residence)
+        #expect(due.mesureAPoser(autre))
+    }
+
+    @Test func fermeeSansReponseElleNePartQuUneFois() async throws {
+        let lue = try await lu()
+        let parcours = lue.parcours
+        let service = lue.service
+        let residence = lue.residence
+        await parcours.fermerQuestionMesure(residence)?.value
+        #expect(service.fermeturesDeQuestion == 1)
+        #expect(parcours.fermerQuestionMesure(residence) == nil, "le geste et la feuille qui part : un envoi")
+        #expect(parcours.ouverteAJour?.profil?.mesureADemander == true, "fermer n'est pas répondre")
+        parcours.audience.noter("/tickets")
+        #expect(parcours.audience.file == ["/tickets"])
+    }
+
+    @Test func unEchecNeSeDitPasEtElleReviendra() async throws {
+        let lue = try await lu()
+        let parcours = lue.parcours
+        let service = lue.service
+        let residence = lue.residence
+        service.fermetureRefusee = true
+        await parcours.fermerQuestionMesure(residence)?.value
+        #expect(parcours.mesureAPoser(residence) == false, "fermée pour cette ouverture")
+        parcours.ouvrir(residence)
+        await parcours.rafraichirProfil()
+        #expect(parcours.mesureAPoser(residence))
+    }
+
+    /// La relecture manque : la réponse notée suffit à ne plus la poser.
+    @Test func repondueElleNeSEnvoiePasCommeFermee() async throws {
+        let lue = try await lu()
+        let parcours = lue.parcours
+        let service = lue.service
+        let residence = lue.residence
+        service.horsLigneSimule = true
+        try await parcours.repondreMesure(true, dans: residence)
+        #expect(parcours.ouverteAJour?.profil?.questionMesureAPoser == false)
+        #expect(parcours.fermerQuestionMesure(residence) == nil)
+        #expect(service.fermeturesDeQuestion == 0)
+    }
+
+    @Test func fermeePendantLEnvoiDUneReponseRienDePlusNePart() async throws {
+        let lue = try await lu()
+        let parcours = lue.parcours
+        let service = lue.service
+        let residence = lue.residence
+        let reponse = Task { try await parcours.repondreMesure(true, dans: residence) }
+        while !parcours.audience.suspendue { await Task.yield() }
+        #expect(parcours.fermerQuestionMesure(residence) == nil)
+        #expect(parcours.mesureFermee == adresse, "la fenêtre se ferme quand même")
+        try await reponse.value
+        #expect(service.fermeturesDeQuestion == 0)
+    }
+
+    /// Écartée par une alerte n'est pas fermée : le serveur la reposera.
+    @Test func ecarteeParUneAlerteRienNePart() async throws {
+        let lue = try await lu()
+        let parcours = lue.parcours
+        let service = lue.service
+        let residence = lue.residence
+        parcours.suivreDeDehors(
+            Destination(adresse: adresse, ecran: .affaire(id: 41, message: nil)), decouvrir: false)
+        #expect(parcours.fermerQuestionMesure(residence) == nil)
+        #expect(service.fermeturesDeQuestion == 0)
+        parcours.ouvrir(residence)
+        await parcours.rafraichirProfil()
+        #expect(parcours.mesureAPoser(residence))
+    }
+
+    @Test func uneResidenceSansLaRouteNeRecoitRien() async throws {
+        let lue = try await lu(question: nil, contrat: .plancher)
+        let parcours = lue.parcours
+        let service = lue.service
+        let residence = lue.residence
+        #expect(parcours.mesureAPoser(residence), "serveur ancien : la règle de la réponse absente")
+        #expect(parcours.fermerQuestionMesure(residence) == nil)
+        #expect(parcours.mesureAPoser(residence) == false)
+        #expect(service.fermeturesDeQuestion == 0)
+    }
+
+    @Test func laFermetureVaASaRoute() async throws {
+        let serveur = RouteGardee()
+        try? await ServiceAPI(transport: { _ in serveur }).fermerQuestionMesure(ServiceSimule.residence)
+        #expect(serveur.demandes == ["POST /auth/question-mesure/fermer"])
+    }
+}
+
+private final class RouteGardee: ClientTransport, @unchecked Sendable {
+    var demandes: [String] = []
+    func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
+        -> (HTTPResponse, HTTPBody?) {
+        demandes.append("\(request.method.rawValue) \(request.path ?? "")")
+        return (HTTPResponse(status: .noContent), nil)
     }
 }

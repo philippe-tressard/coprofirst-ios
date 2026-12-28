@@ -69,6 +69,7 @@ private struct ContenuSondage: View {
             }
             FilReponses(
                 reponses: sondage.commentaires, moi: sondage.moi, gestes: gestes, retrait: retrait,
+                brouillon: "commentaire.sondage.\(sondage.id)",
                 invite: TextesSondage.commentaireInviteFil, entete: TextesSondage.commentaires)
         }
         .scrollContentBackground(.hidden)
@@ -86,6 +87,7 @@ private struct ContenuSondage: View {
                 .accessibilityIdentifier("clavier.ok")
             }
         }
+        .brouillonGarde("vote.\(sondage.id)", $vote, vide: VoteSondage())
         .animation(.snappy, value: sondage.peutVoter)
         .confirmationDeRetrait(retrait, gestes: gestes)
         .signalementAuConseil($signale) { reponse, motif in Task { await signaler(reponse, motif) } }
@@ -120,10 +122,15 @@ private struct ContenuSondage: View {
         envoi = true
         defer { envoi = false }
         let envoye = vote
+        parcours.brouillons.oublier("vote.\(sondage.id)")
         let reussi = await geste(TextesSondage.voteEnregistre) {
             try await service.voter(envoye, au: sondage.id, dans: installation)
         }
-        if reussi { vote = VoteSondage() }
+        if reussi {
+            vote = VoteSondage()
+        } else {
+            parcours.brouillons.remettre(envoye, sous: "vote.\(sondage.id)")
+        }
     }
 
     private func signaler(_ reponse: ReponseCommunaute, _ motif: String) async {

@@ -21,6 +21,8 @@ final class AccordMesureUITests: XCTestCase {
         XCTAssertTrue(oui.apparait(), "la question, à l'ouverture")
         XCTAssertFalse(oui.isSelected, "rien n'est choisi d'avance")
         XCTAssertFalse(app.elementAcces("mesure.non").isSelected)
+        XCTAssertTrue(app.elementAcces("mesure.aide").exists, "à quoi sert un accord")
+        XCTAssertTrue(app.elementAcces("profil.droits").exists, "vos droits, dans la fenêtre")
         app.toucher(oui)
         XCTAssertTrue(app.elementAcces("mesure.fermer").disparait(), "répondue, la question se ferme")
 
@@ -55,6 +57,43 @@ final class AccordMesureUITests: XCTestCase {
         XCTAssertFalse(app.elementAcces("mesure.oui").sonde(), "une feuille à la fois")
         app.toucher(plusTard)
         XCTAssertTrue(app.elementAcces("mesure.oui").apparait(), "la question, Face ID écarté")
+    }
+
+    /// La résidence dit quand la montrer (coprofirst#4255) : sans réponse, mais pas à cette ouverture.
+    @MainActor
+    func testLaResidenceDitQuandMontrerLaQuestion() throws {
+        let app = lancer("-mesure-a-demander", "-question-mesure", "non")
+        app.ouvrirLeProfil()
+        XCTAssertFalse(app.elementAcces("mesure.fermer").sonde(), "rien à l'ouverture")
+        let oui = app.elementAcces("mesure.oui")
+        XCTAssertTrue(app.amener(oui, essais: 40), "la question reste au Profil")
+        XCTAssertFalse(oui.isSelected)
+    }
+
+    /// La fenêtre part dès la réponse notée, avant la relecture : la confirmation se dit quand même.
+    @MainActor
+    func testLaConfirmationSeDitQuandLaRelectureTraine() throws {
+        let app = lancer("-mesure-a-demander", "-delai-profil", "3000")
+        let oui = app.elementAcces("mesure.oui")
+        XCTAssertTrue(oui.apparait())
+        app.toucher(oui)
+        XCTAssertTrue(app.elementAcces("mesure.fermer").disparait())
+        XCTAssertTrue(app.staticTexts["Votre accord est enregistré."].apparait())
+    }
+
+    /// Les deux réponses sont à l'écran dès l'ouverture, même au plus grand texte : le reste défile au-dessus.
+    @MainActor
+    func testLesDeuxReponsesRestentALEcranAuPlusGrandTexte() throws {
+        let app = lancer(
+            "-mesure-a-demander", "-question-mesure", "oui", "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXXXL")
+        let oui = app.elementAcces("mesure.oui")
+        let non = app.elementAcces("mesure.non")
+        XCTAssertTrue(oui.apparait())
+        let ecran = app.windows.firstMatch.frame
+        XCTAssertTrue(ecran.contains(oui.frame), "« Oui » entier à l'écran")
+        XCTAssertTrue(ecran.contains(non.frame), "« Non » entier à l'écran")
+        XCTAssertLessThan(app.elementAcces("mesure.question").frame.minY, oui.frame.minY)
     }
 
     /// L'alerte urgente touchée mène à son dossier : la question ne passe pas devant.
