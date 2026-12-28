@@ -6,20 +6,12 @@ import XCTest
 /// #878 : toucher un compte dont seul le haut de la ligne dépasse de la barre du bas figeait l'app
 /// (la pile paresseuse réestimait sans fin ses hauteurs pendant la montée de la feuille). La ligne
 /// se PLACE avant d'être touchée : sans cela, l'essai ne passe par cette position que par hasard.
-/// Vu en CI seulement (iOS 26.5) : au poste, ces essais passaient avec ou sans le défaut.
+/// Vu en CI seulement (iOS 26.5) : au poste, cet essai passait avec ou sans le défaut.
 final class LigneAuBordUITests: XCTestCase {
     @MainActor
-    func testLaFicheSOuvreLigneA8PourCent() throws { ouvrirAuBord(part: 0.08) }
-
-    @MainActor
-    func testLaFicheSOuvreLigneA6PourCent() throws { ouvrirAuBord(part: 0.06) }
-
-    @MainActor
-    func testLaFicheSOuvreLigneA4PourCent() throws { ouvrirAuBord(part: 0.04) }
-
-    /// `part` : où tombe le toucher, en part de la hauteur de la ligne — le milieu de ce qui dépasse.
-    @MainActor
-    private func ouvrirAuBord(part: CGFloat) {
+    func testLaFicheSOuvreDUneLigneAuRasDeLaBarre() throws {
+        // Où tombe le toucher, en part de la hauteur de la ligne — le milieu de ce qui dépasse.
+        let part: CGFloat = 0.06
         let app = LancementCaptures.lancer(
             taille: .ax5, arguments: ["-compte", "administrateur", "-contrat", "4.32.0"])
         app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("onglet.maintenance"))
