@@ -212,6 +212,21 @@ enum TextesUtilisateursAdmin {
     // `FormulaireUtilisateur.svelte` de coprofirst 4.62.0.
     static var prevenus: String { Langue.texte("Tous les administrateurs en seront prévenus par courriel.") }
     static var votreMotDePasse: String { Langue.texte("Votre mot de passe") }
+    static var sansMotDePasse: String {
+        Langue.texte(
+            """
+            Votre compte n’a pas de mot de passe : vous en choisissez un par un lien reçu par courriel. Google ou \
+            Apple continuera de vous connecter.
+            """)
+    }
+    static var recevoirLeLien: String { Langue.texte("Recevoir le lien") }
+    static func lienParti(_ courriel: String) -> String {
+        Langue.texte(
+            """
+            Un lien vient de partir à \(courriel). Il vous fait choisir votre mot de passe ; vous vous \
+            reconnecterez ensuite.
+            """)
+    }
     static func aChangeDeNom(_ nom: String) -> String { Langue.texte("A changé de nom, avant : \(nom)") }
     static var confirmerNouveauNom: String { Langue.texte("Confirmer son nouveau nom") }
     static var compteMisAJour: String { Langue.texte("Utilisateur mis à jour.") }

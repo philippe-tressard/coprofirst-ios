@@ -16,13 +16,15 @@ struct RacineView: View {
         @Bindable var parcours = parcours
         let palette = parcours.palette
         Group {
-            if let ouverte = parcours.ouverte, let porte = parcours.ouverteAJour?.profil?.porte {
+            if let ouverte = parcours.ouverte, let porte = parcours.porteDuCompte {
                 // Le compte ferme la résidence (`PorteDuCompte`) : rien d'autre ne s'ouvre avant —
-                // un mot de passe temporaire à choisir (#377), puis une passkey à enregistrer (#742).
+                // un mot de passe temporaire à choisir (#377), une passkey à enregistrer (#742), puis la revue des
+                // moyens d'entrer (#868).
                 Group {
                     switch porte {
                     case .motDePasse: MotDePasseTemporaireView(installation: ouverte)
                     case .passkey: PortePasskeyAEnregistrer(installation: ouverte)
+                    case .moyens: PorteMoyensDEntree(installation: ouverte)
                     }
                 }
                 .transition(.opacity)
@@ -75,7 +77,8 @@ struct RacineView: View {
         .langueAppliquee(Langue.effective(choix: parcours.ouverteAJour?.profil?.langue))
         .themeChoisi()
         .animation(.smooth(duration: 0.35), value: parcours.ouverte)
-        .animation(.smooth(duration: 0.35), value: parcours.ouverteAJour?.profil?.porte)
+        .animation(.smooth(duration: 0.35), value: parcours.porteDuCompte)
+        .avisEphemere(parcours.avisDesPortes)
         .animation(.smooth(duration: 0.4), value: palette.code)
         .onChange(of: palette.code, initial: true) { ApparenceNavigation.appliquer(palette) }
         .lecturePosture($parcours.posture)

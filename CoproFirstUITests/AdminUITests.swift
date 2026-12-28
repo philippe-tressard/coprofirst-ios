@@ -105,6 +105,23 @@ final class AdminUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("admin.fiche.fermer").disparait(), "le geste ferme la fiche")
     }
 
+    /// #868 : sans mot de passe (compte Google), « + Admin » offre le lien qui en fait choisir un.
+    @MainActor
+    func testSansMotDePasseLeRoleOffreLeLien() throws {
+        let app = ouvrirLeParametrage(["-compte", "sans-mot-de-passe"])
+        app.toucherLOnglet(
+            app.elementAcces("onglet.utilisateurs"), jusqua: app.elementAcces("admin.utilisateurs.recherche"))
+        ouvrirLaFiche("alix", 13, app)
+        let ajouter = app.elementAcces("admin.fiche.role.admin")
+        Attente.repeter(auPlus: 6, tantQue: !ajouter.sonde()) { app.swipeUp() }
+        let recevoir = app.elementAcces("admin.role.recevoirLeLien")
+        app.toucher(ajouter, jusqua: recevoir)
+        XCTAssertFalse(app.elementAcces("admin.role.motDePasse").exists, "aucun champ à remplir")
+        LancementCaptures.capturer("admin-3-role-sans-mot-de-passe")
+        app.toucher(recevoir)
+        XCTAssertTrue(app.elementAcces("admin.role.lienParti").apparait(), "le lien est parti")
+    }
+
     @MainActor
     func testLaMaintenanceDeLOperateur() throws {
         let app = ouvrirLeParametrage(["-compte", "operateur"])
@@ -170,6 +187,7 @@ final class AdminUITests: XCTestCase {
         app.toucher(
             app.elementAcces("admin.telemetrie.vue.annee"), jusqua: app.elementAcces("admin.telemetrie.graphe"))
         XCTAssertFalse(app.elementAcces("admin.telemetrie.filtre").exists, "rien à écarter sur douze mois")
+        XCTAssertTrue(app.elementAcces("admin.telemetrie.cumules").apparait(), "des cumuls, pas des personnes")
         LancementCaptures.capturer("admin-5-telemetrie-annee")
         // L'accès, site ou application, servi au-dessus du plancher (coprofirst#2726), sous le graphe.
         let accesApp = app.elementAcces("admin.telemetrie.acces.ios")

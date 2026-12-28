@@ -50,6 +50,10 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Vidé à chaque montée de ce que le plancher atteint (#727).
     # La fenêtre de la mesure fermée sans réponse ne revient plus (coprofirst#4255, #858).
     "questionMesure": ("v4.63.0", "la question de la mesure fermée sans réponse", ("/auth/question-mesure/fermer",)),
+    # Ce qui ouvre le compte sans mot de passe, à revoir après une réinitialisation (#868).
+    "moyensDEntree": ("v4.62.0", "la revue des moyens d'entrer", ("/auth/moyens-d-entree/revue",)),
+    # « Non, anonyme » : la question reposée peut attendre la connexion suivante (coprofirst#4287, #871).
+    "questionPlusTard": ("v4.65.0", "« Plus tard » sur la question de la mesure", ("/auth/question-mesure/plus-tard",)),
 }
 
 
@@ -58,6 +62,7 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
 #: quand plus aucune greffe ne le complète. Chaque route du plancher qui sert ce schéma lit alors ces champs
 #: par le type généré, `nil` d'une installation antérieure.
 SCHEMAS_COMPLETES: dict[str, str] = {
+    "UserRead": "la revue des moyens d'entrer rend le compte relu, `moyens_a_revoir` compris (#868)",
 }
 
 

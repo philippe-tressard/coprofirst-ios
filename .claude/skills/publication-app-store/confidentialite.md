@@ -235,6 +235,8 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postAuthAppSession` | `UserID` `OtherDataTypes` |
 | `postAuthLogout` | — |
 | `postAuthChangePassword` | `OtherDataTypes` |
+| `postAuthMoyensDEntreeRevue` | `OtherDataTypes` |
+| `postAuthMotDePasseOublie` | `EmailAddress` |
 | `patchAuthMe` | `Name` `EmailAddress` `PhoneNumber` `OtherDataTypes` |
 | `postAuthMeDemandeModification` | `OtherDataTypes` |
 | `postAuthDemandeSuppression` | `OtherDataTypes` |

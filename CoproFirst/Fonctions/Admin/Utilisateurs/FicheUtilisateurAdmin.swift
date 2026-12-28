@@ -103,7 +103,9 @@ struct FicheUtilisateurAdmin: View {
                 if let suite = confirmation(offert, compte).suite { Text(suite) }
             }
             .sheet(item: $roleSousPreuve, onDismiss: annoncerLeRole) { offert in
-                RoleSousPreuveFeuille(confirmation: confirmation(offert, compte)) { motDePasse in
+                RoleSousPreuveFeuille(
+                    confirmation: confirmation(offert, compte), installation: contexte.installation
+                ) { motDePasse in
                     await donner(offert, a: compte, motDePasse: motDePasse)
                 }
                 .feuilleACrans()

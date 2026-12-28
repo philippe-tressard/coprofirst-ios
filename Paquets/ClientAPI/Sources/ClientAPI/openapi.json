@@ -17403,6 +17403,28 @@
         "title": "MotifRetour",
         "type": "string"
       },
+      "MoyenDesigne": {
+        "properties": {
+          "genre": {
+            "enum": [
+              "passkey",
+              "identite"
+            ],
+            "title": "Genre",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "genre",
+          "id"
+        ],
+        "title": "MoyenDesigne",
+        "type": "object"
+      },
       "MoyenRead": {
         "properties": {
           "avec_lieu": {
@@ -23398,6 +23420,38 @@
         "title": "RetraitLot",
         "type": "object"
       },
+      "Revue": {
+        "properties": {
+          "garder": {
+            "items": {
+              "$ref": "#/components/schemas/MoyenDesigne"
+            },
+            "maxItems": 50,
+            "title": "Garder",
+            "type": "array"
+          },
+          "mot_de_passe": {
+            "maxLength": 100000,
+            "title": "Mot De Passe",
+            "type": "string"
+          },
+          "retirer": {
+            "items": {
+              "$ref": "#/components/schemas/MoyenDesigne"
+            },
+            "maxItems": 50,
+            "title": "Retirer",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mot_de_passe",
+          "garder",
+          "retirer"
+        ],
+        "title": "Revue",
+        "type": "object"
+      },
       "RoleAction": {
         "properties": {
           "role": {
@@ -27433,6 +27487,11 @@
           "mot_de_passe_a_changer": {
             "default": false,
             "title": "Mot De Passe A Changer",
+            "type": "boolean"
+          },
+          "moyens_a_revoir": {
+            "default": false,
+            "title": "Moyens A Revoir",
             "type": "boolean"
           },
           "nom": {
@@ -37377,6 +37436,48 @@
           }
         },
         "summary": "Request Password Reset",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/moyens-d-entree/revue": {
+      "post": {
+        "description": "Une réponse par moyen d'entrer du compte ; ce qui est retiré ferme les autres sessions.",
+        "operationId": "post_auth_moyens_d_entree_revue",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Revue"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Repondre A La Revue",
         "tags": [
           "auth"
         ]

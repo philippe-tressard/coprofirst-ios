@@ -154,6 +154,8 @@ enum LancementSimule {
     /// `-compte bailleur` : un copropriétaire qui loue son lot, hors du conseil (la vue par locataire, #722).
     /// `-compte temporaire` : un compte au mot de passe temporaire, mené à le choisir (#377).
     /// `-compte passkey-a-enregistrer` : un administrateur sans passkey, mené à l'enregistrer (#742).
+    /// `-compte moyens-a-revoir` : la revue après une réinitialisation, à la connexion (#868).
+    /// `-compte sans-mot-de-passe` : un administrateur sans mot de passe (#868).
     /// `-logement-long` : un libellé qui ne tient pas dans la barre ; `-faceid-refuse` :
     /// Face ID annulé à chaque demande ; `-protection appareil|aucune` : la session gardée
     /// sans biométrie, sous le code de l'appareil ou sans rien (#84) ; `-delai-detail <ms>` :
@@ -233,8 +235,19 @@ enum LancementSimule {
             simule.profilSimule.roles = ["operateur"]
             simule.profilSimule.estModerateur = false
             simule.profilSimule.accesMenu = ["admin"]
-        default: break
+        default: compteSansSesMoyens(compte, simule)
         }
+    }
+
+    /// Les comptes de `-compte` dont les moyens d'entrer sont en cause (#868) : `moyens-a-revoir`, le mot de
+    /// passe vient d'être réinitialisé ; `sans-mot-de-passe`, un administrateur créé par Google.
+    @MainActor
+    private static func compteSansSesMoyens(_ compte: String?, _ simule: ServiceSimule) {
+        if compte == "moyens-a-revoir" { simule.profilSimule.moyensARevoir = true }
+        guard compte == "sans-mot-de-passe" else { return }
+        simule.profilSimule.roles.append("admin")
+        simule.profilSimule.accesMenu?.append("admin")
+        simule.profilSimule.courrielSansMotDePasse = "camille.exemple@example.com"
     }
 
     /// Le profil d'un passage précédent, comme une résidence déjà connue le garde : la

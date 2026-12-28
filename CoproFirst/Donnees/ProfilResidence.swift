@@ -59,6 +59,12 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// coprofirst#3296) : « fr », « en », ou `nil` — suivre l'appareil. Elle se garde avec le
     /// profil de CETTE résidence : un compte d'une autre résidence a son propre choix (#540).
     var langue: String?
+    /// Le mot de passe vient d'être réinitialisé, et des passkeys ou des comptes liés ouvrent encore le compte
+    /// (`moyens_a_revoir` de `GET /auth/me`, contrat 4.34.0, #868). `nil` vaut « non ».
+    var moyensARevoir: Bool?
+    /// L'adresse d'un compte SANS mot de passe (créé par Google ou Apple, `sans_mot_de_passe`) : où part le
+    /// lien qui en fait choisir un. `nil` pour tout compte qui en a un.
+    var courrielSansMotDePasse: String?
 
     /// Les rôles comme l'en-tête de l'accueil les annonce : le statut, puis les rôles
     /// qui ajoutent quelque chose (`misEnAvant`), sans doublon — `EnteteAccueil.svelte`.
@@ -92,7 +98,8 @@ extension ProfilResidence {
             refusMesure: aDemander == true ? false : moi.optOutTelemetrie ?? false,
             mesureADemander: aDemander, questionMesureAPoser: accord?.telemetrieQuestionAPoser,
             motDePasseAChanger: moi.motDePasseAChanger ?? false,
-            passkeyAEnregistrer: moi.passkeyAEnregistrer, langue: moi.langue)
+            passkeyAEnregistrer: moi.passkeyAEnregistrer, langue: moi.langue, moyensARevoir: moi.moyensARevoir,
+            courrielSansMotDePasse: moi.sansMotDePasse == true ? moi.email : nil)
     }
 
     private struct AccordServi: Decodable, Sendable {
@@ -106,6 +113,9 @@ extension ProfilResidence {
 /// la passkey à enregistrer — l'ordre de l'Android (#742).
 enum PorteDuCompte: Hashable, Sendable {
     case motDePasse, passkey
+    /// La revue des moyens d'entrer (#868) : la seule que le serveur ne tient pas — jamais tirée du compte
+    /// gardé, posée par la connexion (`Parcours.porteDuCompte`).
+    case moyens
 }
 
 extension ProfilResidence {

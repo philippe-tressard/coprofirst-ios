@@ -86,6 +86,11 @@ final class Parcours {
     /// La résidence dont le compte a été LU depuis son ouverture : la question ne se pose jamais sur une valeur
     /// gardée d'avant (#858).
     var mesureLue: URL?
+    /// La résidence dont la revue des moyens d'entrer attend une réponse (#868) : posée à la connexion
+    /// fraîche seulement, jamais à la reprise d'une session gardée.
+    var moyensARevoir: URL?
+    /// La phrase qui suit le geste d'une porte, dite une fois la résidence ouverte.
+    @ObservationIgnored let avisDesPortes = AvisDuGeste()
     /// Ce qui suit l'ouverture et la fermeture d'une résidence : les notifications push
     /// (#17), la liaison avec l'Apple Watch (#226). Aucun dans les aperçus.
     @ObservationIgnored var abonnes = AbonnesSession()
@@ -130,6 +135,7 @@ final class Parcours {
         // Chaque ouverture repart à neuf pour la question de la mesure (#858) : le compte se relit (hors ligne
         // puis réseau revenu compris). Elle reste écartée si ce qui vient de dehors attend d'être montré.
         mesureLue = nil
+        moyensARevoir = nil
         if porte.enAttente?.adresse != installation.adresse && porte.pageWeb == nil { mesureFermee = nil }
         // Rien des listes d'une autre résidence ; le Fil, sauf sur un pliable qui garde un
         // marque-page de celle-ci (#119).
@@ -165,6 +171,7 @@ final class Parcours {
         ouvrir(installation, premiereConnexion: true)
         // Lu à l'instant : la question n'attend pas la relecture.
         if profil != nil { mesureLue = installation.adresse }
+        if profil?.moyensARevoir == true { moyensARevoir = installation.adresse }
     }
 
     /// Change de présentation (rotation, Split View, pliage) en gardant la page ouverte
@@ -218,6 +225,8 @@ final class Parcours {
         // Une lecture partie avant la déconnexion ne redit pas le compte qu'elle a effacé (#94).
         guard ouverte?.adresse == installation.adresse else { return }
         connues.noter(profil, pour: installation)
+        // Répondu ailleurs, la question tombe ; une relecture ne la pose pas.
+        if profil.moyensARevoir != true { moyensARevoir = nil }
         // En consultation, c'est la lecture gardée qui répond : elle ne compte pas.
         if enLigne && consultation == nil { mesureLue = installation.adresse }
         // Les publics servis (`acces_menu`, #355) peuvent retirer la page affichée — celle

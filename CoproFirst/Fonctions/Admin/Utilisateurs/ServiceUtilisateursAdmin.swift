@@ -21,6 +21,8 @@ protocol ServiceUtilisateursAdmin: Sendable {
     func changerRole(
         _ id: Int, role: String, geste: GesteRole, motDePasse: String?, dans installation: Installation
     ) async throws
+    /// POST /auth/mot-de-passe-oublie — le lien qui fait choisir un mot de passe à qui n'en a pas (#868).
+    func envoyerLienDeMotDePasse(a courriel: String, dans installation: Installation) async throws
     /// PATCH /admin/utilisateurs/{id} (administration) — `nom_confirme` seul : le nom que la
     /// personne a changé elle-même est le bon (contrat 4.34.0, #859).
     func confirmerNom(_ id: Int, dans installation: Installation) async throws

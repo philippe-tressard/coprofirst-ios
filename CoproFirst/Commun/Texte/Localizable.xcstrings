@@ -4205,6 +4205,16 @@
         }
       }
     },
+    "Ce qui ouvre votre compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What opens your account"
+          }
+        }
+      }
+    },
     "Ce qui vous a manqué" : {
       "localizations" : {
         "en" : {
@@ -5091,6 +5101,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        }
+      }
+    },
+    "Compte %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ account"
           }
         }
       }
@@ -7881,6 +7901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GNU Affero General Public License, version 3 or later"
+          }
+        }
+      }
+    },
+    "Garder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
           }
         }
       }
@@ -12666,12 +12696,42 @@
         }
       }
     },
+    "Pas encore utilisé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used yet"
+          }
+        }
+      }
+    },
+    "Pas encore utilisée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used yet"
+          }
+        }
+      }
+    },
     "Passer à %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch to %@"
+          }
+        }
+      }
+    },
+    "Passkey « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkey “%@”"
           }
         }
       }
@@ -13736,6 +13796,16 @@
         }
       }
     },
+    "Recevoir le lien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receive the link"
+          }
+        }
+      }
+    },
     "Recherche dans le suivi, les messages et les pièces jointes…" : {
       "localizations" : {
         "en" : {
@@ -14452,6 +14522,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Withdraw my vote"
+          }
+        }
+      }
+    },
+    "Retirer une ligne déconnecte vos autres appareils ; vos TV et montres devront être appairées de nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing a line signs out your other devices; your TVs and watches will need to be paired again."
           }
         }
       }
@@ -16862,6 +16942,16 @@
         }
       }
     },
+    "Un lien vient de partir à %@. Il vous fait choisir votre mot de passe ; vous vous reconnecterez ensuite." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A link has just been sent to %@. It lets you choose your password; you will then sign in again."
+          }
+        }
+      }
+    },
     "Un lot déjà loué voit son bail en cours se terminer à la date d'entrée du nouvel arrivant." : {
       "localizations" : {
         "en" : {
@@ -17292,6 +17382,16 @@
         }
       }
     },
+    "Vos réponses sont enregistrées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answers have been saved."
+          }
+        }
+      }
+    },
     "Vos télécommandes de parking : celles que vous détenez (tableau ci-dessous), vos demandes (bouton « + Nouvel accès », en haut à droite, pour obtenir une télécommande supplémentaire) et vos déclarations (bouton « + Déclarer un accès », pour signaler une télécommande que vous détenez déjà). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">Quel prix pour un badge ou une télécommande ?</a>" : {
       "localizations" : {
         "en" : {
@@ -17442,6 +17542,16 @@
         }
       }
     },
+    "Votre compte n’a pas de mot de passe : vous en choisissez un par un lien reçu par courriel. Google ou Apple continuera de vous connecter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account has no password: choose one through a link sent by email. Google or Apple will keep signing you in."
+          }
+        }
+      }
+    },
     "Votre fiche n’est pas disponible ici." : {
       "localizations" : {
         "en" : {
@@ -17458,6 +17568,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your password"
+          }
+        }
+      }
+    },
+    "Votre mot de passe a été réinitialisé. Voici ce qui ouvre encore votre compte sans lui : gardez ce que vous reconnaissez, retirez le reste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password has been reset. The following can still open your account without it: keep what you recognise, remove the rest."
           }
         }
       }
@@ -17498,6 +17618,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your password, to confirm"
+          }
+        }
+      }
+    },
+    "Votre nouveau mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your new password"
           }
         }
       }
