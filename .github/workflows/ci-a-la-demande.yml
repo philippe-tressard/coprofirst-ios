@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # ce que ci.yml demande (#856)
   issues: write
 
 jobs:

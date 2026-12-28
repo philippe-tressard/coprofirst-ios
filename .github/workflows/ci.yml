@@ -6,7 +6,8 @@
 # l'Apple Watch ; l'Apple TV — en parallèle sur macOS, réunis sous le check requis. Une PR qui ne
 # touche que la documentation ou l'outillage hors build n'occupe aucun exécutant macOS (#204, #486) ;
 # une PR d'une seule cible (Apple TV, montre, iPhone) ne joue que ses jobs (#459) ; une PR en
-# brouillon n'en joue aucun, et son check requis reste rouge jusqu'à « prête » (#826).
+# brouillon n'en joue aucun, et son check requis manque jusqu'à « prête » (#826, #856). Une fusion
+# n'en rejoue aucun que sa PR a déjà jugé vert sur le même arbre (scripts/deja_juge.py, #856).
 # Actions épinglées par SHA de commit : une étiquette se déplace, un SHA non.
 name: CI
 
@@ -15,10 +16,14 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # Chaque nuit, tout joue sur main (3 h 23 à Paris, l'hiver, #856). `gh run rerun <n>` rejoue tout aussi.
+  schedule:
+    - cron: "23 2 * * *"
   workflow_call: # la CI complète d'un brouillon, à la demande (ci-a-la-demande.yml, #826)
 
 permissions:
   contents: read
+  actions: read # l'arbre déjà jugé et le registre des tests instables (#856)
   # Le seul ticket qu'un job ouvre : l'alerte d'un rouge de main (scripts/signaler_rouge.py, #362).
   issues: write
 
@@ -54,7 +59,8 @@ jobs:
   # Quels jobs macOS la PR joue : la portée PAR CIBLE, dérivée de project.yml (scripts/portee_cibles.py,
   # #459), composée avec la documentation et l'outillage hors build (#204, #486), qui n'en jouent aucun.
   # Lu sur les fichiers de la PR ; un push sur main, une liste vide ou illisible, un fichier hors de
-  # toute cible jouent tout. Chaque job macOS se garde par `contains(fromJSON(…jouer), '<job>')`.
+  # toute cible jouent tout — sauf, au push, ce que la PR a jugé vert sur cet arbre (scripts/deja_juge.py,
+  # #856). Chaque job macOS se garde par `contains(fromJSON(…jouer), '<job>')`.
   detection:
     name: Portée de la PR
     runs-on: ubuntu-latest
@@ -67,7 +73,9 @@ jobs:
           fetch-depth: 0
       - name: Fichiers changés
         id: lue
+        shell: bash # avec pipefail : une portée illisible rend le job rouge
         env:
+          GH_TOKEN: ${{ github.token }}
           EVENEMENT: ${{ github.event_name }}
           BROUILLON: ${{ github.event.pull_request.draft == true }}
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -80,7 +88,17 @@ jobs:
             : > "$RUNNER_TEMP/changes.txt"
           fi
           cat "$RUNNER_TEMP/changes.txt"
-          python3 -I scripts/portee_cibles.py < "$RUNNER_TEMP/changes.txt" | tee -a "$GITHUB_OUTPUT"
+          python3 -I scripts/portee_cibles.py < "$RUNNER_TEMP/changes.txt" \
+            | python3 -I scripts/deja_juge.py | tee -a "$GITHUB_OUTPUT"
+      - name: Marque de l'arbre que cette PR juge (#856)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arbre-juge-${{ steps.lue.outputs.arbre }}
+          path: ${{ runner.temp }}/changes.txt
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true # une exécution relancée
       - if: failure() || cancelled()
         uses: ./.github/actions/alerte-rouge
 
@@ -100,13 +118,9 @@ jobs:
     concurrency:
       group: ${{ github.event_name == 'push' && 'ci-unitaires-main' || format('ci-unitaires-{0}', github.run_id) }}
       cancel-in-progress: false
-    # Mesuré sur main le 18/11/2026 (#288) : 58 à 67 min avec l'échantillon iPad et l'Apple
-    # TV, si près du plafond qu'une PR un peu lente le coupait sans défaut. Ces deux-là ont
-    # leur propre build : ils sont passés à leurs jobs (#288, #420). Reste ici le très grand
-    # texte, sur le même build iPhone : ~43 min attendues. Depuis #461, ce build n'est plus fait
-    # ici : les produits du job `construire`, comme les lots (4 à 10 min de build en moins ; 18
-    # et 44 min de job mesurées le 29/11/2026, runs 46208238266 et 46258761868). La limite ne
-    # bouge pas tant que la forme neuve n'est pas mesurée sur plusieurs runs.
+    # Sans l'échantillon iPad ni l'Apple TV, passés à leurs jobs (#288, #420) ; reste ici le très grand
+    # texte. Sans build non plus depuis #461 : 18 et 44 min de job mesurées le 29/11/2026 (runs
+    # 46208238266 et 46258761868).
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -138,6 +152,7 @@ jobs:
         # doit lancer l'app par lui. Sans build non plus : xcodebuild passe TEST_RUNNER_* au
         # runner à l'exécution, pas au build (#461).
         env:
+          GH_TOKEN: ${{ github.token }} # le registre des tests instables (#856)
           SANS_BUILD: oui
           TEST_RUNNER_GRAND_TEXTE: 1
           REVUE_APPLE: SuppressionCompteUITests
@@ -152,6 +167,8 @@ jobs:
           done
           [ ${#filtres[@]} -gt 0 ] || { echo "::error::REVUE_APPLE est vide"; exit 2; }
           bash scripts/tests-simulateur.sh "${filtres[@]}"
+      - if: always()
+        uses: ./.github/actions/consigner-instables
       - if: failure() || cancelled()
         uses: ./.github/actions/alerte-rouge
 
@@ -265,7 +282,6 @@ jobs:
     # L'exécution en cours va au bout (jamais annulée) ; GitHub ne garde que la DERNIÈRE en
     # attente, qui juge toute la plage. Un rouge désigne les commits depuis le dernier vert ;
     # un commit dont l'interface a été remplacée reste annulé (gris), jamais vert.
-    # Sur une PR, rien de plus que le groupe du workflow.
     concurrency:
       group: >-
         ${{ github.event_name == 'push' && format('ci-interface-main-{0}', matrix.lot)
@@ -321,39 +337,19 @@ jobs:
         with:
           produits: "true"
       - name: Tests d'interface au simulateur, sans build (lot ${{ matrix.lot }})
-        # Requêtes d'accessibilité expirées, mesure à l'échec et relance bornée,
-        # déclarée au résumé du run : scripts/tests-simulateur.sh (#50) ; les produits reçus
-        # par leur .xctestrun, jamais un build de repli (#408).
+        # Requêtes d'accessibilité expirées, mesure à l'échec, relance bornée et déclarée au résumé, test
+        # tombé rejoué une fois : scripts/tests-simulateur.sh (#50, #856) ; les produits reçus par leur
+        # .xctestrun, jamais un build de repli (#408).
         env:
+          GH_TOKEN: ${{ github.token }} # le registre des tests instables (#856)
           LOT: ${{ matrix.lot }}
           DERNIER: ${{ strategy.job-total }}
           SANS_BUILD: oui
-        run: |
-          # Les filtres du lot (#243) : un LOT_ faux est INCONNU, rien ne se joue.
-          lus=$(bash scripts/filtres-lot.sh) || exit $?
-          filtres=()
-          while IFS= read -r f; do [ -z "$f" ] || filtres+=("$f"); done <<< "$lus"
-          debut=$SECONDS
-          # `bash -e` : le statut se garde pour que la durée s'écrive aussi sur un échec.
-          statut=0
-          bash scripts/tests-simulateur.sh "${filtres[@]}" || statut=$?
-          minutes=$(( (SECONDS - debut + 59) / 60 ))
-          echo "Lot $LOT : $minutes min de tests, build reçu du job « Build des tests d'interface » (budget $BUDGET_LOT)" >> "$GITHUB_STEP_SUMMARY"
-          # Le temps HORS tests (simulateur, désinstallation, installation), plafond 10 min :
-          # signalé par une annotation d'erreur, le lot n'en devient pas rouge (#440).
-          hors=$(python3 -I scripts/hors_tests.py "$(( SECONDS - debut ))" "$LOT" \
-            .build/Resultats/tests.log .build/Resultats/relance.log) \
-            || hors="Lot $LOT : temps hors tests INCONNU — scripts/hors_tests.py en échec"
-          echo "$hors"
-          grep -v '^::' <<< "$hors" >> "$GITHUB_STEP_SUMMARY"
-          [ "$statut" = 0 ] || exit "$statut"
-          if [ "$minutes" -gt "$BUDGET_LOT" ]; then
-            echo "::error::lot $LOT : $minutes min > $BUDGET_LOT — rééquilibrer les LOT_ sur les durées mesurées (#243)"
-            exit 1
-          fi
-      # Un lot rouge garde son résultat (captures, arbre d'accessibilité à l'échec) : sans lui,
-      # un rouge que le poste ne reproduit pas (Xcode de la CI absent du poste) ne se lit pas
-      # (#455). Les données sont celles de l'API simulée, personnes inventées (#352).
+        run: bash scripts/lot-interface.sh
+      - if: always()
+        uses: ./.github/actions/consigner-instables
+      # Un lot rouge garde son résultat (captures, arbre d'accessibilité) : sinon, un rouge que le poste ne
+      # reproduit pas ne se lit pas (#455). Données de l'API simulée, personnes inventées (#352).
       - name: Résultat du lot rouge, pour le lire hors du runner
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -406,6 +402,7 @@ jobs:
         # est nommée ici en entier, scripts/verifier-ci.py le tient.
         # SaisieAffaireUITests (#807) : le défilement d'une feuille centrée, que l'iPhone n'a pas.
         env:
+          GH_TOKEN: ${{ github.token }} # le registre des tests instables (#856)
           APPAREIL: ipad
           SANS_BUILD: oui
           PARTIE: PARTIE_${{ matrix.partie }}
@@ -437,6 +434,8 @@ jobs:
           read -ra filtres <<< "${!PARTIE:-}"
           [ ${#filtres[@]} -gt 0 ] || { echo "::error::$PARTIE absente ou vide"; exit 2; }
           bash scripts/tests-simulateur.sh "${filtres[@]}"
+      - if: always()
+        uses: ./.github/actions/consigner-instables
       - if: failure() || cancelled()
         uses: ./.github/actions/alerte-rouge
 
@@ -481,10 +480,11 @@ jobs:
     # (scripts/agregat-ci.sh et son autotest). Un job ajouté à `needs` est exigé d'office, sans
     # ligne de plus ici (#288) ; scripts/verifier-ci.py refuse un job macOS absent de `needs`. Sur les PR seulement : sur main, une interface remplacée
     # dans sa file (#235) le rendrait vert sans avoir joué, ou rouge sans faute — chaque job
-    # y parle pour lui-même.
-    name: Build, tests, SwiftLint
+    # y parle pour lui-même. Un brouillon le saute (#856) : gris, sous un autre nom — sauté sous le nom exigé, il
+    # vaudrait un vert. GitHub rend le nom d'un job sauté SANS l'évaluer, d'où l'expression à la fin du nom.
+    name: Build, tests, SwiftLint${{ github.event.pull_request.draft && ', brouillon non joué' || '' }}
     needs: [detection, unitaires, montre, archive-montre, echantillons, ecran-de-hall, construire, interface]
-    if: always() && github.event_name == 'pull_request'
+    if: always() && github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

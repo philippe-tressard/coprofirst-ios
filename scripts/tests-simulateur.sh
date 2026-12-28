@@ -20,6 +20,8 @@
 #     test d'interface tombé sur une cause déclarée — la liste et le plafond font
 #     foi dans scripts/bilan_tests_ui.py (CAUSES_RELANCE, PLAFOND_TESTS). La
 #     relance se déclare au résumé et en annotation ; jamais une relance muette ;
+#     sans cause déclarée, en CI, un ou deux tests d'interface tombés se rejouent de même, seuls et une
+#     fois, et se CONSIGNENT : à la 3e chute en 14 jours, rouge (scripts/rejeu_instable.py, #856) ;
 #     un runner jamais initialisé, AUCUN test joué (scripts/demarrage_runner.py, #50), ou
 #     l'app jamais lancée, même coupé au silence (#591) : c'est le passage entier qui se
 #     rejoue, sans rebuild, simulateur redémarré — cette relance est alors la seule ;
@@ -103,6 +105,9 @@ OS_CI=$(sed -n 's/^OS_SIMULATEUR_CI=//p' outillage.env 2>/dev/null)
 [ "${GITHUB_ACTIONS:-}" != true ] || OS_SIMULATEUR=${OS_SIMULATEUR:-ci}
 A_ETEINDRE=""
 DEBUT_JOURNAL=""
+# Le jeton de la CI ne sert qu'au registre des tests instables (#856) : ni xcodebuild ni l'app n'en héritent.
+JETON_REGISTRE=${GH_TOKEN:-}
+unset GH_TOKEN
 # Le verrou du poste : prendre_verrou, rendre_verrou.
 source scripts/verrou-simulateur.sh
 # Les gestes sur le simulateur, chaque simctl borné (#658) : simctl_borne, xcode_pret…
@@ -349,7 +354,7 @@ jouer_passage() {
   [ "${PIPESTATUS[0]}" -eq 0 ] || return 2
   # Le journal du simulateur, lu depuis ce point : l'app y dira son empreinte (#328).
   DEBUT_JOURNAL=$(date '+%Y-%m-%d %H:%M:%S')
-  local debut=$SECONDS code seuls decision
+  local debut=$SECONDS code seuls decision instable=""
   # L'heure où l'échauffement (#808) s'arrête, s'il est du passage : le plafond hors tests la donne.
   TEST_RUNNER_ECHAUFFEMENT_FIN=$(python3 -I scripts/hors_tests.py --fin-echauffement "$SECONDS")
   export TEST_RUNNER_ECHAUFFEMENT_FIN
@@ -408,6 +413,12 @@ jouer_passage() {
   seuls=$(python3 -I scripts/bilan_tests_ui.py decider "$RESULTATS/resume.json" "$RESULTATS/tests.log" 2> "$RESULTATS/motif.txt")
   decision=$?
   motif=$(cat "$RESULTATS/motif.txt")
+  # Aucune cause du runner : le test tombé se rejoue seul, une fois, et se consignera (#856).
+  if [ "$decision" -eq 1 ]; then
+    seuls=$(GH_TOKEN=$JETON_REGISTRE python3 -I scripts/rejeu_instable.py decider "$RESULTATS/resume.json" 2> "$RESULTATS/rejeu.txt") \
+      && instable=oui decision=0
+    motif="$motif ; $(cat "$RESULTATS/rejeu.txt")"
+  fi
   if [ "$decision" -ne 0 ]; then
     echo "Relance : aucune — $motif" >> "$RESUME"
     return "$code"
@@ -431,7 +442,9 @@ jouer_passage() {
   motif=""
   if resumer relance relance.json \
       && motif=$(python3 -I scripts/bilan_tests_ui.py relance-verte "$RESULTATS/relance.json" "${#relance[@]}"); then
-    echo "Relance : verte ($motif). Le run passe, et cette ligne reste : la cause se suit au ticket #50." >> "$RESUME"
+    echo "Relance : verte ($motif). Le run passe, et cette ligne reste : la cause se suit (#50 ; test instable : #856)." >> "$RESUME"
+    [ -z "$instable" ] || python3 -I scripts/rejeu_instable.py consigner "$RESULTATS/resume.json" \
+      "$RESULTATS/tests.log" "$RESULTATS/tests.xcresult" || return 2
     binaire_joue "$RESULTATS/tests.log" && binaire_joue "$RESULTATS/relance.log"
     return $?
   fi

@@ -10,7 +10,8 @@
 #   BESOINS    `toJSON(needs)` de l'agrégat.
 # Vert seulement si chaque job de BESOINS hors la détection est `success`, ou `skipped` ALORS
 # QUE la détection est verte et ne l'a pas mis dans JOUER : un saut justifié par la liste lue.
-# Un brouillon n'a joué aucun test : rouge, et il le dit (#826) ; BROUILLON illisible, rouge aussi.
+# Un brouillon n'a joué aucun test. Le job s'y saute, sous un autre nom (#856) ; s'il jouait quand même,
+# rouge, et il le dit (#826) ; BROUILLON illisible, rouge aussi.
 # Tout autre saut (en cascade derrière un job rouge), une annulation, une détection rouge ou une
 # liste illisible rendent rouge — jamais vert par défaut.
 # Sortie : 0 vert, 1 rouge. `--autotest` joue des `needs` simulés.

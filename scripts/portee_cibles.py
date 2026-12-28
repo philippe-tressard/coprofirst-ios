@@ -30,8 +30,9 @@ CI à lire le Swift de TOUTES les cibles (`scripts/portee.py`) — une PR de la 
 pas sans lui ; il attend `construire`, qui le suit donc. L'archive (`archive-montre`) est le seul
 build Release de l'iPhone : elle suit l'iPhone ET la montre (#406).
 
-Une PR en BROUILLON (`BROUILLON=true` dans l'environnement) ne joue aucun job macOS (#826) :
-l'agrégat reste rouge (`scripts/agregat-ci.sh`), et tout part quand elle devient « prête ».
+Une PR en BROUILLON (`BROUILLON=true` dans l'environnement) ne joue aucun job macOS (#826) : l'agrégat
+s'y saute sous un AUTRE nom, gris, et le check requis n'est jamais rapporté (#856) — il était rouge jusqu'au
+27/12/2026 ; tout part quand elle devient « prête ».
 
 Sur `main`, chaque job parle pour lui-même : la portée ne vaut que pour les PR.
 
@@ -132,7 +133,7 @@ def cibles_de(chemin: str, lue: dict[str, list[str]]) -> set[str]:
 def jouer(chemins: list[str], lue: dict[str, list[str]], brouillon: bool = False) -> tuple[list[str], str]:
     """PURE : (jobs à jouer, motif). Défaut fermé : TOUS."""
     if brouillon:
-        return [], "PR en brouillon : aucun job macOS avant « prête », l'agrégat reste rouge (#826)"
+        return [], "PR en brouillon : aucun job macOS avant « prête », le check requis manque (#826, #856)"
     chemins = [c.strip() for c in chemins if c.strip()]
     if not chemins:
         return list(TOUS), "liste vide (push sur main, ou illisible) : tout se joue"
@@ -169,6 +170,20 @@ def ecarts(projet: str, existe) -> list[str]:
 BROUILLON = "BROUILLON: ${{ github.event.pull_request.draft == true }}"
 #: Les trois types par défaut de GitHub, qu'une liste écrite REMPLACE, et le passage à « prête ».
 TYPES = {"opened", "synchronize", "reopened", "ready_for_review"}
+#: Le check que la protection de main exige ; un brouillon ne le rapporte pas, même sauté (#856).
+REQUIS = "Build, tests, SwiftLint"
+#: Le nom de l'agrégat dans ci.yml. Joué, il s'évalue en `REQUIS` ; sauté, voir `est_l_agregat`.
+NOM_AGREGAT = REQUIS + "${{ github.event.pull_request.draft && ', brouillon non joué' || '' }}"
+AGREGAT_D_UN_BROUILLON = (
+    f"    name: {NOM_AGREGAT}\n",
+    "    if: always() && github.event_name == 'pull_request' && !github.event.pull_request.draft\n",
+)
+
+
+def est_l_agregat(nom: str) -> bool:
+    """Le nom que l'API rend pour l'agrégat. SAUTÉ (brouillon, push de main), l'expression n'est pas évaluée, et
+    GitHub la réécrit à sa façon (parenthèses ajoutées, run 52183994150) : seul son début se compare."""
+    return nom == REQUIS or nom.startswith(REQUIS + "${{")
 
 
 #: La garde d'un job macOS : la liste servie par la détection le nomme.
@@ -213,6 +228,8 @@ def ecarts_workflow(ci: str) -> list[str]:
     if "needs.detection.outputs.jouer" not in agregat:
         fautes.append("❌ ci.yml, job « ios » : l'agrégat ne lit pas la liste servie (needs.detection.outputs.jouer) — "
                       "il ne distinguerait pas un saut justifié d'un saut en cascade (#459)")
+    fautes += [f"❌ ci.yml, job « ios » : sans `{attendu.strip()}` — un brouillon serait rouge, ou sauté sous le nom "
+               "du check requis, qui vaudrait un vert (#856)" for attendu in AGREGAT_D_UN_BROUILLON if attendu not in agregat]
     if "outputs.jouer" not in lus.get("detection", "") or "scripts/portee_cibles.py" not in lus.get("detection", ""):
         fautes.append("❌ ci.yml, job « detection » : ni la sortie `jouer` ni scripts/portee_cibles.py (#459)")
     return fautes
@@ -227,7 +244,7 @@ def autotest_workflow() -> bool:
           f"    steps:\n      - env:\n          {BROUILLON}\n        run: python3 -I scripts/portee_cibles.py\n"
           + job("construire") + job("unitaires", "[detection, construire]") + job("interface", "[detection, construire]")
           + job("echantillons", "[detection, construire]") + job("archive-montre") + job("montre") + job("ecran-de-hall")
-          + f"  ios:\n    if: always()\n    steps:\n      - env:\n          {BROUILLON}\n"
+          + "  ios:\n" + "".join(AGREGAT_D_UN_BROUILLON) + f"    steps:\n      - env:\n          {BROUILLON}\n"
           + "          JOUER: ${{ needs.detection.outputs.jouer }}\n")
     ok = ecarts_workflow(ci) == []
     ok &= len(ecarts_workflow(ci.replace(garde("montre"), "needs.detection.outputs.macos == 'true'"))) == 1
@@ -238,6 +255,8 @@ def autotest_workflow() -> bool:
     ok &= len(ecarts_workflow(ci.replace(", ready_for_review", ""))) == 1          # « prête » ne lance rien
     ok &= len(ecarts_workflow(ci.replace("synchronize, ", ""))) == 1               # un type par défaut perdu
     ok &= len(ecarts_workflow(ci.replace(BROUILLON, "X: y"))) == 2                 # ni détection ni agrégat
+    ok &= len(ecarts_workflow(ci.replace(" && !github.event.pull_request.draft", ""))) == 1    # un brouillon rouge (#856)
+    ok &= len(ecarts_workflow(ci.replace("github.event.pull_request.draft && ", ""))) == 1     # sauté sous le nom requis
     ok &= ecarts_workflow("name: CI\n")[0].startswith("❓")
     return bool(ok)
 

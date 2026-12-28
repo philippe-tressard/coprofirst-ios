@@ -13,7 +13,7 @@ Ce qu'elle juge, sur le commit EXACT qui sera soumis (le `HEAD`, égal à `origi
 2. la version : `MARKETING_VERSION` et `CURRENT_PROJECT_VERSION` de `project.yml` ;
    l'étiquette `vX.Y.Z` n'est sur aucun AUTRE commit, et le build monte depuis la
    dernière version étiquetée (App Store Connect refuse un build déjà envoyé) ;
-3. la CI complète de CE commit : le run de `ci.yml` au push de `main`, ou `ci-a-la-demande.yml` lancé
+3. la CI complète de CE commit : le run de `ci.yml` au push de `main` ou de la nuit, ou `ci-a-la-demande.yml` lancé
    sur sa branche — jamais le run d'une PR, qui juge sa réunion avec `main` ; terminée, chaque job vert,
    tests d'interface compris — une CI « documentation seule » qui les a sautés ne suffit pas ;
 4. la concordance avec le contrat SERVI en production (`concordance.py --plancher`, qui
@@ -64,6 +64,7 @@ RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 import declaration_coprofirst as coprofirst  # noqa: E402  (déclarée avant d'être étiquetée, #789)
 import ecran_pliable  # noqa: E402  (l'iPhone pliable ouvert, que la CI ne joue pas, #852)
+import portee_cibles  # noqa: E402  (le nom de l'agrégat, joué ou sauté, #856)
 import trace_focus  # noqa: E402  (la trace des builds de test, refusée dans l'archive, #736)
 from generateurs import _plancher  # noqa: E402  (la version sur laquelle l'app se génère)
 OK, ROUGE, INCONNU = "✅", "❌", "❓"
@@ -101,14 +102,10 @@ def version(project_yml: str) -> tuple[str, str] | None:
     return ".".join(nombres + ["0"] * (3 - len(nombres))), build[1]
 
 
-#: Les seuls jobs qui se sautent sur un push de main : l'agrégat (`ios`), qui ne tourne
-#: que sur une PR (`if: … github.event_name == 'pull_request'`) — sur main, chaque job
-#: parle pour lui-même. Tout autre job sauté est un rouge.
-SAUTES_PERMIS = frozenset({"Build, tests, SwiftLint"})
 LOT_INTERFACE = re.compile(r"^Interface \((\d+)/(\d+)\)$")
 #: Les runs qui récupèrent le commit lui-même. Celui d'une PR porte le même `headSha`, mais construit
 #: la réunion de sa tête et de `main` : vert, il ne dit rien du commit qu'on archive (#829).
-DU_COMMIT = frozenset({"push", "workflow_dispatch"})
+DU_COMMIT = frozenset({"push", "workflow_dispatch", "schedule"})
 #: Le job de `ci-a-la-demande.yml` qui appelle ci.yml : GitHub préfixe de son nom chaque job appelé.
 APPELANT = "Complète / "
 
@@ -131,10 +128,14 @@ def juger_ci(runs: list[dict], jobs: list[dict]) -> tuple[str, str]:
         return INCONNU, f"run {dernier.get('databaseId')} pas terminé ({dernier.get('status')})"
     if dernier.get("conclusion") != "success":
         return ROUGE, f"run {dernier.get('databaseId')} : {dernier.get('conclusion')}"
-    rouges = [j["name"] for j in jobs if j.get("conclusion") != "success"
-              and not (j["name"] in SAUTES_PERMIS and j.get("conclusion") == "skipped")]
+    rouges = [j["name"] for j in jobs if j.get("conclusion") not in ("success", "skipped")]
     if rouges:
         return ROUGE, f"jobs non verts : {', '.join(rouges)} — relancer le run (gh run rerun)"
+    # L'agrégat (`ios`) ne tourne que sur une PR : sur main, chaque job parle pour lui-même, et lui seul se
+    # saute. Tout autre job sauté n'a pas joué sur ce commit : INCONNU (#856).
+    if sautes := [j["name"] for j in jobs if j.get("conclusion") == "skipped" and not portee_cibles.est_l_agregat(j["name"])]:
+        # Une fusion ne rejoue pas ce que sa PR a jugé vert (#856) ; une relance joue tout, sur ce commit.
+        return INCONNU, f"jobs pas joués sur ce commit : {', '.join(sautes)} — gh run rerun {dernier['databaseId']}"
     lots = [LOT_INTERFACE.match(j["name"]) for j in jobs]
     lots = [(int(m[1]), int(m[2])) for m in lots if m]
     if not lots:
@@ -370,14 +371,17 @@ def autotest() -> int:
     vert = {"databaseId": 1, "status": "completed", "conclusion": "success", "event": "push"}
     demande = {**vert, "databaseId": 2, "event": "workflow_dispatch"}
     appele = {"name": "Complète / Interface (1/1)", "conclusion": "success"}
-    saute = {"name": "Complète / Build, tests, SwiftLint", "conclusion": "skipped"}
+    brut = "Build, tests, SwiftLint${{ ((github.event.pull_request.draft && ', brouillon non joué') || '') }}"  # rendu par l'API
+    saute = {"name": f"Complète / {brut}", "conclusion": "skipped"}
     cas = [
         ([], [], INCONNU), ([{**vert, "status": "in_progress"}], [], INCONNU),
         ([{**vert, "conclusion": "failure"}], [], ROUGE),
         ([vert], [{"name": "Unitaires", "conclusion": "success"}], ROUGE),
         ([vert], [interface, {"name": "Unitaires", "conclusion": "failure"}], ROUGE),
-        ([vert], [interface, {"name": "Documentation seule ?", "conclusion": "skipped"}], ROUGE),
-        ([vert], [interface, {"name": "Build, tests, SwiftLint", "conclusion": "skipped"}], OK),
+        ([vert], [interface, {"name": "Documentation seule ?", "conclusion": "skipped"}], INCONNU),
+        ([{**vert, "event": "schedule"}], [interface], OK),
+        *(([vert], [interface, {"name": nom, "conclusion": "skipped"}], attendu) for nom, attendu in (
+            ("Build, tests, SwiftLint", OK), (brut, OK), ("Build, tests, SwiftLint et montre", INCONNU))),
         ([vert], [interface, {"name": "Interface (2/2)", "conclusion": "success"}], ROUGE),
         ([vert], [{"name": "Interface (1/2)", "conclusion": "success"},
                   {"name": "Interface (2/2)", "conclusion": "cancelled"}], ROUGE),

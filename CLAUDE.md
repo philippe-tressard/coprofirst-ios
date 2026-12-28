@@ -69,6 +69,8 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   (`scripts/depot_a_jour.py`, qui la prévient même quand le jeton refuse le geste, #574) ; tout job rouge sur `main` ou en passage planifié ouvre aussitôt
   un ticket « CI rouge : <workflow> » par son dernier pas (`scripts/signaler_rouge.py`, #362) ; chaque
   jour, « Santé de main » en ouvre un au-delà de 3 rouges sur 20 poussées (`scripts/sante_main.py`, #353).
+  Une fusion ne rejoue pas les jobs macOS que sa PR a jugés verts sur le même arbre (relus à l'API) ; au moindre
+  doute tout joue, comme chaque nuit et à chaque `gh run rerun <n>` (`scripts/deja_juge.py`, #856).
   **Contrepartie** : un compte rendu après chaque fusion (ce qui est
   entré, l'état de la CI de `main`, et le dire quand la fusion n'a pas eu sa CI
   verte à elle — annulée, remplacée par la suivante). Philippe oriente par la **priorité** des
@@ -102,14 +104,18 @@ affichés à chaque session. Déclencheurs du projet : `.claude/coprofirst-ios-p
   et par `scripts/controles-distants.sh` écart au plancher, logo et `reuse lint`,
   chacun sous `scripts/borne.py` : groupe de processus coupé, INCONNU à l'expiration, #293),
   le même au hook pre-commit (armé par `git config core.hooksPath .githooks`), qui joue d'abord SwiftLint à la version de la CI, INCONNU sinon (`scripts/style-avant-commit.sh`, #491), et
-  seule étape du job « Dépôt » de la CI (#241), seul juge d'une PR qui ne touche que la documentation ou
+  seule étape du job « Dépôt » de la CI (#241) ; au pre-push, les cibles que le lot touche se compilent, tests
+  compris, sous le verrou du poste (`scripts/compiler-avant-envoi.sh`, #856 : contournement tracé
+  `ENVOI_SANS_COMPILER="<raison>"`) ; le job « Dépôt » est seul juge d'une PR qui ne touche que la documentation ou
   l'outillage déclaré hors build — les jobs macOS y sont sautés (`scripts/hors_build.py`, #486) ; SwiftLint `--strict` et les juges lisent UNE liste des dossiers, `scripts/portee.py` — une cible neuve s'y déclare (#341) ;
   tests `swift test` (ClientAPI) et `bash scripts/tests-simulateur.sh` au
   simulateur — requêtes d'accessibilité expirées au résumé du run (un nouvel essai à
   15 s au moins du pas d'avant, #321), et une relance
   au plus, déclarée, sur les seules causes de `scripts/bilan_tests_ui.py`, ou du passage
   entier, simulateur redémarré, si le runner n'a pas démarré ou si l'app ne s'est jamais lancée,
-  même coupé au silence (`scripts/demarrage_runner.py`) (#50, #591) ;
+  même coupé au silence (`scripts/demarrage_runner.py`) (#50, #591) ; en CI, un ou deux tests d'interface
+  tombés sans cause du runner se rejouent seuls, une fois, et se consignent — à la 3e chute en 14 jours, le test
+  redevient bloquant et se répare (`scripts/rejeu_instable.py`, #856) ;
   un seul passage à la fois sur le poste : le verrou commun du poste d'abord
   (`verrou_poste.py`, qui exclut aussi Gradle, #255), puis celui du script (#108) ;
   le poste gardé éveillé (`caffeinate`), sa veille dite au résumé, un rouge sous veille

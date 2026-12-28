@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
-"""Neuf règles de la CI, lues dans `.github/workflows/ci.yml` — la neuvième, dans chaque workflow
+"""Dix règles de la CI, lues dans `.github/workflows/ci.yml` — la neuvième, dans chaque workflow
 et chaque action du dépôt.
 
 1. Le job « Dépôt » n'a qu'une étape `run`, et c'est `verifier-depot.sh` (#241) — outre l'alerte
@@ -52,6 +52,9 @@ ajoute SwiftLint, que le job « Unitaires » joue en CI : `style-avant-commit.sh
    action du dépôt : jamais en style compact (`- {uses: …, with: {…}}`), la forme qui servait à
    tenir un fichier sous 500 lignes sans rien y factoriser (#611, standards/02 §6).
 
+10. Une fusion épargne ce que sa PR a jugé vert sur le même arbre, la nuit joue tout, et un test
+   d'interface tombé puis passé au rejeu se consigne (`deja_juge.py`, `fautes_ci`, #856).
+
 Et chaque job de chaque workflow finit par l'alerte d'un rouge de main ou d'un passage planifié
 (`scripts/signaler_rouge.py --verifier`, #362, standards/07 §1 bis).
 
@@ -70,6 +73,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
+import deja_juge  # noqa: E402  (l'arbre déjà jugé, #856)
 import echeance_job  # noqa: E402  (l'échéance du job, écrite avant les tests, #523)
 import hors_build  # noqa: E402  (la liste « hors build » et son juge, #486)
 import portee  # noqa: E402  (la liste des dossiers, #341)
@@ -415,6 +419,9 @@ def main() -> int:
     echeance = [f"❌ {f}" for f in echeance_job.refus(WORKFLOW.read_text(encoding="utf-8"))]
     messages += echeance or ["✅ chaque job qui joue les tests écrit son échéance, sous sa limite lisible (#523)"]
     alertes += echeance
+    juges = deja_juge.fautes_ci(WORKFLOW.read_text(encoding="utf-8"), (RACINE / deja_juge.APPELANT).read_text(encoding="utf-8"))
+    messages += juges or ["✅ une fusion épargne ce que sa PR a jugé vert, la nuit joue tout, un test instable se consigne (#856)"]
+    alertes += juges
     code = 1 if code == 1 or any(m.startswith("❌") for m in alertes) else max(code, 2 if alertes else 0)
     print("\n".join(messages))
     return code
