@@ -240,6 +240,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postAuthDemandeSuppression` | `OtherDataTypes` |
 | `deleteAuthDemandeSuppression` | — |
 | `patchAuthMeOptOutTelemetrie` | `OtherDataTypes` |
+| `postAuthQuestionMesureFermer` | `OtherDataTypes` |
 | `deleteAuthMeTelemetrie` | — |
 | `postAppareils` | `DeviceID` |
 | `postAppareilsAbonnementJetonLecture` | `DeviceID` |

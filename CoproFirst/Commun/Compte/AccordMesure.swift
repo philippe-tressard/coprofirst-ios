@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// Les textes de la question de la mesure d'audience, au mot près ceux du site (`AccordMesure.svelte`,
-/// `TelemetrieRGPD.svelte`, coprofirst 4.60.1) ; l'anglais est le sien. Ne rien reformuler sans accord.
+/// `TelemetrieRGPD.svelte`, coprofirst 4.63.0) ; l'anglais est le sien. Ne rien reformuler sans accord.
 enum TextesMesure {
     static var titre: String { Langue.texte("Mesure d’audience") }
 
@@ -25,6 +25,15 @@ enum TextesMesure {
             """)
     }
 
+    /// À quoi sert un « Oui » (coprofirst#4255) : dit, sans presser.
+    static var aide: String {
+        Langue.texte(
+            """
+            Votre accord aide à voir ce qui sert vraiment et à améliorer le site. Sans ces informations, ce sera \
+            plus difficile. Vous restez libre de votre réponse.
+            """)
+    }
+
     static var note: String {
         Langue.texte(
             """
@@ -37,7 +46,6 @@ enum TextesMesure {
     static var votreReponse: String { Langue.texte("Votre réponse") }
     static var oui: String { Langue.texte("Oui, j’accepte") }
     static var non: String { Langue.texte("Non, je refuse") }
-    static var politique: String { Langue.texte("Voir la politique complète") }
 
     static func enregistree(_ accepte: Bool) -> String {
         accepte
@@ -46,9 +54,23 @@ enum TextesMesure {
     }
 }
 
-/// La question et ses deux réponses (#858) : la même à l'ouverture et au Profil. « Oui » et « Non » ont la même
-/// apparence, et rien n'est choisi d'avance : refuser doit être aussi simple qu'accepter (RGPD art. 7-3).
-struct AccordMesureView: View {
+/// Ce que la question dit : la même à l'ouverture et au Profil.
+struct TexteAccordMesure: View {
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(TextesMesure.question).accessibilityIdentifier("mesure.question")
+            Text(TextesMesure.suites)
+            Text(TextesMesure.aide).accessibilityIdentifier("mesure.aide")
+        }
+        .foregroundStyle(palette.text)
+    }
+}
+
+/// Les deux réponses (#858). « Oui » et « Non » ont la même apparence, et rien n'est choisi d'avance : refuser
+/// doit être aussi simple qu'accepter (RGPD art. 7-3).
+struct ReponsesMesureView: View {
     let installation: Installation
     /// La phrase à dire, une fois la réponse enregistrée.
     let repondu: (String) -> Void
@@ -58,9 +80,7 @@ struct AccordMesureView: View {
     @State private var erreur: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(TextesMesure.question).accessibilityIdentifier("mesure.question")
-            Text(TextesMesure.suites)
+        VStack(alignment: .leading, spacing: 8) {
             VStack(spacing: 8) {
                 reponse(true, TextesMesure.oui, "mesure.oui")
                 reponse(false, TextesMesure.non, "mesure.non")
@@ -69,7 +89,6 @@ struct AccordMesureView: View {
             .accessibilityLabel(TextesMesure.votreReponse)
             if let erreur { Text(erreur).font(.footnote).foregroundStyle(palette.danger) }
         }
-        .foregroundStyle(palette.text)
     }
 
     /// La réponse enregistrée, ou `nil` tant qu'il n'y en a pas.
@@ -107,50 +126,79 @@ struct AccordMesureView: View {
     }
 }
 
-/// La question posée à l'ouverture tant que le compte n'y a pas répondu. La fermer n'est pas répondre.
+/// La question et ses deux réponses, au Profil.
+struct AccordMesureView: View {
+    let installation: Installation
+    let repondu: (String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TexteAccordMesure()
+            ReponsesMesureView(installation: installation, repondu: repondu)
+        }
+    }
+}
+
+/// La question posée à l'ouverture quand le serveur le dit. La fermer n'est pas répondre : elle ne revient plus
+/// (coprofirst#4255). Les deux réponses restent au bas, à l'écran, pendant que le texte défile.
 private struct QuestionMesure: ViewModifier {
     let installation: Installation
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @State private var avis = AvisDuGeste()
+    /// La fenêtre est partie : la phrase qu'on lui devait ne s'attend plus.
+    @State private var partie = false
 
     private var posee: Binding<Bool> {
         Binding(
             get: { parcours.mesureAPoser(installation) },
-            set: { if !$0 { parcours.mesureFermee = installation.adresse } })
+            set: { if !$0 { parcours.fermerQuestionMesure(installation) } })
     }
 
     func body(content: Content) -> some View {
         content
-            .sheet(isPresented: posee, onDismiss: avis.feuilleFermee) {
+            .sheet(isPresented: posee, onDismiss: fermee) {
                 NavigationStack {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            AccordMesureView(installation: installation) { avis.direApresFermeture($0) }
-                            Link(
-                                TextesMesure.politique,
-                                destination: CheminDuSite.adresse(
-                                    chemin: CheminDuSite.politiqueDeConfidentialite, sur: installation.adresse)
-                            )
-                            .font(.footnote)
-                            .tint(palette.primary)
+                            TexteAccordMesure()
+                            Divider()
+                            Text(TextesDroits.titre).font(.headline).foregroundStyle(palette.text)
+                            TexteDesDroits(installation: installation)
+                                .tint(palette.primary)
                         }
                         .padding(Mise.marge)
                         .largeurDeLecture()
+                    }
+                    .safeAreaInset(edge: .bottom) {
+                        // Elle part dès la réponse notée, avant la relecture : sur un réseau lent, la phrase
+                        // arrive après elle et se dit aussitôt.
+                        ReponsesMesureView(installation: installation) {
+                            if partie { avis.dire($0) } else { avis.direApresFermeture($0) }
+                        }
+                            .padding(Mise.marge)
+                            .largeurDeLecture()
+                            .background(palette.bg)
                     }
                     .background(palette.bg)
                     .navigationTitle(TextesMesure.titre)
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Fermer") { parcours.mesureFermee = installation.adresse }
+                            Button("Fermer") { parcours.fermerQuestionMesure(installation) }
                                 .accessibilityIdentifier("mesure.fermer")
                         }
                     }
                 }
                 .presentationDragIndicator(.visible)
+                .onAppear { partie = false }
             }
             .avisEphemere(avis)
+    }
+
+    private func fermee() {
+        partie = true
+        avis.feuilleFermee()
     }
 }
 

@@ -17092,16 +17092,6 @@
         }
       }
     },
-    "Voir la politique complète" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See the full policy"
-          }
-        }
-      }
-    },
     "Voir la semaine" : {
       "localizations" : {
         "en" : {
@@ -17298,6 +17288,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Apple TV shows your alerts, the Feed and the Community, as you see them in CoproFirst. It cannot change anything, and stays active as long as it is switched on at least once a month."
+          }
+        }
+      }
+    },
+    "Votre accord aide à voir ce qui sert vraiment et à améliorer le site. Sans ces informations, ce sera plus difficile. Vous restez libre de votre réponse." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your agreement helps show what is really used and improve the site. Without this information, that will be harder. The choice is entirely yours."
           }
         }
       }

@@ -35533,6 +35533,31 @@
         ]
       }
     },
+    "/auth/question-mesure/fermer": {
+      "post": {
+        "description": "Fermer la question sans y répondre (#4255) : elle ne revient plus, rien n'est accepté.\n\nLes pages vues restent comptées sans le compte ; le choix reste ouvert au profil.",
+        "operationId": "post_auth_question_mesure_fermer",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fermer Question Mesure",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/refresh": {
       "post": {
         "operationId": "post_auth_refresh",

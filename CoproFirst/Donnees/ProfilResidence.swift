@@ -43,6 +43,9 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// coprofirst#4226, #858). `nil` : la résidence ne la pose pas (serveur plus ancien), ou profil gardé
     /// d'avant — ni question, ni réponse à montrer.
     var mesureADemander: Bool?
+    /// La fenêtre est à montrer à cette ouverture (`telemetrie_question_a_poser`, contrat 4.37.0,
+    /// coprofirst#4255). `nil` : la résidence ne le dit pas — `mesureADemander` décide.
+    var questionMesureAPoser: Bool?
     /// Le mot de passe est TEMPORAIRE (`mot_de_passe_a_changer`, contrat 2.12.0, #377) : les
     /// deux comptes initiaux d'une installation neuve. Tant qu'il tient, l'app n'ouvre que
     /// « Choisir votre mot de passe » (`MotDePasseTemporaireView`) ; `nil` vaut « non ».
@@ -78,7 +81,8 @@ extension ProfilResidence {
     init(_ moi: Components.Schemas.UserRead, corps: Data? = nil) {
         // Au-dessus du plancher. Sans réponse, le serveur sert aussi « refus » : les pages partent
         // pourtant, et il les compte sans le compte — seul un « Non » coupe l'envoi (#858).
-        let aDemander = Relecture.auDessusDuPlancher(AccordServi.self, corps: corps)?.telemetrieADemander
+        let accord = Relecture.auDessusDuPlancher(AccordServi.self, corps: corps)
+        let aDemander = accord?.telemetrieADemander
         // Le libellé du logement, composé par le serveur (contrat ≥ 1.2.0, coprofirst#2500) :
         // affiché tel quel. Un serveur plus ancien ne le sert pas — `nil`, rien ne s'affiche.
         self.init(
@@ -86,12 +90,14 @@ extension ProfilResidence {
             libelleLogement: moi.libelleLogement, accesMenu: moi.accesMenu ?? [],
             saisieAffaire: moi.saisieAffaireEffective, estModerateur: moi.estModerateur, idCompte: moi.id,
             refusMesure: aDemander == true ? false : moi.optOutTelemetrie ?? false,
-            mesureADemander: aDemander, motDePasseAChanger: moi.motDePasseAChanger ?? false,
+            mesureADemander: aDemander, questionMesureAPoser: accord?.telemetrieQuestionAPoser,
+            motDePasseAChanger: moi.motDePasseAChanger ?? false,
             passkeyAEnregistrer: moi.passkeyAEnregistrer, langue: moi.langue)
     }
 
     private struct AccordServi: Decodable, Sendable {
         let telemetrieADemander: Bool?
+        let telemetrieQuestionAPoser: Bool?
     }
 }
 
