@@ -16,4 +16,7 @@ extension VersionContrat {
 
     /// Au-dessus du plancher : la question de la mesure fermée sans réponse — servi depuis v4.63.0 (contrat 4.37.0).
     static let questionMesure = VersionContrat(4, 37, 0)
+
+    /// Au-dessus du plancher : « Plus tard » sur la question de la mesure — servi depuis v4.65.0 (contrat 4.38.0).
+    static let questionPlusTard = VersionContrat(4, 38, 0)
 }

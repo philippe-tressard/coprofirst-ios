@@ -37800,6 +37800,31 @@
         ]
       }
     },
+    "/auth/question-mesure/plus-tard": {
+      "post": {
+        "description": "« Plus tard » (#4287) : la question revient à la connexion suivante, rien ne change.",
+        "operationId": "post_auth_question_mesure_plus_tard",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reporter Question Mesure",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/refresh": {
       "post": {
         "operationId": "post_auth_refresh",

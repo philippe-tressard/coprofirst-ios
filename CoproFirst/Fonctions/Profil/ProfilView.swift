@@ -270,7 +270,7 @@ private struct SectionDroits: View {
             if parcours.ouverteAJour?.profil?.mesureADemander != nil {
                 Text(TextesMesure.titre).font(.headline).foregroundStyle(palette.text)
                 AccordMesureView(installation: installation) { phrase = $0 }
-                Text(TextesMesure.note)
+                Text(TextesMesure.note(anonyme: parcours.mesureAnonyme))
                     .font(.footnote)
                     .foregroundStyle(palette.textMuted)
             } else {
@@ -312,7 +312,7 @@ private struct SectionDroits: View {
                 modifie(neuf)
                 Task {
                     do {
-                        try await parcours.serviceProfil.refuserTelemetrie(valeur, dans: installation)
+                        try await parcours.serviceProfil.refuserTelemetrie(valeur, anonyme: false, dans: installation)
                         phrase =
                             valeur
                             ? Langue.texte("Collecte de statistiques désactivée.")

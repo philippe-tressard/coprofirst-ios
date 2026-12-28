@@ -31,6 +31,7 @@ import Foundation
 /// le jour où il y en a une ; #286, #313).
 /// `-mesure-a-demander` : le compte n'a pas répondu à la question de la mesure d'audience (#858) ;
 /// `-question-mesure oui|non` : ce que le serveur dit de la fenêtre à cette ouverture (absent : il ne le dit pas) ;
+/// `-mesure-anonyme`, `-mesure-reposee` : la question de la mesure depuis le contrat 4.38.0 (#871) ;
 /// `-delai-profil <ms>` : le compte lu en <ms> ;
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
 /// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre,
@@ -168,6 +169,7 @@ enum LancementSimule {
         simule.refuserFaceID = arguments.contains("-faceid-refuse")
         simule.profilSimule.mesureADemander = arguments.contains("-mesure-a-demander")
         simule.profilSimule.questionMesureAPoser = argument("-question-mesure", arguments).map { $0 == "oui" }
+        mesureAnonyme(arguments, simule)
         simule.ficheAbsente = arguments.contains("-fiche-absente")
         simule.delaiProfil = .milliseconds(argument("-delai-profil", arguments).flatMap(Int.init) ?? 200)
         if let lecture = argument("-hors-ligne", arguments) {
@@ -193,6 +195,17 @@ enum LancementSimule {
         default: break
         }
         profilChoisi(argument("-compte", arguments), simule)
+    }
+
+    /// `-mesure-anonyme` : la résidence compte un « Non » sans le nom (#871) ; `-mesure-reposee` : elle
+    /// repose la question à qui avait dit « Non » à l'ancien texte.
+    @MainActor
+    private static func mesureAnonyme(_ arguments: [String], _ simule: ServiceSimule) {
+        if arguments.contains("-mesure-anonyme") { simule.profilSimule.mesureMuette = false }
+        if arguments.contains("-mesure-reposee") {
+            (simule.profilSimule.refusMesure, simule.profilSimule.mesureADemander) = (true, false)
+            (simule.profilSimule.mesureMuette, simule.profilSimule.questionMesureReposee) = (true, true)
+        }
     }
 
     /// Le profil de `-compte` (voir `compteSimule`) ; sans lui, un membre du conseil.

@@ -46,6 +46,11 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// La fenêtre est à montrer à cette ouverture (`telemetrie_question_a_poser`, contrat 4.37.0,
     /// coprofirst#4255). `nil` : la résidence ne le dit pas — `mesureADemander` décide.
     var questionMesureAPoser: Bool?
+    /// Un « Non » donné à l'ancien texte : rien n'est envoyé (`telemetrie_muette`, contrat 4.38.0,
+    /// coprofirst#4287, #871). `nil` : la résidence ne compte pas sans nom — tout « Non » coupe l'envoi.
+    var mesureMuette: Bool?
+    /// La question revient, « Non » ayant changé de sens (`telemetrie_question_reposee`, contrat 4.38.0).
+    var questionMesureReposee: Bool?
     /// Le mot de passe est TEMPORAIRE (`mot_de_passe_a_changer`, contrat 2.12.0, #377) : les
     /// deux comptes initiaux d'une installation neuve. Tant qu'il tient, l'app n'ouvre que
     /// « Choisir votre mot de passe » (`MotDePasseTemporaireView`) ; `nil` vaut « non ».
@@ -97,6 +102,7 @@ extension ProfilResidence {
             saisieAffaire: moi.saisieAffaireEffective, estModerateur: moi.estModerateur, idCompte: moi.id,
             refusMesure: aDemander == true ? false : moi.optOutTelemetrie ?? false,
             mesureADemander: aDemander, questionMesureAPoser: accord?.telemetrieQuestionAPoser,
+            mesureMuette: accord?.telemetrieMuette, questionMesureReposee: accord?.telemetrieQuestionReposee,
             motDePasseAChanger: moi.motDePasseAChanger ?? false,
             passkeyAEnregistrer: moi.passkeyAEnregistrer, langue: moi.langue, moyensARevoir: moi.moyensARevoir,
             courrielSansMotDePasse: moi.sansMotDePasse == true ? moi.email : nil)
@@ -105,6 +111,8 @@ extension ProfilResidence {
     private struct AccordServi: Decodable, Sendable {
         let telemetrieADemander: Bool?
         let telemetrieQuestionAPoser: Bool?
+        let telemetrieMuette: Bool?
+        let telemetrieQuestionReposee: Bool?
     }
 }
 
@@ -125,6 +133,12 @@ extension ProfilResidence {
         if passkeyAEnregistrer == true { return .passkey }
         return nil
     }
+}
+
+extension ProfilResidence {
+    /// L'envoi des pages vues est-il coupé ? Là où la résidence compte sans nom, un « Non, anonyme » les
+    /// laisse partir et seul `mesureMuette` coupe ; ailleurs, tout refus coupe. `nil` : inconnu.
+    var mesureCoupee: Bool? { mesureMuette ?? refusMesure }
 }
 
 extension RolesUtilisateur {

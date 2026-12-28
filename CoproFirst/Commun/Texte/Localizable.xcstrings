@@ -5835,6 +5835,16 @@
         }
       }
     },
+    "C’est noté : vos visites sont comptées sans votre nom, et vos données de navigation sont effacées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noted: your visits are counted without your name, and your browsing data has been erased."
+          }
+        }
+      }
+    },
     "D'après le règlement" : {
       "localizations" : {
         "en" : {
@@ -9015,6 +9025,16 @@
         }
       }
     },
+    "La mesure d’audience change : avec « Non », vos visites sont désormais comptées de façon anonyme. Merci de répondre à nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audience measurement is changing: with “No”, your visits are now counted anonymously. Please answer again."
+          }
+        }
+      }
+    },
     "La notification lue" : {
       "localizations" : {
         "en" : {
@@ -10001,6 +10021,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Errors, display times and forms opened or sent are counted without being linked to your account, unless you refuse: nothing is then sent while you are signed in."
+          }
+        }
+      }
+    },
+    "Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errors, display times and forms opened or sent are counted without being linked to your account."
           }
         }
       }
@@ -11665,6 +11695,16 @@
         }
       }
     },
+    "Non, anonyme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, anonymously"
+          }
+        }
+      }
+    },
     "Non, je refuse" : {
       "localizations" : {
         "en" : {
@@ -12132,6 +12172,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yes"
+          }
+        }
+      }
+    },
+    "Oui, avec mon nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, with my name"
           }
         }
       }
@@ -15522,6 +15572,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If you answer “No”, nothing more is measured and what was linked to your account is erased. Nothing else changes on the site. You can change your mind at any time in your profile."
+          }
+        }
+      }
+    },
+    "Si vous répondez « Non », vos visites sont seulement comptées, sans votre nom, et ce qui était rattaché à votre compte est effacé. Vous pouvez changer d’avis dans votre profil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you answer “No”, your visits are only counted, without your name, and what was linked to your account is erased. You can change your mind in your profile."
           }
         }
       }

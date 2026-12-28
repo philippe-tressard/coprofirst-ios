@@ -59,10 +59,13 @@ extension ServiceAPI: ServiceProfil {
         try await modifier(.init(langue: langue?.rawValue ?? ""), installation)
     }
 
-    func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws {
-        let sortie = try await appeler {
-            try await client(installation.adresse).patchAuthMeOptOutTelemetrie(
-                body: .json(.init(optOutTelemetrie: refus)))
+    func refuserTelemetrie(_ refus: Bool, anonyme: Bool, dans installation: Installation) async throws {
+        // Au-dessus du plancher : `anonyme` ne part qu'avec le texte qui l'annonce.
+        let sortie = try await CorpsEnvoye.completer(avec: anonyme ? ["anonyme": true] : [:]) {
+            try await appeler {
+                try await client(installation.adresse).patchAuthMeOptOutTelemetrie(
+                    body: .json(.init(optOutTelemetrie: refus)))
+            }
         }
         switch sortie {
         case .noContent: return
@@ -74,6 +77,17 @@ extension ServiceAPI: ServiceProfil {
     func fermerQuestionMesure(_ installation: Installation) async throws {
         let sortie = try await appeler {
             try await client(installation.adresse).postAuthQuestionMesureFermer()
+        }
+        switch sortie {
+        case .noContent: return
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
+
+    func reporterQuestionMesure(_ installation: Installation) async throws {
+        let sortie = try await appeler {
+            try await client(installation.adresse).postAuthQuestionMesurePlusTard()
         }
         switch sortie {
         case .noContent: return

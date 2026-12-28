@@ -132,6 +132,7 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     var ficheAbsente = false
     /// Les « fermée sans réponse » reçues (#858), et de quoi les faire échouer.
     var fermeturesDeQuestion = 0
+    var reportsDeQuestion = 0
     var fermetureRefusee = false
     /// La lecture du compte (`-delai-profil <ms>`) : lente, comme un vrai réseau (#858).
     var delaiProfil = Duration.milliseconds(200)

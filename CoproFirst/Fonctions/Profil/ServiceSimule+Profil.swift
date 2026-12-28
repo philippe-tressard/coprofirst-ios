@@ -55,10 +55,20 @@ extension ServiceSimule: ServiceProfil {
         profilSimule.langue = langue?.rawValue ?? ""
     }
 
-    func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws {
+    func refuserTelemetrie(_ refus: Bool, anonyme: Bool, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(200))
         (profilSimule.refusMesure, profilSimule.mesureADemander) = (refus, false)
         profilSimule.questionMesureAPoser = profilSimule.questionMesureAPoser.map { _ in false }
+        // Comme le serveur : un « Non » sans `anonyme` vient de l'ancien texte, rien ne se compte.
+        profilSimule.mesureMuette = profilSimule.mesureMuette.map { _ in refus && !anonyme }
+        profilSimule.questionMesureReposee = profilSimule.questionMesureReposee.map { _ in false }
+    }
+
+    func reporterQuestionMesure(_ installation: Installation) async throws {
+        try await Task.sleep(for: .milliseconds(200))
+        reportsDeQuestion += 1
+        profilSimule.questionMesureAPoser = profilSimule.questionMesureAPoser.map { _ in false }
+        profilSimule.questionMesureReposee = profilSimule.questionMesureReposee.map { _ in false }
     }
 
     func fermerQuestionMesure(_ installation: Installation) async throws {

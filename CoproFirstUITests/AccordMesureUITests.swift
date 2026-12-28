@@ -96,6 +96,31 @@ final class AccordMesureUITests: XCTestCase {
         XCTAssertLessThan(app.elementAcces("mesure.question").frame.minY, oui.frame.minY)
     }
 
+    /// Qui avait dit « Non » avant : la question revient, peut attendre, et dit ce qui change (coprofirst#4287).
+    @MainActor
+    func testLaQuestionReposeeSeDitEtPeutAttendre() throws {
+        let app = lancer("-mesure-reposee", "-contrat", "4.38.0")
+        XCTAssertTrue(app.elementAcces("mesure.reposee").apparait())
+        XCTAssertFalse(app.elementAcces("mesure.non").isSelected)
+        let plusTard = app.elementAcces("mesure.plusTard")
+        app.toucher(plusTard)
+        XCTAssertTrue(app.elementAcces("mesure.fermer").disparait())
+    }
+
+    /// Les deux réponses restent à l'écran avec « Plus tard » dessous, au plus grand texte.
+    @MainActor
+    func testAvecPlusTardLesReponsesRestentALEcranAuPlusGrandTexte() throws {
+        let app = lancer(
+            "-mesure-a-demander", "-mesure-anonyme", "-contrat", "4.38.0",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
+        let oui = app.elementAcces("mesure.oui")
+        XCTAssertTrue(oui.apparait())
+        let ecran = app.windows.firstMatch.frame
+        for identifiant in ["mesure.oui", "mesure.non", "mesure.plusTard"] {
+            XCTAssertTrue(ecran.contains(app.elementAcces(identifiant).frame), identifiant)
+        }
+    }
+
     /// L'alerte urgente touchée mène à son dossier : la question ne passe pas devant.
     @MainActor
     func testOuverteParUneAlerteLAppVaDAbordAuDossier() throws {

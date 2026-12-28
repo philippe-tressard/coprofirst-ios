@@ -229,11 +229,78 @@ struct MomentDeLaQuestionTests {
     }
 }
 
+/// « Non, anonyme » et « Plus tard » (coprofirst#4287, contrat 4.38.0, #871).
+@MainActor
+struct MesureAnonymeTests {
+    /// La résidence 4.38.0 ouverte, son compte lu ; `muette` : un « Non » donné à l'ancien texte.
+    private func ouverte(muette: Bool = false) async throws -> (Parcours, ServiceSimule) {
+        let (parcours, service) = try parcoursOuvert(contrat: .questionPlusTard, question: !muette)
+        service.profilSimule.mesureMuette = muette
+        service.profilSimule.questionMesureReposee = muette
+        if muette {
+            (service.profilSimule.refusMesure, service.profilSimule.mesureADemander) = (true, false)
+        }
+        await parcours.rafraichirProfil()
+        return (parcours, service)
+    }
+
+    @Test func lesChampsServisSeLisentDuCorps() throws {
+        let profil = try #require(FixturesCompte.lu(FixturesCompte.mesureReposee))
+        #expect(profil.mesureMuette == true)
+        #expect(profil.questionMesureReposee == true)
+        #expect(profil.mesureCoupee == true)
+        #expect(try #require(FixturesCompte.lu(FixturesCompte.questionPasEncore)).mesureMuette == nil)
+    }
+
+    @Test func unNonAnonymeLaisseLesPagesPartir() async throws {
+        let (parcours, _) = try await ouverte()
+        try await parcours.repondreMesure(false, dans: ServiceSimule.residence)
+        #expect(parcours.ouverteAJour?.profil?.refusMesure == true)
+        parcours.audience.noter("/tickets")
+        #expect(parcours.audience.file == ["/tickets"], "le serveur la compte sans le compte")
+    }
+
+    @Test func unAncienNonCoupeJusquALaNouvelleReponse() async throws {
+        let (parcours, _) = try await ouverte(muette: true)
+        parcours.audience.noter("/tickets")
+        #expect(parcours.audience.file.isEmpty)
+        #expect(parcours.mesureAPoser(ServiceSimule.residence), "reposée, même sans `question_a_poser`")
+        try await parcours.repondreMesure(false, dans: ServiceSimule.residence)
+        #expect(parcours.ouverteAJour?.profil?.questionMesureReposee == false)
+        parcours.audience.noter("/annuaire")
+        #expect(parcours.audience.file == ["/annuaire"])
+    }
+
+    @Test func plusTardNEstNiFermerNiRepondre() async throws {
+        let (parcours, service) = try await ouverte()
+        let residence = try #require(parcours.ouverte)
+        await parcours.reporterQuestionMesure(residence)?.value
+        #expect(service.reportsDeQuestion == 1)
+        #expect(parcours.fermerQuestionMesure(residence) == nil, "la feuille qui part n'ajoute rien")
+        #expect(service.fermeturesDeQuestion == 0)
+        #expect(parcours.ouverteAJour?.profil?.mesureADemander == true)
+    }
+
+    @Test func anonymeNePartQuAvecLeTexteQuiLAnnonce() async throws {
+        let serveur = RouteGardee()
+        let service = ServiceAPI(transport: { _ in serveur })
+        try? await service.refuserTelemetrie(true, anonyme: true, dans: ServiceSimule.residence)
+        try? await service.refuserTelemetrie(true, anonyme: false, dans: ServiceSimule.residence)
+        try? await service.reporterQuestionMesure(ServiceSimule.residence)
+        #expect(serveur.corps.prefix(2) == [
+            #"{"anonyme":true,"opt_out_telemetrie":true}"#, #"{"opt_out_telemetrie":true}"#,
+        ])
+        #expect(serveur.demandes.last == "POST /auth/question-mesure/plus-tard")
+    }
+}
+
 private final class RouteGardee: ClientTransport, @unchecked Sendable {
     var demandes: [String] = []
+    var corps: [String] = []
     func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
         -> (HTTPResponse, HTTPBody?) {
         demandes.append("\(request.method.rawValue) \(request.path ?? "")")
+        if let body { corps.append(try await String(collecting: body, upTo: 1024)) }
         return (HTTPResponse(status: .noContent), nil)
     }
 }

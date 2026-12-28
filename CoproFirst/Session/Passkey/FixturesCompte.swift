@@ -51,6 +51,17 @@ enum FixturesCompte {
          "telemetrie_question_a_poser": false}
         """#
 
+    /// D'une installation 4.65.0 : « Non » dit à l'ancien texte, rien n'est compté, la question revient
+    /// (coprofirst#4287).
+    static let mesureReposee = #"""
+        {"id": 11, "prenom": "Camille", "nom": "Exemple", "email": "camille.exemple@example.com", "actif": true,
+         "nom_affiche": "Camille EXEMPLE", "nom_aide_affiche": "", "est_moderateur": true,
+         "role": "admin", "statut": "copropriétaire_résident", "cree_le": "2026-12-17T08:00:00Z",
+         "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
+         "opt_out_telemetrie": true, "telemetrie_a_demander": false, "telemetrie_question_a_poser": false,
+         "telemetrie_muette": true, "telemetrie_question_reposee": true}
+        """#
+
     /// Le compte relu par le type GÉNÉRÉ, comme le service réel.
     static func lu(_ json: String) -> ProfilResidence? {
         (try? Relecture.generee(Components.Schemas.UserRead.self, json: json))
@@ -69,12 +80,17 @@ enum FixturesCompte {
     static let auDessusMoment = AuDessusDuPlancher(
         schema: "UserRead", champs: ["telemetrie_question_a_poser"], contrat: "4.37.0")
 
+    /// Au-dessus du plancher : le « Non » compté sans nom et la question reposée (coprofirst#4287, #871).
+    static let auDessusAnonyme = AuDessusDuPlancher(
+        schema: "UserRead", champs: ["telemetrie_muette", "telemetrie_question_reposee"], contrat: "4.38.0")
+
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [
         Reponse(nom: "sansPasskey", schema: "UserRead", json: sansPasskey),
         Reponse(nom: "avecPasskey", schema: "UserRead", json: avecPasskey),
         Reponse(nom: "mesureSansReponse", schema: "UserRead", json: mesureSansReponse),
         Reponse(nom: "questionPasEncore", schema: "UserRead", json: questionPasEncore),
+        Reponse(nom: "mesureReposee", schema: "UserRead", json: mesureReposee),
     ]
 }
 #endif
