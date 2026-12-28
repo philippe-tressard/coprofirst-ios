@@ -174,10 +174,13 @@ struct FilReponses: View {
         guard !contenu.isEmpty else { return }
         envoi = true
         defer { envoi = false }
+        let ecrit = texte
+        parcours.brouillons.oublier(brouillon)
         if await gestes.publier(contenu) {
-            parcours.brouillons.oublier(brouillon)
             texte = ""
             saisie = false
+        } else {
+            parcours.brouillons.remettre(ecrit, sous: brouillon)
         }
     }
 }

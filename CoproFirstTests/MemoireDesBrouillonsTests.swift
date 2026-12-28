@@ -34,6 +34,16 @@ private func parcoursAvecBrouillon() throws -> Parcours {
         #expect(lu(parcours) == nil)
     }
 
+    @Test func unEnvoiRateRemetLaSaisieSaufSiLOnAReecrit() throws {
+        let parcours = try parcoursAvecBrouillon()
+        parcours.brouillons.oublier("reponse.annonce.21")
+        parcours.brouillons.remettre("Toujours disponible ?", sous: "reponse.annonce.21")
+        #expect(lu(parcours) == "Toujours disponible ?")
+        parcours.brouillons.noter("Autre chose", sous: "reponse.annonce.21")
+        parcours.brouillons.remettre("Toujours disponible ?", sous: "reponse.annonce.21")
+        #expect(lu(parcours) == "Autre chose")
+    }
+
     @Test func ouvrirUneAutreResidenceLOublie() throws {
         let parcours = try parcoursAvecBrouillon()
         parcours.ouvrir(ServiceSimule.demo)

@@ -26,8 +26,14 @@ final class MemoireDesBrouillons {
         cases[cle] = valeur.map(AnyHashable.init)
     }
 
-    /// Envoyé : la case se vide, même si l'écran qui envoyait a été reconstruit entre-temps.
+    /// Un envoi part : la case se vide AVANT la réponse, une page reconstruite pendant l'envoi ne
+    /// remontre pas ce qui part. Sur un échec, `remettre`.
     func oublier(_ cle: String) { cases[cle] = nil }
+
+    /// L'envoi a échoué : la saisie revient, sauf si l'on a déjà écrit autre chose à sa place.
+    func remettre<Valeur: Hashable>(_ valeur: Valeur, sous cle: String) {
+        if cases[cle] == nil { cases[cle] = AnyHashable(valeur) }
+    }
 
     func oublier() { cases = [:] }
 }
@@ -53,7 +59,7 @@ private struct BrouillonGarde<Valeur: Hashable>: ViewModifier {
 
 extension View {
     /// Garde `valeur` à travers une reconstruction de la page (#863). `cle` nomme le champ ET l'élément
-    /// (« reponse.idee.5 ») ; `vide` ne se garde pas. Après un envoi réussi : `brouillons.oublier(cle)`.
+    /// (« reponse.idee.5 ») ; `vide` ne se garde pas. À l'envoi : `brouillons.oublier(cle)`, et `remettre` sur un échec.
     func brouillonGarde<Valeur: Hashable>(_ cle: String, _ valeur: Binding<Valeur>, vide: Valeur) -> some View {
         modifier(BrouillonGarde(cle: cle, valeur: valeur, vide: vide))
     }

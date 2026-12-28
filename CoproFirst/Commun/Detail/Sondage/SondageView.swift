@@ -122,12 +122,14 @@ private struct ContenuSondage: View {
         envoi = true
         defer { envoi = false }
         let envoye = vote
+        parcours.brouillons.oublier("vote.\(sondage.id)")
         let reussi = await geste(TextesSondage.voteEnregistre) {
             try await service.voter(envoye, au: sondage.id, dans: installation)
         }
         if reussi {
-            parcours.brouillons.oublier("vote.\(sondage.id)")
             vote = VoteSondage()
+        } else {
+            parcours.brouillons.remettre(envoye, sous: "vote.\(sondage.id)")
         }
     }
 

@@ -288,13 +288,17 @@ struct DemandeModificationView: View {
     private func envoyer() async {
         envoi = true
         defer { envoi = false }
+        let ecrit = (statut: statut, batiment: batiment, motif: motif)
+        for champ in ["motif", "statut", "batiment"] { parcours.brouillons.oublier("profil.demande.\(champ)") }
         do {
             try await parcours.serviceProfil.demanderModification(
-                statut: statut, batiment: batiment, motif: motif, dans: installation)
-            for champ in ["motif", "statut", "batiment"] { parcours.brouillons.oublier("profil.demande.\(champ)") }
+                statut: ecrit.statut, batiment: ecrit.batiment, motif: ecrit.motif, dans: installation)
             phrase = (TextesAcces.demandeEnvoyee, true)
             await charger()
         } catch {
+            parcours.brouillons.remettre(ecrit.motif, sous: "profil.demande.motif")
+            parcours.brouillons.remettre(ecrit.statut, sous: "profil.demande.statut")
+            parcours.brouillons.remettre(ecrit.batiment, sous: "profil.demande.batiment")
             phrase = (ErreurService.depuis(error).phrase, false)
         }
     }

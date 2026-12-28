@@ -204,12 +204,14 @@ private struct FormulaireQuestion: View {
         enCours = true
         erreur = nil
         defer { enCours = false }
+        let ecrite = question
+        parcours.brouillons.oublier("reglement.question")
         do {
-            let reponse = try await service.poser(question, dans: installation)
-            parcours.brouillons.oublier("reglement.question")
+            let reponse = try await service.poser(ecrite, dans: installation)
             question = ""
             posee(reponse)
         } catch {
+            parcours.brouillons.remettre(ecrite, sous: "reglement.question")
             self.erreur = ErreurService.depuis(error)
         }
     }
