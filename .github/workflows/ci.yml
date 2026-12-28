@@ -298,11 +298,11 @@ jobs:
       # classe neuve y tombe d'office, aucune n'est oubliée. Les classes de l'iPad seul
       # (BarreLaterale, ListeEtFiche, Carnet) restent au dernier lot, où l'iPhone les saute :
       # elles se jouent dans l'échantillon iPad (job echantillons), que verifier-ci.py tient (#350).
-      # Répartis sur la MÉDIANE de chaque test, ramenée à un runner moyen, lue dans les journaux de
-      # trois runs verts du 25/12/2026 et du run 51962577233 (26/12/2026) ; les classes et les tests
-      # venus ensuite (#747, #832) comptent leur durée au poste × 2,25. Huit lots depuis la PR 833 :
-      # 32, 33, 38, 37, 32, 33, 30 et 34 min, échauffement compris. L'équilibre se juge chaque jour
-      # (scripts/equilibre_lots.py). Avant : git log -L.
+      # Répartis sur la MÉDIANE de chaque test, ramenée à un runner moyen (trois runs verts du 25/12/2026 et le
+      # 51962577233) ; une classe ou un test venu ensuite (#747, #832) compte sa durée au poste × 2,25.
+      # Huit lots depuis la PR 833, de 30 à 38 min. Le 28/12/2026, ApercusSaisieUITests (6 min) passe du 7 au 5 : le
+      # 7 durait 55 à 58 min, deux tests de plus (#873) le menaient au budget (PR 877). L'équilibre se juge
+      # chaque jour (scripts/equilibre_lots.py). Avant : git log -L.
       # Un lot ajouté = une entrée de la matrice et un LOT_ de plus (#243).
       LOT_1: >-
         AffairesUITests PlanLotsUITests EcheanceUITests LiensUITests
@@ -317,11 +317,11 @@ jobs:
         RetourUITests ProtectionUITests SuitesUITests LangueUITests ConnexionParNavigateurUITests
       LOT_5: >-
         PrestatairesUITests PrestatairesAffaireUITests SuppressionCompteUITests
-        HorsLigneUITests
+        HorsLigneUITests ApercusSaisieUITests
       LOT_6: >-
         BauxCSUITests CartesDuFilUITests SondageUITests
       LOT_7: >-
-        CadreAOngletsUITests FichesCSUITests DelegationsCSUITests EspaceCSUITests ApercusSaisieUITests
+        CadreAOngletsUITests FichesCSUITests DelegationsCSUITests EspaceCSUITests
       # Minutes de l'étape de tests : sous le plafond du job (70), pour qu'un lot qui grossit
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les tests, plus 5 à 7 min de mise en route (simulateur, app et
