@@ -56,6 +56,37 @@
         "title": "AbordeeRead",
         "type": "object"
       },
+      "AccesADire": {
+        "description": "Le site ne sait pas pour qui ce compte gère ou aide : le conseil le dit.",
+        "properties": {
+          "fin": {
+            "title": "Fin",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "lien_id": {
+            "title": "Lien Id",
+            "type": "integer"
+          },
+          "lot": {
+            "title": "Lot",
+            "type": "string"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lien_id",
+          "nom",
+          "lot"
+        ],
+        "title": "AccesADire",
+        "type": "object"
+      },
       "AccesAdminBody": {
         "description": "Ce que le conseil syndical saisit — à la création comme à la correction.\n\n⚠️ **Tous les champs sont optionnels**, y compris à la création : c'est un\n`PATCH` partiel qui les réemploie. Le seul vraiment requis à la création est\nle `code`, et c'est le geste qui l'exige, pas le schéma — un schéma qui\nrendrait `code` obligatoire empêcherait de s'en servir pour la correction.",
         "properties": {
@@ -67,6 +98,7 @@
             ]
           },
           "code": {
+            "maxLength": 500,
             "title": "Code",
             "type": [
               "string",
@@ -105,6 +137,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -139,6 +172,7 @@
             "$ref": "#/components/schemas/StatutAcces"
           },
           "ticket_numero": {
+            "maxLength": 500,
             "title": "Ticket Numero",
             "type": [
               "string",
@@ -759,6 +793,7 @@
       "AccueilArrivantBody": {
         "properties": {
           "ancien_resident": {
+            "maxLength": 500,
             "title": "Ancien Resident",
             "type": [
               "string",
@@ -771,7 +806,16 @@
             "type": "boolean"
           },
           "batiment": {
+            "maxLength": 500,
             "title": "Batiment",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nom_interphone": {
+            "maxLength": 120,
+            "title": "Nom Interphone",
             "type": [
               "string",
               "null"
@@ -822,6 +866,67 @@
         "title": "AccueilArrivantResultat",
         "type": "object"
       },
+      "AcheteurSaisi": {
+        "description": "Un compte choisi, ou un nom. Une société n'a pas de prénom.",
+        "properties": {
+          "compte_id": {
+            "title": "Compte Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "nom": {
+            "maxLength": 120,
+            "title": "Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prenom": {
+            "maxLength": 120,
+            "title": "Prenom",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "AcheteurSaisi",
+        "type": "object"
+      },
+      "AcheteurSansCompte": {
+        "description": "Noté par son nom : le conseil peut dire quel compte est le sien, ou corriger ce nom.\n`nom` s'affiche ; les deux autres sont tels que saisis.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "nom_note": {
+            "title": "Nom Note",
+            "type": "string"
+          },
+          "prenom_note": {
+            "title": "Prenom Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "nom_note"
+        ],
+        "title": "AcheteurSansCompte",
+        "type": "object"
+      },
       "AdminUserUpdate": {
         "properties": {
           "actif": {
@@ -839,6 +944,7 @@
             ]
           },
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": [
               "string",
@@ -853,6 +959,7 @@
             ]
           },
           "mot_de_passe_actuel": {
+            "maxLength": 100000,
             "title": "Mot De Passe Actuel",
             "type": [
               "string",
@@ -860,6 +967,7 @@
             ]
           },
           "nom": {
+            "maxLength": 100000,
             "title": "Nom",
             "type": [
               "string",
@@ -867,6 +975,7 @@
             ]
           },
           "nom_proprietaire": {
+            "maxLength": 100000,
             "title": "Nom Proprietaire",
             "type": [
               "string",
@@ -874,6 +983,7 @@
             ]
           },
           "prenom": {
+            "maxLength": 500,
             "title": "Prenom",
             "type": [
               "string",
@@ -881,6 +991,7 @@
             ]
           },
           "societe": {
+            "maxLength": 500,
             "title": "Societe",
             "type": [
               "string",
@@ -891,6 +1002,7 @@
             "$ref": "#/components/schemas/StatutUtilisateur"
           },
           "telephone": {
+            "maxLength": 500,
             "title": "Telephone",
             "type": [
               "string",
@@ -1445,6 +1557,7 @@
         "description": "Une affaire ouverte en séance (#2084) : titre, catégorie, description.",
         "properties": {
           "categorie": {
+            "maxLength": 500,
             "title": "Categorie",
             "type": "string"
           },
@@ -1828,6 +1941,7 @@
             "type": "boolean"
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": "string"
           },
@@ -1838,6 +1952,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -1853,12 +1968,14 @@
           "public_cible": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
             "type": "array"
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           },
@@ -1912,18 +2029,21 @@
           },
           "format_demande": {
             "default": "auto",
+            "maxLength": 100000,
             "title": "Format Demande",
             "type": "string"
           },
           "images": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Images",
             "type": "array"
           },
           "message": {
+            "maxLength": 100000,
             "title": "Message",
             "type": "string"
           },
@@ -1934,12 +2054,14 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
             "type": "array"
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           }
@@ -2327,6 +2449,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -2342,6 +2465,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -2359,6 +2483,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
@@ -2371,6 +2496,7 @@
             "$ref": "#/components/schemas/StatutAnnonce"
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": [
               "string",
@@ -2601,6 +2727,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "maxItems": 64,
@@ -2609,6 +2736,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "maxItems": 64,
@@ -2630,6 +2758,102 @@
           }
         },
         "title": "ApercuLectureEntree",
+        "type": "object"
+      },
+      "ApercuVente": {
+        "description": "Ce que la vente va faire. `pret` : tout est répondu et rien ne l'empêche.",
+        "properties": {
+          "a_reprendre": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "A Reprendre",
+            "type": "array"
+          },
+          "acces_a_dire": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AccesADire"
+            },
+            "title": "Acces A Dire",
+            "type": "array"
+          },
+          "avertissements": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Avertissements",
+            "type": "array"
+          },
+          "badges_ailleurs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BadgeAilleurs"
+            },
+            "title": "Badges Ailleurs",
+            "type": "array"
+          },
+          "blocages": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocages",
+            "type": "array"
+          },
+          "changements": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Changements",
+            "type": "array"
+          },
+          "demander_bailleur": {
+            "default": false,
+            "title": "Demander Bailleur",
+            "type": "boolean"
+          },
+          "empreinte": {
+            "title": "Empreinte",
+            "type": "string"
+          },
+          "inchange": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Inchange",
+            "type": "array"
+          },
+          "pret": {
+            "title": "Pret",
+            "type": "boolean"
+          },
+          "prevenus": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Prevenus",
+            "type": "array"
+          },
+          "vendeurs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VendeurApercu"
+            },
+            "title": "Vendeurs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pret",
+          "empreinte"
+        ],
+        "title": "ApercuVente",
         "type": "object"
       },
       "AppairageConfirme": {
@@ -2660,6 +2884,7 @@
         "description": "Ce que l'application envoie — rien d'autre n'est admis. La plateforme et le jeton\nse jugent ensemble (`JetonDePlateforme`, #2789).",
         "properties": {
           "abonnement": {
+            "maxLength": 100000,
             "pattern": "^[A-Za-z0-9_-]{16,64}$",
             "title": "Abonnement",
             "type": "string"
@@ -2827,6 +3052,7 @@
             ]
           },
           "locataire_email": {
+            "maxLength": 500,
             "title": "Locataire Email",
             "type": [
               "string",
@@ -2841,6 +3067,7 @@
             ]
           },
           "locataire_nom": {
+            "maxLength": 500,
             "title": "Locataire Nom",
             "type": [
               "string",
@@ -2848,6 +3075,7 @@
             ]
           },
           "locataire_prenom": {
+            "maxLength": 500,
             "title": "Locataire Prenom",
             "type": [
               "string",
@@ -2855,6 +3083,7 @@
             ]
           },
           "locataire_telephone": {
+            "maxLength": 500,
             "title": "Locataire Telephone",
             "type": [
               "string",
@@ -2870,6 +3099,7 @@
             "type": "array"
           },
           "notes": {
+            "maxLength": 100000,
             "title": "Notes",
             "type": [
               "string",
@@ -3373,6 +3603,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": "string"
           },
@@ -3381,6 +3612,7 @@
             "type": "integer"
           },
           "remarque": {
+            "maxLength": 100000,
             "title": "Remarque",
             "type": [
               "string",
@@ -3388,6 +3620,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           }
@@ -3553,6 +3786,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -3567,6 +3801,7 @@
             ]
           },
           "remarque": {
+            "maxLength": 100000,
             "title": "Remarque",
             "type": [
               "string",
@@ -3574,6 +3809,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": [
               "string",
@@ -3582,6 +3818,53 @@
           }
         },
         "title": "AvisUpdate",
+        "type": "object"
+      },
+      "BadgeAilleurs": {
+        "description": "À lui, mais pas d'un lot vendu : le conseil dit s'il l'a rendu.",
+        "properties": {
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "objet_id": {
+            "title": "Objet Id",
+            "type": "integer"
+          },
+          "rendu": {
+            "title": "Rendu",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "type_acces": {
+            "anyOf": [
+              {
+                "enum": [
+                  "vigik",
+                  "telecommande"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Type Acces"
+          },
+          "vendeur": {
+            "title": "Vendeur",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type_acces",
+          "objet_id",
+          "libelle",
+          "vendeur"
+        ],
+        "title": "BadgeAilleurs",
         "type": "object"
       },
       "BadgeDeclare": {
@@ -3830,6 +4113,7 @@
             ]
           },
           "locataire_email": {
+            "maxLength": 500,
             "title": "Locataire Email",
             "type": [
               "string",
@@ -3844,6 +4128,7 @@
             ]
           },
           "locataire_nom": {
+            "maxLength": 500,
             "title": "Locataire Nom",
             "type": [
               "string",
@@ -3851,6 +4136,7 @@
             ]
           },
           "locataire_prenom": {
+            "maxLength": 500,
             "title": "Locataire Prenom",
             "type": [
               "string",
@@ -3858,6 +4144,7 @@
             ]
           },
           "locataire_telephone": {
+            "maxLength": 500,
             "title": "Locataire Telephone",
             "type": [
               "string",
@@ -3872,6 +4159,7 @@
             "type": "array"
           },
           "notes": {
+            "maxLength": 100000,
             "title": "Notes",
             "type": [
               "string",
@@ -4537,6 +4825,7 @@
             ]
           },
           "locataire_email": {
+            "maxLength": 500,
             "title": "Locataire Email",
             "type": [
               "string",
@@ -4551,6 +4840,7 @@
             ]
           },
           "locataire_nom": {
+            "maxLength": 500,
             "title": "Locataire Nom",
             "type": [
               "string",
@@ -4558,6 +4848,7 @@
             ]
           },
           "locataire_prenom": {
+            "maxLength": 500,
             "title": "Locataire Prenom",
             "type": [
               "string",
@@ -4565,6 +4856,7 @@
             ]
           },
           "locataire_telephone": {
+            "maxLength": 500,
             "title": "Locataire Telephone",
             "type": [
               "string",
@@ -4572,6 +4864,7 @@
             ]
           },
           "notes": {
+            "maxLength": 100000,
             "title": "Notes",
             "type": [
               "string",
@@ -4814,6 +5107,7 @@
             ]
           },
           "erreur": {
+            "maxLength": 100000,
             "title": "Erreur",
             "type": [
               "string",
@@ -4821,10 +5115,12 @@
             ]
           },
           "noeud": {
+            "maxLength": 500,
             "title": "Noeud",
             "type": "string"
           },
           "tache": {
+            "maxLength": 500,
             "title": "Tache",
             "type": "string"
           }
@@ -5064,6 +5360,7 @@
       "Body_post_diagnostics_types_type_id_rapports": {
         "properties": {
           "date_rapport": {
+            "maxLength": 500,
             "title": "Date Rapport",
             "type": [
               "string",
@@ -5077,6 +5374,7 @@
             "type": "string"
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           }
@@ -5105,6 +5403,7 @@
             ]
           },
           "batiments_ids_json": {
+            "maxLength": 100000,
             "title": "Batiments Ids Json",
             "type": [
               "string",
@@ -5126,6 +5425,7 @@
             ]
           },
           "date_ag": {
+            "maxLength": 500,
             "title": "Date Ag",
             "type": [
               "string",
@@ -5133,6 +5433,7 @@
             ]
           },
           "date_document": {
+            "maxLength": 500,
             "title": "Date Document",
             "type": [
               "string",
@@ -5141,6 +5442,7 @@
           },
           "description": {
             "default": "",
+            "maxLength": 100000,
             "title": "Description",
             "type": "string"
           },
@@ -5180,10 +5482,12 @@
           },
           "perimetre": {
             "default": "résidence",
+            "maxLength": 500,
             "title": "Perimetre",
             "type": "string"
           },
           "perimetre_cible": {
+            "maxLength": 100000,
             "title": "Perimetre Cible",
             "type": [
               "string",
@@ -5205,6 +5509,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           }
@@ -5326,12 +5631,14 @@
           },
           "format_demande": {
             "default": "auto",
+            "maxLength": 100000,
             "title": "Format Demande",
             "type": "string"
           },
           "images": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Images",
@@ -5339,6 +5646,7 @@
           },
           "message": {
             "default": "",
+            "maxLength": 100000,
             "title": "Message",
             "type": "string"
           },
@@ -5349,6 +5657,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -5366,6 +5675,7 @@
           },
           "titre": {
             "default": "",
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           }
@@ -5378,16 +5688,19 @@
         "properties": {
           "categorie": {
             "default": "",
+            "maxLength": 500,
             "title": "Categorie",
             "type": "string"
           },
           "commentaire": {
             "default": "",
+            "maxLength": 100000,
             "title": "Commentaire",
             "type": "string"
           },
           "description": {
             "default": "",
+            "maxLength": 100000,
             "title": "Description",
             "type": "string"
           },
@@ -5409,6 +5722,7 @@
           "fichiers_urls": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Fichiers Urls",
@@ -5421,6 +5735,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -5432,6 +5747,7 @@
           "photos_urls": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Photos Urls",
@@ -5439,6 +5755,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
@@ -5461,6 +5778,7 @@
           },
           "titre": {
             "default": "",
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           },
@@ -5889,10 +6207,12 @@
       "ChangePasswordBody": {
         "properties": {
           "mot_de_passe_actuel": {
+            "maxLength": 100000,
             "title": "Mot De Passe Actuel",
             "type": "string"
           },
           "nouveau_mot_de_passe": {
+            "maxLength": 100000,
             "title": "Nouveau Mot De Passe",
             "type": "string"
           }
@@ -5979,6 +6299,7 @@
       "ChoixPalette": {
         "properties": {
           "palette": {
+            "maxLength": 500,
             "title": "Palette",
             "type": "string"
           }
@@ -5993,6 +6314,7 @@
         "properties": {
           "parcelles": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "maxItems": 5,
@@ -6134,6 +6456,7 @@
             ]
           },
           "libelle_syndic": {
+            "maxLength": 500,
             "title": "Libelle Syndic",
             "type": [
               "string",
@@ -6153,6 +6476,7 @@
             "type": "string"
           },
           "code_verifier": {
+            "maxLength": 100000,
             "pattern": "^[A-Za-z0-9._~-]{43,128}$",
             "title": "Code Verifier",
             "type": "string"
@@ -6163,6 +6487,29 @@
           "code_verifier"
         ],
         "title": "CodeAEchanger",
+        "type": "object"
+      },
+      "CodeRemis": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "emetteur": {
+            "title": "Emetteur",
+            "type": "string"
+          },
+          "retour": {
+            "title": "Retour",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "emetteur",
+          "retour"
+        ],
+        "title": "CodeRemis",
         "type": "object"
       },
       "ColonneDeLot": {
@@ -6214,6 +6561,7 @@
             "type": "integer"
           },
           "motif": {
+            "maxLength": 100000,
             "title": "Motif",
             "type": [
               "string",
@@ -6226,6 +6574,7 @@
             "type": "integer"
           },
           "type": {
+            "maxLength": 100000,
             "title": "Type",
             "type": "string"
           }
@@ -6388,18 +6737,21 @@
       "CommandeAction": {
         "properties": {
           "action": {
+            "maxLength": 100000,
             "title": "Action",
             "type": "string"
           },
           "codes": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Codes",
             "type": "array"
           },
           "motif_refus": {
+            "maxLength": 100000,
             "title": "Motif Refus",
             "type": [
               "string",
@@ -6479,6 +6831,7 @@
       "CommentaireBody": {
         "properties": {
           "contenu": {
+            "maxLength": 100000,
             "title": "Contenu",
             "type": "string"
           }
@@ -6543,6 +6896,7 @@
             ]
           },
           "ag_date": {
+            "maxLength": 500,
             "title": "Ag Date",
             "type": [
               "string",
@@ -6558,6 +6912,7 @@
             "type": "array"
           },
           "whatsapp_url": {
+            "maxLength": 100000,
             "title": "Whatsapp Url",
             "type": [
               "string",
@@ -6607,10 +6962,12 @@
       "CompteAction": {
         "properties": {
           "action": {
+            "maxLength": 100000,
             "title": "Action",
             "type": "string"
           },
           "motif": {
+            "maxLength": 100000,
             "title": "Motif",
             "type": [
               "string",
@@ -6847,6 +7204,58 @@
         "title": "CompteFiche",
         "type": "object"
       },
+      "CompteRacine": {
+        "description": "Des nombres et des noms de colonnes — jamais un nom de fichier.",
+        "properties": {
+          "cites": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Cites",
+            "type": "object"
+          },
+          "en_echec": {
+            "title": "En Echec",
+            "type": "integer"
+          },
+          "fichiers": {
+            "title": "Fichiers",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "retirables": {
+            "title": "Retirables",
+            "type": "integer"
+          },
+          "retires": {
+            "title": "Retires",
+            "type": "integer"
+          },
+          "sans_jumeau": {
+            "title": "Sans Jumeau",
+            "type": "integer"
+          },
+          "valeurs_illisibles": {
+            "title": "Valeurs Illisibles",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "fichiers",
+          "retirables",
+          "retires",
+          "sans_jumeau",
+          "cites",
+          "en_echec",
+          "valeurs_illisibles"
+        ],
+        "title": "CompteRacine",
+        "type": "object"
+      },
       "CompteRenduRead": {
         "properties": {
           "abordees": {
@@ -6925,6 +7334,7 @@
       "CompteurConfigCreate": {
         "properties": {
           "label": {
+            "maxLength": 500,
             "title": "Label",
             "type": "string"
           },
@@ -6941,6 +7351,7 @@
             ]
           },
           "type_compteur": {
+            "maxLength": 100000,
             "title": "Type Compteur",
             "type": "string"
           }
@@ -6995,6 +7406,7 @@
       "CompteurConfigUpdate": {
         "properties": {
           "label": {
+            "maxLength": 500,
             "title": "Label",
             "type": [
               "string",
@@ -7154,6 +7566,19 @@
           "perimetre"
         ],
         "title": "Confirmation",
+        "type": "object"
+      },
+      "ConfirmationAcheteur": {
+        "properties": {
+          "compte_id": {
+            "title": "Compte Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "compte_id"
+        ],
+        "title": "ConfirmationAcheteur",
         "type": "object"
       },
       "ConseilEnregistre": {
@@ -7829,6 +8254,7 @@
             ]
           },
           "duree_initiale_unite": {
+            "maxLength": 100000,
             "title": "Duree Initiale Unite",
             "type": [
               "string",
@@ -7843,6 +8269,7 @@
             ]
           },
           "frequence_type": {
+            "maxLength": 100000,
             "title": "Frequence Type",
             "type": [
               "string",
@@ -7857,10 +8284,12 @@
             ]
           },
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": "string"
           },
           "notes": {
+            "maxLength": 100000,
             "title": "Notes",
             "type": [
               "string",
@@ -7868,6 +8297,7 @@
             ]
           },
           "numero_contrat": {
+            "maxLength": 500,
             "title": "Numero Contrat",
             "type": [
               "string",
@@ -7876,6 +8306,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -7913,6 +8344,7 @@
           },
           "type_equipement": {
             "default": "autre",
+            "maxLength": 500,
             "title": "Type Equipement",
             "type": "string"
           }
@@ -8260,7 +8692,11 @@
         "properties": {
           "copies": {
             "additionalProperties": {
+              "maxLength": 100000,
               "type": "string"
+            },
+            "propertyNames": {
+              "maxLength": 100000
             },
             "title": "Copies",
             "type": "object"
@@ -8270,6 +8706,29 @@
           "copies"
         ],
         "title": "CopiesArchivesAffaires",
+        "type": "object"
+      },
+      "Coproprietaire": {
+        "properties": {
+          "compte_id": {
+            "title": "Compte Id",
+            "type": "integer"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "pour_autrui": {
+            "default": false,
+            "title": "Pour Autrui",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "compte_id",
+          "nom"
+        ],
+        "title": "Coproprietaire",
         "type": "object"
       },
       "CoproprieteRapport": {
@@ -8564,6 +9023,7 @@
       "CoproprieteUpdate": {
         "properties": {
           "adresse": {
+            "maxLength": 500,
             "title": "Adresse",
             "type": [
               "string",
@@ -8615,6 +9075,7 @@
             ]
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": [
               "string",
@@ -8622,6 +9083,7 @@
             ]
           },
           "numero_immatriculation": {
+            "maxLength": 500,
             "title": "Numero Immatriculation",
             "type": [
               "string",
@@ -8646,6 +9108,7 @@
             "type": "integer"
           },
           "lettre_rcp": {
+            "maxLength": 500,
             "title": "Lettre Rcp",
             "type": [
               "string",
@@ -8813,6 +9276,7 @@
             "type": "string"
           },
           "etat_cible": {
+            "maxLength": 100000,
             "title": "Etat Cible",
             "type": [
               "string",
@@ -8927,6 +9391,22 @@
         "title": "CrRead",
         "type": "object"
       },
+      "DecisionDepart": {
+        "description": "La personne peut demander pourquoi : le conseil l'écrit.",
+        "properties": {
+          "motif": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Motif",
+            "type": "string"
+          }
+        },
+        "required": [
+          "motif"
+        ],
+        "title": "DecisionDepart",
+        "type": "object"
+      },
       "DecisionLue": {
         "properties": {
           "auteur": {
@@ -8974,10 +9454,12 @@
       "DeclarerBadgeBody": {
         "properties": {
           "code": {
+            "maxLength": 500,
             "title": "Code",
             "type": "string"
           },
           "type": {
+            "maxLength": 100000,
             "title": "Type",
             "type": "string"
           }
@@ -9162,6 +9644,7 @@
             "type": "integer"
           },
           "date_fin": {
+            "maxLength": 100000,
             "title": "Date Fin",
             "type": [
               "string",
@@ -9174,6 +9657,7 @@
           },
           "motif": {
             "default": "",
+            "maxLength": 100000,
             "title": "Motif",
             "type": "string"
           }
@@ -9428,6 +9912,7 @@
       "DemandeDeDefi": {
         "properties": {
           "mot_de_passe": {
+            "maxLength": 100000,
             "title": "Mot De Passe",
             "type": "string"
           }
@@ -9452,6 +9937,21 @@
         "title": "DemandeDeDepart",
         "type": "object"
       },
+      "DemandeDeLApp": {
+        "properties": {
+          "code_challenge": {
+            "maxLength": 100000,
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "title": "Code Challenge",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code_challenge"
+        ],
+        "title": "DemandeDeLApp",
+        "type": "object"
+      },
       "DemandeDeLiaison": {
         "properties": {
           "fournisseur": {
@@ -9460,6 +9960,7 @@
             "type": "string"
           },
           "mot_de_passe": {
+            "maxLength": 100000,
             "title": "Mot De Passe",
             "type": "string"
           }
@@ -9474,10 +9975,12 @@
       "DemandeDeSecours": {
         "properties": {
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": "string"
           },
           "mot_de_passe": {
+            "maxLength": 100000,
             "title": "Mot De Passe",
             "type": "string"
           }
@@ -9525,13 +10028,18 @@
           },
           "contexte": {
             "additionalProperties": {
+              "maxLength": 100000,
               "type": "string"
             },
             "default": {},
+            "propertyNames": {
+              "maxLength": 100000
+            },
             "title": "Contexte",
             "type": "object"
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -9545,6 +10053,7 @@
             "type": "string"
           },
           "precision": {
+            "maxLength": 100000,
             "title": "Precision",
             "type": [
               "string",
@@ -9552,6 +10061,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": [
               "string",
@@ -9604,6 +10114,7 @@
           },
           "courriel": {
             "format": "email",
+            "maxLength": 100000,
             "title": "Courriel",
             "type": "string"
           },
@@ -9648,6 +10159,7 @@
             ]
           },
           "motif": {
+            "maxLength": 100000,
             "title": "Motif",
             "type": [
               "string",
@@ -9655,6 +10167,7 @@
             ]
           },
           "statut_souhaite": {
+            "maxLength": 100000,
             "title": "Statut Souhaite",
             "type": [
               "string",
@@ -9747,10 +10260,12 @@
       "DemandeProfilAction": {
         "properties": {
           "action": {
+            "maxLength": 100000,
             "title": "Action",
             "type": "string"
           },
           "motif_refus": {
+            "maxLength": 100000,
             "title": "Motif Refus",
             "type": [
               "string",
@@ -9897,6 +10412,7 @@
           },
           "services": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Services",
@@ -9928,6 +10444,7 @@
       "DemandeSuppressionCreate": {
         "properties": {
           "mot_de_passe": {
+            "maxLength": 100000,
             "minLength": 1,
             "title": "Mot De Passe",
             "type": "string"
@@ -10089,6 +10606,91 @@
         "title": "DemandeTarif",
         "type": "object"
       },
+      "DepartLu": {
+        "description": "Un compte ouvert que rien ne rattache, ou un compte fermé après un départ.",
+        "properties": {
+          "compte_id": {
+            "title": "Compte Id",
+            "type": "integer"
+          },
+          "decide_par": {
+            "title": "Decide Par",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "depart_le": {
+            "format": "date",
+            "title": "Depart Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "etat": {
+            "anyOf": [
+              {
+                "enum": [
+                  "a_prevenir",
+                  "prevenu",
+                  "non_prevenu",
+                  "garde",
+                  "ferme",
+                  "sans_depart"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Etat"
+          },
+          "ferme_le": {
+            "format": "date-time",
+            "title": "Ferme Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ferme_prevu_le": {
+            "format": "date",
+            "title": "Ferme Prevu Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motif": {
+            "title": "Motif",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nom_affiche": {
+            "title": "Nom Affiche",
+            "type": "string"
+          },
+          "prevenu_le": {
+            "format": "date-time",
+            "title": "Prevenu Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "compte_id",
+          "nom_affiche",
+          "etat"
+        ],
+        "title": "DepartLu",
+        "type": "object"
+      },
       "DepartServi": {
         "properties": {
           "adresse": {
@@ -10173,6 +10775,40 @@
           }
         },
         "title": "DerogationEntree",
+        "type": "object"
+      },
+      "Devenir": {
+        "anyOf": [
+          {
+            "enum": [
+              "parti",
+              "locataire",
+              "garde"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "Ce que devient un vendeur.",
+        "title": "Devenir"
+      },
+      "DevenirVendeur": {
+        "properties": {
+          "compte_id": {
+            "title": "Compte Id",
+            "type": "integer"
+          },
+          "devenir": {
+            "$ref": "#/components/schemas/Devenir"
+          }
+        },
+        "required": [
+          "compte_id",
+          "devenir"
+        ],
+        "title": "DevenirVendeur",
         "type": "object"
       },
       "DiagnosticAEcheance": {
@@ -10520,6 +11156,7 @@
             ]
           },
           "date_ag": {
+            "maxLength": 100000,
             "title": "Date Ag",
             "type": [
               "string",
@@ -10527,6 +11164,7 @@
             ]
           },
           "date_document": {
+            "maxLength": 100000,
             "title": "Date Document",
             "type": [
               "string",
@@ -10534,6 +11172,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -10542,6 +11181,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -10551,6 +11191,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": [
               "string",
@@ -11046,6 +11687,7 @@
       "EquipementCreate": {
         "properties": {
           "abreviation": {
+            "maxLength": 500,
             "title": "Abreviation",
             "type": [
               "string",
@@ -11058,6 +11700,7 @@
             "type": "boolean"
           },
           "code": {
+            "maxLength": 500,
             "title": "Code",
             "type": [
               "string",
@@ -11065,6 +11708,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -11073,10 +11717,12 @@
           },
           "icone": {
             "default": "wrench",
+            "maxLength": 500,
             "title": "Icone",
             "type": "string"
           },
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": "string"
           },
@@ -11088,6 +11734,7 @@
           "perimetres": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetres",
@@ -11181,6 +11828,7 @@
         "description": "Tout, sauf le code — immuable : il est enregistré dans ce qui le cite.",
         "properties": {
           "abreviation": {
+            "maxLength": 500,
             "title": "Abreviation",
             "type": [
               "string",
@@ -11195,6 +11843,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -11202,6 +11851,7 @@
             ]
           },
           "icone": {
+            "maxLength": 500,
             "title": "Icone",
             "type": [
               "string",
@@ -11209,6 +11859,7 @@
             ]
           },
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": [
               "string",
@@ -11224,6 +11875,7 @@
           },
           "perimetres": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetres",
@@ -11269,6 +11921,47 @@
           "derniere_le"
         ],
         "title": "ErreurDuTableau",
+        "type": "object"
+      },
+      "EtageCorrige": {
+        "properties": {
+          "etage": {
+            "title": "Etage",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "etage"
+        ],
+        "title": "EtageCorrige",
+        "type": "object"
+      },
+      "EtageEnregistre": {
+        "properties": {
+          "etage": {
+            "title": "Etage",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "etage_libelle": {
+            "title": "Etage Libelle",
+            "type": "string"
+          },
+          "etage_libelle_complet": {
+            "title": "Etage Libelle Complet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "etage_libelle",
+          "etage_libelle_complet"
+        ],
+        "title": "EtageEnregistre",
         "type": "object"
       },
       "EtageLotUpdate": {
@@ -11419,6 +12112,57 @@
           }
         },
         "title": "EtatDescriptifLu",
+        "type": "object"
+      },
+      "EtatImages": {
+        "description": "Où en est le nettoyage des images : des nombres par dossier, jamais un nom de fichier.",
+        "properties": {
+          "dossiers": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "title": "Dossiers",
+            "type": "object"
+          },
+          "dossiers_illisibles": {
+            "title": "Dossiers Illisibles",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partiel": {
+            "title": "Partiel",
+            "type": "boolean"
+          },
+          "statut": {
+            "title": "Statut",
+            "type": "string"
+          },
+          "total": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Total",
+            "type": "object"
+          }
+        },
+        "required": [
+          "statut",
+          "mode",
+          "dossiers",
+          "total",
+          "dossiers_illisibles",
+          "partiel"
+        ],
+        "title": "EtatImages",
         "type": "object"
       },
       "EtatInstallation": {
@@ -11865,10 +12609,12 @@
       "FaqCategoryRename": {
         "properties": {
           "new_name": {
+            "maxLength": 500,
             "title": "New Name",
             "type": "string"
           },
           "old_name": {
+            "maxLength": 500,
             "title": "Old Name",
             "type": "string"
           }
@@ -11883,6 +12629,7 @@
       "FaqItemCreate": {
         "properties": {
           "categorie": {
+            "maxLength": 500,
             "title": "Categorie",
             "type": "string"
           },
@@ -11892,10 +12639,12 @@
             "type": "integer"
           },
           "question": {
+            "maxLength": 100000,
             "title": "Question",
             "type": "string"
           },
           "reponse": {
+            "maxLength": 100000,
             "title": "Reponse",
             "type": "string"
           }
@@ -11975,6 +12724,7 @@
             ]
           },
           "categorie": {
+            "maxLength": 500,
             "title": "Categorie",
             "type": [
               "string",
@@ -11989,6 +12739,7 @@
             ]
           },
           "question": {
+            "maxLength": 100000,
             "title": "Question",
             "type": [
               "string",
@@ -11996,6 +12747,7 @@
             ]
           },
           "reponse": {
+            "maxLength": 100000,
             "title": "Reponse",
             "type": [
               "string",
@@ -12232,6 +12984,14 @@
               "$ref": "#/components/schemas/PersonneLiee"
             },
             "title": "Personnes",
+            "type": "array"
+          },
+          "ventes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VenteFiche"
+            },
+            "title": "Ventes",
             "type": "array"
           }
         },
@@ -13153,11 +13913,13 @@
             "type": "boolean"
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": "string"
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -13168,6 +13930,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
@@ -13177,6 +13940,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           }
@@ -13315,6 +14079,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -13322,6 +14087,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": [
               "string",
@@ -13886,6 +14652,7 @@
         "properties": {
           "codes": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "maxItems": 64,
@@ -13899,6 +14666,7 @@
       "LienDeSecours": {
         "properties": {
           "jeton": {
+            "maxLength": 100000,
             "title": "Jeton",
             "type": "string"
           }
@@ -14568,10 +15336,12 @@
       "LoginRequest": {
         "properties": {
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": "string"
           },
           "password": {
+            "maxLength": 100000,
             "title": "Password",
             "type": "string"
           }
@@ -14652,6 +15422,33 @@
           "peut_rendre"
         ],
         "title": "LotARendre",
+        "type": "object"
+      },
+      "LotAVendre": {
+        "description": "Un lot que la même vente peut emporter : ceux des copropriétaires de ce lot.",
+        "properties": {
+          "coproprietaires": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Coproprietaire"
+            },
+            "title": "Coproprietaires",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom_du_lot"
+        ],
+        "title": "LotAVendre",
         "type": "object"
       },
       "LotAudience": {
@@ -15060,6 +15857,7 @@
             ]
           },
           "nom_du_lot": {
+            "maxLength": 100000,
             "title": "Nom Du Lot",
             "type": "string"
           }
@@ -15732,6 +16530,7 @@
             ]
           },
           "demarche_arrivant": {
+            "maxLength": 100000,
             "title": "Demarche Arrivant",
             "type": [
               "string",
@@ -15739,6 +16538,7 @@
             ]
           },
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": [
               "string",
@@ -15753,6 +16553,7 @@
             ]
           },
           "fonction": {
+            "maxLength": 500,
             "title": "Fonction",
             "type": [
               "string",
@@ -15760,6 +16561,7 @@
             ]
           },
           "langue": {
+            "maxLength": 100000,
             "title": "Langue",
             "type": [
               "string",
@@ -15767,6 +16569,7 @@
             ]
           },
           "last_seen_actualites": {
+            "maxLength": 100000,
             "title": "Last Seen Actualites",
             "type": [
               "string",
@@ -15774,6 +16577,7 @@
             ]
           },
           "mot_de_passe_actuel": {
+            "maxLength": 100000,
             "title": "Mot De Passe Actuel",
             "type": [
               "string",
@@ -15781,6 +16585,7 @@
             ]
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": [
               "string",
@@ -15788,6 +16593,7 @@
             ]
           },
           "preferences_notifications": {
+            "maxLength": 100000,
             "title": "Preferences Notifications",
             "type": [
               "string",
@@ -15795,6 +16601,7 @@
             ]
           },
           "prenom": {
+            "maxLength": 500,
             "title": "Prenom",
             "type": [
               "string",
@@ -15809,6 +16616,7 @@
             ]
           },
           "saisie_affaire": {
+            "maxLength": 100000,
             "title": "Saisie Affaire",
             "type": [
               "string",
@@ -15816,6 +16624,7 @@
             ]
           },
           "societe": {
+            "maxLength": 500,
             "title": "Societe",
             "type": [
               "string",
@@ -15823,6 +16632,7 @@
             ]
           },
           "telephone": {
+            "maxLength": 500,
             "title": "Telephone",
             "type": [
               "string",
@@ -15855,6 +16665,7 @@
             ]
           },
           "genre": {
+            "maxLength": 500,
             "title": "Genre",
             "type": "string"
           },
@@ -15866,10 +16677,12 @@
             ]
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": "string"
           },
           "prenom": {
+            "maxLength": 500,
             "title": "Prenom",
             "type": "string"
           },
@@ -16180,6 +16993,7 @@
       "MembreSyndicIn": {
         "properties": {
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": [
               "string",
@@ -16192,6 +17006,7 @@
             "type": "boolean"
           },
           "fonction": {
+            "maxLength": 500,
             "title": "Fonction",
             "type": [
               "string",
@@ -16199,6 +17014,7 @@
             ]
           },
           "genre": {
+            "maxLength": 500,
             "title": "Genre",
             "type": "string"
           },
@@ -16210,14 +17026,17 @@
             ]
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": "string"
           },
           "prenom": {
+            "maxLength": 500,
             "title": "Prenom",
             "type": "string"
           },
           "telephone": {
+            "maxLength": 500,
             "title": "Telephone",
             "type": [
               "string",
@@ -16348,10 +17167,12 @@
             "type": "boolean"
           },
           "contenu": {
+            "maxLength": 100000,
             "title": "Contenu",
             "type": "string"
           },
           "email_externe": {
+            "maxLength": 500,
             "title": "Email Externe",
             "type": [
               "string",
@@ -16361,6 +17182,7 @@
           "fichiers_urls": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Fichiers Urls",
@@ -16422,11 +17244,13 @@
         "description": "Corriger son message (#2722) : le texte, et les pièces si on les renvoie.",
         "properties": {
           "contenu": {
+            "maxLength": 100000,
             "title": "Contenu",
             "type": "string"
           },
           "fichiers_urls": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Fichiers Urls",
@@ -16526,7 +17350,6 @@
           "plateforme",
           "cree_le",
           "expire_le",
-          "vu_le",
           "jeton"
         ],
         "title": "MontreEmise",
@@ -16566,8 +17389,7 @@
           "id",
           "plateforme",
           "cree_le",
-          "expire_le",
-          "vu_le"
+          "expire_le"
         ],
         "title": "MontreLue",
         "type": "object"
@@ -17201,6 +18023,29 @@
         "title": "NiveauSousSol",
         "type": "object"
       },
+      "NomAcheteur": {
+        "description": "`nom` vide : le nom s'efface.",
+        "properties": {
+          "nom": {
+            "maxLength": 120,
+            "title": "Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prenom": {
+            "maxLength": 120,
+            "title": "Prenom",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "NomAcheteur",
+        "type": "object"
+      },
       "NomCourant": {
         "properties": {
           "nom_courant": {
@@ -17272,6 +18117,7 @@
       "NotationCreate": {
         "properties": {
           "commentaire": {
+            "maxLength": 100000,
             "title": "Commentaire",
             "type": [
               "string",
@@ -17425,6 +18271,7 @@
       "NotationUpdate": {
         "properties": {
           "commentaire": {
+            "maxLength": 100000,
             "title": "Commentaire",
             "type": [
               "string",
@@ -17527,10 +18374,12 @@
       "ObjetCreate": {
         "properties": {
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": "string"
           },
           "notes": {
+            "maxLength": 100000,
             "title": "Notes",
             "type": [
               "string",
@@ -17543,6 +18392,7 @@
             "type": "integer"
           },
           "reference": {
+            "maxLength": 500,
             "title": "Reference",
             "type": [
               "string",
@@ -17717,6 +18567,7 @@
       "ObjetUpdate": {
         "properties": {
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": [
               "string",
@@ -17724,6 +18575,7 @@
             ]
           },
           "notes": {
+            "maxLength": 100000,
             "title": "Notes",
             "type": [
               "string",
@@ -17738,6 +18590,7 @@
             ]
           },
           "reference": {
+            "maxLength": 500,
             "title": "Reference",
             "type": [
               "string",
@@ -17832,6 +18685,7 @@
             "type": "integer"
           },
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": "string"
           }
@@ -17851,6 +18705,7 @@
             "type": "boolean"
           },
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": "string"
           },
@@ -18186,6 +19041,7 @@
         "properties": {
           "email": {
             "format": "email",
+            "maxLength": 100000,
             "title": "Email",
             "type": "string"
           },
@@ -18194,6 +19050,7 @@
             "type": "integer"
           },
           "objet": {
+            "maxLength": 500,
             "title": "Objet",
             "type": "string"
           }
@@ -18318,6 +19175,9 @@
           },
           "reponse": {
             "additionalProperties": true,
+            "propertyNames": {
+              "maxLength": 100000
+            },
             "title": "Reponse",
             "type": "object"
           }
@@ -18362,10 +19222,30 @@
         "title": "PasskeyLue",
         "type": "object"
       },
+      "PasskeyPourLApp": {
+        "properties": {
+          "reponse": {
+            "additionalProperties": true,
+            "propertyNames": {
+              "maxLength": 100000
+            },
+            "title": "Reponse",
+            "type": "object"
+          }
+        },
+        "required": [
+          "reponse"
+        ],
+        "title": "PasskeyPourLApp",
+        "type": "object"
+      },
       "PasskeyPresentee": {
         "properties": {
           "reponse": {
             "additionalProperties": true,
+            "propertyNames": {
+              "maxLength": 100000
+            },
             "title": "Reponse",
             "type": "object"
           }
@@ -18379,10 +19259,12 @@
       "PasswordResetConfirm": {
         "properties": {
           "nouveau_mot_de_passe": {
+            "maxLength": 100000,
             "title": "Nouveau Mot De Passe",
             "type": "string"
           },
           "token": {
+            "maxLength": 100000,
             "title": "Token",
             "type": "string"
           }
@@ -18397,6 +19279,7 @@
       "PasswordResetRequest": {
         "properties": {
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": "string"
           }
@@ -18417,6 +19300,7 @@
             ]
           },
           "notes_admin": {
+            "maxLength": 100000,
             "title": "Notes Admin",
             "type": [
               "string",
@@ -18455,6 +19339,7 @@
             ]
           },
           "nom_locataire": {
+            "maxLength": 500,
             "title": "Nom Locataire",
             "type": [
               "string",
@@ -18462,6 +19347,7 @@
             ]
           },
           "nom_proprietaire": {
+            "maxLength": 500,
             "title": "Nom Proprietaire",
             "type": [
               "string",
@@ -18469,6 +19355,7 @@
             ]
           },
           "notes_admin": {
+            "maxLength": 100000,
             "title": "Notes Admin",
             "type": [
               "string",
@@ -18505,6 +19392,7 @@
         "properties": {
           "parents": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Parents",
@@ -18527,11 +19415,13 @@
             ]
           },
           "code": {
+            "maxLength": 500,
             "title": "Code",
             "type": "string"
           },
           "description": {
             "default": "",
+            "maxLength": 100000,
             "title": "Description",
             "type": "string"
           },
@@ -18541,6 +19431,7 @@
             "type": "boolean"
           },
           "icone": {
+            "maxLength": 500,
             "title": "Icone",
             "type": [
               "string",
@@ -18548,10 +19439,12 @@
             ]
           },
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": "string"
           },
           "libelle_court": {
+            "maxLength": 500,
             "title": "Libelle Court",
             "type": [
               "string",
@@ -18564,6 +19457,7 @@
             "type": "integer"
           },
           "parent": {
+            "maxLength": 500,
             "title": "Parent",
             "type": [
               "string",
@@ -18597,6 +19491,7 @@
         "description": "Une des quatre flèches : `haut`, `bas`, `gauche`, `droite`.",
         "properties": {
           "sens": {
+            "maxLength": 100000,
             "title": "Sens",
             "type": "string"
           }
@@ -18646,19 +19541,23 @@
             ]
           },
           "code": {
+            "maxLength": 500,
             "title": "Code",
             "type": "string"
           },
           "description": {
             "default": "",
+            "maxLength": 100000,
             "title": "Description",
             "type": "string"
           },
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": "string"
           },
           "nouveau_batiment": {
+            "maxLength": 100000,
             "title": "Nouveau Batiment",
             "type": [
               "string",
@@ -18861,6 +19760,7 @@
         "properties": {
           "acces_fixes": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Acces Fixes",
@@ -18884,6 +19784,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -18898,6 +19799,7 @@
             ]
           },
           "icone": {
+            "maxLength": 500,
             "title": "Icone",
             "type": [
               "string",
@@ -18905,6 +19807,7 @@
             ]
           },
           "libelle": {
+            "maxLength": 500,
             "title": "Libelle",
             "type": [
               "string",
@@ -18912,6 +19815,7 @@
             ]
           },
           "libelle_court": {
+            "maxLength": 500,
             "title": "Libelle Court",
             "type": [
               "string",
@@ -18926,6 +19830,7 @@
             ]
           },
           "parent": {
+            "maxLength": 500,
             "title": "Parent",
             "type": [
               "string",
@@ -19050,6 +19955,11 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "masquee": {
+            "default": false,
+            "title": "Masquee",
+            "type": "boolean"
           },
           "nom": {
             "title": "Nom",
@@ -19316,10 +20226,12 @@
             ]
           },
           "mode": {
+            "maxLength": 500,
             "title": "Mode",
             "type": "string"
           },
           "moyen": {
+            "maxLength": 500,
             "title": "Moyen",
             "type": [
               "string",
@@ -19512,6 +20424,7 @@
             ]
           },
           "moyen": {
+            "maxLength": 500,
             "title": "Moyen",
             "type": [
               "string",
@@ -19535,6 +20448,7 @@
       "PorteEnregistree": {
         "properties": {
           "nom_du_lot": {
+            "maxLength": 100000,
             "title": "Nom Du Lot",
             "type": "string"
           },
@@ -19741,6 +20655,7 @@
             ]
           },
           "nature": {
+            "maxLength": 100000,
             "title": "Nature",
             "type": "string"
           },
@@ -19877,6 +20792,7 @@
       "PrestataireContact": {
         "properties": {
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": [
               "string",
@@ -19884,6 +20800,7 @@
             ]
           },
           "fonction": {
+            "maxLength": 500,
             "title": "Fonction",
             "type": [
               "string",
@@ -19891,6 +20808,7 @@
             ]
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": [
               "string",
@@ -19898,6 +20816,7 @@
             ]
           },
           "prenom": {
+            "maxLength": 500,
             "title": "Prenom",
             "type": [
               "string",
@@ -19905,6 +20824,7 @@
             ]
           },
           "telephone": {
+            "maxLength": 500,
             "title": "Telephone",
             "type": [
               "string",
@@ -19919,6 +20839,7 @@
         "description": "Un contact LU : son « Prénom NOM » servi (#2633). Jamais en entrée — le\ncontact saisi s'écrit tel quel dans `contacts_json`, sans champ calculé.",
         "properties": {
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": [
               "string",
@@ -19926,6 +20847,7 @@
             ]
           },
           "fonction": {
+            "maxLength": 500,
             "title": "Fonction",
             "type": [
               "string",
@@ -19933,6 +20855,7 @@
             ]
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": [
               "string",
@@ -19941,11 +20864,13 @@
           },
           "nom_affiche": {
             "description": "« Jean-Baptiste FORT » (`utils/noms.nom_affiche`) — `''`, jamais `None`.",
+            "maxLength": 100000,
             "readOnly": true,
             "title": "Nom Affiche",
             "type": "string"
           },
           "prenom": {
+            "maxLength": 500,
             "title": "Prenom",
             "type": [
               "string",
@@ -19953,6 +20878,7 @@
             ]
           },
           "telephone": {
+            "maxLength": 500,
             "title": "Telephone",
             "type": [
               "string",
@@ -19969,6 +20895,7 @@
       "PrestataireCreate": {
         "properties": {
           "adresse": {
+            "maxLength": 500,
             "title": "Adresse",
             "type": [
               "string",
@@ -19991,6 +20918,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -19998,6 +20926,7 @@
             ]
           },
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": [
               "string",
@@ -20005,14 +20934,17 @@
             ]
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": "string"
           },
           "specialite": {
+            "maxLength": 500,
             "title": "Specialite",
             "type": "string"
           },
           "telephone": {
+            "maxLength": 500,
             "title": "Telephone",
             "type": [
               "string",
@@ -20190,6 +21122,7 @@
       "PrestataireUpdate": {
         "properties": {
           "adresse": {
+            "maxLength": 500,
             "title": "Adresse",
             "type": [
               "string",
@@ -20214,6 +21147,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -20221,6 +21155,7 @@
             ]
           },
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": [
               "string",
@@ -20228,6 +21163,7 @@
             ]
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": [
               "string",
@@ -20235,6 +21171,7 @@
             ]
           },
           "specialite": {
+            "maxLength": 500,
             "title": "Specialite",
             "type": [
               "string",
@@ -20242,6 +21179,7 @@
             ]
           },
           "telephone": {
+            "maxLength": 500,
             "title": "Telephone",
             "type": [
               "string",
@@ -20770,6 +21708,7 @@
           },
           "declenchee_par": {
             "default": "cron",
+            "maxLength": 100000,
             "title": "Declenchee Par",
             "type": "string"
           },
@@ -20789,6 +21728,7 @@
             ]
           },
           "erreur": {
+            "maxLength": 100000,
             "title": "Erreur",
             "type": [
               "string",
@@ -20796,6 +21736,7 @@
             ]
           },
           "noeud": {
+            "maxLength": 500,
             "title": "Noeud",
             "type": [
               "string",
@@ -20804,16 +21745,19 @@
           },
           "portee": {
             "default": "applicative",
+            "maxLength": 100000,
             "title": "Portee",
             "type": "string"
           },
           "statut": {
             "default": "succes",
+            "maxLength": 500,
             "title": "Statut",
             "type": "string"
           },
           "tache": {
             "default": "maintenance",
+            "maxLength": 500,
             "title": "Tache",
             "type": "string"
           },
@@ -20905,6 +21849,7 @@
       "RapportUpdate": {
         "properties": {
           "date_rapport": {
+            "maxLength": 100000,
             "title": "Date Rapport",
             "type": [
               "string",
@@ -20912,6 +21857,7 @@
             ]
           },
           "synthese": {
+            "maxLength": 100000,
             "title": "Synthese",
             "type": [
               "string",
@@ -20919,6 +21865,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": [
               "string",
@@ -21144,10 +22091,12 @@
         "properties": {
           "contenu": {
             "default": "",
+            "maxLength": 100000,
             "title": "Contenu",
             "type": "string"
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           }
@@ -21213,6 +22162,7 @@
       "RegleUpdate": {
         "properties": {
           "contenu": {
+            "maxLength": 100000,
             "title": "Contenu",
             "type": [
               "string",
@@ -21227,6 +22177,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": [
               "string",
@@ -21268,6 +22219,7 @@
             ]
           },
           "note": {
+            "maxLength": 100000,
             "title": "Note",
             "type": [
               "string",
@@ -21282,6 +22234,7 @@
             ]
           },
           "type_compteur": {
+            "maxLength": 100000,
             "title": "Type Compteur",
             "type": "string"
           }
@@ -21414,6 +22367,7 @@
             ]
           },
           "note": {
+            "maxLength": 100000,
             "title": "Note",
             "type": [
               "string",
@@ -21526,6 +22480,7 @@
       "RenvoiVerificationRequest": {
         "properties": {
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": "string"
           }
@@ -21536,10 +22491,30 @@
         "title": "RenvoiVerificationRequest",
         "type": "object"
       },
+      "ReponseAcces": {
+        "description": "Pour qui gère ou aide ce compte sur le lot ? Pour le vendeur : son accès prend fin.",
+        "properties": {
+          "fin": {
+            "title": "Fin",
+            "type": "boolean"
+          },
+          "lien_id": {
+            "title": "Lien Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lien_id",
+          "fin"
+        ],
+        "title": "ReponseAcces",
+        "type": "object"
+      },
       "ReponseAvis": {
         "description": "La réponse du gestionnaire ; vide, elle se retire.",
         "properties": {
           "reponse": {
+            "maxLength": 100000,
             "title": "Reponse",
             "type": "string"
           }
@@ -21548,6 +22523,34 @@
           "reponse"
         ],
         "title": "ReponseAvis",
+        "type": "object"
+      },
+      "ReponseBadge": {
+        "description": "Un badge que le vendeur a en main et qui n'est pas celui des lots vendus.",
+        "properties": {
+          "objet_id": {
+            "title": "Objet Id",
+            "type": "integer"
+          },
+          "rendu": {
+            "title": "Rendu",
+            "type": "boolean"
+          },
+          "type_acces": {
+            "enum": [
+              "vigik",
+              "telecommande"
+            ],
+            "title": "Type Acces",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type_acces",
+          "objet_id",
+          "rendu"
+        ],
+        "title": "ReponseBadge",
         "type": "object"
       },
       "ReponseCommunauteCreeeRead": {
@@ -21681,6 +22684,7 @@
         "description": "Le corps d'une réponse — écrit deux fois jusqu'au 05/09/2026.\n\n`annonces.py` et `idees.py` le déclaraient chacun, à l'identique. Un schéma\nd'entrée recopié est une validation qui se durcit d'un seul côté.",
         "properties": {
           "contenu": {
+            "maxLength": 100000,
             "title": "Contenu",
             "type": "string"
           }
@@ -22194,6 +23198,7 @@
         "properties": {
           "ajouter": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "maxItems": 10,
@@ -22216,6 +23221,7 @@
           },
           "retirer": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "maxItems": 10,
@@ -22395,6 +23401,7 @@
       "RoleAction": {
         "properties": {
           "role": {
+            "maxLength": 100000,
             "title": "Role",
             "type": "string"
           }
@@ -22722,10 +23729,12 @@
             "type": "integer"
           },
           "cible_type": {
+            "maxLength": 100000,
             "title": "Cible Type",
             "type": "string"
           },
           "motif": {
+            "maxLength": 100000,
             "title": "Motif",
             "type": "string"
           }
@@ -22741,6 +23750,7 @@
       "SignalementResolve": {
         "properties": {
           "statut": {
+            "maxLength": 500,
             "title": "Statut",
             "type": "string"
           }
@@ -22755,6 +23765,7 @@
         "properties": {
           "raison": {
             "default": "",
+            "maxLength": 100000,
             "title": "Raison",
             "type": "string"
           }
@@ -22886,6 +23897,7 @@
         "properties": {
           "email": {
             "format": "email",
+            "maxLength": 100000,
             "title": "Email",
             "type": "string"
           }
@@ -22930,6 +23942,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -22965,6 +23978,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -22975,6 +23989,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
@@ -22984,6 +23999,7 @@
             ]
           },
           "question": {
+            "maxLength": 100000,
             "title": "Question",
             "type": "string"
           },
@@ -23247,6 +24263,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -23264,6 +24281,7 @@
             ]
           },
           "question": {
+            "maxLength": 100000,
             "title": "Question",
             "type": [
               "string",
@@ -23494,6 +24512,7 @@
       "StatutUpdate": {
         "properties": {
           "statut": {
+            "maxLength": 500,
             "title": "Statut",
             "type": "string"
           }
@@ -23670,6 +24689,7 @@
         "properties": {
           "adresse": {
             "default": "",
+            "maxLength": 500,
             "title": "Adresse",
             "type": "string"
           },
@@ -23683,10 +24703,12 @@
           },
           "nom_syndic": {
             "default": "",
+            "maxLength": 500,
             "title": "Nom Syndic",
             "type": "string"
           },
           "site_web": {
+            "maxLength": 500,
             "title": "Site Web",
             "type": [
               "string",
@@ -24215,6 +25237,25 @@
         "title": "TermeServi",
         "type": "object"
       },
+      "TexteARemettre": {
+        "description": "L'information due à un acheteur que le site ne peut pas joindre, dans les deux langues.",
+        "properties": {
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "fr": {
+            "title": "Fr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fr",
+          "en"
+        ],
+        "title": "TexteARemettre",
+        "type": "object"
+      },
       "TexteLegalServi": {
         "properties": {
           "avis": {
@@ -24319,6 +25360,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": "string"
           },
@@ -24333,6 +25375,7 @@
             "type": "boolean"
           },
           "email_externe": {
+            "maxLength": 500,
             "title": "Email Externe",
             "type": [
               "string",
@@ -24350,6 +25393,7 @@
             "type": "boolean"
           },
           "equipement": {
+            "maxLength": 100000,
             "title": "Equipement",
             "type": [
               "string",
@@ -24359,6 +25403,7 @@
           "fichiers_urls": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Fichiers Urls",
@@ -24373,6 +25418,7 @@
             ]
           },
           "frequence_type": {
+            "maxLength": 100000,
             "title": "Frequence Type",
             "type": [
               "string",
@@ -24400,6 +25446,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -24411,6 +25458,7 @@
           "photos_urls": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Photos Urls",
@@ -24435,6 +25483,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
@@ -24449,6 +25498,7 @@
             "type": "boolean"
           },
           "saisi_pour_email": {
+            "maxLength": 500,
             "title": "Saisi Pour Email",
             "type": [
               "string",
@@ -24456,6 +25506,7 @@
             ]
           },
           "saisi_pour_nom": {
+            "maxLength": 500,
             "title": "Saisi Pour Nom",
             "type": [
               "string",
@@ -24470,6 +25521,7 @@
             ]
           },
           "statut": {
+            "maxLength": 500,
             "title": "Statut",
             "type": [
               "string",
@@ -24477,6 +25529,7 @@
             ]
           },
           "suivi_actualite": {
+            "maxLength": 100000,
             "title": "Suivi Actualite",
             "type": [
               "string",
@@ -24498,6 +25551,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           },
@@ -24552,6 +25606,7 @@
             ]
           },
           "contenu": {
+            "maxLength": 100000,
             "title": "Contenu",
             "type": [
               "string",
@@ -24574,6 +25629,7 @@
             ]
           },
           "email_externe": {
+            "maxLength": 500,
             "title": "Email Externe",
             "type": [
               "string",
@@ -24609,6 +25665,7 @@
             ]
           },
           "equipement": {
+            "maxLength": 100000,
             "title": "Equipement",
             "type": [
               "string",
@@ -24618,6 +25675,7 @@
           "fichiers_urls": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Fichiers Urls",
@@ -24632,6 +25690,7 @@
             ]
           },
           "frequence_type": {
+            "maxLength": 100000,
             "title": "Frequence Type",
             "type": [
               "string",
@@ -24672,6 +25731,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -24699,6 +25759,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
@@ -24715,6 +25776,7 @@
             ]
           },
           "type": {
+            "maxLength": 100000,
             "title": "Type",
             "type": "string"
           },
@@ -24910,6 +25972,7 @@
             ]
           },
           "contenu": {
+            "maxLength": 100000,
             "title": "Contenu",
             "type": [
               "string",
@@ -24939,6 +26002,7 @@
             ]
           },
           "equipement": {
+            "maxLength": 100000,
             "title": "Equipement",
             "type": [
               "string",
@@ -24947,6 +26011,7 @@
           },
           "fichiers_urls": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Fichiers Urls",
@@ -24964,6 +26029,7 @@
             ]
           },
           "frequence_type": {
+            "maxLength": 100000,
             "title": "Frequence Type",
             "type": [
               "string",
@@ -24982,6 +26048,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -25009,6 +26076,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
@@ -25025,6 +26093,7 @@
             ]
           },
           "type": {
+            "maxLength": 100000,
             "title": "Type",
             "type": [
               "string",
@@ -25566,6 +26635,7 @@
             ]
           },
           "categorie": {
+            "maxLength": 500,
             "title": "Categorie",
             "type": [
               "string",
@@ -25605,6 +26675,7 @@
             ]
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -25633,6 +26704,7 @@
             ]
           },
           "equipement": {
+            "maxLength": 100000,
             "title": "Equipement",
             "type": [
               "string",
@@ -25641,6 +26713,7 @@
           },
           "fichiers_urls": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Fichiers Urls",
@@ -25658,6 +26731,7 @@
             ]
           },
           "frequence_type": {
+            "maxLength": 100000,
             "title": "Frequence Type",
             "type": [
               "string",
@@ -25697,6 +26771,7 @@
           },
           "perimetre_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -25707,6 +26782,7 @@
           },
           "photos_urls": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Photos Urls",
@@ -25733,6 +26809,7 @@
             ]
           },
           "priorite": {
+            "maxLength": 500,
             "title": "Priorite",
             "type": [
               "string",
@@ -25741,6 +26818,7 @@
           },
           "public_cible": {
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Public Cible",
@@ -25757,6 +26835,7 @@
             ]
           },
           "saisi_pour_email": {
+            "maxLength": 500,
             "title": "Saisi Pour Email",
             "type": [
               "string",
@@ -25764,6 +26843,7 @@
             ]
           },
           "saisi_pour_nom": {
+            "maxLength": 500,
             "title": "Saisi Pour Nom",
             "type": [
               "string",
@@ -25781,6 +26861,7 @@
             "$ref": "#/components/schemas/StatutTicket"
           },
           "suivi_actualite": {
+            "maxLength": 100000,
             "title": "Suivi Actualite",
             "type": [
               "string",
@@ -25802,6 +26883,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": [
               "string",
@@ -26068,6 +27150,9 @@
       },
       "UserCreate": {
         "properties": {
+          "arrivee": {
+            "$ref": "#/components/schemas/ArriveeSaisie"
+          },
           "batiment_id": {
             "title": "Batiment Id",
             "type": [
@@ -26080,6 +27165,7 @@
             "type": "boolean"
           },
           "email": {
+            "maxLength": 500,
             "title": "Email",
             "type": "string"
           },
@@ -26091,6 +27177,7 @@
             ]
           },
           "fonction": {
+            "maxLength": 500,
             "title": "Fonction",
             "type": [
               "string",
@@ -26101,10 +27188,12 @@
             "$ref": "#/components/schemas/IdentitePresentee"
           },
           "nom": {
+            "maxLength": 500,
             "title": "Nom",
             "type": "string"
           },
           "nom_aide": {
+            "maxLength": 500,
             "title": "Nom Aide",
             "type": [
               "string",
@@ -26112,6 +27201,7 @@
             ]
           },
           "nom_proprietaire": {
+            "maxLength": 500,
             "title": "Nom Proprietaire",
             "type": [
               "string",
@@ -26119,6 +27209,7 @@
             ]
           },
           "password": {
+            "maxLength": 100000,
             "title": "Password",
             "type": [
               "string",
@@ -26126,10 +27217,12 @@
             ]
           },
           "prenom": {
+            "maxLength": 500,
             "title": "Prenom",
             "type": "string"
           },
           "prenom_aide": {
+            "maxLength": 500,
             "title": "Prenom Aide",
             "type": [
               "string",
@@ -26137,6 +27230,7 @@
             ]
           },
           "societe": {
+            "maxLength": 500,
             "title": "Societe",
             "type": [
               "string",
@@ -26148,6 +27242,7 @@
             "default": "copropriétaire_résident"
           },
           "telephone": {
+            "maxLength": 500,
             "title": "Telephone",
             "type": [
               "string",
@@ -26166,8 +27261,16 @@
       },
       "UserLienItem": {
         "properties": {
+          "rattacher": {
+            "title": "Rattacher",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "type_lien": {
             "default": "propriétaire",
+            "maxLength": 100000,
             "title": "Type Lien",
             "type": "string"
           },
@@ -26371,7 +27474,7 @@
             "type": "integer"
           },
           "opt_out_telemetrie": {
-            "default": false,
+            "default": true,
             "title": "Opt Out Telemetrie",
             "type": "boolean"
           },
@@ -26696,7 +27799,7 @@
             "type": "integer"
           },
           "opt_out_telemetrie": {
-            "default": false,
+            "default": true,
             "title": "Opt Out Telemetrie",
             "type": "boolean"
           },
@@ -26740,6 +27843,11 @@
               "null"
             ]
           },
+          "regle_autres_batiments_mail": {
+            "default": false,
+            "title": "Regle Autres Batiments Mail",
+            "type": "boolean"
+          },
           "restreindre_a_mes_batiments": {
             "default": false,
             "title": "Restreindre A Mes Batiments",
@@ -26782,6 +27890,11 @@
           },
           "statut": {
             "$ref": "#/components/schemas/StatutUtilisateur"
+          },
+          "telemetrie_a_demander": {
+            "default": false,
+            "title": "Telemetrie A Demander",
+            "type": "boolean"
           },
           "telephone": {
             "title": "Telephone",
@@ -26982,6 +28095,291 @@
         "title": "ValidationTranscription",
         "type": "object"
       },
+      "VendeurApercu": {
+        "properties": {
+          "autres_lots": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Autres Lots",
+            "type": "array"
+          },
+          "compte_id": {
+            "title": "Compte Id",
+            "type": "integer"
+          },
+          "devenir": {
+            "$ref": "#/components/schemas/Devenir"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "sans_lot": {
+            "title": "Sans Lot",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "compte_id",
+          "nom",
+          "sans_lot",
+          "devenir"
+        ],
+        "title": "VendeurApercu",
+        "type": "object"
+      },
+      "VenteEnregistree": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "VenteEnregistree",
+        "type": "object"
+      },
+      "VenteEnregistrement": {
+        "properties": {
+          "acces": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReponseAcces"
+            },
+            "maxItems": 100,
+            "title": "Acces",
+            "type": "array"
+          },
+          "acheteurs": {
+            "items": {
+              "$ref": "#/components/schemas/AcheteurSaisi"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Acheteurs",
+            "type": "array"
+          },
+          "badges": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReponseBadge"
+            },
+            "maxItems": 100,
+            "title": "Badges",
+            "type": "array"
+          },
+          "bailleur": {
+            "minimum": 0.0,
+            "title": "Bailleur",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "date_vente": {
+            "format": "date",
+            "title": "Date Vente",
+            "type": "string"
+          },
+          "devenirs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DevenirVendeur"
+            },
+            "maxItems": 20,
+            "title": "Devenirs",
+            "type": "array"
+          },
+          "empreinte": {
+            "maxLength": 64,
+            "title": "Empreinte",
+            "type": "string"
+          },
+          "lot_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lot Ids",
+            "type": "array"
+          },
+          "vendeur_ids": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "title": "Vendeur Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lot_ids",
+          "date_vente",
+          "acheteurs",
+          "empreinte"
+        ],
+        "title": "VenteEnregistrement",
+        "type": "object"
+      },
+      "VenteFiche": {
+        "description": "Une vente sur la fiche d'un lot.",
+        "properties": {
+          "a_remettre": {
+            "$ref": "#/components/schemas/TexteARemettre"
+          },
+          "a_reprendre": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "A Reprendre",
+            "type": "array"
+          },
+          "acheteurs": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Acheteurs",
+            "type": "array"
+          },
+          "annulable": {
+            "default": false,
+            "title": "Annulable",
+            "type": "boolean"
+          },
+          "date_vente": {
+            "format": "date",
+            "title": "Date Vente",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lots": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "motif": {
+            "title": "Motif",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sans_compte": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AcheteurSansCompte"
+            },
+            "title": "Sans Compte",
+            "type": "array"
+          },
+          "vendeurs": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Vendeurs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "date_vente"
+        ],
+        "title": "VenteFiche",
+        "type": "object"
+      },
+      "VenteSaisie": {
+        "properties": {
+          "acces": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReponseAcces"
+            },
+            "maxItems": 100,
+            "title": "Acces",
+            "type": "array"
+          },
+          "acheteurs": {
+            "items": {
+              "$ref": "#/components/schemas/AcheteurSaisi"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Acheteurs",
+            "type": "array"
+          },
+          "badges": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReponseBadge"
+            },
+            "maxItems": 100,
+            "title": "Badges",
+            "type": "array"
+          },
+          "bailleur": {
+            "minimum": 0.0,
+            "title": "Bailleur",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "date_vente": {
+            "format": "date",
+            "title": "Date Vente",
+            "type": "string"
+          },
+          "devenirs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DevenirVendeur"
+            },
+            "maxItems": 20,
+            "title": "Devenirs",
+            "type": "array"
+          },
+          "lot_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Lot Ids",
+            "type": "array"
+          },
+          "vendeur_ids": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 20,
+            "title": "Vendeur Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lot_ids",
+          "date_vente",
+          "acheteurs"
+        ],
+        "title": "VenteSaisie",
+        "type": "object"
+      },
       "VerificationRestauration": {
         "properties": {
           "duree_secondes": {
@@ -27091,6 +28489,7 @@
             "type": "string"
           },
           "description": {
+            "maxLength": 100000,
             "title": "Description",
             "type": [
               "string",
@@ -27098,6 +28497,7 @@
             ]
           },
           "frequence_type": {
+            "maxLength": 100000,
             "title": "Frequence Type",
             "type": [
               "string",
@@ -27114,6 +28514,7 @@
           "perimetre_cible": {
             "default": [],
             "items": {
+              "maxLength": 100000,
               "type": "string"
             },
             "title": "Perimetre Cible",
@@ -27137,6 +28538,7 @@
             ]
           },
           "titre": {
+            "maxLength": 500,
             "title": "Titre",
             "type": "string"
           }
@@ -27215,6 +28617,7 @@
       "VoteBody": {
         "properties": {
           "commentaire": {
+            "maxLength": 100000,
             "title": "Commentaire",
             "type": [
               "string",
@@ -27226,6 +28629,7 @@
             "type": "integer"
           },
           "reponse_libre": {
+            "maxLength": 100000,
             "title": "Reponse Libre",
             "type": [
               "string",
@@ -27403,6 +28807,7 @@
       "WhatsAppScheduledUpdate": {
         "properties": {
           "cron_rule": {
+            "maxLength": 100000,
             "title": "Cron Rule",
             "type": [
               "string",
@@ -27417,6 +28822,7 @@
             ]
           },
           "label": {
+            "maxLength": 500,
             "title": "Label",
             "type": [
               "string",
@@ -27424,6 +28830,7 @@
             ]
           },
           "message": {
+            "maxLength": 100000,
             "title": "Message",
             "type": [
               "string",
@@ -27437,6 +28844,7 @@
       "WhatsAppTestPayload": {
         "properties": {
           "message": {
+            "maxLength": 100000,
             "title": "Message",
             "type": "string"
           }
@@ -27976,7 +29384,7 @@
   "info": {
     "description": "API de gestion de copropriétés",
     "title": "CoproFirst API",
-    "version": "4.19.0"
+    "version": "4.32.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -28175,7 +29583,7 @@
     },
     "/acces/admin/imports-lots": {
       "get": {
-        "description": "Les lots, pour choisir celui d'une ligne d'import — les DEUX écrans (#1194).\n\nChaque lot porte le nom de son copropriétaire tel que le **fichier des lots**\nl'écrit : c'est le seul nom qu'un lot sans compte possède, et c'est le cas\ncourant. `/copropriete/lots`, ouverte à tout résident, ne le donne pas — et\nne doit pas : ce nom ne regarde que le conseil syndical, qui voit déjà les\nfichiers du syndic.",
+        "description": "Les lots, pour choisir celui d'une ligne d'import — les DEUX écrans (#1194).\n\nChaque lot porte le nom de son copropriétaire tel que le **fichier des lots**\nl'écrit : c'est le seul nom qu'un lot sans compte possède, et c'est le cas\ncourant. Vendu depuis (#4128), le lot porte ses copropriétaires actuels.\n`/copropriete/lots`, ouverte à tout résident, ne le donne pas — et\nne doit pas : ce nom ne regarde que le conseil syndical, qui voit déjà les\nfichiers du syndic.",
         "operationId": "get_acces_admin_imports_lots",
         "responses": {
           "200": {
@@ -29180,50 +30588,6 @@
           }
         },
         "summary": "Creer Acces Admin",
-        "tags": [
-          "acces"
-        ]
-      }
-    },
-    "/acces/admin/{type_cle}/export.csv": {
-      "get": {
-        "deprecated": true,
-        "description": "Le même parc, en CSV — gardé pour le contrat des apps en circulation, dépréciée.",
-        "operationId": "get_acces_admin_type_cle_export_csv",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "type_cle",
-            "required": true,
-            "schema": {
-              "title": "Type Cle",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "text/csv": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Le fichier CSV, séparé par des points-virgules"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Exporter Parc Csv",
         "tags": [
           "acces"
         ]
@@ -30743,6 +32107,198 @@
         ]
       }
     },
+    "/admin/departs": {
+      "get": {
+        "description": "Les comptes que rien ne rattache plus à la copropriété, et ceux fermés après un départ.",
+        "operationId": "get_admin_departs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DepartLu"
+                  },
+                  "title": "Response Get Admin Departs",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister Departs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/departs/{compte_id}/fermer": {
+      "post": {
+        "operationId": "post_admin_departs_compte_id_fermer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "compte_id",
+            "required": true,
+            "schema": {
+              "title": "Compte Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDepart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DepartLu"
+                  },
+                  "title": "Response Post Admin Departs Compte Id Fermer",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fermer Maintenant",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/departs/{compte_id}/garde": {
+      "delete": {
+        "operationId": "delete_admin_departs_compte_id_garde",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "compte_id",
+            "required": true,
+            "schema": {
+              "title": "Compte Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DepartLu"
+                  },
+                  "title": "Response Delete Admin Departs Compte Id Garde",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ne Plus Garder Ouvert",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "put_admin_departs_compte_id_garde",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "compte_id",
+            "required": true,
+            "schema": {
+              "title": "Compte Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionDepart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DepartLu"
+                  },
+                  "title": "Response Put Admin Departs Compte Id Garde",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Garder Ouvert",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/emails/echecs-recents": {
       "get": {
         "description": "Combien d'e-mails ont échoué ces derniers jours, et de quels modèles.\n\n**Pourquoi cette route existe.** Le point 9 du pré-check MEP — « e-mails sans\néchec récent » — sortait `INCONNU` à *chaque* exécution : l'historique\ns'interroge in-process et exigeait une session admin, donc il fallait ouvrir\nl'écran à la main. Personne ne le faisait. Un contrôle qu'on ne fait jamais ne\nprotège rien, et celui-là garde la seule trace d'une classe de défaut qui s'est\nreproduite **trois fois** : un e-mail dont le gabarit Jinja ne se rend pas part\nen échec **sans que rien ne remonte à l'expéditeur** — l'envoi est une\n`BackgroundTask`. Le 28/07/2026, six membres du conseil syndical n'ont rien\nreçu et cela ne se voyait nulle part ailleurs.\n\n**Ce qu'elle rend, et ce qu'elle ne rend pas.** Des comptes et des codes de\nmodèles. **Jamais d'adresse ni de sujet** : ce canal est authentifié par un\nsecret partagé, pas par une session, et il n'a aucune raison de laisser sortir\nune donnée personnelle pour répondre à « combien ». C'est la même discipline\nque `dernier-rapport`, qui ne rend que des dates.\n\n`total = 0` est la réponse attendue ; toute autre valeur fait échouer le point 9.",
@@ -31962,6 +33518,94 @@
         ]
       }
     },
+    "/admin/maintenance/compte-images": {
+      "post": {
+        "description": "Les images que le retrait des métadonnées toucherait au plus, COMPTÉES (#4159).\n\nAucun paramètre : la clé partagée ne sait rien appliquer.",
+        "operationId": "post_admin_maintenance_compte_images",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-maintenance-key",
+            "required": false,
+            "schema": {
+              "title": "X-Maintenance-Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Maintenance Compte Images",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/maintenance/compte-racine": {
+      "post": {
+        "description": "Les copies à la racine, COMPTÉES pour le rapport hebdomadaire (#4142).\n\nAucun paramètre : la clé partagée ne sait rien effacer.",
+        "operationId": "post_admin_maintenance_compte_racine",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-maintenance-key",
+            "required": false,
+            "schema": {
+              "title": "X-Maintenance-Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Maintenance Compte Racine",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/maintenance/dernier-rapport": {
       "get": {
         "description": "Date du dernier rapport reçu, par nœud, pour UNE tâche.\n\n**Pourquoi cette route existe** (11/08/2026). Deux sondes indépendantes\nmesurent la maintenance hebdomadaire et se contredisaient sans que personne\nne les confronte :\n\n  - le **journal du nœud** — `check-reliability.sh` C17 y lit la ligne\n    « Garde-fou » horodatée, et savait que la maintenance avait tourné ;\n  - la **base** — l'écran d'administration n'y trouvait aucun rapport et\n    affichait « Aucun rapport reçu », en rouge, depuis des jours.\n\nLes deux disaient vrai : le script tournait, et son rapport n'arrivait pas\n(la rotation des journaux déliait son propre inode et tuait le script avant\nl'envoi — corrigé en v2.46.8). Mais aucun contrôle ne comparait les deux, si\nbien que le seul symptôme était un badge rouge illisible, qu'on pouvait aussi\nbien attribuer à une tâche qui n'avait pas tourné.\n\n`check-reliability.sh` C19 interroge donc cette route pour dire la différence\n(`standards/04-fiabilite-des-controles.md` : deux sondes indépendantes, et\nc'est leur DÉSACCORD qui porte l'information).\n\nAuthentifiée par la clé des scripts, pas par une session : le contrôle tourne\nen cron sur les nœuds, sans utilisateur. Elle ne rend que des dates\nd'exécution — aucune donnée personnelle.",
@@ -32082,6 +33726,92 @@
         ]
       }
     },
+    "/admin/maintenance/images": {
+      "get": {
+        "operationId": "get_admin_maintenance_images",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatImages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Etat Des Images",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Lance, en arrière-plan, le jugement des métadonnées des images ; les retire si `appliquer`.\n\nLe résultat se lit par `GET` sur ce chemin. Une fois par nœud actif\n(`utils/nettoyage_images`, « L'autre nœud »).",
+        "operationId": "post_admin_maintenance_images",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "appliquer",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Appliquer",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dossiers",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Dossiers",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatImages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Nettoyer Images",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/maintenance/lancer": {
       "post": {
         "operationId": "post_admin_maintenance_lancer",
@@ -32113,7 +33843,7 @@
     },
     "/admin/maintenance/purges": {
       "post": {
-        "description": "Les purges hebdomadaires, exécutées DANS ce process (#1232).\n\n`maintenance.sh` les demande ici chaque dimanche, et reçoit les comptes pour\nson rapport. Ne rend que des nombres et des messages d'erreur techniques —\naucune donnée de copropriétaire, la portée de ce canal.",
+        "description": "Les purges hebdomadaires, exécutées DANS ce process (#1232).\n\n`maintenance.sh` les demande ici chaque dimanche, et reçoit les comptes pour\nson rapport ; la tâche quotidienne (`purges_quotidiennes`) n'y passe pas. Ne rend que des nombres et des messages d'erreur techniques —\naucune donnée de copropriétaire, la portée de ce canal.",
         "operationId": "post_admin_maintenance_purges",
         "parameters": [
           {
@@ -32150,6 +33880,50 @@
           }
         },
         "summary": "Maintenance Purges",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/maintenance/racine": {
+      "post": {
+        "description": "Compte les doubles restés à la racine ; les retire si `appliquer` est demandé.\n\nUne fois par nœud (`utils/rangement_racine`, « Deux nœuds »).",
+        "operationId": "post_admin_maintenance_racine",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "appliquer",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Appliquer",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteRacine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ranger Racine",
         "tags": [
           "admin"
         ]
@@ -33233,6 +35007,287 @@
         "summary": "Confirmer Societe",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/admin/ventes": {
+      "post": {
+        "description": "La vente, telle que le récapitulatif l'a montrée : 409 si le lot a changé depuis.",
+        "operationId": "post_admin_ventes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VenteEnregistrement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenteEnregistree"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enregistrer Une Vente",
+        "tags": [
+          "admin",
+          "ventes"
+        ]
+      }
+    },
+    "/admin/ventes/apercu": {
+      "post": {
+        "description": "Tout ce que la vente changerait. N'écrit rien.",
+        "operationId": "post_admin_ventes_apercu",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VenteSaisie"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApercuVente"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apercu De La Vente",
+        "tags": [
+          "admin",
+          "ventes"
+        ]
+      }
+    },
+    "/admin/ventes/lots/{lot_id}": {
+      "get": {
+        "description": "Ce lot et les autres lots de ses copropriétaires : ceux qu'on peut vendre avec lui.",
+        "operationId": "get_admin_ventes_lots_lot_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "title": "Lot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LotAVendre"
+                  },
+                  "title": "Response Get Admin Ventes Lots Lot Id",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lots De La Meme Vente",
+        "tags": [
+          "admin",
+          "ventes"
+        ]
+      }
+    },
+    "/admin/ventes/{vente_id}/acheteurs/{partie_id}": {
+      "patch": {
+        "description": "Le nom d'un acheteur sans compte, corrigé ou effacé à sa demande.",
+        "operationId": "patch_admin_ventes_vente_id_acheteurs_partie_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vente_id",
+            "required": true,
+            "schema": {
+              "title": "Vente Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "partie_id",
+            "required": true,
+            "schema": {
+              "title": "Partie Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NomAcheteur"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Corriger Un Acheteur",
+        "tags": [
+          "admin",
+          "ventes"
+        ]
+      },
+      "post": {
+        "description": "Ce compte est l'acheteur noté par son nom : il reçoit ses lots, et le nom s'efface.",
+        "operationId": "post_admin_ventes_vente_id_acheteurs_partie_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vente_id",
+            "required": true,
+            "schema": {
+              "title": "Vente Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "partie_id",
+            "required": true,
+            "schema": {
+              "title": "Partie Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmationAcheteur"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirmer Un Acheteur",
+        "tags": [
+          "admin",
+          "ventes"
+        ]
+      }
+    },
+    "/admin/ventes/{vente_id}/annuler": {
+      "post": {
+        "description": "Rend aux personnes et au lot ce que la vente avait changé, si rien n'a bougé depuis.",
+        "operationId": "post_admin_ventes_vente_id_annuler",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vente_id",
+            "required": true,
+            "schema": {
+              "title": "Vente Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Annuler Une Vente",
+        "tags": [
+          "admin",
+          "ventes"
         ]
       }
     },
@@ -34366,6 +36421,92 @@
         ]
       }
     },
+    "/auth/app/code": {
+      "post": {
+        "description": "Le code que la page porte à l'app, contre une passkey. Ne pose aucun cookie.",
+        "operationId": "post_auth_app_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyPourLApp"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeRemis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remettre Un Code A L App",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/app/defi": {
+      "post": {
+        "description": "Le défi à signer, lié à la demande de l'app — sans adresse : il ne dit rien de personne.",
+        "operationId": "post_auth_app_defi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeDeLApp"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Auth App Defi",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Demander Un Defi Pour L App",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/app/session": {
       "post": {
         "description": "Ouvre la session de l'app contre le code — la même que `POST /auth/login`.",
@@ -35049,7 +37190,7 @@
     },
     "/auth/me/opt-out-telemetrie": {
       "patch": {
-        "description": "Activer/désactiver la collecte de télémétrie (RGPD art. 21 — droit d'opposition).",
+        "description": "Donner ou refuser son accord à la mesure rattachée au compte (RGPD art. 6-1-a et 7-3).\n\nLa réponse à la question de la connexion et la case du profil : un seul geste. Un refus\nefface ce qui était rattaché au compte (#4226).",
         "operationId": "patch_auth_me_opt_out_telemetrie",
         "requestBody": {
           "content": {
@@ -37062,7 +39203,7 @@
     },
     "/bailleur/baux/{bail_id}/acces/historique": {
       "get": {
-        "description": "Qui a remis ou repris les badges de ce bail, et quand — le conseil compris (#3934).",
+        "description": "Qui a remis ou repris les badges de ce bail, et quand — le conseil compris (#3934).\nL'acheteur d'un lot loué n'y lit rien d'avant sa vente (#4129).",
         "operationId": "get_bailleur_baux_bail_id_acces_historique",
         "parameters": [
           {
@@ -37198,7 +39339,7 @@
     },
     "/bailleur/baux/{bail_id}/historique": {
       "get": {
-        "description": "Bailleur : tout ce qui s'est fait sur ce bail, le conseil compris.",
+        "description": "Bailleur : tout ce qui s'est fait sur ce bail, le conseil compris — depuis la vente du\nlot s'il l'a acheté occupé (#4129).",
         "operationId": "get_bailleur_baux_bail_id_historique",
         "parameters": [
           {
@@ -38295,7 +40436,7 @@
     },
     "/bailleur/search-locataire": {
       "get": {
-        "description": "Chercher un compte LOCATAIRE par adresse exacte ou nom/prénom, pour un bail.\n\n🔴 Ni l'annuaire de la résidence, ni ses adresses (#2153) : seuls les comptes\nlocataires sont cherchés, et leur adresse revient masquée. Jamais un compte\ntechnique (#1985) : il n'est le locataire de personne.",
+        "description": "Chercher un compte LOCATAIRE par adresse exacte ou nom/prénom, pour un bail.\n\n🔴 Ni l'annuaire de la résidence, ni ses adresses (#2153) : seuls les comptes\nlocataires sont cherchés, et leur adresse revient masquée. Jamais un compte\ntechnique (#1985) : il n'est le locataire de personne. Sous\n`LETTRES_MINIMUM_PARTIEL`, il faut le nom ou le prénom ENTIER ; les caractères\nsaisis sont pris à la lettre.",
         "operationId": "get_bailleur_search_locataire",
         "parameters": [
           {
@@ -38557,6 +40698,7 @@
             "application/json": {
               "schema": {
                 "additionalProperties": {
+                  "maxLength": 100000,
                   "type": "string"
                 },
                 "title": "Data",
@@ -40671,84 +42813,6 @@
         ]
       }
     },
-    "/ecrans": {
-      "get": {
-        "deprecated": true,
-        "description": "Aucun écran de hall n'est plus servi : la liste est vide.",
-        "operationId": "get_ecrans",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/EcranLu"
-                  },
-                  "title": "Response Get Ecrans",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Lister Ecrans",
-        "tags": [
-          "ecrans"
-        ]
-      },
-      "post": {
-        "deprecated": true,
-        "description": "Refusé (410) : la TV s'appaire depuis le profil de chacun (`POST /televisions`).",
-        "operationId": "post_ecrans",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Confirmation"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AppairageConfirme"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Confirmer Appairage",
-        "tags": [
-          "ecrans"
-        ]
-      }
-    },
     "/ecrans/appairage": {
       "post": {
         "description": "La TV demande un code d'appareil et un code court à afficher (RFC 8628).",
@@ -40808,124 +42872,6 @@
           }
         },
         "summary": "Interroger Appairage",
-        "tags": [
-          "ecrans"
-        ]
-      }
-    },
-    "/ecrans/moi/affiches": {
-      "get": {
-        "deprecated": true,
-        "description": "Toujours 401 : l'écran de hall est coupé (`deps.ecran_de_hall_coupe`).",
-        "operationId": "get_ecrans_moi_affiches",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/AfficheEcran"
-                  },
-                  "title": "Response Get Ecrans Moi Affiches",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Affiches De Mon Ecran",
-        "tags": [
-          "ecrans"
-        ]
-      }
-    },
-    "/ecrans/moi/affiches/{affiche_id}/images/{rang}": {
-      "get": {
-        "deprecated": true,
-        "description": "Toujours 401 : l'écran de hall est coupé (`deps.ecran_de_hall_coupe`).",
-        "operationId": "get_ecrans_moi_affiches_affiche_id_images_rang",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "affiche_id",
-            "required": true,
-            "schema": {
-              "title": "Affiche Id",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "path",
-            "name": "rang",
-            "required": true,
-            "schema": {
-              "title": "Rang",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/octet-stream": {
-                "schema": {
-                  "format": "binary",
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Le fichier, avec son type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Image D Une Affiche",
-        "tags": [
-          "ecrans"
-        ]
-      }
-    },
-    "/ecrans/{ecran_id}": {
-      "delete": {
-        "deprecated": true,
-        "description": "Il n'y a plus d'écran de hall à retirer (404).",
-        "operationId": "delete_ecrans_ecran_id",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "ecran_id",
-            "required": true,
-            "schema": {
-              "title": "Ecran Id",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Retirer Ecran",
         "tags": [
           "ecrans"
         ]
@@ -42926,6 +44872,59 @@
         ]
       }
     },
+    "/lots/admin/{lot_id}/etage": {
+      "patch": {
+        "description": "L'étage d'un lot, corrigé à la main (#4217) — et rien d'autre.\n\nLe pendant, pour tout lot, de `PATCH /lots/{lot_id}/etage`, que son occupant prend\ndepuis le profil : mêmes bornes, `utils/etages.etage_admis`. ⚠️ Un import de l'état\ndescriptif le réécrit quand son fichier donne un niveau (`etat_descriptif_application`),\net le garde sinon : l'écran le dit.",
+        "operationId": "patch_lots_admin_lot_id_etage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "title": "Lot Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtageCorrige"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtageEnregistre"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Corriger L Etage",
+        "tags": [
+          "lots"
+        ]
+      }
+    },
     "/lots/admin/{lot_id}/nom-courant": {
       "patch": {
         "description": "Le nom que les résidents emploient (#3959) — et rien d'autre : la désignation du\nrèglement vient de l'acte, un import suivant garde ce nom.",
@@ -43346,7 +45345,7 @@
     },
     "/lots/{lot_id}/etage": {
       "patch": {
-        "description": "L'étage d'UN de MES lots, modifiable depuis le profil (#835).\n\n## Ce que cet endpoint écrit, et ce qu'il n'écrit pas\n\n`Lot.etage` seul. Le lot porte le reste du patrimoine — numéro, superficie,\ntantièmes, bâtiment — et rien de tout cela ne s'ouvre ici : la liste blanche\nest le schéma lui-même, à un champ.\n\n## Pourquoi l'association ACTIVE, et pas le repli par rôle\n\n`get_lot` laisse un admin ou un conseiller lire n'importe quel lot. Ce repli\nn'a pas sa place sur une **écriture** : ils ont déjà l'écran du patrimoine,\navec ses contrôles, et un conseiller qui modifierait depuis son profil un lot\nqui n'est pas le sien écrirait une donnée partagée par un chemin prévu pour\nla sienne. L'endpoint exige donc un `UserLot` actif — pour tout le monde.\n\n## ⚠️ Ce que ce choix accepte, dit une fois\n\n`Lot.etage` est une donnée de **patrimoine** : elle sert aux imports, aux\nfiches et aux affiches. Deux écrans l'écrivent désormais, avec deux niveaux\nde contrôle — celui-ci et l'administration. Arbitré par Philippe le\n09/09/2026, après que l'alternative (lecture seule + signalement) a été\nposée : c'est l'occupant qui sait à quel étage il vit, et le faire passer par\nun ticket pour corriger un chiffre était la friction de trop.",
+        "description": "L'étage d'UN de MES lots, modifiable depuis le profil (#835).\n\n## Ce que cet endpoint écrit, et ce qu'il n'écrit pas\n\n`Lot.etage` seul. Le lot porte le reste du patrimoine — numéro, superficie,\ntantièmes, bâtiment — et rien de tout cela ne s'ouvre ici : la liste blanche\nest le schéma lui-même, à un champ.\n\n## Pourquoi l'association ACTIVE, et pas le repli par rôle\n\nLe rôle n'a pas sa place ici : le conseil et l'administration corrigent\nl'étage de n'importe quel lot par `PATCH /lots/admin/{lot_id}/etage`\n(`routers/lots_admin.py`, Admin › Copropriété › Lots, #4217), et un conseiller\nqui modifierait depuis son profil un lot qui n'est pas le sien écrirait une\ndonnée partagée par un chemin prévu pour la sienne. L'endpoint exige donc un\n`UserLot` actif — pour tout le monde.\n\n## ⚠️ Ce que ce choix accepte, dit une fois\n\n`Lot.etage` est une donnée de **patrimoine** : elle sert aux imports, aux\nfiches et aux affiches. Deux écrans l'écrivent, avec deux droits et une seule\nrègle de bornes (`utils/etages.etage_admis`) — celui-ci et l'administration. Arbitré par Philippe le\n09/09/2026, après que l'alternative (lecture seule + signalement) a été\nposée : c'est l'occupant qui sait à quel étage il vit, et le faire passer par\nun ticket pour corriger un chiffre était la friction de trop.",
         "operationId": "patch_lots_lot_id_etage",
         "parameters": [
           {
@@ -48938,7 +50937,7 @@
     },
     "/telemetry/collect": {
       "post": {
-        "description": "Endpoint de collecte appelé par `sendBeacon` — rattaché au compte s'il y en a un.",
+        "description": "Endpoint de collecte appelé par `sendBeacon` — rattaché au compte qui l'a accepté.",
         "operationId": "post_telemetry_collect",
         "requestBody": {
           "content": {

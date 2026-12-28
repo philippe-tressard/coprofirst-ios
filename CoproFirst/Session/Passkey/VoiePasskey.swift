@@ -14,8 +14,6 @@ enum VoiePasskey: Equatable, Sendable {
     case adresseDeclaree(URL)
     /// iOS ne sait pas rendre la main à l'app par une adresse `https`.
     case iosAMettreAJour
-    /// Elle sert les passkeys, pas encore leur connexion par le navigateur (porte `.connexionApp`).
-    case residenceAMettreAJour
     /// Rien à offrir ni à dire.
     case aucune
 
@@ -28,7 +26,6 @@ enum VoiePasskey: Equatable, Sendable {
         case .native, .navigateur, .aucune: nil
         case .adresseDeclaree(let adresse): TextesPasskey.autreNom(AdresseInstallation.enSaisie(adresse))
         case .iosAMettreAJour: TextesPasskey.iosAMettreAJour
-        case .residenceAMettreAJour: TextesPasskey.residenceAMettreAJour
         }
     }
 }
@@ -59,7 +56,6 @@ enum PasskeysDeLApp {
         if domaines.contains(installation.hote.lowercased()) { return .native }
         // `nil` : retenue avant #804 et pas encore relue. INCONNU, rien ne se dit d'elle.
         guard installation.demonstration == false else { return .aucune }
-        guard installation.sert(.connexionApp) else { return .residenceAMettreAJour }
         guard ios.atteint(iosDuRetour) else { return .iosAMettreAJour }
         guard ios.atteint(iosProuve) else { return .aucune }
         // Une adresse déclarée absente, ou en clair (secours, réseau local) : la page dit son refus.

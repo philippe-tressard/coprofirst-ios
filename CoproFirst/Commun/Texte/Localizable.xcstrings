@@ -13156,16 +13156,6 @@
         }
       }
     },
-    "Pour s'y connecter avec une passkey, cette résidence doit être mise à jour." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To sign in with a passkey, this residence must be updated."
-          }
-        }
-      }
-    },
     "Pourquoi signalez-vous ce contenu ?" : {
       "localizations" : {
         "en" : {
@@ -13522,6 +13512,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Published on %@"
+          }
+        }
+      }
+    },
+    "Purges quotidiennes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily purges"
           }
         }
       }

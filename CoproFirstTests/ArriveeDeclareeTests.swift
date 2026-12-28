@@ -9,12 +9,10 @@ import Testing
 // L'arrivée ou l'achat déclaré (coprofirst#4130, #837) — les cas d'`arrivee-declaree.spec.ts` du site : rien n'est
 // obligatoire, une question ne paraît que si la réponse d'avant la rend utile, et ce qu'une réponse masque ne part pas.
 
-private let portee = VersionContrat.arriveeDeclaree
-
-private func residence(_ contrat: VersionContrat = portee) -> Installation {
+private func residence(contratLu: Bool = true) -> Installation {
     Installation(
         adresse: URL(string: "https://arrivee.test")!, nom: "Résidence", aUnLogo: false,
-        versionContrat: contrat.description)
+        versionContrat: contratLu ? VersionContrat.plancher.description : nil)
 }
 
 private let resident = QuestionsDArrivee(statut: StatutDuCompte.coproprietaireResident)
@@ -201,9 +199,9 @@ private func objet(_ octets: Data?) throws -> [String: Any] {
 @Suite struct ServiceArriveeTests {
     private let service = ServiceSimule(delai: .zero)
 
-    @Test func unServeurPlusAncienNAPasLeService() {
+    @Test func sansContratLuPasDeService() {
         let _: any ServiceArrivee = ServiceAPI()
-        #expect(residence(.plancher).arrivees(par: service) == nil)
+        #expect(residence(contratLu: false).arrivees(par: service) == nil)
         #expect(residence().arrivees(par: service) != nil)
     }
 
@@ -248,10 +246,10 @@ private func objet(_ octets: Data?) throws -> [String: Any] {
     @Test func laSocieteVideePartVide() async throws {
         let route = "PATCH /auth/me"
         let saisie = SaisieIdentite(prenom: "Camille", nom: "EXEMPLE", email: "camille@example.com", societe: " ")
-        for (contrat, attendue) in [(portee, "" as String?), (.plancher, nil)] {
+        for (contratLu, attendue) in [(true, "" as String?), (false, nil)] {
             let serveur = ServeurParMethode([route: (.noContent, "")])
             _ = try? await ServiceAPI(transport: { _ in serveur })
-                .modifierIdentite(saisie, ancienne: "camille@example.com", dans: residence(contrat))
+                .modifierIdentite(saisie, ancienne: "camille@example.com", dans: residence(contratLu: contratLu))
             #expect(try objet(serveur.corps(de: route))["societe"] as? String == attendue)
         }
     }
@@ -265,10 +263,10 @@ private func objet(_ octets: Data?) throws -> [String: Any] {
         try #require(ArriveeDuCompte(compte: compte, statut: statut, service: service, installation: residence()))
     }
 
-    @Test func niAncienServeurNiProfilSansQuestion() {
+    @Test func niContratInconnuNiProfilSansQuestion() {
         let resident = StatutDuCompte.coproprietaireResident
-        #expect(
-            ArriveeDuCompte(compte: 501, statut: resident, service: service, installation: residence(.plancher)) == nil)
+        let inconnu = residence(contratLu: false)
+        #expect(ArriveeDuCompte(compte: 501, statut: resident, service: service, installation: inconnu) == nil)
         #expect(ArriveeDuCompte(compte: 503, statut: "aidant", service: service, installation: residence()) == nil)
     }
 

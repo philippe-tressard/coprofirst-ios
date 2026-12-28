@@ -132,9 +132,6 @@ enum TextesPasskey {
     static var iosAMettreAJour: String {
         Langue.texte("Mettez à jour iOS pour vous connecter avec une passkey.")
     }
-    static var residenceAMettreAJour: String {
-        Langue.texte("Pour s'y connecter avec une passkey, cette résidence doit être mise à jour.")
-    }
     static func autreNom(_ hote: String) -> String {
         Langue.texte("Les passkeys de cette résidence se présentent à son adresse principale, \(hote).")
     }

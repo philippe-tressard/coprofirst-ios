@@ -255,7 +255,7 @@ struct TerminerBailView: View {
                 Text(TextesArrivants.confirmerLaFin(bail.nomLocataire))
                 DatePicker(TextesArrivants.dateSortieReelle, selection: $sortie, displayedComponents: .date)
                 let jour = FormatsDuSite.jourISO(sortie)
-                if installation.sert(.annulerSortie), jour > FormatsDuSite.jourISO(.now) {
+                if installation.sert(.plancher), jour > FormatsDuSite.jourISO(.now) {
                     Text(TextesArrivants.gardeSesBadges(FormatsDuSite.dateCourte(jour)))
                         .font(.footnote)
                         .foregroundStyle(palette.textMuted)

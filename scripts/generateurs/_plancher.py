@@ -25,11 +25,26 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v4.44.0"
+VERSION = "v4.60.1"
 RAISON = (
-    "contrat 4.19.0 : demo.coprofirst.fr sert le 4.19.0 et 5hostachy.fr le 4.20.0, mesuré le 26/12/2026 "
-    "(`version_contrat` de GET /config, #83). v4.44.0 est la release la plus récente à ce contrat (concordance "
+    "contrat 4.32.0 : demo.coprofirst.fr sert le 4.32.0 et 5hostachy.fr le 4.37.0, mesuré le 28/12/2026 "
+    "(`version_contrat` de GET /config, #83). v4.60.1 est la release la plus récente à ce contrat (concordance "
     "--montee, #727)"
+)
+
+#: Les routes DÉPRÉCIÉES que l'app n'appelle pas : le client généré ne les compile pas (#727). coprofirst lit ce
+#: tuple à l'étiquette de la version publiée et les ôte de ce qu'elle lui promet (coprofirst#3271) : un tuple
+#: LITTÉRAL de chemins, toutes méthodes confondues, rien d'autre. La génération refuse un chemin absent du
+#: plancher, qui n'est pas entièrement déprécié, ou que l'app appelle encore (`_ecartees.py`).
+ECARTEES = (
+    # L'écran de hall, coupé depuis le contrat 3.0.0 (coprofirst#3183). `/ecrans/appairage` et
+    # `/ecrans/appairage/jeton` restent : l'Apple TV les appelle.
+    "/ecrans",
+    "/ecrans/{ecran_id}",
+    "/ecrans/moi/affiches",
+    "/ecrans/moi/affiches/{affiche_id}/images/{rang}",
+    # L'export des accès en CSV, déprécié : l'app ne l'offre pas.
+    "/acces/admin/{type_cle}/export.csv",
 )
 
 #: Les PIÈCES JOINTES lues au-dessus du plancher : pièce → (version publiée, raison). Seulement

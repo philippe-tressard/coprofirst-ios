@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 """Ce que le CONTRAT borne d'une arrivée ou d'un achat déclaré (coprofirst#4130, #837), et que le client généré
 n'expose pas : longueurs des champs et nombre de biens → `CoproFirst/Commun/Arrivee/Genere/LimitesArrivee.swift`.
-
-La route est au-dessus du plancher : ses bornes se lisent dans la release qui la publie, celle de sa porte.
 """
 
 from __future__ import annotations
@@ -11,14 +9,13 @@ from __future__ import annotations
 import json
 import pathlib
 
-from generateurs._commun import _version, ecrire_table
+from generateurs._commun import ecrire_table
 from generateurs.audience import _nombre
-from generateurs.contrat import AU_DESSUS_DU_PLANCHER, nullable
+from generateurs.contrat import nullable
 
 SOURCES: list[str] = []
 PIECES_JOINTES = ["openapi.json"]
 
-PORTE = "arriveeDeclaree"
 #: Les deux corps envoyés — la personne, le conseil — portent les mêmes bornes.
 CORPS = ("ArriveeSaisie", "ArriveeCompletee")
 CIBLE = pathlib.Path("CoproFirst/Commun/Arrivee/Genere/LimitesArrivee.swift")
@@ -73,7 +70,7 @@ def autotest() -> None:
 
 
 def generer(ctx) -> str:
-    version = _version(AU_DESSUS_DU_PLANCHER[PORTE][0])
+    version = ctx.version
     lues = bornes(json.loads(version.piece_jointe("openapi.json")))
     dits = {nom: dit for nom, (_, _, dit) in BORNES.items()} | {"numero": "Les caractères du numéro d'un bien."}
     corps = "".join(f"    /// {dits[nom]}\n    static let {nom} = {valeur}\n" for nom, valeur in lues.items())

@@ -52,7 +52,7 @@ final class ModerationUITests: XCTestCase {
 
     /// Profil › Votre arrivée ou votre achat (#837) : la personne répond, relit, puis efface tout.
     func testUnResidentDitSonAchatPuisEffaceSesReponses() throws {
-        let app = LancementCaptures.lancer(arguments: porte + ["-contrat", "4.28.0"])
+        let app = LancementCaptures.lancer(arguments: porte)
         app.ouvrirLeProfil()
         let repondre = app.elementAcces("profil.arrivee.repondre")
         XCTAssertTrue(app.amener(repondre, essais: 30), "la section, sous les informations personnelles")
@@ -79,14 +79,6 @@ final class ModerationUITests: XCTestCase {
         app.toucher(effacer, jusqua: app.libelleAcces("Le conseil syndical ne les lira plus."))
         app.toucher(app.elementAcces("profil.arrivee.effacer.confirmer"))
         XCTAssertTrue(app.libelleAcces("Réponses effacées").apparait())
-    }
-
-    /// Une résidence plus ancienne ne sert pas la déclaration : le profil s'ouvre sans la section (#837).
-    func testUneResidenceAnterieureNeDemandeRienDeLArrivee() throws {
-        let app = LancementCaptures.lancer(arguments: porte)
-        app.ouvrirLeProfil()
-        XCTAssertTrue(app.amener(app.elementAcces("profil.masquees"), essais: 40), "le profil, lu jusque-là")
-        XCTAssertFalse(app.elementAcces("profil.arrivee.repondre").exists)
     }
 
     /// Profil › Personnes masquées : la liste servie, puis « Ne plus masquer » la retire.

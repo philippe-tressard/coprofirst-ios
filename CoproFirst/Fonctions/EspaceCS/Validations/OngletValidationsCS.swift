@@ -13,7 +13,7 @@ struct OngletValidationsCS: OngletDePage {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             OngletComptesCS(contexte: contexte)
-            if contexte.installation.sert(.departsDuConseil) {
+            if contexte.installation.sert(.plancher) {
                 VStack(alignment: .leading, spacing: 0) {
                     TitreFile(texte: TextesDeparts.titre)
                     RenvoiAuSite(

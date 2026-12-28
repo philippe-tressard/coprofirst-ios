@@ -115,18 +115,6 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
         }
     }
 
-    @MainActor
-    @Test func lAnnulationNeSOffreQuASonContrat() {
-        func offerte(_ version: VersionContrat) -> Bool {
-            var installation = residence()
-            installation.versionContrat = version.description
-            return AnnulationDeSortie(
-                ServiceSimule(), vuPar: .conseil, dans: installation, avis: AvisDuGeste(), apres: {}) != nil
-        }
-        #expect(!offerte(.plancher))
-        #expect(offerte(.annulerSortie))
-    }
-
     @Test func unRefusSeDitAvecLaPhraseDuServeur() async throws {
         let phrase = "Le lot n'appartient pas à cette résidence"
         let serveur = ServeurParMethode([

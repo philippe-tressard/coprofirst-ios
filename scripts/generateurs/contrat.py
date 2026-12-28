@@ -29,7 +29,7 @@ import json
 import pathlib
 import re
 
-from generateurs import _greffe, _plancher
+from generateurs import _ecartees, _greffe, _plancher
 from generateurs._commun import refuser_au_plancher
 from generateurs._greffe import schemas_nommes
 from generateurs._source import Version
@@ -47,20 +47,7 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 #: échoue : la déclaration se retire, et la porte avec elle (comme `AuDessusDuPlancher`
 #: pour un champ, #89).
 AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
-    # Vide à la montée au plancher v4.44.0 (#727), sauf ce qui est venu après.
-    # La connexion par la page du site, ouverte dans le navigateur du système (coprofirst#3905, #804) : la
-    # passkey sur TOUTE installation. Les deux autres routes (`/auth/app/defi`, `/code`) sont à la page seule.
-    "connexionApp": ("v4.45.0", "la connexion de l'app par le navigateur", ("/auth/app/session",)),
-    # Une sortie enregistrée d'avance garde ses accès jusqu'au jour dit, et s'annule (coprofirst#4132, #832).
-    "annulerSortie": ("v4.47.0", "l'annulation d'une sortie à venir", (
-        "/bailleur/baux/{bail_id}/annuler-sortie", "/bailleur/arrivants/{bail_id}/annuler-sortie")),
-    # Ce qu'une personne dit de son arrivée ou de son achat, et ce que le conseil en fait (coprofirst#4130, #837).
-    "arriveeDeclaree": ("v4.52.0", "l'arrivée ou l'achat déclaré", (
-        "/auth/mon-arrivee", "/admin/utilisateurs/{utilisateur_id}/arrivee",
-        "/admin/utilisateurs/{utilisateur_id}/arrivee/traiter",
-        "/admin/utilisateurs/{utilisateur_id}/societe/confirmer")),
-    # Les départs que le conseil suit (coprofirst#4132, #840) : porte sans route, l'app n'ouvre que la page du site.
-    "departsDuConseil": ("v4.56.0", "l'entrée « Départs » de l'Espace CS, qui ouvre le site", ()),
+    # Vidé à chaque montée de ce que le plancher atteint (#727).
     # La fenêtre de la mesure fermée sans réponse ne revient plus (coprofirst#4255, #858).
     "questionMesure": ("v4.63.0", "la question de la mesure fermée sans réponse", ("/auth/question-mesure/fermer",)),
 }
@@ -85,6 +72,8 @@ LUS_UN_A_UN: dict[str, tuple[str, ...]] = {
     "AccesAdminOut": ("personne_exterieure", "peut_confier", "locataire_nom"),
     "AccesPorteur": ("personne_exterieure", "peut_confier", "note_occupant", "modifie_le"),
     "NotificationRead": ("etiquettes",),
+    "EtatReglement": ("avertissement_question",),
+    "UserRead": ("regle_autres_batiments_mail", "telemetrie_a_demander"),
 }
 
 
@@ -301,8 +290,9 @@ def conformites_swift(ctx, noms: list[str]) -> str:
 
 
 def autotest() -> None:
-    """La greffe d'une route (`_greffe`), les champs lus un à un, puis les énumérations ouvertes."""
+    """La greffe d'une route (`_greffe`), les routes écartées, les champs lus un à un, puis les énumérations."""
     _greffe.autotest()
+    _ecartees.autotest()
     autotest_un_a_un()
     autotest_enumerations()
     autotest_enumerations_entieres()
@@ -389,6 +379,7 @@ GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN.
 | Préfixe servi | `/api` : les chemins du schéma s'entendent sous `https://<hôte>/api` |
 | Normalisation | `anyOf: [X, null]` réécrit en `type: [X, "null"]` (`$ref` : nullabilité retirée) — le générateur supprimait ces champs ; paramètres `in: cookie` retirés — iOS envoie les cookies de session seul ; toute énumération d'un schéma servi OUVERTE en `anyOf: [enum, son type]`, chaîne ou entier — une valeur neuve d'une installation plus récente se lit au lieu de faire tomber la réponse (#444) |
 | Au-dessus du plancher | {"<br>".join(ajouts) or "aucune route"} |
+| Écartées, dépréciées et jamais appelées | {", ".join(f"`{c}`" for c in _plancher.ECARTEES) or "aucune"} |
 """
 # REUSE-IgnoreEnd
 
@@ -448,6 +439,7 @@ def generer(ctx) -> str:
     ajouts += [f"`{nom}` complété de {', '.join(f'`{c}`' for c in champs)}, facultatifs"
                for nom, champs in sorted(completes.items())]
     au_plancher = ctx.version.etiquette == _plancher.VERSION
+    schema = _ecartees.ecarter(schema, _plancher.ECARTEES, _ecartees.code_de_l_app(), au_plancher)
     schema = sans_champs_lus_un_a_un(schema, LUS_UN_A_UN, au_plancher)
     ajouts += [f"`{nom}` sans {', '.join(f'`{c}`' for c in champs)}, lus un à un (#727)"
                for nom, champs in sorted(LUS_UN_A_UN.items())]

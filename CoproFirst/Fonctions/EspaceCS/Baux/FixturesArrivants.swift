@@ -274,7 +274,7 @@ extension ServiceSimule: ServiceArrivants {
     func terminer(bail: Int, le jour: String?, dans installation: Installation) async throws -> Bail {
         try await Task.sleep(for: .milliseconds(300))
         return try BauxSimules.partage.terminer(
-            bail: bail, le: jour, gardeAVenir: installation.sert(.annulerSortie))
+            bail: bail, le: jour, gardeAVenir: installation.sert(.plancher))
     }
 
     func accueillir(bail: Int, auGroupe: Bool, dans installation: Installation) async throws -> Bool {

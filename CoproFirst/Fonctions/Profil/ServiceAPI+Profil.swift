@@ -22,7 +22,7 @@ extension ServiceAPI: ServiceProfil {
         let nouvelle = saisie.changeAdresse(ancienne)
         // Un champ absent laisse le serveur inchangé : la société vidée part vide, comme sur le site, là où elle
         // sert à retrouver des lots (#837).
-        let societe = saisie.societe.nulSiVide ?? (installation.sert(.arriveeDeclaree) ? "" : nil)
+        let societe = saisie.societe.nulSiVide ?? (installation.sert(.plancher) ? "" : nil)
         let corps = Components.Schemas.MeUpdate(
             email: nouvelle ? saisie.email.trimmingCharacters(in: .whitespaces) : nil,
             fonction: saisie.fonction.nulSiVide, motDePasseActuel: nouvelle ? saisie.motDePasseActuel : nil,
