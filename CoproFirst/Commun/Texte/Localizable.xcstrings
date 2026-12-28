@@ -844,6 +844,16 @@
         }
       }
     },
+    "%@ vues%@Utilisateurs cumulés : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ views%2$@Cumulative users: %3$@"
+          }
+        }
+      }
+    },
     "%@ vues, %@ uniques" : {
       "localizations" : {
         "en" : {
@@ -16968,6 +16978,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Once the passkey is registered, close the page: the residence opens."
+          }
+        }
+      }
+    },
+    "Une personne compte une fois par jour où elle a ouvert la page, et ces jours s’additionnent : venue dix jours, elle compte pour dix." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person counts once for each day they opened the page, and those days add up: someone who came on ten days counts as ten."
           }
         }
       }
