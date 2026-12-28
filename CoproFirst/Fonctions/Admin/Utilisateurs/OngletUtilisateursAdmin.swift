@@ -42,7 +42,9 @@ struct OngletUtilisateursAdmin: OngletDePage {
 
     private var liste: some View {
         let affiches = etat.affiches
-        return LazyVStack(alignment: .leading, spacing: 10) {
+        // Pile ORDINAIRE, jamais paresseuse (#878) : sous la pile de la page, ses hauteurs inégales se
+        // réestimaient sans fin quand la feuille montait d'une ligne au ras de la barre — app figée.
+        return VStack(alignment: .leading, spacing: 10) {
             FiltresUtilisateursAdmin(etat: etat, affiches: affiches.count)
             if affiches.isEmpty {
                 ContentUnavailableView.search(text: etat.recherche).padding(.top, 12)
