@@ -125,6 +125,7 @@ struct LotsDeLaSociete: View {
 
     var body: some View {
         LotsProposes(
-            lots: arrivee.lue?.lotsDeSociete ?? [], retenus: $arrivee.retenus, identifiant: "arrivee.societe")
+            phrase: TextesArrivee.lotsDeSocieteAide, lots: arrivee.lue?.lotsDeSociete ?? [],
+            retenus: $arrivee.retenus, identifiant: "arrivee.societe")
     }
 }

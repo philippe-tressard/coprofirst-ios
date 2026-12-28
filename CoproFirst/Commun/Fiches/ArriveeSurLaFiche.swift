@@ -96,7 +96,6 @@ struct ArriveeSurLaFiche: View {
         Carte {
             VStack(alignment: .leading, spacing: 8) {
                 Text(TextesArrivee.lotsDeSociete).font(.headline).foregroundStyle(palette.text)
-                VideDeFiche(texte: TextesArrivee.lotsDeSocieteAide)
                 LotsDeLaSociete(arrivee: arrivee)
                 Button(TextesArrivee.rattacher) {
                     Task {

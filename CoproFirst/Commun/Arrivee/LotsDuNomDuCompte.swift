@@ -66,9 +66,9 @@ struct ChoixDesLotsDuNom: View {
             Text(erreur).font(.subheadline).foregroundStyle(palette.textMuted)
                 .accessibilityIdentifier("lots-du-nom.illisibles")
         } else if let lus = lots.lus, !lus.lots.isEmpty {
-            Text(lus.homonyme ? TextesArrivee.lotsDUnHomonyme : TextesArrivee.lotsDuNomAide)
-                .font(.subheadline).foregroundStyle(palette.textMuted)
-            LotsProposes(lots: lus.lots, retenus: $lots.retenus, identifiant: "lots-du-nom")
+            LotsProposes(
+                phrase: lus.homonyme ? TextesArrivee.lotsDUnHomonyme : TextesArrivee.lotsDuNomAide,
+                lots: lus.lots, retenus: $lots.retenus, identifiant: "lots-du-nom")
             if !lus.porteurs.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(TextesArrivee.portentAussiCeNom)
@@ -90,15 +90,17 @@ extension LotsDuNom.Porteur {
     var lesLots: String { lots.isEmpty ? TextesFiches.aucunLot : lots.joined(separator: ", ") }
 }
 
-/// Des lots du fichier du syndic à cocher (`LignesProposees.svelte`) : le nom du fichier à côté, jamais cochés
-/// d'avance.
+/// Des lots du fichier du syndic à cocher (`LignesProposees.svelte`) : la consigne, puis les lots, le nom du
+/// fichier à côté, jamais cochés d'avance.
 struct LotsProposes: View {
+    let phrase: String
     let lots: [LotPropose]
     @Binding var retenus: Set<Int>
     let identifiant: String
     @Environment(\.palette) private var palette
 
     var body: some View {
+        Text(phrase).font(.subheadline).foregroundStyle(palette.textMuted)
         ForEach(lots) { lot in
             let coche = retenus.contains(lot.id)
             LigneACocher(coche: coche, identifiant: "\(identifiant).\(lot.id)") {

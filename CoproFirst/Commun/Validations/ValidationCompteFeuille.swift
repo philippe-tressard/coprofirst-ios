@@ -69,13 +69,7 @@ struct ValidationCompteFeuille: View {
             if let arrivee {
                 Section(TextesArrivee.titreFiche) { ReponsesDuCompte(arrivee: arrivee) }
                 if arrivee.lue?.lotsDeSociete.isEmpty == false {
-                    Section {
-                        LotsDeLaSociete(arrivee: arrivee)
-                    } header: {
-                        Text(TextesArrivee.lotsDeSociete)
-                    } footer: {
-                        Text(TextesArrivee.lotsDeSocieteAide)
-                    }
+                    Section(TextesArrivee.lotsDeSociete) { LotsDeLaSociete(arrivee: arrivee) }
                 }
             }
             if let lotsDuNom, !lotsDuNom.vide {

@@ -63,6 +63,7 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(app.amener(lot, essais: 20), "les lots de la société")
         app.retenir(lot)
         LancementCaptures.capturer("arrivee-5-validation-societe")
+        XCTAssertFalse(app.elementAcces("lots-du-nom.81").exists, "#873 : rien de neuf sous un serveur plus ancien")
         app.toucher(app.elementAcces("cs.validation.enregistrer"))
         XCTAssertTrue(
             app.descendants(matching: .any)
@@ -79,7 +80,8 @@ final class EspaceCSUITests: XCTestCase {
         let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
         app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
         let lot = app.elementAcces("lots-du-nom.81")
-        XCTAssertTrue(app.amener(lot, essais: 20), "les lots à ce nom de famille")
+        // Au plus grand texte, vingt glissés s'arrêtent aux lots de la société, juste au-dessus.
+        XCTAssertTrue(app.amener(lot, essais: 40), "les lots à ce nom de famille")
         XCTAssertFalse(app.elementRetenu("lots-du-nom.81").exists, "aucun coché d'avance")
         app.retenir(lot)
         XCTAssertTrue(app.amener(app.elementAcces("lots-du-nom.porteurs"), essais: 20), "qui d'autre porte ce nom")
