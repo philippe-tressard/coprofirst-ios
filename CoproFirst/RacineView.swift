@@ -59,12 +59,12 @@ struct RacineView: View {
         }
         // Un lien universel (#18) : une seule porte, celle des notifications (#17).
         .onOpenURL { url in
-            if let destination = LienUniversel.destination(url) { parcours.suivre(destination) }
+            if let destination = LienUniversel.destination(url) { parcours.suivreDeDehors(destination) }
         }
         // « Continuer sur l'iPhone » depuis la montre (#226) : une résidence déjà connue seule.
         .onContinueUserActivity(ClocheSurLiPhone.type) { activite in
             if let destination = Destination.clocheDeLaMontre(activite.userInfo) {
-                parcours.suivre(destination, decouvrir: false)
+                parcours.suivreDeDehors(destination, decouvrir: false)
             }
         }
         .sheet(item: $parcours.porte.pageWeb) { page in

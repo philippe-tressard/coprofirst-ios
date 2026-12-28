@@ -116,10 +116,7 @@ private struct QuestionMesure: ViewModifier {
 
     private var posee: Binding<Bool> {
         Binding(
-            get: {
-                parcours.consultation == nil && parcours.mesureFermee != installation.adresse
-                    && parcours.ouverteAJour?.profil?.mesureADemander == true
-            },
+            get: { parcours.mesureAPoser(installation) },
             set: { if !$0 { parcours.mesureFermee = installation.adresse } })
     }
 

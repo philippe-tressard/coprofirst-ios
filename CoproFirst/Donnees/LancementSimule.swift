@@ -110,7 +110,7 @@ enum LancementSimule {
         guard let lien = argument("-lien", arguments).flatMap(URL.init(string:)),
             let destination = LienUniversel.destination(lien)
         else { return }
-        parcours.suivre(destination)
+        parcours.suivreDeDehors(destination)
     }
 
     /// Un passage précédent : la résidence ouverte, son courriel retenu, Face ID déjà

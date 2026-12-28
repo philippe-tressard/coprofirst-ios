@@ -43,4 +43,25 @@ final class AccordMesureUITests: XCTestCase {
         XCTAssertFalse(oui.isSelected, "fermée sans réponse : aucune n'est marquée")
         XCTAssertFalse(app.elementAcces("mesure.non").isSelected)
     }
+
+    /// À la première connexion, Face ID se propose d'abord ; la question suit, sans s'y empiler.
+    @MainActor
+    func testALaPremiereConnexionLaQuestionSuitFaceID() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-api-simulee", "-ecran", "faceid", "-mesure-a-demander"]
+        app.launch()
+        let plusTard = app.elementAcces("faceid.plusTard")
+        XCTAssertTrue(plusTard.apparait())
+        XCTAssertFalse(app.elementAcces("mesure.oui").sonde(), "une feuille à la fois")
+        app.toucher(plusTard)
+        XCTAssertTrue(app.elementAcces("mesure.oui").apparait(), "la question, Face ID écarté")
+    }
+
+    /// L'alerte urgente touchée mène à son dossier : la question ne passe pas devant.
+    @MainActor
+    func testOuverteParUneAlerteLAppVaDAbordAuDossier() throws {
+        let app = lancer("-mesure-a-demander", "-push-touchee", "/tickets/41")
+        XCTAssertTrue(app.attendreDetailAffaire("A-0041"), "le dossier de l’alerte")
+        XCTAssertFalse(app.elementAcces("mesure.fermer").sonde())
+    }
 }

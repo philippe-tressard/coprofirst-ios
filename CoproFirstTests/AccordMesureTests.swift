@@ -18,6 +18,8 @@ private func parcoursOuvert() throws -> (Parcours, ServiceSimule) {
     var residence = ServiceSimule.residence
     residence.versionContrat = VersionContrat.plancher.description
     parcours.ouvrir(residence, premiereConnexion: true)
+    // Face ID écarté : sa feuille passe avant la question (essai d'interface de la première connexion).
+    parcours.proposerFaceID = false
     return (parcours, service)
 }
 
@@ -53,5 +55,51 @@ struct AccordMesureTests {
         try await parcours.repondreMesure(false, dans: ServiceSimule.residence)
         parcours.audience.noter("/tickets")
         #expect(parcours.audience.file.isEmpty)
+    }
+
+    /// L'alerte urgente touchée d'abord : l'app va à son sujet, la question attend.
+    @Test func uneAlerteToucheeEcarteLaQuestionJusquALOuvertureSuivante() async throws {
+        let (parcours, _) = try parcoursOuvert()
+        await parcours.rafraichirProfil()
+        #expect(parcours.mesureAPoser(ServiceSimule.residence), "ouverture ordinaire : elle se pose")
+        parcours.suivreDeDehors(
+            Destination(adresse: ServiceSimule.residence.adresse, ecran: .affaire(id: 41, message: nil)),
+            decouvrir: false)
+        #expect(parcours.mesureAPoser(ServiceSimule.residence) == false)
+    }
+
+    @Test func uneValeurGardeeNePoseRienAvantLaLectureDuCompte() async throws {
+        let (parcours, service) = try parcoursOuvert()
+        let garde = try await service.profil(ServiceSimule.residence)
+        parcours.connues.noter(garde, pour: ServiceSimule.residence)
+        #expect(parcours.ouverteAJour?.profil?.mesureADemander == true, "la valeur est bien là")
+        #expect(parcours.mesureAPoser(ServiceSimule.residence) == false)
+        await parcours.rafraichirProfil()
+        #expect(parcours.mesureAPoser(ServiceSimule.residence))
+    }
+
+    /// Hors ligne puis réseau revenu, dans la même session : rien avant la relecture.
+    @Test func chaqueOuvertureRelitLeCompteEtRepartANeuf() async throws {
+        let (parcours, _) = try parcoursOuvert()
+        await parcours.rafraichirProfil()
+        parcours.mesureFermee = ServiceSimule.residence.adresse
+        parcours.ouvrir(ServiceSimule.residence, consultation: ConsultationHorsLigne(aJourAu: .now))
+        await parcours.rafraichirProfil()
+        parcours.consultation = nil
+        #expect(parcours.mesureAPoser(ServiceSimule.residence) == false, "lu avant la coupure : ne compte plus")
+        await parcours.rafraichirProfil()
+        #expect(parcours.mesureAPoser(ServiceSimule.residence), "relu en ligne, et fermée d'avant oubliée")
+    }
+
+    /// Le lien reçu avant l'ouverture (démarrage à froid) : la question reste écartée à l'arrivée.
+    @Test func unLienEnAttenteGardeLaQuestionEcartee() async throws {
+        let (parcours, _) = try parcoursOuvert()
+        parcours.changer(pour: nil)
+        parcours.suivreDeDehors(
+            Destination(adresse: ServiceSimule.residence.adresse, ecran: .affaire(id: 41, message: nil)))
+        parcours.ouvrir(ServiceSimule.residence)
+        await parcours.rafraichirProfil()
+        #expect(parcours.ouverteAJour?.profil?.mesureADemander == true)
+        #expect(parcours.mesureAPoser(ServiceSimule.residence) == false)
     }
 }

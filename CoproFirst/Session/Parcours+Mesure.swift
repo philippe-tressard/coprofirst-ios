@@ -4,6 +4,14 @@
 import Foundation
 
 extension Parcours {
+    /// La question se pose-t-elle à l'ouverture ? Compte lu à l'instant et sans réponse, en ligne, et pas déjà
+    /// fermée — ni écartée par ce qui a ouvert l'app (`suivreDeDehors`). Après « Ouvrir avec Face ID ? », une
+    /// seule feuille à la fois.
+    func mesureAPoser(_ installation: Installation) -> Bool {
+        !proposerFaceID && consultation == nil && mesureFermee != installation.adresse
+            && mesureLue == installation.adresse && ouverteAJour?.profil?.mesureADemander == true
+    }
+
     /// La réponse à la question de la mesure d'audience (coprofirst#4226, #858). L'envoi se coupe AVANT et
     /// la file se JETTE : une page vue sans accord partirait sinon après un « Oui », et porterait le compte.
     func repondreMesure(_ accepte: Bool, dans installation: Installation) async throws {
