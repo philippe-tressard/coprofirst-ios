@@ -7,9 +7,11 @@ import Foundation
 /// Le compte dans une résidence : qui l'on y est, et en sortir.
 extension ServiceAPI {
     func profil(_ installation: Installation) async throws -> ProfilResidence {
-        switch try await appeler({ try await client(installation.adresse).getAuthMe() }) {
+        let client = client(installation.adresse)
+        let servie = try await appeler { try await CorpsServi.garder { try await client.getAuthMe() } }
+        switch servie.sortie {
         case .ok(let ok):
-            return ProfilResidence(try ok.body.json)
+            return ProfilResidence(try ok.body.json, corps: servie.corps)
         case .unprocessableContent:
             throw ErreurService.inattendue(422)
         case .undocumented(let statut, _):
