@@ -40,6 +40,15 @@ extension Parcours {
         return true
     }
 
+    /// Ce qui arrive de DEHORS — notification touchée, lien, montre : l'app va d'abord à l'écran demandé,
+    /// la question de la mesure attend l'ouverture ordinaire suivante (#858).
+    @discardableResult
+    func suivreDeDehors(_ destination: Destination, decouvrir: Bool = true) -> Bool {
+        guard suivre(destination, decouvrir: decouvrir) else { return false }
+        mesureFermee = destination.adresse
+        return true
+    }
+
     /// Appelé à chaque ouverture d'une résidence : l'écran d'un lien qui l'attendait ;
     /// celui d'une autre résidence tombe — l'utilisateur est allé ailleurs.
     func suivreLeLienEnAttente(_ installation: Installation) {

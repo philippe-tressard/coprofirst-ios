@@ -39,7 +39,8 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     var profilSimule = ProfilResidence(
         statut: "copropriétaire_résident", roles: ["résident", "propriétaire", "conseil_syndical"],
         libelleLogement: "Bât. A, T3, 2ème", accesMenu: ["tous", "resident", "cs", "cs-ou-aidant"],
-        saisieAffaire: "essentielle", estModerateur: true, idCompte: 11)
+        saisieAffaire: "essentielle", estModerateur: true, idCompte: 11, refusMesure: false,
+        mesureADemander: false)
 
     init(delai: Duration = .milliseconds(450)) {
         self.delai = delai

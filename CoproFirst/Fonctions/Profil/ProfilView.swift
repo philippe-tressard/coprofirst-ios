@@ -277,11 +277,20 @@ private struct SectionDroits: View {
                 "Politique de confidentialité",
                 destination: CheminDuSite.adresse(
                     chemin: CheminDuSite.politiqueDeConfidentialite, sur: installation.adresse))
-            Toggle("Refuser la collecte de statistiques de navigation", isOn: refus)
-                .gesteEnLigne()
-            Text(TextesDroits.noteStatistiques())
-                .font(.footnote)
-                .foregroundStyle(palette.textMuted)
+            // La question, là où la résidence la pose (#858) ; l'interrupteur d'avant sur un serveur plus ancien.
+            if parcours.ouverteAJour?.profil?.mesureADemander != nil {
+                Text(TextesMesure.titre).font(.headline).foregroundStyle(palette.text)
+                AccordMesureView(installation: installation) { phrase = $0 }
+                Text(TextesMesure.note)
+                    .font(.footnote)
+                    .foregroundStyle(palette.textMuted)
+            } else {
+                Toggle("Refuser la collecte de statistiques de navigation", isOn: refus)
+                    .gesteEnLigne()
+                Text(TextesDroits.noteStatistiques())
+                    .font(.footnote)
+                    .foregroundStyle(palette.textMuted)
+            }
             if let export {
                 ShareLink(item: export) { Label("Partager l'export", systemImage: "square.and.arrow.up") }
             } else {
@@ -323,7 +332,7 @@ private struct SectionDroits: View {
                         await parcours.rafraichirProfil()
                     } catch {
                         modifie(compte)
-                        phrase = ErreurService.phrase(error, sinon: Langue.texte("Erreur lors de la mise à jour."))
+                        phrase = ErreurService.phrase(error, sinon: TextesMesure.echec)
                     }
                 }
             })

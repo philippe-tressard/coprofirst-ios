@@ -175,7 +175,7 @@ final class NotificationsPush {
         let destination = Destination.duLien(alerte.lien, dans: installation)
         relire(installation, lue: destination == nil ? nil : alerte.notification)
         // Jamais de découverte sur une sollicitation : l'abonnement nomme une résidence connue.
-        parcours.suivre(
+        parcours.suivreDeDehors(
             destination ?? Destination(adresse: installation.adresse, ecran: .notifications), decouvrir: false)
     }
 

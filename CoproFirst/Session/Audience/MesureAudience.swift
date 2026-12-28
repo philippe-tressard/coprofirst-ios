@@ -36,6 +36,9 @@ final class MesureAudience<Destinataire: DestinataireAudience> {
     /// consultation hors ligne, appareil non appairé). Posé par la cible.
     var courante: @MainActor () -> Destinataire? = { nil }
 
+    /// Le temps d'enregistrer la réponse à la question de la mesure : rien ne se note (#858).
+    var suspendue = false
+
     private let service: (any ServiceAudience<Destinataire>)?
     private let intervalle: Duration
     /// La classe de l'appareil, dite une fois : elle ne change pas pendant que l'app tourne.
@@ -56,7 +59,7 @@ final class MesureAudience<Destinataire: DestinataireAudience> {
 
     /// Un écran vu : `chemin` est celui de l'écran équivalent du site.
     func noter(_ chemin: String) {
-        guard let courant = courante() else { return }
+        guard !suspendue, let courant = courante() else { return }
         guard courant.mesurable else {
             if destinataire?.adresse == courant.adresse { oublier() }
             return

@@ -57,6 +57,7 @@ extension ServiceSimule: ServiceProfil {
 
     func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(200))
+        (profilSimule.refusMesure, profilSimule.mesureADemander) = (refus, false)
     }
 
     func exporterTelemetrie(_ installation: Installation) async throws -> URL {
