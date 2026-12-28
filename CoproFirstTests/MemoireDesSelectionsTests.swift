@@ -70,6 +70,19 @@ private func parcours(_ posture: Posture) -> (Parcours, MarquesPages) {
         #expect(rubrique.onglet == .fiche)
     }
 
+    /// Le sommaire rouvre ce qui est gardé, quel que soit l'ordre de la reprise (#865) : l'onglet ouvert
+    /// plié l'emporte, la rubrique revient sous la Fiche, et le marque-page sert sans onglet noté.
+    @Test func leSommaireRouvreLaPageGardee() {
+        let selections = SelectionsDeLaPage(memoire: MemoireDesSelections(), page: OngletsResidence.page)
+        #expect(selections.sommaireARouvrir == nil, "première visite")
+        selections.memoire.noter(PageDeResidence.rubrique(.plans), sous: selections.cle(PageDeResidence.liste))
+        #expect(selections.sommaireARouvrir == .rubrique(.plans), "le marque-page seul")
+        selections.noter(onglet: OngletVise(page: OngletsResidence.page, onglet: "fiche"))
+        #expect(selections.sommaireARouvrir == .rubrique(.plans))
+        selections.noter(onglet: OngletVise(page: OngletsResidence.page, onglet: "carnet"))
+        #expect(selections.sommaireARouvrir == .onglet(.carnet))
+    }
+
     @Test func uneAutreResidenceNHeriteDeRien() {
         let (plie, _) = parcours(.plie)
         plie.selections.noter(AffaireAOuvrir(id: 41), sous: courriels)

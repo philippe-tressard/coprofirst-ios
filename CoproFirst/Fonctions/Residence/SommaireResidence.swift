@@ -53,8 +53,14 @@ enum PageDeResidence: Hashable, Sendable {
 }
 
 @MainActor extension SelectionsDeLaPage {
-    /// La page que le sommaire du carnet rouvrira.
+    /// La page notée du sommaire.
     var sommaire: PageDeResidence? { memoire.reprendre(PageDeResidence.self, sous: cle(PageDeResidence.liste)) }
+
+    /// Celle que le sommaire rouvre : la page notée, ou l'onglet ouvert depuis hors du carnet.
+    var sommaireARouvrir: PageDeResidence? {
+        guard let onglet else { return sommaire }
+        return PageDeResidence.ouverte(sous: onglet.onglet, depuis: sommaire)
+    }
 }
 
 extension PageDeResidence: SelectionGardable {
@@ -79,11 +85,12 @@ extension PageDeResidence: SelectionGardable {
 }
 
 /// Le sommaire : une rangée par page, soulignée quand sa page est ouverte à droite. Rien
-/// d'ouvert (première visite, page retirée) : la première page s'ouvre, jamais « Aucune
+/// d'ouvert ni de gardé (première visite, page retirée) : la première page s'ouvre, jamais « Aucune
 /// sélection » en face d'un sommaire.
 struct SommaireResidence: View {
     let pages: [PageDeResidence]
     @Binding var choisie: PageDeResidence?
+    @Environment(\.selectionsDeLaPage) private var selections
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -101,8 +108,12 @@ struct SommaireResidence: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(palette.bg)
+        // La page gardée d'abord : cette tâche part parfois AVANT la reprise de `ListeEtFiche`, et la
+        // première rubrique prenait sa place au dépli (#865, iPhone Duo simulé).
         .task(id: pages) {
-            if choisie.map(pages.contains) != true { choisie = pages.first }
+            guard choisie.map(pages.contains) != true else { return }
+            let gardee = selections?.sommaireARouvrir
+            choisie = gardee.map(pages.contains) == true ? gardee : pages.first
         }
     }
 }
