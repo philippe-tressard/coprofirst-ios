@@ -23,6 +23,8 @@ struct BarreLaterale: View {
     @State private var colonnes = NavigationSplitViewVisibility.all
     /// La taille de la fenêtre : le portrait se lit sur elle, jamais sur l'appareil.
     @State private var fenetre = CGSize.zero
+    /// La fiche par-dessus (portrait), tenue sous une feuille (#860).
+    @State private var parDessus = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: $colonnes) {
@@ -42,10 +44,11 @@ struct BarreLaterale: View {
             .navigationBarTitleDisplayMode(.inline)
         } detail: {
             PageRetenue(pages: pages, installation: installation)
-                .environment(\.ficheParDessus, FicheParDessus.enPortrait(fenetre))
+                .environment(\.ficheParDessus, parDessus)
         }
         .navigationSplitViewStyle(.balanced)
         .onGeometryChange(for: CGSize.self, of: FicheParDessus.fenetre) { fenetre = $0 }
+        .poserHorsFeuille(fenetre == .zero ? nil : FicheParDessus.enPortrait(fenetre)) { parDessus = $0 }
     }
 
     /// La sélection de la liste, c'est l'onglet du parcours : la porte d'un lien et le

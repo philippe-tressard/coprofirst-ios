@@ -196,6 +196,28 @@ final class ListeEtFicheUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("affaires.carte.A-0040").apparait(), "le retour rend la liste")
     }
 
+    /// Tourner l'iPad sous une saisie (#860) : la fiche changeait de place — à côté en paysage,
+    /// par-dessus en portrait — et la feuille partait avec ce qu'on y avait écrit. La mise attend
+    /// que la feuille se ferme, puis elle s'applique.
+    @MainActor
+    func testTournerLIPadGardeLaFeuilleEtSaSaisie() throws {
+        let app = lancer("affaires")
+        app.toucher(app.elementAcces("barre.mes-demandes"), jusqua: app.elementAcces("affaires.carte.A-0041"))
+        XCTAssertTrue(app.ouvrirAffaire(app.elementAcces("affaires.carte.A-0041"), numero: "A-0041"))
+        let texte = app.elementAcces("suite.texte")
+        app.toucher(app.elementAcces("affaire.suite"), jusqua: texte)
+        app.saisir("Relance faite.", dans: texte)
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(texte.apparait(), "la feuille reste ouverte")
+        XCTAssertEqual(texte.value as? String, "Relance faite.", "et ce qu'on y a écrit")
+        capture("suite-apres-rotation", app)
+
+        // La feuille fermée, la mise du portrait s'applique : la fiche passe par-dessus la liste.
+        app.toucher(app.libelleAcces("Annuler"), jusqua: app.navigationBars["A-0041"])
+        XCTAssertTrue(app.navigationBars["A-0041"].apparait(), "le portrait, une fois la feuille fermée")
+    }
+
     /// Le fil en portrait : la carte touchée ouvre sa fiche par-dessus le fil, et le clavier
     /// d'une feuille ne fait pas passer le portrait pour un paysage — la fiche reste poussée.
     @MainActor

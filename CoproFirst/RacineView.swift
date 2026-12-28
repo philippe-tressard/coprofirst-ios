@@ -28,6 +28,8 @@ struct RacineView: View {
                 .transition(.opacity)
             } else if let ouverte = parcours.ouverte {
                 OngletsView(installation: ouverte)
+                    // Sous une feuille, les pages gardent leur mise (#860).
+                    .classeTenueHorsFeuille()
                     // Le réseau revenu, la session reprise : l'espace se reconstruit, tout se relit (#101).
                     .id(parcours.consultation == nil)
                     .repriseEnLigne()
@@ -77,8 +79,6 @@ struct RacineView: View {
         .animation(.smooth(duration: 0.4), value: palette.code)
         .onChange(of: palette.code, initial: true) { ApparenceNavigation.appliquer(palette) }
         .lecturePosture($parcours.posture)
-        .onChange(of: PresentationNavigation.pour(classe, posture: parcours.posture), initial: true) { _, cible in
-            parcours.presenter(cible)
-        }
+        .poserHorsFeuille(PresentationNavigation.pour(classe, posture: parcours.posture)) { parcours.presenter($0) }
     }
 }
