@@ -1345,6 +1345,16 @@
         }
       }
     },
+    "A changé de nom, avant : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed name, formerly: %@"
+          }
+        }
+      }
+    },
     "A-t-elle acheté récemment ?" : {
       "localizations" : {
         "en" : {
@@ -5271,6 +5281,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirm the end of the lease of %@?"
+          }
+        }
+      }
+    },
+    "Confirmer son nouveau nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm their new name"
           }
         }
       }
@@ -16332,6 +16352,16 @@
         }
       }
     },
+    "Tous les administrateurs en seront prévenus par courriel." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All administrators will be told by email."
+          }
+        }
+      }
+    },
     "Tous les badges Vigik et télécommandes de la copropriété, avec leur porteur et leur lot, à tenir à jour et à exporter. Le fichier du syndic s’importe depuis l’administration (Admin › Imports)." : {
       "localizations" : {
         "en" : {
@@ -16958,6 +16988,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Urgent"
+          }
+        }
+      }
+    },
+    "Utilisateur mis à jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User updated."
           }
         }
       }

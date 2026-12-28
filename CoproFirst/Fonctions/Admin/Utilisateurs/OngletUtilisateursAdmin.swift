@@ -149,6 +149,10 @@ struct LigneUtilisateurAdmin: View {
                         }
                     }
                     Text(compte.email).font(.subheadline).foregroundStyle(palette.textMuted).lineLimit(1)
+                    if let ancien = compte.ancienNom {
+                        Text(TextesUtilisateursAdmin.aChangeDeNom(ancien))
+                            .font(.footnote).foregroundStyle(palette.textMuted)
+                    }
                     PastillesCompte(compte: compte)
                     if let nom = compte.nomProprietaire, compte.statut == "locataire" {
                         Text(TextesUtilisateursAdmin.bailleur(nom)).font(.footnote).foregroundStyle(palette.textMuted)

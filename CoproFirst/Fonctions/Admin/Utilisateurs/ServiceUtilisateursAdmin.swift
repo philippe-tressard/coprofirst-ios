@@ -8,16 +8,22 @@ import Foundation
 /// et les gestes que l'app porte — interdire ou réautoriser la communauté, donner ou
 /// retirer un rôle, relancer le rapprochement des lots, supprimer. Les gestes de rôle
 /// sont ceux que le SERVEUR sert avec chaque compte (`gestes_roles`, contrat 1.18.0,
-/// coprofirst#2618, #89) : l'app ne recompose pas la règle. Modifier la fiche et
-/// l'accueil d'un arrivant restent au site. Réalisé par `ServiceAPI` (client généré) et
+/// coprofirst#2618, #89) : l'app ne recompose pas la règle. De la fiche, l'app confirme le
+/// seul nouveau nom (#859) ; la modifier et l'accueil d'un arrivant restent au site. Réalisé par `ServiceAPI` (client généré) et
 /// `ServiceSimule`.
 protocol ServiceUtilisateursAdmin: Sendable {
     /// GET /admin/utilisateurs (conseil et administration).
     func utilisateurs(_ installation: Installation) async throws -> [UtilisateurAdmin]
     /// POST /admin/utilisateurs/{id}/ajouter-role | retirer-role (administration) — un
     /// geste SERVI (`gestes_roles`) ; la liste se relit ensuite, les gestes d'un compte
-    /// dépendant des autres.
-    func changerRole(_ id: Int, role: String, geste: GesteRole, dans installation: Installation) async throws
+    /// dépendant des autres. `motDePasse` : celui de la personne qui agit, pour un rôle que le
+    /// serveur dit « sous preuve » (contrat 4.34.0, #859) ; `nil` pour les autres.
+    func changerRole(
+        _ id: Int, role: String, geste: GesteRole, motDePasse: String?, dans installation: Installation
+    ) async throws
+    /// PATCH /admin/utilisateurs/{id} (administration) — `nom_confirme` seul : le nom que la
+    /// personne a changé elle-même est le bon (contrat 4.34.0, #859).
+    func confirmerNom(_ id: Int, dans installation: Installation) async throws
     /// PATCH /admin/utilisateurs/{id}/ban-communaute (administration) — rend l'état servi.
     func bannirCommunaute(_ id: Int, interdit: Bool, dans installation: Installation) async throws -> BanCommunaute
     /// POST /admin/utilisateurs/{id}/auto-match (conseil et administration) — l'annonce
@@ -60,9 +66,20 @@ struct UtilisateurAdmin: Hashable, Sendable, Identifiable {
     var creeLe: Date
     /// `nom_affiche` servi (contrat 1.25.0, #135).
     var nomServi: String?
+    /// `ancien_nom` : la personne a changé de nom et l'administration ne l'a pas confirmé
+    /// (contrat 4.34.0, #859). Non servi : rien.
+    var ancienNom: String?
+    /// `gestes_roles.sous_preuve` : les rôles qu'on ne donne qu'avec son mot de passe
+    /// (contrat 4.34.0, #859). Non servi : aucun.
+    var rolesSousPreuve: [String] = []
 
     /// « Prénom NOM » servi.
     var nomAffiche: String { FormatsDuSite.nom(servi: nomServi) }
+
+    /// La règle de `QuestionRole.svelte` : donner un rôle « sous preuve », jamais le retirer.
+    func demandeMotDePasse(_ offert: GesteDeRole) -> Bool {
+        offert.geste == .ajouter && rolesSousPreuve.contains(offert.role)
+    }
 }
 
 /// Ce que le serveur dit de l'accès d'un compte à la communauté.
@@ -130,6 +147,29 @@ extension UtilisateurAdmin {
             gestesRoles: GesteDeRole.servis(lu.gestesRoles), gestesInconnus: GesteDeRole.inconnus(lu.gestesRoles),
             purgeAvertieLe: lu.purgeAvertieLe,
             derniereConnexion: lu.derniereConnexion, creeLe: lu.creeLe, nomServi: lu.nomAffiche)
+    }
+}
+
+/// Ce qu'un compte sert au-dessus du plancher (contrat 4.34.0, #859), relu dans le corps.
+struct CompteAuDessus: Decodable, Sendable {
+    struct Gestes: Decodable, Sendable { var sousPreuve: [String]? }
+    let id: Int
+    var ancienNom: String?
+    var gestesRoles: Gestes?
+}
+
+extension UtilisateurAdmin {
+    /// La liste servie, complétée de ce que le corps porte au-dessus du plancher — le MÊME
+    /// branchement pour le service réel et l'API simulée.
+    static func lus(_ generes: [Components.Schemas.UtilisateurAdminRead], corps: Data?) -> [UtilisateurAdmin] {
+        let auDessus = Relecture.auDessusDuPlancher([CompteAuDessus].self, corps: corps) ?? []
+        let parId = Dictionary(auDessus.map { ($0.id, $0) }) { premier, _ in premier }
+        return generes.map { lu in
+            var compte = UtilisateurAdmin(lu)
+            compte.ancienNom = parId[lu.id]?.ancienNom
+            compte.rolesSousPreuve = parId[lu.id]?.gestesRoles?.sousPreuve ?? []
+            return compte
+        }
     }
 }
 
