@@ -239,6 +239,10 @@ struct DemandeModificationView: View {
             }
             TextField("Motif / justification", text: $motif, prompt: Text("Expliquez brièvement…"), axis: .vertical)
                 .lineLimit(2...6)
+                .accessibilityIdentifier("profil.demande.motif")
+                .brouillonGarde("profil.demande.motif", $motif, vide: "")
+                .brouillonGarde("profil.demande.statut", $statut, vide: nil)
+                .brouillonGarde("profil.demande.batiment", $batiment, vide: nil)
             Button(envoi ? "Envoi…" : "Envoyer la demande") { Task { await envoyer() } }
                 .disabled(envoi || (statut == nil && batiment == nil))
                 .gesteEnLigne()
@@ -287,6 +291,7 @@ struct DemandeModificationView: View {
         do {
             try await parcours.serviceProfil.demanderModification(
                 statut: statut, batiment: batiment, motif: motif, dans: installation)
+            for champ in ["motif", "statut", "batiment"] { parcours.brouillons.oublier("profil.demande.\(champ)") }
             phrase = (TextesAcces.demandeEnvoyee, true)
             await charger()
         } catch {

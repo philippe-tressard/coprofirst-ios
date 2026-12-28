@@ -94,6 +94,8 @@ final class Parcours {
     @ObservationIgnored let marques: MarquesPages
     /// L'élément ouvert de chaque liste nommée de la résidence ouverte (`ListeEtFiche`).
     @ObservationIgnored let selections = MemoireDesSelections()
+    /// Ce qu'on a écrit dans une page sans l'envoyer (#863), pour la résidence ouverte.
+    @ObservationIgnored let brouillons = MemoireDesBrouillons()
 
     init(service: any ServiceCoproFirst, connues: InstallationsConnues, marques: MarquesPages = .standard) {
         self.service = service
@@ -122,6 +124,7 @@ final class Parcours {
         // Rien des listes d'une autre résidence ; le Fil, sauf sur un pliable qui garde un
         // marque-page de celle-ci (#119).
         selections.oublier()
+        brouillons.oublier()
         let place = pageARouvrir(installation)
         onglet = place.onglet
         ouverteDansPlus = place.dansPlus
@@ -228,6 +231,7 @@ final class Parcours {
         connues.oublierFaceID(installation)
         connues.oublierLeCompte(installation)
         audience.oublier()
+        brouillons.oublier()
         changerDeResidence = false
         ouverte = nil
         reconnue = installation
@@ -246,6 +250,7 @@ final class Parcours {
             injoignables += atteint ? 0 : 1
         }
         connues.vider()
+        brouillons.oublier()
         changerDeResidence = false
         ouverte = nil
         reconnue = nil
