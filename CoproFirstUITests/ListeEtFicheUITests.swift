@@ -99,6 +99,24 @@ final class ListeEtFicheUITests: XCTestCase {
         XCTAssertTrue(app.elementRetenu("affaires.carte.A-0041").apparait(), "sa carte toujours soulignée")
     }
 
+    /// La rubrique de la Communauté et son annonce, de même (#865) : la rotation change la mise, la page
+    /// quittée se reconstruit comme au pli.
+    @MainActor
+    func testLaRubriqueEtSonAnnonceSeRetrouvent() throws {
+        let app = lancer("fil")
+        let ongletAnnonces = app.elementAcces("communaute.onglet.annonces")
+        let annonce = app.elementAcces("annonce.21")
+        app.toucher(app.elementAcces("barre.communaute"), jusqua: ongletAnnonces)
+        app.toucher(ongletAnnonces, jusqua: annonce)
+        app.toucher(annonce, jusqua: app.elementAcces("annonce.contact"))
+
+        app.toucher(app.elementAcces("barre.faq"), jusqua: app.navigationBars["FAQ"])
+        app.toucher(app.elementAcces("barre.communaute"), jusqua: app.elementRetenu("communaute.onglet.annonces"))
+        XCTAssertTrue(app.elementAcces("annonce.contact").apparait(), "l'annonce ouverte au départ")
+        XCTAssertTrue(app.elementRetenu("annonce.21").apparait(), "sa rangée toujours soulignée")
+        capture("communaute-retrouvee", app)
+    }
+
     @MainActor
     func testLeFilGardeSaListeAuToucherDUneCarte() throws {
         let app = lancer("fil")

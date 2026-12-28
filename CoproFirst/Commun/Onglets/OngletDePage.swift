@@ -15,6 +15,9 @@ struct ContexteOnglet {
     let avis: AvisDuGeste
     /// Augmente à chaque « tirer pour actualiser » : un onglet relit par `.task(id:)`.
     let actualisation: Int
+    /// Ce qui est ouvert sous cet onglet : un sous-onglet du site (`baux` › `archives`, #872), un mode
+    /// du Reporting. Tenu par le cadre, il survit au pliage ; `nil` : le premier.
+    let sousOnglet: Binding<String?>
 }
 
 /// Un onglet d'une page à onglets (Espace CS, Paramétrage) : une vue qui se construit

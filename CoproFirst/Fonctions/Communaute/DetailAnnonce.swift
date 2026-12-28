@@ -70,8 +70,23 @@ struct DetailAnnonce: View {
                 BandeauCommunaute(bandeau: $etat.bandeau)
             }
         } else {
-            ContentUnavailableView("Annonce introuvable", systemImage: "tag.slash")
+            // Reprise au pliage, la fiche arrive avant sa liste (#865) : elle la lit, puis en juge.
+            Group {
+                switch etat.annonces.phase {
+                case .chargement:
+                    ProgressView().controlSize(.large).frame(maxWidth: .infinity, maxHeight: .infinity)
+                case .erreur(let erreur):
+                    MessageErreur(texte: erreur.phrase) { Task { await lireLaListe() } }.padding(Mise.marge)
+                case .pret:
+                    ContentUnavailableView("Annonce introuvable", systemImage: "tag.slash")
+                }
+            }
+            .task { if etat.annonces.phase != .pret { await lireLaListe() } }
         }
+    }
+
+    private func lireLaListe() async {
+        await etat.charger(.annonces, installation, avec: parcours.serviceCommunaute)
     }
 
     /// « 📬 Nom » : un courriel si l'auteur montre ses coordonnées, son nom sinon.

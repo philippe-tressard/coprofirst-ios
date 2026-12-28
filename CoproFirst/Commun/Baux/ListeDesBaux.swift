@@ -9,6 +9,11 @@ import SwiftUI
 /// remet et reprend les badges (#770) ; « Baux » de l'Espace CS, ceux de la résidence, avec les gestes du
 /// conseil (`gestes`). Le mode est un paramètre, jamais le rôle de qui regarde — comme le site.
 struct ListeDesBaux: View {
+    /// Le sous-onglet du site qui montre les baux terminés (`sous` de `pages.ts`).
+    static let archives = "archives"
+
+    /// « Actifs » (`nil`) ou « Archives », tenu par la page : une alerte y mène (#872).
+    @Binding var sousOnglet: String?
     let baux: [Bail]
     /// Les lots que l'écran connaît, pour nommer celui d'un bail ; un lot inconnu ne se nomme pas.
     let lots: [LotDuCompte]
@@ -22,13 +27,15 @@ struct ListeDesBaux: View {
     var retours: RetoursDeLots?
     /// « Annuler la sortie » d'un bail en cours (#832) ; `nil` : la résidence ne le sert pas.
     var annulation: AnnulationDeSortie?
-    @State private var archives = false
     @Environment(\.palette) private var palette
 
+    private var archives: Bool { sousOnglet == Self.archives }
+
     var body: some View {
+        let choix = Binding { archives } set: { sousOnglet = $0 ? Self.archives : nil }
         let groupes = GroupesDeBaux.parLocataire(archives ? baux.termines : baux.enCours)
         VStack(alignment: .leading, spacing: 12) {
-            Picker("Baux", selection: $archives.animation(.snappy(duration: 0.22))) {
+            Picker("Baux", selection: choix.animation(.snappy(duration: 0.22))) {
                 Text(TextesAcces.bauxActifs(baux.enCours.count)).tag(false)
                 Text(TextesAcces.archives(baux.termines.count)).tag(true)
             }

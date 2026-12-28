@@ -47,7 +47,7 @@ private struct JournalView: View {
     @State private var affaire: AffaireAOuvrir?
 
     var body: some View {
-        ListeEtFiche(selection: $affaire) {
+        ListeEtFiche(selection: $affaire, memoire: "courriels") {
             messages
         } fiche: { affaire in
             DetailAffaireView(id: affaire.id, installation: installation)

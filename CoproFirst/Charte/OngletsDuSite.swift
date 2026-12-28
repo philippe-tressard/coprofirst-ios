@@ -24,7 +24,7 @@ enum OngletsDuSite {
                 OngletDuSite(id: "lots", libelle: Langue.texte("Mes lots"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "badges", libelle: Langue.texte("Mes badges d’accès (Vigik)"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "telecommandes", libelle: Langue.texte("Télécommandes de parking"), reserve: nil, ouvertOperateur: false),
-                OngletDuSite(id: "location", libelle: Langue.texte("Gestion locative"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "location", libelle: Langue.texte("Gestion locative"), reserve: nil, ouvertOperateur: false, sous: ["actif", "archives"]),
                 OngletDuSite(id: "fiche", libelle: Langue.texte("Ma fiche"), reserve: nil, ouvertOperateur: false),
             ],
             "prestataires": [
@@ -46,7 +46,7 @@ enum OngletsDuSite {
                 OngletDuSite(id: "annuaire", libelle: Langue.texte("Annuaire CS & Syndic"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "courriels", libelle: Langue.texte("Courriels dossiers"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "fiches", libelle: Langue.texte("Fiches"), reserve: nil, ouvertOperateur: false),
-                OngletDuSite(id: "baux", libelle: Langue.texte("Baux"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "baux", libelle: Langue.texte("Baux"), reserve: nil, ouvertOperateur: false, sous: ["actif", "archives"]),
                 OngletDuSite(id: "plan-lots", libelle: Langue.texte("Plan des lots"), reserve: nil, ouvertOperateur: false),
             ],
             "admin": [

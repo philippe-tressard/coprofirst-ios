@@ -34,7 +34,7 @@ struct OngletAnnonces: View {
                 (type == nil || $0.typeAnnonce == type) && (categorie == nil || $0.categorie == categorie)
             })
         let enCours = retenues.filter { $0.archivee != true }
-        ListeEtFiche(selection: $choisie) {
+        ListeEtFiche(selection: $choisie, memoire: "annonces") {
             annonces(retenues: retenues, enCours: enCours)
         } fiche: { id in
             DetailAnnonce(etat: etat, id: id, installation: installation)

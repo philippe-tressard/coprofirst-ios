@@ -15,12 +15,20 @@ struct AccesView: View {
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @State private var etat = EtatAcces()
-    @State private var onglet = "lots"
+    @OngletTenu(page: "mon-lot", defaut: "lots") private var ouvert
     @State private var feuille: FeuilleAcces?
     @State private var versionAcces = 0
     @State private var versionFiche = 0
 
     init(contexte: ContexteDeMenu) { self.contexte = contexte }
+
+    private var onglet: String { ouvert.onglet }
+
+    /// Un onglet masqué ne s'atteint pas (la redirection du site). « Gestion locative » dépend des
+    /// baux : l'onglet demandé, ou gardé, ne se juge qu'une fois la page lue (#872).
+    private var ongletMasque: Bool {
+        etat.phase != .chargement && !etat.onglets.contains { $0.id == onglet }
+    }
 
     var body: some View {
         Group {
@@ -32,12 +40,13 @@ struct AccesView: View {
         }
         .navigationTitle(contexte.page.titre)
         .titreDeMenu()
+        .ongletDemande("mon-lot") { ouvert = $0 }
     }
 
     private func page(_ service: any ServiceAcces) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                BarreOnglets(onglets: etat.onglets, actif: $onglet)
+                BarreOnglets(onglets: etat.onglets, actif: $ouvert.choisi)
                 // Ceux qui promettent un geste laissé au site ne s'affichent pas (`DescriptifsRelus`, #402).
                 if let descriptif = Self.descriptifs[onglet] {
                     Text(TexteDuSite.apercu(descriptif)).font(.subheadline).foregroundStyle(palette.textMuted)
@@ -67,9 +76,8 @@ struct AccesView: View {
         .gestesDeRetour(retours) { await charger(service) }
         .avisEphemere(etat.avis)
         .task { await charger(service) }
-        .onChange(of: etat.onglets.map(\.id)) { _, ids in
-            // Un onglet masqué ne s'atteint pas (la redirection du site).
-            if !ids.contains(onglet) { onglet = "lots" }
+        .onChange(of: ongletMasque) { _, masque in
+            if masque { ouvert.choisi = "lots" }
         }
     }
 
@@ -102,8 +110,9 @@ struct AccesView: View {
                     SqueletteLots().redacted(reason: .placeholder).accessibilityLabel("Chargement")
                 }
             case "location":
-                ListeDesBaux(baux: etat.baux, lots: etat.lots, historique: historique, badges: accesDesBaux,
-                    retours: retours, annulation: AnnulationDeSortie(
+                ListeDesBaux(
+                    sousOnglet: $ouvert.sous, baux: etat.baux, lots: etat.lots, historique: historique,
+                    badges: accesDesBaux, retours: retours, annulation: AnnulationDeSortie(
                         parcours.service, vuPar: .bailleur, dans: contexte.installation, avis: etat.avis
                     ) { await charger(service) })
             default:
