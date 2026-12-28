@@ -32,7 +32,6 @@ final class EtatCommunaute {
 
     private(set) var acces = Acces.verification
     private(set) var moi: MoiCommunaute?
-    var onglet = OngletCommunaute.sondages
     var sondages = ListeChargee<SondageResume>()
     var idees = ListeChargee<Idee>()
     var annonces = ListeChargee<Annonce>()
@@ -49,11 +48,13 @@ final class EtatCommunaute {
         return []
     }
 
-    /// La rubrique qu'une alerte demande (#809) ; avant que l'accès soit lu, `ouvrir` en juge.
-    func demander(_ rubrique: String) {
-        guard let demandee = OngletCommunaute(rawValue: rubrique), onglets.isEmpty || onglets.contains(demandee)
-        else { return }
-        onglet = demandee
+    /// La rubrique ouverte : celle qu'on a choisie ou qu'une alerte demande (#809), la première si le compte
+    /// ne l'ouvre pas. Tant que l'accès n'est pas lu, rien ne la refuse.
+    func rubrique(_ demandee: String) -> OngletCommunaute {
+        if let rubrique = OngletCommunaute(rawValue: demandee), onglets.isEmpty || onglets.contains(rubrique) {
+            return rubrique
+        }
+        return onglets.first ?? .sondages
     }
 
     /// GET /auth/me, puis les rubriques que la règle des onglets ouvre. Un motif de
@@ -69,7 +70,6 @@ final class EtatCommunaute {
                     acces = .ferme(motif)
                 } else {
                     acces = .ouvert(ouverts)
-                    if !ouverts.contains(onglet), let premier = ouverts.first { onglet = premier }
                 }
             }
         } catch {
@@ -116,6 +116,8 @@ final class EtatCommunaute {
                 self[keyPath: chemin].phase = .pret
             }
         } catch {
+            // La fiche reprise au pliage couvre sa liste, qui cesse de lire : ce n'est pas un échec (#865).
+            if Task.isCancelled { return }
             withAnimation(.snappy) { self[keyPath: chemin].phase = .erreur(ErreurService.depuis(error)) }
         }
     }

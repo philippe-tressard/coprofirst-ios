@@ -18,7 +18,7 @@ struct OngletReporting: OngletDePage {
             + [(code: renouvellements, libelle: TextesRenouvellements.titre)]
     }
     private static let renouvellements = "renouvellements"
-    @State private var mode = OngletReporting.modes.first?.code ?? "suivi"
+    private var mode: String { contexte.sousOnglet.wrappedValue ?? Self.modes.first?.code ?? "suivi" }
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
@@ -38,7 +38,7 @@ struct OngletReporting: OngletDePage {
                 HStack(spacing: 8) {
                     ForEach(Self.modes, id: \.code) { choix in
                         Pastille(libelle: choix.libelle, retenue: mode == choix.code) {
-                            withAnimation(.snappy) { mode = choix.code }
+                            withAnimation(.snappy) { contexte.sousOnglet.wrappedValue = choix.code }
                         }
                         .accessibilityIdentifier("reporting.mode.\(choix.code)")
                     }
@@ -58,7 +58,9 @@ struct OngletReporting: OngletDePage {
                 Chargement(
                     charger: { try await service.suiviAffaires(releve, dans: installation) },
                     contenu: { suivi, _ in
-                        SuiviView(suivi: suivi, entretien: releve == .entretien, installation: installation)
+                        SuiviView(
+                            suivi: suivi, entretien: releve == .entretien, installation: installation,
+                            memoire: "reporting.\(releve.rawValue)")
                     },
                     squelette: { SuiviView(suivi: Self.squelette, entretien: false, installation: installation) }
                 )
@@ -96,12 +98,14 @@ private struct SuiviView: View {
     let suivi: SuiviAffaires
     let entretien: Bool
     let installation: Installation
+    /// Une liste par relevé ; le squelette, lui, ne reprend rien.
+    var memoire: String?
     @Environment(\.palette) private var palette
     /// L'affaire ouverte : poussée sur iPhone, à côté du relevé sur iPad (#222).
     @State private var affaire: AffaireAOuvrir?
 
     var body: some View {
-        ListeEtFiche(selection: $affaire) {
+        ListeEtFiche(selection: $affaire, memoire: memoire) {
             releve
         } fiche: { affaire in
             DetailAffaireView(id: affaire.id, installation: installation)

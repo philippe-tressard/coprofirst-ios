@@ -36,9 +36,15 @@ struct CadreAOnglets: View {
     let page: PageAOnglets
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
-    @State private var choisi: String?
+    @OngletTenu private var tenu: OngletVise
     @State private var avis = AvisDuGeste()
     @State private var actualisation = 0
+
+    init(contexte: ContexteDeMenu, page: PageAOnglets) {
+        self.contexte = contexte
+        self.page = page
+        _tenu = OngletTenu(page: page.id)
+    }
 
     private var droits: DroitsOnglet {
         DroitsOnglet(profil: parcours.ouverteAJour?.profil ?? contexte.installation.profil)
@@ -62,9 +68,8 @@ struct CadreAOnglets: View {
 
     /// L'onglet que la porte demande sur CETTE page (#750), tant que le cadre ne l'a pas pris :
     /// lu dès le premier rendu, l'onglet d'avant ne se charge pas pour rien.
-    private var vise: String? {
-        guard let demande = parcours.porte.ongletVise, demande.page == page.id else { return nil }
-        return demande.onglet
+    private var vise: OngletVise? {
+        parcours.porte.ongletVise.flatMap { $0.page == page.id ? $0 : nil }
     }
 
     /// L'onglet ouvert : celui qu'on demande s'il est dans la barre, le premier sinon.
@@ -74,7 +79,9 @@ struct CadreAOnglets: View {
 
     var body: some View {
         Group {
-            if PagesOuvertes.ouverte(page.id, droits: droits), let actif = Self.actif(vise ?? choisi, dans: barre) {
+            if PagesOuvertes.ouverte(page.id, droits: droits),
+                let actif = Self.actif((vise ?? tenu).onglet, dans: barre)
+            {
                 contenu(actif)
             } else {
                 ContentUnavailableView(
@@ -83,7 +90,7 @@ struct CadreAOnglets: View {
         }
         .onChange(of: vise, initial: true) { _, demande in
             guard let demande else { return }
-            choisi = demande
+            tenu = demande
             parcours.porte.ongletVise = nil
         }
         .background(palette.bg)
@@ -101,7 +108,7 @@ struct CadreAOnglets: View {
     private func page(_ actif: OngletDuSite) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                BarreOnglets(onglets: barre, actif: Binding { actif.id } set: { choisi = $0 })
+                BarreOnglets(onglets: barre, actif: Binding { actif.id } set: { choisir($0, sous: nil) })
                 if let descriptif = page.descriptifs[actif.id] ?? OngletSurLeSite.descriptif(actif) {
                     Text(TexteDuSite.apercu(descriptif))
                         .font(.subheadline)
@@ -131,15 +138,24 @@ struct CadreAOnglets: View {
                 adresse: contexte.installation.adresse, chemins: page.chemins
             ) { parcours.suivre($0.vise, auSite: $0.route, dans: contexte.installation) }
         } else if let type = page.ecrans[onglet.id] {
-            AnyView(type.init(contexte: contexteOnglet))
+            AnyView(type.init(contexte: contexteOnglet(onglet)))
         } else {
             OngletBientot(onglet: onglet)
         }
     }
 
-    private var contexteOnglet: ContexteOnglet {
+    private func contexteOnglet(_ actif: OngletDuSite) -> ContexteOnglet {
         ContexteOnglet(
             installation: contexte.installation, service: parcours.service, droits: droits, avis: avis,
-            actualisation: actualisation)
+            actualisation: actualisation,
+            // Un onglet refusé laisse le premier, sans le sous-onglet demandé.
+            sousOnglet: Binding {
+                let ouvert = vise ?? tenu
+                return ouvert.onglet == actif.id ? ouvert.sous : nil
+            } set: { choisir(actif.id, sous: $0) })
+    }
+
+    private func choisir(_ onglet: String, sous: String?) {
+        tenu = OngletVise(page: page.id, onglet: onglet, sous: sous)
     }
 }

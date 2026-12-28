@@ -247,6 +247,30 @@ func unOngletViseSuitSaPage(_ presentation: PresentationNavigation) throws {
     #expect(parcours.porte.ongletVise == nil)
 }
 
+/// Le sous-onglet voyage avec son onglet, et tombe avec lui (#872) : la page demandée s'ouvre sans la
+/// fiche laissée la dernière fois.
+@MainActor @Test func lesArchivesDemandeesSuiventLeurOnglet() throws {
+    let parcours = try parcoursAuMenu(["tous", "resident", "cs"])
+    let laissee = SelectionsDeLaPage(memoire: parcours.selections, page: "espace-cs")
+    laissee.noter(onglet: OngletVise(page: "espace-cs", onglet: "reporting"))
+    let archives = Destination.Ecran.page("espace-cs", onglet: "baux", sous: ListeDesBaux.archives)
+    parcours.suivre(Destination(adresse: tilleuls.adresse, ecran: archives))
+    #expect(parcours.porte.ongletVise == OngletVise(page: "espace-cs", onglet: "baux", sous: "archives"))
+    #expect(laissee.onglet == nil)
+    for (page, onglet) in [("mon-lot", "location"), ("espace-cs", "baux")] {
+        let table = OngletsDuSite.parPage[page]?.first { $0.id == onglet }
+        #expect(table?.sous.contains(ListeDesBaux.archives) == true, "le mot du site : \(page)/\(onglet)")
+    }
+}
+
+@Test func unAutreOngletSOuvreSurSonPremierSousOnglet() {
+    var ouvert = OngletVise(page: "mon-lot", onglet: "location", sous: "archives")
+    ouvert.choisi = "location"
+    #expect(ouvert.sous == "archives", "le même onglet touché ne change rien")
+    ouvert.choisi = "lots"
+    #expect(ouvert == OngletVise(page: "mon-lot", onglet: "lots"))
+}
+
 /// Un ancien lien `/mon-lot/location` n'est pas une page de l'app : le site le reçoit, et mène le
 /// conseil à Espace CS › Baux (#793, coprofirst#4032).
 @Test func unAncienLienVersLaGestionLocativeVaAuSite() throws {

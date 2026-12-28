@@ -14,12 +14,13 @@ struct AffairesView: View {
     @Environment(Parcours.self) private var parcours
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
     @State private var etat = EtatAffaires()
-    @State private var onglet = "liste"
+    @OngletTenu(page: "mes-demandes", defaut: "liste") private var ouvert
     @State private var nouvelle = false
     /// L'affaire ouverte depuis la liste ou les archives : poussée sur iPhone, à côté de la
     /// liste sur iPad (`ListeEtFiche`, #222). Le Kanban, qui veut toute la largeur, pousse.
     @State private var choisie: AffaireAOuvrir?
 
+    private var onglet: String { ouvert.onglet }
     private var droits: DroitsAffaires { DroitsAffaires(profil: parcours.ouverteAJour?.profil) }
     /// Les onglets que la réserve de chacun ouvre à ce compte (`ongletsOuverts` du site).
     private var onglets: [OngletDuSite] { droits.onglets }
@@ -62,7 +63,7 @@ struct AffairesView: View {
                 poseLesReservees: etat.referentiels?.poseLesReservees ?? false, service: service, forme: forme
             ) { creee in
                 etat.ajouter(creee)
-                onglet = "liste"
+                ouvert.choisi = "liste"
             }
         }
         .alert(
@@ -71,8 +72,8 @@ struct AffairesView: View {
             actions: { Button("OK", role: .cancel) {} },
             message: { Text(etat.avis ?? "") }
         )
-        .onChange(of: onglets) { _, ouverts in
-            if !ouverts.contains(where: { $0.id == onglet }) { onglet = "liste" }
+        .onChange(of: onglets, initial: true) { _, ouverts in
+            if !ouverts.contains(where: { $0.id == onglet }) { ouvert.choisi = "liste" }
         }
         // L'affaire d'un lien ou d'une notification (#18, #17) : la porte a choisi cet onglet.
         .onChange(of: parcours.porte.affaireDansLOnglet, initial: true) { ouvrirDemandee() }
@@ -113,7 +114,7 @@ struct AffairesView: View {
         VStack(spacing: 0) {
             BandeauHorsLigne()
             if onglets.count > 1 {
-                Picker("Onglet", selection: $onglet.animation(mouvementReduit ? nil : .snappy)) {
+                Picker("Onglet", selection: $ouvert.choisi.animation(mouvementReduit ? nil : .snappy)) {
                     ForEach(onglets) { onglet in
                         Text(onglet.libelle).tag(onglet.id)
                     }

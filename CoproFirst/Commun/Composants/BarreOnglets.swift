@@ -8,6 +8,7 @@ import SwiftUI
 /// (jamais une liste écrite dans l'écran) — Mes lots & accès, Prestataires, Espace CS.
 /// Quand sa largeur change (la colonne de fiche de l'iPad qui s'ouvre), l'onglet ouvert revient à
 /// l'écran : la barre rétrécie gardait sa position, et il restait caché au-delà du bord (#746).
+/// De même quand un lien ou une alerte ouvre un onglet hors du bord (#872) ; déjà visible, rien ne bouge.
 struct BarreOnglets: View {
     let onglets: [OngletDuSite]
     @Binding var actif: String
@@ -28,6 +29,7 @@ struct BarreOnglets: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
                 lecteur.scrollTo(actif, anchor: .center)
             }
+            .onChange(of: onglets.map(\.id) + [actif]) { lecteur.scrollTo(actif) }
         }
         .scrollIndicators(.hidden)
         .scrollClipDisabled()

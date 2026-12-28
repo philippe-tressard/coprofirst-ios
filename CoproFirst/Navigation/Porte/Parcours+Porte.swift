@@ -82,7 +82,7 @@ extension Parcours {
     /// barre (l'administrateur seul et l'Espace CS) la trouve sur le site, qui la lui sert : `route`,
     /// l'adresse générée de l'onglet, s'ouvre dans Safari, au-dessus de l'app.
     func suivre(_ vise: OngletVise, auSite route: String?, dans installation: Installation) {
-        var ecran = Destination.Ecran.page(vise.page, onglet: vise.onglet)
+        var ecran = Destination.Ecran.page(vise.page, onglet: vise.onglet, sous: vise.sous)
         if !pagesDeLaBarre(installation).contains(where: { $0.id == vise.page }),
             let lien = route.flatMap({ OngletSurLeSite.lien($0, sur: installation.adresse) })
         {
@@ -107,15 +107,17 @@ extension Parcours {
         clocheOuverte = aiguillage == .cloche
         // L'onglet demandé suit sa page, dans la barre ou dans « Plus » ; une demande d'avant tombe.
         porte.ongletVise = nil
-        if case .page(let page, let onglet?) = ecran, pages.contains(page) {
-            porte.ongletVise = OngletVise(page: page, onglet: onglet)
+        if case .page(let page, let onglet?, let sous) = ecran, pages.contains(page) {
+            porte.ongletVise = OngletVise(page: page, onglet: onglet, sous: sous)
+            // La page qui s'ouvre montre ce qu'on demande, pas la fiche laissée la dernière fois.
+            if self.onglet != page && ouverteDansPlus != page { selections.oublier(page: page) }
         }
         switch aiguillage {
         case .onglet(let id):
             onglet = id
             // Une page au-delà de la barre du bas s'ouvre DANS « Plus » ; retenue, elle se
             // retrouve aussi si la barre latérale prend la place (lien reçu au lancement).
-            if id == Aiguillage.idPlus, case .page(let page, _) = ecran { ouverteDansPlus = page }
+            if id == Aiguillage.idPlus, case .page(let page, _, _) = ecran { ouverteDansPlus = page }
         case .affaireDansLOnglet(let id, let affaire):
             porte.affaireDansLOnglet = affaire
             onglet = id

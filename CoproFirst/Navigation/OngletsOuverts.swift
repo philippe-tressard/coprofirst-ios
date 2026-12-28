@@ -12,6 +12,8 @@ struct OngletDuSite: Hashable, Sendable, Identifiable {
     let reserve: ReserveOnglet?
     /// Sur une page réservée à l'administration, l'onglet que l'opérateur ouvre aussi.
     let ouvertOperateur: Bool
+    /// Ses sous-onglets (`sous` de `pages.ts` : « actif », « archives »), que vise une alerte (#872).
+    var sous: [String] = []
 }
 
 /// Les réserves du site (`OngletDef.reserve`). Une valeur neuve côté site fait échouer
