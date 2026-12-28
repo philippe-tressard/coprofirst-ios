@@ -66,7 +66,7 @@ private struct Factice: ServiceCommunaute {
     let profil = "La rubrique Communauté n'est pas accessible à votre profil"
     await syndic.ouvrir(residence, avec: Factice(statut: "syndic", motif: profil))
     #expect(syndic.onglets == [.avis], "réserve « nonGestionnaire » : l'Avis seul")
-    #expect(syndic.onglet == .avis)
+    #expect(syndic.rubrique("sondages") == .avis)
 
     let suspendu = EtatCommunaute()
     let motif = "Votre accès à la rubrique Communauté a été définitivement suspendu."
@@ -79,17 +79,15 @@ private struct Factice: ServiceCommunaute {
 @MainActor
 @Test func laRubriqueDUneAlerteSOuvreSiLeCompteLOuvre() async {
     let resident = EtatCommunaute()
-    resident.demander("idees")
+    #expect(resident.rubrique("idees") == .idees, "avant l'accès, rien ne la refuse")
     await resident.ouvrir(ServiceSimule.residence, avec: Factice())
-    #expect(resident.onglet == .idees)
-    resident.demander("inconnue")
-    #expect(resident.onglet == .idees)
+    #expect(resident.rubrique("idees") == .idees)
+    #expect(resident.rubrique("inconnue") == .sondages)
 
     let syndic = EtatCommunaute()
-    syndic.demander("idees")
     let profil = "La rubrique Communauté n'est pas accessible à votre profil"
     await syndic.ouvrir(ServiceSimule.residence, avec: Factice(statut: "syndic", motif: profil))
-    #expect(syndic.onglet == .avis)
+    #expect(syndic.rubrique("idees") == .avis)
 }
 
 @MainActor

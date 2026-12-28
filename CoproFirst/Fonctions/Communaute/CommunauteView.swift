@@ -12,16 +12,20 @@ struct CommunauteView: View {
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @State private var etat = EtatCommunaute()
+    @OngletTenu(page: OngletCommunaute.page, defaut: OngletCommunaute.sondages.rawValue) private var ouvert
     @State private var creation: OngletCommunaute?
+
+    private var rubrique: OngletCommunaute { etat.rubrique(ouvert.onglet) }
 
     var body: some View {
         @Bindable var etat = etat
+        let choix = Binding { rubrique } set: { ouvert.choisi = $0.rawValue }
         contenu
             .background(palette.bg)
             .navigationTitle(titre)
             .titreDeMenu()
             .barreSousLeTitre {
-                if etat.onglets.count > 1 { BarreRubriques(onglets: etat.onglets, choisi: $etat.onglet) }
+                if etat.onglets.count > 1 { BarreRubriques(onglets: etat.onglets, choisi: choix) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { BandeauCommunaute(bandeau: $etat.bandeau) }
             .toolbar {
@@ -32,9 +36,9 @@ struct CommunauteView: View {
                 NavigationStack { formulaire(onglet) }
                     .presentationDragIndicator(.visible)
             }
-            .sensoryFeedback(.selection, trigger: etat.onglet)
-            .pageVue(CheminDuSite.page(OngletCommunaute.page).map { CheminDuSite.onglet(etat.onglet.rawValue, de: $0) })
-            .ongletDemande(OngletCommunaute.page) { etat.demander($0) }
+            .sensoryFeedback(.selection, trigger: rubrique)
+            .pageVue(CheminDuSite.page(OngletCommunaute.page).map { CheminDuSite.onglet(rubrique.rawValue, de: $0) })
+            .ongletDemande(OngletCommunaute.page) { ouvert = $0 }
             .task { await etat.ouvrir(installation, avec: parcours.serviceCommunaute) }
     }
 
@@ -52,7 +56,7 @@ struct CommunauteView: View {
             .padding(Mise.marge)
             .frame(maxHeight: .infinity, alignment: .top)
         case .ouvert:
-            switch etat.onglet {
+            switch rubrique {
             case .sondages: OngletSondages(etat: etat, installation: installation)
             case .idees: OngletIdees(etat: etat, installation: installation)
             case .annonces: OngletAnnonces(etat: etat, installation: installation)
@@ -66,15 +70,15 @@ struct CommunauteView: View {
     @ViewBuilder
     private var boutonCreer: some View {
         let possible: Bool = {
-            switch etat.onglet {
+            switch rubrique {
             case .sondages: false
-            case .idees, .annonces: etat.onglets.contains(etat.onglet)
+            case .idees, .annonces: etat.onglets.contains(rubrique)
             case .avis: etat.avis.phase == .pret && etat.monAvisId == nil
             }
         }()
         if possible {
             Button {
-                creation = etat.onglet
+                creation = rubrique
             } label: {
                 Image(systemName: "plus").font(.body.weight(.semibold))
             }
@@ -87,7 +91,7 @@ struct CommunauteView: View {
     }
 
     private var libelleCreer: String {
-        switch etat.onglet {
+        switch rubrique {
         case .sondages: ""
         case .idees: Langue.texte("Nouvelle idée")
         case .annonces: Langue.texte("Déposer une annonce")

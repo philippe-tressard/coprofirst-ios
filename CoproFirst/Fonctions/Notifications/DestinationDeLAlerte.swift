@@ -23,16 +23,17 @@ extension Destination {
             let lue = LienUniversel.destination(url), lue.adresse == installation.adresse
         else { return nil }
         switch lue.ecran {
-        case .affaire, .page(_, .some): return lue
+        case .affaire, .page(_, .some, _): return lue
         // `/sondages` est la route de la Communauté entière : l'alerte, elle, parle des Sondages.
-        case .page(_, nil): return Destination(adresse: lue.adresse, ecran: page(url) ?? lue.ecran)
+        case .page(_, nil, _): return Destination(adresse: lue.adresse, ecran: page(url) ?? lue.ecran)
         case .navigateur: return page(url).map { Destination(adresse: lue.adresse, ecran: $0) }
         case .accueil, .element, .notifications, .connexion: return nil
         }
     }
 
     /// `/espace-cs/reporting`, `/prestataires/contrats`, `/sondages/12` : la page du premier
-    /// segment, et son onglet s'il est un de ceux du site (`OngletsDuSite`). Les rubriques de la
+    /// segment, puis son onglet et son sous-onglet (`/mon-lot/location/archives`, #872) s'ils sont
+    /// de ceux du site (`OngletsDuSite`). Les rubriques de la
     /// Communauté ont leur route à la racine (`/idees`, `/annonces`) ; le Profil n'est pas une page du menu.
     private static func page(_ url: URL) -> Ecran? {
         let segments = url.path().split(separator: "/").map(String.init)
@@ -44,6 +45,7 @@ extension Destination {
         guard let id = LienUniversel.idDeLaPage(route: "/" + premier) else { return nil }
         let demande = segments.dropFirst().first
         let onglet = OngletsDuSite.parPage[id]?.first { $0.id == demande }
-        return .page(id, onglet: onglet?.id)
+        let sous = segments.dropFirst(2).first.flatMap { demande in onglet?.sous.first { $0 == demande } }
+        return .page(id, onglet: onglet?.id, sous: sous)
     }
 }

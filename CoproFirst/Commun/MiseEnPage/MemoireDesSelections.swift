@@ -48,6 +48,14 @@ final class MemoireDesSelections {
         disque?.garder((element as? SelectionGardable)?.cleGardee, cle)
     }
 
+    /// Une page rouverte à neuf (un lien, une alerte, la liste de « Plus ») : ni son onglet ni ses fiches.
+    func oublier(page: String) {
+        for cle in cases.keys.filter({ $0.page == page }) {
+            cases[cle] = nil
+            disque?.garder(nil, cle)
+        }
+    }
+
     /// Une autre résidence s'ouvre : rien de la précédente ne la suit.
     func oublier() { cases = [:] }
 }
@@ -72,9 +80,24 @@ private struct CleSelectionsDeLaPage: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// Posée par `EcranDePage` ; absente (aperçus, feuilles), une liste ne garde rien.
+    /// Posée par `selectionsGardees` ; absente (aperçus, feuilles), une liste ne garde rien.
     var selectionsDeLaPage: SelectionsDeLaPage? {
         get { self[CleSelectionsDeLaPage.self] }
         set { self[CleSelectionsDeLaPage.self] = newValue }
+    }
+}
+
+extension View {
+    /// L'onglet et l'élément ouverts de cette page survivent au changement de présentation (#119, #865) :
+    /// posé là où une page s'affiche, dans la barre (`EcranDePage`) comme dans « Plus ».
+    func selectionsGardees(page: String) -> some View { modifier(SelectionsGardees(page: page)) }
+}
+
+private struct SelectionsGardees: ViewModifier {
+    let page: String
+    @Environment(Parcours.self) private var parcours
+
+    func body(content: Content) -> some View {
+        content.environment(\.selectionsDeLaPage, SelectionsDeLaPage(memoire: parcours.selections, page: page))
     }
 }

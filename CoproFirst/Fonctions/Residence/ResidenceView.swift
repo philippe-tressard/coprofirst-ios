@@ -11,7 +11,8 @@ struct ResidenceView: View {
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var taille
-    @State private var onglet = OngletResidence.fiche.rawValue
+    @OngletTenu(page: OngletsResidence.page, defaut: OngletResidence.fiche.rawValue) private var ouvert
+    @Environment(\.selectionsDeLaPage) private var selections
     @State private var accesReglement: Bool?
     /// La fiche ouverte (document, affaire, question, syndic) : poussée sur iPhone, à côté
     /// de l'onglet sur iPad (`ListeEtFiche`, #222).
@@ -19,6 +20,7 @@ struct ResidenceView: View {
     /// Dans le carnet du pliable (#278), la page ouverte à droite du sommaire.
     @State private var page: PageDeResidence?
 
+    private var onglet: String { ouvert.onglet }
     private var droits: DroitsOnglet { DroitsOnglet(profil: parcours.ouverteAJour?.profil) }
     private var ouverts: [OngletDuSite] { OngletsResidence.ouverts(droits, accesReglement: accesReglement) }
 
@@ -27,7 +29,7 @@ struct ResidenceView: View {
     var body: some View {
         Group {
             if parcours.presentation == .carnet, let service = parcours.service.residence {
-                ListeEtFiche(selection: $page, partage: .proportion(0.5), memoire: "sommaire") {
+                ListeEtFiche(selection: $page, partage: .proportion(0.5), memoire: PageDeResidence.liste) {
                     SommaireResidence(pages: sommaire, choisie: $page)
                 } fiche: { page in
                     PageResidence(page: page, installation: installation, service: service, droits: droits) {
@@ -36,7 +38,7 @@ struct ResidenceView: View {
                 }
                 .barreSousLeTitre { BandeauHorsLigne() }
             } else {
-                ListeEtFiche(selection: $choisie) {
+                ListeEtFiche(selection: $choisie, memoire: "residence") {
                     onglets
                 } fiche: { destination in
                     destination.ecran(installation)
@@ -53,17 +55,25 @@ struct ResidenceView: View {
         .titreDeMenu()
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }
         .ongletDemande(OngletsResidence.page) { demande in
-            guard ouverts.contains(where: { $0.id == demande }) else { return }
-            onglet = demande
-            if let ouvert = OngletResidence(rawValue: demande).map(PageDeResidence.onglet), sommaire.contains(ouvert) {
-                page = ouvert
-            }
+            guard ouverts.contains(where: { $0.id == demande.onglet }) else { return }
+            ouvert = demande
+            page = PageDeResidence.ouverte(sous: demande.onglet, depuis: page) ?? sommaire.first
         }
         // Un autre onglet : la fiche d'à côté n'est plus la sienne.
         .onChange(of: onglet) { choisie = nil }
-        .onChange(of: ouverts) { _, ouverts in
+        .onChange(of: ouverts, initial: true) { _, ouverts in
             // Un onglet qui se ferme (rôle, accès retiré) ramène sur la Fiche — `BarreOnglets`.
-            if !ouverts.contains(where: { $0.id == onglet }) { onglet = OngletResidence.fiche.rawValue }
+            if !ouverts.contains(where: { $0.id == onglet }) { ouvert.choisi = OngletResidence.fiche.rawValue }
+        }
+        // Déplié ou plié, la même page (#865) : le sommaire suit l'onglet, l'onglet suit le sommaire.
+        .onChange(of: page) { _, page in
+            if let page { ouvert.choisi = page.onglet.rawValue }
+        }
+        .onChange(of: onglet) { _, onglet in
+            guard parcours.presentation != .carnet, let selections else { return }
+            selections.memoire.noter(
+                PageDeResidence.ouverte(sous: onglet, depuis: selections.sommaire),
+                sous: selections.cle(PageDeResidence.liste))
         }
         .task {
             await parcours.rafraichirProfil()
@@ -82,7 +92,7 @@ struct ResidenceView: View {
                 case .carnet: CarnetView(installation: installation, service: service, droits: droits)
                 case .reglement:
                     ReglementView(installation: installation, service: service, cs: droits.cs) {
-                        onglet = OngletResidence.fiche.rawValue
+                        ouvert.choisi = OngletResidence.fiche.rawValue
                     }
                 }
             }
@@ -95,7 +105,7 @@ struct ResidenceView: View {
     /// (« Carnet d'entretien » ne tiendrait plus dans un tiers de largeur).
     @ViewBuilder
     private var choixOnglet: some View {
-        let choix = Picker("Onglet", selection: $onglet) {
+        let choix = Picker("Onglet", selection: $ouvert.choisi) {
             ForEach(ouverts) { Text($0.libelle).tag($0.id) }
         }
         Group {

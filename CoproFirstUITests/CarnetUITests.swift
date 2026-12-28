@@ -205,6 +205,16 @@ final class CarnetUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("residence.sommaire.rubrique.plans").exists, "le sommaire reste")
     }
 
+    /// L'onglet ouvert avant la charnière reste ouvert au carnet (#865) : le sommaire le reprend, au
+    /// lieu d'ouvrir sa première rubrique.
+    @MainActor
+    func testLOngletDeLaResidenceSuitLeCarnet() throws {
+        let app = lancer("-push-touchee", "/residence/carnet", "-charniere-tardive")
+        XCTAssertTrue(
+            app.elementRetenu("residence.sommaire.onglet.carnet").apparait(), "le Carnet d'entretien, au sommaire")
+        XCTAssertTrue(app.staticTexts["Révision annuelle de la chaudière"].apparait(), "sa page, à droite")
+    }
+
     /// Une page renommée par l'administration garde son nom sur la tranche aussi.
     @MainActor
     func testUnePageRenommeeGardeSonNomSurLaTranche() throws {

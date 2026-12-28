@@ -13,10 +13,12 @@ struct PrestatairesView: View {
     let contexte: ContexteDeMenu
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
-    @State private var onglet = "prestataires"
+    @OngletTenu(page: "prestataires", defaut: "prestataires") private var ouvert
     @State private var avis = AvisDuGeste()
 
     init(contexte: ContexteDeMenu) { self.contexte = contexte }
+
+    private var onglet: String { ouvert.onglet }
 
     var body: some View {
         Group {
@@ -28,7 +30,7 @@ struct PrestatairesView: View {
         }
         .navigationTitle(contexte.page.titre)
         .titreDeMenu()
-        .ongletDemande("prestataires") { onglet = $0 }
+        .ongletDemande("prestataires") { ouvert = $0 }
         .pageVue(CheminDuSite.onglet(onglet, de: contexte.page.route))
     }
 
@@ -39,7 +41,7 @@ struct PrestatairesView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 BarreOnglets(
-                    onglets: OngletsDuSite.ouverts(page: "prestataires", droits: droits.onglet), actif: $onglet)
+                    onglets: OngletsDuSite.ouverts(page: "prestataires", droits: droits.onglet), actif: $ouvert.choisi)
                 if let descriptif = Self.descriptifs[onglet] {
                     Text(TexteDuSite.apercu(descriptif)).font(.subheadline).foregroundStyle(palette.textMuted)
                 }
