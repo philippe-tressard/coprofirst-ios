@@ -26,6 +26,7 @@ extension ServiceSimule: ServiceComptesCS {
             guard comptes.contains(where: { $0.id == id }) else {
                 throw ErreurService.refus(.init(phrase: "Compte déjà traité"))
             }
+            if let lotsDuNom { try retirer(lotsDuNom: lotsDuNom, duCompte: id) }
             comptes.removeAll { $0.id == id }
         }
         // Un refus n'a pas d'annonce (`null`), comme le serveur.

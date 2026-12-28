@@ -34,16 +34,21 @@ final class EtatComptesCS {
 
     /// Valider, puis — case « Nouvel Arrivant » cochée — lancer l'accueil. Rend l'annonce
     /// du SERVEUR, avec son ton (#55) : l'app ne compose plus « Compte activé. », et un
-    /// avertissement (« ⚠️ Aucun lot trouvé dans l'import ») reste un avertissement.
+    /// avertissement (« ⚠️ Aucun lot trouvé dans l'import ») reste un avertissement. Refusée, la validation relit
+    /// les lots à confirmer (#873).
     func valider(
-        _ compte: CompteEnAttente, accueil: AccueilArrivant?, lotsDuNom: [Int]? = nil,
+        _ compte: CompteEnAttente, accueil: AccueilArrivant?, lotsDuNom: LotsDuNomDuCompte? = nil,
         rattacher: (@MainActor () async throws -> Void)? = nil,
         _ service: any ServiceComptesCS, _ installation: Installation
     ) async throws -> PhraseAvis? {
         enCours = compte.id
         defer { enCours = nil }
-        let annonce = try await service.traiterCompte(
-            compte.id, valider: true, lotsDuNom: lotsDuNom, dans: installation)
+        let traiter = {
+            try await service.traiterCompte(
+                compte.id, valider: true, lotsDuNom: lotsDuNom?.montres, dans: installation)
+        }
+        let annonce =
+            if let lotsDuNom { try await lotsDuNom.relireSiRefuse(traiter) } else { try await traiter() }
         comptes.removeAll { $0.id == compte.id }
         // Le compte est validé : un lot de la société qui ne se rattache pas ne défait rien, il se dit.
         var lots: PhraseAvis?

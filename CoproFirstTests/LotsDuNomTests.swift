@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 import Foundation
+import HTTPTypes
 import Testing
 
 @testable import CoproFirst
@@ -19,6 +20,9 @@ private func objet(_ octets: Data?) throws -> [String: Any] {
     let lus = try #require(octets)
     return try #require(try JSONSerialization.jsonObject(with: lus) as? [String: Any])
 }
+
+private let refusDuServeur = ErreurService.refus(
+    .init(phrase: "Ces lots ne sont plus proposés pour ce nom : relisez-les"))
 
 @MainActor
 @Suite struct LotsDuNomTests {
@@ -58,9 +62,53 @@ private func objet(_ octets: Data?) throws -> [String: Any] {
         lus.retenus = [82]
         try await lus.rattacher()
         #expect(lus.lus?.lots.map(\.id) == [81] && lus.retenus.isEmpty && !lus.enCours)
-        lus.retenus = [99]
+    }
+
+    /// Un autre membre du conseil a rattaché le 82 entre-temps : le refus relit la liste, la case périmée part, celle
+    /// qui se propose encore reste, et le second essai passe.
+    @Test func unRefusSurLaFicheRelitLaListe() async throws {
+        let lus = try lots(501)
+        await lus.lire()
+        lus.retenus = [81, 82]
+        _ = try await service.confirmer(lotsDuNom: [82], duCompte: 501, dans: residence())
+        await #expect(throws: refusDuServeur) { try await lus.rattacher() }
+        #expect(lus.lus?.lots.map(\.id) == [81] && lus.retenus == [81] && !lus.enCours)
+        try await lus.rattacher()
+        #expect(lus.vide)
+    }
+
+    @Test func unRefusALaValidationRelitLaListe() async throws {
+        let (lus, etat) = (try lots(501), EtatComptesCS())
+        await etat.charger(service, residence())
+        let compte = try #require(etat.comptes.first { $0.id == 501 })
+        await lus.lire()
+        lus.retenus = [81, 82]
+        _ = try await service.confirmer(lotsDuNom: [82], duCompte: 501, dans: residence())
+        await #expect(throws: refusDuServeur) {
+            _ = try await etat.valider(compte, accueil: nil, lotsDuNom: lus, service, residence())
+        }
+        #expect(lus.montres == [81] && etat.comptes.contains(compte), "rien n'est validé, la case périmée est partie")
+        _ = try await etat.valider(compte, accueil: nil, lotsDuNom: lus, service, residence())
+        #expect(!etat.comptes.contains(compte), "le second essai passe, sans fermer la feuille")
+    }
+
+    /// Par le client généré : un refus avec sa phrase relit ; une panne ne relit rien et garde les cases.
+    @Test(arguments: [(HTTPResponse.Status.conflict, true), (.serviceUnavailable, false)])
+    func seulUnRefusRelit(statut: HTTPResponse.Status, relit: Bool) async throws {
+        let (lire, confirmer) = (
+            "GET /admin/utilisateurs/501/lots-du-nom", "POST /admin/utilisateurs/501/lots-du-nom/confirmer"
+        )
+        let serveur = ServeurParMethode([
+            lire: (.ok, FixturesLotsDuNom.auNomDeFamille),
+            confirmer: (statut, relit ? #"{"detail": "Ces lots ne sont plus proposés : relisez-les"}"# : ""),
+        ])
+        let lus = try #require(
+            LotsDuNomDuCompte(
+                compte: 501, service: ServiceAPI(transport: { _ in serveur }), installation: residence()))
+        lus.retenus = [82, 99]
         await #expect(throws: ErreurService.self) { try await lus.rattacher() }
-        #expect(lus.lus?.lots.map(\.id) == [81] && !lus.enCours, "un refus ne change rien")
+        #expect(serveur.routes == (relit ? [confirmer, lire] : [confirmer]))
+        #expect(lus.retenus == (relit ? [82] : [82, 99]))
     }
 
     @Test func uneLectureRateeSeDitEtNEnvoieRien() async throws {

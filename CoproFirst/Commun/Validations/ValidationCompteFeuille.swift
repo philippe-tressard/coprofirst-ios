@@ -8,10 +8,10 @@ import SwiftUI
 /// lit dessous (#837) : « J'emménage » coche la case, que le conseil peut décocher. Cochée d'avance, elle se voit
 /// avant « Approuver », en haut de la feuille : le site la montre après les réponses, son bouton est au pied.
 struct ValidationCompteFeuille: View {
-    /// L'accueil demandé, les lots cochés à ce nom de famille (`nil` : pas montrés), puis le rattachement de
-    /// ceux de la société.
+    /// L'accueil demandé, les lots à ce nom de famille (`nil` : la résidence ne les sert pas), puis le rattachement
+    /// de ceux de la société.
     typealias Validation = (
-        AccueilArrivant?, _ lotsDuNom: [Int]?, _ rattacher: (@MainActor () async throws -> Void)?
+        AccueilArrivant?, _ lotsDuNom: LotsDuNomDuCompte?, _ rattacher: (@MainActor () async throws -> Void)?
     ) async throws -> PhraseAvis?
 
     let compte: CompteEnAttente
@@ -98,7 +98,7 @@ struct ValidationCompteFeuille: View {
         envoi = true
         defer { envoi = false }
         do {
-            fait(try await valider(nouvelArrivant.cochee ? accueil : nil, lotsDuNom?.montres, rattacher))
+            fait(try await valider(nouvelArrivant.cochee ? accueil : nil, lotsDuNom, rattacher))
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }

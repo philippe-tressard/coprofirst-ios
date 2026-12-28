@@ -61,7 +61,7 @@ final class ArriveeDuCompte {
     private func faire(_ geste: () async throws -> ArriveeDeclaree) async throws {
         enCours = true
         defer { enCours = false }
-        poser(try await geste())
+        poser(try await ErreurService.relisant(lire, siRefuse: geste))
     }
 
     /// La société corrigée propose d'autres lots : une case qui ne se voit plus ne part pas.

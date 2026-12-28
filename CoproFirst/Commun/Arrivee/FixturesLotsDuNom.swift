@@ -50,7 +50,13 @@ extension ServiceSimule: ServiceLotsDuNom {
         lotsDuNom lignes: [Int], duCompte compte: Int, dans installation: Installation
     ) async throws -> LotsDuNom {
         try await Task.sleep(for: .milliseconds(300))
-        return try modifierSimule(depuis: FixturesLotsDuNom.parCompte) { parCompte in
+        return try retirer(lotsDuNom: lignes, duCompte: compte)
+    }
+
+    /// Comme le serveur, à la validation et sur la fiche : un lot qui n'est plus proposé refuse tout.
+    @discardableResult
+    func retirer(lotsDuNom lignes: [Int], duCompte compte: Int) throws -> LotsDuNom {
+        try modifierSimule(depuis: FixturesLotsDuNom.parCompte) { parCompte in
             var restants = parCompte[compte] ?? LotsDuNom()
             guard Set(lignes).isSubset(of: restants.lots.map(\.id)) else {
                 throw ErreurService.refus(.init(phrase: "Ces lots ne sont plus proposés pour ce nom : relisez-les"))

@@ -43,7 +43,16 @@ final class LotsDuNomDuCompte {
     func rattacher() async throws {
         enCours = true
         defer { enCours = false }
-        poser(try await service.confirmer(lotsDuNom: retenus.sorted(), duCompte: compte, dans: installation))
+        poser(
+            try await relireSiRefuse {
+                try await service.confirmer(lotsDuNom: retenus.sorted(), duCompte: compte, dans: installation)
+            })
+    }
+
+    /// Le geste qui envoie les lots cochés, ici ou à la validation : refusé, la liste se relit sur place, et restent
+    /// cochés ceux qui sont encore proposés.
+    func relireSiRefuse<Rendu>(_ geste: () async throws -> Rendu) async throws -> Rendu {
+        try await ErreurService.relisant(lire, siRefuse: geste)
     }
 
     private func poser(_ neufs: LotsDuNom) {
