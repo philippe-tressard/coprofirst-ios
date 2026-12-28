@@ -29,9 +29,11 @@ enum FixturesUtilisateursAdmin {
            "bail": "sans_objet"},
            "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
            "communaute_banni": false,
-           "gestes_roles": {"conseil_syndical": "retirer", "admin": null, "operateur": "ajouter"},
+           "gestes_roles": {"conseil_syndical": "retirer", "admin": null, "operateur": "ajouter",
+           "sous_preuve": ["admin", "operateur"]},
            "derniere_connexion": "2026-11-09T18:20:00Z", "cree_le": "2025-03-02T10:00:00Z"},
           {"id": 12, "prenom": "Dominique", "nom": "Fictif", "nom_affiche": "Dominique FICTIF",
+           "ancien_nom": "Dominique EXEMPLE",
            "nom_aide_affiche": "", "est_moderateur": false, "email": "dominique@example.com",
            "statut": "locataire", "role": "résident", "roles": ["résident"], "nom_proprietaire": "Sacha Exemple",
            "actif": true, "email_verifie": true, "batiment_nom": "Bâtiment B", "has_lots": true, "has_tc": false,
@@ -39,7 +41,8 @@ enum FixturesUtilisateursAdmin {
            "bail": "ok"},
            "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
            "communaute_ban_jusqu_au": "2026-12-05T10:00:00Z", "communaute_ban_count": 1, "communaute_banni": true,
-           "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null},
+           "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null,
+           "sous_preuve": ["admin", "operateur"]},
            "derniere_connexion": "2026-11-02T08:00:00Z", "cree_le": "2025-09-14T10:00:00Z"},
           {"id": 13, "prenom": "Alix", "nom": "Modèle", "nom_affiche": "Alix MODÈLE",
            "nom_aide_affiche": "", "est_moderateur": false, "email": "alix@example.com",
@@ -49,7 +52,8 @@ enum FixturesUtilisateursAdmin {
            "vigik": "sans_objet", "bail": "manque"},
            "onboarding_complete": false, "onboarding_etape": 2, "preferences_notifications": "{}",
            "communaute_banni": false,
-           "gestes_roles": {"conseil_syndical": "ajouter", "admin": "ajouter", "operateur": null},
+           "gestes_roles": {"conseil_syndical": "ajouter", "admin": "ajouter", "operateur": null,
+           "sous_preuve": ["admin", "operateur"]},
            "purge_avertie_le": "2026-10-28T06:00:00Z", "derniere_connexion": null, "cree_le": "2026-04-30T10:00:00Z"},
           {"id": 14, "prenom": "Morgan", "nom": "Fictif", "nom_affiche": "Morgan FICTIF",
            "nom_aide_affiche": "", "est_moderateur": false, "email": "morgan@example.com",
@@ -59,7 +63,8 @@ enum FixturesUtilisateursAdmin {
            "vigik": "manque", "bail": "sans_objet"},
            "onboarding_complete": false, "onboarding_etape": 0, "preferences_notifications": "{}",
            "communaute_banni": false,
-           "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null},
+           "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null,
+           "sous_preuve": ["admin", "operateur"]},
            "derniere_connexion": null, "cree_le": "2026-11-08T21:00:00Z"},
           {"id": 15, "prenom": "Sacha", "nom": "Plateforme", "nom_affiche": "Sacha PLATEFORME",
            "nom_aide_affiche": "", "est_moderateur": false, "email": "operateur@example.com",
@@ -69,7 +74,8 @@ enum FixturesUtilisateursAdmin {
            "vigik": "sans_objet", "bail": "sans_objet"},
            "onboarding_complete": true, "onboarding_etape": 4, "preferences_notifications": "{}",
            "communaute_banni": false,
-           "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null},
+           "gestes_roles": {"conseil_syndical": null, "admin": null, "operateur": null,
+           "sous_preuve": ["admin", "operateur"]},
            "derniere_connexion": "2026-11-10T07:30:00Z", "cree_le": "2025-01-15T10:00:00Z"}
         ]
         """#
@@ -85,9 +91,15 @@ enum FixturesUtilisateursAdmin {
         Reponse(nom: "rapprochement", schema: "AutoMatchRelance", json: rapprochement),
     ]
 
+    /// Au-dessus du plancher : un nom changé à confirmer, et les rôles qu'on ne donne qu'avec
+    /// son mot de passe (coprofirst#4264, #859).
+    static let nomChange = AuDessusDuPlancher(
+        schema: "UtilisateurAdminRead", champs: ["ancien_nom"], contrat: "4.34.0")
+    static let sousPreuve = AuDessusDuPlancher(schema: "GestesRoles", champs: ["sous_preuve"], contrat: "4.34.0")
+
     static func lus() throws -> [UtilisateurAdmin] {
-        try Relecture.generee([Components.Schemas.UtilisateurAdminRead].self, json: utilisateurs)
-            .map(UtilisateurAdmin.init)
+        let generes = try Relecture.generee([Components.Schemas.UtilisateurAdminRead].self, json: utilisateurs)
+        return UtilisateurAdmin.lus(generes, corps: Data(utilisateurs.utf8))
     }
 
     static func annonceDuRapprochement() throws -> PhraseAvis {

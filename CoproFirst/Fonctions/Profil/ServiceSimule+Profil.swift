@@ -58,6 +58,14 @@ extension ServiceSimule: ServiceProfil {
     func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(200))
         (profilSimule.refusMesure, profilSimule.mesureADemander) = (refus, false)
+        profilSimule.questionMesureAPoser = profilSimule.questionMesureAPoser.map { _ in false }
+    }
+
+    func fermerQuestionMesure(_ installation: Installation) async throws {
+        try await Task.sleep(for: .milliseconds(200))
+        fermeturesDeQuestion += 1
+        if fermetureRefusee { throw ErreurService.injoignable }
+        profilSimule.questionMesureAPoser = profilSimule.questionMesureAPoser.map { _ in false }
     }
 
     func exporterTelemetrie(_ installation: Installation) async throws -> URL {

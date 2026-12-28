@@ -218,6 +218,24 @@ final class ListeEtFicheUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["A-0041"].apparait(), "le portrait, une fois la feuille fermée")
     }
 
+    /// Une réponse écrite DANS la page, sans feuille (#863) : la fiche change de place à la rotation et se
+    /// reconstruit ; ce qu'on y avait écrit reste.
+    @MainActor
+    func testTournerLIPadGardeLaReponseEcriteDansLaPage() throws {
+        let app = lancer("fil")
+        let annonce = app.elementAcces("annonce.21")
+        app.toucher(app.elementAcces("barre.communaute"), jusqua: app.elementAcces("communaute.onglet.annonces"))
+        app.toucherLOnglet(app.elementAcces("communaute.onglet.annonces"), jusqua: annonce)
+        let saisie = app.elementAcces("reponses.saisie")
+        app.toucher(annonce, jusqua: app.elementAcces("annonce.contact"))
+        XCTAssertTrue(app.amener(saisie))
+        app.saisir("Toujours disponible ?", dans: saisie)
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(saisie.apparait(), "la fiche reste, par-dessus la liste")
+        XCTAssertEqual(saisie.value as? String, "Toujours disponible ?", "et ce qu'on y a écrit")
+    }
+
     /// Le fil en portrait : la carte touchée ouvre sa fiche par-dessus le fil, et le clavier
     /// d'une feuille ne fait pas passer le portrait pour un paysage — la fiche reste poussée.
     @MainActor

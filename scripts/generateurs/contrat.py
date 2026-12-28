@@ -65,6 +65,8 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "lotsDuNom": ("v4.61.0", "les lots à confirmer, au seul nom de famille", (
         "/admin/utilisateurs/{utilisateur_id}/lots-du-nom",
         "/admin/utilisateurs/{utilisateur_id}/lots-du-nom/confirmer")),
+    # La fenêtre de la mesure fermée sans réponse ne revient plus (coprofirst#4255, #858).
+    "questionMesure": ("v4.63.0", "la question de la mesure fermée sans réponse", ("/auth/question-mesure/fermer",)),
 }
 
 

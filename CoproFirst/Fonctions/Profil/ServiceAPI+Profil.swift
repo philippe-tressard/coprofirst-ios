@@ -71,6 +71,17 @@ extension ServiceAPI: ServiceProfil {
         }
     }
 
+    func fermerQuestionMesure(_ installation: Installation) async throws {
+        let sortie = try await appeler {
+            try await client(installation.adresse).postAuthQuestionMesureFermer()
+        }
+        switch sortie {
+        case .noContent: return
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
+
     /// Le JSON servi, écrit tel quel dans un fichier à partager (`Fichiers.Copie.export`).
     func exporterTelemetrie(_ installation: Installation) async throws -> URL {
         let sortie = try await appeler { try await client(installation.adresse).getAuthMeTelemetrie() }

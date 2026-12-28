@@ -139,6 +139,7 @@ private struct FormulaireQuestion: View {
     let installation: Installation
     let service: any ServiceResidence
     let posee: (QuestionReglement) -> Void
+    @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @State private var question = ""
     @State private var enCours = false
@@ -169,6 +170,7 @@ private struct FormulaireQuestion: View {
                 }
                 .accessibilityLabel(TextesReglement.votreQuestion)
                 .accessibilityIdentifier("reglement.question")
+                .brouillonGarde("reglement.question", $question, vide: "")
             if let avertissement = etat.avertissementQuestion {
                 Text(avertissement).font(.footnote).foregroundStyle(palette.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -202,11 +204,14 @@ private struct FormulaireQuestion: View {
         enCours = true
         erreur = nil
         defer { enCours = false }
+        let ecrite = question
+        parcours.brouillons.oublier("reglement.question")
         do {
-            let reponse = try await service.poser(question, dans: installation)
+            let reponse = try await service.poser(ecrite, dans: installation)
             question = ""
             posee(reponse)
         } catch {
+            parcours.brouillons.remettre(ecrite, sous: "reglement.question")
             self.erreur = ErreurService.depuis(error)
         }
     }

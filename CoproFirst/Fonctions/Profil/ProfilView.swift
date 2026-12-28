@@ -265,18 +265,7 @@ private struct SectionDroits: View {
 
     var body: some View {
         Section {
-            Text(TextesDroits.droits())
-                .font(.footnote)
-                .foregroundStyle(palette.textMuted)
-                .accessibilityIdentifier("profil.droits")
-            if let avis = TextesDroits.avisDeTraduction() {
-                Text(avis).font(.caption).italic().foregroundStyle(palette.textMuted)
-                    .accessibilityIdentifier("profil.droits.avis")
-            }
-            Link(
-                "Politique de confidentialité",
-                destination: CheminDuSite.adresse(
-                    chemin: CheminDuSite.politiqueDeConfidentialite, sur: installation.adresse))
+            TexteDesDroits(installation: installation)
             // La question, là où la résidence la pose (#858) ; l'interrupteur d'avant sur un serveur plus ancien.
             if parcours.ouverteAJour?.profil?.mesureADemander != nil {
                 Text(TextesMesure.titre).font(.headline).foregroundStyle(palette.text)
@@ -306,7 +295,7 @@ private struct SectionDroits: View {
             .gesteEnLigne()
             if let phrase { Text(phrase).font(.footnote).foregroundStyle(palette.textMuted) }
         } header: {
-            Text("Vos droits (RGPD)").styleLibelle()
+            Text(TextesDroits.titre).styleLibelle()
         }
         .listRowBackground(palette.surface)
         .confirmationDialog("Effacer mes données de navigation", isPresented: $effacer, titleVisibility: .visible) {

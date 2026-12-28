@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
-import Foundation
+import SwiftUI
 
 /// Les textes des droits (#854), au mot près ceux du site (`DroitsRgpd.svelte`, `TelemetrieRGPD.svelte`,
 /// coprofirst 4.57.0).
 enum TextesDroits {
+    static var titre: String { Langue.texte("Vos droits (RGPD)") }
+
     /// Texte juridique : le français au mot près du site, l'anglais celui accepté par Philippe le 27/12/2026
     /// (coprofirst#4203). Ne rien reformuler sans un nouvel accord.
     static func droits(dans langue: Langue? = nil) -> String {
@@ -38,5 +40,27 @@ enum TextesDroits {
             des tiers. Votre refus arrête toute la collecte tant que vous êtes connecté ; pour effacer ce qui est \
             déjà rattaché à votre compte, utilisez le bouton ci-dessous.
             """, dans: langue)
+    }
+}
+
+/// Le texte des droits et le lien vers la politique, écrits une fois (`TexteDroitsRgpd.svelte`) : au Profil, et
+/// sous la question de la mesure d'audience à l'ouverture (coprofirst#4255).
+struct TexteDesDroits: View {
+    let installation: Installation
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Text(TextesDroits.droits())
+            .font(.footnote)
+            .foregroundStyle(palette.textMuted)
+            .accessibilityIdentifier("profil.droits")
+        if let avis = TextesDroits.avisDeTraduction() {
+            Text(avis).font(.caption).italic().foregroundStyle(palette.textMuted)
+                .accessibilityIdentifier("profil.droits.avis")
+        }
+        Link(
+            "Politique de confidentialité",
+            destination: CheminDuSite.adresse(
+                chemin: CheminDuSite.politiqueDeConfidentialite, sur: installation.adresse))
     }
 }
