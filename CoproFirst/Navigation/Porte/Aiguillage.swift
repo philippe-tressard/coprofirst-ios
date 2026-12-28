@@ -28,9 +28,9 @@ enum Aiguillage: Equatable {
         }
         switch ecran {
         // Le Profil et « À propos » : en bas de la barre latérale, dans « Plus » sinon (#809).
-        case .page(let id, _) where EntreeFixe(rawValue: id) != nil:
+        case .page(let id, _, _) where EntreeFixe(rawValue: id) != nil:
             return .onglet(visibles == PresentationNavigation.barreDuBas.visibles ? idPlus : id)
-        case .page(let id, _):
+        case .page(let id, _, _):
             return .onglet(place(id) ?? OrdrePages.accueil(pages))
         case .affaire(let id, _):
             let affaires = CheminDuSite.affaires.flatMap(LienUniversel.idDeLaPage(route:))

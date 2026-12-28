@@ -24,6 +24,24 @@ enum PageDeResidence: Hashable, Sendable {
             .map(Self.onglet)
     }
 
+    /// Le nom de la liste du sommaire dans la mémoire de la page (`MemoireDesSelections`).
+    static let liste = "sommaire"
+
+    /// L'onglet qui la montre hors du carnet : une rubrique se lit dans la Fiche.
+    var onglet: OngletResidence {
+        switch self {
+        case .rubrique: .fiche
+        case .onglet(let onglet): onglet
+        }
+    }
+
+    /// La page du sommaire sous `onglet` : celle d'avant si elle s'y lit déjà, l'onglet entier sinon —
+    /// `nil` pour la Fiche, dont le sommaire ouvre alors la première rubrique.
+    static func ouverte(sous onglet: String, depuis avant: PageDeResidence?) -> PageDeResidence? {
+        guard let onglet = OngletResidence(rawValue: onglet), avant?.onglet != onglet else { return avant }
+        return onglet == .fiche ? nil : .onglet(onglet)
+    }
+
     /// Son titre, celui de la rubrique ou de l'onglet sur le site — écrit une fois ailleurs.
     var titre: String {
         switch self {
@@ -32,6 +50,11 @@ enum PageDeResidence: Hashable, Sendable {
             OngletsDuSite.parPage[OngletsResidence.page]?.first { $0.id == onglet.rawValue }?.libelle ?? onglet.rawValue
         }
     }
+}
+
+@MainActor extension SelectionsDeLaPage {
+    /// La page que le sommaire du carnet rouvrira.
+    var sommaire: PageDeResidence? { memoire.reprendre(PageDeResidence.self, sous: cle(PageDeResidence.liste)) }
 }
 
 extension PageDeResidence: SelectionGardable {

@@ -81,6 +81,37 @@ final class PushUITests: XCTestCase {
         XCTAssertTrue(retenu.apparait())
     }
 
+    /// « Un locataire a rendu un lot » (#872) : l'onglet des baux et ses Archives, chez le bailleur comme au conseil.
+    @MainActor
+    func testUnLotRenduOuvreLesArchivesDesBaux() throws {
+        for (compte, chemin, onglet) in [
+            ("bailleur", "/mon-lot/location/archives", "onglet.location"),
+            ("conseil", "/espace-cs/baux/archives", "onglet.baux"),
+        ] {
+            let app = LancementCaptures.lancer(arguments: ["-compte", compte, "-push-touchee", chemin])
+            XCTAssertTrue(app.elementRetenu(onglet).apparait(), "\(compte) : l'onglet")
+            XCTAssertTrue(archivesOuvertes(app), "\(compte) : ses Archives")
+            XCTAssertTrue(
+                app.windows.firstMatch.frame.contains(el(app, onglet).frame), "\(compte) : sa pastille à l'écran")
+            LancementCaptures.capturer("872-archives-\(compte)")
+        }
+    }
+
+    /// Un onglet que le compte n'a pas laisse « Mes lots ».
+    @MainActor
+    func testUnLotRenduHorsDeSesOngletsLaisseMesLots() throws {
+        let app = LancementCaptures.lancer(
+            arguments: ["-compte", "locataire", "-push-touchee", "/mon-lot/location/archives"])
+        XCTAssertTrue(app.elementRetenu("onglet.lots").apparait())
+        XCTAssertFalse(el(app, "onglet.location").exists)
+    }
+
+    @MainActor
+    private func archivesOuvertes(_ app: XCUIApplication) -> Bool {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Archives' AND selected == true")).firstMatch.apparait()
+    }
+
     /// À froid, la session gardée : Face ID rouvre la résidence, puis sa cloche.
     @MainActor
     func testUneNotificationToucheeAFroidPasseParFaceIDPuisOuvreLaCloche() throws {

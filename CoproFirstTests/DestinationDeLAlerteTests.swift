@@ -29,6 +29,11 @@ private func alerte(_ lien: String?) -> NotificationRecue {
     ("/prestataires/contrats#contrat-4", .page("prestataires", onglet: "contrats")),
     ("/residence#doc-5", .page("residence")),
     ("/residence/reglement#question-reglement-3", .page("residence", onglet: "reglement")),
+    // Un lot rendu : l'onglet, et ses Archives où le motif se lit (#872).
+    ("/mon-lot/location", .page("mon-lot", onglet: "location")),
+    ("/mon-lot/location/archives", .page("mon-lot", onglet: "location", sous: "archives")),
+    ("/espace-cs/baux/archives", .page("espace-cs", onglet: "baux", sous: "archives")),
+    ("/espace-cs/baux/inconnu", .page("espace-cs", onglet: "baux")),
     ("/espace-cs/reporting", .page("espace-cs", onglet: "reporting")),
     ("/espace-cs/courriels", .page("espace-cs", onglet: "courriels")),
     ("/admin?onglet=a_traiter", .page("admin")),

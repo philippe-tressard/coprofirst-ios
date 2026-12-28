@@ -66,6 +66,17 @@ def _ensemble(nom: str, valeurs: list[str]) -> str:
     return f"    static let {nom}: Set<String> = [" + ", ".join(chaine(v) for v in valeurs) + f"]{marque_code(*valeurs)}\n"
 
 
+def _sous_onglets(page: str, onglet: dict) -> str:
+    """Les sous-onglets d'un onglet (`sous` : « actif », « archives »), dont la route prolonge la sienne —
+    l'app y mène depuis une alerte (#872) ; une route d'une autre forme arrête la génération."""
+    ids = []
+    for sous in onglet.get("sous") or []:
+        if sous["route"] not in (onglet["route"], f"{onglet['route']}/{sous['id']}"):
+            raise SystemExit(f"❌ sous-onglet {page}/{onglet['id']}/{sous['id']} : route {sous['route']} inattendue — l'app doit l'apprendre")
+        ids.append(chaine(sous["id"]))
+    return f", sous: [{', '.join(ids)}]" if ids else ""
+
+
 def _swift(ctx, pages: list[dict]) -> tuple[str, int]:
     """Le corps Swift (sans en-tête) et le nombre d'onglets."""
     lignes, reservees, n = [], [], 0
@@ -81,9 +92,10 @@ def _swift(ctx, pages: list[dict]) -> tuple[str, int]:
             if reserve is not None and reserve not in RESERVES:
                 raise SystemExit(f"❌ réserve inconnue « {reserve} » ({page['id']}/{o['id']}) — l'app doit l'apprendre")
             r = f".{reserve}" if reserve else "nil"
+            sous = _sous_onglets(page["id"], o)
             lignes.append(
                 f'                OngletDuSite(id: "{o["id"]}", libelle: {texte(_sans_picto(o.get("label")))}, '
-                f"reserve: {r}, ouvertOperateur: {'true' if o.get('ouvertOperateur') else 'false'}),\n"
+                f"reserve: {r}, ouvertOperateur: {'true' if o.get('ouvertOperateur') else 'false'}{sous}),\n"
             )
             n += 1
         lignes.append("            ],\n")
@@ -182,6 +194,16 @@ def autotest() -> None:
         except SystemExit:
             continue
         raise SystemExit(f"❌ autotest : la garde {inutile} ne sert pas et devait arrêter")
+    baux = {"id": "baux", "route": "/p/baux", "sous": [{"id": "actif", "route": "/p/baux"},
+                                                       {"id": "archives", "route": "/p/baux/archives"}]}
+    if _sous_onglets("p", baux) != ', sous: ["actif", "archives"]' or _sous_onglets("p", {"id": "x"}) != "":
+        raise SystemExit("❌ autotest : sous-onglets mal lus")
+    try:
+        _sous_onglets("p", dict(baux, sous=[{"id": "archives", "route": "/ailleurs"}]))
+    except SystemExit:
+        pass
+    else:
+        raise SystemExit("❌ autotest : un sous-onglet hors de la route de son onglet devait arrêter")
     if not set(_plancher.GARDES_AU_PLANCHER) <= set(_plancher.TABLES_AU_DESSUS):
         raise SystemExit("❌ _plancher.GARDES_AU_PLANCHER : une table absente de TABLES_AU_DESSUS")
 

@@ -17,7 +17,7 @@ struct OngletContrats: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        ListeEtFiche(selection: $document) {
+        ListeEtFiche(selection: $document, memoire: "contrats") {
             contrats
         } fiche: { document in
             DocumentView(document, installation: installation)

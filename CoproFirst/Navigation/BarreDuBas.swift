@@ -65,6 +65,8 @@ private struct PlusView: View {
             .titreDeMenu()
             .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }
             .onAppear {
+                // Quittée pour la liste, une page se rouvre à neuf ; au pliage, elle garde sa place (#865).
+                if let affichee { parcours.selections.oublier(page: affichee) }
                 affichee = nil
                 parcours.ouverteDansPlus = nil
             }
@@ -92,6 +94,7 @@ private struct PlusView: View {
     private func ecran(_ entree: EntreeDePlus) -> some View {
         if let page = pages.first(where: { $0.id == entree.id }) {
             RegistreDesMenus.ecran(ContexteDeMenu(page: page, installation: installation, chemin: $chemin))
+                .selectionsGardees(page: page.id)
         } else if let fixe = EntreeFixe(rawValue: entree.id) {
             fixe.ecran(installation)
         }

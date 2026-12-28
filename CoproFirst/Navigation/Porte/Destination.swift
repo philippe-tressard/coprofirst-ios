@@ -16,8 +16,9 @@ struct Destination: Hashable, Sendable {
         case accueil
         /// Une page du menu, par son identifiant (`pages.ts`, `PagesParDefaut`) ; `onglet` : celui
         /// sur lequel ouvrir une page à onglets (`espace-cs` › `baux`, #750), que `CadreAOnglets`
-        /// honore — un onglet que le compte n'a pas laisse le premier.
-        case page(String, onglet: String? = nil)
+        /// honore — un onglet que le compte n'a pas laisse le premier ; `sous` : son sous-onglet
+        /// (`baux` › `archives`, #872).
+        case page(String, onglet: String? = nil, sous: String? = nil)
         /// Une affaire ; `message` : celui qu'un lien vise (`#msg-45`) — lu, pas encore
         /// montré (le détail ne défile pas jusqu'à un message).
         case affaire(id: Int, message: Int?)
@@ -63,10 +64,18 @@ struct EtatPorte: Equatable {
     var bailAPreparer: BailAPreparer?
 }
 
-/// Un onglet du site, et la page qui le porte : `espace-cs` › `baux`.
+/// Un onglet du site, la page qui le porte, et son sous-onglet s'il en a : `espace-cs` › `baux` ›
+/// `archives`. Un seul objet : un onglet refusé emporte son sous-onglet, qui ne s'ouvre pas plus tard.
 struct OngletVise: Hashable, Sendable {
     let page: String
-    let onglet: String
+    private(set) var onglet: String
+    var sous: String?
+
+    /// L'onglet que choisit la barre : un AUTRE onglet s'ouvre sur son premier sous-onglet.
+    var choisi: String {
+        get { onglet }
+        set { if newValue != onglet { (onglet, sous) = (newValue, nil) } }
+    }
 }
 
 struct AffaireEnFeuille: Identifiable, Hashable, Sendable {

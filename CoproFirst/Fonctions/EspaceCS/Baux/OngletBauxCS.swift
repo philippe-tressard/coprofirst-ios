@@ -67,7 +67,7 @@ struct OngletBauxCS: OngletDePage {
     @ViewBuilder private var contenu: some View {
         if let lu {
             ListeDesBaux(
-                baux: lu.baux, lots: lu.lots,
+                sousOnglet: contexte.sousOnglet, baux: lu.baux, lots: lu.lots,
                 gestes: GestesDeBail(
                     corriger: { feuille = .corriger($0) },
                     terminer: { feuille = .terminer($0) },

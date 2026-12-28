@@ -45,6 +45,31 @@ private func parcours(_ posture: Posture) -> (Parcours, MarquesPages) {
         #expect(memoire.reprendre(AffaireAOuvrir.self, sous: courriels) == nil, "une liste vidée ne rouvre rien")
     }
 
+    /// L'onglet d'une page se garde à côté de ses fiches, une page rouverte à neuf les oublie (#865).
+    @Test func lOngletSeGardeParPageEtSOublieAvecElle() {
+        let memoire = MemoireDesSelections()
+        let espace = SelectionsDeLaPage(memoire: memoire, page: "espace-cs")
+        let communaute = SelectionsDeLaPage(memoire: memoire, page: "communaute")
+        let baux = OngletVise(page: "espace-cs", onglet: "baux", sous: "archives")
+        espace.noter(onglet: baux)
+        communaute.noter(onglet: OngletVise(page: "communaute", onglet: "annonces"))
+        memoire.noter(21, sous: communaute.cle("annonces"))
+        #expect(espace.onglet == baux)
+        memoire.oublier(page: "communaute")
+        #expect(communaute.onglet == nil)
+        #expect(memoire.reprendre(Int.self, sous: communaute.cle("annonces")) == nil)
+        #expect(espace.onglet == baux, "les autres pages gardent la leur")
+    }
+
+    /// « Ma résidence », plié puis déplié : l'onglet et la page du sommaire se répondent (#865).
+    @Test func leSommaireSuitLOnglet() {
+        let rubrique = PageDeResidence.rubrique(.reglement)
+        #expect(PageDeResidence.ouverte(sous: "carnet", depuis: rubrique) == .onglet(.carnet))
+        #expect(PageDeResidence.ouverte(sous: "fiche", depuis: rubrique) == rubrique, "déjà dans la Fiche")
+        #expect(PageDeResidence.ouverte(sous: "fiche", depuis: .onglet(.carnet)) == nil, "la première rubrique")
+        #expect(rubrique.onglet == .fiche)
+    }
+
     @Test func uneAutreResidenceNHeriteDeRien() {
         let (plie, _) = parcours(.plie)
         plie.selections.noter(AffaireAOuvrir(id: 41), sous: courriels)
