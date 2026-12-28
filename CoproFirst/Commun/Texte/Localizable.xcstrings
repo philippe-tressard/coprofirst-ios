@@ -1455,6 +1455,16 @@
         }
       }
     },
+    "Acceptez-vous que les pages que vous ouvrez soient rattachées à votre compte ? L'administration du site voit alors qui utilise le site et quels comptes ne viennent plus. Ces données restent sur le site et ne sont jamais partagées avec des tiers." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you agree to the pages you open being linked to your account? The site's administration then sees who uses the site and which accounts no longer visit. This data stays on the site and is never shared with third parties."
+          }
+        }
+      }
+    },
     "Accueil" : {
       "localizations" : {
         "en" : {
@@ -9945,6 +9955,16 @@
         }
       }
     },
+    "Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte, sauf si vous refusez : plus rien n'est alors envoyé tant que vous êtes connecté." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errors, display times and forms opened or sent are counted without being linked to your account, unless you refuse: nothing is then sent while you are signed in."
+          }
+        }
+      }
+    },
     "Les fiches archivées sont rangées dans les Archives, ci-dessous." : {
       "localizations" : {
         "en" : {
@@ -10965,6 +10985,16 @@
         }
       }
     },
+    "Mesure d’audience" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audience measurement"
+          }
+        }
+      }
+    },
     "Mettez à jour iOS pour vous connecter avec une passkey." : {
       "localizations" : {
         "en" : {
@@ -11595,6 +11625,16 @@
         }
       }
     },
+    "Non, je refuse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, I refuse"
+          }
+        }
+      }
+    },
     "Notation enregistrée" : {
       "localizations" : {
         "en" : {
@@ -12062,6 +12102,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yes, erase"
+          }
+        }
+      }
+    },
+    "Oui, j’accepte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, I agree"
           }
         }
       }
@@ -15376,6 +15426,16 @@
         }
       }
     },
+    "Si vous répondez « Non », plus rien n’est mesuré et ce qui était rattaché à votre compte est effacé. Rien d’autre ne change sur le site. Vous pouvez changer d’avis à tout moment dans votre profil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you answer “No”, nothing more is measured and what was linked to your account is erased. Nothing else changes on the site. You can change your mind at any time in your profile."
+          }
+        }
+      }
+    },
     "Signalement enregistré" : {
       "localizations" : {
         "en" : {
@@ -17072,6 +17132,16 @@
         }
       }
     },
+    "Voir la politique complète" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the full policy"
+          }
+        }
+      }
+    },
     "Voir la semaine" : {
       "localizations" : {
         "en" : {
@@ -17097,7 +17167,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "View details"
+            "value" : "See the details"
           }
         }
       }
@@ -17272,6 +17342,16 @@
         }
       }
     },
+    "Votre accord est enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your agreement has been saved."
+          }
+        }
+      }
+    },
     "Votre arrivée ou votre achat" : {
       "localizations" : {
         "en" : {
@@ -17442,12 +17522,22 @@
         }
       }
     },
+    "Votre refus est enregistré, et vos données de navigation sont effacées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your refusal has been saved, and your browsing data has been erased."
+          }
+        }
+      }
+    },
     "Votre réponse" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your reply"
+            "value" : "Your answer"
           }
         }
       }

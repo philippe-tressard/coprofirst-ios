@@ -80,6 +80,12 @@ final class Parcours {
     var avis: String?
     /// La feuille des notifications (la cloche), une seule pour tout l'espace ouvert.
     var clocheOuverte = false
+    /// La résidence dont la question de la mesure a été écartée — fermée sans réponse, ou ouverte par ce qui
+    /// vient de dehors : elle revient à l'ouverture suivante, comme au site (#858). Rien n'en est gardé.
+    var mesureFermee: URL?
+    /// La résidence dont le compte a été LU depuis son ouverture : la question ne se pose jamais sur une valeur
+    /// gardée d'avant (#858).
+    var mesureLue: URL?
     /// Ce qui suit l'ouverture et la fermeture d'une résidence : les notifications push
     /// (#17), la liaison avec l'Apple Watch (#226). Aucun dans les aperçus.
     @ObservationIgnored var abonnes = AbonnesSession()
@@ -119,6 +125,10 @@ final class Parcours {
         reconnue = installation
         ouverte = installation
         self.consultation = consultation
+        // Chaque ouverture repart à neuf pour la question de la mesure (#858) : le compte se relit (hors ligne
+        // puis réseau revenu compris). Elle reste écartée si ce qui vient de dehors attend d'être montré.
+        mesureLue = nil
+        if porte.enAttente?.adresse != installation.adresse && porte.pageWeb == nil { mesureFermee = nil }
         // Rien des listes d'une autre résidence ; le Fil, sauf sur un pliable qui garde un
         // marque-page de celle-ci (#119).
         selections.oublier()
@@ -144,11 +154,14 @@ final class Parcours {
     /// la lecture, son bouton en attente. Un échec n'empêche rien : la résidence s'ouvre,
     /// et `OngletsView` relit le compte.
     func ouvrirApresLeCompte(_ installation: Installation) async {
-        if let profil = try? await service.profil(installation) {
+        let profil = try? await service.profil(installation)
+        if let profil {
             connues.retenir(installation)
             connues.noter(profil, pour: installation)
         }
         ouvrir(installation, premiereConnexion: true)
+        // Lu à l'instant : la question n'attend pas la relecture.
+        if profil != nil { mesureLue = installation.adresse }
     }
 
     /// Change de présentation (rotation, Split View, pliage) en gardant la page ouverte
@@ -196,10 +209,14 @@ final class Parcours {
 
     /// Relit le profil de l'utilisateur dans la résidence ouverte (GET /auth/me).
     func rafraichirProfil() async {
+        // Une lecture partie hors ligne ne vaut pas pour une lecture fraîche, même si le réseau revient avant elle.
+        let enLigne = consultation == nil
         guard let installation = ouverte, let profil = try? await service.profil(installation) else { return }
         // Une lecture partie avant la déconnexion ne redit pas le compte qu'elle a effacé (#94).
         guard ouverte?.adresse == installation.adresse else { return }
         connues.noter(profil, pour: installation)
+        // En consultation, c'est la lecture gardée qui répond : elle ne compte pas.
+        if enLigne && consultation == nil { mesureLue = installation.adresse }
         // Les publics servis (`acces_menu`, #355) peuvent retirer la page affichée — celle
         // d'un profil pas encore lu : l'app se pose alors sur l'accueil de la barre.
         let pages = pagesDeLaBarre(installation).map(\.id)
@@ -228,6 +245,8 @@ final class Parcours {
         connues.oublierFaceID(installation)
         connues.oublierLeCompte(installation)
         audience.oublier()
+        mesureFermee = nil
+        mesureLue = nil
         changerDeResidence = false
         ouverte = nil
         reconnue = installation
