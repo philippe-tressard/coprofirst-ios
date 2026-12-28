@@ -9395,6 +9395,16 @@
         }
       }
     },
+    "Le fichier du syndic met ces lots à ce nom de famille, sans nommer cette personne en entier. Cochez ceux qui sont à elle :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The managing agent's file lists these units under this surname, without naming this person in full. Tick those that belong to them:"
+          }
+        }
+      }
+    },
     "Le fil se remplira des dossiers, actualités et documents de la résidence." : {
       "localizations" : {
         "en" : {
@@ -10005,6 +10015,16 @@
         }
       }
     },
+    "Les lots à ce nom de famille n’ont pas pu être lus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The units under this surname could not be read."
+          }
+        }
+      }
+    },
     "Les mentions légales et la politique de confidentialité." : {
       "localizations" : {
         "en" : {
@@ -10511,6 +10531,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Units and links"
+          }
+        }
+      }
+    },
+    "Lots rattachés à ce compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The units are linked to this account."
+          }
+        }
+      }
+    },
+    "Lots à ce nom de famille" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units under this surname"
           }
         }
       }
@@ -13082,6 +13122,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Holds a remote control"
+          }
+        }
+      }
+    },
+    "Portent aussi ce nom :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also have this surname:"
           }
         }
       }
@@ -16908,6 +16958,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A hall notice"
+          }
+        }
+      }
+    },
+    "Une autre personne porte le même nom et le même prénom. Cochez les lots de celle dont voici le compte :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another person has the same surname and first name. Tick the units of the person whose account this is:"
           }
         }
       }

@@ -119,21 +119,12 @@ struct ReponsesDuCompte: View {
     }
 }
 
-/// Les lots que le fichier du syndic met au nom de la société déclarée (`LignesDeSociete.svelte`) : proposés, le
-/// nom du fichier à côté, jamais cochés d'avance.
+/// Les lots que le fichier du syndic met au nom de la société déclarée (`LignesDeSociete.svelte`).
 struct LotsDeLaSociete: View {
     @Bindable var arrivee: ArriveeDuCompte
-    @Environment(\.palette) private var palette
 
     var body: some View {
-        ForEach(arrivee.lue?.lotsDeSociete ?? []) { lot in
-            let coche = arrivee.retenus.contains(lot.id)
-            LigneACocher(coche: coche, identifiant: "arrivee.societe.\(lot.id)") {
-                if coche { arrivee.retenus.remove(lot.id) } else { arrivee.retenus.insert(lot.id) }
-            } contenu: {
-                Text([lot.nomDuLot, lot.nomDuFichier].joined(separator: Separateur.tiret))
-                    .foregroundStyle(palette.text)
-            }
-        }
+        LotsProposes(
+            lots: arrivee.lue?.lotsDeSociete ?? [], retenus: $arrivee.retenus, identifiant: "arrivee.societe")
     }
 }

@@ -70,6 +70,30 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("cs.compte.501").disparait(), "le compte quitte la file")
     }
 
+    /// (#873) Le fichier du syndic ne dit que son nom de famille : les lots proposés, aucun coché d'avance, et qui
+    /// d'autre porte ce nom. Un aidant, sans question d'arrivée, les a aussi.
+    @MainActor
+    func testLeConseilConfirmeLesLotsDuNom() throws {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.33.0"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
+        app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
+        let lot = app.elementAcces("lots-du-nom.81")
+        XCTAssertTrue(app.amener(lot, essais: 20), "les lots à ce nom de famille")
+        XCTAssertFalse(app.elementRetenu("lots-du-nom.81").exists, "aucun coché d'avance")
+        app.retenir(lot)
+        XCTAssertTrue(app.amener(app.elementAcces("lots-du-nom.porteurs"), essais: 20), "qui d'autre porte ce nom")
+        LancementCaptures.capturer("873-1-validation")
+        app.toucher(app.elementAcces("cs.validation.enregistrer"))
+        XCTAssertTrue(app.elementAcces("cs.compte.501").disparait(), "le compte quitte la file")
+
+        let aidant = app.elementAcces("cs.compte.503.approuver")
+        XCTAssertTrue(app.amener(aidant, essais: 20))
+        app.toucher(aidant, jusqua: nouvelArrivant)
+        XCTAssertTrue(app.amener(app.elementAcces("lots-du-nom.83"), essais: 20))
+        LancementCaptures.capturer("873-2-homonyme")
+    }
+
     /// « Compléter », une feuille posée sur la feuille d'approbation : la réponse enregistrée s'y relit.
     @MainActor
     private func completerUneReponse(_ app: XCUIApplication) {

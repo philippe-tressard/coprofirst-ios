@@ -144,7 +144,7 @@ private let toutes = PagesParDefaut.toutes
     let etat = EtatComptesCS()
     await etat.charger(service, ServiceSimule.residence)
     let compte = try #require(etat.comptes.first)
-    _ = try await service.traiterCompte(compte.id, valider: true, dans: ServiceSimule.residence)
+    _ = try await service.traiterCompte(compte.id, valider: true, lotsDuNom: nil, dans: ServiceSimule.residence)
     await #expect(throws: ErreurService.refus(.init(phrase: "Compte déjà traité"))) {
         _ = try await etat.rejeter(compte, service, ServiceSimule.residence)
     }

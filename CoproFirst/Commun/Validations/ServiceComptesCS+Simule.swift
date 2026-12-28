@@ -18,7 +18,9 @@ extension ServiceSimule: ServiceComptesCS {
         return try modifierSimule(depuis: FixturesComptesCS.commandesLues) { $0 }
     }
 
-    func traiterCompte(_ id: Int, valider: Bool, dans installation: Installation) async throws -> PhraseAvis? {
+    func traiterCompte(
+        _ id: Int, valider: Bool, lotsDuNom: [Int]?, dans installation: Installation
+    ) async throws -> PhraseAvis? {
         try await Task.sleep(for: .milliseconds(350))
         try modifierSimule(depuis: FixturesComptesCS.comptesLus) { comptes in
             guard comptes.contains(where: { $0.id == id }) else {

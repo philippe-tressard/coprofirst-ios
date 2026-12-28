@@ -78,6 +78,23 @@ enum TextesArrivee {
         Langue.texte("Les lots de la société ne sont pas rattachés : \(erreur)")
     }
 
+    // Les lots que le nom ne suffit pas à attribuer (#873).
+    static var lotsDuNom: String { Langue.texte("Lots à ce nom de famille") }
+    static var lotsDuNomAide: String {
+        Langue.texte("""
+            Le fichier du syndic met ces lots à ce nom de famille, sans nommer cette personne en entier. Cochez \
+            ceux qui sont à elle :
+            """)
+    }
+    static var lotsDUnHomonyme: String {
+        Langue.texte("""
+            Une autre personne porte le même nom et le même prénom. Cochez les lots de celle dont voici le compte :
+            """)
+    }
+    static var portentAussiCeNom: String { Langue.texte("Portent aussi ce nom :") }
+    static var lotsDuNomIllisibles: String { Langue.texte("Les lots à ce nom de famille n’ont pas pu être lus.") }
+    static var lotsDuNomRattaches: String { Langue.texte("Lots rattachés à ce compte.") }
+
     // Propres à l'app : elle n'enregistre pas de vente.
     static func venteSurLeSite(_ lot: String) -> String {
         Langue.texte("\(lot) : la vente s’enregistre sur le site de la résidence.")
