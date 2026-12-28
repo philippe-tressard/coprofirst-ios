@@ -114,7 +114,10 @@ qu'**en partie** passe ses `routes` (générées) : la barre n'offre que les ong
 puis « Sur le site » (`OngletSurLeSite`), qui liste les autres avec leur lien ; un écran
 qui laisse une part au site le dit par `RenvoiAuSite` (`Commun/Composants/`). Quand le site mène d'un onglet laissé au
 site à un onglet que l'app porte, la page le déclare dans `chemins` (`CheminVersUnOnglet` : « Audit lots » → Espace CS ›
-Baux, #793).
+Baux, #793). La liste d'un onglet qui ouvre une **feuille** ne se met jamais dans une pile
+paresseuse : sous la pile du cadre, des lignes de hauteurs inégales figeaient l'app quand la
+feuille montait d'une ligne au ras de la barre (#878 ; essai `LigneAuBordUITests`, qui place la
+ligne avant de la toucher — vu en CI seulement).
 
 ### Un service par menu, réalisé par extension (#11)
 
