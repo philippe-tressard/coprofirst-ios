@@ -14,11 +14,14 @@ import Foundation
 struct ConfirmationRole: Equatable {
     let question: String
     let suite: String?
+    /// Un rôle donné avec son mot de passe prévient tous les administrateurs (#859).
+    let prevenus: String?
 
     init(_ offert: GesteDeRole, sur compte: UtilisateurAdmin, lecteur: Int?) {
         let pourSoi = lecteur == compte.id
         let destinataire = pourSoi ? TextesUtilisateursAdmin.votreCompte : compte.nomAffiche
         question = TextesUtilisateursAdmin.confirmerRole(offert, destinataire)
+        prevenus = compte.demandeMotDePasse(offert) ? TextesUtilisateursAdmin.prevenus : nil
         if !pourSoi {
             suite = TextesUtilisateursAdmin.notifie
         } else if offert.geste == .retirer, offert.role == "admin" {
