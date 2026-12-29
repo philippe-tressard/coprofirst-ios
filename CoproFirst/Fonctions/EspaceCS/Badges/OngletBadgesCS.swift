@@ -104,20 +104,20 @@ private struct FiltreTypes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(TextesBadgesCS.type).styleLibelle()
-            ScrollView(.horizontal) {
+            RangeeDePastilles(retenue: type, debord: Mise.marge) {
                 HStack(spacing: 8) {
                     Pastille(libelle: TextesBadgesCS.tous, retenue: type == nil) { type = nil }
+                        .id(nil as TypeAcces?)
                     ForEach(TypeAcces.allCases) { option in
                         Pastille(libelle: option.libelle, retenue: type == option) {
                             withAnimation(.snappy(duration: 0.2)) { type = type == option ? nil : option }
                         }
                         .accessibilityIdentifier("cs.badges.type.\(option.rawValue)")
+                        .id(option as TypeAcces?)
                     }
                 }
                 .padding(.vertical, 2)
             }
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
             .sensoryFeedback(.selection, trigger: type)
         }
     }

@@ -64,11 +64,13 @@ struct OngletIdees: View {
 
     /// « Toutes », puis chaque état ; la pastille retenue porte le nombre affiché.
     private func filtres(compte: Int) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        RangeeDePastilles(retenue: filtre) {
             HStack(spacing: 8) {
                 Pastille(libelle: Langue.texte("Toutes"), retenue: filtre == nil) { choisir(nil) }
+                    .id(nil as String?)
                 ForEach(RegleCommunaute.statutsIdee, id: \.code) { statut in
                     Pastille(libelle: statut.libelle, retenue: filtre == statut.code) { choisir(statut.code) }
+                        .id(statut.code as String?)
                 }
             }
             .padding(.vertical, 4)

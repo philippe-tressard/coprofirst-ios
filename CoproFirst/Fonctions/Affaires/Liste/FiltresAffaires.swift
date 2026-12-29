@@ -10,7 +10,7 @@ struct PastillesDeSuivi: View {
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
     var body: some View {
-        ScrollView(.horizontal) {
+        RangeeDePastilles(retenue: etat.filtres.suivi) {
             HStack(spacing: 8) {
                 pastille(Langue.texte("Tous"), code: nil)
                 ForEach(etat.optionsDeSuivi) { option in
@@ -20,7 +20,6 @@ struct PastillesDeSuivi: View {
             .padding(.horizontal, Mise.marge)
             .padding(.vertical, 8)
         }
-        .scrollIndicators(.hidden)
         .listRowInsets(EdgeInsets())
         .textCase(nil)
         .sensoryFeedback(.selection, trigger: etat.filtres.suivi)
@@ -37,6 +36,7 @@ struct PastillesDeSuivi: View {
             withAnimation(mouvementReduit ? nil : .snappy) { etat.filtres.suivi = code }
         }
         .accessibilityIdentifier("affaires.suivi.\(code ?? "toutes")")
+        .id(code)
     }
 }
 

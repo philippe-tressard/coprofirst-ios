@@ -34,13 +34,14 @@ struct OngletReporting: OngletDePage {
         let installation = contexte.installation
         let releve = ReleveSuivi(mode: mode)
         return VStack(alignment: .leading, spacing: 16) {
-            ScrollView(.horizontal, showsIndicators: false) {
+            RangeeDePastilles(retenue: mode) {
                 HStack(spacing: 8) {
                     ForEach(Self.modes, id: \.code) { choix in
                         Pastille(libelle: choix.libelle, retenue: mode == choix.code) {
                             withAnimation(.snappy) { contexte.sousOnglet.wrappedValue = choix.code }
                         }
                         .accessibilityIdentifier("reporting.mode.\(choix.code)")
+                        .id(choix.code)
                     }
                 }
             }

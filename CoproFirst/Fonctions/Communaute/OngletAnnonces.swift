@@ -86,15 +86,17 @@ struct OngletAnnonces: View {
 
     private var filtres: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ScrollView(.horizontal, showsIndicators: false) {
+            RangeeDePastilles(retenue: type) {
                 HStack(spacing: 8) {
                     Pastille(libelle: Langue.texte("Tous"), retenue: type == nil) {
                         withAnimation(.snappy) { type = nil }
                     }
+                    .id(nil as String?)
                     ForEach(RegleCommunaute.typesAnnonce, id: \.code) { genre in
                         Pastille(libelle: genre.libelle, retenue: type == genre.code) {
                             withAnimation(.snappy) { type = genre.code }
                         }
+                        .id(genre.code as String?)
                     }
                 }
                 .padding(.vertical, 4)

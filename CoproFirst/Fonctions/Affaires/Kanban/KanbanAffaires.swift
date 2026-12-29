@@ -88,7 +88,7 @@ struct KanbanAffaires: View {
                 .foregroundStyle(palette.textMuted)
                 .padding(.horizontal, Mise.marge)
                 .accessibilityIdentifier("kanban.compte")
-            ScrollView(.horizontal) {
+            RangeeDePastilles(retenue: visible) {
                 HStack(spacing: 8) {
                     ForEach(etat.referentiels?.colonnes ?? []) { colonne in
                         Button {
@@ -113,12 +113,12 @@ struct KanbanAffaires: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("\(colonne.libelle), \(etat.cartes(de: colonne).count) dossiers")
                         .accessibilityAddTraits(visible == colonne.id ? .isSelected : [])
+                        .id(colonne.id as String?)
                     }
                 }
                 .padding(.horizontal, Mise.marge)
                 .padding(.vertical, 8)
             }
-            .scrollIndicators(.hidden)
         }
         .padding(.top, 8)
         // Une rangée de navigation, pas du contenu : bornée, elle laisse la place aux colonnes.

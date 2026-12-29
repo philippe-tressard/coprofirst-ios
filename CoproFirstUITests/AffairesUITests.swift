@@ -10,10 +10,8 @@ import XCTest
 /// chaque étape dépose sa capture — celles de la PR.
 final class AffairesUITests: XCTestCase {
     @MainActor
-    private func lancer() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-api-simulee", "-ecran", "affaires"]
-        app.launch()
+    private func lancer(taille: LancementCaptures.Taille? = nil) -> XCUIApplication {
+        let app = LancementCaptures.lancer(ecran: "affaires", taille: taille)
         let ongletAffaires = app.descendants(matching: .any)["Dossiers"].firstMatch
         app.toucherLOnglet(ongletAffaires, jusqua: element("affaires.nouvelle", dans: app))
         return app
@@ -104,6 +102,26 @@ final class AffairesUITests: XCTestCase {
         XCTAssertTrue(element("affaires.carte.A-0031", dans: app).apparait())
         XCTAssertFalse(element("affaires.carte.A-0041", dans: app).exists, "un dossier chez le syndic sort")
         XCTAssertFalse(element("affaires.carte.A-0022", dans: app).exists, "une résolue archivée reste aux Archives")
+    }
+
+    /// La rangée reconstruite repart de son début : la pastille retenue, hors de l'écran à ce texte, y revient
+    /// (#888). La précondition le prouve : sans elle, une rangée qui tient à l'écran ne disait rien.
+    @MainActor
+    func testLaPastilleRetenueRevientALEcran() throws {
+        let app = lancer(taille: .ax5)
+        let resolues = element("affaires.suivi.résolu", dans: app)
+        XCTAssertTrue(resolues.apparait())
+        XCTAssertFalse(app.windows.firstMatch.frame.contains(resolues.frame), "hors champ au départ")
+        app.toucher(resolues)
+        let carte = element("affaires.carte.A-0031", dans: app)
+        XCTAssertTrue(carte.apparait())
+
+        let ongletKanban = app.descendants(matching: .any)["Kanban"].firstMatch
+        app.toucherLOnglet(ongletKanban, jusqua: element("kanban.colonne.cs", dans: app))
+        let ongletListe = app.descendants(matching: .any)["Liste"].firstMatch
+        app.toucherLOnglet(ongletListe, jusqua: carte)
+        XCTAssertTrue(resolues.apparait())
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(resolues.frame), "\(resolues.frame)")
     }
 
     /// 📌 Les épinglées sous le bandeau « Épinglé », en tête (#701, coprofirst#3713) : un dossier

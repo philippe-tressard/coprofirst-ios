@@ -44,24 +44,26 @@ enum TextesLocatairesDUnLot {
 
     /// Ce qui suit un nom : son arrivée si on la connaît, et son compte.
     static func situation(_ locataire: LocataireDUnLot) -> String {
-        [
+        let morceaux: [String?] = [
             locataire.arriveLe.map { Langue.texte("arrivée le \(FormatsDuSite.date($0))") },
             locataire.inscritLe.map { Langue.texte("compte créé le \(FormatsDuSite.date($0))") }
                 ?? Langue.texte("sans compte"),
             locataire.aValider ? Langue.texte("compte à valider") : nil,
-        ].compactMap { $0 }.joined(separator: Separateur.point)
+        ]
+        return morceaux.compactMap { $0 }.joined(separator: Separateur.point)
     }
 
     /// Les lots, le propriétaire, et qui a confirmé le même foyer.
     static func lieu(_ cas: SecondLocataire) -> String {
-        [
+        let morceaux: [String?] = [
             cas.lots.joined(separator: ", "),
             cas.proprietaire.map { Langue.texte("Propriétaire : \($0)") },
             cas.decideLe.map { jour in
                 let auteur = cas.decidePar ?? Langue.texte("Conseil syndical")
                 return Langue.texte("confirmé le \(FormatsDuSite.date(jour)) par \(auteur)")
             },
-        ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: Separateur.point)
+        ]
+        return morceaux.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: Separateur.point)
     }
 
     static var successifs: String { Langue.texte("👥 Locataires successifs, par lot") }
