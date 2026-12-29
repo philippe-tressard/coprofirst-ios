@@ -74,7 +74,8 @@ private struct FiltresUtilisateursAdmin: View {
             ChampRecherche(
                 texte: $etat.recherche, indication: TextesUtilisateursAdmin.recherche,
                 identifiant: "admin.utilisateurs.recherche")
-            RangeeDePastilles(retenue: etat.compte) {
+            // Des menus d'abord : le fondu seul, rien ne les pousse hors de l'écran (#888).
+            ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     Menu {
                         Picker(TextesUtilisateursAdmin.type, selection: $etat.statut) {
@@ -97,11 +98,12 @@ private struct FiltresUtilisateursAdmin: View {
                             compte: etat.compte == filtre ? affiches : nil
                         ) { withAnimation(.snappy) { etat.compte = filtre } }
                         .accessibilityIdentifier("admin.utilisateurs.compte.\(filtre.rawValue)")
-                        .id(filtre)
                     }
                 }
                 .padding(.vertical, 2)
             }
+            .scrollIndicators(.hidden)
+            .fonduAuxBords()
             Text(TextesUtilisateursAdmin.compteur(affiches, etat.comptes.count, etat.membresDuConseil))
                 .font(.footnote)
                 .foregroundStyle(palette.textMuted)

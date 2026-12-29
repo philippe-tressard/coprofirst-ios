@@ -27,7 +27,10 @@ struct SecondsLocataires: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .task(id: contexte.actualisation) { await lire() }
+        .task(id: contexte.actualisation) {
+            refus = nil
+            await lire()
+        }
         .sheet(item: $depart) { cas in
             DepartDeLocataireFeuille(cas: cas) { parti, jour in await enregistrer(cas, parti, jour) }
                 .feuilleACrans()
