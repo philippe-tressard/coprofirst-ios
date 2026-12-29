@@ -26,14 +26,12 @@ final class EspaceCSUITests: XCTestCase {
         let compte = app.elementAcces("cs.compte.501")
         XCTAssertTrue(compte.apparait(), "la file des comptes")
         XCTAssertTrue(app.elementAcces("cs.compteur.comptes").exists)
-        XCTAssertFalse(app.elementAcces("cs.departs.sur-le-site").exists, "pas de départs sous le 4.30.0")
         LancementCaptures.capturer("cs-1-comptes-et-acces")
         let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
         app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
         XCTAssertTrue(nouvelArrivant.apparait(), "la feuille d'approbation")
         // L'interrupteur, à droite de la ligne : toucher son libellé ne le bascule pas.
         app.basculer(nouvelArrivant)
-        XCTAssertFalse(app.elementAcces("arrivee.completer").exists, "une résidence antérieure n'en dit rien (#837)")
         LancementCaptures.capturer("cs-2-approuver-nouvel-arrivant")
         app.toucher(app.elementAcces("cs.validation.enregistrer"))
         XCTAssertTrue(compte.disparait(), "le compte quitte la file")
@@ -46,7 +44,7 @@ final class EspaceCSUITests: XCTestCase {
     /// et se décoche, un lot de sa société ne se rattache que coché.
     @MainActor
     func testLeConseilApprouveUnCompteQuiADitSonArrivee() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.28.0"])
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         // Cochée d'avance, la case se voit à l'ouverture, sans défiler : « Approuver » est en haut de la feuille.
         let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
@@ -109,10 +107,10 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(app.libelleAcces("Achat à plusieurs, Oui").apparait(), "la réponse complétée se relit")
     }
 
-    /// (#840) Les départs se suivent sur le site : l'entrée ne s'offre qu'à une résidence qui les a.
+    /// (#840) Les départs se suivent sur le site.
     @MainActor
     func testLesDepartsRenvoientAuSite() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.30.0"])
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let departs = app.elementAcces("cs.departs.sur-le-site")
         app.amener(departs)

@@ -34,6 +34,10 @@ extension ServiceSimule: ServiceUtilisateursAdmin {
         }
     }
 
+    func envoyerLienDeMotDePasse(a courriel: String, dans installation: Installation) async throws {
+        try await Task.sleep(for: .milliseconds(300))
+    }
+
     func changerRole(
         _ id: Int, role: String, geste: GesteRole, motDePasse: String?, dans installation: Installation
     ) async throws {

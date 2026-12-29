@@ -152,12 +152,19 @@ final class NotificationsPush {
     /// serveur ne répond pas (l'installation le purgera, et une notification qui
     /// arriverait encore ne mène plus à rien).
     func retirer(_ installation: Installation) async {
+        guard let abonnement = oublier(installation) else { return }
+        try? await parcours?.service.serviceAppareils?.retirerAppareil(abonnement, dans: installation)
+    }
+
+    /// La part de l'appareil : ce qu'il garde de cette résidence, et ce qu'il en affiche. Rend l'abonnement oublié.
+    @discardableResult
+    private func oublier(_ installation: Installation) -> String? {
         enregistres.remove(installation.hote)
         avertissements.oublier(hote: installation.hote)
-        guard let abonnement = abonnements.existant(pour: installation) else { return }
+        guard let abonnement = abonnements.existant(pour: installation) else { return nil }
         abonnements.oublier(installation)
         centre.effacerLesAffichees(abonnement)
-        try? await parcours?.service.serviceAppareils?.retirerAppareil(abonnement, dans: installation)
+        return abonnement
     }
 
     // MARK: - La notification reçue, touchée
@@ -208,6 +215,9 @@ final class NotificationsPush {
 extension NotificationsPush: AbonneSession {
     /// La résidence se ferme : l'appareil se retire (`retirer`).
     func residenceFermee(_ installation: Installation) async { await retirer(installation) }
+
+    /// L'appareil est parti du serveur avec le compte : il n'oublie que sa part.
+    func compteSupprime(_ installation: Installation) async { oublier(installation) }
 }
 
 /// Une notification touchée : l'abonnement qu'a posé le relais, et ce que l'extension a lu — rien de

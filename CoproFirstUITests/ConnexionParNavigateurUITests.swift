@@ -8,10 +8,10 @@ import XCTest
 /// hors des domaines de l'app (`-passkey-par-navigateur`). Captures : `LancementCaptures`.
 final class ConnexionParNavigateurUITests: XCTestCase {
     @MainActor
-    private static func lancer(contrat: String = "4.20.0", _ arguments: [String] = []) -> XCUIApplication {
+    private static func lancer(_ arguments: [String] = []) -> XCUIApplication {
         LancementCaptures.lancer(
             ecran: "connexion",
-            arguments: ["-passkey", "reussie", "-passkey-par-navigateur", "-contrat", contrat] + arguments)
+            arguments: ["-passkey", "reussie", "-passkey-par-navigateur"] + arguments)
     }
 
     /// Un hôte jamais vu se confirme AVANT que sa page s'ouvre ; l'accord donné, le geste
@@ -29,15 +29,6 @@ final class ConnexionParNavigateurUITests: XCTestCase {
         XCTAssertEqual(app.elementAcces("confirmationHote.hote").label, "tilleuls.example.com")
         LancementCaptures.capturer("navigateur-1-confirmation")
         ConfirmationHoteUITests.confirmer(app, jusqua: app.elementAcces("faceid.plusTard"))
-    }
-
-    /// Une résidence qui sert les passkeys, pas encore ce parcours : l'app le dit, sans bouton.
-    @MainActor
-    func testUneResidenceTropAncienneLeDit() throws {
-        let app = Self.lancer(contrat: "4.19.0")
-        XCTAssertTrue(app.elementAcces("connexion.passkey.voie").apparait(), "la phrase")
-        XCTAssertFalse(app.elementAcces("connexion.passkey").exists, "aucun bouton")
-        LancementCaptures.capturer("navigateur-2-residence-ancienne")
     }
 
     /// Ouverte par un second nom : l'app propose l'adresse déclarée, qui offre alors la passkey.

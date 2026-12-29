@@ -59,7 +59,7 @@ struct AnnulationDeSortie {
         _ service: any ServiceCoproFirst, vuPar lecteur: LecteurDuBail, dans installation: Installation,
         avis: AvisDuGeste, apres: @escaping () async -> Void
     ) {
-        guard installation.sert(.annulerSortie), let service = service as? any ServiceAnnulationDeSortie else {
+        guard installation.sert(.plancher), let service = service as? any ServiceAnnulationDeSortie else {
             return nil
         }
         self.service = service

@@ -78,13 +78,7 @@ struct TableauDeFrequentation: View {
                     ForEach(Array(tableau.topPages.enumerated()), id: \.element.id) { rang, page in
                         if rang > 0 { Divider().overlay(palette.border) }
                         VStack(alignment: .leading, spacing: 2) {
-                            LabeledContent {
-                                Text(TextesTelemetrie.vuesEtUniques(page.total, page.uniques))
-                                    .monospacedDigit()
-                                    .foregroundStyle(palette.textMuted)
-                            } label: {
-                                Text(page.page).font(.subheadline.monospaced()).foregroundStyle(palette.text)
-                            }
+                            mesureDeLaPage(page)
                             // La colonne « Accès » du site, quand la période a plusieurs canaux.
                             if accesParPage {
                                 Text(TextesTelemetrie.accesDe(page))
@@ -96,8 +90,32 @@ struct TableauDeFrequentation: View {
                     }
                 }
             }
+            if TextesTelemetrie.cumule(portee) {
+                Text(TextesTelemetrie.explicationDesCumules)
+                    .font(.footnote).foregroundStyle(palette.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("admin.telemetrie.cumules")
+            }
         } header: {
             titre(TextesTelemetrie.pagesVues)
+        }
+    }
+
+    /// Le chemin et ses nombres : côte à côte, ou les cumuls sur leur propre ligne — trop longs à côté.
+    @ViewBuilder private func mesureDeLaPage(_ page: TableauTelemetrie.PageVue) -> some View {
+        let chemin = Text(page.page).font(.subheadline.monospaced()).foregroundStyle(palette.text)
+        if TextesTelemetrie.cumule(portee) {
+            chemin
+            Text(TextesTelemetrie.vuesEtCumules(page.total, page.uniques))
+                .font(.footnote).monospacedDigit().foregroundStyle(palette.textMuted)
+        } else {
+            LabeledContent {
+                Text(TextesTelemetrie.vuesEtUniques(page.total, page.uniques))
+                    .monospacedDigit()
+                    .foregroundStyle(palette.textMuted)
+            } label: {
+                chemin
+            }
         }
     }
 

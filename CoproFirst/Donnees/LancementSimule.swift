@@ -31,6 +31,7 @@ import Foundation
 /// le jour où il y en a une ; #286, #313).
 /// `-mesure-a-demander` : le compte n'a pas répondu à la question de la mesure d'audience (#858) ;
 /// `-question-mesure oui|non` : ce que le serveur dit de la fenêtre à cette ouverture (absent : il ne le dit pas) ;
+/// `-mesure-anonyme`, `-mesure-reposee` : la question de la mesure depuis le contrat 4.38.0 (#871) ;
 /// `-delai-profil <ms>` : le compte lu en <ms> ;
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
 /// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre,
@@ -131,11 +132,13 @@ enum LancementSimule {
     /// La résidence inventée ; avec `-logo-residence <contrat>`, un logo téléversé et sa
     /// variante sombre, servis à ce contrat (#70) ; avec `-instance-commune`, l'opérateur
     /// désigné par l'exploitant (`operateur_par_exploitant`, #94) ; avec `-contrat <version>`,
-    /// ce contrat servi — une porte au-dessus du plancher ouverte (#286).
+    /// ce contrat servi — une porte au-dessus du plancher ouverte (#286) ; avec `-demonstration`,
+    /// une installation de démonstration (`mode_demo`, #875).
     private static func residenceSimulee(_ arguments: [String]) -> Installation {
         var residence = ServiceSimule.residence
         if arguments.contains("-instance-commune") { residence.operateurParExploitant = true }
         if let contrat = argument("-contrat", arguments) { residence.versionContrat = contrat }
+        if arguments.contains("-demonstration") { residence.demonstration = true }
         if arguments.contains("-installation-suspendue") { residence.suspendue = true }
         residence.adresseDeclaree = argument("-adresse-declaree", arguments)
         if let contrat = argument("-logo-residence", arguments) {
@@ -154,6 +157,8 @@ enum LancementSimule {
     /// `-compte bailleur` : un copropriétaire qui loue son lot, hors du conseil (la vue par locataire, #722).
     /// `-compte temporaire` : un compte au mot de passe temporaire, mené à le choisir (#377).
     /// `-compte passkey-a-enregistrer` : un administrateur sans passkey, mené à l'enregistrer (#742).
+    /// `-compte moyens-a-revoir` : la revue après une réinitialisation, à la connexion (#868).
+    /// `-compte sans-mot-de-passe` : un administrateur sans mot de passe (#868).
     /// `-logement-long` : un libellé qui ne tient pas dans la barre ; `-faceid-refuse` :
     /// Face ID annulé à chaque demande ; `-protection appareil|aucune` : la session gardée
     /// sans biométrie, sous le code de l'appareil ou sans rien (#84) ; `-delai-detail <ms>` :
@@ -166,6 +171,7 @@ enum LancementSimule {
         simule.refuserFaceID = arguments.contains("-faceid-refuse")
         simule.profilSimule.mesureADemander = arguments.contains("-mesure-a-demander")
         simule.profilSimule.questionMesureAPoser = argument("-question-mesure", arguments).map { $0 == "oui" }
+        mesureAnonyme(arguments, simule)
         simule.ficheAbsente = arguments.contains("-fiche-absente")
         simule.delaiProfil = .milliseconds(argument("-delai-profil", arguments).flatMap(Int.init) ?? 200)
         if let lecture = argument("-hors-ligne", arguments) {
@@ -191,6 +197,17 @@ enum LancementSimule {
         default: break
         }
         profilChoisi(argument("-compte", arguments), simule)
+    }
+
+    /// `-mesure-anonyme` : la résidence compte un « Non » sans le nom (#871) ; `-mesure-reposee` : elle
+    /// repose la question à qui avait dit « Non » à l'ancien texte.
+    @MainActor
+    private static func mesureAnonyme(_ arguments: [String], _ simule: ServiceSimule) {
+        if arguments.contains("-mesure-anonyme") { simule.profilSimule.mesureMuette = false }
+        if arguments.contains("-mesure-reposee") {
+            (simule.profilSimule.refusMesure, simule.profilSimule.mesureADemander) = (true, false)
+            (simule.profilSimule.mesureMuette, simule.profilSimule.questionMesureReposee) = (true, true)
+        }
     }
 
     /// Le profil de `-compte` (voir `compteSimule`) ; sans lui, un membre du conseil.
@@ -233,8 +250,19 @@ enum LancementSimule {
             simule.profilSimule.roles = ["operateur"]
             simule.profilSimule.estModerateur = false
             simule.profilSimule.accesMenu = ["admin"]
-        default: break
+        default: compteSansSesMoyens(compte, simule)
         }
+    }
+
+    /// Les comptes de `-compte` dont les moyens d'entrer sont en cause (#868) : `moyens-a-revoir`, le mot de
+    /// passe vient d'être réinitialisé ; `sans-mot-de-passe`, un administrateur créé par Google.
+    @MainActor
+    private static func compteSansSesMoyens(_ compte: String?, _ simule: ServiceSimule) {
+        if compte == "moyens-a-revoir" { simule.profilSimule.moyensARevoir = true }
+        guard compte == "sans-mot-de-passe" else { return }
+        simule.profilSimule.roles.append("admin")
+        simule.profilSimule.accesMenu?.append("admin")
+        simule.profilSimule.courrielSansMotDePasse = "camille.exemple@example.com"
     }
 
     /// Le profil d'un passage précédent, comme une résidence déjà connue le garde : la

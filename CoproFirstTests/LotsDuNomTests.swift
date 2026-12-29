@@ -34,9 +34,7 @@ private let refusDuServeur = ErreurService.refus(
 
     @Test func unServeurPlusAncienNeSeDemandePas() {
         let _: any ServiceLotsDuNom = ServiceAPI()
-        for contrat in [VersionContrat.plancher, .departsDuConseil] {
-            #expect(LotsDuNomDuCompte(compte: 501, service: service, installation: residence(contrat)) == nil)
-        }
+        #expect(LotsDuNomDuCompte(compte: 501, service: service, installation: residence(.plancher)) == nil)
     }
 
     @Test func aucunLotNEstCocheDAvance() async throws {

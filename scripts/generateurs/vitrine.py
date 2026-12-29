@@ -31,8 +31,8 @@ import pathlib
 from generateurs._commun import ecrire_table
 
 SOURCES: list[str] = []
-COMMIT = "6f1169ae1abfe4de401c9abb3ced707ac638c060"
-RAISON = "identique à l'octet à ce que coprofirst.fr sert le 13/12/2026, en français et en anglais (coprofirst-site#243, #248)"
+COMMIT = "52d7711d064449ad38de521ab14b2782272692b3"
+RAISON = "identique à l'octet à ce que coprofirst.fr sert le 28/12/2026, en français et en anglais (carte Administrateur)"
 #: Langue de l'interface → (chemin dans coprofirst-site, nom de la constante Swift). Le français
 #: garde le chemin et le nom d'avant.
 CHEMINS = {"fr": ("site/contenu.json", "francais"), "en": ("site/en/contenu.json", "anglais")}

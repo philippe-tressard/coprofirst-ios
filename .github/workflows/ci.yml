@@ -300,34 +300,34 @@ jobs:
       # elles se jouent dans l'échantillon iPad (job echantillons), que verifier-ci.py tient (#350).
       # Répartis sur la MÉDIANE de chaque test, ramenée à un runner moyen (trois runs verts du 25/12/2026 et le
       # 51962577233) ; une classe ou un test venu ensuite (#747, #832) compte sa durée au poste × 2,25.
-      # Huit lots depuis la PR 833, de 30 à 38 min. Le 28/12/2026, ApercusSaisieUITests (6 min) passe du 7 au 5 : le
-      # 7 durait 55 à 58 min, deux tests de plus (#873) le menaient au budget (PR 877). L'équilibre se juge
-      # chaque jour (scripts/equilibre_lots.py). Avant : git log -L.
+      # Huit lots depuis la PR 833. Rééquilibrés le 29/12/2026 sur le run 52429433811 (PR 874), le lot 8 tombé à
+      # 64 min : étapes de 39 à 54 min attendues, et le 8 garde de la place aux classes neuves, qui y tombent
+      # d'office. L'équilibre se juge chaque jour (scripts/equilibre_lots.py). Avant : git log -L.
       # Un lot ajouté = une entrée de la matrice et un LOT_ de plus (#243).
       LOT_1: >-
         AffairesUITests PlanLotsUITests EcheanceUITests LiensUITests
-        NatureUITests InstallationSuspendueUITests
+        NatureUITests InstallationSuspendueUITests AccordMesureUITests
       LOT_2: >-
         SaisieAffaireUITests TelevisionsUITests GrandTexteUITests
-        ConfirmationHoteUITests LogoResidenceUITests PiecesJointesUITests ConnexionUITests ClocheUITests
+        ConfirmationHoteUITests LogoResidenceUITests PiecesJointesUITests ConnexionUITests ClocheUITests ModerationUITests
       LOT_3: >-
-        AccesUITests ParcoursUITests PushUITests ResidenceUITests VitrineUITests
+        AccesUITests ParcoursUITests PushUITests ResidenceUITests VitrineUITests RetourDeLotUITests HorsLigneUITests
       LOT_4: >-
         AdminUITests HistoriqueUITests AvisReglementUITests MessagesAffaireUITests ReclassementUITests
         RetourUITests ProtectionUITests SuitesUITests LangueUITests ConnexionParNavigateurUITests
       LOT_5: >-
         PrestatairesUITests PrestatairesAffaireUITests SuppressionCompteUITests
-        HorsLigneUITests ApercusSaisieUITests
+        ApercusSaisieUITests
       LOT_6: >-
-        BauxCSUITests CartesDuFilUITests SondageUITests
+        BauxCSUITests CartesDuFilUITests SondageUITests AProposUITests
       LOT_7: >-
         CadreAOngletsUITests FichesCSUITests DelegationsCSUITests EspaceCSUITests
       # Minutes de l'étape de tests : sous le plafond du job (70), pour qu'un lot qui grossit
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les tests, plus 5 à 7 min de mise en route (simulateur, app et
       # runner installés). Un runner lent étire les tests d'un lot jusqu'à 1,47 fois (#326) :
-      # 1,47 × 38 + 7 ≈ 63 pour le lot le plus lourd (le 3), AU-DESSUS de 62 (1,35 au pire des quatre
-      # runs ci-dessus : 58) — à rééquilibrer si une de ses classes grossit. 62 laisse 8 min
+      # un lot de plus de 37 min d'essais peut passer 62 sur un runner lent (1,47 × 37 + 7 ≈ 62), et la
+      # plupart y sont depuis que la suite a grossi : à rééquilibrer dès qu'une classe grossit. 62 laisse 8 min
       # pour que le bilan s'écrive. Les lots ne ralentissent pas ensemble dans un même run
       # (#412) : un dépassement nomme d'abord un lot trop lourd, à rééquilibrer ici.
       BUDGET_LOT: 62

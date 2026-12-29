@@ -844,6 +844,16 @@
         }
       }
     },
+    "%@ vues%@Utilisateurs cumulés : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ views%2$@Cumulative users: %3$@"
+          }
+        }
+      }
+    },
     "%@ vues, %@ uniques" : {
       "localizations" : {
         "en" : {
@@ -4195,6 +4205,16 @@
         }
       }
     },
+    "Ce qui ouvre votre compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What opens your account"
+          }
+        }
+      }
+    },
     "Ce qui vous a manqué" : {
       "localizations" : {
         "en" : {
@@ -5085,6 +5105,16 @@
         }
       }
     },
+    "Compte %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ account"
+          }
+        }
+      }
+    },
     "Compte actif" : {
       "localizations" : {
         "en" : {
@@ -5801,6 +5831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Created on"
+          }
+        }
+      }
+    },
+    "C’est noté : vos visites sont comptées sans votre nom, et vos données de navigation sont effacées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noted: your visits are counted without your name, and your browsing data has been erased."
           }
         }
       }
@@ -6651,6 +6691,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demo"
+          }
+        }
+      }
+    },
+    "Démonstration : le compte est conservé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo: the account is kept."
           }
         }
       }
@@ -7875,6 +7925,16 @@
         }
       }
     },
+    "Garder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        }
+      }
+    },
     "Garder ce dossier privé" : {
       "localizations" : {
         "en" : {
@@ -8975,6 +9035,16 @@
         }
       }
     },
+    "La mesure d’audience change : avec « Non », vos visites sont désormais comptées de façon anonyme. Merci de répondre à nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audience measurement is changing: with “No”, your visits are now counted anonymously. Please answer again."
+          }
+        }
+      }
+    },
     "La notification lue" : {
       "localizations" : {
         "en" : {
@@ -9041,6 +9111,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next time, a fingerprint will be enough to get back to the %@ feed, without re-entering your password."
+          }
+        }
+      }
+    },
+    "La raison et le commentaire sont transmis au gestionnaire du site, sans votre nom." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reason and comment are passed on to the website administrator, without your name."
           }
         }
       }
@@ -9141,6 +9221,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The deletion is permanent, and the contractor’s average will be recalculated."
+          }
+        }
+      }
+    },
+    "La suppression est prise en compte immédiatement, sans retour arrière." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion takes effect immediately and cannot be undone."
           }
         }
       }
@@ -9971,6 +10061,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Errors, display times and forms opened or sent are counted without being linked to your account, unless you refuse: nothing is then sent while you are signed in."
+          }
+        }
+      }
+    },
+    "Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errors, display times and forms opened or sent are counted without being linked to your account."
           }
         }
       }
@@ -11635,6 +11735,16 @@
         }
       }
     },
+    "Non précisée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not specified"
+          }
+        }
+      }
+    },
     "Non remis" : {
       "localizations" : {
         "en" : {
@@ -11661,6 +11771,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not located"
+          }
+        }
+      }
+    },
+    "Non, anonyme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, anonymously"
           }
         }
       }
@@ -12132,6 +12252,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yes"
+          }
+        }
+      }
+    },
+    "Oui, avec mon nom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, with my name"
           }
         }
       }
@@ -12696,12 +12826,42 @@
         }
       }
     },
+    "Pas encore utilisé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used yet"
+          }
+        }
+      }
+    },
+    "Pas encore utilisée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used yet"
+          }
+        }
+      }
+    },
     "Passer à %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch to %@"
+          }
+        }
+      }
+    },
+    "Passkey « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkey “%@”"
           }
         }
       }
@@ -13206,16 +13366,6 @@
         }
       }
     },
-    "Pour s'y connecter avec une passkey, cette résidence doit être mise à jour." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To sign in with a passkey, this residence must be updated."
-          }
-        }
-      }
-    },
     "Pourquoi signalez-vous ce contenu ?" : {
       "localizations" : {
         "en" : {
@@ -13576,6 +13726,16 @@
         }
       }
     },
+    "Purges quotidiennes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily purges"
+          }
+        }
+      }
+    },
     "Périmètre" : {
       "localizations" : {
         "en" : {
@@ -13726,6 +13886,16 @@
         }
       }
     },
+    "Raison (facultatif)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason (optional)"
+          }
+        }
+      }
+    },
     "Raison de la demande…" : {
       "localizations" : {
         "en" : {
@@ -13772,6 +13942,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Linked to at least one unit"
+          }
+        }
+      }
+    },
+    "Recevoir le lien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receive the link"
           }
         }
       }
@@ -14492,6 +14672,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Withdraw my vote"
+          }
+        }
+      }
+    },
+    "Retirer une ligne déconnecte vos autres appareils ; vos TV et montres devront être appairées de nouveau." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing a line signs out your other devices; your TVs and watches will need to be paired again."
           }
         }
       }
@@ -15486,6 +15676,16 @@
         }
       }
     },
+    "Si vous répondez « Non », vos visites sont seulement comptées, sans votre nom, et ce qui était rattaché à votre compte est effacé. Vous pouvez changer d’avis dans votre profil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you answer “No”, your visits are only counted, without your name, and what was linked to your account is erased. You can change your mind in your profile."
+          }
+        }
+      }
+    },
     "Signalement enregistré" : {
       "localizations" : {
         "en" : {
@@ -16002,6 +16202,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete permanently"
+          }
+        }
+      }
+    },
+    "Supprimer définitivement mon compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently delete my account"
           }
         }
       }
@@ -16902,6 +17112,16 @@
         }
       }
     },
+    "Un lien vient de partir à %@. Il vous fait choisir votre mot de passe ; vous vous reconnecterez ensuite." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A link has just been sent to %@. It lets you choose your password; you will then sign in again."
+          }
+        }
+      }
+    },
     "Un lot déjà loué voit son bail en cours se terminer à la date d'entrée du nouvel arrivant." : {
       "localizations" : {
         "en" : {
@@ -17028,6 +17248,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Once the passkey is registered, close the page: the residence opens."
+          }
+        }
+      }
+    },
+    "Une personne compte une fois par jour où elle a ouvert la page, et ces jours s’additionnent : venue dix jours, elle compte pour dix." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person counts once for each day they opened the page, and those days add up: someone who came on ten days counts as ten."
           }
         }
       }
@@ -17332,6 +17562,16 @@
         }
       }
     },
+    "Vos réponses sont enregistrées." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answers have been saved."
+          }
+        }
+      }
+    },
     "Vos télécommandes de parking : celles que vous détenez (tableau ci-dessous), vos demandes (bouton « + Nouvel accès », en haut à droite, pour obtenir une télécommande supplémentaire) et vos déclarations (bouton « + Déclarer un accès », pour signaler une télécommande que vous détenez déjà). <a href=\"/faq#badge-prix\" style=\"font-size:.85rem\">Quel prix pour un badge ou une télécommande ?</a>" : {
       "localizations" : {
         "en" : {
@@ -17462,6 +17702,16 @@
         }
       }
     },
+    "Votre compte a été supprimé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account has been deleted."
+          }
+        }
+      }
+    },
     "Votre compte d’administrateur se connecte avec une passkey. Elle s’enregistre sur le site de la résidence : ouvrez-le, connectez-vous, puis enregistrez-la." : {
       "localizations" : {
         "en" : {
@@ -17482,6 +17732,16 @@
         }
       }
     },
+    "Votre compte n’a pas de mot de passe : vous en choisissez un par un lien reçu par courriel. Google ou Apple continuera de vous connecter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account has no password: choose one through a link sent by email. Google or Apple will keep signing you in."
+          }
+        }
+      }
+    },
     "Votre fiche n’est pas disponible ici." : {
       "localizations" : {
         "en" : {
@@ -17498,6 +17758,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your password"
+          }
+        }
+      }
+    },
+    "Votre mot de passe a été réinitialisé. Voici ce qui ouvre encore votre compte sans lui : gardez ce que vous reconnaissez, retirez le reste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password has been reset. The following can still open your account without it: keep what you recognise, remove the rest."
           }
         }
       }
@@ -17538,6 +17808,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your password, to confirm"
+          }
+        }
+      }
+    },
+    "Votre nouveau mot de passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your new password"
           }
         }
       }

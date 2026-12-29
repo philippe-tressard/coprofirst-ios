@@ -11,6 +11,9 @@ import SwiftUI
 /// la porte se lève.
 struct PorteDeResidence<Contenu: View>: View {
     let installation: Installation
+    /// La porte que le serveur ne tient pas (#868) se remet : « Plus tard » tient la place de « Se
+    /// déconnecter », comme au site.
+    var plusTard: (() -> Void)?
     @ViewBuilder let contenu: () -> Contenu
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
@@ -26,8 +29,13 @@ struct PorteDeResidence<Contenu: View>: View {
                 .task { await parcours.rafraichirProfil() }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Se déconnecter", role: .destructive) { geste = .deconnecter(installation) }
-                            .accessibilityIdentifier("residence.deconnecter")
+                        if let plusTard {
+                            Button("Plus tard", action: plusTard)
+                                .accessibilityIdentifier("residence.plusTard")
+                        } else {
+                            Button("Se déconnecter", role: .destructive) { geste = .deconnecter(installation) }
+                                .accessibilityIdentifier("residence.deconnecter")
+                        }
                     }
                 }
         }

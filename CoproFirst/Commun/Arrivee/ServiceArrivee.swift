@@ -4,8 +4,7 @@
 import ClientAPI
 
 /// Ce qu'une personne dit de son arrivée ou de son achat, et ce que le conseil en fait (contrat 4.28.0, #837).
-/// Au-dessus du plancher : un écran ne l'appelle que derrière `installation.sert(.arriveeDeclaree)`. Chaque geste
-/// rend la déclaration telle qu'elle est ensuite.
+/// Chaque geste rend la déclaration telle qu'elle est ensuite.
 protocol ServiceArrivee: Sendable {
     /// GET /auth/mon-arrivee.
     func monArrivee(_ installation: Installation) async throws -> ArriveeDeclaree
@@ -28,7 +27,7 @@ protocol ServiceArrivee: Sendable {
 extension Installation {
     /// Le service de l'arrivée, si la session le réalise ET que la résidence le sert.
     func arrivees(par service: any Sendable) -> (any ServiceArrivee)? {
-        sert(.arriveeDeclaree) ? service as? any ServiceArrivee : nil
+        sert(.plancher) ? service as? any ServiceArrivee : nil
     }
 }
 

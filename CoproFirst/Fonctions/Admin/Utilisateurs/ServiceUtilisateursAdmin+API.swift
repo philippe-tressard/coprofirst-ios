@@ -30,6 +30,17 @@ extension ServiceAPI: ServiceUtilisateursAdmin {
         }
     }
 
+    func envoyerLienDeMotDePasse(a courriel: String, dans installation: Installation) async throws {
+        let client = client(installation.adresse)
+        switch try await appeler({
+            try await client.postAuthMotDePasseOublie(body: .json(.init(email: courriel)))
+        }) {
+        case .noContent: return
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
+
     /// Deux routes, deux sorties générées : chacune se lit par son type, comme ailleurs.
     func changerRole(
         _ id: Int, role: String, geste: GesteRole, motDePasse: String?, dans installation: Installation

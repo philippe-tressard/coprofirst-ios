@@ -29,7 +29,7 @@ description du magasin ne nie aucun type de donnée du manifeste.
   plancher, 3.0.0 depuis #464 ; la collecte par jeton existe depuis 2.19.0), où le serveur
   rattache le lot au compte et y applique le refus (coprofirst#3195), et l'iPhone ne connaît
   aucun refus du compte — défaut fermé, une liaison d'avant ne le permet pas :
-  `CoproFirst/Session/Audience/MesureAudience+Residence.swift` › `sert(.plancher) && profil?.refusMesure != true`,
+  `CoproFirst/Session/Audience/MesureAudience+Residence.swift` › `sert(.plancher) && profil?.mesureCoupee != true`,
   `CoproFirstWatch/Audience/MesureDeLaMontre.swift` › `var mesurable: Bool { mesure }` ;
 - à la déconnexion, la montre se retire du serveur et s'efface ; une liaison pas encore remise
   est annulée :

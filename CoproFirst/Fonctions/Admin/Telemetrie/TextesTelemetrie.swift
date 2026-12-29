@@ -98,6 +98,23 @@ enum TextesTelemetrie {
         return Langue.texte("\(total) vues\(Separateur.point)\(uniques) uniques")
     }
 
+    /// En Année et en Total, les utilisateurs d'une page additionnent ceux de chaque jour (coprofirst#4263,
+    /// #869) : ce sont des cumuls, pas des personnes — le mot et la phrase du site.
+    static func cumule(_ portee: PorteeTelemetrie) -> Bool { portee == .annee || portee == .total }
+
+    static func vuesEtCumules(_ total: Int, _ cumules: Int) -> String {
+        let (total, cumules) = (FormatsDuSite.nombre(total), FormatsDuSite.nombre(cumules))
+        return Langue.texte("\(total) vues\(Separateur.point)Utilisateurs cumulés : \(cumules)")
+    }
+
+    static var explicationDesCumules: String {
+        Langue.texte(
+            """
+            Une personne compte une fois par jour où elle a ouvert la page, et ces jours s’additionnent : venue dix \
+            jours, elle compte pour dix.
+            """)
+    }
+
     static func vuesEtPages(_ total: Int, _ pages: Int) -> String {
         let (total, pages) = (FormatsDuSite.nombre(total), FormatsDuSite.nombre(pages))
         return Langue.texte("\(total) vues\(Separateur.point)\(pages) pages")

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.44.0 (commit 94624c6741391b661a945b75d62660a85d4fce84), front/src/lib/pages.ts#PAGES, front/src/lib/taches.ts#LIBELLE_TACHE, front/src/lib/taches.ts#STATUTS_TACHE, front/src/lib/roles.ts#ATTRIBUTS_ROLE, front/src/lib/roles.ts#ATTRIBUTS_STATUT (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.60.1 (commit 33959027c64924ad496687ab7982a438f23afe7b), front/src/lib/pages.ts#PAGES, front/src/lib/taches.ts#LIBELLE_TACHE, front/src/lib/taches.ts#STATUTS_TACHE, front/src/lib/roles.ts#ATTRIBUTS_ROLE, front/src/lib/roles.ts#ATTRIBUTS_STATUT (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit du Paramétrage et que le contrat ne sert pas.
@@ -75,6 +75,7 @@ enum TablesAdmin {
             "correctifs_systeme": Langue.texte("Correctifs du système"),
             "audit_securite": Langue.texte("Audit de sécurité nocturne"),
             "canari_ia": Langue.texte("Canari de l'assistant IA"),
+            "purges_quotidiennes": Langue.texte("Purges quotidiennes"),
         ]
     }
     /// Le libellé de chaque statut de santé d'une tâche.

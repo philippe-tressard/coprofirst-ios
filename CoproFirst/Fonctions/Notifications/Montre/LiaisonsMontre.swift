@@ -58,6 +58,13 @@ final class LiaisonsMontre: AbonneSession {
         await canal.transmettre(.effacement(adresse: installation.adresse))
     }
 
+    /// La montre s'efface, sa complication avec elle ; son jeton est parti avec le compte.
+    func compteSupprime(_ installation: Installation) async {
+        guard active, gardees.id(pour: installation) != nil else { return }
+        gardees.oublier(installation)
+        await canal.transmettre(.effacement(adresse: installation.adresse))
+    }
+
     /// Un identifiant gardé que le serveur ne connaît plus (retiré, échu, purgé) : `nil`, et
     /// un jeton neuf s'émet. Tout autre échec remonte.
     private func renouvele(_ installation: Installation) async throws -> JetonDeMontre? {

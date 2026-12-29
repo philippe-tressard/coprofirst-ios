@@ -188,20 +188,14 @@ Apple TV :
 • Elle se parcourt à la télécommande : un clic ouvre un élément en entier ; la barre du haut mène aux Alertes, au Fil, à la Communauté et aux Réglages.
 ```
 
-- **1.5** (build 11, #829) — **en préparation** : l'envoi du 11 à TestFlight interne a l'accord écrit de Philippe
-  (27/12/2026, une fois ses contrôles verts) ; la soumission en attend un autre. Deux builds envoyés à TestFlight ne se soumettent pas : le 8 (`880d1b06`,
-  26/12), où la cloche coupait un titre et la barre du Fil le logement (#834) ; le 9 (`ae1f3031`, 27/12), où la liste
-  des Dossiers coupait des mots (#839). Le 10 (`ad5f1acb`, 27/12), archivé, n'a jamais été envoyé : le menu de
-  l'iPhone Duo ouvert y prenait une seconde colonne à côté de l'heure (#852). Le 11 part de `main`, au plancher v4.44.0 (contrat 4.19.0 : la déclaration
-  coprofirst se fait à ce plancher, plus à v4.5.0) ; il porte aussi la sortie à venir d'un bail (#832), les photos du
-  plan des lots (#747), la case courriel du Profil (#831), l'arrivée ou l'achat déclaré (#837) et la cloche par jour
-  (#838), à essayer.
-  iPhone, iPad et Apple Watch, **sans l'Apple TV**, qui garde la 1.4 (`SANS_TV` de `verifier_publication.py`). La première qui affiche une actualité ⚡ hors
-  de l'app (#809). Avant l'App Store, constater sur un iPhone, par TestFlight interne, une vraie
-  alerte ⚡. La connexion par le navigateur (#804) y est, **sans être annoncée ni essayée** : elle ne se
-  joue ni sur 5hostachy.fr (feuille d'iOS) ni sur la démo (pas de passkey) — décision de Philippe du
-  26/12/2026, « Publier sans l'annoncer ». L'annoncer demande l'essai sur appareil. Le pas à pas, les
-  essais et les captures à refaire sont dans #829.
+- **1.5** (build 11, `v1.5.0` sur `4243bed7`, #829) : soumise le 28/12/2026 vers 10 h 28 sur l'accord écrit de
+  Philippe, **en ligne le 28/12/2026 à 18:31 UTC**, publication automatique. iPhone, iPad et Apple Watch,
+  **sans l'Apple TV**, qui garde la 1.4 (`SANS_TV` de `verifier_publication.py`). Plancher v4.44.0, déclarée dans
+  coprofirst avant son étiquette (coprofirst#4153). Jamais soumis : le 8 (#834), le 9 (#839), le 10 (#852).
+  INCONNUS à la publication : la réception d'une vraie alerte ⚡ (sa ligne des nouveautés n'a pas été collée), la
+  connexion par le navigateur (#804, publiée sans être annoncée), et le gel de Paramétrage › Utilisateurs au très
+  grand texte (#878), trouvé après la soumission. L'archive et ses symboles se gardent dans l'Organizer
+  (`2026-12-27/CoproFirst 27-12-26 23.26.xcarchive`), tant que #878 est ouvert au moins.
 
 Nouveautés de la 1.5, en français (l'anglais : `fiche-anglaise.md`) — iPhone, iPad, Apple Watch :
 
@@ -243,7 +237,8 @@ Reste ouvert : les notifications push n'ont jamais été reçues pour de vrai �
 et les notes de revue qui les annoncent (#809) ne se collent qu'après une réception constatée
 sur un iPhone, et aucune version qui les affiche ne part chez Apple avant que la page de
 confidentialité du site le dise, acceptée par Philippe et en ligne (coprofirst-site#329) ; le geste de suppression n'a été joué que sur l'API simulée ;
-la suppression est une **demande** traitée par l'administration (arbitrage du 12/11/2026).
+jusqu'à la 1.5, la suppression est une **demande** traitée par l'administration (arbitrage du 12/11/2026) ;
+la version d'après efface aussitôt (#875), là où la résidence sert le contrat 4.39.0.
 
 ## Avant CHAQUE soumission : la commande de contrôle (#205)
 
@@ -281,7 +276,7 @@ dit sur la ligne.
 - [x] Politique de confidentialité (URL) et étiquettes « App Privacy » **saisies** dans
       App Store Connect par Philippe (1.0, puis 1.1), à partir de `confidentialite.md` §9 —
       à relire contre les règles d'Apple en vigueur à chaque version.
-- [x] Suppression du compte **dans l'app** : une DEMANDE lancée depuis le Profil, traitée
+- [x] Suppression du compte **dans l'app** (immédiate depuis #875) : à la 1.0, une DEMANDE lancée depuis le Profil, traitée
       par l'admin de la résidence sous un délai annoncé (arbitrage de Philippe, 12/11/2026) —
       livrée par #166 (PR #182), route coprofirst#2699 en production. **À rejouer sur la
       démo avant de soumettre** (jamais vue à l'écran) ; à confronter à la règle d'Apple en vigueur.

@@ -18,7 +18,7 @@ private let session = "POST /auth/app/session"
 private let origineOuverte = "https://residence.example.com"
 private let residence = Installation(
     adresse: URL(string: origineOuverte) ?? URL(filePath: "/"), nom: "Résidence d'essai", aUnLogo: false,
-    versionContrat: VersionContrat.connexionApp.description, adresseDeclaree: origineOuverte, demonstration: false)
+    versionContrat: VersionContrat.plancher.description, adresseDeclaree: origineOuverte, demonstration: false)
 
 private func iOS(_ majeure: Int, _ mineure: Int = 0) -> OperatingSystemVersion {
     OperatingSystemVersion(majorVersion: majeure, minorVersion: mineure, patchVersion: 0)
@@ -238,9 +238,9 @@ func unAutreEmetteurNEnvoieRien(emetteur: String) async {
     #expect(serveur.routes.isEmpty)
 }
 
-@Test func uneInstallationTropAncienneNOuvreRien() async {
+@Test func uneInstallationAuContratIllisibleNOuvreRien() async {
     var ancienne = residence
-    ancienne.versionContrat = VersionContrat.plancher.description
+    ancienne.versionContrat = nil
     let serveur = ServeurParMethode([:])
     let navigateur = NavigateurDeTest.honnete()
     await #expect(throws: ErreurPasskey.impossible) { try await entrer(ancienne, serveur, navigateur) }
@@ -257,7 +257,6 @@ func unAutreEmetteurNEnvoieRien(emetteur: String) async {
         return PasskeysDeLApp.voie(installation, ios: ios)
     }
     #expect(voie() == .navigateur)
-    #expect(voie { $0.versionContrat = VersionContrat.plancher.description } == .residenceAMettreAJour)
     #expect(voie { $0.versionContrat = nil } == .aucune, "contrat jamais lu : INCONNU")
     #expect(voie { $0.demonstration = true } == .aucune)
     #expect(voie { $0.demonstration = nil } == .aucune, "retenue avant #804, pas encore relue")

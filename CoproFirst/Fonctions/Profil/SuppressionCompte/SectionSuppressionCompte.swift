@@ -5,8 +5,9 @@ import SwiftUI
 
 /// « Supprimer mon compte », sous « Vos droits (RGPD) » du Profil — le même geste que le
 /// site (`SuppressionCompte.svelte`, coprofirst#2699) et ce qu'exige la revue d'Apple
-/// (#166) : la personne DEMANDE, l'administration de la résidence traite. Le délai et ce
-/// qui sera effacé sont SERVIS ; l'app ne les écrit nulle part.
+/// (#166). Là où l'installation efface aussitôt (`EtatSuppressionCompte.immediat`, #875), le compte se SUPPRIME et
+/// l'app en oublie tout (`Parcours.compteSupprime`) ; ailleurs, la personne DEMANDE et l'administration de la
+/// résidence traite. Le délai et ce qui sera effacé sont SERVIS ; l'app ne les écrit nulle part.
 struct SectionSuppressionCompte: View {
     let installation: Installation
     @Environment(Parcours.self) private var parcours
@@ -32,28 +33,37 @@ struct SectionSuppressionCompte: View {
                     .disabled(envoi)
                     .accessibilityIdentifier("profil.suppression.retirer")
             } else if let etat {
-                Text(invitation(etat)).font(.footnote).foregroundStyle(palette.textMuted)
+                Text(etat.immediat ? TextesSuppressionCompte.immediate : invitation(etat))
+                    .font(.footnote).foregroundStyle(palette.textMuted)
                 Button(role: .destructive) { formulaire = true } label: {
-                    Label("Demander la suppression de mon compte", systemImage: "person.crop.circle.badge.xmark")
+                    Label(
+                        etat.immediat ? TextesSuppressionCompte.titre : TextesSuppressionCompte.demander,
+                        systemImage: "person.crop.circle.badge.xmark")
                 }
                 .accessibilityIdentifier("profil.suppression.demander")
                 // La feuille tient au BOUTON, pas à la `Section` : posée sur une section de `List`,
                 // SwiftUI la présentait à chaque rangée et le toucher n'ouvrait rien (constaté au
                 // simulateur le 13/11/2026, `SuppressionCompteUITests`).
                 .sheet(isPresented: $formulaire) {
-                    DemandeSuppressionFeuille(etat: etat) { motDePasse, motif in
-                        await demander(motDePasse: motDePasse, motif: motif)
-                    }
+                    DemandeSuppressionFeuille(etat: etat) { await demander($0) }
                 }
             } else {
                 ProgressView().frame(maxWidth: .infinity)
             }
             if let phrase { Text(phrase).font(.footnote).foregroundStyle(palette.textMuted) }
         } header: {
-            Text("Supprimer mon compte").styleLibelle()
+            Text(TextesSuppressionCompte.titre).styleLibelle()
         }
         .listRowBackground(palette.surface)
-        .task(id: installation.adresse) { await lire() }
+        // Le contrat aussi : relu à l'ouverture, il peut ouvrir l'effacement immédiat, dont les phrases diffèrent.
+        .task(id: Lecture(adresse: installation.adresse, immediat: installation.sert(.suppressionImmediate))) {
+            await lire()
+        }
+    }
+
+    private struct Lecture: Hashable {
+        let adresse: URL
+        let immediat: Bool
     }
 
     private func demandeEnvoyee(_ demande: DemandeSuppressionCompte) -> String {
@@ -81,12 +91,19 @@ struct SectionSuppressionCompte: View {
         }
     }
 
-    /// `nil` : la demande est partie ; sinon la phrase à montrer dans la feuille.
-    private func demander(motDePasse: String, motif: String) async -> String? {
+    /// `nil` : le geste a abouti ; sinon la phrase à montrer dans la feuille.
+    private func demander(_ saisie: SaisieSuppression) async -> String? {
         do {
-            _ = try await service.demanderSuppression(motDePasse: motDePasse, motif: motif, dans: installation)
-            phrase = Langue.texte("Demande de suppression envoyée. Un accusé de réception vous est adressé.")
-            await lire()
+            switch IssueSuppression(try await service.demanderSuppression(saisie, dans: installation)) {
+            case .efface:
+                // Rien ne se relit : le serveur a fermé la session avec le compte.
+                await parcours.compteSupprime(installation)
+            case .conserve:
+                phrase = TextesSuppressionCompte.demonstration
+            case .demandee:
+                phrase = Langue.texte("Demande de suppression envoyée. Un accusé de réception vous est adressé.")
+                await lire()
+            }
             return nil
         } catch {
             return ErreurService.depuis(error).phrase
@@ -103,47 +120,5 @@ struct SectionSuppressionCompte: View {
         } catch {
             phrase = ErreurService.depuis(error).phrase
         }
-    }
-}
-
-/// La confirmation : ce qui sera effacé (servi), le mot de passe, un motif facultatif.
-private struct DemandeSuppressionFeuille: View {
-    let etat: EtatSuppressionCompte
-    let demander: (String, String) async -> String?
-    @Environment(\.dismiss) private var fermer
-    @Environment(\.palette) private var palette
-    @State private var motDePasse = ""
-    @State private var motif = ""
-    @State private var envoi = false
-    @State private var refus: String?
-
-    var body: some View {
-        FeuilleDeSaisie(titre: Langue.texte("Supprimer mon compte"), erreur: nil) {
-            Section {
-                ForEach(Array(etat.consequences.enumerated()), id: \.offset) { _, consequence in
-                    Text(consequence).font(.subheadline)
-                }
-            }
-            Section {
-                SecureField("Votre mot de passe, pour confirmer", text: $motDePasse)
-                    .textContentType(.password)
-                    .accessibilityIdentifier("suppression.motDePasse")
-                TextField("Motif (facultatif)", text: $motif, axis: .vertical)
-                    .lineLimit(2...4)
-                    .accessibilityIdentifier("suppression.motif")
-            }
-            if let refus { MessageErreur(texte: refus) }
-        } barre: {
-            BoutonsFeuille(
-                envoi: envoi, libelle: Langue.texte("Confirmer la demande"), actif: !motDePasse.isEmpty,
-                identifiant: "suppression.confirmer"
-            ) {
-                envoi = true
-                defer { envoi = false }
-                refus = await demander(motDePasse, motif)
-                if refus == nil { fermer() }
-            }
-        }
-        .interactiveDismissDisabled(envoi)
     }
 }

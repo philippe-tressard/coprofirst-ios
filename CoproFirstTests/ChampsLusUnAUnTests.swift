@@ -60,4 +60,11 @@ private func seLit<T: Decodable>(_ type: T.Type, _ json: String, _ champs: [Stri
             """#
         try seLit(Components.Schemas.NotificationRead.self, json, ["etiquettes"])
     }
+
+    @Test func unCompteEtLeReglementSeLisentMalgreUnChampIllisible() throws {
+        try seLit(Components.Schemas.EtatReglement.self, "[\(FixturesReglement.etat)]", ["avertissement_question"])
+        try seLit(
+            Components.Schemas.UserRead.self, "[\(FixturesCompte.mesureSansReponse)]",
+            ["regle_autres_batiments_mail", "telemetrie_a_demander"])
+    }
 }

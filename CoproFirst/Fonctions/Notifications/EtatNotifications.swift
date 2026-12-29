@@ -221,6 +221,12 @@ final class CompteurNonLues {
         lues[installation.hote] = .now
     }
 
+    /// Le compte n'existe plus : son nombre ne s'affiche pas au suivant (#875).
+    func oublier(_ installation: Installation) {
+        parHote[installation.hote] = nil
+        lues[installation.hote] = nil
+    }
+
     /// Une lecture à la fois par résidence, détachée de la vue : la barre d'outils se
     /// redessine et annule ses tâches, la lecture va quand même au bout. Un échec ne
     /// compte pas comme lu — l'apparition suivante réessaie.

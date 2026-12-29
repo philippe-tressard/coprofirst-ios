@@ -46,6 +46,11 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// La fenêtre est à montrer à cette ouverture (`telemetrie_question_a_poser`, contrat 4.37.0,
     /// coprofirst#4255). `nil` : la résidence ne le dit pas — `mesureADemander` décide.
     var questionMesureAPoser: Bool?
+    /// Un « Non » donné à l'ancien texte : rien n'est envoyé (`telemetrie_muette`, contrat 4.38.0,
+    /// coprofirst#4287, #871). `nil` : la résidence ne compte pas sans nom — tout « Non » coupe l'envoi.
+    var mesureMuette: Bool?
+    /// La question revient, « Non » ayant changé de sens (`telemetrie_question_reposee`, contrat 4.38.0).
+    var questionMesureReposee: Bool?
     /// Le mot de passe est TEMPORAIRE (`mot_de_passe_a_changer`, contrat 2.12.0, #377) : les
     /// deux comptes initiaux d'une installation neuve. Tant qu'il tient, l'app n'ouvre que
     /// « Choisir votre mot de passe » (`MotDePasseTemporaireView`) ; `nil` vaut « non ».
@@ -59,6 +64,12 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// coprofirst#3296) : « fr », « en », ou `nil` — suivre l'appareil. Elle se garde avec le
     /// profil de CETTE résidence : un compte d'une autre résidence a son propre choix (#540).
     var langue: String?
+    /// Le mot de passe vient d'être réinitialisé, et des passkeys ou des comptes liés ouvrent encore le compte
+    /// (`moyens_a_revoir` de `GET /auth/me`, contrat 4.34.0, #868). `nil` vaut « non ».
+    var moyensARevoir: Bool?
+    /// L'adresse d'un compte SANS mot de passe (créé par Google ou Apple, `sans_mot_de_passe`) : où part le
+    /// lien qui en fait choisir un. `nil` pour tout compte qui en a un.
+    var courrielSansMotDePasse: String?
 
     /// Les rôles comme l'en-tête de l'accueil les annonce : le statut, puis les rôles
     /// qui ajoutent quelque chose (`misEnAvant`), sans doublon — `EnteteAccueil.svelte`.
@@ -91,13 +102,17 @@ extension ProfilResidence {
             saisieAffaire: moi.saisieAffaireEffective, estModerateur: moi.estModerateur, idCompte: moi.id,
             refusMesure: aDemander == true ? false : moi.optOutTelemetrie ?? false,
             mesureADemander: aDemander, questionMesureAPoser: accord?.telemetrieQuestionAPoser,
+            mesureMuette: accord?.telemetrieMuette, questionMesureReposee: accord?.telemetrieQuestionReposee,
             motDePasseAChanger: moi.motDePasseAChanger ?? false,
-            passkeyAEnregistrer: moi.passkeyAEnregistrer, langue: moi.langue)
+            passkeyAEnregistrer: moi.passkeyAEnregistrer, langue: moi.langue, moyensARevoir: moi.moyensARevoir,
+            courrielSansMotDePasse: moi.sansMotDePasse == true ? moi.email : nil)
     }
 
     private struct AccordServi: Decodable, Sendable {
         let telemetrieADemander: Bool?
         let telemetrieQuestionAPoser: Bool?
+        let telemetrieMuette: Bool?
+        let telemetrieQuestionReposee: Bool?
     }
 }
 
@@ -106,6 +121,9 @@ extension ProfilResidence {
 /// la passkey à enregistrer — l'ordre de l'Android (#742).
 enum PorteDuCompte: Hashable, Sendable {
     case motDePasse, passkey
+    /// La revue des moyens d'entrer (#868) : la seule que le serveur ne tient pas — jamais tirée du compte
+    /// gardé, posée par la connexion (`Parcours.porteDuCompte`).
+    case moyens
 }
 
 extension ProfilResidence {
@@ -115,6 +133,12 @@ extension ProfilResidence {
         if passkeyAEnregistrer == true { return .passkey }
         return nil
     }
+}
+
+extension ProfilResidence {
+    /// L'envoi des pages vues est-il coupé ? Là où la résidence compte sans nom, un « Non, anonyme » les
+    /// laisse partir et seul `mesureMuette` coupe ; ailleurs, tout refus coupe. `nil` : inconnu.
+    var mesureCoupee: Bool? { mesureMuette ?? refusMesure }
 }
 
 extension RolesUtilisateur {

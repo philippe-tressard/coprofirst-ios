@@ -132,6 +132,7 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     var ficheAbsente = false
     /// Les « fermée sans réponse » reçues (#858), et de quoi les faire échouer.
     var fermeturesDeQuestion = 0
+    var reportsDeQuestion = 0
     var fermetureRefusee = false
     /// La lecture du compte (`-delai-profil <ms>`) : lente, comme un vrai réseau (#858).
     var delaiProfil = Duration.milliseconds(200)
@@ -155,8 +156,13 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
 
     func deconnecter(_ installation: Installation) async -> Bool {
         try? await Task.sleep(for: .milliseconds(200))
+        oublierLaSession(installation)
+        return !horsLigneSimule
+    }
+
+    func oublierLaSession(_ installation: Installation) {
         verrou.withLock {
-            deconnectes.insert(installation.hote)
+            _ = deconnectes.insert(installation.hote)
             gardees.remove(installation.hote)
             // Comme `oublierCeQuiEstGarde` : le jeton, la lecture gardée, le marque-page et les
             // photos en mémoire partent ensemble.
@@ -164,7 +170,6 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
         }
         marques?.effacer(installation.hote)
         ImagesGardees.oublierLesPhotos(de: installation.hote)
-        return !horsLigneSimule
     }
 
     /// Une installation simulée dont on s'est déconnecté refuse, comme `get_current_user`.

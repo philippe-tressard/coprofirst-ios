@@ -14,11 +14,11 @@ final class FichesCSUITests: XCTestCase {
         return app
     }
 
-    /// La fiche d'une personne, sur une résidence qui sert l'arrivée déclarée (#837) ; en très grand texte, sa ligne
+    /// La fiche d'une personne, avec son arrivée déclarée (#837) ; en très grand texte, sa ligne
     /// est sous le bord.
     @MainActor
-    private func ouvrirLaFiche(_ ligne: String, contrat: String = "4.28.0") -> XCUIApplication {
-        let app = ouvrirLesFiches(["-contrat", contrat], jusqua: "fiches.recherche")
+    private func ouvrirLaFiche(_ ligne: String, contrat: String? = nil) -> XCUIApplication {
+        let app = ouvrirLesFiches(contrat.map { ["-contrat", $0] } ?? [], jusqua: "fiches.recherche")
         XCTAssertTrue(app.amener(app.elementAcces(ligne), essais: 20), "la ligne de la personne")
         app.toucher(app.elementAcces(ligne), jusqua: app.elementAcces("fiche.titre"))
         return app
@@ -34,7 +34,6 @@ final class FichesCSUITests: XCTestCase {
             app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label CONTAINS 'Désirée MODÈLE'")).firstMatch.apparait(),
             "tous les occupants du lot, pas le premier seul")
-        XCTAssertFalse(app.elementAcces("arrivee.completer").exists, "une résidence antérieure n'en dit rien (#837)")
         LancementCaptures.capturer("cs-fiches-2-personne")
 
         app.toucher(app.elementAcces("fiche.lien.lot.31"), jusqua: app.libelleAcces("Agence de la Gare"))
