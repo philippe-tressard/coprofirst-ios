@@ -99,14 +99,19 @@ extension OngletComptesCS {
                 let arrivee = ArriveeDuCompte(
                     compte: compte.id, statut: compte.statut, service: contexte.service,
                     installation: contexte.installation)
-                ValidationCompteFeuille(compte: compte, arrivee: arrivee) { accueil, rattacher in
+                let lotsDuNom = LotsDuNomDuCompte(
+                    compte: compte.id, service: contexte.service, installation: contexte.installation)
+                ValidationCompteFeuille(
+                    compte: compte, arrivee: arrivee, lotsDuNom: lotsDuNom
+                ) { accueil, lotsDuNom, rattacher in
                     try await etat.valider(
-                        compte, accueil: accueil, rattacher: rattacher, service, contexte.installation)
+                        compte, accueil: accueil, lotsDuNom: lotsDuNom, rattacher: rattacher, service,
+                        contexte.installation)
                 } fait: { annonce in
                     if let annonce { contexte.avis.direApresFermeture(annonce) }
                 }
                 // À mi-hauteur, les réponses tombaient sous le bord (#837).
-                .feuilleACrans(pleine: arrivee != nil)
+                .feuilleACrans(pleine: arrivee != nil || lotsDuNom != nil)
             })
             .confirmationDialog(
                 aRejeter.map { TextesComptesCS.rejeterCompte($0.nomAffiche) } ?? "",

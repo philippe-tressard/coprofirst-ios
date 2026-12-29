@@ -61,6 +61,10 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "/admin/utilisateurs/{utilisateur_id}/societe/confirmer")),
     # Les départs que le conseil suit (coprofirst#4132, #840) : porte sans route, l'app n'ouvre que la page du site.
     "departsDuConseil": ("v4.56.0", "l'entrée « Départs » de l'Espace CS, qui ouvre le site", ()),
+    # Les lots que le nom ne suffit pas à attribuer : le conseil dit lesquels sont à la personne (coprofirst#4231, #873).
+    "lotsDuNom": ("v4.61.0", "les lots à confirmer, au seul nom de famille", (
+        "/admin/utilisateurs/{utilisateur_id}/lots-du-nom",
+        "/admin/utilisateurs/{utilisateur_id}/lots-du-nom/confirmer")),
     # La fenêtre de la mesure fermée sans réponse ne revient plus (coprofirst#4255, #858).
     "questionMesure": ("v4.63.0", "la question de la mesure fermée sans réponse", ("/auth/question-mesure/fermer",)),
 }
