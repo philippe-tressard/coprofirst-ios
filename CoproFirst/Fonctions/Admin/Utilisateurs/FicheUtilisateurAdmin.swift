@@ -34,6 +34,7 @@ struct FicheUtilisateurAdmin: View {
                 }
             }
             .fondDeFormulaire()
+            .barreDeFeuille()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -240,6 +240,7 @@ private struct QuestionMesure: ViewModifier {
                             .background(palette.bg)
                     }
                     .fondDePage()
+                    .barreDeFeuille()
                     .navigationTitle(TextesMesure.titre)
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {

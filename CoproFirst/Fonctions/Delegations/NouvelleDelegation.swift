@@ -53,6 +53,7 @@ struct NouvelleDelegation: View {
             }
         }
         .fondDeFormulaire()
+        .barreDeFeuille()
         .navigationTitle(TextesDelegations.titreFormulaire)
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(envoi)

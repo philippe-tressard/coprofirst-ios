@@ -16,6 +16,7 @@ private struct PiedFormulaire: ViewModifier {
     func body(content: Content) -> some View {
         content
             .fondDeFormulaire()
+            .barreDeFeuille()
             .navigationTitle(titre)
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(envoi)

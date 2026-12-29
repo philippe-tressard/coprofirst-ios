@@ -46,7 +46,11 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
   `.fondDePage()`, ou `.fondDeFormulaire()` pour une liste ou un formulaire
   (`Commun/Composants/FondDePage.swift`) — jamais `.background(palette.bg)`, qui s'arrête au bord du
   clavier et laisse le blanc du système dans ses coins arrondis (56 lignes l'écrivaient). Une barre
-  ou un petit élément, dont le fond ne doit pas déborder, se déclare dans `EXCEPTIONS`.
+  ou un petit élément, dont le fond ne doit pas déborder, se déclare dans `EXCEPTIONS` ;
+- **feuilles longues** (#884, règle de FICHIER) : une feuille qui porte ses boutons dans la barre
+  (`.cancellationAction`, `.confirmationAction`, `BoutonsFeuille`) passe par `FeuilleDeSaisie`, ou
+  pose `.barreDeFeuille()` — sans quoi iOS 27 replie la barre au défilement, et « Annuler » quitte
+  l'écran et l'arbre d'accessibilité. Une présence dans le fichier, pas une par feuille.
 
 Une divergence légitime se déclare dans `EXCEPTIONS` : le fichier, la règle, le NOMBRE de lignes
 qu'elle couvre et sa raison. Une ligne de plus est refusée ; une de moins aussi — l'exception
@@ -142,7 +146,12 @@ PORTEES = {"surfaces": "CoproFirst/", "fonds": "CoproFirst/"}
 CHEVRON_TOURNE = re.compile(r"rotationEffect\(\.degrees\(\s*!?[\w.]+\s*\?")
 DEPLIAGE = re.compile(r"\.depliage\(")
 ETATS = "par .depliage(ouvert:deplier:replier:) sur l'en-tête qui tourne son chevron — ou EnTeteDepliable"
-CONSIGNES_DE_FICHIER = {"etats": ETATS}
+
+#: Règle de FICHIER (#884) : les boutons d'une feuille dans une barre qui ne se replie pas.
+BOUTON_DE_BARRE = re.compile(r"placement:\s*\.(?:cancellation|confirmation)Action\b|\bBoutonsFeuille\(")
+BARRE_FIXE = re.compile(r"\bFeuilleDeSaisie\(|\.barreDeFeuille\(\)")
+BARRES_DE_FEUILLE = "par FeuilleDeSaisie, ou .barreDeFeuille() sur le contenu de la pile — la barre reste au défilement"
+CONSIGNES_DE_FICHIER = {"etats": ETATS, "barre-de-feuille": BARRES_DE_FEUILLE}
 
 #: (fichier, règle) → (nombre de lignes, raison). Une raison dit pourquoi, et depuis quand.
 EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
@@ -185,6 +194,13 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Session/ServiceAPI+Detail.swift", "lectures"): (
         1, "les photos et pièces jointes de `/uploads/`, servies hors du contrat, derrière la "
            "session (forward_auth)"),
+    ("CoproFirst/Commun/Composants/BoutonsFeuille.swift", "barre-de-feuille"): (
+        2, "les deux boutons eux-mêmes : la feuille qui les emploie tient sa barre (29/12/2026, #884)"),
+    ("CoproFirst/Fonctions/Notifications/NotificationsView.swift", "barre-de-feuille"): (
+        1, "page ou feuille : la feuille de la cloche pose `.barreDeFeuille()` sur elle, la page garde le "
+           "repli (29/12/2026, #884)"),
+    ("CoproFirst/Commun/Compte/PorteDeResidence.swift", "barre-de-feuille"): (
+        1, "un plein écran, pas une feuille : laissé tel quel par #884, à trancher (29/12/2026)"),
     ("CoproFirst/Commun/Compte/AccordMesure.swift", "fonds"): (
         1, "la barre des réponses, posée au bas de la feuille : son fond ne déborde pas d'elle "
            "(29/12/2026, #883)"),
@@ -199,6 +215,7 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
     if "/Genere/" in chemin:
         return fautes
     chevrons: list[str] = []
+    boutons: list[str] = []
     depliages = 0
     for numero, ligne in enumerate(texte.splitlines(), 1):
         if COMMENTAIRE.match(ligne):
@@ -210,8 +227,12 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
         if CHEVRON_TOURNE.search(code):
             chevrons.append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
         depliages += len(DEPLIAGE.findall(code))
+        if BOUTON_DE_BARRE.search(code) and chemin.startswith("CoproFirst/"):
+            boutons.append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
     if len(chevrons) > depliages:
         fautes["etats"] = chevrons
+    if boutons and not BARRE_FIXE.search(texte):
+        fautes["barre-de-feuille"] = boutons
     return fautes
 
 
@@ -307,6 +328,12 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", ".background(palette.bg, in: .rect(cornerRadius: Mise.rayon))"): set(),
         ("CoproFirst/Commun/Composants/FondDePage.swift", "content.background { palette.bg.ignoresSafeArea() }"): set(),
         ("CoproFirstTV/V.swift", ".background(palette.bg)"): set(),
+        # Les boutons d'une feuille que la barre emportait, avant #884.
+        ("CoproFirst/V.swift", ".toolbar {\n    ToolbarItem(placement: .cancellationAction) { b }\n}"): {"barre-de-feuille"},
+        ("CoproFirst/V.swift", "BoutonsFeuille(envoi: envoi, envoyer: envoyer)"): {"barre-de-feuille"},
+        ("CoproFirst/V.swift", ".toolbar {\n    ToolbarItem(placement: .confirmationAction) { b }\n}\n.barreDeFeuille()"): set(),
+        ("CoproFirst/V.swift", "FeuilleDeSaisie(titre: t, erreur: e) { c } barre: {\n    BoutonsFeuille(envoi: e, envoyer: f)\n}"): set(),
+        ("CoproFirst/V.swift", "ToolbarItem(placement: .topBarTrailing) { b }"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }
@@ -336,7 +363,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, barres de feuille, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 

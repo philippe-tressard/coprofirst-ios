@@ -26,6 +26,7 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
             .navigationTitle(titre)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(content: barre)
+            .barreDeFeuille()
         }
     }
 }
