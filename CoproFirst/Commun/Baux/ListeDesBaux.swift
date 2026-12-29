@@ -27,6 +27,8 @@ struct ListeDesBaux: View {
     var retours: RetoursDeLots?
     /// « Annuler la sortie » d'un bail en cours (#832) ; `nil` : la résidence ne le sert pas.
     var annulation: AnnulationDeSortie?
+    /// Qui s'est suivi sur chaque lot, aux Archives du conseil (#887) ; `nil` : la résidence ne le sert pas.
+    var successifs: LocatairesSuccessifs?
     @Environment(\.palette) private var palette
 
     private var archives: Bool { sousOnglet == Self.archives }
@@ -61,6 +63,7 @@ struct ListeDesBaux: View {
                 BauxSupprimes(historiques: historique, version: baux.map(\.id))
             }
             if archives, let retours { LotsRendus(retours: retours) }
+            if archives, let successifs { successifs }
             Text(gestes == nil ? TextesAcces.gestesLocationSurLeSite : TextesArrivants.gestesSurLeSite)
             .font(.footnote)
             .foregroundStyle(palette.textMuted)

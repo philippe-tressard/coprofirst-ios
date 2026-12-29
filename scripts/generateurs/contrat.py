@@ -48,6 +48,10 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 #: pour un champ, #89).
 AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Vidé à chaque montée de ce que le plancher atteint (#727).
+    # Deux locataires sur un même lot, et qui s'est suivi sur chaque lot (coprofirst#4323, #887).
+    "secondsLocataires": ("v4.71.0", "les deux locataires d'un lot et les locataires successifs", (
+        "/admin/seconds-locataires", "/admin/seconds-locataires/meme-foyer", "/admin/seconds-locataires/depart",
+        "/admin/locataires-successifs")),
 }
 
 #: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses

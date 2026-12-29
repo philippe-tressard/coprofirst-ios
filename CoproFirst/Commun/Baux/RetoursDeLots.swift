@@ -161,13 +161,15 @@ struct LotsRendus: View {
     var body: some View {
         HistoriquesRanges(
             titre: TextesRetourDeLot.rendus, illisible: TextesRetourDeLot.rendusIllisibles, identifiant: "lots.rendus",
-            version: retours.etat.version
-        ) {
-            try await retours.rendus().map {
-                HistoriqueRange(
-                    id: $0.cle, titre: $0.lot, precision: $0.locataire.map { "👤 \($0)" }, gestes: $0.historique)
-            }
-        }
+            version: retours.etat.version,
+            charger: {
+                try await retours.rendus().map {
+                    HistoriqueRange(
+                        id: $0.cle, titre: $0.lot, precision: $0.locataire.map { "👤 \($0)" },
+                        lignes: $0.historique)
+                }
+            },
+            rangee: { LigneDeGeste(geste: $0) })
     }
 }
 

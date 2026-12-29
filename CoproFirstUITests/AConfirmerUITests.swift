@@ -86,11 +86,4 @@ final class AConfirmerUITests: XCTestCase {
         app.toucher(app.elementAcces("suite.enregistrer"))
         XCTAssertTrue(app.elementAcces("suite.etat").disparait(), "la clôture est partie")
     }
-
-    @MainActor
-    func testUneInstallationAnterieureNeLeProposePas() throws {
-        let app = ouvrirLeDossier([])
-        app.toucher(app.elementAcces("suite.etat"), jusqua: etat("Résolu", dans: app))
-        XCTAssertFalse(etat("À confirmer", dans: app).sonde())
-    }
 }

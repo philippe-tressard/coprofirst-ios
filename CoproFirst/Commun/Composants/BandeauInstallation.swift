@@ -65,8 +65,14 @@ struct BandeauInstallation: View {
 }
 
 extension View {
-    /// Sous la barre de la page : l'installation suspendue, s'il y a lieu — rien sinon.
+    /// Sous la barre de la page : l'installation suspendue, puis l'invitation à mettre à jour l'app (#890), s'il y
+    /// a lieu — rien sinon.
     func bandeauInstallation() -> some View {
-        safeAreaInset(edge: .top, spacing: 0) { BandeauInstallation() }
+        safeAreaInset(edge: .top, spacing: 0) {
+            VStack(spacing: 0) {
+                BandeauInstallation()
+                BandeauMiseAJour()
+            }
+        }
     }
 }

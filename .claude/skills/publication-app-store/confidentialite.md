@@ -145,7 +145,7 @@ version du plancher) :
 - l'app envoie à la résidence, si l'utilisateur a accepté les notifications, le jeton
   d'appareil d'APNs, la plateforme (`apns`, une constante) et un **abonnement** aléatoire
   tiré par l'app — rien d'autre ; et seulement si le relais est allumé dans l'app et que la
-  résidence ne fait sonner que l'alerte d'une actualité urgente (#283) :
+  résidence ne fait sonner que l'alerte d'une actualité urgente ou d'un dossier urgent (#283, #889) :
   `CoproFirst/Fonctions/Notifications/Push/ServiceAppareils.swift` › `jeton: appareil.jeton.hexadecimal.enClair`,
   `CoproFirst/Fonctions/Notifications/Push/AbonnementsPush.swift` › `var generateur = SystemRandomNumberGenerator()`,
   `CoproFirst/Fonctions/Notifications/Push/NotificationsPush.swift` › `guard autorisation == .accordee else { return }`,
@@ -302,6 +302,8 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postAdminUtilisateursUtilisateurIdArriveeTraiter` | — |
 | `postAdminUtilisateursUtilisateurIdSocieteConfirmer` | — |
 | `postAdminUtilisateursUtilisateurIdLotsDuNomConfirmer` | — |
+| `postAdminSecondsLocatairesMemeFoyer` | — |
+| `postAdminSecondsLocatairesDepart` | `OtherDataTypes` |
 | `postAccesCommandes` | `OtherUserContent` |
 | `postAccesDeclarerBadge` | `OtherDataTypes` |
 | `patchAccesVigiksVigikIdPerdu` | `OtherUserContent` |

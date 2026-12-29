@@ -45,6 +45,7 @@ VRAIS = (
     "w3.org",                                   # espaces de noms XML et SVG
     "chat.whatsapp.com",                        # le lien d'un groupe, reconnu tel que servi
     "itunes.apple.com",                         # la fiche publique du magasin (verifier_publication.py, #426)
+    "apps.apple.com",                           # la fiche de l'app, où mène l'invitation à mettre à jour (#890)
 )
 #: chemin → raison. Une dispense qui ne couvre plus rien échoue.
 DISPENSES: dict[str, str] = {

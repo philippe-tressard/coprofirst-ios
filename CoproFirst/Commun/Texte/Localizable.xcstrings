@@ -7,16 +7,6 @@
     " " : {
       "shouldTranslate" : false
     },
-    " ; l'administration de la résidence la traite sous %lld jours au plus." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "; the residence's administration handles it within %lld days at most."
-          }
-        }
-      }
-    },
     " L'administration de la résidence la traite sous %lld jours au plus." : {
       "localizations" : {
         "en" : {
@@ -4905,26 +4895,6 @@
         }
       }
     },
-    "Collecte de statistiques désactivée." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statistics collection turned off."
-          }
-        }
-      }
-    },
-    "Collecte de statistiques réactivée." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statistics collection turned back on."
-          }
-        }
-      }
-    },
     "Commande approuvée" : {
       "localizations" : {
         "en" : {
@@ -5291,16 +5261,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirm"
-          }
-        }
-      }
-    },
-    "Confirmer la demande" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm the request"
           }
         }
       }
@@ -5945,6 +5905,16 @@
         }
       }
     },
+    "Date du départ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date of departure"
+          }
+        }
+      }
+    },
     "Dates manquantes" : {
       "localizations" : {
         "en" : {
@@ -6081,16 +6051,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Request access"
-          }
-        }
-      }
-    },
-    "Demander la suppression de mon compte" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Request the deletion of my account"
           }
         }
       }
@@ -6261,6 +6221,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Served by"
+          }
+        }
+      }
+    },
+    "Deux locataires sur un même lot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two tenants in the same unit"
           }
         }
       }
@@ -6715,6 +6685,16 @@
         }
       }
     },
+    "Départ enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Departure recorded"
+          }
+        }
+      }
+    },
     "Départs" : {
       "localizations" : {
         "en" : {
@@ -7111,6 +7091,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        }
+      }
+    },
+    "Enregistrer le départ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record the departure"
+          }
+        }
+      }
+    },
+    "Enregistrer un départ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record a departure"
           }
         }
       }
@@ -8441,6 +8441,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unable to load the tenants of your units"
+          }
+        }
+      }
+    },
+    "Impossible de lire les locataires successifs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load the successive tenants"
           }
         }
       }
@@ -10075,16 +10085,6 @@
         }
       }
     },
-    "Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte, sauf si vous refusez : plus rien n'est alors envoyé tant que vous êtes connecté." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Errors, display times and forms opened or sent are counted without being linked to your account, unless you refuse: nothing is then sent while you are signed in."
-          }
-        }
-      }
-    },
     "Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte." : {
       "localizations" : {
         "en" : {
@@ -10201,16 +10201,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notes, the inventory and the creation of a lease by a co-owner are done on the residence's website."
-          }
-        }
-      }
-    },
-    "Les pages et les onglets que vous ouvrez sont rattachés à votre compte : l'administration du site voit quels écrans servent, qui utilise le site et quels comptes ne viennent plus. Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte. Ces statistiques ne contiennent aucune donnée personnelle sensible et ne sont jamais partagées avec des tiers. Votre refus arrête toute la collecte tant que vous êtes connecté ; pour effacer ce qui est déjà rattaché à votre compte, utilisez le bouton ci-dessous." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The pages and tabs you open are linked to your account: the site's administration sees which screens are used, who uses the site and which accounts no longer visit. Errors, display times and forms opened or sent are counted without being linked to your account. These statistics contain no sensitive personal data and are never shared with third parties. Refusing stops all collection while you are signed in; to erase what is already linked to your account, use the button below."
           }
         }
       }
@@ -10681,6 +10671,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The units are linked to this account."
+          }
+        }
+      }
+    },
+    "Lots rendus : %@. Les badges de ces lots passent à l’autre locataire. Si la personne partie a un compte et plus aucun lot, elle passe dans les Départs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units handed back: %@. The access fobs for these units go to the other tenant. If the person who left has an account and no unit left, they move to Departures."
           }
         }
       }
@@ -11165,6 +11165,16 @@
         }
       }
     },
+    "Mettre à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        }
+      }
+    },
     "Mise à jour de la version" : {
       "localizations" : {
         "en" : {
@@ -11455,16 +11465,6 @@
         }
       }
     },
-    "Motif (facultatif)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reason (optional)"
-          }
-        }
-      }
-    },
     "Motif / justification" : {
       "localizations" : {
         "en" : {
@@ -11541,6 +11541,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avg. views / user"
+          }
+        }
+      }
+    },
+    "Même foyer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same household"
+          }
+        }
+      }
+    },
+    "Même foyer enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same household recorded"
+          }
+        }
+      }
+    },
+    "Mêmes foyers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same households"
           }
         }
       }
@@ -11801,16 +11831,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No, anonymously"
-          }
-        }
-      }
-    },
-    "Non, je refuse" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No, I refuse"
           }
         }
       }
@@ -12292,16 +12312,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yes, erase"
-          }
-        }
-      }
-    },
-    "Oui, j’accepte" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yes, I agree"
           }
         }
       }
@@ -13546,6 +13556,16 @@
         }
       }
     },
+    "Propriétaire : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner: %@"
+          }
+        }
+      }
+    },
     "Propriétaire déclaré" : {
       "localizations" : {
         "en" : {
@@ -13796,12 +13816,12 @@
         }
       }
     },
-    "Quand le conseil syndical ou l'administrateur marque une actualité urgente, votre téléphone sonne et la notification montre le début du texte. Votre téléphone le lit auprès de votre résidence : Apple ne le reçoit pas." : {
+    "Quand le conseil syndical ou l'administrateur marque une actualité urgente, votre téléphone sonne et la notification montre le début du texte. Il sonne aussi pour un dossier urgent, si vous êtes au conseil syndical ou administrateur. Votre téléphone lit ce texte auprès de votre résidence : Apple ne le reçoit pas." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When the co-owners' council or the administrator marks a news item as urgent, your phone rings and the notification shows the start of the text. Your phone reads it from your residence: Apple does not receive it."
+            "value" : "When the co-owners' council or the administrator marks a news item as urgent, your phone rings and the notification shows the start of the text. It also rings for an urgent case if you are on the co-owners' council or are an administrator. Your phone reads that text from your residence: Apple does not receive it."
           }
         }
       }
@@ -13842,6 +13862,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questions asked"
+          }
+        }
+      }
+    },
+    "Qui est parti ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who has left?"
           }
         }
       }
@@ -14086,16 +14116,6 @@
         }
       }
     },
-    "Refuser la collecte de statistiques de navigation" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refuse the collection of browsing statistics"
-          }
-        }
-      }
-    },
     "Refusé" : {
       "localizations" : {
         "en" : {
@@ -14242,6 +14262,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replaces"
+          }
+        }
+      }
+    },
+    "Remplacement probable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Likely replacement"
           }
         }
       }
@@ -14782,6 +14812,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing to show yet"
+          }
+        }
+      }
+    },
+    "Rien à confirmer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to confirm."
           }
         }
       }
@@ -15682,16 +15722,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If you are not sure of the address, do not sign in: ask the co-owners' council or your residence's manager for it."
-          }
-        }
-      }
-    },
-    "Si vous répondez « Non », plus rien n’est mesuré et ce qui était rattaché à votre compte est effacé. Rien d’autre ne change sur le site. Vous pouvez changer d’avis à tout moment dans votre profil." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you answer “No”, nothing more is measured and what was linked to your account is erased. Nothing else changes on the site. You can change your mind at any time in your profile."
           }
         }
       }
@@ -17282,6 +17312,16 @@
         }
       }
     },
+    "Une même famille, ou un nouveau locataire dont le prédécesseur est resté enregistré : dites lequel des deux." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One family, or a new tenant whose predecessor is still recorded: say which it is."
+          }
+        }
+      }
+    },
     "Une personne compte une fois par jour où elle a ouvert la page, et ces jours s’additionnent : venue dix jours, elle compte pour dix." : {
       "localizations" : {
         "en" : {
@@ -17298,6 +17338,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A question about this ad?"
+          }
+        }
+      }
+    },
+    "Une version plus récente de CoproFirst est disponible." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A newer version of CoproFirst is available."
           }
         }
       }
@@ -17378,6 +17428,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vacant"
+          }
+        }
+      }
+    },
+    "Validez d’abord son compte, plus haut." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve their account first, above."
           }
         }
       }
@@ -17892,16 +17952,6 @@
         }
       }
     },
-    "Votre refus est enregistré, et vos données de navigation sont effacées." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your refusal has been saved, and your browsing data has been erased."
-          }
-        }
-      }
-    },
     "Votre réponse" : {
       "localizations" : {
         "en" : {
@@ -18058,16 +18108,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You will lose access to the administration at once."
-          }
-        }
-      }
-    },
-    "Vous pouvez demander la suppression de votre compte" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can request the deletion of your account"
           }
         }
       }
@@ -18262,6 +18302,16 @@
         }
       }
     },
+    "arrivée le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moved in on %@"
+          }
+        }
+      }
+    },
     "changement de type vers « %@ »" : {
       "localizations" : {
         "en" : {
@@ -18272,12 +18322,42 @@
         }
       }
     },
+    "compte créé le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "account created on %@"
+          }
+        }
+      }
+    },
+    "compte à valider" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "account to be approved"
+          }
+        }
+      }
+    },
     "confidentielle, réservée au conseil syndical" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "confidential, reserved for the co-owners' council"
+          }
+        }
+      }
+    },
+    "confirmé le %@ par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "confirmed on %@ by %@"
           }
         }
       }
@@ -18392,6 +18472,16 @@
         }
       }
     },
+    "du %@ au %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %@ to %@"
+          }
+        }
+      }
+    },
     "délai respecté" : {
       "localizations" : {
         "en" : {
@@ -18428,6 +18518,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "expanded"
+          }
+        }
+      }
+    },
+    "en place" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "current tenant"
           }
         }
       }
@@ -18562,6 +18662,16 @@
         }
       }
     },
+    "jusqu’au %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until %@"
+          }
+        }
+      }
+    },
     "lecture seule" : {
       "localizations" : {
         "en" : {
@@ -18638,6 +18748,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "by %@"
+          }
+        }
+      }
+    },
+    "parti, date inconnue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "left, date unknown"
           }
         }
       }
@@ -18778,6 +18898,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "default setting"
+          }
+        }
+      }
+    },
+    "sans compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no account"
           }
         }
       }
@@ -18931,6 +19061,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tick only for a new resident moving into the co-owned building. Automatically triggers: a welcome message, sending the co-owned building's guidelines, a letterbox label request to the managing agent, and a request to be added to the intercom to the co-owners' council."
+          }
+        }
+      }
+    },
+    "À confirmer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To be confirmed"
           }
         }
       }
@@ -19612,6 +19752,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "👥 Tenants"
+          }
+        }
+      }
+    },
+    "👥 Locataires successifs, par lot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "👥 Successive tenants, by unit"
           }
         }
       }

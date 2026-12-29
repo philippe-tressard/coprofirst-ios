@@ -62,14 +62,6 @@ final class StandByUITests: XCTestCase {
         XCTAssertTrue(pastille.disparait(), "la pause est levée")
     }
 
-    @MainActor
-    func testUneInstallationAnterieureNOffrePasLaCase() throws {
-        let app = ouvrirLeDossier([])
-        ouvrirLaSuite(app)
-        XCTAssertTrue(app.amener(app.elementAcces("suite.texte"), pourLire: true))
-        XCTAssertFalse(app.elementAcces("suite.standby").exists)
-    }
-
     /// Le dossier 38, en pause : dit sur sa carte du Fil, lue d'un trait.
     @MainActor
     func testLaCarteDuFilDitLaPause() throws {

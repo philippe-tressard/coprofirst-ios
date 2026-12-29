@@ -27,6 +27,17 @@ final class BauxCSUITests: XCTestCase {
             forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)))
     }
 
+    /// (#887) Aux Archives, qui s'est suivi sur chaque lot.
+    @MainActor
+    func testLesArchivesDisentLesLocatairesSuccessifs() throws {
+        let app = ouvrirLesBaux(["-contrat", "4.42.0"], jusqua: "Arrivant DU LOT 450")
+        app.toucher(app.segmentedControls.buttons.element(boundBy: 1))
+        let successifs = app.elementAcces("baux.successifs")
+        XCTAssertTrue(app.amener(successifs, essais: 24), "sous les baux terminés")
+        app.toucher(successifs, jusqua: app.staticTexts["Cave (lot 26)"])
+        LancementCaptures.capturer("cs-baux-successifs")
+    }
+
     @MainActor
     func testLeConseilEnregistreUnArrivantPuisTermineUnBail() throws {
         let app = ouvrirLesBaux(jusqua: "Arrivant DU LOT 450")

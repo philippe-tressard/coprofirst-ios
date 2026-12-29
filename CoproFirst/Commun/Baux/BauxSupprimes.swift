@@ -59,36 +59,38 @@ struct BauxSupprimes: View {
     var body: some View {
         HistoriquesRanges(
             titre: TextesHistoriqueDuBail.supprimes, illisible: TextesHistoriqueDuBail.supprimesIllisibles,
-            identifiant: "baux.supprimes", version: version
-        ) {
-            try await historiques.supprimes().map { bail in
-                HistoriqueRange(
-                    id: String(bail.id), titre: bail.lot,
-                    precision: TextesHistoriqueDuBail.supprimeLe(FormatsDuSite.dateCourte(bail.supprimeLe)),
-                    gestes: bail.historique)
-            }
-        }
+            identifiant: "baux.supprimes", version: version,
+            charger: {
+                try await historiques.supprimes().map { bail in
+                    HistoriqueRange(
+                        id: String(bail.id), titre: bail.lot,
+                        precision: TextesHistoriqueDuBail.supprimeLe(FormatsDuSite.dateCourte(bail.supprimeLe)),
+                        lignes: bail.historique)
+                }
+            },
+            rangee: { LigneDeGeste(geste: $0) })
     }
 }
 
 /// Un objet qui n'a plus de carte où lire ce qui s'y est fait : un bail supprimé, un lot rendu sans bail (#820).
-struct HistoriqueRange: Identifiable, Sendable {
+struct HistoriqueRange<Ligne: Sendable>: Identifiable, Sendable {
     let id: String
     let titre: String
     var precision: String?
-    let gestes: [GesteDuBail]
+    let lignes: [Ligne]
 }
 
 /// Des historiques rangés sous une liste de baux (`HistoriquesRanges.svelte`) : une carte par objet, repliées sous
 /// un titre qui les compte. Rien quand il n'y en a aucun ; un échec se dit.
-struct HistoriquesRanges: View {
+struct HistoriquesRanges<Ligne: Sendable, Rangee: View>: View {
     let titre: String
     let illisible: String
     let identifiant: String
     /// Quand elle change, la liste se relit.
     let version: AnyHashable
-    let charger: @MainActor () async throws -> [HistoriqueRange]
-    @State private var ranges: [HistoriqueRange] = []
+    let charger: @MainActor () async throws -> [HistoriqueRange<Ligne>]
+    @ViewBuilder let rangee: (Ligne) -> Rangee
+    @State private var ranges: [HistoriqueRange<Ligne>] = []
     @State private var erreur: String?
     @State private var ouvert = false
     @Environment(\.palette) private var palette
@@ -118,7 +120,7 @@ struct HistoriquesRanges: View {
                             }
                         }
                         .accessibilityElement(children: .combine)
-                        LignesDHistorique(lignes: range.gestes) { LigneDeGeste(geste: $0) }
+                        LignesDHistorique(lignes: range.lignes, rangee: rangee)
                     }
                 }
             }

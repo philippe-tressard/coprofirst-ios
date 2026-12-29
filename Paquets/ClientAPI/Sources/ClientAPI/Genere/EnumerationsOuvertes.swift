@@ -30,6 +30,7 @@ extension Components.Schemas.QuestionReglementRead.VerdictTonPayload: Enumeratio
 extension Components.Schemas.RaisonSuppression: EnumerationOuverte {}
 extension Components.Schemas.ReponseNotification.StatutPayload: EnumerationOuverte {}
 extension Components.Schemas.RoleUtilisateur: EnumerationOuverte {}
+extension Components.Schemas.SecondLocataireLu.HypothesePayload: EnumerationOuverte {}
 extension Components.Schemas.StatutAcces: EnumerationOuverte {}
 extension Components.Schemas.StatutAnnonce: EnumerationOuverte {}
 extension Components.Schemas.StatutBail: EnumerationOuverte {}

@@ -11,7 +11,7 @@ import UserNotifications
 ///   geste de l'utilisateur dans la cloche (`OffrePush`) ;
 /// - l'appareil s'ENREGISTRE à chaque ouverture d'une résidence (POST /appareils, qui
 ///   rafraîchit `vu_le` : 60 jours sans ouverture, l'installation le purge) — si le relais
-///   est allumé et si elle ne fait sonner que l'alerte d'une actualité urgente (`RelaisPush`,
+///   est allumé et si elle ne fait sonner que l'alerte d'un contenu urgent (`RelaisPush`,
 ///   #283) ; sinon ni offre ni enregistrement ;
 /// - il se RETIRE à la déconnexion (DELETE /appareils/{abonnement}), avant elle ;
 /// - il y laisse un jeton de LECTURE à l'extension de notification (`CoffreDAvertissement`, #809),

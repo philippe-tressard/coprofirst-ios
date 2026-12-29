@@ -10716,6 +10716,40 @@
         "title": "DemandeTarif",
         "type": "object"
       },
+      "DepartDeLocataire": {
+        "properties": {
+          "ancien": {
+            "maxLength": 500,
+            "title": "Ancien",
+            "type": "string"
+          },
+          "date_sortie": {
+            "format": "date",
+            "title": "Date Sortie",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nouveau": {
+            "maxLength": 500,
+            "title": "Nouveau",
+            "type": "string"
+          },
+          "parti": {
+            "maxLength": 500,
+            "title": "Parti",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ancien",
+          "nouveau",
+          "parti"
+        ],
+        "title": "DepartDeLocataire",
+        "type": "object"
+      },
       "DepartLu": {
         "description": "Un compte ouvert que rien ne rattache, ou un compte fermé après un départ.",
         "properties": {
@@ -10885,6 +10919,27 @@
           }
         },
         "title": "DerogationEntree",
+        "type": "object"
+      },
+      "DeuxLocataires": {
+        "description": "Les deux `ref` que la liste a servies.",
+        "properties": {
+          "ancien": {
+            "maxLength": 500,
+            "title": "Ancien",
+            "type": "string"
+          },
+          "nouveau": {
+            "maxLength": 500,
+            "title": "Nouveau",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ancien",
+          "nouveau"
+        ],
+        "title": "DeuxLocataires",
         "type": "object"
       },
       "Devenir": {
@@ -15288,6 +15343,54 @@
         "title": "LocataireInfo",
         "type": "object"
       },
+      "LocataireLu": {
+        "description": "L'un des deux. `ref` le désigne dans les gestes.",
+        "properties": {
+          "a_valider": {
+            "default": false,
+            "title": "A Valider",
+            "type": "boolean"
+          },
+          "arrive_le": {
+            "format": "date",
+            "title": "Arrive Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inscrit_le": {
+            "format": "date",
+            "title": "Inscrit Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lots": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "nom_affiche": {
+            "title": "Nom Affiche",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "nom_affiche",
+          "lots"
+        ],
+        "title": "LocataireLu",
+        "type": "object"
+      },
       "LocataireSansBail": {
         "properties": {
           "locataire_id": {
@@ -15314,6 +15417,67 @@
           "locataire_nom_affiche"
         ],
         "title": "LocataireSansBail",
+        "type": "object"
+      },
+      "LocataireSuccessif": {
+        "properties": {
+          "depuis": {
+            "format": "date",
+            "title": "Depuis",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "en_place": {
+            "title": "En Place",
+            "type": "boolean"
+          },
+          "jusqu_au": {
+            "format": "date",
+            "title": "Jusqu Au",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nom_affiche": {
+            "title": "Nom Affiche",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom_affiche",
+          "en_place"
+        ],
+        "title": "LocataireSuccessif",
+        "type": "object"
+      },
+      "LocatairesDuLot": {
+        "description": "Un lot qui a changé de locataire, du plus récent au plus ancien.",
+        "properties": {
+          "locataires": {
+            "items": {
+              "$ref": "#/components/schemas/LocataireSuccessif"
+            },
+            "title": "Locataires",
+            "type": "array"
+          },
+          "lot_id": {
+            "title": "Lot Id",
+            "type": "integer"
+          },
+          "lot_nom": {
+            "title": "Lot Nom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lot_id",
+          "lot_nom",
+          "locataires"
+        ],
+        "title": "LocatairesDuLot",
         "type": "object"
       },
       "LocationOut": {
@@ -24049,6 +24213,79 @@
           "non_situes"
         ],
         "title": "SchemaCoupe",
+        "type": "object"
+      },
+      "SecondLocataireLu": {
+        "properties": {
+          "a_decider": {
+            "title": "A Decider",
+            "type": "boolean"
+          },
+          "ancien": {
+            "$ref": "#/components/schemas/LocataireLu"
+          },
+          "decide_le": {
+            "format": "date-time",
+            "title": "Decide Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decide_par": {
+            "title": "Decide Par",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hypothese": {
+            "anyOf": [
+              {
+                "enum": [
+                  "meme_foyer",
+                  "remplacement",
+                  "a_confirmer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Hypothese"
+          },
+          "lots": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "nouveau": {
+            "$ref": "#/components/schemas/LocataireLu"
+          },
+          "proprietaire": {
+            "title": "Proprietaire",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rattache": {
+            "title": "Rattache",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ancien",
+          "nouveau",
+          "hypothese",
+          "lots",
+          "rattache",
+          "a_decider"
+        ],
+        "title": "SecondLocataireLu",
         "type": "object"
       },
       "Segment": {
@@ -33811,6 +34048,42 @@
         ]
       }
     },
+    "/admin/locataires-successifs": {
+      "get": {
+        "description": "Chaque lot qui a changé de locataire, et ceux qui l'ont loué.",
+        "operationId": "get_admin_locataires_successifs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LocatairesDuLot"
+                  },
+                  "title": "Response Get Admin Locataires Successifs",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister Locataires Successifs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/maintenance/archives-affaires/copiees": {
       "post": {
         "description": "L'accusé de `export-hors-site.sh` : ces archives d'affaires sont copiées sur le PC\n(#2014, lot L3). Une empreinte qui n'est pas celle du serveur n'accuse rien.\n\nNe reçoit et ne rend que des noms d'archives et des empreintes — aucune donnée de\ncopropriétaire, la portée de ce canal. Le serveur retirera sa copie 30 jours plus\ntard (`utils/conservation_copie`).",
@@ -34775,6 +35048,134 @@
           }
         },
         "summary": "Backup Now",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/seconds-locataires": {
+      "get": {
+        "description": "Deux locataires d'un même logement : du même foyer, l'un à la place de l'autre, ou à dire.",
+        "operationId": "get_admin_seconds_locataires",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SecondLocataireLu"
+                  },
+                  "title": "Response Get Admin Seconds Locataires",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister Seconds Locataires",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/seconds-locataires/depart": {
+      "post": {
+        "description": "L'un des deux est parti : ses baux se terminent, ses badges vont à celui qui reste.",
+        "operationId": "post_admin_seconds_locataires_depart",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartDeLocataire"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SecondLocataireLu"
+                  },
+                  "title": "Response Post Admin Seconds Locataires Depart",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enregistrer Le Depart",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/seconds-locataires/meme-foyer": {
+      "post": {
+        "description": "Ils vivent ensemble : le second reçoit le lot s'il ne l'avait pas.",
+        "operationId": "post_admin_seconds_locataires_meme_foyer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeuxLocataires"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SecondLocataireLu"
+                  },
+                  "title": "Response Post Admin Seconds Locataires Meme Foyer",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirmer Le Meme Foyer",
         "tags": [
           "admin"
         ]

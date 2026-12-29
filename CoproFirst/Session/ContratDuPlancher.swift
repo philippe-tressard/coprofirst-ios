@@ -10,4 +10,7 @@ extension VersionContrat {
     /// Une installation qui sert un contrat plus ancien ne se décode plus : la découverte
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(4, 41, 0)
+
+    /// Au-dessus du plancher : les deux locataires d'un lot et les locataires successifs — servi depuis v4.71.0 (contrat 4.42.0).
+    static let secondsLocataires = VersionContrat(4, 42, 0)
 }

@@ -76,7 +76,8 @@ struct OngletBauxCS: OngletDePage {
                 badges: accesDesBaux, retours: retours,
                 annulation: AnnulationDeSortie(
                     contexte.service, vuPar: .conseil, dans: contexte.installation, avis: contexte.avis
-                ) { await charger() })
+                ) { await charger() },
+                successifs: successifs(lu.baux))
         } else if let erreur {
             MessageErreur(texte: erreur) { Task { await charger() } }
         } else {
@@ -84,6 +85,13 @@ struct OngletBauxCS: OngletDePage {
                 .frame(maxWidth: .infinity, minHeight: 120)
                 .accessibilityLabel(Text("Chargement"))
         }
+    }
+
+    private func successifs(_ baux: [Bail]) -> LocatairesSuccessifs? {
+        guard contexte.installation.sert(.secondsLocataires),
+            let service = contexte.service as? any ServiceLocatairesDUnLot
+        else { return nil }
+        return LocatairesSuccessifs(service: service, installation: contexte.installation, version: baux.map(\.id))
     }
 
     /// Les badges se lisent sous la liste et se déplacent dans la feuille : elle fermée, ils se relisent.

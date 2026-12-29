@@ -41,13 +41,18 @@ struct Installation: Codable, Hashable, Sendable, Identifiable {
     var adresseDeclaree: String?
     /// La démonstration (`mode_demo` = `1`) : le serveur y ferme la connexion par passkey (#804).
     var demonstration: Bool?
+    /// La version la plus ancienne de l'app qu'elle demande (`version_minimale_coprofirst-ios`, `vX.Y.Z` ou vide,
+    /// coprofirst#4301) : en dessous, une invitation à mettre à jour (`MiseAJour`, #890).
+    var versionMinimale: String?
 
     init(
         adresse: URL, nom: String, aUnLogo: Bool, codePalette: String? = nil,
         ordrePages: [String]? = nil, surchargesPages: [String: SurchargePage]? = nil,
         versionContrat: String? = nil, aUnLogoSombre: Bool? = nil, operateurParExploitant: Bool? = nil,
-        suspendue: Bool? = nil, adresseDeclaree: String? = nil, demonstration: Bool? = nil
+        suspendue: Bool? = nil, adresseDeclaree: String? = nil, demonstration: Bool? = nil,
+        versionMinimale: String? = nil
     ) {
+        self.versionMinimale = versionMinimale
         self.adresse = adresse
         self.nom = nom
         self.aUnLogo = aUnLogo
@@ -131,7 +136,8 @@ extension Installation {
             aUnLogoSombre: !(cles["site_logo_sombre"] ?? "").isEmpty,
             operateurParExploitant: cles["operateur_par_exploitant"] == "1",
             suspendue: cles["installation_suspendue"]?.trimmingCharacters(in: .whitespaces) == "1",
-            adresseDeclaree: cles["site_url"], demonstration: cles["mode_demo"] == "1")
+            adresseDeclaree: cles["site_url"], demonstration: cles["mode_demo"] == "1",
+            versionMinimale: cles["version_minimale_coprofirst-ios"])
     }
 }
 
