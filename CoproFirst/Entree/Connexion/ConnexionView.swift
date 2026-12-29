@@ -129,7 +129,6 @@ struct ConnexionView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .fondDePage()
-        .voileEnDefilant()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { PastilleOuSuisJe(installation: parcours.reconnue) }
         .sheet(isPresented: $scanner) {
