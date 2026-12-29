@@ -115,7 +115,10 @@ gardé l'identifiant du compte (`CoproFirst/Session/InstallationsConnues.swift` 
 que le prochain `GET /auth/me` redit — il ne quitte pas l'appareil. La lecture gardée ne quitte jamais
 l'appareil : elle ne change donc rien au §5 (rien de plus n'est « collecté »), mais elle se
 dit ici et dans la politique de confidentialité du site (`coprofirst-site`, à mettre à jour).
-« Oublier toutes les résidences » efface le courriel et le profil. La caméra lit le QR
+« Oublier toutes les résidences » efface le courriel et le profil. Le compte supprimé (#875) efface de même
+le courriel, le profil, la session, l'abonnement aux notifications et la liaison de la montre, sans une requête de plus :
+`CoproFirst/Session/Parcours+CompteSupprime.swift` › `connues.oublierLaPersonne(installation)`. La raison et le
+commentaire qu'on peut y joindre partent à la résidence avec `postAuthDemandeSuppression` (§5). La caméra lit le QR
 code sur l'appareil (`CoproFirst/Entree/Decouverte/ScannerQRView.swift` › `DataScannerViewController(`),
 aucune image n'est gardée ni envoyée ; Face ID est vérifié par iOS.
 

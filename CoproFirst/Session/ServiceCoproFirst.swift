@@ -53,6 +53,8 @@ protocol ServiceCoproFirst: DecouvreInstallation {
     /// jeton), puis TOUJOURS l'effacement local — jeton du Trousseau, cookies, session
     /// HTTP de cet hôte. Rend `false` si le serveur n'a pas pu être joint.
     func deconnecter(_ installation: Installation) async -> Bool
+    /// L'effacement local seul, sans requête : le compte n'existe plus (#875).
+    func oublierLaSession(_ installation: Installation)
     /// Le signal d'une session que le serveur refuse en cours d'usage : le parcours
     /// l'écoute et ramène à la connexion.
     var sessionsRefusees: SessionsRefusees { get }

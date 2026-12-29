@@ -6329,6 +6329,23 @@
         "title": "ChoixParcelles",
         "type": "object"
       },
+      "ChoixRaison": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/RaisonSuppression"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "libelle"
+        ],
+        "title": "ChoixRaison",
+        "type": "object"
+      },
       "CirculationDuNiveau": {
         "properties": {
           "id": {
@@ -10443,6 +10460,11 @@
       },
       "DemandeSuppressionCreate": {
         "properties": {
+          "effacement_immediat": {
+            "default": false,
+            "title": "Effacement Immediat",
+            "type": "boolean"
+          },
           "mot_de_passe": {
             "maxLength": 100000,
             "minLength": 1,
@@ -10456,6 +10478,9 @@
               "string",
               "null"
             ]
+          },
+          "raison": {
+            "$ref": "#/components/schemas/RaisonSuppression"
           }
         },
         "required": [
@@ -10528,6 +10553,11 @@
       "DemandeSuppressionRead": {
         "description": "Une demande de suppression, telle que la personne et l'administration la lisent.",
         "properties": {
+          "compte_efface": {
+            "default": false,
+            "title": "Compte Efface",
+            "type": "boolean"
+          },
           "cree_le": {
             "format": "date-time",
             "title": "Cree Le",
@@ -12019,6 +12049,14 @@
           },
           "demande": {
             "$ref": "#/components/schemas/DemandeSuppressionRead"
+          },
+          "raisons": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ChoixRaison"
+            },
+            "title": "Raisons",
+            "type": "array"
           }
         },
         "required": [
@@ -21762,6 +21800,22 @@
         ],
         "title": "QuotePart",
         "type": "object"
+      },
+      "RaisonSuppression": {
+        "anyOf": [
+          {
+            "enum": [
+              "vente",
+              "depart_locataire",
+              "autre"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "RaisonSuppression"
       },
       "Rapport": {
         "additionalProperties": false,
@@ -36886,6 +36940,18 @@
       "get": {
         "description": "Ma demande en cours (`demande` vide s'il n'y en a pas), le délai annoncé et ce qui sera effacé.",
         "operationId": "get_auth_demande_suppression",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "effacement_immediat",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Effacement Immediat",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

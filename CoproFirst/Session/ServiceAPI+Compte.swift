@@ -31,9 +31,13 @@ extension ServiceAPI {
         }
         // L'effacement local se fait TOUJOURS, serveur joint ou non : le jeton et la
         // lecture gardée pour la consultation hors ligne, par la même porte (#101).
+        oublierLaSession(installation)
+        return atteint
+    }
+
+    func oublierLaSession(_ installation: Installation) {
         oublierCeQuiEstGarde(installation)
         sessions.oublier(installation.adresse)
-        return atteint
     }
 }
 

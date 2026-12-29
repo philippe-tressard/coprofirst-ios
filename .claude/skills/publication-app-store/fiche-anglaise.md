@@ -98,7 +98,7 @@ Privacy. CoproFirst connects to your residence's website, whose address you ente
 ```
 <!-- /description:en -->
 
-*What's New in This Version* (1.5) — la version française est dans SKILL.md :
+*What's New in This Version* (1.5), publiée sans sa première ligne (l'alerte urgente) — la version française est dans SKILL.md :
 
 ```text
 • News your residence marks as urgent can sound on your iPhone and show the start of its text, if you agree.

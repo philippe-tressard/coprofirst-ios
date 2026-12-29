@@ -31,11 +31,11 @@ struct SuppressionCompteTests {
     @Test func demanderPuisRetirer() async throws {
         let service = ServiceSimule()
         let ici = ServiceSimule.residence
-        let demande = try await service.demanderSuppression(motDePasse: "secret", motif: "", dans: ici)
+        let demande = try await service.demanderSuppression(.init(motDePasse: "secret"), dans: ici)
         #expect(demande.ouverte)
         #expect(try await service.etatSuppression(ici).demande == demande)
         await #expect(throws: ErreurService.self) {
-            _ = try await service.demanderSuppression(motDePasse: "secret", motif: "", dans: ici)
+            _ = try await service.demanderSuppression(.init(motDePasse: "secret"), dans: ici)
         }
         try await service.retirerDemandeSuppression(ici)
         #expect(try await service.etatSuppression(ici).demande == nil)
@@ -44,7 +44,7 @@ struct SuppressionCompteTests {
     @Test func unMotDePasseFauxEstRefuse() async throws {
         let ici = ServiceSimule.residence
         await #expect(throws: ErreurService.self) {
-            _ = try await ServiceSimule().demanderSuppression(motDePasse: "refuse", motif: "", dans: ici)
+            _ = try await ServiceSimule().demanderSuppression(.init(motDePasse: "refuse"), dans: ici)
         }
     }
 }

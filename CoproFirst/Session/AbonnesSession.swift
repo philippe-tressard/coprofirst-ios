@@ -16,6 +16,10 @@ protocol AbonneSession: AnyObject {
     /// serveur. Appelé AVANT la déconnexion, pour qu'un retrait parte encore authentifié ;
     /// sur une session refusée, l'appel au serveur échoue — l'abonné oublie sa part quand même.
     func residenceFermee(_ installation: Installation) async
+
+    /// Le compte n'existe plus (#875) : l'abonné oublie sa part sur l'appareil, sans rien demander au serveur, qui a
+    /// déjà effacé la sienne.
+    func compteSupprime(_ installation: Installation) async
 }
 
 /// Les abonnés de l'app, prévenus dans l'ordre. L'échec de l'un n'arrête ni les suivants ni
@@ -36,6 +40,10 @@ struct AbonnesSession {
 
     func fermee(_ installation: Installation) async {
         for abonne in liste { await abonne.residenceFermee(installation) }
+    }
+
+    func compteSupprime(_ installation: Installation) async {
+        for abonne in liste { await abonne.compteSupprime(installation) }
     }
 }
 

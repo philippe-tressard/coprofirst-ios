@@ -132,11 +132,13 @@ enum LancementSimule {
     /// La résidence inventée ; avec `-logo-residence <contrat>`, un logo téléversé et sa
     /// variante sombre, servis à ce contrat (#70) ; avec `-instance-commune`, l'opérateur
     /// désigné par l'exploitant (`operateur_par_exploitant`, #94) ; avec `-contrat <version>`,
-    /// ce contrat servi — une porte au-dessus du plancher ouverte (#286).
+    /// ce contrat servi — une porte au-dessus du plancher ouverte (#286) ; avec `-demonstration`,
+    /// une installation de démonstration (`mode_demo`, #875).
     private static func residenceSimulee(_ arguments: [String]) -> Installation {
         var residence = ServiceSimule.residence
         if arguments.contains("-instance-commune") { residence.operateurParExploitant = true }
         if let contrat = argument("-contrat", arguments) { residence.versionContrat = contrat }
+        if arguments.contains("-demonstration") { residence.demonstration = true }
         if arguments.contains("-installation-suspendue") { residence.suspendue = true }
         residence.adresseDeclaree = argument("-adresse-declaree", arguments)
         if let contrat = argument("-logo-residence", arguments) {

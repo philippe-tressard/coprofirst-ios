@@ -58,6 +58,14 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "moyensDEntree": ("v4.62.0", "la revue des moyens d'entrer", ("/auth/moyens-d-entree/revue",)),
     # « Non, anonyme » : la question reposée peut attendre la connexion suivante (coprofirst#4287, #871).
     "questionPlusTard": ("v4.65.0", "« Plus tard » sur la question de la mesure", ("/auth/question-mesure/plus-tard",)),
+    # Le compte s'efface aussitôt, à qui l'annonce ; sinon la demande d'avant (coprofirst#4291, #875).
+    "suppressionImmediate": ("v4.67.0", "l'effacement immédiat du compte", ()),
+}
+
+#: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses
+#: schémas (déclarés dans `SCHEMAS_COMPLETES`). Rien d'autre n'y change (`_greffe.completer_routes`, #875).
+ROUTES_COMPLETEES: dict[str, tuple[str, ...]] = {
+    "suppressionImmediate": ("/auth/demande-suppression",),
 }
 
 
@@ -67,6 +75,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
 #: par le type généré, `nil` d'une installation antérieure.
 SCHEMAS_COMPLETES: dict[str, str] = {
     "UserRead": "la revue des moyens d'entrer rend le compte relu, `moyens_a_revoir` compris (#868)",
+    "DemandeSuppressionCreate": "ce qu'envoie l'effacement immédiat : `effacement_immediat`, `raison` (#875)",
+    "DemandeSuppressionRead": "`compte_efface` : le serveur a effacé le compte, la session se ferme (#875)",
+    "EtatDemandeSuppression": "`raisons` : les raisons proposées, facultatives (#875)",
 }
 
 
@@ -439,9 +450,11 @@ def generer(ctx) -> str:
         if all(c in schema.get("paths", {}) for c in chemins) and ctx.version.etiquette != _plancher.VERSION:
             continue  # une version plus récente que le plancher les sert déjà (concordance --montee)
         nommes = _greffe.ajouter_routes(schema, publie, chemins, etiquette, SCHEMAS_COMPLETES, completes)
+        dits = _greffe.completer_routes(schema, publie, ROUTES_COMPLETEES.get(porte, ()), etiquette, SCHEMAS_COMPLETES,
+                                        completes)
         # Une porte sans chemin dit un comportement servi sur une route du plancher (`mesureParJeton`).
         quoi = (f"`{'`, `'.join(chemins)}` et {', '.join(f'`{n}`' for n in nommes) or 'aucun schéma'}"
-                if chemins else f"{ouvre}, sur une route du plancher")
+                if chemins else f"{ouvre}, sur {', '.join(dits) or 'une route du plancher'}")
         ajouts.append(f"{quoi}, de {etiquette} (contrat {contrat}) — porte `VersionContrat.{porte}`")
     if ctx.version.etiquette == _plancher.VERSION:
         _greffe.refuser_les_inutiles(SCHEMAS_COMPLETES, completes)

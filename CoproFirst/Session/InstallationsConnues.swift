@@ -112,13 +112,17 @@ final class InstallationsConnues {
         noter(profil, pour: installation)
     }
 
+    /// Le compte n'existe plus (#875) : son courriel et son profil quittent l'appareil, la résidence y reste.
+    func oublierLaPersonne(_ installation: Installation) {
+        oublierFaceID(installation)
+        coffre.effacer(Self.prefixeIdentifiant + installation.hote)
+        coffre.effacer(Self.prefixeProfil + installation.hote)
+        for rang in liste.indices where liste[rang].hote == installation.hote { liste[rang].profil = nil }
+    }
+
     /// « Oublier toutes les résidences » : comme une app neuve.
     func vider() {
-        for installation in liste {
-            oublierFaceID(installation)
-            coffre.effacer(Self.prefixeIdentifiant + installation.hote)
-            coffre.effacer(Self.prefixeProfil + installation.hote)
-        }
+        liste.forEach(oublierLaPersonne)
         liste = []
         enregistrer()
     }

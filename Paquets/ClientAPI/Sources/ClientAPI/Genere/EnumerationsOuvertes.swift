@@ -27,6 +27,7 @@ extension Components.Schemas.NatureSigne: EnumerationOuverte {}
 extension Components.Schemas.NatureZone: EnumerationOuverte {}
 extension Components.Schemas.PieceJointeRecue._TypePayload: EnumerationOuverte {}
 extension Components.Schemas.QuestionReglementRead.VerdictTonPayload: EnumerationOuverte {}
+extension Components.Schemas.RaisonSuppression: EnumerationOuverte {}
 extension Components.Schemas.ReponseNotification.StatutPayload: EnumerationOuverte {}
 extension Components.Schemas.RoleUtilisateur: EnumerationOuverte {}
 extension Components.Schemas.StatutAcces: EnumerationOuverte {}

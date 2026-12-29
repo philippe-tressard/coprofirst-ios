@@ -6695,6 +6695,16 @@
         }
       }
     },
+    "Démonstration : le compte est conservé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo: the account is kept."
+          }
+        }
+      }
+    },
     "Départs" : {
       "localizations" : {
         "en" : {
@@ -9105,6 +9115,16 @@
         }
       }
     },
+    "La raison et le commentaire sont transmis au gestionnaire du site, sans votre nom." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reason and comment are passed on to the website administrator, without your name."
+          }
+        }
+      }
+    },
     "La relance du syndic, les points CS / Syndic et leurs comptes rendus, les résumés de l’assistant, la fusion des dossiers liés, l’export PDF et la synthèse des prestataires se font sur le site." : {
       "localizations" : {
         "en" : {
@@ -9201,6 +9221,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The deletion is permanent, and the contractor’s average will be recalculated."
+          }
+        }
+      }
+    },
+    "La suppression est prise en compte immédiatement, sans retour arrière." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion takes effect immediately and cannot be undone."
           }
         }
       }
@@ -11705,6 +11735,16 @@
         }
       }
     },
+    "Non précisée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not specified"
+          }
+        }
+      }
+    },
     "Non remis" : {
       "localizations" : {
         "en" : {
@@ -13842,6 +13882,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refresh the email list"
+          }
+        }
+      }
+    },
+    "Raison (facultatif)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason (optional)"
           }
         }
       }
@@ -16156,6 +16206,16 @@
         }
       }
     },
+    "Supprimer définitivement mon compte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently delete my account"
+          }
+        }
+      }
+    },
     "Supprimer le compte" : {
       "localizations" : {
         "en" : {
@@ -17638,6 +17698,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your comment on this poll…"
+          }
+        }
+      }
+    },
+    "Votre compte a été supprimé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account has been deleted."
           }
         }
       }
