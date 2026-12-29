@@ -18,6 +18,11 @@ struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
     /// Quand la liste des pastilles change sans la retenue (des onglets qui arrivent), elle se replace aussi.
     var version: AnyHashable = 0
     @ViewBuilder let contenu: Contenu
+    @Environment(\.dynamicTypeSize) private var taille
+
+    /// « Le moins possible » montrait la FIN d'une pastille plus large que la rangée : au très grand texte, la retenue
+    /// s'y range par son début (#888).
+    private var parSonDebut: UnitPoint? { taille.isAccessibilitySize ? .leading : nil }
 
     var body: some View {
         ScrollViewReader { lecteur in
@@ -27,11 +32,13 @@ struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
                 .jusquAuxBords(debord)
                 // La largeur change à l'ouverture de la page et de la colonne de fiche de l'iPad (#746).
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
-                    lecteur.scrollTo(retenue, anchor: ancreDeLargeur)
+                    lecteur.scrollTo(retenue, anchor: ancreDeLargeur ?? parSonDebut)
                 }
                 // Sans animation posée ici : le toucher d'une pastille porte la sienne, et une seconde arrêtait la
                 // rangée 13 points trop loin (mesuré sur la barre d'onglets, #888).
-                .onChange(of: [AnyHashable(retenue), version]) { lecteur.scrollTo(retenue, anchor: ancre) }
+                .onChange(of: [AnyHashable(retenue), version]) {
+                    lecteur.scrollTo(retenue, anchor: ancre ?? parSonDebut)
+                }
         }
     }
 }
@@ -40,8 +47,10 @@ extension View {
     /// Une rangée qui va jusqu'à `debord` au-delà de sa place, de chaque côté, la même marge en retrait de son
     /// contenu : au repos rien ne bouge, et tout ce qui se voit répond au doigt — un toucher hors du cadre d'un
     /// `ScrollView` est perdu, même sur ce qu'il dessine sans le couper (#888). Avec le fondu des bords.
+    /// `safeAreaPadding`, pas `contentMargins` : avec lui, la rangée ne défilait pas vers une retenue dont les
+    /// onglets arrivent après elle (Espace CS › Baux ouvert par une alerte).
     func jusquAuxBords(_ debord: CGFloat) -> some View {
-        contentMargins(.horizontal, debord, for: .scrollContent)
+        safeAreaPadding(.horizontal, debord)
             .fonduAuxBords()
             .padding(.horizontal, -debord)
     }

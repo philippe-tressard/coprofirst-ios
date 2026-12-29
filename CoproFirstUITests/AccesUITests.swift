@@ -70,6 +70,18 @@ final class AccesUITests: XCTestCase {
             app.elementAcces("onglet.telecommandes"), jusqua: app.elementRetenu("onglet.telecommandes"))
     }
 
+    /// Au très grand texte, un lot plus large que l'écran s'ouvre sur son début, en retrait comme le reste (#888).
+    @MainActor
+    func testUnLotPlusLargeQueLEcranSOuvreSurSonDebut() throws {
+        let app = LancementCaptures.lancer(
+            taille: .ax5, arguments: ["-lien", "https://tilleuls.example.com/mon-lot"])
+        let lot = app.elementAcces("acces.lot.15")
+        XCTAssertTrue(lot.apparait())
+        XCTAssertGreaterThan(lot.frame.width, app.windows.firstMatch.frame.width - 40, "plus large que sa place")
+        let onglet = app.elementAcces("onglet.lots")
+        XCTAssertEqual(lot.frame.minX, onglet.frame.minX, accuracy: 1, "\(lot.frame)")
+    }
+
     @MainActor
     func testMaFicheSeLitSansAVerifierNiLienEtSExporte() throws {
         let app = ouvrirAcces()
