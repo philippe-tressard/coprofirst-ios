@@ -29,15 +29,7 @@ struct LigneAffaireSuivie: View {
                         .foregroundStyle(palette.orangeTexte)
                 }
                 if !affaire.apercu.isEmpty { apercu }
-                HStack(spacing: 8) {
-                    PastilleStatut(statut: affaire.statut, libelle: affaire.libelleStatut)
-                    if entretien, let etat = affaire.etatVisite {
-                        let visite = TablesReporting.etatsVisite[etat] ?? .brut(ReplisServis.etat)
-                        PastilleTeinte(libelle: visite.libelle, badge: visite.badge)
-                    } else {
-                        Text(affaire.libelleCategorie).font(.footnote).foregroundStyle(palette.textMuted)
-                    }
-                }
+                EtatDuSuivi(affaire: affaire, entretien: entretien)
             }
         }
         .contentShape(.rect(cornerRadius: Mise.rayon))
@@ -65,5 +57,25 @@ struct LigneAffaireSuivie: View {
             .lineLimit(5)
             .accessibilityLabel(
                 affaire.apercuIA ? "\(TextesReporting.resumeAssistant) : \(affaire.apercu)" : affaire.apercu)
+    }
+}
+
+/// L'état d'une affaire suivie, puis sa catégorie ou l'état de sa visite ; au très grand texte, l'un
+/// passe sous l'autre plutôt que de couper un mot (#882).
+struct EtatDuSuivi: View {
+    let affaire: AffaireSuivie
+    let entretien: Bool
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        FlowEtiquettes(espace: 8) {
+            PastilleStatut(statut: affaire.statut, libelle: affaire.libelleStatut)
+            if entretien, let etat = affaire.etatVisite {
+                let visite = TablesReporting.etatsVisite[etat] ?? .brut(ReplisServis.etat)
+                PastilleTeinte(libelle: visite.libelle, badge: visite.badge)
+            } else {
+                Text(affaire.libelleCategorie).font(.footnote).foregroundStyle(palette.textMuted)
+            }
+        }
     }
 }

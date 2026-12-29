@@ -82,40 +82,10 @@ private struct ContenuAffaire: View {
 private struct EnTeteAffaire: View {
     let affaire: DetailAffaire
     @Environment(\.palette) private var palette
-    /// À côté d'une liste, la fiche n'a pas de barre : son numéro passe dans l'en-tête.
-    @Environment(\.dansLaColonneDeFiche) private var dansLaColonne
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text(affaire.estActualite ? "Actualité" : "Dossier")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(affaire.estActualite ? palette.primary : palette.filRouge)
-                if affaire.urgente {
-                    Label("Urgent", systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(palette.danger)
-                }
-                if affaire.epingle {
-                    Image(systemName: "pin.fill")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(palette.primary)
-                        .accessibilityLabel(OptionAffaire.toutes.first { $0.cle == "epingle" }?.etat ?? "")
-                }
-                if affaire.archivee {
-                    Label("Archivé", systemImage: "archivebox")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(palette.textMuted)
-                }
-                if dansLaColonne {
-                    Text(affaire.numero)
-                        .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(palette.textMuted)
-                        .accessibilityIdentifier("affaire.numero")
-                }
-                Spacer(minLength: 0)
-                if let etat = affaire.etat { PastilleStatut(etat) }
-            }
+            PremiereLigneDeFiche(affaire: affaire)
             // Sur sa ligne : à côté de l'état, elle ne tiendrait pas sur un téléphone (#879).
             PastilleStandBy(reprise: affaire.standByReprise)
                 .accessibilityIdentifier("affaire.standby")

@@ -9,9 +9,8 @@ import Testing
 /// La première ligne d'une carte de Dossiers ne coupe aucun mot (#839) : « Syn-dic » sur iPhone,
 /// « Ur-gent » et « A-004 / 1 » sur la liste de l'iPhone pliable ouvert.
 ///
-/// Le critère : la vue garde sa hauteur quand on lui interdit la deuxième ligne de texte
-/// (`lineLimit(1)`, que l'aperçu, lui, ne lit pas : il a la sienne). Plus basse, un texte y passait
-/// à la ligne ; or chacun, ici, tient en entier sur la sienne.
+/// Le critère : `MesureDeRendu.surUneLigne` (l'aperçu ne lit pas ce `lineLimit(1)` : il a le sien) ;
+/// chaque texte, ici, tient en entier sur sa ligne.
 @MainActor
 struct EnTeteDeCarteTests {
     /// Les cartes : la liste ouverte à côté d'une fiche (iPad, pliable), à sa largeur la plus
@@ -36,16 +35,6 @@ struct EnTeteDeCarteTests {
         Charge(langue: .en, date: "yesterday", mot: "Co-owners' council"),
     ]
 
-    private func hauteur(_ vue: some View, largeur: CGFloat, _ taille: DynamicTypeSize) throws -> CGFloat {
-        let contenu = vue.frame(width: largeur).fixedSize(horizontal: false, vertical: true).dynamicTypeSize(taille)
-        return try #require(ImageRenderer(content: contenu).uiImage).size.height
-    }
-
-    /// Aucun texte de `vue` ne passe à la ligne.
-    private func surUneLigne(_ vue: some View, largeur: CGFloat, _ taille: DynamicTypeSize = .large) throws -> Bool {
-        try hauteur(vue, largeur: largeur, taille) == hauteur(vue.lineLimit(1), largeur: largeur, taille)
-    }
-
     private func enTete(_ charge: Charge) -> EnTeteDeCarte {
         EnTeteDeCarte(
             date: charge.date, urgente: true, suites: 12, teinte: .primary,
@@ -59,7 +48,7 @@ struct EnTeteDeCarteTests {
     func laCarteDuDossier41NeCoupeRien(largeur: CGFloat) throws {
         let affaire = try #require(Apercu.affaires.first { $0.id == 41 })
         #expect(affaire.urgente && affaire.suites > 0 && affaire.quiALaMain?.capsule != nil, "la ligne chargée")
-        #expect(try surUneLigne(CarteAffaire(affaire: affaire), largeur: largeur))
+        #expect(try MesureDeRendu.surUneLigne(CarteAffaire(affaire: affaire), largeur: largeur))
     }
 
     /// Le retrait de la carte, liseré d'une urgence compris.
@@ -67,7 +56,16 @@ struct EnTeteDeCarteTests {
 
     @Test(arguments: charges, largeurs)
     private func laLigneLaPlusChargeeNeCoupeRien(charge: Charge, largeur: CGFloat) throws {
-        #expect(try surUneLigne(enTete(charge), largeur: largeur - Self.retrait))
+        #expect(try MesureDeRendu.surUneLigne(enTete(charge), largeur: largeur - Self.retrait))
+    }
+
+    /// À CHAQUE largeur, pas seulement à celles d'usage (#882).
+    @Test(arguments: charges)
+    private func aucuneLargeurNeCoupeUnMot(charge: Charge) throws {
+        let coupees = try stride(from: CGFloat(240), through: 500, by: 1).filter {
+            try !MesureDeRendu.surUneLigne(enTete(charge), largeur: $0)
+        }
+        #expect(coupees.isEmpty)
     }
 
     /// La plus grande taille avant la colonne, puis la plus grande de toutes : une date y passe à
@@ -78,7 +76,7 @@ struct EnTeteDeCarteTests {
             Charge(langue: .fr, date: "hier", mot: "Prestataire"),
             Charge(langue: .en, date: "yesterday", mot: "Managing agent"),
         ] {
-            #expect(try surUneLigne(enTete(charge), largeur: largeur - Self.retrait, taille), "\(charge)")
+            #expect(try MesureDeRendu.surUneLigne(enTete(charge), largeur: largeur - Self.retrait, taille), "\(charge)")
         }
     }
 
@@ -90,9 +88,10 @@ struct EnTeteDeCarteTests {
                 main: QuiALaMain(mot: mot, prestataires: nil, statut: "ouvert", suivi: nil), numero: "A-0035")
         }
         let largeur = 402 - 2 * Mise.marge - Self.retrait
-        let seule = try hauteur(ligne(0, "CS"), largeur: largeur, .large)
-        #expect(try hauteur(ligne(0, ""), largeur: largeur, .large) <= seule)
-        #expect(try hauteur(ligne(12, "Prestataire"), largeur: largeur, .large) > seule, "le témoin : deux rangées")
+        let seule = try MesureDeRendu.hauteur(ligne(0, "CS"), largeur: largeur, .large)
+        #expect(try MesureDeRendu.hauteur(ligne(0, ""), largeur: largeur, .large) <= seule)
+        let chargee = try MesureDeRendu.hauteur(ligne(12, "Prestataire"), largeur: largeur, .large)
+        #expect(chargee > seule, "le témoin : deux rangées")
     }
 
     /// Le témoin du critère : l'ancienne rangée, qui serrait ses textes, ne le passe pas.
@@ -106,6 +105,6 @@ struct EnTeteDeCarteTests {
             Spacer(minLength: 0)
             Text(verbatim: "A-0041").font(.caption.monospacedDigit())
         }
-        #expect(try !surUneLigne(rangee, largeur: Mise.listeIdeale - 2 * Mise.marge - Self.retrait))
+        #expect(try !MesureDeRendu.surUneLigne(rangee, largeur: Mise.listeIdeale - 2 * Mise.marge - Self.retrait))
     }
 }
