@@ -180,9 +180,12 @@ final class AttenteUITests: XCTestCase {
         let ligne = app.libelleAcces("Modifier le mot de passe")
         XCTAssertTrue(app.amener(ligne))
         let fenetre = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
-        Attente.repeter(auPlus: 6, tantQue: ligne.frame.midY >= barre.frame.maxY) {
-            let depart = fenetre.withOffset(CGVector(dx: app.frame.midX, dy: ligne.frame.midY))
-            let delta = ligne.frame.midY - barre.frame.maxY + 14
+        // Par glissés courts, partis du milieu de l'écran au plus bas : un seul, de 699 pt, sortait la ligne de
+        // l'écran, et la liste ne la gardait pas (« No matches found », run 52429433811).
+        Attente.repeter(auPlus: 10, tantQue: ligne.frame.midY >= barre.frame.maxY) {
+            let hauteur = ligne.frame.midY
+            let depart = fenetre.withOffset(CGVector(dx: app.frame.midX, dy: min(hauteur, app.frame.midY)))
+            let delta = min(hauteur - barre.frame.maxY + 14, app.frame.height / 4)
             depart.press(
                 forDuration: 0.05, thenDragTo: depart.withOffset(CGVector(dx: 0, dy: -delta)),
                 withVelocity: 200, thenHoldForDuration: 0.2)
@@ -234,6 +237,32 @@ final class AttenteUITests: XCTestCase {
         let interdit: () -> Bool = { XCTFail("requête inutile"); return false }
         XCTAssertFalse(Attente.masque(auDessus, barre: barre, auPremierPlan: interdit, membre: interdit),
                        "au-dessus de la barre : aucune requête")
+    }
+
+    /// Une barre DEBOUT, le long du bord (les onglets de l'iPhone Duo fermé, #875), laisse libre ce qui est à
+    /// côté d'elle, jusqu'en bas ; celle du bas, seule ou en rangée, retire toujours sa hauteur (#211).
+    func testUneBarreDeboutLaisseLibreCeQuiEstACote() {
+        let duo = CGRect(x: 0, y: 0, width: 466, height: 678)
+        let profil = CGRect(x: 20, y: 394, width: 362, height: 52)
+        let cloche = CGRect(x: 394, y: 175, width: 48, height: 48)
+        let debout = [408, 458, 508, 558, 608].map { CGRect(x: 396, y: $0, width: 44, height: 44) }
+        let libre = Attente.zone(duo, sansBarre: [cloche] + debout)
+        XCTAssertEqual(libre, CGRect(x: 0, y: 0, width: 396, height: 678))
+        XCTAssertTrue(libre.contains(profil), "« Profil », en pleine vue à gauche de la barre")
+        XCTAssertEqual(
+            Attente.zone(duo, sansBarre: debout.map { $0.offsetBy(dx: -380, dy: 0) }),
+            CGRect(x: 60, y: 0, width: 406, height: 678), "la même, au bord gauche")
+
+        let ecran = CGRect(x: 0, y: 0, width: 402, height: 874)
+        let rangee = [20, 110, 200].map { CGRect(x: $0, y: 800, width: 44, height: 44) }
+        let auDessus = CGRect(x: 0, y: 0, width: 402, height: 800)
+        XCTAssertEqual(Attente.zone(ecran, sansBarre: rangee), auDessus, "le bandeau d'une affaire")
+        XCTAssertEqual(Attente.zone(ecran, sansBarre: [rangee[0]]), auDessus, "un bouton seul en bas")
+        XCTAssertEqual(Attente.zone(ecran, sansBarre: [cloche]), ecran, "rien dans la moitié basse")
+        let ipad = CGRect(x: 320, y: 0, width: 712, height: 1376)
+        let large = [334, 500, 660, 820, 980].map { CGRect(x: $0, y: 1312, width: 44, height: 44) }
+        XCTAssertEqual(
+            Attente.zone(ipad, sansBarre: large), CGRect(x: 320, y: 0, width: 712, height: 1312), "le même, sur iPad")
     }
 
     /// Loin ou absent : le geste d'avant, une demi-fenêtre, dans le sens du bord dépassé.

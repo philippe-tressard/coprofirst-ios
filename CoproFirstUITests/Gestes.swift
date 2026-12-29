@@ -382,7 +382,7 @@ extension XCUIApplication {
     ///   aucun, et elle ne cache rien (`Attente.masque`) ;
     /// - la barre de gestes d'un écran (`.bottomBar`, le bandeau d'une affaire) : le « ⋯ » d'un
     ///   message passait sous elle, et le toucher archivait l'affaire (#211). XCUITest lui donne
-    ///   TOUT l'écran pour cadre (iOS 26 et 27) : son bord se lit sur ses boutons du bas ;
+    ///   TOUT l'écran pour cadre (iOS 26 et 27) : son bord se lit sur ses boutons du bas (`Attente.zone`) ;
     /// - le clavier ouvert, barre des prédictions comprise (`couvertParLeClavier`), sauf pour ce
     ///   qui est DANS le clavier (ses touches, son retour).
     /// Et, sur une fenêtre large, dans la liste qui porte l'élément (`dansSaListe`, #776).
@@ -399,8 +399,7 @@ extension XCUIApplication {
         }
         let gestes = toolbars.firstMatch
         if gestes.exists, !gestes.buttons.matching(identifier: element.identifier).firstMatch.exists {
-            let hauts = gestes.buttons.allElementsBoundByIndex.map(\.frame.minY).filter { $0 > zone.midY }
-            if let haut = hauts.min() { zone.size.height = max(0, min(zone.maxY, haut) - zone.minY) }
+            zone = Attente.zone(zone, sansBarre: gestes.buttons.allElementsBoundByIndex.map(\.frame))
         }
         return zone
     }
