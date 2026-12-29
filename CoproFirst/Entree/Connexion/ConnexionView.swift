@@ -128,7 +128,7 @@ struct ConnexionView: View {
             .largeurDeLecture()
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(palette.bg)
+        .fondDePage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { PastilleOuSuisJe(installation: parcours.reconnue) }
         .sheet(isPresented: $scanner) {

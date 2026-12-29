@@ -70,7 +70,7 @@ struct ConfirmationHoteFeuille: View {
             .padding(.vertical, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(palette.bg)
+        .fondDePage()
         .animation(.snappy, value: preuve)
         .sensoryFeedback(.warning, trigger: preuve) { _, nouvelle in nouvelle.map { !$0.reconnue } ?? false }
         .task(id: installation.adresse) { await garde.verifier() }

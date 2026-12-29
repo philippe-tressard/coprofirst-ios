@@ -93,7 +93,7 @@ struct CadreAOnglets: View {
             tenu = demande
             parcours.porte.ongletVise = nil
         }
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(contexte.page[keyPath: page.titre])
         .titreDeMenu()
         .toolbar { PastilleOuSuisJe(installation: contexte.installation, cloche: true) }

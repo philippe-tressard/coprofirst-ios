@@ -34,6 +34,8 @@ enum Mise {
     static let rayon: CGFloat = 14
     /// Rayon d'une tuile posée DANS une carte : vignette de nature, choix d'un état, encadré (#347).
     static let rayonTuile: CGFloat = 10
+    /// Le liseré rouge d'une carte urgente, au Fil et dans Dossiers (`lisereDUrgence`).
+    static let lisereUrgent: CGFloat = 8
     /// Marge latérale des écrans.
     static let marge: CGFloat = 20
     /// Hauteur minimale d'une cible tactile (Human Interface Guidelines).

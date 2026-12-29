@@ -193,7 +193,7 @@ extension XCUIApplication {
             // Le titre de la barre de navigation : une zone neutre, hors du clavier, qui ne valide rien.
             // Il ne le ferme pas partout (l'Espace CS, #379) : l'attente est bornée, et un clavier
             // resté ouvert laisse au champ sa partie visible AU-DESSUS de ce qu'il couvre (`zoneUtile`).
-            navigationBars.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            pointLibre(navigationBars.firstMatch)?.tap()
             if !keyboards.firstMatch.waitForNonExistence(timeout: Attente.effet) {
                 print("clavier resté ouvert après la barre de navigation : \(element.identifier) touché au-dessus")
             }

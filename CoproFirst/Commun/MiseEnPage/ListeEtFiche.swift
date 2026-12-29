@@ -80,7 +80,7 @@ struct ListeEtFiche<Element: Hashable, Liste: View, Fiche: View, Vide: View>: Vi
                         if let selection {
                             ficheSeule(selection).id(selection)
                         } else {
-                            vide.frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.bg)
+                            vide.frame(maxWidth: .infinity, maxHeight: .infinity).fondDePage()
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -145,7 +145,7 @@ struct ListeEtFiche<Element: Hashable, Liste: View, Fiche: View, Vide: View>: Vi
         // système (blanc, noir au sombre) à côté d'une page teintée par la palette.
         let vue =
             choisi.map { AnyView(ficheSeule($0)) }
-            ?? AnyView(vide.frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.bg))
+            ?? AnyView(vide.frame(maxWidth: .infinity, maxHeight: .infinity).fondDePage())
         colonne?.montrer(.init(id: choisi.map(AnyHashable.init), vue: vue), par: jeton)
     }
 }

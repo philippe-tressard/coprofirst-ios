@@ -49,7 +49,7 @@ struct MesTelevisionsView: View {
         } squelette: {
             liste([TelevisionDuCompte(id: 0, nom: Langue.texte("Salon"), creeLe: .now, vuLe: .now, expireLe: .now)])
         }
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(TextesTelevisions.titre)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) { BandeauHorsLigne() }

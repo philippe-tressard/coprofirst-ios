@@ -19,13 +19,13 @@ extension View {
 
 struct BarreSousLeTitre<Barre: View>: ViewModifier {
     let barre: Barre
-    @Environment(\.palette) private var palette
 
     func body(content: Content) -> some View {
         VStack(spacing: 0) {
             barre
             content
         }
-        .background(palette.bg)
+        // Le fond de la PAGE, barre et contenu : le seul de Mes dossiers (#883).
+        .fondDePage()
     }
 }

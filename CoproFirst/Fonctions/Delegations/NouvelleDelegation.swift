@@ -52,8 +52,8 @@ struct NouvelleDelegation: View {
                     .foregroundStyle(palette.textMuted)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(palette.bg)
+        .fondDeFormulaire()
+        .barreDeFeuille()
         .navigationTitle(TextesDelegations.titreFormulaire)
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(envoi)

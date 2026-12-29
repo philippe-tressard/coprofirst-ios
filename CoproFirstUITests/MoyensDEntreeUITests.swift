@@ -29,8 +29,10 @@ final class MoyensDEntreeUITests: XCTestCase {
         app.retenir(garder)
         app.retenir(app.elementAcces("moyens.identite-3.retirer"))
         let motDePasse = app.elementAcces("moyens.motDePasse")
-        app.saisir("refuse", dans: motDePasse)
         let enregistrer = app.elementAcces("moyens.enregistrer")
+        // Sur l'iPhone Duo fermé, le champ n'est qu'à moitié à l'écran, tout en bas : le toucher s'y perdait.
+        XCTAssertTrue(app.amenerAuBout(enregistrer), "« Enregistrer », sous le mot de passe")
+        app.saisir("refuse", dans: motDePasse)
         app.toucher(enregistrer)
         XCTAssertTrue(app.libelleAcces("Mot de passe actuel incorrect.").apparait(), "la phrase du serveur")
 

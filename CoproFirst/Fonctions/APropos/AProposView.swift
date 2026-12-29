@@ -59,7 +59,7 @@ struct AProposView: View {
         }
         .scrollContentBackground(.hidden)
         .largeurDeLecture()
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle("À propos")
         .navigationBarTitleDisplayMode(.inline)
         .overlay(alignment: .bottom) {

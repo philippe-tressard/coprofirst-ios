@@ -9,7 +9,6 @@ struct ResidenceView: View {
     let installation: Installation
     let titre: String
     @Environment(Parcours.self) private var parcours
-    @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var taille
     @OngletTenu(page: OngletsResidence.page, defaut: OngletResidence.fiche.rawValue) private var ouvert
     @Environment(\.selectionsDeLaPage) private var selections
@@ -98,7 +97,7 @@ struct ResidenceView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.bg)
+        .fondDePage()
     }
 
     /// Les onglets : un segment, qui devient un menu aux très grandes tailles de texte

@@ -11,7 +11,6 @@ struct FormulaireIdentite: View {
     let enregistre: (String) -> Void
     @Environment(Parcours.self) private var parcours
     @Environment(\.dismiss) private var fermer
-    @Environment(\.palette) private var palette
     @State private var saisie = SaisieIdentite()
     @State private var envoi = false
     @State private var erreur: ErreurService?
@@ -60,8 +59,9 @@ struct FormulaireIdentite: View {
                     .textContentType(.jobTitle)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(palette.bg)
+        .fondDeFormulaire()
+        .barreDeFeuille()
+        .voileEnDefilant()
         .animation(.snappy, value: saisie.changeAdresse(compte.email))
         // Entre « Annuler » et « Enregistrer », la barre le tronquait en « Informations… » (#411).
         .navigationTitle("")
@@ -177,8 +177,7 @@ struct MotDePasseView: View {
                 .listRowInsets(.init())
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(palette.bg)
+        .fondDeFormulaire()
         // La porte n'a pas de titre dans la barre : « Se déconnecter » ne lui laissait que
         // « Choisir votre mot de… » (#411). Son titre est l'en-tête du formulaire.
         .navigationTitle(temporaire ? "" : "Mot de passe")

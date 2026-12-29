@@ -31,7 +31,6 @@ struct FAQView: View {
     let installation: Installation
     var titre = "FAQ"
     @Environment(Parcours.self) private var parcours
-    @Environment(\.palette) private var palette
 
     var body: some View {
         let service = parcours.serviceFAQ
@@ -50,7 +49,7 @@ struct FAQView: View {
                 ListeFAQ(lue: FAQLue(categories: Self.squelette), installation: installation, recharger: {})
             }
         )
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(titre)
         .titreDeMenu()
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }

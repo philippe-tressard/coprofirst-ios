@@ -35,6 +35,7 @@ struct OngletsView: View {
         .sheet(item: $parcours.porte.affaireEnFeuille) { affaire in
             NavigationStack {
                 DetailAffaireView(id: affaire.id, installation: installation)
+                    .barreDeFeuille()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Fermer") { parcours.porte.affaireEnFeuille = nil }

@@ -10,7 +10,6 @@ struct FicheDuConseilView: View {
     let source: SourceDesFiches
     /// Ce que dit un geste fait sur la fiche.
     @State private var avis = AvisDuGeste()
-    @Environment(\.palette) private var palette
 
     var body: some View {
         let (service, installation) = (source.service, source.installation)
@@ -38,7 +37,7 @@ struct FicheDuConseilView: View {
         // À côté de la liste, choisir une autre ligne garde la vue : l'identité la fait relire.
         .id(cible)
         .environment(\.ficheLue, cible)
-        .background(palette.bg)
+        .fondDePage()
         .navigationBarTitleDisplayMode(.inline)
         .avisEphemere(avis)
     }

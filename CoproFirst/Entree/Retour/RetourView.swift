@@ -38,7 +38,7 @@ struct RetourView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background(palette.bg)
+        .fondDePage()
         .toolbar(.hidden, for: .navigationBar)
         .sensoryFeedback(.error, trigger: erreur) { _, nouvelle in nouvelle != nil }
         .onAppear { withAnimation(.smooth(duration: 0.5)) { apparu = true } }

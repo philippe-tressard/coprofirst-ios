@@ -35,7 +35,7 @@ struct PorteMoyensDEntree: View {
                 .padding(Mise.marge)
                 .largeurDeLecture()
             }
-            .background(palette.bg)
+            .fondDePage()
             // Le titre est dans le contenu, comme les autres portes (#411).
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)

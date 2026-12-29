@@ -81,7 +81,7 @@ struct PrestatairesView: View {
             .padding(.bottom, 32)
             .largeurDeLecture()
         }
-        .background(palette.bg)
+        .fondDePage()
         .avisEphemere(avis)
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }
     }

@@ -145,3 +145,20 @@ extension XCUIApplication {
         }
     }
 }
+
+extension XCUIApplication {
+    /// Où toucher `barre` sans rien y déclencher : son milieu, sinon le premier point libre de tout bouton. Sur
+    /// l'iPhone Duo fermé, le milieu est la pastille « où suis-je » ; le bord gauche, « Retour » ou « Annuler ».
+    /// `nil` : rien n'est libre, rien ne se touche.
+    @MainActor
+    func pointLibre(_ barre: XCUIElement) -> XCUICoordinate? {
+        let cadre: CGRect = barre.frame
+        let boutons: [CGRect] = barre.buttons.allElementsBoundByIndex.map(\.frame)
+        let parts: [CGFloat] = [0.5, 0.05, 0.3, 0.7, 0.95]
+        let libre: CGFloat? = parts.first { (part: CGFloat) -> Bool in
+            let point = CGPoint(x: cadre.minX + cadre.width * part, y: cadre.midY)
+            return !boutons.contains { $0.contains(point) }
+        }
+        return libre.map { barre.coordinate(withNormalizedOffset: CGVector(dx: $0, dy: 0.5)) }
+    }
+}

@@ -12,12 +12,11 @@ private struct PiedFormulaire: ViewModifier {
     let erreur: ErreurService?
     let enregistrer: () -> Void
     @Environment(\.dismiss) private var fermer
-    @Environment(\.palette) private var palette
 
     func body(content: Content) -> some View {
         content
-            .scrollContentBackground(.hidden)
-            .background(palette.bg)
+            .fondDeFormulaire()
+            .barreDeFeuille()
             .navigationTitle(titre)
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(envoi)

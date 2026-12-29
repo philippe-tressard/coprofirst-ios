@@ -12,7 +12,6 @@ struct DetailAffaireView: View {
     let id: Int
     let installation: Installation
     @Environment(Parcours.self) private var parcours
-    @Environment(\.palette) private var palette
 
     var body: some View {
         let service = parcours.service
@@ -26,7 +25,7 @@ struct DetailAffaireView: View {
             },
             squelette: { ContenuAffaire(affaire: Self.squelette, installation: installation, recharger: {}) }
         )
-        .background(palette.bg)
+        .fondDePage()
         .navigationBarTitleDisplayMode(.inline)
         // Hors ligne : d'où vient ce qu'on lit, et pourquoi le bandeau du bas est grisé (#101).
         .safeAreaInset(edge: .top, spacing: 0) { BandeauHorsLigne() }
@@ -51,7 +50,6 @@ private struct ContenuAffaire: View {
     let affaire: DetailAffaire
     let installation: Installation
     let recharger: () -> Void
-    @Environment(\.palette) private var palette
 
     var body: some View {
         ScrollView {
@@ -73,7 +71,7 @@ private struct ContenuAffaire: View {
             .padding(Mise.marge)
             .largeurDeLecture()
         }
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(affaire.numero)
         .actualisable { recharger() }
     }

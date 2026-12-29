@@ -51,8 +51,7 @@ struct NotificationsView: View {
             }
         }
         .environment(\.editMode, $modeEdition)
-        .scrollContentBackground(.hidden)
-        .background(palette.bg)
+        .fondDeFormulaire()
         .overlay { etatVide }
         .navigationTitle(TextesNotifications.titre)
         .titreDeMenu()

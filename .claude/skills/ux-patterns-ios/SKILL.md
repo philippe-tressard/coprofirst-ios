@@ -38,6 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 | **Droits** : l'écran dit ce que dit le serveur | un bouton n'apparaît que si le droit servi l'autorise |
 | **Mouvement** : retour au toucher, rien d'animé sans fin hors attente, mouvement réduit respecté | animations système et ressorts ; `accessibilityReduceMotion` lu, jamais ignoré |
 | **Un PDF en préparation** (arbitrage n° 117, coprofirst#4099) | sur le bouton touché, le sablier `hourglass` pulse à la place de l’icône (immobile sous mouvement réduit), le bouton refuse un second toucher, VoiceOver dit « En préparation » ; le PDF s’ouvre dans Coup d’œil |
+| **Liseré d'une urgence**, deux fois plus épais que les autres (arbitrage n° 128) | `.lisereDUrgence` : 8 points (`Mise.lisereUrgent`) sur la carte du Fil et celle de Dossiers, les deux seules ; la carte du Kanban et l'en-tête de la fiche gardent leur trait de 4 |
 | **Explication** : jamais un survol seul | pas de survol au doigt : `popover` ou texte visible |
 | **Charte** : tailles et couleurs par jeton | Dynamic Type (`.font(.body)`…) ; couleurs d'état **générées** depuis `socle.css` |
 

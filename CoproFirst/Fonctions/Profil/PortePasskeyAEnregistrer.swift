@@ -40,7 +40,7 @@ struct PortePasskeyAEnregistrer: View {
                 .padding(Mise.marge)
                 .largeurDeLecture()
             }
-            .background(palette.bg)
+            .fondDePage()
             // Le titre est dans le contenu, comme la porte du mot de passe (#411).
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)

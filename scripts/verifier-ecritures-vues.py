@@ -41,7 +41,16 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
 - **barres** (#648) : une barre sous le grand titre (onglets, rubriques) se pose par
   `.barreSousLeTitre { … }` (`Commun/MiseEnPage/BarreSousLeTitre.swift`), au-dessus du contenu —
   jamais `safeAreaBar(`, dont l'effet de bord floutait le grand titre de Ma résidence et de la
-  Communauté sous iOS 26.5, sans qu'aucun test d'interface puisse le voir.
+  Communauté sous iOS 26.5, sans qu'aucun test d'interface puisse le voir ;
+- **fonds** (#883) : le fond de la charte sous une page ou une feuille se pose par
+  `.fondDePage()`, ou `.fondDeFormulaire()` pour une liste ou un formulaire
+  (`Commun/Composants/FondDePage.swift`) — jamais `.background(palette.bg)`, qui s'arrête au bord du
+  clavier et laisse le blanc du système dans ses coins arrondis (56 lignes l'écrivaient). Une barre
+  ou un petit élément, dont le fond ne doit pas déborder, se déclare dans `EXCEPTIONS` ;
+- **feuilles longues** (#884, règle de FICHIER) : une feuille qui porte ses boutons dans la barre
+  (`.cancellationAction`, `.confirmationAction`, `BoutonsFeuille`) passe par `FeuilleDeSaisie`, ou
+  pose `.barreDeFeuille()` — sans quoi iOS 27 replie la barre au défilement, et « Annuler » quitte
+  l'écran et l'arbre d'accessibilité. Une présence dans le fichier, pas une par feuille.
 
 Une divergence légitime se déclare dans `EXCEPTIONS` : le fichier, la règle, le NOMBRE de lignes
 qu'elle couvre et sa raison. Une ligne de plus est refusée ; une de moins aussi — l'exception
@@ -122,15 +131,27 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
         "CoproFirst/Commun/Composants/Depliage.swift",
         "par .depliage(ouvert:deplier:replier:) — l'état en valeur, que deplier(_:) lit",
     ),
+    "fonds": (
+        re.compile(r"\.background\(\s*palette\.bg\s*(?:\)|,\s*ignoresSafeAreaEdges)|\.background\s*\{\s*palette\.bg\b"),
+        "CoproFirst/Commun/Composants/FondDePage.swift",
+        "par .fondDePage(), ou .fondDeFormulaire() pour une liste ou un formulaire — sous le clavier aussi",
+    ),
 }
 
-#: Une règle qui ne vaut que pour une cible : l'Apple TV a sa surface, `surfaceDeTuile` (#605).
-PORTEES = {"surfaces": "CoproFirst/"}
+#: Une règle qui ne vaut que pour une cible : l'Apple TV a sa surface, `surfaceDeTuile` (#605), et
+#: aucun clavier posé sur ses pages (#883).
+PORTEES = {"surfaces": "CoproFirst/", "fonds": "CoproFirst/"}
 
 #: Règle de FICHIER (#601) : chaque chevron tourné par un état a son `.depliage(`.
 CHEVRON_TOURNE = re.compile(r"rotationEffect\(\.degrees\(\s*!?[\w.]+\s*\?")
 DEPLIAGE = re.compile(r"\.depliage\(")
 ETATS = "par .depliage(ouvert:deplier:replier:) sur l'en-tête qui tourne son chevron — ou EnTeteDepliable"
+
+#: Règle de FICHIER (#884) : les boutons d'une feuille dans une barre qui ne se replie pas.
+BOUTON_DE_BARRE = re.compile(r"placement:\s*\.(?:cancellation|confirmation)Action\b|\bBoutonsFeuille\(")
+BARRE_FIXE = re.compile(r"\bFeuilleDeSaisie\(|\.barreDeFeuille\(\)")
+BARRES_DE_FEUILLE = "par FeuilleDeSaisie, ou .barreDeFeuille() sur le contenu de la pile — la barre reste au défilement"
+CONSIGNES_DE_FICHIER = {"etats": ETATS, "barre-de-feuille": BARRES_DE_FEUILLE}
 
 #: (fichier, règle) → (nombre de lignes, raison). Une raison dit pourquoi, et depuis quand.
 EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
@@ -173,6 +194,14 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Session/ServiceAPI+Detail.swift", "lectures"): (
         1, "les photos et pièces jointes de `/uploads/`, servies hors du contrat, derrière la "
            "session (forward_auth)"),
+    ("CoproFirst/Commun/Composants/BoutonsFeuille.swift", "barre-de-feuille"): (
+        2, "les deux boutons eux-mêmes : la feuille qui les emploie tient sa barre (29/12/2026, #884)"),
+    ("CoproFirst/Fonctions/Notifications/NotificationsView.swift", "barre-de-feuille"): (
+        1, "page ou feuille : la feuille de la cloche pose `.barreDeFeuille()` sur elle, la page garde le "
+           "repli (29/12/2026, #884)"),
+    ("CoproFirst/Commun/Compte/AccordMesure.swift", "fonds"): (
+        1, "la barre des réponses, posée au bas de la feuille : son fond ne déborde pas d'elle "
+           "(29/12/2026, #883)"),
 }
 
 COMMENTAIRE = re.compile(r"^\s*//")
@@ -184,6 +213,7 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
     if "/Genere/" in chemin:
         return fautes
     chevrons: list[str] = []
+    boutons: list[str] = []
     depliages = 0
     for numero, ligne in enumerate(texte.splitlines(), 1):
         if COMMENTAIRE.match(ligne):
@@ -195,8 +225,12 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
         if CHEVRON_TOURNE.search(code):
             chevrons.append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
         depliages += len(DEPLIAGE.findall(code))
+        if BOUTON_DE_BARRE.search(code) and chemin.startswith("CoproFirst/"):
+            boutons.append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
     if len(chevrons) > depliages:
         fautes["etats"] = chevrons
+    if boutons and not BARRE_FIXE.search(texte):
+        fautes["barre-de-feuille"] = boutons
     return fautes
 
 
@@ -213,7 +247,7 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
     for cle, lignes in sorted(trouvees.items()):
         declare = EXCEPTIONS.get(cle, (0, ""))[0]
         if len(lignes) > declare:
-            consigne = REGLES[cle[1]][2] if cle[1] in REGLES else ETATS
+            consigne = REGLES[cle[1]][2] if cle[1] in REGLES else CONSIGNES_DE_FICHIER[cle[1]]
             refus += [f"❌ {cle[1]} : {ligne} → {consigne}" for ligne in lignes]
     for cle, (nombre, _) in sorted(EXCEPTIONS.items()):
         lues = len(trouvees.get(cle, []))
@@ -279,6 +313,25 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", "content.safeAreaBar(edge: .top, spacing: 0) { barre() }"): {"barres"},
         ("CoproFirst/V.swift", ".barreSousLeTitre { BandeauHorsLigne() }"): set(),
         ("CoproFirst/V.swift", ".safeAreaInset(edge: .top, spacing: 0) { BandeauHorsLigne() }"): set(),
+        # Le fond d'une feuille de saisie avant #883.
+        ("CoproFirst/V.swift", "}\n    .scrollContentBackground(.hidden)\n    .background(palette.bg)"): {"fonds"},
+        ("CoproFirst/V.swift", ".scrollContentBackground(.hidden)\n    // une raison\n    .background(palette.bg)"): {"fonds"},
+        ("CoproFirst/V.swift", ".fondDeFormulaire()"): set(),
+        # Le fond de la connexion avant #883, et ses autres écritures.
+        ("CoproFirst/V.swift", "        .background(palette.bg)"): {"fonds"},
+        ("CoproFirst/V.swift", "vide.frame(maxWidth: .infinity).background(palette.bg))"): {"fonds"},
+        ("CoproFirst/V.swift", ".background(palette.bg, ignoresSafeAreaEdges: .all)"): {"fonds"},
+        ("CoproFirst/V.swift", ".background { palette.bg.ignoresSafeArea() }"): {"fonds"},
+        ("CoproFirst/V.swift", ".fondDePage()"): set(),
+        ("CoproFirst/V.swift", ".background(palette.bg, in: .rect(cornerRadius: Mise.rayon))"): set(),
+        ("CoproFirst/Commun/Composants/FondDePage.swift", "content.background { palette.bg.ignoresSafeArea() }"): set(),
+        ("CoproFirstTV/V.swift", ".background(palette.bg)"): set(),
+        # Les boutons d'une feuille que la barre emportait, avant #884.
+        ("CoproFirst/V.swift", ".toolbar {\n    ToolbarItem(placement: .cancellationAction) { b }\n}"): {"barre-de-feuille"},
+        ("CoproFirst/V.swift", "BoutonsFeuille(envoi: envoi, envoyer: envoyer)"): {"barre-de-feuille"},
+        ("CoproFirst/V.swift", ".toolbar {\n    ToolbarItem(placement: .confirmationAction) { b }\n}\n.barreDeFeuille()"): set(),
+        ("CoproFirst/V.swift", "FeuilleDeSaisie(titre: t, erreur: e) { c } barre: {\n    BoutonsFeuille(envoi: e, envoyer: f)\n}"): set(),
+        ("CoproFirst/V.swift", "ToolbarItem(placement: .topBarTrailing) { b }"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }
@@ -308,7 +361,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, barres de feuille, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 

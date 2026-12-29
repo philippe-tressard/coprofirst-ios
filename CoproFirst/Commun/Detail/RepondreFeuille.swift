@@ -38,7 +38,8 @@ struct RepondreFeuille: View {
                 Spacer(minLength: 0)
             }
             .padding(Mise.marge)
-            .background(palette.bg)
+            .fondDeFormulaire()
+            .barreDeFeuille()
             .navigationTitle(corrige == nil ? Langue.texte("Répondre") : TextesMessage.titreCorrection)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

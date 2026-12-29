@@ -84,7 +84,7 @@ struct ProfilView: View {
         }
         .scrollContentBackground(.hidden)
         .largeurDeLecture()
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle("Profil")
         .titreDeMenu()
         .safeAreaInset(edge: .top, spacing: 0) { BandeauHorsLigne() }

@@ -12,7 +12,6 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
     let erreur: String?
     @ViewBuilder let contenu: () -> Contenu
     @ToolbarContentBuilder let barre: () -> Barre
-    @Environment(\.palette) private var palette
 
     var body: some View {
         NavigationStack {
@@ -23,11 +22,11 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
                 }
                 contenu()
             }
-            .scrollContentBackground(.hidden)
-            .background(palette.bg)
+            .fondDeFormulaire()
             .navigationTitle(titre)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(content: barre)
+            .barreDeFeuille()
         }
     }
 }

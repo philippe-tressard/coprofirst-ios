@@ -19,7 +19,7 @@ struct AccueilView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background(palette.bg)
+        .fondDePage()
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             // Une seule entrée, à la première ouverture : le sceau se pose.
