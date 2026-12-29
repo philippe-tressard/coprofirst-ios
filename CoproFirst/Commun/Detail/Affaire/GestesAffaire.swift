@@ -86,12 +86,25 @@ extension OptionsDuSite.Option: Identifiable {
 /// l'état courant fait de l'entrée un simple commentaire (`EvolForm` du site, R3).
 struct SaisieSuite: Hashable, Sendable {
     let statutActuel: String
-    var statut: String
+    /// Choisir un autre état décoche la pause — il la lève au serveur ; y revenir rend la case d'origine.
+    var statut: String {
+        didSet {
+            guard statut != oldValue, var neuve = pause else { return }
+            neuve.cochee = !changeEtat && neuve.actuelle != nil
+            pause = neuve
+        }
+    }
     var contenu = ""
+    /// La case « En stand-by » (#879) ; `nil` : elle ne s'offre pas, et la Suite n'en dit rien.
+    var pause: PauseDeSuite?
+    /// La date de fin d'un dossier à confirmer (#881) ; `nil` : elle ne s'offre pas.
+    var fin: FinDeSuite?
 
-    init(affaire: DetailAffaire) {
+    init(affaire: DetailAffaire, pause: PauseDeSuite? = nil, fin: FinDeSuite? = nil) {
         statutActuel = affaire.statut
         statut = affaire.statut
+        self.pause = pause
+        self.fin = fin
     }
 
     /// Les états proposés : le cycle d'une affaire, tel que le serveur le sert avec elle
@@ -101,9 +114,21 @@ struct SaisieSuite: Hashable, Sendable {
         affaire.estActualite ? [] : affaire.referentiels.proposables
     }
 
+    /// Ce que la liste « État » d'une Suite montre : les états proposés, et celui du dossier en tête s'il n'en
+    /// est pas (un état que la résidence sert sans le proposer) — sans lui, la liste s'ouvrait sur une ligne vide.
+    /// Le garder fait un commentaire : il ne s'envoie jamais.
+    static func choix(pour affaire: DetailAffaire) -> [ReferentielsAffaires.Statut] {
+        let etats = etats(pour: affaire)
+        guard !etats.isEmpty, !etats.contains(where: { $0.code == affaire.statut }) else { return etats }
+        let courant = ReferentielsAffaires.Statut(
+            code: affaire.statut,
+            libelle: StatutsAffaire.libelle(affaire.statut, servi: affaire.statutLibelle, dans: affaire.referentiels),
+            clos: affaire.close, colonne: nil)
+        return [courant] + etats
+    }
+
     var changeEtat: Bool { statut != statutActuel }
     var texte: String { contenu.trimmingCharacters(in: .whitespacesAndNewlines) }
-    /// Le texte est requis quand l'entrée n'apporte que lui.
-    var prete: Bool { changeEtat || !texte.isEmpty }
+    var prete: Bool { !texteRequis || !texte.isEmpty }
     var type: String { changeEtat ? "etat" : "commentaire" }
 }

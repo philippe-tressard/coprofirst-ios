@@ -67,6 +67,12 @@ struct DetailAffaire: Hashable, Sendable {
     /// La proposition de reclassement d'un dossier Bug, servie à son auteur seul (#717) ;
     /// `nil` sans proposition, hors d'un dossier Bug, ou quand la résidence ne la sert pas.
     var reclassement: PropositionReclassement?
+    /// En stand-by jusqu'à ce jour (`stand_by_reprise`, « 2027-01-15 », coprofirst#4298, #879) ; `nil` hors
+    /// d'une pause, ou non servi.
+    var standByReprise: String?
+    /// L'instant de sa mise « à confirmer » (`a_confirmer_le`, coprofirst#4298, #881) ; `nil` pour un dossier né
+    /// ainsi, un autre état, ou non servi.
+    var aConfirmerLe: Date?
 
     var estActualite: Bool { categorie == "actualite" }
 

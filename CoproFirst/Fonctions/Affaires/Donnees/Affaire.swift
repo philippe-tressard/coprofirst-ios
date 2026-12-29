@@ -61,6 +61,9 @@ struct Affaire: Identifiable, Hashable, Sendable {
     /// Qui a la main, servi (`a_la_main`, coprofirst#4056, #819) ; `nil` non servi, ou périmé par
     /// un changement d'état pas encore relu : la carte dit alors l'état.
     var quiALaMain: QuiALaMain?
+    /// En stand-by jusqu'à ce jour, servi (`stand_by_reprise`, coprofirst#4298, #879) ; `nil` hors d'une
+    /// pause, non servi, ou levé par un changement d'état.
+    var standByReprise: String?
 
     var estActualite: Bool { categorie == TablesAffaires.categorieActualite }
     /// La date qui range une affaire aux Archives : sa dernière activité.

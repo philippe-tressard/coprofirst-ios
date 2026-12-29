@@ -10,7 +10,8 @@ import Foundation
 struct ReferentielsAffaires: Hashable, Sendable {
     /// Un état d'une affaire : sa colonne au Kanban (`nil` hors tableau), s'il la clôt, et
     /// s'il s'offre dans une Suite (`proposable` : le cycle d'une affaire — `fermé`,
-    /// historique, et `publie`, d'une actualité, s'affichent sans jamais se proposer, #105).
+    /// historique, et `publie`, d'une actualité, s'affichent sans jamais se proposer, #105). Un état plus
+    /// récent que les premières apps se propose à part (`a_proposer`, #881) : il est lu ici avec les autres.
     struct Statut: Hashable, Sendable {
         let code: String
         let libelle: String
@@ -41,8 +42,11 @@ struct ReferentielsAffaires: Hashable, Sendable {
     let categories: [Categorie]
 
     /// L'état qu'une colonne pose quand on y glisse une carte : le premier, dans l'ordre
-    /// servi, que le serveur range dans cette colonne. `nil` : rien n'y mène.
-    func statut(pourColonne colonne: String) -> Statut? { statuts.first { $0.colonne == colonne } }
+    /// servi, que le serveur range dans cette colonne et PROPOSE — « CS » pose « Ouvert », jamais
+    /// « À confirmer », servi après lui. `nil` : rien n'y mène.
+    func statut(pourColonne colonne: String) -> Statut? {
+        statuts.first { $0.colonne == colonne && $0.proposable }
+    }
 
     func categorie(_ code: String) -> Categorie? { categories.first { $0.code == code } }
 
@@ -79,7 +83,14 @@ struct ReferentielsAffaires: Hashable, Sendable {
 }
 
 extension ReferentielsAffaires {
-    init(lu: Components.Schemas.ReferentielsAffaires) {
+    /// `corps` : la réponse entière, où se relit ce que le type généré ignore — `a_proposer` (contrat 4.41.0,
+    /// coprofirst#4298, #881), les états qu'offre un client qui lit ce champ. Non servi, `proposable` le dit.
+    init(lu: Components.Schemas.ReferentielsAffaires, corps: Data?) {
+        let relus = Relecture.auDessusDuPlancher(AuDessus.self, corps: corps)?.statuts ?? []
+        let aProposer = Dictionary(
+            relus.compactMap { etat in
+                etat.code.flatMap { code in etat.aProposer?.valeur.map { (code, $0) } }
+            }, uniquingKeysWith: { premier, _ in premier })
         self.init(
             colonnes: lu.colonnesKanban.map {
                 ColonneKanban(id: $0.code, libelle: $0.libelle, libelleCourt: $0.libelleCourt)
@@ -87,7 +98,7 @@ extension ReferentielsAffaires {
             statuts: lu.statuts.map {
                 Statut(
                     code: $0.code, libelle: $0.libelle, clos: $0.clos, colonne: $0.colonneKanban,
-                    proposable: $0.proposable)
+                    proposable: aProposer[$0.code] ?? $0.proposable)
             },
             categories: lu.categories.map {
                 Categorie(
@@ -96,14 +107,24 @@ extension ReferentielsAffaires {
                     sectionsEssentielles: $0.sectionsEssentielles)
             })
     }
+
+    private struct AuDessus: Decodable, Sendable {
+        let statuts: [EtatAuDessus]?
+    }
+
+    private struct EtatAuDessus: Decodable, Sendable {
+        let code: String?
+        let aProposer: Tolere<Bool>?
+    }
 }
 
 extension ServiceAPI {
     /// GET /tickets/referentiels, par le client GÉNÉRÉ.
     func referentiels(_ installation: Installation) async throws -> ReferentielsAffaires {
-        let sortie = try await appeler { try await client(installation.adresse).getTicketsReferentiels() }
-        switch sortie {
-        case .ok(let ok): return ReferentielsAffaires(lu: try ok.body.json)
+        let client = client(installation.adresse)
+        let servis = try await appeler { try await CorpsServi.garder { try await client.getTicketsReferentiels() } }
+        switch servis.sortie {
+        case .ok(let ok): return ReferentielsAffaires(lu: try ok.body.json, corps: servis.corps)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }

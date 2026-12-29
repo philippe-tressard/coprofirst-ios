@@ -140,7 +140,8 @@ class Contexte:
             apres = garder_au_plancher(nom, avant, apres, gardes)
             haut = {**haut, nom: {**haut[nom], "valeur": apres}}
         # Une table de build n'est lue que par un juge : sa valeur peut changer (#584).
-        if not de_build and avant is not None and not _ne_fait_qu_ajouter(avant, apres):
+        if not de_build and avant is not None and not _ne_fait_qu_ajouter(
+                avant, apres, _plancher.LISTES_ALLONGEES.get(nom, ())):
             raise SystemExit(f"❌ table {nom} : à {declaree[0]}, elle ne fait pas qu'ajouter à celle de "
                              f"{self.version.etiquette} — l'app ne peut la lire au-dessus du plancher")
         return haut, declaree[0]
@@ -233,28 +234,52 @@ def garder_au_plancher(nom: str, avant: list, apres: list, gardes: tuple) -> lis
     return copie
 
 
-def _ne_fait_qu_ajouter(avant, apres) -> bool:
+def _ne_fait_qu_ajouter(avant, apres, allongees: tuple[str, ...] = ()) -> bool:
     """La table publiée au-dessus garde tout ce qu'avait celle du plancher. Une table dict : chaque
-    clé garde sa valeur. Une table LISTE d'éléments à `id` (`pages`, #744) : chaque élément reste,
-    dans le même ordre, chacune de ses clés à sa valeur — sauf une liste d'éléments à `id` en
-    dessous (les onglets d'une page), qui suit la même règle. Rien d'autre ne s'admet."""
+    clé garde sa valeur. Une table LISTE d'éléments à `id` (`pages`, #744) ou à `value` (`statutsTicket`,
+    #881) : chaque élément reste, dans le même ordre, chacune de ses clés à sa valeur — sauf une liste
+    d'éléments à `id` en dessous (les onglets d'une page), qui suit la même règle, et une liste de codes
+    que `_plancher.LISTES_ALLONGEES` nomme. Rien d'autre ne s'admet."""
     if isinstance(avant, dict) and isinstance(apres, dict):
         return all(apres.get(cle) == valeur for cle, valeur in avant.items())
-    return _liste_qui_ajoute(avant, apres)
+    return _liste_qui_ajoute(avant, apres, allongees)
 
 
-def _liste_qui_ajoute(avant, apres) -> bool:
-    def a_id(liste):
-        return isinstance(liste, list) and all(isinstance(e, dict) and "id" in e for e in liste)
-    if not (a_id(avant) and a_id(apres)):
+def _liste_qui_ajoute(avant, apres, allongees: tuple[str, ...] = ()) -> bool:
+    def a_cle(liste, cle):
+        return isinstance(liste, list) and all(isinstance(e, dict) and cle in e for e in liste)
+
+    def garde(cle, valeur, neuve) -> bool:
+        if neuve == valeur or _liste_qui_ajoute(valeur, neuve, allongees):
+            return True
+        codes = all(isinstance(v, list) and all(isinstance(c, str) for c in v) for v in (valeur, neuve))
+        return cle in allongees and codes and [c for c in neuve if c in valeur] == valeur
+
+    nom = next((c for c in ("id", "value") if a_cle(avant, c) and a_cle(apres, c)), None)
+    if nom is None:
         return False
-    ids_avant = [e["id"] for e in avant]
-    par_id = {e["id"]: e for e in apres}
-    if len(par_id) != len(apres) or [e["id"] for e in apres if e["id"] in ids_avant] != ids_avant:
+    ids_avant = [e[nom] for e in avant]
+    par_id = {e[nom]: e for e in apres}
+    if len(par_id) != len(apres) or [e[nom] for e in apres if e[nom] in ids_avant] != ids_avant:
         return False
-    return all(cle in par_id[e["id"]] and (par_id[e["id"]][cle] == valeur
-                                            or _liste_qui_ajoute(valeur, par_id[e["id"]][cle]))
+    return all(cle in par_id[e[nom]] and garde(cle, valeur, par_id[e[nom]][cle])
                for e in avant for cle, valeur in e.items())
+
+
+def autotest_ajouts() -> None:
+    """La règle des ajouts, sur des tables fictives : ce qui s'admet, et ce qui doit arrêter la génération."""
+    bas = [{"value": "a", "badge": "x", "codes": ["u", "v"]}, {"value": "b", "badge": "y", "codes": []}]
+
+    def haut(**premier):
+        return [{**bas[0], **premier}, {"value": "neuf", "badge": "z", "codes": []}, bas[1]]
+    admis = [haut(), haut(codes=["u", "neuf", "v"])]
+    refuses = [haut(badge="autre"), haut(codes=["u"]), haut(codes=["v", "u"]), [bas[1], bas[0]], [bas[0]],
+               [{"value": "a", "codes": ["u", "v"]}, bas[1]]]
+    if not all(_ne_fait_qu_ajouter(bas, h, ("codes",)) for h in admis):
+        raise SystemExit("❌ autotest tables : un ajout (élément, code d'une liste déclarée) est refusé à tort")
+    if any(_ne_fait_qu_ajouter(bas, h, ("codes",)) for h in refuses) or _ne_fait_qu_ajouter(bas, admis[1]):
+        raise SystemExit("❌ autotest tables : un retrait, un ordre ou une valeur changés, une liste de codes non "
+                         "déclarée auraient dû être refusés")
 
 
 def _tables_clients(version: Version) -> dict:

@@ -128,6 +128,26 @@ enum Attente {
         cadre.maxY > barre.minY && !porte(cadre, barre: barre, membre: membre) && auPremierPlan()
     }
 
+    /// `zone` moins la barre dont `boutons` sont les cadres : au-dessus d'elle si elle court au bas de l'écran ;
+    /// À CÔTÉ si elle est debout. Sur l'iPhone Duo fermé, iOS range les onglets en colonne, le long du bord :
+    /// « Profil », en pleine vue à sa gauche, était dit « hors de l'écran » (#875). Seuls ses boutons de la
+    /// moitié basse comptent : ceux du haut sont à une autre barre.
+    static func zone(_ zone: CGRect, sansBarre boutons: [CGRect]) -> CGRect {
+        let bas = boutons.filter { $0.minY > zone.midY }
+        guard let premier = bas.first else { return zone }
+        let barre = bas.dropFirst().reduce(premier) { $0.union($1) }
+        var libre = zone
+        if bas.count == 1 || barre.width >= barre.height {
+            libre.size.height = max(0, min(zone.maxY, barre.minY) - zone.minY)
+        } else if barre.midX > zone.midX {
+            libre.size.width = max(0, min(zone.maxX, barre.minX) - zone.minX)
+        } else {
+            libre.origin.x = max(zone.minX, barre.maxX)
+            libre.size.width = max(0, zone.maxX - libre.minX)
+        }
+        return libre
+    }
+
     /// La barre de navigation du HAUT cache-t-elle `cadre` (#499) ? S'il commence au-dessus de son bas,
     /// dans sa largeur (l'iPad en montre deux côte à côte), qu'elle ne le porte pas et qu'elle est au
     /// premier plan. Plus bas, aucune requête.

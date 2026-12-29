@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import re
 
-from generateurs._commun import (FONCTIONS, chaine, ecrire_table, element, propriete, sans_pictogramme,
+from generateurs._commun import (FONCTIONS, autotest_ajouts, chaine, ecrire_table, element, propriete, sans_pictogramme,
                                  tableau_calcule, texte)
 
 SOURCES: list[str] = []  # tables-clients.json de la release (#356), pas les sources du site
@@ -127,6 +127,10 @@ def statuts(ctx) -> str:
         + "    /// La catégorie d'une actualité (`CATEGORIE_ACTUALITE`).\n"
         f"    static let categorieActualite = {chaine(_texte('categorieActualite', ctx.table('categorieActualite')))}\n"
     )
+
+
+def autotest() -> None:
+    autotest_ajouts()  # deux de ses tables se lisent au-dessus du plancher (#881)
 
 
 def generer(ctx) -> str:

@@ -30,15 +30,25 @@ struct ResultatsSondage: View {
                     .foregroundStyle(palette.textMuted)
                     .accessibilityIdentifier("sondage.resultatsMasques")
                 if let mienne = sondage.options.first(where: { $0.id == sondage.monVote }) {
-                    HStack(spacing: 8) {
-                        Text(mienne.libelle).font(.body.weight(.medium)).foregroundStyle(palette.text)
-                        PastilleTeinte(libelle: TextesSondage.monVote, badge: "badge-blue")
-                    }
-                    .accessibilityElement(children: .combine)
+                    MaReponse(libelle: mienne.libelle)
+                        .accessibilityElement(children: .combine)
                 }
             }
         }
         .listRowBackground(palette.surface)
+    }
+}
+
+/// La réponse choisie, résultats encore masqués ; « Mon vote » passe dessous plutôt que de se couper (#882).
+struct MaReponse: View {
+    let libelle: String
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        FlowEtiquettes(espace: 8) {
+            Text(libelle).font(.body.weight(.medium)).foregroundStyle(palette.text)
+            PastilleTeinte(libelle: TextesSondage.monVote, badge: "badge-blue")
+        }
     }
 }
 

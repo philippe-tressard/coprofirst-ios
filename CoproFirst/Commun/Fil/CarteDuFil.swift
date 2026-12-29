@@ -100,10 +100,13 @@ struct CarteDuFil: View {
                     .foregroundStyle(palette.textMuted)
                     .lineLimit(2)
             }
-            // Qui la lit, puis où (#129, #130) — rien hors affaire ni pour le défaut.
-            if Lecture.aMontrer(element.lecture) != nil || element.lieu != nil || element.quiALaMain?.noms != nil {
+            // Sa pause (#879), qui la lit, puis où (#129, #130) — rien hors affaire ni pour le défaut.
+            if Lecture.aMontrer(element.lecture) != nil || element.lieu != nil || element.quiALaMain?.noms != nil
+                || element.standByReprise != nil
+            {
                 FlowEtiquettes(espace: 6) {
                     PastilleDesPrestataires(main: element.quiALaMain)
+                    PastilleStandBy(reprise: element.standByReprise)
                     PastilleLecture(lecture: element.lecture)
                     EtiquetteLieu(lieu: element.lieu)
                 }
@@ -162,6 +165,7 @@ struct CarteDuFil: View {
         if let echeance = element.echeance { morceaux.append(echeance.enClair) }
         if TextesSuites.aMontrer(element.suites) { morceaux.append(TextesSuites.enClair(element.suites)) }
         morceaux += element.quiALaMain?.enClair ?? []
+        if let reprise = element.standByReprise { morceaux.append(TextesStandBy.jusquAu(reprise)) }
         if let lecture = Lecture.aMontrer(element.lecture) { morceaux.append(lecture.enClair()) }
         if let lieu = element.lieu { morceaux.append(lieu) }
         if let detail = element.detail { morceaux.append(TexteDuSite.apercu(detail)) }

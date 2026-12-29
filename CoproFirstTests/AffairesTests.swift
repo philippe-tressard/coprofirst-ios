@@ -20,9 +20,10 @@ import Testing
 @Test func leSuiviNOffreQueLesEtatsPresentsEtReunitLesGroupes() throws {
     let actives = Apercu.affaires.filter { !$0.archivee }
     let options = OptionDeSuivi.presentes(dans: actives, servis: try FixturesReferentielsAffaires.lus().statuts)
-    // en_ag, en_cours et chez_prestataire se réunissent sous « En cours » (GROUPES_SUIVI).
+    // en_ag, en_cours, chez_prestataire et a_confirmer (#881) se réunissent sous « En cours » (GROUPES_SUIVI).
     #expect(options.map(\.code) == ["ouvert", "en_cours", "résolu", "annulé"])
-    #expect(options.first { $0.code == "en_cours" }?.statuts == ["en_ag", "en_cours", "chez_prestataire"])
+    #expect(options.first { $0.code == "en_cours" }?.statuts
+            == ["en_ag", "en_cours", "chez_prestataire", "a_confirmer"])
     #expect(!options.contains { $0.code == "publie" }, "une actualité n'a pas d'état de suivi")
 }
 
@@ -99,6 +100,24 @@ import Testing
     #expect(servis.statut(pourColonne: "inconnue") == nil)
     // Une colonne neuve, que le site ne teinte pas encore, garde un trait neutre.
     #expect(ColonneKanban(id: "neuve", libelle: "Neuve", libelleCourt: "N").teinte == \Palette.border)
+}
+
+/// Un état que la résidence sert sans le proposer (inventé, plus récent que l'app) : le Kanban ne
+/// le pose pas, même premier de sa colonne ; la Suite d'un dossier qui le porte le montre sans l'envoyer.
+@Test func unEtatPlusRecentQueLAppSeMontreSansSEnvoyer() throws {
+    let servis = try FixturesReferentielsAffaires.lus()
+    let recent = ReferentielsAffaires.Statut(code: "etat_neuf", libelle: "État neuf", clos: false, colonne: "cs")
+    var affaire = try ServiceSimule(delai: .zero).detailSimule(41)
+    affaire.referentiels = ReferentielsAffaires(
+        colonnes: servis.colonnes, statuts: [recent] + servis.statuts, categories: servis.categories)
+    #expect(affaire.referentiels.statut(pourColonne: "cs")?.code == "ouvert")
+    #expect(!SaisieSuite.choix(pour: affaire).contains { $0.code == "etat_neuf" }, "il ne se propose pas")
+    affaire.statut = "etat_neuf"
+    affaire.statutLibelle = "État neuf"
+    #expect(SaisieSuite.choix(pour: affaire).first?.libelle == "État neuf")
+    #expect(!SaisieSuite.etats(pour: affaire).contains { $0.code == "etat_neuf" })
+    let saisie = SaisieSuite(affaire: affaire)
+    #expect(!saisie.changeEtat && saisie.type == "commentaire")
 }
 
 /// `Apercu.affaires` écrit en données ce que le serveur sert (colonne, clôture, libellé) :
@@ -221,7 +240,7 @@ import Testing
         $0.replacingOccurrences(of: $1.0, with: $1.1)
     }
     let lu = try Relecture.generee(Components.Schemas.ReferentielsAffaires.self, json: anglais)
-    let lus = ReferentielsAffaires(lu: lu)
+    let lus = ReferentielsAffaires(lu: lu, corps: nil)
     let conseil = try #require(lus.colonnes.first { $0.id == "cs" })
     #expect((conseil.libelle, conseil.libelleCourt) == ("Board (ongoing)", "Board"))
     #expect(StatutsAffaire.libelle("résolu", servi: nil, dans: lus) == "Resolved", "l'ancien état d'une Suite")

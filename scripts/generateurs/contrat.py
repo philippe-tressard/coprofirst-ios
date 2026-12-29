@@ -60,6 +60,12 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "questionPlusTard": ("v4.65.0", "« Plus tard » sur la question de la mesure", ("/auth/question-mesure/plus-tard",)),
     # Le compte s'efface aussitôt, à qui l'annonce ; sinon la demande d'avant (coprofirst#4291, #875).
     "suppressionImmediate": ("v4.67.0", "l'effacement immédiat du compte", ()),
+    # La pause d'un dossier, servie et envoyée hors des types générés : leur énumération des états a changé à
+    # la même époque, une greffe des schémas l'emporterait (coprofirst#4298, #879).
+    "standBy": ("v4.68.0", "le stand-by d'un dossier", ()),
+    # L'état lui-même se propose quand le serveur le sert `a_proposer` ; la porte n'ouvre que sa sortie datée,
+    # envoyée hors des types générés comme le stand-by (coprofirst#4298, #881).
+    "aConfirmer": ("v4.69.0", "la date de fin d'un dossier clos depuis « À confirmer »", ()),
 }
 
 #: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses

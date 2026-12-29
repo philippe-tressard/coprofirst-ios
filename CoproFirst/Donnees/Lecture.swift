@@ -62,11 +62,12 @@ extension Lecture {
 }
 
 /// Une valeur relue qui ne fait pas échouer son conteneur : illisible, elle vaut `nil`
-/// — la ligne garde ses autres champs.
+/// — la ligne garde ses autres champs. Elle se lit par le conteneur, qui applique la règle des dates du
+/// décodeur : `Date(from:)` l'ignore et n'attend qu'un nombre (#881).
 struct Tolere<Valeur: Decodable & Sendable>: Decodable, Sendable {
     let valeur: Valeur?
 
     init(from decodeur: any Decoder) throws {
-        valeur = try? Valeur(from: decodeur)
+        valeur = try? decodeur.singleValueContainer().decode(Valeur.self)
     }
 }

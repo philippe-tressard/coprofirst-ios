@@ -49,6 +49,9 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     /// Qui a la main sur le dossier, SERVI (`meta.affaire.a_la_main`, #819) ; `nil` hors dossier,
     /// ou non servi.
     var quiALaMain: QuiALaMain?
+    /// Le dossier est en stand-by jusqu'à ce jour, SERVI (`meta.affaire.stand_by_reprise`, #879) ; `nil`
+    /// hors dossier, hors d'une pause, ou non servi.
+    var standByReprise: String?
 
     var nature: NatureDuFil { NaturesDuFil.parType[type] ?? .inconnue }
 
@@ -88,6 +91,7 @@ extension ElementDuFil {
         quiALaMain = QuiALaMain(
             mot: affaire?.aLaMain?.valeur, prestataires: affaire?.prestatairesEnMain?.valeur,
             statut: affaire?.statut?.valeur, suivi: affaire?.suiviActualite?.valeur)
+        standByReprise = affaire?.standByReprise?.valeur
         pieces = meta?.pieces ?? .aucune
     }
 }

@@ -34,17 +34,63 @@ extension ServiceSimule: ServiceGestesAffaire {
         try await Task.sleep(for: .milliseconds(300))
         try changerAffaireSimulee(affaire) { detail in
             guard detail.droits.changerEtat else { throw ErreurService.refus(.init(phrase: "Action non autorisée")) }
+            let trace = try Self.daterLaFin(suite, a: &detail) + Self.appliquerLaPause(suite, a: &detail)
             detail.suites.append(
                 SuiteAffaire(
                     id: (detail.suites.map(\.id).max() ?? 0) + 1, type: suite.type, date: .now,
                     auteur: "Le conseil syndical",
-                    contenu: suite.texte.isEmpty ? nil : TexteDuSite.html(saisi: suite.texte),
+                    contenu: ((suite.texte.isEmpty ? "" : TexteDuSite.html(saisi: suite.texte)) + trace).nulSiVide,
                     ancienStatut: suite.changeEtat ? detail.statut : nil,
                     nouveauStatut: suite.changeEtat ? suite.statut : nil))
             // Comme le vrai serveur, le simulé sert l'état en clair avec l'affaire.
             if suite.changeEtat { detail.statutLibelle = MagasinAffairesSimule.libelle(statut: suite.statut) }
             detail.statut = suite.statut
         }
+    }
+
+    /// « À confirmer » et sa sortie, comme `utils/cloture_a_confirmer.dater_l_etat` du serveur (coprofirst#4298) :
+    /// l'instant de la mise à confirmer, puis la date de fin et ses refus. Rend la ligne que le fil en garde.
+    private static func daterLaFin(_ suite: SaisieSuite, a detail: inout DetailAffaire) throws -> String {
+        guard suite.changeEtat else { return "" }
+        let sortie = detail.statut == FinDeSuite.aConfirmer && MagasinAffairesSimule.close(suite.statut)
+        let jour = suite.dateFinEnvoyee
+        if let jour {
+            guard sortie else {
+                throw ErreurService.refus(.init(phrase: "La date de fin se choisit en sortant de « À confirmer »"))
+            }
+            guard (FormatsDuSite.jourISO(detail.creeLe)...FormatsDuSite.jourISO(.now)).contains(jour) else {
+                throw ErreurService.refus(.init(phrase: "La date de fin se situe entre l'ouverture et aujourd'hui"))
+            }
+        }
+        if suite.statut == FinDeSuite.aConfirmer { detail.aConfirmerLe = .now }
+        guard sortie else { return "" }
+        let fin = FormatsDuSite.lire(jour) ?? detail.aConfirmerLe ?? detail.creeLe
+        return "<p><em>Date de fin : \(FormatsDuSite.dateLongue(fin))</em></p>"
+    }
+
+    /// Le stand-by, comme `utils/stand_by.appliquer` du serveur (coprofirst#4298) : un nouvel état lève la
+    /// pause, puis la case se joue ; ses refus sont les siens. Rend la ligne que le fil en garde.
+    private static func appliquerLaPause(_ suite: SaisieSuite, a detail: inout DetailAffaire) throws -> String {
+        if suite.changeEtat { detail.standByReprise = nil }
+        guard let pause = suite.pauseEnvoyee else { return "" }
+        guard detail.referentiels.poseLesReservees else {
+            throw ErreurService.refus(.init(phrase: "Seul le conseil syndical met un dossier en stand-by"))
+        }
+        guard pause.standBy else {
+            defer { detail.standByReprise = nil }
+            return detail.standByReprise == nil ? "" : "<p><em>Fin du stand-by</em></p>"
+        }
+        guard !detail.estActualite, !MagasinAffairesSimule.close(suite.statut) else {
+            throw ErreurService.refus(.init(phrase: "Un dossier clos ou une actualité ne se met pas en stand-by"))
+        }
+        guard let reprise = pause.standByReprise, reprise > FormatsDuSite.jourISO(.now) else {
+            throw ErreurService.refus(.init(phrase: "Le stand-by demande une date de reprise à venir"))
+        }
+        guard !suite.texte.isEmpty else {
+            throw ErreurService.refus(.init(phrase: "Le stand-by demande un commentaire"))
+        }
+        detail.standByReprise = reprise
+        return "<p><em>En stand-by jusqu'au \(FormatsDuSite.dateLongue(reprise))</em></p>"
     }
 
     func enregistrer(_ edition: EditionAffaire, de affaire: Int, dans installation: Installation) async throws {
@@ -153,7 +199,8 @@ extension ServiceSimule: ServiceGestesAffaire {
             try geste(&detail)
             servir(&detail)
             // Servis à CE compte, comme le vrai serveur.
-            detail.referentiels = try FixturesReferentielsAffaires.lus(moderateur: conseil)
+            detail.referentiels = try FixturesReferentielsAffaires.lus(
+                moderateur: conseil, aConfirmer: residenceServie.sert(.aConfirmer))
             affaires[id] = detail
             return detail
         }

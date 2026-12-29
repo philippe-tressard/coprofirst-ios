@@ -16,7 +16,7 @@ private func essentiellesServies() async throws -> SectionsEssentielles {
     let categories = FixturesCategoriesServies.categories
     let corps = #"{"categories": \#(categories), "statuts": [], "colonnes_kanban": [], "natures": []}"#
     let lu = try await client(servant: corps).getTicketsReferentiels().ok.body.json
-    return ReferentielsAffaires(lu: lu).essentielles
+    return ReferentielsAffaires(lu: lu, corps: nil).essentielles
 }
 
 @Test func lesSectionsDeLaFeuilleSontCellesDuCadreDuSite() {

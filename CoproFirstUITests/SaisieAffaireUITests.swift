@@ -126,10 +126,7 @@ final class SaisieAffaireUITests: XCTestCase {
     func testDefilerSousUnGelNeModifiePasLeDossier() throws {
         try saufSurIPad()
         let app = LancementCaptures.lancer(ecran: "fil", arguments: ["-gel", "400:1000"])
-        let carte = el(app, "fil.ticket_mis_a_jour:45")
-        XCTAssertTrue(carte.apparait())
-        app.amener(carte)
-        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0045"))
+        XCTAssertTrue(app.ouvrirAffaireDuFil("fil.ticket_mis_a_jour:45", numero: "A-0045"))
         app.ouvrirModificationAffaire()
         XCTAssertTrue(el(app, "modifier.enregistrer").apparait())
         defilerSousLeGel(app, depuis: "nouvelle.categorie.nuisance")

@@ -56,20 +56,7 @@ private struct BulleMessage: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 6) {
-                            if let auteur = message.auteur {
-                                Text(auteur)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(palette.text)
-                            }
-                            if message.interne {
-                                PastilleTeinte(libelle: "interne", badge: "badge-yellow", compacte: true)
-                            }
-                            Spacer(minLength: 8)
-                            Text(FormatsDuSite.dateHeure(message.date))
-                                .font(.caption)
-                                .foregroundStyle(palette.textMuted)
-                        }
+                        EnTeteDeMessage(message: message)
                         TexteRiche(html: message.contenu)
                             .font(.body)
                             .foregroundStyle(palette.text)
@@ -111,5 +98,45 @@ private struct BulleMessage: View {
 
     private var bordure: Color {
         message.interne ? palette.warningBordure : message.deMoi ? palette.infoBordure : palette.border
+    }
+}
+
+/// Qui écrit, « interne », et quand, au bord droit ; au très grand texte, l'un passe sous l'autre
+/// plutôt que de couper un mot (#882).
+struct EnTeteDeMessage: View {
+    let message: MessageAffaire
+    @Environment(\.palette) private var palette
+    @Environment(\.dynamicTypeSize) private var tailleTexte
+
+    var body: some View {
+        if tailleTexte.isAccessibilitySize {
+            FlowEtiquettes(espace: 6) {
+                auteur
+                date
+            }
+        } else {
+            HStack(spacing: 6) {
+                auteur
+                Spacer(minLength: 8)
+                date
+            }
+        }
+    }
+
+    @ViewBuilder private var auteur: some View {
+        if let auteur = message.auteur {
+            Text(auteur)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(palette.text)
+        }
+        if message.interne {
+            PastilleTeinte(libelle: "interne", badge: "badge-yellow", compacte: true)
+        }
+    }
+
+    private var date: some View {
+        Text(FormatsDuSite.dateHeure(message.date))
+            .font(.caption)
+            .foregroundStyle(palette.textMuted)
     }
 }

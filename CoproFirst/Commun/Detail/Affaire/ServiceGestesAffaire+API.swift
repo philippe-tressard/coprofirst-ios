@@ -10,16 +10,15 @@ import Foundation
 /// ceux de son message, par les deux routes d'un message (#211).
 extension ServiceAPI: ServiceGestesAffaire {
     func ajouterSuite(_ suite: SaisieSuite, a affaire: Int, dans installation: Installation) async throws {
-        var nouveau: Components.Schemas.StatutTicket?
-        if suite.changeEtat {
-            guard let statut = Components.Schemas.StatutTicket(rawValue: suite.statut) else {
-                throw ErreurService.inattendue(422)
-            }
-            nouveau = statut
-        }
+        let etat = suite.changeEtat ? suite.statut : nil
         let contenu = suite.texte.isEmpty ? nil : TexteDuSite.html(saisi: suite.texte)
-        try await ajouterEvolution(
-            .init(contenu: contenu, nouveauStatut: nouveau, _type: suite.type), a: affaire, dans: installation)
+        let corps = Components.Schemas.TicketEvolutionCreate(
+            contenu: contenu, nouveauStatut: etat.flatMap(Components.Schemas.StatutTicket.init(rawValue:)),
+            _type: suite.type)
+        // Le stand-by, la date de fin, « À confirmer » : au-dessus du plancher (#879, #881).
+        try await ChampsDeSuite(etat: etat, pause: suite.pauseEnvoyee, dateFin: suite.dateFinEnvoyee).joints {
+            try await ajouterEvolution(corps, a: affaire, dans: installation)
+        }
     }
 
     func enregistrer(_ edition: EditionAffaire, de affaire: Int, dans installation: Installation) async throws {
@@ -49,10 +48,12 @@ extension ServiceAPI: ServiceGestesAffaire {
     func corrigerSuite(
         _ correction: CorrectionSuite, _ suite: Int, de affaire: Int, dans installation: Installation
     ) async throws -> IssueCorrection? {
-        let corps = try Self.corpsCorrection(correction)
-        let sortie = try await appeler {
-            try await client(installation.adresse).patchTicketsTicketIdEvolutionsEvolId(
-                path: .init(ticketId: affaire, evolId: suite), body: .json(corps))
+        let corps = Self.corpsCorrection(correction)
+        let sortie = try await ChampsDeSuite(etat: correction.suivi?.statut).joints {
+            try await appeler {
+                try await client(installation.adresse).patchTicketsTicketIdEvolutionsEvolId(
+                    path: .init(ticketId: affaire, evolId: suite), body: .json(corps))
+            }
         }
         switch sortie {
         case .ok(let ok): return IssueCorrection.lue(try ok.body.json)
@@ -103,16 +104,13 @@ extension ServiceAPI: ServiceGestesAffaire {
 
     /// Le corps de « Modifier la suite » (`chargeCorrection` du site) : le texte s'il a
     /// changé, le Suivi s'il a changé — `type`, et l'état que l'entrée donne. Le reste de
-    /// l'entrée (pièces jointes, lieu) ne part pas : le serveur n'y touche pas.
-    static func corpsCorrection(_ correction: CorrectionSuite) throws -> Components.Schemas.TicketEvolutionUpdate {
-        var nouveau: Components.Schemas.StatutTicket?
-        if let statut = correction.suivi?.statut {
-            guard let lu = Components.Schemas.StatutTicket(rawValue: statut) else {
-                throw ErreurService.inattendue(422)
-            }
-            nouveau = lu
-        }
-        return .init(contenu: correction.contenuHTML, nouveauStatut: nouveau, _type: correction.suivi?.type)
+    /// l'entrée (pièces jointes, lieu) ne part pas : le serveur n'y touche pas. Un état que le type généré
+    /// ne connaît pas part à côté (`ChampsDeSuite`).
+    static func corpsCorrection(_ correction: CorrectionSuite) -> Components.Schemas.TicketEvolutionUpdate {
+        .init(
+            contenu: correction.contenuHTML,
+            nouveauStatut: correction.suivi?.statut.flatMap(Components.Schemas.StatutTicket.init(rawValue:)),
+            _type: correction.suivi?.type)
     }
 
     func rendezVous(de affaire: Int, dans installation: Installation) async throws -> RendezVousAffaire {

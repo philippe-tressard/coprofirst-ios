@@ -37,6 +37,7 @@ struct CarteAffaire: View {
                     PastilleStatut(statut: affaire.statut, libelle: affaire.statutLibelle)
                 }
                 PastilleDesPrestataires(main: affaire.quiALaMain)
+                PastilleStandBy(reprise: affaire.standByReprise)
                 PastilleLecture(lecture: affaire.lecture)
                 EtiquetteLieu(lieu: affaire.lieu)
                 if let messages = affaire.messages {
@@ -89,6 +90,7 @@ struct CarteAffaire: View {
         if affaire.urgente { morceaux.append(Langue.texte("Urgent")) }
         morceaux.append(affaire.titre)
         morceaux += affaire.quiALaMain?.enClair ?? [affaire.statutLibelle]
+        if let reprise = affaire.standByReprise { morceaux.append(TextesStandBy.jusquAu(reprise)) }
         if archive { morceaux.append(Langue.texte("archivée")) }
         morceaux.append(FormatsDuSite.relatif(affaire.creeLe))
         if TextesSuites.aMontrer(affaire.suites) { morceaux.append(TextesSuites.enClair(affaire.suites)) }

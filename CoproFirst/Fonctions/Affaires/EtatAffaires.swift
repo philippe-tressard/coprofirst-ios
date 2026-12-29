@@ -148,6 +148,8 @@ final class EtatAffaires {
             $0.colonne = statut.colonne
             // La main servie est celle de l'ancien état : elle se relit, rien ne la compose ici.
             $0.quiALaMain = nil
+            // Un changement d'état lève la pause au serveur (coprofirst#4298).
+            $0.standByReprise = nil
         }
         do {
             try await service.deplacer(affaire, vers: statut.code, dans: installation)
