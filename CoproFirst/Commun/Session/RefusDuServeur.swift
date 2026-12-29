@@ -56,6 +56,22 @@ extension ErreurService {
     }
 }
 
+extension ErreurService {
+    /// Un geste sur une liste que le serveur peut avoir changée (« … ne sont plus proposés : relisez-les ») : refusé,
+    /// il la fait relire avant de rendre le refus, sinon le même essai échoue toujours. Une panne ne relit rien.
+    @MainActor
+    static func relisant<Rendu>(
+        _ relire: () async -> Void, siRefuse geste: () async throws -> Rendu
+    ) async throws -> Rendu {
+        do {
+            return try await geste()
+        } catch {
+            if case .refus = depuis(error) { await relire() }
+            throw error
+        }
+    }
+}
+
 /// Un service qui lit les refus du client GÉNÉRÉ : `ServiceAPI` (l'iPhone) et le service de
 /// l'écran de hall (l'Apple TV). Une seule écriture, adoptée par les deux.
 protocol LitLesRefus {}

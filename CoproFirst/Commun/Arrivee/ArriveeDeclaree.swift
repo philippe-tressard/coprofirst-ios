@@ -24,7 +24,7 @@ struct ArriveeDeclaree: Hashable, Sendable {
     var interphoneInutile = false
     var biens: [BienDeclare] = []
     /// Les lots que le fichier du syndic met au nom de la société, proposés au conseil seul.
-    var lotsDeSociete: [LotDeSociete] = []
+    var lotsDeSociete: [LotPropose] = []
     /// Ce que le conseil renvoie pour compléter : le serveur refuse si la personne a répondu depuis.
     var version = ""
 }
@@ -47,13 +47,6 @@ struct BienDeclare: Hashable, Sendable, Identifiable {
         let id: Int
         let nom: String
     }
-}
-
-struct LotDeSociete: Hashable, Sendable, Identifiable {
-    /// La ligne du fichier des lots.
-    let id: Int
-    let nomDuLot: String
-    let nomDuFichier: String
 }
 
 enum NatureDuBien: String, CaseIterable, Sendable {
@@ -84,7 +77,7 @@ extension ArriveeDeclaree {
                     lots: (bien.lots ?? []).map { .init(id: $0.id, nom: $0.nomDuLot) })
             },
             lotsDeSociete: (lue.lignesDeLaSociete ?? []).map {
-                LotDeSociete(id: $0.importId, nomDuLot: $0.nomDuLot, nomDuFichier: $0.nomDuFichier)
+                LotPropose(id: $0.importId, nomDuLot: $0.nomDuLot, nomDuFichier: $0.nomDuFichier)
             },
             version: lue.version ?? "")
     }

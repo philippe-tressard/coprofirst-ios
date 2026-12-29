@@ -61,11 +61,37 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(app.amener(lot, essais: 20), "les lots de la société")
         app.retenir(lot)
         LancementCaptures.capturer("arrivee-5-validation-societe")
+        XCTAssertFalse(app.elementAcces("lots-du-nom.81").exists, "#873 : rien de neuf sous un serveur plus ancien")
         app.toucher(app.elementAcces("cs.validation.enregistrer"))
         XCTAssertTrue(
             app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label CONTAINS 'Lots de la société rattachés'")).firstMatch.apparait())
         XCTAssertTrue(app.elementAcces("cs.compte.501").disparait(), "le compte quitte la file")
+    }
+
+    /// (#873) Le fichier du syndic ne dit que son nom de famille : les lots proposés, aucun coché d'avance, et qui
+    /// d'autre porte ce nom. Un aidant, sans question d'arrivée, les a aussi.
+    @MainActor
+    func testLeConseilConfirmeLesLotsDuNom() throws {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.33.0"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
+        app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
+        let lot = app.elementAcces("lots-du-nom.81")
+        // Au plus grand texte, vingt glissés s'arrêtent aux lots de la société, juste au-dessus.
+        XCTAssertTrue(app.amener(lot, essais: 40), "les lots à ce nom de famille")
+        XCTAssertFalse(app.elementRetenu("lots-du-nom.81").exists, "aucun coché d'avance")
+        app.retenir(lot)
+        XCTAssertTrue(app.amener(app.elementAcces("lots-du-nom.porteurs"), essais: 20), "qui d'autre porte ce nom")
+        LancementCaptures.capturer("873-1-validation")
+        app.toucher(app.elementAcces("cs.validation.enregistrer"))
+        XCTAssertTrue(app.elementAcces("cs.compte.501").disparait(), "le compte quitte la file")
+
+        let aidant = app.elementAcces("cs.compte.503.approuver")
+        XCTAssertTrue(app.amener(aidant, essais: 20))
+        app.toucher(aidant, jusqua: nouvelArrivant)
+        XCTAssertTrue(app.amener(app.elementAcces("lots-du-nom.83"), essais: 20))
+        LancementCaptures.capturer("873-2-homonyme")
     }
 
     /// « Compléter », une feuille posée sur la feuille d'approbation : la réponse enregistrée s'y relit.

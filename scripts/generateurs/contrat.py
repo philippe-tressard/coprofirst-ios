@@ -48,6 +48,10 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 #: pour un champ, #89).
 AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Vidé à chaque montée de ce que le plancher atteint (#727).
+    # Les lots que le nom ne suffit pas à attribuer : le conseil dit lesquels sont à la personne (coprofirst#4231, #873).
+    "lotsDuNom": ("v4.61.0", "les lots à confirmer, au seul nom de famille", (
+        "/admin/utilisateurs/{utilisateur_id}/lots-du-nom",
+        "/admin/utilisateurs/{utilisateur_id}/lots-du-nom/confirmer")),
     # La fenêtre de la mesure fermée sans réponse ne revient plus (coprofirst#4255, #858).
     "questionMesure": ("v4.63.0", "la question de la mesure fermée sans réponse", ("/auth/question-mesure/fermer",)),
     # Ce qui ouvre le compte sans mot de passe, à revoir après une réinitialisation (#868).

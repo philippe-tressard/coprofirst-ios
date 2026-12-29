@@ -15020,6 +15020,30 @@
         "title": "LigneLue",
         "type": "object"
       },
+      "LigneProposee": {
+        "description": "Une ligne du fichier des lots, au nom de la société déclarée ou au seul nom de famille :\nproposée au conseil, jamais appliquée.",
+        "properties": {
+          "import_id": {
+            "title": "Import Id",
+            "type": "integer"
+          },
+          "nom_du_fichier": {
+            "title": "Nom Du Fichier",
+            "type": "string"
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "import_id",
+          "nom_du_fichier",
+          "nom_du_lot"
+        ],
+        "title": "LigneProposee",
+        "type": "object"
+      },
       "LigneRecherche": {
         "description": "Une ligne de la recherche — une personne ou un lot, et ce qui la résume.",
         "properties": {
@@ -16290,6 +16314,49 @@
           "nom_du_lot"
         ],
         "title": "LotSuggere",
+        "type": "object"
+      },
+      "LotsDuNom": {
+        "description": "Les lots que le nom ne suffit pas à attribuer, et qui d'autre le porte.",
+        "properties": {
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/LigneProposee"
+            },
+            "title": "Lignes",
+            "type": "array"
+          },
+          "porteurs": {
+            "items": {
+              "$ref": "#/components/schemas/PorteurDuNom"
+            },
+            "title": "Porteurs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lignes",
+          "porteurs"
+        ],
+        "title": "LotsDuNom",
+        "type": "object"
+      },
+      "LotsDuNomConfirmes": {
+        "properties": {
+          "import_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Import Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "import_ids"
+        ],
+        "title": "LotsDuNomConfirmes",
         "type": "object"
       },
       "MaFiche": {
@@ -20520,6 +20587,33 @@
           "raison"
         ],
         "title": "PorteProposee",
+        "type": "object"
+      },
+      "PorteurDuNom": {
+        "description": "Une autre personne du même nom de famille, et ses lots : de quoi arbitrer.",
+        "properties": {
+          "identique": {
+            "title": "Identique",
+            "type": "boolean"
+          },
+          "lots": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "nom_affiche": {
+            "title": "Nom Affiche",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom_affiche",
+          "lots",
+          "identique"
+        ],
+        "title": "PorteurDuNom",
         "type": "object"
       },
       "Portion": {
@@ -35011,6 +35105,102 @@
           }
         },
         "summary": "Traiter Arrivee",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/utilisateurs/{utilisateur_id}/lots-du-nom": {
+      "get": {
+        "description": "Les lots que le nom de cette personne ne suffit pas à lui attribuer, et qui d'autre le\nporte : à confirmer.",
+        "operationId": "get_admin_utilisateurs_utilisateur_id_lots_du_nom",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "utilisateur_id",
+            "required": true,
+            "schema": {
+              "title": "Utilisateur Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotsDuNom"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire Lots Du Nom",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/utilisateurs/{utilisateur_id}/lots-du-nom/confirmer": {
+      "post": {
+        "description": "Ces lots sont bien ceux de cette personne. Rend ceux qui restent proposés.",
+        "operationId": "post_admin_utilisateurs_utilisateur_id_lots_du_nom_confirmer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "utilisateur_id",
+            "required": true,
+            "schema": {
+              "title": "Utilisateur Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LotsDuNomConfirmes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotsDuNom"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirmer Lots Du Nom",
         "tags": [
           "admin"
         ]

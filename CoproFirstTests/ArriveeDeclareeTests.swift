@@ -288,6 +288,16 @@ private func objet(_ octets: Data?) throws -> [String: Any] {
         #expect(lue.lue?.lotsDeSociete.map(\.id) == [72] && lue.retenus.isEmpty)
     }
 
+    /// Un autre membre du conseil a rattaché le 71 entre-temps : le refus relit la liste (#873).
+    @Test func unRefusRelitLesLotsDeSociete() async throws {
+        let lue = try arrivee(501, StatutDuCompte.coproprietaireResident)
+        await lue.lire()
+        lue.retenus = [71, 72]
+        _ = try await service.confirmer(lotsDeSociete: [71], duCompte: 501, dans: residence())
+        await #expect(throws: ErreurService.self) { try await lue.rattacher() }
+        #expect(lue.lue?.lotsDeSociete.map(\.id) == [72] && lue.retenus == [72] && !lue.enCours)
+    }
+
     @Test func noterTraiteNeDecochePasLesLotsDeSociete() async throws {
         let lue = try arrivee(11, StatutDuCompte.coproprietaireResident)
         await lue.lire()

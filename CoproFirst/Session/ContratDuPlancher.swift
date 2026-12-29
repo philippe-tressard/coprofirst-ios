@@ -11,6 +11,9 @@ extension VersionContrat {
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(4, 32, 0)
 
+    /// Au-dessus du plancher : les lots à confirmer, au seul nom de famille — servi depuis v4.61.0 (contrat 4.33.0).
+    static let lotsDuNom = VersionContrat(4, 33, 0)
+
     /// Au-dessus du plancher : la revue des moyens d'entrer — servi depuis v4.62.0 (contrat 4.34.0).
     static let moyensDEntree = VersionContrat(4, 34, 0)
 

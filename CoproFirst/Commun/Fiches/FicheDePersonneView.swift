@@ -11,6 +11,8 @@ struct FicheDePersonneView: View {
     /// Ce que dit un geste fait sur la fiche, et la relire ensuite ; absents, elle se lit seulement (« Ma fiche »).
     var avis: AvisDuGeste?
     var relire: () -> Void = {}
+    /// Les lots à confirmer ; `nil` : la résidence ne les sert pas, ou la fiche ne s'y prête pas.
+    @State private var lotsDuNom: LotsDuNomDuCompte?
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -27,7 +29,7 @@ struct FicheDePersonneView: View {
             }
         } sections: {
             SectionDeFiche(titre: TextesFiches.identite) { identite }
-            SectionsLotsEtBaux(lots: fiche.lots, baux: fiche.baux, source: source)
+            SectionsLotsEtBaux(lots: fiche.lots, baux: fiche.baux, source: source, aRattacher: lotsARattacher)
             if let avis,
                 let arrivee = ArriveeDuCompte(
                     compte: compte.id, statut: compte.statut, service: source.service,
@@ -46,6 +48,22 @@ struct FicheDePersonneView: View {
             SectionDeFiche(titre: TextesFiches.participation, compte: fiche.participation.total) { participation }
             SectionDeFiche(titre: TextesFiches.compte) { vieDuCompte }
         }
+        .task(id: compte.id) { await lireLesLotsDuNom() }
+    }
+
+    private var lotsARattacher: LotsDuNomARattacher? {
+        guard let avis, let lotsDuNom else { return nil }
+        return LotsDuNomARattacher(lots: lotsDuNom, avis: avis, relire: relire)
+    }
+
+    /// Un compte fermé ou en attente n'a pas de lots à rattacher ici ; « Ma fiche » non plus.
+    private func lireLesLotsDuNom() async {
+        guard avis != nil, fiche.compte.actif else { return lotsDuNom = nil }
+        if lotsDuNom?.compte != fiche.compte.id {
+            lotsDuNom = LotsDuNomDuCompte(
+                compte: fiche.compte.id, service: source.service, installation: source.installation)
+        }
+        await lotsDuNom?.lire()
     }
 
     private var identite: some View {

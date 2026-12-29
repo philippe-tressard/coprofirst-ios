@@ -15,7 +15,11 @@ protocol ServiceComptesCS: Sendable {
     func commandesEnAttente(_ installation: Installation) async throws -> [CommandeEnAttente]
     /// POST /admin/comptes/{id}/traiter — `valider` ou `refuser`. Rend l'`annonce` du
     /// serveur, avec son ton (« ⚠️ Aucun lot trouvé dans l'import »…) ; aucune sur un refus.
-    func traiterCompte(_ id: Int, valider: Bool, dans installation: Installation) async throws -> PhraseAvis?
+    /// `lotsDuNom` : les lots que le conseil dit être à cette personne, à la validation (contrat 4.33.0) ; `nil` :
+    /// l'écran ne les a pas montrés, rien ne part.
+    func traiterCompte(
+        _ id: Int, valider: Bool, lotsDuNom: [Int]?, dans installation: Installation
+    ) async throws -> PhraseAvis?
     /// POST /admin/utilisateurs/{id}/accueil-arrivant : bienvenue, consignes, demandes
     /// au syndic et au conseil, pour un résident qui emménage.
     func accueillir(_ id: Int, _ accueil: AccueilArrivant, dans installation: Installation) async throws

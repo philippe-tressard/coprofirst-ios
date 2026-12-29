@@ -298,6 +298,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `putAdminUtilisateursUtilisateurIdArrivee` | `Name` `OtherDataTypes` |
 | `postAdminUtilisateursUtilisateurIdArriveeTraiter` | — |
 | `postAdminUtilisateursUtilisateurIdSocieteConfirmer` | — |
+| `postAdminUtilisateursUtilisateurIdLotsDuNomConfirmer` | — |
 | `postAccesCommandes` | `OtherUserContent` |
 | `postAccesDeclarerBadge` | `OtherDataTypes` |
 | `patchAccesVigiksVigikIdPerdu` | `OtherUserContent` |

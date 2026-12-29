@@ -8,9 +8,10 @@ import SwiftUI
 /// lit dessous (#837) : « J'emménage » coche la case, que le conseil peut décocher. Cochée d'avance, elle se voit
 /// avant « Approuver », en haut de la feuille : le site la montre après les réponses, son bouton est au pied.
 struct ValidationCompteFeuille: View {
-    /// L'accueil demandé, puis le rattachement des lots cochés de la société.
+    /// L'accueil demandé, les lots à ce nom de famille (`nil` : la résidence ne les sert pas), puis le rattachement
+    /// de ceux de la société.
     typealias Validation = (
-        AccueilArrivant?, _ rattacher: (@MainActor () async throws -> Void)?
+        AccueilArrivant?, _ lotsDuNom: LotsDuNomDuCompte?, _ rattacher: (@MainActor () async throws -> Void)?
     ) async throws -> PhraseAvis?
 
     let compte: CompteEnAttente
@@ -18,6 +19,8 @@ struct ValidationCompteFeuille: View {
     let fait: (PhraseAvis?) -> Void
     /// `nil` : la résidence ne sert pas la déclaration, ou ce profil n'a pas de question.
     @State private var arrivee: ArriveeDuCompte?
+    /// `nil` : la résidence ne les sert pas. Hors de l'arrivée : un mandataire n'a pas de question, et a des lots.
+    @State private var lotsDuNom: LotsDuNomDuCompte?
     @State private var nouvelArrivant = CaseNouvelArrivant()
     @State private var accueil = AccueilArrivant()
     @State private var envoi = false
@@ -26,7 +29,7 @@ struct ValidationCompteFeuille: View {
     @Environment(\.palette) private var palette
 
     init(
-        compte: CompteEnAttente, arrivee: ArriveeDuCompte? = nil,
+        compte: CompteEnAttente, arrivee: ArriveeDuCompte? = nil, lotsDuNom: LotsDuNomDuCompte? = nil,
         valider: @escaping Validation,
         fait: @escaping (PhraseAvis?) -> Void
     ) {
@@ -34,6 +37,7 @@ struct ValidationCompteFeuille: View {
         self.valider = valider
         self.fait = fait
         _arrivee = State(initialValue: arrivee)
+        _lotsDuNom = State(initialValue: lotsDuNom)
     }
 
     var body: some View {
@@ -65,14 +69,11 @@ struct ValidationCompteFeuille: View {
             if let arrivee {
                 Section(TextesArrivee.titreFiche) { ReponsesDuCompte(arrivee: arrivee) }
                 if arrivee.lue?.lotsDeSociete.isEmpty == false {
-                    Section {
-                        LotsDeLaSociete(arrivee: arrivee)
-                    } header: {
-                        Text(TextesArrivee.lotsDeSociete)
-                    } footer: {
-                        Text(TextesArrivee.lotsDeSocieteAide)
-                    }
+                    Section(TextesArrivee.lotsDeSociete) { LotsDeLaSociete(arrivee: arrivee) }
                 }
+            }
+            if let lotsDuNom, !lotsDuNom.vide {
+                Section(TextesArrivee.lotsDuNom) { ChoixDesLotsDuNom(lots: lotsDuNom) }
             }
         } barre: {
             BoutonsFeuille(
@@ -81,6 +82,7 @@ struct ValidationCompteFeuille: View {
         }
         .disabled(envoi)
         .task { await arrivee?.lire() }
+        .task { await lotsDuNom?.lire() }
         .onChange(of: arrivee?.lue) { avant, lue in
             withAnimation(.snappy) { nouvelArrivant.suivre(lue, apres: avant) }
         }
@@ -96,7 +98,7 @@ struct ValidationCompteFeuille: View {
         envoi = true
         defer { envoi = false }
         do {
-            fait(try await valider(nouvelArrivant.cochee ? accueil : nil, rattacher))
+            fait(try await valider(nouvelArrivant.cochee ? accueil : nil, lotsDuNom, rattacher))
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }

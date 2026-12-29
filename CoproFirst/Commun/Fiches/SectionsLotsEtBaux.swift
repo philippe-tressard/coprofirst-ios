@@ -9,6 +9,8 @@ struct SectionsLotsEtBaux: View {
     let lots: [LotDeFiche]
     let baux: [BailDeFiche]
     let source: SourceDesFiches
+    /// Ceux que son nom ne suffit pas à lui attribuer : sur la fiche d'un compte actif, lue par le conseil.
+    var aRattacher: LotsDuNomARattacher?
 
     var body: some View {
         SectionDeFiche(
@@ -17,6 +19,7 @@ struct SectionsLotsEtBaux: View {
         ) {
             ForEach(lots) { lot in CarteDuLotLie(lot: lot, source: source) }
         }
+        aRattacher
         // « Ma fiche » seule donne les étages (`avecMesEtages`) : une fiche du conseil n'en montre pas encore.
         PlansDesLots(lots: lots.map { (id: $0.id, nom: $0.nom) })
         SectionBaux(baux: baux, source: source)
