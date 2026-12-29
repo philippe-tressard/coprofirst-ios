@@ -21,9 +21,8 @@ struct CarteDuFil: View {
     /// la vignette des pièces lui laissaient une colonne où « Urgent » devenait « Urgen-t ».
     nonisolated static func empilee(_ taille: DynamicTypeSize) -> Bool { taille.isAccessibilitySize }
 
-    /// Le retrait de la carte, et la largeur du liseré d'une urgence.
+    /// Le retrait de la carte.
     static let marge: CGFloat = 14
-    static let lisere: CGFloat = 4
 
     var body: some View {
         let nature = element.nature
@@ -49,11 +48,7 @@ struct CarteDuFil: View {
             }
         }
         .padding(Self.marge)
-        .padding(.leading, element.lisereRouge ? Self.lisere : 0)
-        .background { palette.surface.allureArchive(element.effacee) }
-        .overlay(alignment: .leading) {
-            if element.lisereRouge { palette.danger.frame(width: Self.lisere) }
-        }
+        .lisereDUrgence(element.lisereRouge, fond: palette.surface.allureArchive(element.effacee))
         .clipShape(.rect(cornerRadius: Mise.rayon, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous).strokeBorder(palette.border, lineWidth: 1)

@@ -62,13 +62,7 @@ struct CarteAffaire: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .padding(.leading, affaire.urgente && !archive ? 4 : 0)
-        .background(palette.surface)
-        .overlay(alignment: .leading) {
-            if affaire.urgente && !archive {
-                palette.danger.frame(width: 4)
-            }
-        }
+        .lisereDUrgence(affaire.urgente && !archive, fond: palette.surface)
         .clipShape(.rect(cornerRadius: Mise.rayon, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Mise.rayon, style: .continuous)

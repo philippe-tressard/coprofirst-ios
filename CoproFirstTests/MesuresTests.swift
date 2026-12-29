@@ -41,6 +41,11 @@ private let propresAIOS: [String: MesurePropre] = [
         raison: "une tuile DANS une carte (vignette de nature, choix d'un état d'avis, encadré) : un cran sous "
             + "`rayon`, que huit vues écrivaient en dur (#347) ; le site n'a qu'un jeton de rayon",
         depuis: "24/11/2026"),
+    "lisereUrgent": MesurePropre(
+        valeur: Mise.lisereUrgent, ecart: nil,
+        raison: "le liseré d'une carte urgente, au Fil et dans Dossiers (arbitrage n° 128 du site) : 8 px au "
+            + "site, `calc(2 * var(--lisere-carte))`, sans jeton généré",
+        depuis: "29/12/2026"),
     "medaillon": MesurePropre(
         valeur: Mise.medaillon, ecart: nil,
         raison: "le logo d'une résidence ou le symbole d'un personnage en tête d'une ligne : trois vues "

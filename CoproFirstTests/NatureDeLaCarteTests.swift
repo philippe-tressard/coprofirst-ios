@@ -179,7 +179,7 @@ private func rougesDansLaCarte(_ element: ElementDuFil) throws -> (lisere: Int, 
     for point in 0..<(largeur * hauteur) {
         let (rouge, vert, bleu) = (Int(points[point * 4]), Int(points[point * 4 + 1]), Int(points[point * 4 + 2]))
         guard rouge > 170, rouge - vert > 100, rouge - bleu > 100 else { continue }
-        if point % largeur < Int(CarteDuFil.lisere) * 2 { lisere += 1 } else { texte += 1 }
+        if point % largeur < Int(Mise.lisereUrgent) * 2 { lisere += 1 } else { texte += 1 }
     }
     return (lisere, texte)
 }

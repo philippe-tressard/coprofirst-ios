@@ -52,7 +52,7 @@ struct EnTeteDeCarteTests {
     }
 
     /// Le retrait de la carte, liseré d'une urgence compris.
-    nonisolated private static let retrait: CGFloat = 36
+    nonisolated private static let retrait: CGFloat = 2 * 16 + Mise.lisereUrgent
 
     @Test(arguments: charges, largeurs)
     private func laLigneLaPlusChargeeNeCoupeRien(charge: Charge, largeur: CGFloat) throws {

@@ -24,7 +24,7 @@ import UIKit
 /// sans même compter le chevron ni les pièces —, « Infiltration » ne tenait plus.
 @Test func empileeChaqueMotTientEnAX5SurUnIPhone() {
     let carte: CGFloat = 375 - 2 * Mise.marge
-    let texte = carte - 2 * CarteDuFil.marge - CarteDuFil.lisere
+    let texte = carte - 2 * CarteDuFil.marge - Mise.lisereUrgent
     for mot in ["Infiltration", "plafond", "parking", "Consultée"] {
         #expect(TexteSansCoupure.largeurDe(mot, en: .accessibility5, style: .headline) <= texte, "\(mot)")
     }
