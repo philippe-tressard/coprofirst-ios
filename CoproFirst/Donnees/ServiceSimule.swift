@@ -19,6 +19,8 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     /// La résidence que sert la découverte (GET /config simulé) : `residence`, ou celle
     /// qu'un argument de lancement a changée (`-logo-residence`, #70).
     var residenceServie = ServiceSimule.residence
+    /// `-demande-suppression` : une demande déposée avant l'effacement immédiat attend (#875).
+    var demandeDeSuppressionDeposee = false
     /// Le marque-page du parcours simulé, effacé à la déconnexion comme par la vraie porte.
     var marques: MarquesPages?
     /// Le délai d'une réponse : assez pour voir le squelette, pas pour attendre.

@@ -17,7 +17,7 @@ extension ServiceSimule: ServiceAffaires {
 
     func referentiels(_ installation: Installation) async throws -> ReferentielsAffaires {
         try FixturesReferentielsAffaires.lus(
-            moderateur: DroitsOnglet(profil: profilSimule).cs, aConfirmer: residenceServie.sert(.aConfirmer))
+            moderateur: DroitsOnglet(profil: profilSimule).cs)
     }
 
     func rechercher(_ terme: String, dans installation: Installation) async throws -> [Int] {
@@ -76,7 +76,7 @@ final class MagasinAffairesSimule: @unchecked Sendable {
 
     /// Les référentiels du serveur simulé : il y lit ce qu'il SERT sur chaque affaire
     /// (`close`, `colonne_kanban`, `categorie_libelle`) — lui seul le calcule, comme le vrai.
-    private static let referentiels = try? FixturesReferentielsAffaires.lus(aConfirmer: true)
+    private static let referentiels = try? FixturesReferentielsAffaires.lus()
 
     static func close(_ statut: String) -> Bool {
         referentiels?.statuts.first { $0.code == statut }?.clos ?? false

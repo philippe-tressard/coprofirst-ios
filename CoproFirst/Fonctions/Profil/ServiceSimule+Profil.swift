@@ -15,7 +15,7 @@ extension ServiceSimule: ServiceProfil {
             fonction: nil, photo: nil, statut: profilSimule.statut ?? "", roles: profilSimule.roles, batimentNom: "A",
             actif: true, creeLe: Date.now.addingTimeInterval(-86_400 * 420),
             derniereConnexion: Date.now.addingTimeInterval(-3_600), preferences: #"{"mon_batiment_mail": true}"#,
-            restreindreAMesBatiments: false, refusTelemetrie: false, nomServi: "Résident EXEMPLE",
+            restreindreAMesBatiments: false, nomServi: "Résident EXEMPLE",
             // Ce que le serveur sert : au conseil et à l'administration seuls (coprofirst#4133).
             regleAutresBatimentsMail: profilSimule.estModerateur == true)
     }
@@ -55,12 +55,12 @@ extension ServiceSimule: ServiceProfil {
         profilSimule.langue = langue?.rawValue ?? ""
     }
 
-    func refuserTelemetrie(_ refus: Bool, anonyme: Bool, dans installation: Installation) async throws {
+    func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(200))
         (profilSimule.refusMesure, profilSimule.mesureADemander) = (refus, false)
         profilSimule.questionMesureAPoser = profilSimule.questionMesureAPoser.map { _ in false }
-        // Comme le serveur : un « Non » sans `anonyme` vient de l'ancien texte, rien ne se compte.
-        profilSimule.mesureMuette = profilSimule.mesureMuette.map { _ in refus && !anonyme }
+        // Comme le serveur : répondre au texte d'aujourd'hui lève le « Non » donné à l'ancien.
+        profilSimule.mesureMuette = profilSimule.mesureMuette.map { _ in false }
         profilSimule.questionMesureReposee = profilSimule.questionMesureReposee.map { _ in false }
     }
 

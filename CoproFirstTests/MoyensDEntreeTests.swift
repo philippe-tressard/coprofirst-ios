@@ -9,7 +9,7 @@ import Testing
 @Suite struct MoyensDEntreeTests {
     private let residence = Installation(
         adresse: URL(string: "https://moyens.test")!, nom: "Résidence", aUnLogo: false,
-        versionContrat: VersionContrat.moyensDEntree.description)
+        versionContrat: VersionContrat.plancher.description)
 
     private var compteRelu: String {
         FixturesCompte.avecPasskey.replacingOccurrences(

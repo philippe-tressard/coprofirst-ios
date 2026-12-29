@@ -17,8 +17,8 @@ final class FichesCSUITests: XCTestCase {
     /// La fiche d'une personne, avec son arrivée déclarée (#837) ; en très grand texte, sa ligne
     /// est sous le bord.
     @MainActor
-    private func ouvrirLaFiche(_ ligne: String, contrat: String? = nil) -> XCUIApplication {
-        let app = ouvrirLesFiches(contrat.map { ["-contrat", $0] } ?? [], jusqua: "fiches.recherche")
+    private func ouvrirLaFiche(_ ligne: String) -> XCUIApplication {
+        let app = ouvrirLesFiches([], jusqua: "fiches.recherche")
         XCTAssertTrue(app.amener(app.elementAcces(ligne), essais: 20), "la ligne de la personne")
         app.toucher(app.elementAcces(ligne), jusqua: app.elementAcces("fiche.titre"))
         return app
@@ -119,7 +119,7 @@ final class FichesCSUITests: XCTestCase {
     /// (#873) Sous les lots d'un compte actif, celui que son nom ne suffit pas à lui attribuer se rattache coché.
     @MainActor
     func testLaFicheRattacheUnLotDuNom() throws {
-        let app = ouvrirLaFiche("fiches.ligne.personne.11", contrat: "4.33.0")
+        let app = ouvrirLaFiche("fiches.ligne.personne.11")
         let lot = app.elementAcces("lots-du-nom.84")
         XCTAssertTrue(app.amener(lot, essais: 20), "le lot à ce nom de famille")
         app.retenir(lot)

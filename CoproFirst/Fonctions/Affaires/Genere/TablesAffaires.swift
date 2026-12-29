@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.60.1 (commit 33959027c64924ad496687ab7982a438f23afe7b), front/src/lib/tickets-categories.ts, kanban.ts, tickets.ts, styles/normes.css.
+// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), front/src/lib/tickets-categories.ts, kanban.ts, tickets.ts, styles/normes.css.
 // swiftlint:disable line_length
 
 import SwiftUI
@@ -51,7 +51,7 @@ enum TablesAffaires {
     /// Des statuts que le filtre « Suivi » réunit sous une option (`GROUPES_SUIVI`).
     static var groupesDeSuivi: [GroupeDeSuivi] {
         [
-            GroupeDeSuivi(code: "en_cours", libelle: Langue.texte("En cours"), statuts: ["en_ag", "en_cours", "chez_prestataire", "a_confirmer"]),
+            GroupeDeSuivi(code: "en_cours", libelle: Langue.texte("En cours"), statuts: ["en_ag", "en_cours", "chez_prestataire"]),
         ]
     }
     /// La catégorie d'une actualité (`CATEGORIE_ACTUALITE`).

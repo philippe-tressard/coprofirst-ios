@@ -8,16 +8,16 @@ import Testing
 
 @testable import CoproFirst
 
-// Le stand-by d'un dossier (coprofirst#4298, #879) : servi et envoyé au-dessus du plancher. La règle d'envoi
+// Le stand-by d'un dossier (coprofirst#4298, #879). La règle d'envoi
 // est celle du site (`champsStandBy`), le droit celui que le serveur sert, la date un jour de Paris.
 
 private let demain = FormatsDuSite.jourISO(PauseDeSuite.premierJour())
 private let lointain = "2199-01-15"
 
-private func residence(_ contrat: VersionContrat = .standBy) -> Installation {
+private func residence() -> Installation {
     Installation(
         adresse: URL(string: "https://standby.test")!, nom: "Résidence", aUnLogo: false,
-        versionContrat: contrat.description)
+        versionContrat: VersionContrat.plancher.description)
 }
 
 private func dossier(standBy: String? = nil) throws -> DetailAffaire {
@@ -29,7 +29,7 @@ private func dossier(standBy: String? = nil) throws -> DetailAffaire {
 /// La saisie d'une Suite sur un dossier en stand-by jusqu'à `standBy`, comme la feuille l'ouvre.
 private func saisie(standBy: String? = nil) throws -> SaisieSuite {
     let affaire = try dossier(standBy: standBy)
-    return SaisieSuite(affaire: affaire, pause: try #require(.offerte(pour: affaire, dans: residence())))
+    return SaisieSuite(affaire: affaire, pause: try #require(.offerte(pour: affaire)))
 }
 
 /// Le corps JSON que la Suite envoie, par le vrai service.
@@ -113,10 +113,9 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
 }
 
 @Suite struct OffreDuStandByTests {
-    @Test func laCaseSOffreAuConseilDerriereSaPorte() throws {
+    @Test func laCaseSOffreAuConseil() throws {
         let affaire = try dossier()
-        #expect(PauseDeSuite.offerte(pour: affaire, dans: residence()) != nil)
-        #expect(PauseDeSuite.offerte(pour: affaire, dans: residence(.plancher)) == nil, "installation antérieure")
+        #expect(PauseDeSuite.offerte(pour: affaire) != nil)
     }
 
     /// L'auteur résident peut changer l'état de son dossier (`peut_changer_etat`) : cela n'ouvre pas la case.
@@ -126,7 +125,7 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
         affaire.referentiels = ReferentielsAffaires(
             colonnes: servis.colonnes, statuts: servis.statuts, categories: servis.categories.filter { !$0.reservee })
         #expect(affaire.droits.changerEtat)
-        #expect(PauseDeSuite.offerte(pour: affaire, dans: residence()) == nil)
+        #expect(PauseDeSuite.offerte(pour: affaire) == nil)
     }
 
     /// Le premier jour offert est demain À PARIS, même quand l'appareil ou UTC sont encore la veille.
@@ -151,7 +150,7 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
     @Test func laFicheLitLeJourServi() async throws {
         #expect(try await detail(#", "stand_by_reprise": "2199-01-15""#).standByReprise == lointain)
         #expect(try await detail(#", "stand_by_reprise": null"#).standByReprise == nil)
-        #expect(try await detail("").standByReprise == nil, "installation antérieure")
+        #expect(try await detail("").standByReprise == nil, "champ absent")
         #expect(try await detail(#", "stand_by_reprise": 7"#).standByReprise == nil, "illisible : lui seul s'éteint")
     }
 
@@ -185,7 +184,7 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
 
     private func ajouter(_ regler: (inout SaisieSuite) -> Void) async throws -> DetailAffaire {
         let affaire = try service.detailSimule(41)
-        var saisie = SaisieSuite(affaire: affaire, pause: .offerte(pour: affaire, dans: residence()))
+        var saisie = SaisieSuite(affaire: affaire, pause: .offerte(pour: affaire))
         regler(&saisie)
         try await service.ajouterSuite(saisie, a: 41, dans: residence())
         return try service.detailSimule(41)

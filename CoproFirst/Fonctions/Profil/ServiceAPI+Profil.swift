@@ -59,13 +59,11 @@ extension ServiceAPI: ServiceProfil {
         try await modifier(.init(langue: langue?.rawValue ?? ""), installation)
     }
 
-    func refuserTelemetrie(_ refus: Bool, anonyme: Bool, dans installation: Installation) async throws {
-        // Au-dessus du plancher : `anonyme` ne part qu'avec le texte qui l'annonce.
-        let sortie = try await CorpsEnvoye.completer(avec: anonyme ? ["anonyme": true] : [:]) {
-            try await appeler {
-                try await client(installation.adresse).patchAuthMeOptOutTelemetrie(
-                    body: .json(.init(optOutTelemetrie: refus)))
-            }
+    func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws {
+        // `anonyme` : le texte affiché dit « vos visites sont comptées sans votre nom » (#871).
+        let sortie = try await appeler {
+            try await client(installation.adresse).patchAuthMeOptOutTelemetrie(
+                body: .json(.init(anonyme: true, optOutTelemetrie: refus)))
         }
         switch sortie {
         case .noContent: return
@@ -181,7 +179,7 @@ extension Compte {
             roles: (moi.roles ?? [moi.role.brute]), batimentNom: moi.batimentNom, actif: moi.actif,
             creeLe: moi.creeLe, derniereConnexion: moi.derniereConnexion, preferences: moi.preferencesNotifications,
             restreindreAMesBatiments: moi.restreindreAMesBatiments ?? false,
-            refusTelemetrie: moi.optOutTelemetrie ?? false, nomServi: moi.nomAffiche,
+            nomServi: moi.nomAffiche,
             regleAutresBatimentsMail: relu?.regleAutresBatimentsMail?.valeur)
     }
 

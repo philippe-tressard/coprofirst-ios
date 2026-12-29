@@ -27,10 +27,10 @@ struct PauseDeSuite: Hashable, Sendable {
         return calendrier.date(byAdding: .day, value: 1, to: aujourdhui) ?? aujourdhui
     }
 
-    /// Offerte par une installation qui la connaît, au conseil syndical — lu de ce que le serveur lui permet,
+    /// Offerte au conseil syndical — lu de ce que le serveur lui permet,
     /// jamais de son profil —, hors d'une actualité ; `nil` sinon.
-    static func offerte(pour affaire: DetailAffaire, dans installation: Installation) -> PauseDeSuite? {
-        guard installation.sert(.standBy), affaire.droits.changerEtat, affaire.referentiels.poseLesReservees,
+    static func offerte(pour affaire: DetailAffaire) -> PauseDeSuite? {
+        guard affaire.droits.changerEtat, affaire.referentiels.poseLesReservees,
             !affaire.estActualite
         else { return nil }
         return PauseDeSuite(actuelle: affaire.standByReprise)
@@ -40,8 +40,7 @@ struct PauseDeSuite: Hashable, Sendable {
     var jour: String { FormatsDuSite.jourISO(reprise) }
 }
 
-/// Ce qu'une Suite envoie de la pause : posée jusqu'à un jour, ou levée. Des champs que le type généré ne
-/// connaît pas (`ChampsDeSuite`, clés `stand_by` et `stand_by_reprise`).
+/// Ce qu'une Suite envoie de la pause : posée jusqu'à un jour, ou levée (`stand_by`, `stand_by_reprise`).
 struct PauseEnvoyee: Hashable, Sendable {
     let standBy: Bool
     var standByReprise: String?

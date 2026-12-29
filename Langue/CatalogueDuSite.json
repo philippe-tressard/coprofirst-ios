@@ -1,5 +1,5 @@
 {
- "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN (de v4.68.0, au-dessus du plancher), tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
+ "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN, tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
  "catalogue": {
   "(dès le {date})": "(from {date})",
   "(facultatif, sauf pour « Mauvais »)": "(optional, except for “Poor”)",
@@ -4954,6 +4954,7 @@
   "🟡 En cours": "🟡 In progress",
   "🟢 Résolu": "🟢 Resolved",
   "🟣 À l’AG": "🟣 At the general meeting",
+  "🟤 À confirmer": "🟤 To be confirmed",
   "🧰 Entretien": "🧰 Maintenance",
   "🫙 Électroménager": "🫙 Appliances"
  }

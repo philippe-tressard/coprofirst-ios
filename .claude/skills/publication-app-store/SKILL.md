@@ -238,7 +238,7 @@ et les notes de revue qui les annoncent (#809) ne se collent qu'après une réce
 sur un iPhone, et aucune version qui les affiche ne part chez Apple avant que la page de
 confidentialité du site le dise, acceptée par Philippe et en ligne (coprofirst-site#329) ; le geste de suppression n'a été joué que sur l'API simulée ;
 jusqu'à la 1.5, la suppression est une **demande** traitée par l'administration (arbitrage du 12/11/2026) ;
-la version d'après efface aussitôt (#875), là où la résidence sert le contrat 4.39.0.
+la version d'après efface aussitôt (#875, plancher depuis #727).
 
 ## Avant CHAQUE soumission : la commande de contrôle (#205)
 

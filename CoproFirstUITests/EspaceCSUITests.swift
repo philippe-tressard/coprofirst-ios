@@ -73,7 +73,7 @@ final class EspaceCSUITests: XCTestCase {
     /// d'autre porte ce nom. Un aidant, sans question d'arrivée, les a aussi.
     @MainActor
     func testLeConseilConfirmeLesLotsDuNom() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.33.0"])
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
         app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)

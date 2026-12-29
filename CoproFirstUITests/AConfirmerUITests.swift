@@ -70,7 +70,7 @@ final class AConfirmerUITests: XCTestCase {
 
     @MainActor
     func testUnDossierAConfirmerSeClotAvecSaDate() throws {
-        let app = ouvrirLeDossier(["-contrat", "4.41.0"])
+        let app = ouvrirLeDossier([])
         choisir("À confirmer", dans: app)
         XCTAssertFalse(app.elementAcces("suite.fin").sonde(), "rien à dater : il ne se clôt pas")
         LancementCaptures.capturer("aconfirmer-1-la-suite")

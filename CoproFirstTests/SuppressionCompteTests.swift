@@ -18,25 +18,18 @@ struct SuppressionCompteTests {
     @Test func lEtatServiEstLuTelQuel() throws {
         let etat = try FixturesSuppressionCompte.etatLu()
         #expect(etat.demande == nil)
-        #expect(etat.delaiJours == 30)
-        #expect(etat.consequences.count == 5)
-        // La dernière phrase vient de `consequences`, composée côté serveur du même délai que
-        // `delai_annonce_jours` (#407) : les deux ne se contredisent pas.
-        let delai = try #require(etat.delaiJours)
-        #expect(etat.consequences.last?.contains("sous \(delai) jours") == true)
+        #expect(etat.consequences.first == "La suppression est prise en compte immédiatement, sans retour arrière.")
+        #expect(etat.raisons.map(\.code) == ["vente", "depart_locataire", "autre"])
         // Les continuations de ligne du JSON simulé ne laissent ni double espace ni retour.
         #expect(etat.consequences.allSatisfy { !$0.contains("  ") && !$0.contains("\n") })
     }
 
-    @Test func demanderPuisRetirer() async throws {
+    /// Une demande déposée avant l'effacement immédiat se retire encore.
+    @Test func uneDemandeDeposeeSeRetire() async throws {
         let service = ServiceSimule()
+        service.demandeDeSuppressionDeposee = true
         let ici = ServiceSimule.residence
-        let demande = try await service.demanderSuppression(.init(motDePasse: "secret"), dans: ici)
-        #expect(demande.ouverte)
-        #expect(try await service.etatSuppression(ici).demande == demande)
-        await #expect(throws: ErreurService.self) {
-            _ = try await service.demanderSuppression(.init(motDePasse: "secret"), dans: ici)
-        }
+        #expect(try await service.etatSuppression(ici).demande?.ouverte == true)
         try await service.retirerDemandeSuppression(ici)
         #expect(try await service.etatSuppression(ici).demande == nil)
     }

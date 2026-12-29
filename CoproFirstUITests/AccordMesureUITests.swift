@@ -99,7 +99,7 @@ final class AccordMesureUITests: XCTestCase {
     /// Qui avait dit « Non » avant : la question revient, peut attendre, et dit ce qui change (coprofirst#4287).
     @MainActor
     func testLaQuestionReposeeSeDitEtPeutAttendre() throws {
-        let app = lancer("-mesure-reposee", "-contrat", "4.38.0")
+        let app = lancer("-mesure-reposee")
         XCTAssertTrue(app.elementAcces("mesure.reposee").apparait())
         XCTAssertFalse(app.elementAcces("mesure.non").isSelected)
         let plusTard = app.elementAcces("mesure.plusTard")
@@ -111,7 +111,7 @@ final class AccordMesureUITests: XCTestCase {
     @MainActor
     func testAvecPlusTardLesReponsesRestentALEcranAuPlusGrandTexte() throws {
         let app = lancer(
-            "-mesure-a-demander", "-mesure-anonyme", "-contrat", "4.38.0",
+            "-mesure-a-demander",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
         let oui = app.elementAcces("mesure.oui")
         XCTAssertTrue(oui.apparait())

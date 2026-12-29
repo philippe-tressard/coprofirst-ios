@@ -28,9 +28,9 @@ struct FinDeSuite: Hashable, Sendable {
         self.closent = closent
     }
 
-    /// Offerte à qui peut changer l'état d'un dossier à confirmer, par une installation qui la connaît.
-    static func offerte(pour affaire: DetailAffaire, dans installation: Installation) -> FinDeSuite? {
-        guard installation.sert(.aConfirmer), affaire.droits.changerEtat, affaire.statut == aConfirmer else {
+    /// Offerte à qui peut changer l'état d'un dossier à confirmer.
+    static func offerte(pour affaire: DetailAffaire) -> FinDeSuite? {
+        guard affaire.droits.changerEtat, affaire.statut == aConfirmer else {
             return nil
         }
         return FinDeSuite(

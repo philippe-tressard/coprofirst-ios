@@ -44,7 +44,7 @@ extension LotsDuNom {
     }
 }
 
-/// Au-dessus du plancher (contrat 4.33.0) : un écran ne l'appelle que par `Installation.lotsDuNom(par:)`.
+/// Les lots que le nom ne suffit pas à attribuer (coprofirst#4231, #873).
 protocol ServiceLotsDuNom: Sendable {
     /// GET /admin/utilisateurs/{id}/lots-du-nom.
     func lotsDuNom(duCompte compte: Int, dans installation: Installation) async throws -> LotsDuNom
@@ -52,13 +52,6 @@ protocol ServiceLotsDuNom: Sendable {
     func confirmer(
         lotsDuNom lignes: [Int], duCompte compte: Int, dans installation: Installation
     ) async throws -> LotsDuNom
-}
-
-extension Installation {
-    /// Le service des lots à confirmer, si la session le réalise ET que la résidence le sert.
-    func lotsDuNom(par service: any Sendable) -> (any ServiceLotsDuNom)? {
-        sert(.lotsDuNom) ? service as? any ServiceLotsDuNom : nil
-    }
 }
 
 extension ServiceAPI: ServiceLotsDuNom {

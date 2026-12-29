@@ -5,8 +5,7 @@ import SwiftUI
 
 /// Les textes de la question de la mesure d'audience, au mot près ceux du site (`AccordMesure.svelte`,
 /// `QuestionMesure.svelte`, `TelemetrieRGPD.svelte`, coprofirst 4.65.0) ; l'anglais est le sien. Ne rien
-/// reformuler sans accord. `anonyme` : la résidence compte un « Non » sans le nom (#871) ; ailleurs, les
-/// textes d'avant, qui disent ce qu'elle fait — à retirer quand le plancher atteint 4.65.0.
+/// reformuler sans accord. Un « Non » se compte sans le nom (#871).
 enum TextesMesure {
     static var titre: String { Langue.texte("Mesure d’audience") }
 
@@ -19,18 +18,12 @@ enum TextesMesure {
             """)
     }
 
-    static func suites(anonyme: Bool) -> String {
-        anonyme
-            ? Langue.texte(
-                """
-                Si vous répondez « Non », vos visites sont seulement comptées, sans votre nom, et ce qui était \
-                rattaché à votre compte est effacé. Vous pouvez changer d’avis dans votre profil.
-                """)
-            : Langue.texte(
-                """
-                Si vous répondez « Non », plus rien n’est mesuré et ce qui était rattaché à votre compte est effacé. \
-                Rien d’autre ne change sur le site. Vous pouvez changer d’avis à tout moment dans votre profil.
-                """)
+    static var suites: String {
+        Langue.texte(
+            """
+            Si vous répondez « Non », vos visites sont seulement comptées, sans votre nom, et ce qui était \
+            rattaché à votre compte est effacé. Vous pouvez changer d’avis dans votre profil.
+            """)
     }
 
     /// À quoi sert un « Oui » (coprofirst#4255) : dit, sans presser.
@@ -42,18 +35,12 @@ enum TextesMesure {
             """)
     }
 
-    static func note(anonyme: Bool) -> String {
-        anonyme
-            ? Langue.texte(
-                """
-                Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec \
-                votre compte.
-                """)
-            : Langue.texte(
-                """
-                Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec \
-                votre compte, sauf si vous refusez : plus rien n'est alors envoyé tant que vous êtes connecté.
-                """)
+    static var note: String {
+        Langue.texte(
+            """
+            Les erreurs, les durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec \
+            votre compte.
+            """)
     }
 
     /// Au-dessus des réponses, à qui avait répondu avant que « Non » change de sens.
@@ -68,32 +55,25 @@ enum TextesMesure {
     static var plusTard: String { Langue.texte("Plus tard") }
     static var echec: String { Langue.texte("Erreur lors de la mise à jour.") }
     static var votreReponse: String { Langue.texte("Votre réponse") }
-    static func oui(anonyme: Bool) -> String {
-        anonyme ? Langue.texte("Oui, avec mon nom") : Langue.texte("Oui, j’accepte")
-    }
+    static var oui: String { Langue.texte("Oui, avec mon nom") }
+    static var non: String { Langue.texte("Non, anonyme") }
 
-    static func non(anonyme: Bool) -> String {
-        anonyme ? Langue.texte("Non, anonyme") : Langue.texte("Non, je refuse")
-    }
-
-    static func enregistree(_ accepte: Bool, anonyme: Bool) -> String {
-        if accepte { return Langue.texte("Votre accord est enregistré.") }
-        return anonyme
-            ? Langue.texte(
+    static func enregistree(_ accepte: Bool) -> String {
+        accepte
+            ? Langue.texte("Votre accord est enregistré.")
+            : Langue.texte(
                 "C’est noté : vos visites sont comptées sans votre nom, et vos données de navigation sont effacées.")
-            : Langue.texte("Votre refus est enregistré, et vos données de navigation sont effacées.")
     }
 }
 
 /// Ce que la question dit : la même à l'ouverture et au Profil.
 struct TexteAccordMesure: View {
-    @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(TextesMesure.question).accessibilityIdentifier("mesure.question")
-            Text(TextesMesure.suites(anonyme: parcours.mesureAnonyme))
+            Text(TextesMesure.suites)
             Text(TextesMesure.aide).accessibilityIdentifier("mesure.aide")
         }
         .foregroundStyle(palette.text)
@@ -116,8 +96,8 @@ struct ReponsesMesureView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(spacing: 8) {
-                reponse(true, TextesMesure.oui(anonyme: parcours.mesureAnonyme), "mesure.oui")
-                reponse(false, TextesMesure.non(anonyme: parcours.mesureAnonyme), "mesure.non")
+                reponse(true, TextesMesure.oui, "mesure.oui")
+                reponse(false, TextesMesure.non, "mesure.non")
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(TextesMesure.votreReponse)
@@ -167,10 +147,9 @@ struct ReponsesMesureView: View {
         envoi = true
         defer { envoi = false }
         erreur = nil
-        let anonyme = parcours.mesureAnonyme
         do {
             try await parcours.repondreMesure(accepte, dans: installation)
-            repondu(TextesMesure.enregistree(accepte, anonyme: anonyme))
+            repondu(TextesMesure.enregistree(accepte))
         } catch {
             erreur = ErreurService.phrase(error, sinon: TextesMesure.echec)
         }
@@ -233,8 +212,7 @@ private struct QuestionMesure: ViewModifier {
                         ReponsesMesureView(
                             installation: installation,
                             repondu: { if partie { avis.dire($0) } else { avis.direApresFermeture($0) } },
-                            plusTard: installation.sert(.questionPlusTard)
-                                ? { parcours.reporterQuestionMesure(installation) } : nil)
+                            plusTard: { parcours.reporterQuestionMesure(installation) })
                             .padding(Mise.marge)
                             .largeurDeLecture()
                             .background(palette.bg)

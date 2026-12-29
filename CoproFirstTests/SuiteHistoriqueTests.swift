@@ -202,8 +202,10 @@ struct SuiteHistoriqueTests {
             try cles(CorrectionSuite(suivi: .init(type: "etat", statut: "résolu")))
                 == ["type": "etat", "nouveau_statut": "résolu"])
         #expect(try cles(CorrectionSuite(suivi: .init(type: "commentaire", statut: nil))) == ["type": "commentaire"])
-        // Un état que le type généré ne connaît pas part à côté (`ChampsDeSuite`, `AConfirmerTests`).
-        #expect(try cles(CorrectionSuite(suivi: .init(type: "etat", statut: "a_confirmer"))) == ["type": "etat"])
+        // « À confirmer » part comme les autres états.
+        #expect(
+            try cles(CorrectionSuite(suivi: .init(type: "etat", statut: "a_confirmer")))
+                == ["type": "etat", "nouveau_statut": "a_confirmer"])
     }
 
     // MARK: - L'API simulée sert et applique comme le serveur

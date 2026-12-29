@@ -5,8 +5,8 @@ import ClientAPI
 import Foundation
 
 /// Ma demande de suppression de compte (`DemandeSuppressionRead`, coprofirst#2699).
-/// Sous le contrat 4.39.0, la personne DEMANDE et l'administration de la résidence traite (12/11/2026) ; depuis, le
-/// serveur efface aussitôt le compte de qui l'annonce (coprofirst#4291, #875).
+/// Le serveur efface aussitôt le compte de qui l'annonce (coprofirst#4291, #875) ; une demande déposée avant,
+/// que l'administration traite, se lit et se retire encore.
 struct DemandeSuppressionCompte: Hashable, Sendable {
     let id: Int
     /// `ouverte`, `traitee`, `retiree`.
@@ -23,12 +23,8 @@ struct DemandeSuppressionCompte: Hashable, Sendable {
 /// ce qui sera effacé — SERVIS : le site et l'app lisent le même texte (#166).
 struct EtatSuppressionCompte: Hashable, Sendable {
     var demande: DemandeSuppressionCompte?
-    let delaiJours: Int?
     /// Ce qui est effacé et ce qui reste, phrase par phrase.
     let consequences: [String]
-    /// L'installation efface aussitôt. Décidé UNE fois, à la lecture, et renvoyé tel quel avec la saisie : ce qui
-    /// part est ce que l'écran a dit.
-    var immediat = false
     /// Les raisons proposées, facultatives, dans la langue du lecteur.
     var raisons: [RaisonDeSuppression] = []
 }
@@ -44,7 +40,6 @@ struct SaisieSuppression: Hashable, Sendable {
     var motif = ""
     /// Le code d'une raison servie ; `nil`, non précisée.
     var raison: String?
-    var immediat = false
 }
 
 /// Ce que le serveur en a fait.
@@ -68,7 +63,6 @@ enum IssueSuppression: Hashable, Sendable {
 }
 
 /// Ce que le geste « Supprimer mon compte » du Profil demande à une installation (#166).
-/// Les trois routes sont au plancher ; l'effacement immédiat est derrière sa porte (`.suppressionImmediate`).
 protocol ServiceSuppressionCompte: Sendable {
     func etatSuppression(_ installation: Installation) async throws -> EtatSuppressionCompte
     /// POST : le mot de passe confirme ; « Mot de passe incorrect. » et « déjà en cours » sont
@@ -103,13 +97,12 @@ extension DemandeSuppressionCompte {
 }
 
 extension EtatSuppressionCompte {
-    init(_ lu: Components.Schemas.EtatDemandeSuppression, immediat: Bool) {
+    init(_ lu: Components.Schemas.EtatDemandeSuppression) {
         let demande = lu.demande.map(DemandeSuppressionCompte.init)
         self.init(
-            demande: demande.flatMap { $0.ouverte || $0.inconnue ? $0 : nil }, delaiJours: lu.delaiAnnonceJours,
-            consequences: lu.consequences, immediat: immediat,
+            demande: demande.flatMap { $0.ouverte || $0.inconnue ? $0 : nil }, consequences: lu.consequences,
             // Une raison que l'app ne connaît pas ne saurait pas repartir : elle ne se propose pas.
-            raisons: (immediat ? lu.raisons ?? [] : []).filter { $0.code.value1 != nil }
+            raisons: (lu.raisons ?? []).filter { $0.code.value1 != nil }
                 .map { .init(code: $0.code.brute, libelle: $0.libelle) })
     }
 }

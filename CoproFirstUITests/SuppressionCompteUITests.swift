@@ -3,9 +3,9 @@
 
 import XCTest
 
-/// « Supprimer mon compte » (#166) : ce que la revue d'Apple joue (règle 5.1.1 v) — la
-/// demande depuis le Profil, le mot de passe exigé, la demande retirable. Sur l'API
-/// simulée : « refuse » comme mot de passe est refusé, comme le fait le serveur.
+/// « Supprimer mon compte » (#166) : ce que la revue d'Apple joue (règle 5.1.1 v) — l'effacement depuis le
+/// Profil, le mot de passe exigé ; une demande déposée avant reste retirable. Sur l'API simulée : « dernier »
+/// comme mot de passe est refusé, comme le serveur refuse le dernier administrateur.
 final class SuppressionCompteUITests: XCTestCase {
     @MainActor
     private func ouvrirLeProfil(_ arguments: [String] = []) -> XCUIApplication {
@@ -14,65 +14,25 @@ final class SuppressionCompteUITests: XCTestCase {
         return app
     }
 
+    /// Une demande déposée avant l'effacement immédiat : elle attend, et se retire.
     @MainActor
-    func testLaDemandeSeFaitAvecLeMotDePasseEtSeRetire() throws {
-        let app = ouvrirLeProfil()
-        let demander = app.elementAcces("profil.suppression.demander")
-        XCTAssertTrue(app.amenerAuBout(demander), "le geste, sous « Vos droits »")
-        LancementCaptures.capturer("suppression-1-invitation")
-        // La feuille s'ouvre JUSQU'À son titre : sous charge, le toucher se perdait et la
-        // feuille ne montait pas (main b247512, lot 3, #282).
-        app.toucher(demander, jusqua: app.navigationBars["Supprimer mon compte"], essais: 40)
-
-        // La feuille dit ce qui sera effacé (phrases servies) avant de demander quoi que ce soit.
-        let motDePasse = app.elementAcces("suppression.motDePasse")
-        // Aux grandes tailles, la feuille défile : les phrases d'abord, le champ plus bas.
-        let perte = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Ancien résident"))
-            .firstMatch
-        XCTAssertTrue(
-            app.amener(perte, essais: 40, pourLire: true),
-            "ce que la personne perd et ce qui reste, dit avant de confirmer")
-        LancementCaptures.capturer("suppression-2a-ce-qui-reste")
-        XCTAssertTrue(app.amener(motDePasse, essais: 40), "la confirmation demande le mot de passe")
-        let confirmer = app.elementAcces("suppression.confirmer")
-        XCTAssertTrue(
-            app.descendants(matching: .any)
-                .matching(NSPredicate(format: "identifier == %@ AND isEnabled == false", "suppression.confirmer"))
-                .firstMatch.sonde(),
-            "sans mot de passe, « Confirmer » reste fermé")
-        LancementCaptures.capturer("suppression-2-confirmation")
-
-        // Un mot de passe refusé par le serveur : la phrase du serveur, la feuille reste.
-        app.saisir("refuse", dans: motDePasse, essais: 40)
-        // « Confirmer », bouton de la barre de la feuille : `toucher` attend qu'il soit
-        // touchable avant tout défilement — en faire défiler la feuille la fermait (#232, #217).
-        app.toucher(confirmer)
-        let refus = app.staticTexts["Mot de passe incorrect."].firstMatch
-        XCTAssertTrue(app.amener(refus, essais: 20, pourLire: true), "le refus du serveur, en toutes lettres")
-        LancementCaptures.capturer("suppression-3-refus")
-
-        // Le bon mot de passe : la demande part, la feuille se ferme.
-        // Efface « refuse » touche par touche : le menu « Tout sélectionner » dépend de la langue.
-        let effacer = String(repeating: XCUIKeyboardKey.delete.rawValue, count: "refuse".count)
-        app.saisir(effacer, dans: motDePasse, essais: 40)
-        app.saisirAuFocus("secret", dans: motDePasse)
-        app.toucher(confirmer)
+    func testUneDemandeDeposeeSeRetire() throws {
+        let app = ouvrirLeProfil(["-demande-suppression"])
         let retirer = app.elementAcces("profil.suppression.retirer")
-        XCTAssertTrue(retirer.apparait(), "la demande est envoyée : on peut la retirer")
+        XCTAssertTrue(app.amenerAuBout(retirer), "le geste, sous « Vos droits »")
         XCTAssertFalse(app.elementAcces("profil.suppression.demander").exists)
-        LancementCaptures.capturer("suppression-4-demande-envoyee")
+        LancementCaptures.capturer("suppression-1-demande-envoyee")
 
-        // Retirée : le compte est conservé, le geste revient.
         app.toucher(retirer)
         XCTAssertTrue(app.elementAcces("profil.suppression.demander").apparait(), "demande retirée")
     }
 
     // MARK: - L'effacement immédiat (#875)
 
-    /// Là où la résidence efface aussitôt : la feuille ouverte sur ses phrases, le geste fermé.
+    /// La feuille ouverte sur ses phrases, le geste fermé.
     @MainActor
     private func ouvrirLaSuppression(_ arguments: [String] = []) -> XCUIApplication {
-        let app = ouvrirLeProfil(["-contrat", "4.39.0"] + arguments)
+        let app = ouvrirLeProfil(arguments)
         let supprimer = app.elementAcces("profil.suppression.demander")
         XCTAssertTrue(app.amenerAuBout(supprimer), "le geste, sous « Vos droits »")
         XCTAssertTrue(
@@ -100,6 +60,12 @@ final class SuppressionCompteUITests: XCTestCase {
     @MainActor
     func testLeCompteSEffaceEtLAppRevientALaConnexion() throws {
         let app = ouvrirLaSuppression()
+        // La feuille dit ce qui sera effacé (phrases servies) avant de demander quoi que ce soit.
+        let perte = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Ancien résident"))
+            .firstMatch
+        XCTAssertTrue(
+            app.amener(perte, essais: 40, pourLire: true),
+            "ce que la personne perd et ce qui reste, dit avant de confirmer")
         let raison = app.elementAcces("suppression.raison")
         XCTAssertTrue(app.amener(raison, essais: 40), "une raison se propose")
         let depart = app.descendants(matching: .any)["Départ du locataire"].firstMatch

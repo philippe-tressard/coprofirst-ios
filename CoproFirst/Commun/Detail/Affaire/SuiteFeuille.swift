@@ -38,8 +38,8 @@ struct SuiteFeuille: View {
         _saisie = State(
             initialValue: corrigee.map { SaisieSuite(corrigeant: $0, de: affaire) }
                 ?? SaisieSuite(
-                    affaire: affaire, pause: .offerte(pour: affaire, dans: installation),
-                    fin: .offerte(pour: affaire, dans: installation)))
+                    affaire: affaire, pause: .offerte(pour: affaire),
+                    fin: .offerte(pour: affaire)))
     }
 
     var body: some View {

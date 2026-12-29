@@ -8,22 +8,18 @@ import Testing
 
 @testable import CoproFirst
 
-// « À confirmer » (coprofirst#4298, #881) : proposé quand le serveur le sert `a_proposer`, envoyé au-dessus du
-// plancher ; la clôture qui en sort porte sa date de fin, à la règle du site (`champDateFin`).
+// « À confirmer » (coprofirst#4298, #881) : proposé quand le serveur le sert `a_proposer` ; la clôture qui en sort
+// porte sa date de fin, à la règle du site (`champDateFin`).
 
 private let maintenant = FormatsDuSite.lire("2027-01-10T11:00:00Z") ?? .now
 
-private func residence(_ contrat: VersionContrat = .aConfirmer) -> Installation {
+private func residence() -> Installation {
     Installation(
         adresse: URL(string: "https://aconfirmer.test")!, nom: "Résidence", aUnLogo: false,
-        versionContrat: contrat.description)
+        versionContrat: VersionContrat.plancher.description)
 }
 
-private func simule(_ contrat: VersionContrat = .aConfirmer) -> ServiceSimule {
-    let service = ServiceSimule(delai: .zero)
-    service.residenceServie.versionContrat = contrat.description
-    return service
-}
+private func simule() -> ServiceSimule { ServiceSimule(delai: .zero) }
 
 /// Le dossier 41 dans l'état donné, ouvert le 2 janvier 2027 ; mis à confirmer le 5, sauf `ne`.
 private func dossier(_ statut: String = "a_confirmer", ne: Bool = false) throws -> DetailAffaire {
@@ -65,13 +61,10 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
 @Suite struct OffreDAConfirmerTests {
     /// `a_proposer` fait foi quand il est servi ; sinon `proposable`, comme avant.
     @Test func lEtatSePropose() throws {
-        let servis = try FixturesReferentielsAffaires.lus(aConfirmer: true)
+        let servis = try FixturesReferentielsAffaires.lus()
         #expect(servis.proposables.map(\.code)
             == ["ouvert", "en_ag", "en_cours", "chez_prestataire", "a_confirmer", "résolu", "annulé"])
         #expect(servis.statut(pourColonne: "cs")?.code == "ouvert", "le Kanban pose toujours « Ouvert »")
-        let avant = try FixturesReferentielsAffaires.lus()
-        #expect(!avant.statuts.contains { $0.code == "a_confirmer" })
-        #expect(avant.proposables.count == 6)
     }
 
     /// Par le vrai service : le champ se relit dans le corps servi.
@@ -91,13 +84,13 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
         #expect(try await !lus(illisible).proposables.contains { $0.code == "a_confirmer" }, "illisible : fermé")
     }
 
-    /// Le filtre Suivi range l'état sous « En cours », comme le site.
-    @Test func leFiltreLeRangeEnCours() throws {
+    /// Le filtre Suivi range l'état à part, comme le site (coprofirst#4320, #727).
+    @Test func leFiltreLeRangeAPart() throws {
         var affaire = try #require(Apercu.affaires.first { $0.statut == "ouvert" })
         affaire.statut = "a_confirmer"
         let options = OptionDeSuivi.presentes(
-            dans: [affaire], servis: try FixturesReferentielsAffaires.lus(aConfirmer: true).statuts)
-        #expect(options.map(\.code) == ["en_cours"])
+            dans: [affaire], servis: try FixturesReferentielsAffaires.lus().statuts)
+        #expect(options.map(\.code) == ["a_confirmer"])
         #expect(StatutsAffaire.pastilles["a_confirmer"] == "badge-yellow")
     }
 }
@@ -119,10 +112,10 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
         #expect(envoye["contenu"] != nil)
     }
 
-    /// L'état et la pause partent ensemble : un seul ajout au corps généré.
+    /// L'état et la pause partent ensemble.
     @Test func laPauseGardeeLAccompagne() async throws {
         let affaire = try dossier("en_cours")
-        var saisie = SaisieSuite(affaire: affaire, pause: .offerte(pour: affaire, dans: residence()))
+        var saisie = SaisieSuite(affaire: affaire, pause: .offerte(pour: affaire))
         saisie.statut = "a_confirmer"
         saisie.pause?.cochee = true
         saisie.contenu = "On attend le passage."
@@ -148,12 +141,11 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
 
 @Suite struct DateDeFinTests {
     @Test func elleNeSOffreQuEnSortantDAConfirmer() throws {
-        #expect(FinDeSuite.offerte(pour: try dossier(), dans: residence()) != nil)
-        #expect(FinDeSuite.offerte(pour: try dossier("en_cours"), dans: residence()) == nil)
-        #expect(FinDeSuite.offerte(pour: try dossier(), dans: residence(.standBy)) == nil, "installation antérieure")
+        #expect(FinDeSuite.offerte(pour: try dossier()) != nil)
+        #expect(FinDeSuite.offerte(pour: try dossier("en_cours")) == nil)
         var lecteur = try dossier()
         lecteur.droits.changerEtat = false
-        #expect(FinDeSuite.offerte(pour: lecteur, dans: residence()) == nil)
+        #expect(FinDeSuite.offerte(pour: lecteur) == nil)
     }
 
     @Test func elleNeSeMontreQueSousUnEtatQuiClot() throws {
@@ -214,7 +206,7 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
         let mise = FormatsDuSite.lire("2027-01-05T15:00:00Z")
         #expect(try await lue(#", "a_confirmer_le": "2027-01-05T15:00:00""#) == mise)
         #expect(try await lue(#", "a_confirmer_le": null"#) == nil)
-        #expect(try await lue("") == nil, "installation antérieure")
+        #expect(try await lue("") == nil, "champ absent")
     }
 
     @Test func leLibelleEstCeluiDuSite() {
@@ -231,7 +223,7 @@ private func corps(_ saisie: SaisieSuite) async throws -> [String: Any] {
         _ statut: String, _ regler: (inout SaisieSuite) -> Void = { _ in }
     ) async throws -> DetailAffaire {
         let affaire = try service.detailSimule(41)
-        var saisie = SaisieSuite(affaire: affaire, fin: .offerte(pour: affaire, dans: residence()))
+        var saisie = SaisieSuite(affaire: affaire, fin: .offerte(pour: affaire))
         saisie.statut = statut
         regler(&saisie)
         try await service.ajouterSuite(saisie, a: 41, dans: residence())

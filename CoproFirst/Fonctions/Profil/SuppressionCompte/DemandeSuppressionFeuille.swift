@@ -3,9 +3,9 @@
 
 import SwiftUI
 
-/// La confirmation : ce qui sera effacé (servi), le mot de passe, un motif facultatif. L'effacement immédiat (#875)
-/// propose en plus une raison servie, et son geste est un bouton plein sous la saisie : l'irréversible se lit en
-/// entier, à côté de ce qu'il emporte, et non abrégé dans la barre.
+/// La confirmation : ce qui sera effacé (servi), le mot de passe, une raison servie et un commentaire facultatifs.
+/// Le geste est un bouton plein sous la saisie : l'irréversible se lit en entier, à côté de ce qu'il emporte, et
+/// non abrégé dans la barre.
 struct DemandeSuppressionFeuille: View {
     let demander: (SaisieSuppression) async -> String?
     /// Figé à l'ouverture : ce que la personne a lu est ce qui part, même si l'écran dessous se relit.
@@ -19,7 +19,7 @@ struct DemandeSuppressionFeuille: View {
     init(etat: EtatSuppressionCompte, demander: @escaping (SaisieSuppression) async -> String?) {
         self.demander = demander
         _etat = State(initialValue: etat)
-        _saisie = State(initialValue: SaisieSuppression(immediat: etat.immediat))
+        _saisie = State(initialValue: SaisieSuppression())
     }
 
     var body: some View {
@@ -33,30 +33,21 @@ struct DemandeSuppressionFeuille: View {
                 SecureField("Votre mot de passe, pour confirmer", text: $saisie.motDePasse)
                     .textContentType(.password)
                     .accessibilityIdentifier("suppression.motDePasse")
-                if etat.immediat { choixDeLaRaison }
-                TextField(
-                    etat.immediat ? TextesSuppressionCompte.commentaire : TextesSuppressionCompte.motif,
-                    text: $saisie.motif, axis: .vertical
-                )
-                .lineLimit(2...4)
-                .borne($saisie.motif, a: LimitesSuppressionCompte.commentaire)
-                .accessibilityIdentifier("suppression.motif")
+                choixDeLaRaison
+                TextField(TextesSuppressionCompte.commentaire, text: $saisie.motif, axis: .vertical)
+                    .lineLimit(2...4)
+                    .borne($saisie.motif, a: LimitesSuppressionCompte.commentaire)
+                    .accessibilityIdentifier("suppression.motif")
             } footer: {
-                if etat.immediat { Text(TextesSuppressionCompte.transmis) }
+                Text(TextesSuppressionCompte.transmis)
             }
             if let refus { MessageErreur(texte: refus) }
-            if etat.immediat { supprimer }
+            supprimer
         } barre: {
-            if etat.immediat {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(TextesFeuille.annuler) { fermer() }
-                        .disabled(envoi)
-                        .accessibilityIdentifier("suppression.annuler")
-                }
-            } else {
-                BoutonsFeuille(
-                    envoi: envoi, libelle: Langue.texte("Confirmer la demande"), actif: !saisie.motDePasse.isEmpty,
-                    identifiant: "suppression.confirmer", envoyer: envoyer)
+            ToolbarItem(placement: .cancellationAction) {
+                Button(TextesFeuille.annuler) { fermer() }
+                    .disabled(envoi)
+                    .accessibilityIdentifier("suppression.annuler")
             }
         }
         .interactiveDismissDisabled(envoi)
