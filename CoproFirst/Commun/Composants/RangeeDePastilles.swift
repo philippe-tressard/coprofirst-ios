@@ -8,7 +8,7 @@ import SwiftUI
 /// son `.id(…)`, du même type que `retenue`.
 struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
     let retenue: Retenue
-    /// Ce que la rangée dessine au-delà de son cadre, de chaque côté : 0, elle se coupe à son bord.
+    /// Jusqu'où la rangée va au-delà de sa place, de chaque côté (`jusquAuxBords`) : 0, elle s'arrête à sa place.
     var debord: CGFloat = 0
     /// Où ramener la retenue quand elle change ; `nil` : le moins possible.
     var ancre: UnitPoint?
@@ -25,7 +25,7 @@ struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
             ScrollView(.horizontal) { contenu }
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled(debord > 0)
-                .fonduAuxBords(debord)
+                .jusquAuxBords(debord)
                 // La largeur change à l'ouverture de la page et de la colonne de fiche de l'iPad (#746).
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
                     lecteur.scrollTo(retenue, anchor: ancreDeLargeur)
@@ -38,12 +38,21 @@ struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
 }
 
 extension View {
+    /// Une rangée qui va jusqu'à `debord` au-delà de sa place, de chaque côté, la même marge en retrait de son
+    /// contenu : au repos rien ne bouge, et tout ce qui se voit répond au doigt — un toucher hors du cadre d'un
+    /// `ScrollView` est perdu, même sur ce qu'il dessine sans le couper (#888). Avec le fondu des bords.
+    func jusquAuxBords(_ debord: CGFloat) -> some View {
+        contentMargins(.horizontal, debord, for: .scrollContent)
+            .fonduAuxBords()
+            .padding(.horizontal, -debord)
+    }
+
     /// Le fondu des bords d'une rangée qui défile : au bord où il reste quelque chose, rien quand tout tient ni au
-    /// bout (#888). `debord` : ce qu'elle dessine au-delà de son cadre. iOS 18 ; avant, la rangée reste nette.
+    /// bout (#888). iOS 18 ; avant, la rangée reste nette.
     @ViewBuilder
-    func fonduAuxBords(_ debord: CGFloat = 0) -> some View {
+    func fonduAuxBords() -> some View {
         if #available(iOS 18.0, *) {
-            modifier(FonduAuxBords(debord: debord))
+            modifier(FonduAuxBords())
         } else {
             self
         }
@@ -57,17 +66,16 @@ struct RestesDeRangee: Equatable {
 
     init() {}
 
-    /// `decalage` : de combien la rangée a défilé ; `largeur` : celle de son cadre ; `debord` : ce qu'elle montre
-    /// au-delà, de chaque côté.
-    init(decalage: CGFloat, largeur: CGFloat, contenu: CGFloat, debord: CGFloat) {
-        avant = decalage - debord > 1
-        apres = contenu - decalage - largeur - debord > 1
+    /// `decalage` : l'abscisse du contenu au bord gauche du cadre (négative au repos, d'une marge en retrait) ;
+    /// `largeur` : celle du cadre.
+    init(decalage: CGFloat, largeur: CGFloat, contenu: CGFloat) {
+        avant = decalage > 1
+        apres = contenu - decalage - largeur > 1
     }
 }
 
 @available(iOS 18.0, *)
 private struct FonduAuxBords: ViewModifier {
-    let debord: CGFloat
     @State private var restes = RestesDeRangee()
 
     func body(content: Content) -> some View {
@@ -78,15 +86,14 @@ private struct FonduAuxBords: ViewModifier {
                     Rectangle()
                     bord(restes.apres, de: .trailing, vers: .leading)
                 }
-                .padding(.horizontal, -debord)
                 // Le masque ne coupe que les côtés.
                 .padding(.vertical, -Mise.marge)
                 .animation(.easeOut(duration: 0.15), value: restes)
             }
-            .onScrollGeometryChange(for: RestesDeRangee.self) { [debord] geometrie in
+            .onScrollGeometryChange(for: RestesDeRangee.self) { geometrie in
                 RestesDeRangee(
-                    decalage: geometrie.contentOffset.x + geometrie.contentInsets.leading,
-                    largeur: geometrie.containerSize.width, contenu: geometrie.contentSize.width, debord: debord)
+                    decalage: geometrie.contentOffset.x, largeur: geometrie.containerSize.width,
+                    contenu: geometrie.contentSize.width)
             } action: { _, nouveaux in
                 restes = nouveaux
             }

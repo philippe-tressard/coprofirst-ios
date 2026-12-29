@@ -8,8 +8,8 @@ import Testing
 
 /// Le fondu d'une rangée de pastilles (#888) : au bord où il en reste, et là seulement.
 struct RangeeDePastillesTests {
-    private func restes(_ decalage: CGFloat, contenu: CGFloat, debord: CGFloat = 0) -> (Bool, Bool) {
-        let lus = RestesDeRangee(decalage: decalage, largeur: 300, contenu: contenu, debord: debord)
+    private func restes(_ decalage: CGFloat, contenu: CGFloat) -> (Bool, Bool) {
+        let lus = RestesDeRangee(decalage: decalage, largeur: 300, contenu: contenu)
         return (lus.avant, lus.apres)
     }
 
@@ -24,9 +24,10 @@ struct RangeeDePastillesTests {
         #expect(restes(200, contenu: 500) == (true, false))
     }
 
-    @Test func ceQuiSeDessineAuDelaDuCadreNEstPasCache() {
-        #expect(restes(0, contenu: 310, debord: 16) == (false, false))
-        #expect(restes(16, contenu: 500, debord: 16) == (false, true))
-        #expect(restes(184, contenu: 500, debord: 16) == (true, false))
+    /// Avec une marge de 16 en retrait du contenu, le repos est à -16 et le bout à 216.
+    @Test func laMargeEnRetraitNEstPasUnReste() {
+        #expect(restes(-16, contenu: 268) == (false, false))
+        #expect(restes(-16, contenu: 500) == (false, true))
+        #expect(restes(216, contenu: 500) == (true, false))
     }
 }

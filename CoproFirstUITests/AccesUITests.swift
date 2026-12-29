@@ -58,6 +58,18 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(app.libelleAcces("Ancien locataire DU LOT 31").apparait(), "les archives")
     }
 
+    /// La rangée d'onglets va jusqu'aux bords de l'écran : ce qui s'en voit dans la marge répond au doigt, et au
+    /// repos le premier onglet reste en retrait, comme le contenu (#888).
+    @MainActor
+    func testUnOngletSeToucheDansLaMarge() throws {
+        let app = ouvrirAcces()
+        let premier = app.elementAcces("onglet.lots")
+        XCTAssertTrue(premier.apparait())
+        XCTAssertEqual(premier.frame.minX, 20, accuracy: 1, "aligné sur le contenu au repos")
+        app.toucherAuBord(
+            app.elementAcces("onglet.telecommandes"), jusqua: app.elementRetenu("onglet.telecommandes"))
+    }
+
     @MainActor
     func testMaFicheSeLitSansAVerifierNiLienEtSExporte() throws {
         let app = ouvrirAcces()
