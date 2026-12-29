@@ -56,6 +56,7 @@ struct EnSavoirPlusView: View {
             .largeurDeLecture()
         }
         .fondDePage()
+        .voileEnDefilant()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { PastilleOuSuisJe(installation: nil) }
         .safeAreaInset(edge: .bottom) {

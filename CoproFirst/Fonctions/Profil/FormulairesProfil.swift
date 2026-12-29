@@ -61,6 +61,7 @@ struct FormulaireIdentite: View {
         }
         .fondDeFormulaire()
         .barreDeFeuille()
+        .voileEnDefilant()
         .animation(.snappy, value: saisie.changeAdresse(compte.email))
         // Entre « Annuler » et « Enregistrer », la barre le tronquait en « Informations… » (#411).
         .navigationTitle("")

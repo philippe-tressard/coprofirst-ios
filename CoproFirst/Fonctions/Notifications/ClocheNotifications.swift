@@ -79,7 +79,7 @@ extension View {
     func feuilleNotifications(_ parcours: Parcours, _ installation: Installation, ouverte: Binding<Bool>) -> some View {
         sheet(isPresented: ouverte, onDismiss: parcours.suivreLAlerteTouchee) {
             NavigationStack {
-                NotificationsView(installation: installation, enFeuille: true).barreDeFeuille()
+                NotificationsView(installation: installation, enFeuille: true).barreDeFeuille().voileEnDefilant()
             }
             .presentationDragIndicator(.visible)
         }

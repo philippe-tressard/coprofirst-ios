@@ -23,6 +23,7 @@ struct PorteDeResidence<Contenu: View>: View {
         NavigationStack {
             contenu()
                 .barreDeFeuille()
+                .voileEnDefilant()
                 .actualisable { await parcours.rafraichirProfil() }
                 // Rouverte sur la porte (Face ID, une résidence gardée), le compte se relit : le
                 // drapeau a pu tomber ailleurs — la passkey enregistrée depuis un ordinateur (#742).

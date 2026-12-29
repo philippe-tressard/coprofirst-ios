@@ -43,23 +43,8 @@ final class FondSousLeClavierUITests: XCTestCase {
         // Au bord gauche, dans la marge des cartes : au-dessus du clavier, puis sous sa première rangée. Pas
         // plus bas : au très grand texte, la barre d'onglets qu'il couvre ombre le contenu qui passe dessous.
         let image = XCUIScreen.main.screenshot().image
-        let dessus = try Self.couleur(image, CGPoint(x: 4, y: fenetre.height * 0.5))
-        let dessous = try Self.couleur(image, CGPoint(x: 4, y: touches.minY + 4))
+        let dessus = try image.couleur(en: CGPoint(x: 4, y: fenetre.height * 0.5))
+        let dessous = try image.couleur(en: CGPoint(x: 4, y: touches.minY + 4))
         XCTAssertEqual(dessous, dessus, "le fond sous le clavier est celui de la charte")
-    }
-
-    /// La couleur d'un point de l'écran, en « rrggbb ».
-    private static func couleur(_ image: UIImage, _ point: CGPoint) throws -> String {
-        let source = try XCTUnwrap(image.cgImage)
-        let echelle = CGFloat(source.width) / image.size.width
-        let pixel = try XCTUnwrap(
-            source.cropping(to: CGRect(x: point.x * echelle, y: point.y * echelle, width: 1, height: 1)))
-        var octets = [UInt8](repeating: 0, count: 4)
-        let contexte = try XCTUnwrap(
-            CGContext(
-                data: &octets, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        contexte.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
-        return octets.prefix(3).map { String(format: "%02x", $0) }.joined()
     }
 }
