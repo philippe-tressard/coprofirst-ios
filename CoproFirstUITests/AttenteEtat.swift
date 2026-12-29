@@ -152,8 +152,10 @@ extension XCUIApplication {
     /// `nil` : rien n'est libre, rien ne se touche.
     @MainActor
     func pointLibre(_ barre: XCUIElement) -> XCUICoordinate? {
-        let cadre = barre.frame, boutons = barre.buttons.allElementsBoundByIndex.map(\.frame)
-        let libre = [0.5, 0.05, 0.3, 0.7, 0.95].first { part in
+        let cadre: CGRect = barre.frame
+        let boutons: [CGRect] = barre.buttons.allElementsBoundByIndex.map(\.frame)
+        let parts: [CGFloat] = [0.5, 0.05, 0.3, 0.7, 0.95]
+        let libre: CGFloat? = parts.first { (part: CGFloat) -> Bool in
             let point = CGPoint(x: cadre.minX + cadre.width * part, y: cadre.midY)
             return !boutons.contains { $0.contains(point) }
         }

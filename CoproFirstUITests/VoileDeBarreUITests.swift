@@ -34,13 +34,15 @@ final class VoileDeBarreUITests: XCTestCase {
     ) throws {
         guard #available(iOS 27.0, *) else { throw XCTSkip("avant iOS 27, le système pose un fondu") }
         let marge: CGFloat = 14
-        let cadre = CGRect(x: de + marge, y: ligne.minY, width: a - de - 2 * marge, height: ligne.height)
+        let largeur: CGFloat = a - de - 2 * marge
+        let cadre = CGRect(x: de + marge, y: ligne.minY, width: largeur, height: ligne.height)
         // L'iPhone pliable fermé : « Tout marquer lu » et « Modifier » s'y touchent presque.
         try XCTSkipIf(cadre.width < 20, "INCONNU : rien ne se lit entre les boutons sur cet écran")
         let fenetre = app.windows.firstMatch
         var plusSombre = 255
         // Un premier pas assez long pour replier le grand titre : en deçà, la liste revient à sa place.
-        for arrivee in [0.5] + Array(repeating: 0.66, count: 10) {
+        let arrivees: [CGFloat] = [0.5] + [CGFloat](repeating: 0.66, count: 10)
+        for arrivee in arrivees {
             fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
                 forDuration: 0.05, thenDragTo: fenetre.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: arrivee)),
                 withVelocity: 200, thenHoldForDuration: 0.4)

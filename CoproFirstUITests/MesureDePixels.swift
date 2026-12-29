@@ -8,25 +8,35 @@ import XCTest
 extension UIImage {
     /// La couleur d'un point, en « rrggbb ».
     func couleur(en point: CGPoint) throws -> String {
-        try octets(dans: CGRect(origin: point, size: .zero)).prefix(3).map { String(format: "%02x", $0) }.joined()
+        let lus: [UInt8] = try octets(dans: CGRect(origin: point, size: .zero))
+        let teintes: [String] = lus.prefix(3).map { (teinte: UInt8) -> String in String(format: "%02x", teinte) }
+        return teintes.joined()
     }
 
     /// La plus sombre des luminances d'un cadre, de 0 (noir) à 255 (blanc).
+    /// Les types sont écrits : d'un trait, le Xcode de la CI renonçait à typer la somme.
     func luminanceMinimale(dans cadre: CGRect) throws -> Int {
-        let lus = try octets(dans: cadre)
-        let luminances = stride(from: 0, to: lus.count, by: 4).map { debut in
-            (299 * Int(lus[debut]) + 587 * Int(lus[debut + 1]) + 114 * Int(lus[debut + 2])) / 1000
+        let lus: [UInt8] = try octets(dans: cadre)
+        var minimum: Int?
+        for debut in stride(from: 0, to: lus.count, by: 4) {
+            let rouge: Int = 299 * Int(lus[debut])
+            let vert: Int = 587 * Int(lus[debut + 1])
+            let bleu: Int = 114 * Int(lus[debut + 2])
+            let luminance: Int = (rouge + vert + bleu) / 1000
+            minimum = min(minimum ?? luminance, luminance)
         }
-        return try XCTUnwrap(luminances.min())
+        return try XCTUnwrap(minimum)
     }
 
     /// Les pixels d'un cadre, quatre octets chacun ; un cadre vide se lit en un pixel.
     private func octets(dans cadre: CGRect) throws -> [UInt8] {
         let source = try XCTUnwrap(cgImage)
-        let echelle = CGFloat(source.width) / size.width
-        let largeur = max(1, Int(cadre.width * echelle)), hauteur = max(1, Int(cadre.height * echelle))
-        let extrait = try XCTUnwrap(source.cropping(to: CGRect(
-            x: cadre.minX * echelle, y: cadre.minY * echelle, width: CGFloat(largeur), height: CGFloat(hauteur))))
+        let echelle: CGFloat = CGFloat(source.width) / size.width
+        let largeur: Int = max(1, Int(cadre.width * echelle))
+        let hauteur: Int = max(1, Int(cadre.height * echelle))
+        let origine = CGPoint(x: cadre.minX * echelle, y: cadre.minY * echelle)
+        let decoupe = CGRect(origin: origine, size: CGSize(width: largeur, height: hauteur))
+        let extrait: CGImage = try XCTUnwrap(source.cropping(to: decoupe))
         var octets = [UInt8](repeating: 0, count: 4 * largeur * hauteur)
         let contexte = try XCTUnwrap(
             CGContext(
