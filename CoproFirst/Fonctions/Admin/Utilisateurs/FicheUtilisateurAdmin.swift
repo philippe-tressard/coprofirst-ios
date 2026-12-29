@@ -33,8 +33,7 @@ struct FicheUtilisateurAdmin: View {
                     ContentUnavailableView(TextesUtilisateursAdmin.aucunResultat, systemImage: "person.slash")
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(palette.bg)
+            .fondDeFormulaire()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

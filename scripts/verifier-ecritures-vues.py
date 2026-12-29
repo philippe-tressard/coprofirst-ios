@@ -41,7 +41,12 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
 - **barres** (#648) : une barre sous le grand titre (onglets, rubriques) se pose par
   `.barreSousLeTitre { … }` (`Commun/MiseEnPage/BarreSousLeTitre.swift`), au-dessus du contenu —
   jamais `safeAreaBar(`, dont l'effet de bord floutait le grand titre de Ma résidence et de la
-  Communauté sous iOS 26.5, sans qu'aucun test d'interface puisse le voir.
+  Communauté sous iOS 26.5, sans qu'aucun test d'interface puisse le voir ;
+- **fonds** (#883) : un formulaire ou une liste sur le fond de la page se pose par
+  `.fondDeFormulaire()` (`Commun/Composants/FondDeFormulaire.swift`) — jamais
+  `.scrollContentBackground(.hidden)` suivi de `.background(palette.bg)`, qui s'arrête au bord du
+  clavier et laisse le blanc du système dans ses coins arrondis (14 vues recopiaient la paire).
+  Une paire séparée par un autre modificateur échappe au motif : elle se relit à la revue.
 
 Une divergence légitime se déclare dans `EXCEPTIONS` : le fichier, la règle, le NOMBRE de lignes
 qu'elle couvre et sa raison. Une ligne de plus est refusée ; une de moins aussi — l'exception
@@ -132,6 +137,12 @@ CHEVRON_TOURNE = re.compile(r"rotationEffect\(\.degrees\(\s*!?[\w.]+\s*\?")
 DEPLIAGE = re.compile(r"\.depliage\(")
 ETATS = "par .depliage(ouvert:deplier:replier:) sur l'en-tête qui tourne son chevron — ou EnTeteDepliable"
 
+#: Règle de FICHIER (#883) : la paire court sur deux lignes, un commentaire entre elles compris.
+FOND_RECOPIE = re.compile(r"\.scrollContentBackground\(\.hidden\)\s*(?://[^\n]*\s*)*\.background\(palette\.bg\)")
+FONDS = "par .fondDeFormulaire() — le fond de la charte, sous le clavier aussi"
+PERMIS_FONDS = "CoproFirst/Commun/Composants/FondDeFormulaire.swift"
+CONSIGNES_DE_FICHIER = {"etats": ETATS, "fonds": FONDS}
+
 #: (fichier, règle) → (nombre de lignes, raison). Une raison dit pourquoi, et depuis quand.
 EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Donnees/Apercu.swift", "formats"): (
@@ -197,6 +208,10 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
         depliages += len(DEPLIAGE.findall(code))
     if len(chevrons) > depliages:
         fautes["etats"] = chevrons
+    if chemin != PERMIS_FONDS:
+        for paire in FOND_RECOPIE.finditer(texte):
+            numero = texte.count("\n", 0, paire.start()) + 1
+            fautes.setdefault("fonds", []).append(f"{chemin}:{numero} : .scrollContentBackground + .background(palette.bg)")
     return fautes
 
 
@@ -213,7 +228,7 @@ def juger(racine: pathlib.Path) -> tuple[int, list[str]]:
     for cle, lignes in sorted(trouvees.items()):
         declare = EXCEPTIONS.get(cle, (0, ""))[0]
         if len(lignes) > declare:
-            consigne = REGLES[cle[1]][2] if cle[1] in REGLES else ETATS
+            consigne = REGLES[cle[1]][2] if cle[1] in REGLES else CONSIGNES_DE_FICHIER[cle[1]]
             refus += [f"❌ {cle[1]} : {ligne} → {consigne}" for ligne in lignes]
     for cle, (nombre, _) in sorted(EXCEPTIONS.items()):
         lues = len(trouvees.get(cle, []))
@@ -279,6 +294,11 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", "content.safeAreaBar(edge: .top, spacing: 0) { barre() }"): {"barres"},
         ("CoproFirst/V.swift", ".barreSousLeTitre { BandeauHorsLigne() }"): set(),
         ("CoproFirst/V.swift", ".safeAreaInset(edge: .top, spacing: 0) { BandeauHorsLigne() }"): set(),
+        # Le fond d'une feuille de saisie avant #883.
+        ("CoproFirst/V.swift", "}\n    .scrollContentBackground(.hidden)\n    .background(palette.bg)"): {"fonds"},
+        ("CoproFirst/V.swift", ".scrollContentBackground(.hidden)\n    // une raison\n    .background(palette.bg)"): {"fonds"},
+        ("CoproFirst/V.swift", ".fondDeFormulaire()"): set(),
+        ("CoproFirst/V.swift", ".scrollContentBackground(.hidden)\n.padding(10)"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }
@@ -308,7 +328,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 

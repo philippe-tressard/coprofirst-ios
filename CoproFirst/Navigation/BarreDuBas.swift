@@ -59,8 +59,7 @@ private struct PlusView: View {
                     lien(EntreeDePlus(id: fixe.rawValue), libelle: fixe.libelle, symbole: fixe.symbole)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(palette.bg)
+            .fondDeFormulaire()
             .navigationTitle("Plus")
             .titreDeMenu()
             .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }

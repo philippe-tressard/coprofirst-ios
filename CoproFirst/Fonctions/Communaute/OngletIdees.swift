@@ -190,8 +190,7 @@ struct DetailIdee: View {
                     reponses: idee.reponses ?? [], moi: etat.moi?.id, gestes: gestes, retrait: retrait,
                     brouillon: "reponse.idee.\(idee.id)")
             }
-            .scrollContentBackground(.hidden)
-            .background(palette.bg)
+            .fondDeFormulaire()
             .navigationTitle("Idée")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

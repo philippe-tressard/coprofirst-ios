@@ -48,8 +48,7 @@ struct DetailAnnonce: View {
                     brouillon: "reponse.annonce.\(annonce.id)",
                     invite: Langue.texte("Une question sur cette annonce ?"))
             }
-            .scrollContentBackground(.hidden)
-            .background(palette.bg)
+            .fondDeFormulaire()
             .navigationTitle("Annonce")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { actions(annonce) }

@@ -69,8 +69,7 @@ struct FeuilleResidence: View {
                     .listRowBackground(palette.surface)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(palette.bg)
+            .fondDeFormulaire()
             .navigationTitle("Résidences")
             .navigationBarTitleDisplayMode(.inline)
             .confirmationDeSortie($geste, parcours: parcours)

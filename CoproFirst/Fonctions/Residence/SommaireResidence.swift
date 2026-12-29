@@ -106,8 +106,7 @@ struct SommaireResidence: View {
             }
         }
         .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(palette.bg)
+        .fondDeFormulaire()
         // La page gardée d'abord : cette tâche part parfois AVANT la reprise de `ListeEtFiche`, et la
         // première rubrique prenait sa place au dépli (#865, iPhone Duo simulé).
         .task(id: pages) {

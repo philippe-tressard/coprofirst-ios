@@ -123,8 +123,7 @@ struct PreferencesView: View {
                 .padding(.top, 8)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(palette.bg)
+        .fondDeFormulaire()
         .navigationTitle("Ce que j'affiche")
         .sensoryFeedback(trigger: phrase?.texte) { _, _ in phrase.map { $0.reussi ? .success : .error } }
         .onAppear {
@@ -218,8 +217,7 @@ struct DemandeModificationView: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(palette.bg)
+        .fondDeFormulaire()
         .navigationTitle("Demande de modification")
         .navigationBarTitleDisplayMode(.inline)
         .task { await charger() }
