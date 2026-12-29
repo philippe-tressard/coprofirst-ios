@@ -18,7 +18,6 @@ struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
     /// Quand la liste des pastilles change sans la retenue (des onglets qui arrivent), elle se replace aussi.
     var version: AnyHashable = 0
     @ViewBuilder let contenu: Contenu
-    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
     var body: some View {
         ScrollViewReader { lecteur in
@@ -30,9 +29,9 @@ struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
                     lecteur.scrollTo(retenue, anchor: ancreDeLargeur)
                 }
-                .onChange(of: [AnyHashable(retenue), version]) {
-                    withAnimation(mouvementReduit ? nil : .snappy) { lecteur.scrollTo(retenue, anchor: ancre) }
-                }
+                // Sans animation posée ici : le toucher d'une pastille porte la sienne, et une seconde arrêtait la
+                // rangée 13 points trop loin (mesuré sur la barre d'onglets, #888).
+                .onChange(of: [AnyHashable(retenue), version]) { lecteur.scrollTo(retenue, anchor: ancre) }
         }
     }
 }
