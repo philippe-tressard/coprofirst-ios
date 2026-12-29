@@ -32,7 +32,7 @@ struct DocumentView: View {
             }
             apercu
         }
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(titre)
         .navigationBarTitleDisplayMode(.inline)
     }

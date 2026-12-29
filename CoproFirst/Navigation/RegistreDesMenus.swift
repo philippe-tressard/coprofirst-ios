@@ -71,14 +71,13 @@ enum RegistreDesMenus {
 struct Bientot: View {
     let page: PageDeNavigation
     let installation: Installation
-    @Environment(\.palette) private var palette
 
     var body: some View {
         ContentUnavailableView(
             "Bientôt", systemImage: Pictogrammes.symbole(page.icone),
             description: Text(TextesOnglets.bientot(page.titre))
         )
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(page.titre)
         .titreDeMenu()
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }

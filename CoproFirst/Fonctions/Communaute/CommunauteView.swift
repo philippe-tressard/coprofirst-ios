@@ -21,7 +21,7 @@ struct CommunauteView: View {
         @Bindable var etat = etat
         let choix = Binding { rubrique } set: { ouvert.choisi = $0.rawValue }
         contenu
-            .background(palette.bg)
+            .fondDePage()
             .navigationTitle(titre)
             .titreDeMenu()
             .barreSousLeTitre {

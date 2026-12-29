@@ -45,7 +45,7 @@ struct PageDeLaSemaine<Carte: View>: View {
                 suivant: .init(titre: TextesSemaine.suivante, identifiant: "carnet.semaine.suivante", actif: true),
                 tourner: tourner)
         }
-        .background(palette.bg)
+        .fondDePage()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("carnet.semaine")
         .task(id: semaine) { await charger() }

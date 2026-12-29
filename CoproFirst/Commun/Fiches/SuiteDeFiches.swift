@@ -41,7 +41,7 @@ struct SuiteDeFiches: View {
                     .id(suivies.count)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .background(palette.bg)
+            .fondDePage()
             .environment(\.ouvrirDansLaColonne, { suivies.append($0) })
             .accessibilityAction(.escape, revenir)
         } else {

@@ -69,7 +69,7 @@ struct DelegationsView: View {
             .padding(.bottom, 32)
             .largeurDeLecture()
         }
-        .background(palette.bg)
+        .fondDePage()
         .avisEphemere(avis)
         .sensoryFeedback(.success, trigger: gestes)
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }
@@ -92,7 +92,6 @@ private struct ListeDesDelegations: View {
     let service: any ServiceDelegations
     let installation: Installation
     let reussi: (String) -> Void
-    @Environment(\.palette) private var palette
     @State private var aRevoquer: Delegation?
     @State private var enCours: Int?
     @State private var erreur: ErreurService?

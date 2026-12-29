@@ -35,7 +35,7 @@ struct FaceIDFeuille: View {
             .padding(.vertical, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(palette.bg)
+        .fondDePage()
         .sensoryFeedback(trigger: issue) { _, nouvelle in
             switch nouvelle {
             case .gardee(.biometrie): .success

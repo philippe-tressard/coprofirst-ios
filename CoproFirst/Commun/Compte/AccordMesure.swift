@@ -239,7 +239,7 @@ private struct QuestionMesure: ViewModifier {
                             .largeurDeLecture()
                             .background(palette.bg)
                     }
-                    .background(palette.bg)
+                    .fondDePage()
                     .navigationTitle(TextesMesure.titre)
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {

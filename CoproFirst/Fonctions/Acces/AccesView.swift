@@ -57,7 +57,7 @@ struct AccesView: View {
             .padding(.bottom, 32)
             .largeurDeLecture()
         }
-        .background(palette.bg)
+        .fondDePage()
         .avecMesEtages(service, contexte.installation, version: versionFiche)
         .actualisable {
             await charger(service)

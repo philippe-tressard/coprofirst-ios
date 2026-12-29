@@ -42,11 +42,11 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
   `.barreSousLeTitre { … }` (`Commun/MiseEnPage/BarreSousLeTitre.swift`), au-dessus du contenu —
   jamais `safeAreaBar(`, dont l'effet de bord floutait le grand titre de Ma résidence et de la
   Communauté sous iOS 26.5, sans qu'aucun test d'interface puisse le voir ;
-- **fonds** (#883) : un formulaire ou une liste sur le fond de la page se pose par
-  `.fondDeFormulaire()` (`Commun/Composants/FondDeFormulaire.swift`) — jamais
-  `.scrollContentBackground(.hidden)` suivi de `.background(palette.bg)`, qui s'arrête au bord du
-  clavier et laisse le blanc du système dans ses coins arrondis (14 vues recopiaient la paire).
-  Une paire séparée par un autre modificateur échappe au motif : elle se relit à la revue.
+- **fonds** (#883) : le fond de la charte sous une page ou une feuille se pose par
+  `.fondDePage()`, ou `.fondDeFormulaire()` pour une liste ou un formulaire
+  (`Commun/Composants/FondDePage.swift`) — jamais `.background(palette.bg)`, qui s'arrête au bord du
+  clavier et laisse le blanc du système dans ses coins arrondis (56 lignes l'écrivaient). Une barre
+  ou un petit élément, dont le fond ne doit pas déborder, se déclare dans `EXCEPTIONS`.
 
 Une divergence légitime se déclare dans `EXCEPTIONS` : le fichier, la règle, le NOMBRE de lignes
 qu'elle couvre et sa raison. Une ligne de plus est refusée ; une de moins aussi — l'exception
@@ -127,21 +127,22 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
         "CoproFirst/Commun/Composants/Depliage.swift",
         "par .depliage(ouvert:deplier:replier:) — l'état en valeur, que deplier(_:) lit",
     ),
+    "fonds": (
+        re.compile(r"\.background\(\s*palette\.bg\s*(?:\)|,\s*ignoresSafeAreaEdges)|\.background\s*\{\s*palette\.bg\b"),
+        "CoproFirst/Commun/Composants/FondDePage.swift",
+        "par .fondDePage(), ou .fondDeFormulaire() pour une liste ou un formulaire — sous le clavier aussi",
+    ),
 }
 
-#: Une règle qui ne vaut que pour une cible : l'Apple TV a sa surface, `surfaceDeTuile` (#605).
-PORTEES = {"surfaces": "CoproFirst/"}
+#: Une règle qui ne vaut que pour une cible : l'Apple TV a sa surface, `surfaceDeTuile` (#605), et
+#: aucun clavier posé sur ses pages (#883).
+PORTEES = {"surfaces": "CoproFirst/", "fonds": "CoproFirst/"}
 
 #: Règle de FICHIER (#601) : chaque chevron tourné par un état a son `.depliage(`.
 CHEVRON_TOURNE = re.compile(r"rotationEffect\(\.degrees\(\s*!?[\w.]+\s*\?")
 DEPLIAGE = re.compile(r"\.depliage\(")
 ETATS = "par .depliage(ouvert:deplier:replier:) sur l'en-tête qui tourne son chevron — ou EnTeteDepliable"
-
-#: Règle de FICHIER (#883) : la paire court sur deux lignes, un commentaire entre elles compris.
-FOND_RECOPIE = re.compile(r"\.scrollContentBackground\(\.hidden\)\s*(?://[^\n]*\s*)*\.background\(palette\.bg\)")
-FONDS = "par .fondDeFormulaire() — le fond de la charte, sous le clavier aussi"
-PERMIS_FONDS = "CoproFirst/Commun/Composants/FondDeFormulaire.swift"
-CONSIGNES_DE_FICHIER = {"etats": ETATS, "fonds": FONDS}
+CONSIGNES_DE_FICHIER = {"etats": ETATS}
 
 #: (fichier, règle) → (nombre de lignes, raison). Une raison dit pourquoi, et depuis quand.
 EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
@@ -184,6 +185,9 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Session/ServiceAPI+Detail.swift", "lectures"): (
         1, "les photos et pièces jointes de `/uploads/`, servies hors du contrat, derrière la "
            "session (forward_auth)"),
+    ("CoproFirst/Commun/Compte/AccordMesure.swift", "fonds"): (
+        1, "la barre des réponses, posée au bas de la feuille : son fond ne déborde pas d'elle "
+           "(29/12/2026, #883)"),
 }
 
 COMMENTAIRE = re.compile(r"^\s*//")
@@ -208,10 +212,6 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
         depliages += len(DEPLIAGE.findall(code))
     if len(chevrons) > depliages:
         fautes["etats"] = chevrons
-    if chemin != PERMIS_FONDS:
-        for paire in FOND_RECOPIE.finditer(texte):
-            numero = texte.count("\n", 0, paire.start()) + 1
-            fautes.setdefault("fonds", []).append(f"{chemin}:{numero} : .scrollContentBackground + .background(palette.bg)")
     return fautes
 
 
@@ -298,7 +298,15 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", "}\n    .scrollContentBackground(.hidden)\n    .background(palette.bg)"): {"fonds"},
         ("CoproFirst/V.swift", ".scrollContentBackground(.hidden)\n    // une raison\n    .background(palette.bg)"): {"fonds"},
         ("CoproFirst/V.swift", ".fondDeFormulaire()"): set(),
-        ("CoproFirst/V.swift", ".scrollContentBackground(.hidden)\n.padding(10)"): set(),
+        # Le fond de la connexion avant #883, et ses autres écritures.
+        ("CoproFirst/V.swift", "        .background(palette.bg)"): {"fonds"},
+        ("CoproFirst/V.swift", "vide.frame(maxWidth: .infinity).background(palette.bg))"): {"fonds"},
+        ("CoproFirst/V.swift", ".background(palette.bg, ignoresSafeAreaEdges: .all)"): {"fonds"},
+        ("CoproFirst/V.swift", ".background { palette.bg.ignoresSafeArea() }"): {"fonds"},
+        ("CoproFirst/V.swift", ".fondDePage()"): set(),
+        ("CoproFirst/V.swift", ".background(palette.bg, in: .rect(cornerRadius: Mise.rayon))"): set(),
+        ("CoproFirst/Commun/Composants/FondDePage.swift", "content.background { palette.bg.ignoresSafeArea() }"): set(),
+        ("CoproFirstTV/V.swift", ".background(palette.bg)"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }

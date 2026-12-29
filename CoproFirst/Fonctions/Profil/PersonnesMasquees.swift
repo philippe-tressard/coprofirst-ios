@@ -27,7 +27,7 @@ struct PersonnesMasqueesView: View {
         } squelette: {
             liste([Masquage(auteurId: 0, auteur: Langue.texte("Prénom NOM"), creeLe: .now)])
         }
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(TextesMasquage.titreListe)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) { BandeauHorsLigne() }

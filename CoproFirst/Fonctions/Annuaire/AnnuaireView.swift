@@ -70,7 +70,7 @@ struct AnnuaireView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(titre)
         .titreDeMenu()
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }

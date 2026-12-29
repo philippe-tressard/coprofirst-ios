@@ -12,7 +12,6 @@ struct SondageView: View {
     let id: Int
     let installation: Installation
     @Environment(Parcours.self) private var parcours
-    @Environment(\.palette) private var palette
 
     var body: some View {
         let service = parcours.serviceSondage
@@ -24,7 +23,7 @@ struct SondageView: View {
             },
             squelette: { ContenuSondage(sondage: Self.squelette, installation: installation, recharger: {}) }
         )
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(TextesSondage.titre)
         .navigationBarTitleDisplayMode(.inline)
         .pageVue(CheminDuSite.sondage(id))

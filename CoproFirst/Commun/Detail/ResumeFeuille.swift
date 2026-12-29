@@ -50,7 +50,7 @@ struct ResumeFeuille: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Mise.marge)
         }
-        .background(palette.bg)
+        .fondDePage()
         .accessibilityIdentifier("resume")
     }
 }

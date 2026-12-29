@@ -19,7 +19,6 @@ struct PageDuJour<Carte: View>: View {
     /// Pincer : la semaine de ce jour.
     let voirLaSemaine: () -> Void
     @ViewBuilder let carte: (ElementDuFil) -> Carte
-    @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
     /// Le sens de la dernière page tournée : vers la veille (`reculer`), la page arrive de
     /// gauche, où est le bouton « Veille » ; vers le lendemain, de droite.
@@ -50,7 +49,7 @@ struct PageDuJour<Carte: View>: View {
                     suivant: .init(titre: PageDuJourTextes.lendemain, identifiant: "carnet.lendemain", actif: rang > 0),
                     tourner: tourner)
             }
-            .background(palette.bg)
+            .fondDePage()
         }
     }
 

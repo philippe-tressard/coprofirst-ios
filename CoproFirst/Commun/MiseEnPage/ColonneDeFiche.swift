@@ -94,7 +94,6 @@ struct PageEtColonneDeFiche<Page: View>: View {
     let page: Page
     @State private var colonne: ColonneDeFiche
     @Environment(\.horizontalSizeClass) private var classe
-    @Environment(\.palette) private var palette
 
     init(barreCommune: Bool, @ViewBuilder page: () -> Page) {
         self.page = page()
@@ -115,7 +114,7 @@ struct PageEtColonneDeFiche<Page: View>: View {
                     .environment(\.dansLaColonneDeFiche, true)
                     .id(colonne.contenu?.id)
                     .frame(maxWidth: .infinity)
-                    .background(palette.bg)
+                    .fondDePage()
                 }
             }
         }

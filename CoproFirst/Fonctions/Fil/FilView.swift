@@ -7,7 +7,6 @@ import SwiftUI
 struct FilView: View {
     let installation: Installation
     @Environment(Parcours.self) private var parcours
-    @Environment(\.palette) private var palette
     @State private var jours: [JourDuFil] = []
     @State private var phase = Phase.chargement
     @State private var resume: ElementDuFil?
@@ -204,7 +203,7 @@ struct FilView: View {
             }
             .padding(.bottom, 16)
         }
-        .background(palette.bg)
+        .fondDePage()
         .overlay { etatVide }
         .actualisable { await charger() }
     }

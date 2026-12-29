@@ -37,7 +37,7 @@ struct QuestionReglementView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle("Avis sur le règlement")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }

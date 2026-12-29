@@ -127,7 +127,6 @@ struct PageResidence: View {
     /// Une autre page du sommaire : « Voir le règlement dans la Fiche » ouvre la rubrique du
     /// règlement de copropriété, à sa place dans le sommaire.
     let ouvrir: (PageDeResidence) -> Void
-    @Environment(\.palette) private var palette
 
     var body: some View {
         Group {
@@ -145,7 +144,7 @@ struct PageResidence: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(page.titre)
         .navigationBarTitleDisplayMode(.inline)
         // Une rubrique porte son titre en tête (`EnTeteRubrique`) : la barre ne le répète

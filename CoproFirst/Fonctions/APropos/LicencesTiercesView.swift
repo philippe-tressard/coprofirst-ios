@@ -23,7 +23,7 @@ struct LicencesTiercesView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Mise.marge)
         }
-        .background(palette.bg)
+        .fondDePage()
         .navigationTitle(composant.nom)
         .navigationBarTitleDisplayMode(.inline)
     }
