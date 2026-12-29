@@ -66,8 +66,12 @@ final class AccesUITests: XCTestCase {
         let premier = app.elementAcces("onglet.lots")
         XCTAssertTrue(premier.apparait())
         XCTAssertEqual(premier.frame.minX, 20, accuracy: 1, "aligné sur le contenu au repos")
-        app.toucherAuBord(
-            app.elementAcces("onglet.telecommandes"), jusqua: app.elementRetenu("onglet.telecommandes"))
+        let choisi = app.elementAcces("onglet.telecommandes")
+        app.toucherAuBord(choisi, jusqua: app.elementRetenu("onglet.telecommandes"))
+        app.immobile(choisi)
+        // Et au toucher aussi, la retenue vient entière à l'écran.
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(choisi.frame), "\(choisi.frame)")
+        print("SONDE au-toucher \(choisi.frame)")
     }
 
     /// Au très grand texte, un lot plus large que l'écran s'ouvre sur son début, en retrait comme le reste (#888).

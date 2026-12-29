@@ -27,6 +27,7 @@ enum MiseAJour {
 /// qu'au lancement suivant.
 struct BandeauMiseAJour: View {
     @Environment(\.palette) private var palette
+    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
     @Environment(Parcours.self) private var parcours: Parcours?
 
     private var proposee: Bool {
@@ -50,7 +51,7 @@ struct BandeauMiseAJour: View {
                 .font(.footnote)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Button {
-                    withAnimation(.snappy) { parcours?.miseAJourEcartee = true }
+                    withAnimation(mouvementReduit ? nil : .snappy) { parcours?.miseAJourEcartee = true }
                 } label: {
                     Image(systemName: "xmark")
                         .foregroundStyle(palette.textMuted)

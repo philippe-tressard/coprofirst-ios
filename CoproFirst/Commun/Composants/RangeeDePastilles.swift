@@ -4,7 +4,8 @@
 import SwiftUI
 
 /// Une rangée de pastilles qui défile (#888, comme l'Android) : un fondu au bord où il en reste, et la retenue
-/// ramenée à l'écran quand elle change et au retour sur la page — visible, rien ne bouge. Chaque pastille porte
+/// ramenée à l'écran quand elle change et au retour sur la page — visible, rien ne bouge (sauf au très grand
+/// texte : elle se range alors par son début, même visible). Chaque pastille porte
 /// son `.id(…)`, du même type que `retenue`.
 struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
     let retenue: Retenue
@@ -34,8 +35,8 @@ struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
                     lecteur.scrollTo(retenue, anchor: ancreDeLargeur ?? parSonDebut)
                 }
-                // Sans animation posée ici : le toucher d'une pastille porte la sienne, et une seconde arrêtait la
-                // rangée 13 points trop loin (mesuré sur la barre d'onglets, #888).
+                // Sans animation posée ici : elle arrêtait la rangée 13 points trop loin (mesuré sur la barre
+                // d'onglets). La rangée se place d'un coup, « Réduire les animations » ou non (filmé, #888).
                 .onChange(of: [AnyHashable(retenue), version]) {
                     lecteur.scrollTo(retenue, anchor: ancre ?? parSonDebut)
                 }
@@ -47,8 +48,8 @@ extension View {
     /// Une rangée qui va jusqu'à `debord` au-delà de sa place, de chaque côté, la même marge en retrait de son
     /// contenu : au repos rien ne bouge, et tout ce qui se voit répond au doigt — un toucher hors du cadre d'un
     /// `ScrollView` est perdu, même sur ce qu'il dessine sans le couper (#888). Avec le fondu des bords.
-    /// `safeAreaPadding`, pas `contentMargins` : avec lui, la rangée ne défilait pas vers une retenue dont les
-    /// onglets arrivent après elle (Espace CS › Baux ouvert par une alerte).
+    /// `safeAreaPadding`, pas `contentMargins` : avec ce dernier, Espace CS › Baux ouvert par une alerte laissait sa
+    /// pastille à x = 1074 sur un écran de 402 (193 avec celui-ci) ; la cause est inconnue.
     func jusquAuxBords(_ debord: CGFloat) -> some View {
         safeAreaPadding(.horizontal, debord)
             .fonduAuxBords()
