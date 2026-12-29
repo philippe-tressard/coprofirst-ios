@@ -15,7 +15,7 @@ final class FondSousLeClavierUITests: XCTestCase {
         app.ouvrirLeProfil()
         let actuel = app.elementAcces("motDePasse.actuel")
         let ligne = app.libelleAcces("Modifier le mot de passe")
-        XCTAssertTrue(app.amener(ligne))
+        XCTAssertTrue(app.amenerAuBout(ligne), "« Modifier le mot de passe », au bas du Profil")
         app.toucher(ligne, jusqua: actuel)
         app.saisir("secret", dans: actuel)
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "la feuille n'y touche pas le bord de l'écran")
