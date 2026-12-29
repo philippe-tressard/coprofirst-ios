@@ -202,9 +202,8 @@ struct SuiteHistoriqueTests {
             try cles(CorrectionSuite(suivi: .init(type: "etat", statut: "résolu")))
                 == ["type": "etat", "nouveau_statut": "résolu"])
         #expect(try cles(CorrectionSuite(suivi: .init(type: "commentaire", statut: nil))) == ["type": "commentaire"])
-        #expect(throws: ErreurService.self) {
-            try ServiceAPI.corpsCorrection(CorrectionSuite(suivi: .init(type: "etat", statut: "état_inconnu")))
-        }
+        // Un état que le type généré ne connaît pas part à côté (`ChampsDeSuite`, `AConfirmerTests`).
+        #expect(try cles(CorrectionSuite(suivi: .init(type: "etat", statut: "a_confirmer"))) == ["type": "etat"])
     }
 
     // MARK: - L'API simulée sert et applique comme le serveur

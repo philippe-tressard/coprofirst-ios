@@ -70,6 +70,9 @@ struct DetailAffaire: Hashable, Sendable {
     /// En stand-by jusqu'à ce jour (`stand_by_reprise`, « 2027-01-15 », coprofirst#4298, #879) ; `nil` hors
     /// d'une pause, ou non servi.
     var standByReprise: String?
+    /// L'instant de sa mise « à confirmer » (`a_confirmer_le`, coprofirst#4298, #881) ; `nil` pour un dossier né
+    /// ainsi, un autre état, ou non servi.
+    var aConfirmerLe: Date?
 
     var estActualite: Bool { categorie == "actualite" }
 

@@ -8,7 +8,7 @@ import Foundation
 extension ServiceAPI {
     func affaire(_ id: Int, dans installation: Installation) async throws -> DetailAffaire {
         let client = client(installation.adresse)
-        // Le corps gardé : le stand-by, au-dessus du plancher, s'y relit (#879).
+        // Le corps gardé : le stand-by et la mise à confirmer, au-dessus du plancher, s'y relisent (#879, #881).
         async let ticket = appeler {
             try await CorpsServi.garder { try await client.getTicketsTicketId(path: .init(ticketId: id)) }
         }
@@ -28,6 +28,7 @@ extension ServiceAPI {
         if case .ok(let ok) = try await evolutions { lues = try ok.body.json }
         var detail = DetailAffaire.lue(lu, evolutions: lues)
         detail.standByReprise = AuDessusDeLaListe.standBy(duDossier: servi.corps)
+        detail.aConfirmerLe = AuDessusDeLaListe.aConfirmerLe(duDossier: servi.corps)
         // Des référentiels illisibles n'empêchent pas de lire l'affaire : rien de ce qu'ils
         // ouvrent n'est alors offert (états d'une Suite, catégories), et un état que l'objet
         // ne met pas en clair se montre par son code.

@@ -51,7 +51,7 @@ enum TablesAffaires {
     /// Des statuts que le filtre « Suivi » réunit sous une option (`GROUPES_SUIVI`).
     static var groupesDeSuivi: [GroupeDeSuivi] {
         [
-            GroupeDeSuivi(code: "en_cours", libelle: Langue.texte("En cours"), statuts: ["en_ag", "en_cours", "chez_prestataire"]),
+            GroupeDeSuivi(code: "en_cours", libelle: Langue.texte("En cours"), statuts: ["en_ag", "en_cours", "chez_prestataire", "a_confirmer"]),
         ]
     }
     /// La catégorie d'une actualité (`CATEGORIE_ACTUALITE`).

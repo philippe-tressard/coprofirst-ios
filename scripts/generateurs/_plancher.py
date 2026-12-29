@@ -59,9 +59,18 @@ PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: publiée, raison). La table entière se lit à cette version — les autres restent au plancher —,
 #: à une condition que la génération vérifie : elle n'y fait qu'AJOUTER (chaque clé de la table
 #: au plancher y garde sa valeur ; une table liste garde chaque élément à `id`, dans son ordre, et
-#: n'ajoute qu'aux listes à `id` qu'il porte — `_commun._ne_fait_qu_ajouter`). Même retrait que les
+#: n'ajoute qu'aux listes à `id` qu'il porte — `_commun._ne_fait_qu_ajouter` ; `value` vaut `id`). Même retrait que les
 #: pièces : au plancher, la génération s'arrête.
 TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
+    "statutsTicket": ("v4.69.0", "la pastille de « À confirmer » (coprofirst#4298, #881)"),
+    "groupesSuivi": ("v4.69.0", "« À confirmer » sous « En cours » dans le filtre Suivi (coprofirst#4298, #881)"),
+}
+
+#: Les listes de CODES qu'une table de `TABLES_AU_DESSUS` peut allonger : table → clés. Un code de plus n'y ouvre
+#: rien : l'app ne le croise qu'avec ce que l'installation sert. Hors d'ici, une liste de codes ne change pas (les
+#: rôles d'une page, par exemple, ouvriraient un accès). Les codes du plancher y restent, dans leur ordre.
+LISTES_ALLONGEES: dict[str, tuple[str, ...]] = {
+    "groupesSuivi": ("statuts",),
 }
 
 #: Ce qu'une table de `TABLES_AU_DESSUS` garde à la valeur du PLANCHER : table → (id de l'élément, clé). Un texte

@@ -41,8 +41,8 @@ struct PauseDeSuite: Hashable, Sendable {
 }
 
 /// Ce qu'une Suite envoie de la pause : posée jusqu'à un jour, ou levée. Des champs que le type généré ne
-/// connaît pas (`CorpsEnvoye.completer`, clés `stand_by` et `stand_by_reprise`).
-struct PauseEnvoyee: Hashable, Encodable, Sendable {
+/// connaît pas (`ChampsDeSuite`, clés `stand_by` et `stand_by_reprise`).
+struct PauseEnvoyee: Hashable, Sendable {
     let standBy: Bool
     var standByReprise: String?
 }

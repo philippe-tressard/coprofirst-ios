@@ -41,6 +41,12 @@ struct AuDessusDeLaListe: Sendable {
         Relecture.auDessusDuPlancher(Champs.self, corps: corps)?.standByReprise?.valeur
     }
 
+    /// L'instant de la mise « à confirmer » d'UN dossier (`a_confirmer_le`, contrat 4.41.0, #881) ; `nil` s'il
+    /// ne l'a pas été, s'il est né ainsi, ou non servi.
+    static func aConfirmerLe(duDossier corps: Data?) -> Date? {
+        Relecture.auDessusDuPlancher(Champs.self, corps: corps)?.aConfirmerLe?.valeur
+    }
+
     /// Les champs d'un dossier, facultatifs (`Relecture`, clés en `snake_case`) : un champ
     /// illisible n'éteint que lui-même.
     private struct Champs: Decodable, Sendable {
@@ -49,5 +55,6 @@ struct AuDessusDeLaListe: Sendable {
         let aLaMain: Tolere<String>?
         let prestatairesEnMain: Tolere<String>?
         let standByReprise: Tolere<String>?
+        let aConfirmerLe: Tolere<Date>?
     }
 }

@@ -34,7 +34,7 @@ extension ServiceSimule: ServiceGestesAffaire {
         try await Task.sleep(for: .milliseconds(300))
         try changerAffaireSimulee(affaire) { detail in
             guard detail.droits.changerEtat else { throw ErreurService.refus(.init(phrase: "Action non autorisée")) }
-            let trace = try Self.appliquerLaPause(suite, a: &detail)
+            let trace = try Self.daterLaFin(suite, a: &detail) + Self.appliquerLaPause(suite, a: &detail)
             detail.suites.append(
                 SuiteAffaire(
                     id: (detail.suites.map(\.id).max() ?? 0) + 1, type: suite.type, date: .now,
@@ -46,6 +46,26 @@ extension ServiceSimule: ServiceGestesAffaire {
             if suite.changeEtat { detail.statutLibelle = MagasinAffairesSimule.libelle(statut: suite.statut) }
             detail.statut = suite.statut
         }
+    }
+
+    /// « À confirmer » et sa sortie, comme `utils/cloture_a_confirmer.dater_l_etat` du serveur (coprofirst#4298) :
+    /// l'instant de la mise à confirmer, puis la date de fin et ses refus. Rend la ligne que le fil en garde.
+    private static func daterLaFin(_ suite: SaisieSuite, a detail: inout DetailAffaire) throws -> String {
+        guard suite.changeEtat else { return "" }
+        let sortie = detail.statut == FinDeSuite.aConfirmer && MagasinAffairesSimule.close(suite.statut)
+        let jour = suite.dateFinEnvoyee
+        if let jour {
+            guard sortie else {
+                throw ErreurService.refus(.init(phrase: "La date de fin se choisit en sortant de « À confirmer »"))
+            }
+            guard (FormatsDuSite.jourISO(detail.creeLe)...FormatsDuSite.jourISO(.now)).contains(jour) else {
+                throw ErreurService.refus(.init(phrase: "La date de fin se situe entre l'ouverture et aujourd'hui"))
+            }
+        }
+        if suite.statut == FinDeSuite.aConfirmer { detail.aConfirmerLe = .now }
+        guard sortie else { return "" }
+        let fin = FormatsDuSite.lire(jour) ?? detail.aConfirmerLe ?? detail.creeLe
+        return "<p><em>Date de fin : \(FormatsDuSite.dateLongue(fin))</em></p>"
     }
 
     /// Le stand-by, comme `utils/stand_by.appliquer` du serveur (coprofirst#4298) : un nouvel état lève la
@@ -179,7 +199,8 @@ extension ServiceSimule: ServiceGestesAffaire {
             try geste(&detail)
             servir(&detail)
             // Servis à CE compte, comme le vrai serveur.
-            detail.referentiels = try FixturesReferentielsAffaires.lus(moderateur: conseil)
+            detail.referentiels = try FixturesReferentielsAffaires.lus(
+                moderateur: conseil, aConfirmer: residenceServie.sert(.aConfirmer))
             affaires[id] = detail
             return detail
         }

@@ -79,12 +79,12 @@ extension ServiceAPI: ServiceAffaires {
     }
 
     func deplacer(_ affaire: Affaire, vers statut: String, dans installation: Installation) async throws {
-        guard let nouveau = Components.Schemas.StatutTicket(rawValue: statut) else {
-            throw ErreurAffaires.saisieRefusee
+        let corps = Components.Schemas.TicketEvolutionCreate(
+            notifier: false, nouveauStatut: .init(rawValue: statut), _type: "etat")
+        try await ChampsDeSuite(etat: statut).joints {
+            try await ajouterEvolution(
+                corps, a: affaire.id, dans: installation, siInvalide: ErreurAffaires.saisieRefusee)
         }
-        try await ajouterEvolution(
-            .init(notifier: false, nouveauStatut: nouveau, _type: "etat"), a: affaire.id, dans: installation,
-            siInvalide: ErreurAffaires.saisieRefusee)
     }
 
     func archiver(_ affaire: Affaire, dans installation: Installation) async throws -> Affaire {

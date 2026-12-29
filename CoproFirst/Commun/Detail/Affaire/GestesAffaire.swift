@@ -97,11 +97,14 @@ struct SaisieSuite: Hashable, Sendable {
     var contenu = ""
     /// La case « En stand-by » (#879) ; `nil` : elle ne s'offre pas, et la Suite n'en dit rien.
     var pause: PauseDeSuite?
+    /// La date de fin d'un dossier à confirmer (#881) ; `nil` : elle ne s'offre pas.
+    var fin: FinDeSuite?
 
-    init(affaire: DetailAffaire, pause: PauseDeSuite? = nil) {
+    init(affaire: DetailAffaire, pause: PauseDeSuite? = nil, fin: FinDeSuite? = nil) {
         statutActuel = affaire.statut
         statut = affaire.statut
         self.pause = pause
+        self.fin = fin
     }
 
     /// Les états proposés : le cycle d'une affaire, tel que le serveur le sert avec elle
@@ -112,8 +115,8 @@ struct SaisieSuite: Hashable, Sendable {
     }
 
     /// Ce que la liste « État » d'une Suite montre : les états proposés, et celui du dossier en tête s'il n'en
-    /// est pas (« À confirmer », coprofirst v4.69.0) — sans lui, la liste s'ouvrait sur une ligne vide. Le
-    /// garder fait un commentaire : il ne s'envoie jamais.
+    /// est pas (un état que la résidence sert sans le proposer) — sans lui, la liste s'ouvrait sur une ligne vide.
+    /// Le garder fait un commentaire : il ne s'envoie jamais.
     static func choix(pour affaire: DetailAffaire) -> [ReferentielsAffaires.Statut] {
         let etats = etats(pour: affaire)
         guard !etats.isEmpty, !etats.contains(where: { $0.code == affaire.statut }) else { return etats }

@@ -136,6 +136,7 @@ extension ServiceSimule {
         let suivie = detail.suites[(rang + 1)...].contains { $0.type == "etat" }
         if !suivie, detail.statut == resultatAvant || type == "etat" {
             detail.statut = resultatApres
+            if resultatApres == FinDeSuite.aConfirmer { detail.aConfirmerLe = .now }
             // Tout changement d'état lève la pause (coprofirst#4298).
             detail.standByReprise = nil
             detail.statutLibelle = MagasinAffairesSimule.libelle(statut: resultatApres)

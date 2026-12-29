@@ -11,6 +11,9 @@ extension VersionContrat {
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(4, 32, 0)
 
+    /// Au-dessus du plancher : la date de fin d'un dossier clos depuis « À confirmer » — servi depuis v4.69.0 (contrat 4.41.0).
+    static let aConfirmer = VersionContrat(4, 41, 0)
+
     /// Au-dessus du plancher : les lots à confirmer, au seul nom de famille — servi depuis v4.61.0 (contrat 4.33.0).
     static let lotsDuNom = VersionContrat(4, 33, 0)
 

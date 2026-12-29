@@ -37,7 +37,9 @@ struct SuiteFeuille: View {
         self.nonSuivie = nonSuivie
         _saisie = State(
             initialValue: corrigee.map { SaisieSuite(corrigeant: $0, de: affaire) }
-                ?? SaisieSuite(affaire: affaire, pause: .offerte(pour: affaire, dans: installation)))
+                ?? SaisieSuite(
+                    affaire: affaire, pause: .offerte(pour: affaire, dans: installation),
+                    fin: .offerte(pour: affaire, dans: installation)))
     }
 
     var body: some View {
@@ -57,6 +59,7 @@ struct SuiteFeuille: View {
                         }
                     }
                     .accessibilityIdentifier("suite.etat")
+                    if saisie.finMontree, let fin = saisie.fin { dateDeFin(fin) }
                 } header: {
                     Text("Suivi")
                 } footer: {
@@ -81,6 +84,17 @@ struct SuiteFeuille: View {
         if corrigee != nil { return saisie.changeEtat ? TextesSuite.etatDonne : TextesSuite.etatDAvant }
         return saisie.changeEtat
             ? Langue.texte("Le dossier changera d'état.") : Langue.texte("Garder l'état : un commentaire seul.")
+    }
+
+    /// « Date de fin », sous l'état qui clôt un dossier à confirmer (`DateDeFin` du site) : au jour de Paris.
+    private func dateDeFin(_ fin: FinDeSuite) -> some View {
+        DatePicker(
+            FinDeSuite.libelle,
+            selection: Binding(get: { saisie.fin?.jour ?? fin.jour }, set: { saisie.fin?.jour = $0 }),
+            in: fin.bornes, displayedComponents: .date
+        )
+        .environment(\.timeZone, FormatsDuSite.paris)
+        .accessibilityIdentifier("suite.fin")
     }
 
     /// « En stand-by », et sa date de reprise dès qu'elle est cochée (`CaseStandBy` du site) : à partir de
