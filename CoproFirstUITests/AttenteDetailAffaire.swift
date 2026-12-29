@@ -36,6 +36,19 @@ extension XCUIApplication {
         return attendreDetailAffaire(numero)
     }
 
+    /// Le dossier ouvert depuis SA carte du Fil, amenée d'abord : la liste ne crée une carte qu'en
+    /// approchant. Attendue sans défiler, celle d'A-0045 n'existait plus dès que la carte d'au-dessus
+    /// gagnait une ligne — « Stand-by jusqu'au … », #879 (PR 886, lots 2 et 5).
+    @MainActor
+    func ouvrirAffaireDuFil(
+        _ carte: String, numero: String, file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        XCTAssertTrue(elementAcces("fil.ticket_ouvert:41").apparait(), "le fil est chargé", file: file, line: line)
+        let carte = elementAcces(carte)
+        XCTAssertTrue(amener(carte), "la carte \(numero), dans le fil", file: file, line: line)
+        return ouvrirAffaire(carte, numero: numero, file: file, line: line)
+    }
+
     /// Le numéro du détail chargé : au titre de la barre (fiche poussée), ou dans l'en-tête
     /// (fiche à côté de sa liste, `ficheACote`).
     @MainActor

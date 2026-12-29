@@ -18,10 +18,7 @@ final class PrestatairesAffaireUITests: XCTestCase {
     @MainActor
     private func ouvrirA0045() -> XCUIApplication {
         let app = lancer(["-ecran", "fil"])
-        let carte = app.elementAcces("fil.ticket_mis_a_jour:45")
-        XCTAssertTrue(carte.apparait())
-        app.amener(carte)
-        XCTAssertTrue(app.ouvrirAffaire(carte, numero: "A-0045"))
+        XCTAssertTrue(app.ouvrirAffaireDuFil("fil.ticket_mis_a_jour:45", numero: "A-0045"))
         return app
     }
 
