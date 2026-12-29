@@ -199,8 +199,6 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Fonctions/Notifications/NotificationsView.swift", "barre-de-feuille"): (
         1, "page ou feuille : la feuille de la cloche pose `.barreDeFeuille()` sur elle, la page garde le "
            "repli (29/12/2026, #884)"),
-    ("CoproFirst/Commun/Compte/PorteDeResidence.swift", "barre-de-feuille"): (
-        1, "un plein écran, pas une feuille : laissé tel quel par #884, à trancher (29/12/2026)"),
     ("CoproFirst/Commun/Compte/AccordMesure.swift", "fonds"): (
         1, "la barre des réponses, posée au bas de la feuille : son fond ne déborde pas d'elle "
            "(29/12/2026, #883)"),

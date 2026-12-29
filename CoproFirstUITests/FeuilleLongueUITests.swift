@@ -21,4 +21,17 @@ final class FeuilleLongueUITests: XCTestCase {
         XCTAssertTrue(app.libelleAcces("Annuler").exists, "« Annuler » aussi")
         XCTAssertGreaterThanOrEqual(envoyer.frame.minY, app.ecran.minY, "et à l'écran")
     }
+    /// La porte du compte est un plein écran, mais « Se déconnecter » en est la seule sortie : au très
+    /// grand texte, son contenu défile, et le même repli la retirait (Duo fermé, #884).
+    @MainActor
+    func testSeDeconnecterResteEnBasDeLaPorte() throws {
+        let app = LancementCaptures.lancer(taille: .ax5, arguments: ["-compte", "temporaire"])
+        let sortie = app.elementAcces("residence.deconnecter")
+        XCTAssertTrue(sortie.apparait(), "la porte du mot de passe temporaire")
+
+        XCTAssertTrue(app.amenerAuBout(app.elementAcces("motDePasse.valider")), "le bas de la porte")
+        LancementCaptures.capturer("porte-bas")
+        XCTAssertTrue(sortie.exists, "« Se déconnecter » reste dans la barre")
+        XCTAssertGreaterThanOrEqual(sortie.frame.minY, app.ecran.minY, "et à l'écran")
+    }
 }
