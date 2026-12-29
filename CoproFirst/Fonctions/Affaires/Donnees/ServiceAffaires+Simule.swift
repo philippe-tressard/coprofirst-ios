@@ -46,6 +46,7 @@ extension ServiceSimule: ServiceAffaires {
             $0.statutLibelle = MagasinAffairesSimule.libelle(statut: statut)
             $0.close = MagasinAffairesSimule.close(statut)
             $0.colonne = MagasinAffairesSimule.colonne(statut)
+            $0.standByReprise = nil
         }
     }
 

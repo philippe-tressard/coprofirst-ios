@@ -17,6 +17,7 @@ extension ServiceAPI: ServiceAffaires {
                 var affaire = Affaire(ticket: ticket)
                 affaire.suites = auDessus.nombre(ticket.id)
                 affaire.quiALaMain = auDessus.quiALaMain(ticket)
+                affaire.standByReprise = auDessus.standBy(ticket.id)
                 return affaire
             }
         case .unprocessableContent: throw ErreurService.inattendue(422)
@@ -91,11 +92,12 @@ extension ServiceAPI: ServiceAffaires {
             ticket: try await modifierAffaire(
                 affaire.id, .init(archiveManuel: true), dans: installation, siInvalide: ErreurAffaires.saisieRefusee))
         // La réponse du geste se lit sans son corps : la pastille, les prestataires, le nombre de
-        // suites et la main restent ceux qu'on lisait.
+        // suites, la main et le stand-by restent ceux qu'on lisait.
         archivee.lecture = affaire.lecture
         archivee.prestataires = affaire.prestataires
         archivee.suites = affaire.suites
         archivee.quiALaMain = affaire.quiALaMain
+        archivee.standByReprise = affaire.standByReprise
         return archivee
     }
 }

@@ -5925,6 +5925,16 @@
         }
       }
     },
+    "Date de reprise" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume date"
+          }
+        }
+      }
+    },
     "Date de sortie réelle" : {
       "localizations" : {
         "en" : {
@@ -7061,6 +7071,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Learn more about CoproFirst"
+          }
+        }
+      }
+    },
+    "En stand-by" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On hold"
           }
         }
       }
@@ -16012,6 +16032,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Be the first to suggest an idea!"
+          }
+        }
+      }
+    },
+    "Stand-by jusqu’au %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On hold until %@"
           }
         }
       }

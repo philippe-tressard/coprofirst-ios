@@ -1,5 +1,5 @@
 {
- "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN (de v4.67.0, au-dessus du plancher), tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
+ "source": "front/src/lib/i18n/en/index.ts#CATALOGUE_EN (de v4.68.0, au-dessus du plancher), tables-clients.json (GÉNÉRÉ par scripts/generer.py)",
  "catalogue": {
   "(dès le {date})": "(from {date})",
   "(facultatif, sauf pour « Mauvais »)": "(optional, except for “Poor”)",
@@ -1057,6 +1057,7 @@
   "Date de l'AG": "Date of the general meeting",
   "Date de la vente": "Date of sale",
   "Date de l’achat": "Date of purchase",
+  "Date de reprise": "Resume date",
   "Date de retour": "Return date",
   "Date de sortie réelle": "Actual move-out date",
   "Date du diagnostic": "Property report date",
@@ -1295,6 +1296,7 @@
   "En préparation": "In preparation",
   "En secondes. Au-delà, on renonce et l’écran le dit": "In seconds. Beyond that, the request is dropped and the screen says so",
   "En service depuis": "In service since",
+  "En stand-by": "On hold",
   "En échec": "Failed",
   "Enregistrement impossible": "Could not save",
   "Enregistrement…": "Saving…",
@@ -3381,6 +3383,7 @@
   "Sous-titre affiché sous le titre de page. Mise en forme riche supportée (gras, italique, listes, liens).": "Subtitle shown under the page title. Rich formatting supported (bold, italics, lists, links).",
   "Sous-titre de la page de connexion": "Sign-in page subtitle",
   "Soyez le premier à proposer une idée !": "Be the first to suggest an idea!",
+  "Stand-by jusqu’au {jour}": "On hold until {jour}",
   "Statistiques d'utilisation : qui utilise quoi et quand.": "Usage statistics: who uses what, and when.",
   "Statistiques d'utilisation : qui utilise quoi, et quand — par jour, sur 30 jours, sur 12 mois ou par année.": "Usage statistics: who uses what, and when — per day, over 30 days, over 12 months or per year.",
   "Statistiques indisponibles pour le moment.": "Statistics unavailable for now.",
@@ -4647,6 +4650,7 @@
   "À changer dans votre profil": "Change it in your profile",
   "À classer": "To sort",
   "À cocher uniquement pour un {resident} qui emménage dans la copropriété. Déclenche automatiquement : message de bienvenue, envoi des consignes de copropriété, demande d'étiquette de boîte aux lettres auprès du syndic, et demande d'ajout sur l'interphone auprès du Conseil Syndical. {exclusion}": "Tick only for a {resident} moving into the co-owned building. Automatically triggers: a welcome message, the co-owned building's instructions, a letterbox label request to the managing agent, and a request to the co-owners' council to be added to the intercom. {exclusion}",
+  "À confirmer": "To be confirmed",
   "À conserver": "To keep",
   "À corriger": "To be fixed",
   "À droite": "On the right",

@@ -56,6 +56,12 @@ enum Apercu {
         ]
     }
 
+    /// La reprise du dossier 38, en stand-by (#879) : toujours à venir, comme le serveur la sert — le même
+    /// jour au Fil, dans la liste et sur la fiche.
+    static func repriseServie(_ horloge: Horloge = .appareil) -> String {
+        FormatsDuSite.jourISO(horloge.le(18, a: 12))
+    }
+
     /// Le fil inventé, daté par cette horloge.
     static func filInvente(_ horloge: Horloge) -> [ElementDuFil] {
         func le(_ jours: Int, _ heure: Int) -> Date { horloge.le(-jours, a: heure) }
@@ -74,7 +80,9 @@ enum Apercu {
             element(
                 "38", "ticket_mis_a_jour", le(2, 10), "Ravalement de la façade côté rue",
                 "Le devis retenu sera présenté au conseil syndical.", meConcerne: true, cible: .affaire(id: 38),
-                meta: metaAffaire(horloge, dans: 8, jusquA: 10, etat: "a_venir", libelle: "J-8", suites: 12)),
+                meta: metaAffaire(
+                    horloge, dans: 8, jusquA: 10, etat: "a_venir", libelle: "J-8", suites: 12,
+                    standBy: repriseServie(horloge))),
             element(
                 "45", "ticket_mis_a_jour", le(3, 16), "Contrôle annuel de l'ascenseur",
                 "Le rapport du contrôleur est attendu.", cible: .affaire(id: 45),
@@ -136,7 +144,8 @@ enum Apercu {
     /// celles que `utils/nature_affaire` dérive (une actualité datée en porte deux).
     private static func metaAffaire(
         _ horloge: Horloge, dans: Int, jusquA: Int? = nil, etat: String, libelle: String?,
-        natures: [String] = ["calendrier"], lecture: String = "tous", lieu: String = "", suites: Int? = nil
+        natures: [String] = ["calendrier"], lecture: String = "tous", lieu: String = "", suites: Int? = nil,
+        standBy: String? = nil
     ) -> String {
         func iso(_ jours: Int, heure: Int) -> String {
             let instant = horloge.le(jours, a: heure)
@@ -149,12 +158,13 @@ enum Apercu {
         let delai = libelle.map { "\"\($0)\"" } ?? "null"
         // `nombre_suites` (coprofirst#3853) : absent, comme d'une installation antérieure, si `nil`.
         let compte = suites.map { #", "nombre_suites": \#($0)"# } ?? ""
+        let pause = standBy.map { #", "stand_by_reprise": "\#($0)""# } ?? ""
         return #"""
             {"affaire": {"debut": "\#(iso(dans, heure: 9))",
              "fin": \#(fin), "echeance": {"etat": "\#(etat)", "jours": \#(dans), "libelle": \#(delai),
              "plusieurs_jours": \#(jusquA != nil)},
              "natures": [\#(natures.map { "\"\($0)\"" }.joined(separator: ", "))],
-             \#(servi(lecture, lieu: lieu))\#(compte)}}
+             \#(servi(lecture, lieu: lieu))\#(compte)\#(pause)}}
             """#
     }
 

@@ -45,6 +45,8 @@ struct MetaDuFil: Decodable {
         let prestatairesEnMain: Tolere<String>?
         let statut: Tolere<String>?
         let suiviActualite: Tolere<String>?
+        /// Le jour de reprise d'un dossier en stand-by (coprofirst#4298, #879) ; absent ou illisible : aucune pastille.
+        let standByReprise: Tolere<String>?
     }
 
     struct EcheanceServie: Decodable {

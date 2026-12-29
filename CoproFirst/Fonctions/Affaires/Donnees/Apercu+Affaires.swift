@@ -33,7 +33,7 @@ extension Apercu {
             _ libelle: String, colonne: String?, close: Bool = false, urgente: Bool = false,
             meConcerne: Bool? = false, archivee: Bool = false, kanban: Bool = true, activite: Double? = nil,
             prestataires: [String] = [], lieu: String? = nil, messages: Int? = nil, lecture: String = "tous",
-            epingle: Bool = false, suites: Int = 0
+            epingle: Bool = false, suites: Int = 0, standBy: String? = nil
         ) -> Affaire {
             var lue = Affaire(
                 id: id, numero: String(format: "A-%04d", id), titre: titre, apercu: apercu, creeLe: jours(cree),
@@ -49,6 +49,7 @@ extension Apercu {
                 mot: mainsServies[statut],
                 prestataires: statut == "chez_prestataire" ? prestataires.joined(separator: ", ") : "",
                 statut: statut, suivi: nil)
+            lue.standByReprise = standBy
             return lue
         }
         return [
@@ -77,7 +78,7 @@ extension Apercu {
                 "Le devis retenu en assemblée générale sera présenté au conseil syndical. Les échafaudages "
                     + "sont prévus au printemps, pour six semaines environ.",
                 6, "en_ag", "etude_travaux", "Étude & travaux", colonne: "ag", meConcerne: true, lieu: "Façade nord",
-                messages: 12, lecture: "copros", suites: 12),
+                messages: 12, lecture: "copros", suites: 12, standBy: Apercu.repriseServie()),
             affaire(
                 35, "Éclairage du hall en panne",
                 "Deux plafonniers ne s'allument plus dans le hall d'entrée. Les ampoules ont été changées, "

@@ -34,17 +34,43 @@ extension ServiceSimule: ServiceGestesAffaire {
         try await Task.sleep(for: .milliseconds(300))
         try changerAffaireSimulee(affaire) { detail in
             guard detail.droits.changerEtat else { throw ErreurService.refus(.init(phrase: "Action non autorisée")) }
+            let trace = try Self.appliquerLaPause(suite, a: &detail)
             detail.suites.append(
                 SuiteAffaire(
                     id: (detail.suites.map(\.id).max() ?? 0) + 1, type: suite.type, date: .now,
                     auteur: "Le conseil syndical",
-                    contenu: suite.texte.isEmpty ? nil : TexteDuSite.html(saisi: suite.texte),
+                    contenu: ((suite.texte.isEmpty ? "" : TexteDuSite.html(saisi: suite.texte)) + trace).nulSiVide,
                     ancienStatut: suite.changeEtat ? detail.statut : nil,
                     nouveauStatut: suite.changeEtat ? suite.statut : nil))
             // Comme le vrai serveur, le simulé sert l'état en clair avec l'affaire.
             if suite.changeEtat { detail.statutLibelle = MagasinAffairesSimule.libelle(statut: suite.statut) }
             detail.statut = suite.statut
         }
+    }
+
+    /// Le stand-by, comme `utils/stand_by.appliquer` du serveur (coprofirst#4298) : un nouvel état lève la
+    /// pause, puis la case se joue ; ses refus sont les siens. Rend la ligne que le fil en garde.
+    private static func appliquerLaPause(_ suite: SaisieSuite, a detail: inout DetailAffaire) throws -> String {
+        if suite.changeEtat { detail.standByReprise = nil }
+        guard let pause = suite.pauseEnvoyee else { return "" }
+        guard detail.referentiels.poseLesReservees else {
+            throw ErreurService.refus(.init(phrase: "Seul le conseil syndical met un dossier en stand-by"))
+        }
+        guard pause.standBy else {
+            defer { detail.standByReprise = nil }
+            return detail.standByReprise == nil ? "" : "<p><em>Fin du stand-by</em></p>"
+        }
+        guard !detail.estActualite, !MagasinAffairesSimule.close(suite.statut) else {
+            throw ErreurService.refus(.init(phrase: "Un dossier clos ou une actualité ne se met pas en stand-by"))
+        }
+        guard let reprise = pause.standByReprise, reprise > FormatsDuSite.jourISO(.now) else {
+            throw ErreurService.refus(.init(phrase: "Le stand-by demande une date de reprise à venir"))
+        }
+        guard !suite.texte.isEmpty else {
+            throw ErreurService.refus(.init(phrase: "Le stand-by demande un commentaire"))
+        }
+        detail.standByReprise = reprise
+        return "<p><em>En stand-by jusqu'au \(FormatsDuSite.dateLongue(reprise))</em></p>"
     }
 
     func enregistrer(_ edition: EditionAffaire, de affaire: Int, dans installation: Installation) async throws {

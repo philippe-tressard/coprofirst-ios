@@ -101,6 +101,24 @@ import Testing
     #expect(ColonneKanban(id: "neuve", libelle: "Neuve", libelleCourt: "N").teinte == \Palette.border)
 }
 
+/// Un état plus récent que l'app (« À confirmer », coprofirst v4.69.0) : servi, jamais proposé. Le Kanban ne
+/// le pose pas, même premier de sa colonne ; la Suite d'un dossier qui le porte le montre sans l'envoyer.
+@Test func unEtatPlusRecentQueLAppSeMontreSansSEnvoyer() throws {
+    let servis = try FixturesReferentielsAffaires.lus()
+    let recent = ReferentielsAffaires.Statut(code: "a_confirmer", libelle: "À confirmer", clos: false, colonne: "cs")
+    var affaire = try ServiceSimule(delai: .zero).detailSimule(41)
+    affaire.referentiels = ReferentielsAffaires(
+        colonnes: servis.colonnes, statuts: [recent] + servis.statuts, categories: servis.categories)
+    #expect(affaire.referentiels.statut(pourColonne: "cs")?.code == "ouvert")
+    #expect(!SaisieSuite.choix(pour: affaire).contains { $0.code == "a_confirmer" }, "il ne se propose pas")
+    affaire.statut = "a_confirmer"
+    affaire.statutLibelle = "À confirmer"
+    #expect(SaisieSuite.choix(pour: affaire).first?.libelle == "À confirmer")
+    #expect(!SaisieSuite.etats(pour: affaire).contains { $0.code == "a_confirmer" })
+    let saisie = SaisieSuite(affaire: affaire)
+    #expect(!saisie.changeEtat && saisie.type == "commentaire")
+}
+
 /// `Apercu.affaires` écrit en données ce que le serveur sert (colonne, clôture, libellé) :
 /// il doit dire la même chose que les référentiels simulés, sans quoi la démo mentirait.
 @Test func lApercuEstServiCommeLesReferentielsSimules() throws {

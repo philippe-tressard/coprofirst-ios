@@ -23,6 +23,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : « Plus tard » sur la question de la mesure — servi depuis v4.65.0 (contrat 4.38.0).
     static let questionPlusTard = VersionContrat(4, 38, 0)
 
+    /// Au-dessus du plancher : le stand-by d'un dossier — servi depuis v4.68.0 (contrat 4.40.0).
+    static let standBy = VersionContrat(4, 40, 0)
+
     /// Au-dessus du plancher : l'effacement immédiat du compte — servi depuis v4.67.0 (contrat 4.39.0).
     static let suppressionImmediate = VersionContrat(4, 39, 0)
 }

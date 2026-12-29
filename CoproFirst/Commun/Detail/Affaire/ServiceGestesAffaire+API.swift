@@ -18,8 +18,15 @@ extension ServiceAPI: ServiceGestesAffaire {
             nouveau = statut
         }
         let contenu = suite.texte.isEmpty ? nil : TexteDuSite.html(saisi: suite.texte)
-        try await ajouterEvolution(
-            .init(contenu: contenu, nouveauStatut: nouveau, _type: suite.type), a: affaire, dans: installation)
+        let corps = Components.Schemas.TicketEvolutionCreate(
+            contenu: contenu, nouveauStatut: nouveau, _type: suite.type)
+        guard let pause = suite.pauseEnvoyee else {
+            return try await ajouterEvolution(corps, a: affaire, dans: installation)
+        }
+        // Le stand-by, au-dessus du plancher (#879) : la case ne s'offre que derrière sa porte.
+        try await CorpsEnvoye.completer(avec: pause) {
+            try await ajouterEvolution(corps, a: affaire, dans: installation)
+        }
     }
 
     func enregistrer(_ edition: EditionAffaire, de affaire: Int, dans installation: Installation) async throws {

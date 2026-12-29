@@ -116,6 +116,9 @@ private struct EnTeteAffaire: View {
                 Spacer(minLength: 0)
                 if let etat = affaire.etat { PastilleStatut(etat) }
             }
+            // Sur sa ligne : à côté de l'état, elle ne tiendrait pas sur un téléphone (#879).
+            PastilleStandBy(reprise: affaire.standByReprise)
+                .accessibilityIdentifier("affaire.standby")
             Text(affaire.titre)
                 .font(.titre(.title))
                 .foregroundStyle(palette.text)

@@ -41,8 +41,11 @@ struct ReferentielsAffaires: Hashable, Sendable {
     let categories: [Categorie]
 
     /// L'état qu'une colonne pose quand on y glisse une carte : le premier, dans l'ordre
-    /// servi, que le serveur range dans cette colonne. `nil` : rien n'y mène.
-    func statut(pourColonne colonne: String) -> Statut? { statuts.first { $0.colonne == colonne } }
+    /// servi, que le serveur range dans cette colonne et PROPOSE — un état plus récent que l'app s'affiche
+    /// sans s'envoyer (« À confirmer », coprofirst v4.69.0, #879). `nil` : rien n'y mène.
+    func statut(pourColonne colonne: String) -> Statut? {
+        statuts.first { $0.colonne == colonne && $0.proposable }
+    }
 
     func categorie(_ code: String) -> Categorie? { categories.first { $0.code == code } }
 
