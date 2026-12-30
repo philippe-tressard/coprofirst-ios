@@ -40,6 +40,7 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
                 contenu()
             }
             .fondDeFormulaire()
+            .voileEnDefilant(actif: titreEnTete)
             .navigationTitle(titre)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(content: barre)
