@@ -69,9 +69,20 @@ final class AccesUITests: XCTestCase {
         let choisi = app.elementAcces("onglet.telecommandes")
         app.toucherAuBord(choisi, jusqua: app.elementRetenu("onglet.telecommandes"))
         app.immobile(choisi)
-        // Et au toucher aussi, la retenue vient entière à l'écran.
-        XCTAssertTrue(app.windows.firstMatch.frame.contains(choisi.frame), "\(choisi.frame)")
-        print("SONDE au-toucher \(choisi.frame)")
+        // Et au toucher aussi, la retenue se lit en entier : juste avant le fondu de 28 points, des onglets la
+        // suivant. Plus loin, la rangée aurait défilé de trop.
+        XCTAssertEqual(choisi.frame.maxX, app.windows.firstMatch.frame.maxX - 28, accuracy: 1, "\(choisi.frame)")
+    }
+
+    /// De même sur la rangée des lots, qui s'arrête à sa place : la retenue s'y rangeait sous le fondu (#888).
+    @MainActor
+    func testUnLotToucheSeLitEnEntier() throws {
+        let app = ouvrirAcces()
+        let choisi = app.elementAcces("acces.lot.417")
+        app.toucher(choisi, jusqua: app.elementRetenu("acces.lot.417"))
+        app.immobile(choisi)
+        // La place de la rangée finit à 20 points du bord, le fondu 28 points avant.
+        XCTAssertEqual(choisi.frame.maxX, app.windows.firstMatch.frame.maxX - 48, accuracy: 1, "\(choisi.frame)")
     }
 
     /// Au très grand texte, un lot plus large que l'écran s'ouvre sur son début, en retrait comme le reste (#888).

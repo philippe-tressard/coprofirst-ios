@@ -117,6 +117,7 @@ final class BauxCSUITests: XCTestCase {
         app.toucher(bouton, jusqua: publier)
         XCTAssertTrue(
             app.libelleAcces("Il annonce son nom et son bâtiment").apparait(), "ce qu'il annonce se dit avant")
+        XCTAssertEqual(app.elementAcces("bail.bienvenue.groupe").value as? String, "1", "#892 : cochée d'avance")
         LancementCaptures.capturer("cs-baux-8-bienvenue-feuille")
         app.toucher(publier)
         XCTAssertTrue(app.libelleAcces("Message de bienvenue publié").apparait())

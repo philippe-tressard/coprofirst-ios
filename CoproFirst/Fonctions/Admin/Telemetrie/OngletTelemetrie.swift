@@ -37,7 +37,7 @@ struct OngletTelemetrie: OngletDePage {
                             Task { await etat.choisir(portee, service, contexte.installation) }
                         }
                         .accessibilityIdentifier("admin.telemetrie.vue.\(portee.rawValue)")
-                        .id(portee)
+                        .repereDePastille(portee)
                     }
                 }
                 .padding(.vertical, 2)

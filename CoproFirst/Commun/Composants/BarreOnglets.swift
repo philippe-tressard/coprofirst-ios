@@ -22,7 +22,7 @@ struct BarreOnglets: View {
                         withAnimation(.snappy(duration: 0.22)) { actif = onglet.id }
                     }
                     .accessibilityIdentifier("onglet.\(onglet.id)")
-                    .id(onglet.id)
+                    .repereDePastille(onglet.id)
                 }
             }
             .padding(.vertical, 4)

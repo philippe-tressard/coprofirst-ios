@@ -36,7 +36,7 @@ struct PastillesDeSuivi: View {
             withAnimation(mouvementReduit ? nil : .snappy) { etat.filtres.suivi = code }
         }
         .accessibilityIdentifier("affaires.suivi.\(code ?? "toutes")")
-        .id(code)
+        .repereDePastille(code)
     }
 }
 

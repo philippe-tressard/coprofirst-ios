@@ -92,7 +92,7 @@ struct OngletPrestataires: View {
                     Pastille(libelle: TextesPrestataires.tous, retenue: valeur.wrappedValue == nil) {
                         valeur.wrappedValue = nil
                     }
-                    .id(nil as String?)
+                    .repereDePastille(nil as String?)
                     ForEach(options, id: \.code) { option in
                         // Sans le compte du site : `Pastille` le dit « affaires » à
                         // VoiceOver (signalé à la coordination le 04/11/2026).
@@ -101,7 +101,7 @@ struct OngletPrestataires: View {
                                 valeur.wrappedValue = valeur.wrappedValue == option.code ? nil : option.code
                             }
                         }
-                        .id(option.code as String?)
+                        .repereDePastille(option.code as String?)
                     }
                 }
             }

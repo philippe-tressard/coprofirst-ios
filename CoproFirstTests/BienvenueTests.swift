@@ -7,8 +7,8 @@ import Testing
 
 @testable import CoproFirst
 
-/// Le message de bienvenue d'un nouveau locataire (#760, coprofirst#3935) : à qui il s'offre,
-/// ce qui part — jamais au groupe d'office —, et une seule fois par personne.
+/// Le message de bienvenue d'un nouvel arrivant (#760, coprofirst#3935 ; au groupe, #892, coprofirst#4342) : à qui
+/// il s'offre, ce qui part au groupe — ce que la case dit —, ce qu'il en est advenu, et une seule fois par personne.
 @Suite struct BienvenueTests {
     private static let route = "POST /bailleur/arrivants/5/bienvenue"
 
@@ -47,7 +47,7 @@ import Testing
         #expect(baux.count == 2 && baux.allSatisfy { $0.aAccueillir == offert })
     }
 
-    @Test func leGroupeNEstJamaisDOffice() async throws {
+    @Test func leGroupeSuitLaCaseDuBail() async throws {
         let serveur = ServeurParMethode([Self.route: (.created, #"{"ticket_id": 41, "whatsapp": false}"#)])
         let service = ServiceAPI(transport: { _ in serveur })
         for auGroupe in [false, true] {
@@ -76,6 +76,55 @@ import Testing
             Issue.record("le refus doit remonter")
         } catch {
             #expect(ErreurService.depuis(error).phrase == phrase)
+        }
+    }
+
+    private static let accueil = "POST /admin/utilisateurs/502/accueil-arrivant"
+
+    private func rendu(_ groupe: String) -> String {
+        #"{"notifications_envoyees": 3, "email_syndic": true, "annonce_publiee": true, "#
+            + #""consignes_transmises": true, "groupe": "\#(groupe)"}"#
+    }
+
+    /// La case d'un compte validé ne part qu'à une résidence qui la sert, et son issue se relit du corps.
+    @Test(arguments: [true, false])
+    func laCaseDeLAccueilNePartQuOuElleEstServie(coche: Bool) async throws {
+        let serveur = ServeurParMethode([Self.accueil: (.ok, rendu("programme"))])
+        let service = ServiceAPI(transport: { _ in serveur })
+        var demande = AccueilArrivant()
+        demande.auGroupe = coche
+        for (contrat, attendu) in [(VersionContrat.plancher, Bool?.none), (.accueilAuGroupe, coche)] {
+            #expect(try await service.accueillir(502, demande, dans: residence(contrat)) == "programme")
+            let corps = try #require(serveur.corps(de: Self.accueil))
+            let lu = try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])
+            #expect(lu["partager_whatsapp"] as? Bool == attendu)
+        }
+    }
+
+    /// Chaque issue a sa phrase, et seul `programme` se fête. Non demandé, ou une issue d'une version plus récente :
+    /// rien, et rien n'échoue.
+    @Test func chaqueIssueDuGroupeSeDit() async throws {
+        #expect(TextesAuGroupe.annonce("programme")?.ton == .success)
+        for issue in ["deja_envoye", "diffusion_eteinte", "sans_annonce"] {
+            #expect(TextesAuGroupe.annonce(issue)?.ton == .info, "\(issue)")
+        }
+        let serveur = ServeurParMethode([Self.accueil: (.ok, rendu("issue_de_demain"))])
+        let issue = try await ServiceAPI(transport: { _ in serveur })
+            .accueillir(502, AccueilArrivant(), dans: residence(.accueilAuGroupe))
+        #expect(issue == "issue_de_demain")
+        #expect([issue, "non_demande", nil].allSatisfy { TextesAuGroupe.annonce($0) == nil })
+    }
+
+    @MainActor
+    @Test func lApprobationDitQueLeMessagePart() async throws {
+        let service = ServiceSimule(delai: .zero)
+        for (contrat, dit) in [(VersionContrat.plancher, false), (.accueilAuGroupe, true)] {
+            let etat = EtatComptesCS()
+            await etat.charger(service, residence(contrat))
+            let compte = try #require(etat.comptes.first)
+            let annonce = try await etat.valider(compte, accueil: AccueilArrivant(), service, residence(contrat))
+            let phrase = try #require(TextesAuGroupe.annonce("programme")).texte
+            #expect(annonce?.texte.contains(phrase) == dit)
         }
     }
 

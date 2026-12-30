@@ -67,7 +67,7 @@ struct NouvelleAnnonceHall: View {
                             withAnimation(.snappy) { saisie.format = format.code }
                         }
                         .accessibilityIdentifier("nouvelle-annonce-hall.format.\(format.code)")
-                        .id(format.code)
+                        .repereDePastille(format.code)
                     }
                 }
             }

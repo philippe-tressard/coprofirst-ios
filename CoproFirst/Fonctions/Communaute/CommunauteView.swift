@@ -148,9 +148,9 @@ private struct BarreRubriques: View {
                     // d'accessibilité montre le libellé en grand (appui long).
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .accessibilityShowsLargeContentViewer()
-                    .id(onglet)
                     .accessibilityAddTraits(retenu ? [.isSelected, .isHeader] : [])
                     .accessibilityIdentifier("communaute.onglet.\(onglet.rawValue)")
+                    .repereDePastille(onglet)
                 }
             }
             .padding(.horizontal, Mise.marge)

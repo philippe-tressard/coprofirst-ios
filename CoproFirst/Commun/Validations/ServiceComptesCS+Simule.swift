@@ -33,8 +33,13 @@ extension ServiceSimule: ServiceComptesCS {
         return valider ? try FixturesComptesCS.annonceDeValidation(id) : nil
     }
 
-    func accueillir(_ id: Int, _ accueil: AccueilArrivant, dans installation: Installation) async throws {
+    func accueillir(
+        _ id: Int, _ accueil: AccueilArrivant, dans installation: Installation
+    ) async throws -> String? {
         try await Task.sleep(for: .milliseconds(250))
+        guard installation.sert(.accueilAuGroupe), accueil.auGroupe else { return nil }
+        let corps = Data(FixturesComptesCS.accueil.utf8)
+        return Relecture.auDessusDuPlancher(GroupeServi.self, corps: corps)?.groupe
     }
 
     func traiterCommande(_ id: Int, accepter codes: [String]?, dans installation: Installation) async throws {

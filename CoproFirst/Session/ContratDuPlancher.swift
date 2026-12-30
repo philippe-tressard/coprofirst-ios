@@ -11,6 +11,9 @@ extension VersionContrat {
     /// le dit (« cette résidence doit être mise à jour »), au lieu d'une erreur muette.
     static let plancher = VersionContrat(4, 41, 0)
 
+    /// Au-dessus du plancher : l'accueil d'un arrivant partagé sur le groupe — servi depuis v4.75.0 (contrat 4.44.0).
+    static let accueilAuGroupe = VersionContrat(4, 44, 0)
+
     /// Au-dessus du plancher : les deux locataires d'un lot et les locataires successifs — servi depuis v4.71.0 (contrat 4.42.0).
     static let secondsLocataires = VersionContrat(4, 42, 0)
 }

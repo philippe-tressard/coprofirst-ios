@@ -52,6 +52,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "secondsLocataires": ("v4.71.0", "les deux locataires d'un lot et les locataires successifs", (
         "/admin/seconds-locataires", "/admin/seconds-locataires/meme-foyer", "/admin/seconds-locataires/depart",
         "/admin/locataires-successifs")),
+    # Le message de bienvenue d'un arrivant part aussi au groupe (coprofirst#4342, #892). Sans chemin : le corps de la
+    # route du plancher change de schéma, `partager_whatsapp` s'ajoute à l'envoi et `groupe` se relit du corps servi.
+    "accueilAuGroupe": ("v4.75.0", "l'accueil d'un arrivant partagé sur le groupe", ()),
 }
 
 #: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses

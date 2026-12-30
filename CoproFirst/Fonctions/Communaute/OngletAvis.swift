@@ -108,12 +108,12 @@ struct OngletAvis: View {
                 Pastille(libelle: Langue.texte("Toutes"), retenue: note == nil) {
                     withAnimation(.snappy) { note = nil }
                 }
-                .id(nil as Int?)
+                .repereDePastille(nil as Int?)
                 ForEach([5, 4, 3, 2, 1], id: \.self) { valeur in
                     Pastille(libelle: "\(valeur) ★", retenue: note == valeur) {
                         withAnimation(.snappy) { note = valeur }
                     }
-                    .id(valeur as Int?)
+                    .repereDePastille(valeur as Int?)
                 }
             }
             .padding(.vertical, 4)

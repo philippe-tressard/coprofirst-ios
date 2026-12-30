@@ -4,15 +4,15 @@
 import SwiftUI
 
 /// « Message de bienvenue » (`BienvenueLocataire.svelte`, coprofirst#3935, #760) : le conseil annonce un
-/// nouveau locataire au fil d'actualité, et au groupe WhatsApp si la case est cochée — jamais d'office, toute
-/// la résidence le lit. La feuille dit ce qu'il annonce, et qu'il ne se publie qu'une fois par personne : le
+/// nouveau locataire au fil d'actualité, et au groupe WhatsApp si la case reste cochée : elle l'est d'avance
+/// (coprofirst#4342), le conseil confirme en publiant ou la décoche. La feuille dit ce qu'il annonce, et qu'il ne se publie qu'une fois par personne : le
 /// serveur refuse le second envoi, et le bouton qui l'ouvre disparaît (`Bail.aAccueillir`).
 struct BienvenueView: View {
     let bail: Bail
     let installation: Installation
     let service: any ServiceArrivants
     let fait: (PhraseAvis) -> Void
-    @State private var auGroupe = false
+    @State private var auGroupe = true
     @State private var envoi = false
     @State private var erreur: String?
     @Environment(\.dismiss) private var fermer
@@ -24,12 +24,7 @@ struct BienvenueView: View {
             } footer: {
                 Text(TextesBienvenue.annonce)
             }
-            Section {
-                Toggle(TextesBienvenue.auGroupe, isOn: $auGroupe)
-                    .accessibilityIdentifier("bail.bienvenue.groupe")
-            } footer: {
-                Text(TextesBienvenue.auGroupeAide)
-            }
+            BienvenueAuGroupe(coche: $auGroupe, identifiant: "bail.bienvenue.groupe")
         } barre: {
             BoutonsFeuille(
                 envoi: envoi, libelle: TextesBienvenue.publier, identifiant: "bail.bienvenue.publier",
@@ -66,10 +61,6 @@ enum TextesBienvenue {
     static var titreDeFeuille: String { Langue.texte("Bienvenue") }
     static var bouton: String { "👋 " + titre }
     static var publier: String { Langue.texte("Publier") }
-    static var auGroupe: String { Langue.texte("Partager sur le groupe") }
-    static var auGroupeAide: String {
-        Langue.texte("Le message est publié sur le groupe WhatsApp de la copropriété.")
-    }
     static var annonce: String {
         Langue.texte("""
             Il annonce son nom et son bâtiment à la résidence, sans courriel, téléphone ni numéro de lot. \

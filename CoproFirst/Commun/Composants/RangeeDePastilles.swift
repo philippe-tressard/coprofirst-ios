@@ -6,7 +6,7 @@ import SwiftUI
 /// Une rangée de pastilles qui défile (#888, comme l'Android) : un fondu au bord où il en reste, et la retenue
 /// ramenée à l'écran quand elle change et au retour sur la page — visible, rien ne bouge (sauf au très grand
 /// texte : elle se range alors par son début, même visible). Chaque pastille porte
-/// son `.id(…)`, du même type que `retenue`.
+/// son `repereDePastille(…)`, du même type que `retenue` : la retenue est ramenée hors du fondu.
 struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
     let retenue: Retenue
     /// Jusqu'où la rangée va au-delà de sa place, de chaque côté (`jusquAuxBords`) : 0, elle s'arrête à sa place.
@@ -25,26 +25,66 @@ struct RangeeDePastilles<Retenue: Hashable, Contenu: View>: View {
     /// s'y range par son début (#888).
     private var parSonDebut: UnitPoint? { taille.isAccessibilitySize ? .leading : nil }
 
+    /// Ce que le repère d'une pastille déborde d'elle : la part du fondu qui mord sur la place où elle s'arrête.
+    /// Rien avant iOS 18, sans fondu.
+    private var retrait: CGFloat {
+        guard #available(iOS 18.0, *) else { return 0 }
+        return max(0, largeurDuFondu - debord)
+    }
+
     var body: some View {
         ScrollViewReader { lecteur in
-            ScrollView(.horizontal) { contenu }
+            ScrollView(.horizontal) { contenu.environment(\.retraitDeRappel, retrait) }
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled(debord > 0)
                 .jusquAuxBords(debord)
                 // La largeur change à l'ouverture de la page et de la colonne de fiche de l'iPad (#746).
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { _ in
-                    lecteur.scrollTo(retenue, anchor: ancreDeLargeur ?? parSonDebut)
+                    lecteur.scrollTo(RepereDeRappel(retenue), anchor: ancreDeLargeur ?? parSonDebut)
                 }
                 // Sans animation posée ici : elle arrêtait la rangée 13 points trop loin (mesuré sur la barre
-                // d'onglets). La rangée se place d'un coup, « Réduire les animations » ou non (filmé, #888).
+                // d'onglets). La rangée se place d'un coup (constaté à l'image, #888).
                 .onChange(of: [AnyHashable(retenue), version]) {
-                    lecteur.scrollTo(retenue, anchor: ancre ?? parSonDebut)
+                    lecteur.scrollTo(RepereDeRappel(retenue), anchor: ancre ?? parSonDebut)
                 }
         }
     }
 }
 
+/// La largeur du fondu d'un bord.
+private let largeurDuFondu: CGFloat = 28
+
+extension EnvironmentValues {
+    @Entry fileprivate var retraitDeRappel: CGFloat = 0
+}
+
+/// Un type à lui : `scrollTo` d'une valeur nue prenait la pastille, que son `ForEach` identifie déjà ainsi.
+private struct RepereDeRappel: Hashable {
+    let valeur: AnyHashable
+
+    init(_ valeur: some Hashable) { self.valeur = AnyHashable(valeur) }
+}
+
+/// Plus large que sa pastille de `retraitDeRappel` de chaque côté, invisible, sans place ni toucher : c'est lui que la
+/// rangée ramène à l'écran.
+private struct RepereDePastille<Repere: Hashable>: ViewModifier {
+    let repere: Repere
+    @Environment(\.retraitDeRappel) private var retrait
+
+    func body(content: Content) -> some View {
+        content.background {
+            // `.id` sous le rembourrage négatif : posé dessus, il rendait le cadre de la pastille.
+            Color.clear.id(RepereDeRappel(repere)).padding(.horizontal, -retrait).allowsHitTesting(false)
+        }
+    }
+}
+
 extension View {
+    /// Le repère d'une pastille dans une `RangeeDePastilles`, à la place de `.id(…)` : ramenée à l'écran, elle se lit
+    /// en entier, hors du fondu (#888). Se pose EN DERNIER, après l'accessibilité : posé avant, il entre dans
+    /// l'élément, dont le cadre (celui que VoiceOver entoure) gagne le retrait de chaque côté.
+    func repereDePastille(_ repere: some Hashable) -> some View { modifier(RepereDePastille(repere: repere)) }
+
     /// Une rangée qui va jusqu'à `debord` au-delà de sa place, de chaque côté, la même marge en retrait de son
     /// contenu : au repos rien ne bouge, et tout ce qui se voit répond au doigt — un toucher hors du cadre d'un
     /// `ScrollView` est perdu, même sur ce qu'il dessine sans le couper (#888). Avec le fondu des bords.
@@ -111,6 +151,6 @@ private struct FonduAuxBords: ViewModifier {
     /// Un masque : seule l'opacité compte.
     private func bord(_ reste: Bool, de: UnitPoint, vers: UnitPoint) -> some View {
         LinearGradient(colors: [.black.opacity(reste ? 0 : 1), .black], startPoint: de, endPoint: vers)
-            .frame(width: 28)
+            .frame(width: largeurDuFondu)
     }
 }

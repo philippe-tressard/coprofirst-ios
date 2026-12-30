@@ -76,6 +76,8 @@ co-ownership,condo,residence,building,neighbours,council,managing agent,syndic,c
 
 *Description* :
 
+**À accepter par Philippe** : la phrase sur les statistiques de visite a changé avec « Non, anonyme » (#871) ; rien n'est saisi dans App Store Connect.
+
 <!-- description:en -->
 ```text
 CoproFirst is the app of your residence. It connects to your co-owned building's website, installed by the building or hosted for it, and shows each person what concerns them, and nothing more.
@@ -94,7 +96,7 @@ To get in: enter your residence's address, scan the QR code on your arrival shee
 
 CoproFirst is free software (AGPL-3.0), with no account at the publisher: your data is kept by your residence.
 
-Privacy. CoproFirst connects to your residence's website, whose address you enter or whose QR code you scan. What you read and write is kept by your residence. One exception, off by default: if your residence turns it on, a “Bug” case and your replies are also sent to the publisher, without your name, so the fault can be fixed. No advertising, no trackers. As on its website, your residence counts the pages viewed for its visit statistics; you can refuse this in your profile. Notifications are read in the app, under the bell. If you agree, a news item your residence marks as urgent is also shown on your device's screen, with the start of its text, which the device reads from your residence: Apple only receives a general sentence.
+Privacy. CoproFirst connects to your residence's website, whose address you enter or whose QR code you scan. What you read and write is kept by your residence. One exception, off by default: if your residence turns it on, a “Bug” case and your replies are also sent to the publisher, without your name, so the fault can be fixed. No advertising, no trackers. As on its website, your residence counts the pages viewed for its visit statistics; they are linked to your account only with your consent, and “No, anonymously” counts them without your name. Notifications are read in the app, under the bell. If you agree, a news item your residence marks as urgent is also shown on your device's screen, with the start of its text, which the device reads from your residence: Apple only receives a general sentence.
 ```
 <!-- /description:en -->
 
@@ -169,6 +171,8 @@ An account in a residence equipped with CoproFirst is required. CoproFirst is fr
 Traduction de la « Politique de confidentialité Apple TV » de `confidentialite-apple-tv.md`, à
 la même version ; elle dit ce que fait `CoproFirstTV/`.
 
+**À accepter par Philippe** : la phrase sur les statistiques de visite a changé avec « Non, anonyme » (#871) ; rien n'est saisi dans App Store Connect.
+
 ```text
 CoproFirst on Apple TV — privacy policy
 
@@ -178,7 +182,7 @@ Pairing. The TV shows an eight-letter code, valid for ten minutes, which you con
 
 What the TV keeps. The residence's address and the pairing token, in the Apple TV's Keychain, without iCloud sync. What it shows is read in memory only and is not stored.
 
-Visit statistics. Like the iPhone app and the website, the residence counts the screens viewed on the TV (the feed, and only the device class "Apple TV", never a device identifier), linked to the paired account, for its own statistics. If you have refused the collection of browsing statistics (Profile > Your rights (GDPR) on the iPhone), the screens viewed on the TV are not counted either.
+Visit statistics. Like the iPhone app and the website, the residence counts the screens viewed on the TV (the feed, and only the device class "Apple TV", never a device identifier), for its own statistics. They are linked to the paired account only with your consent: “No, anonymously” (Profile > Your rights (GDPR) on the iPhone) counts them without your name.
 
 What the TV does not do: no tracking, no advertising, no audience measurement for the publisher, no in-app purchase, no notification, no measurement or crash-reporting library. The QR codes shown are drawn on the device; they only contain the address of a page of the residence, which asks you to sign in.
 

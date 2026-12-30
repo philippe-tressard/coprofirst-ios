@@ -41,7 +41,7 @@ struct OngletReporting: OngletDePage {
                             withAnimation(.snappy) { contexte.sousOnglet.wrappedValue = choix.code }
                         }
                         .accessibilityIdentifier("reporting.mode.\(choix.code)")
-                        .id(choix.code)
+                        .repereDePastille(choix.code)
                     }
                 }
             }

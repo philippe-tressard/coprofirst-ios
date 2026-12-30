@@ -111,7 +111,7 @@ struct DetailAnnonce: View {
                         Pastille(libelle: statut.libelle, retenue: annonce.statut == statut.code) {
                             Task { await changer(annonce, statut.code) }
                         }
-                        .id(statut.code)
+                        .repereDePastille(statut.code)
                     }
                 }
                 .padding(.vertical, 4)
