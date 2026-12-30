@@ -138,7 +138,10 @@ struct FeuillePhoto: View {
     @State private var lecture = LectureDePhoto()
 
     var body: some View {
-        FeuilleDeSaisie(titre: TextesPhoto.titre, erreur: nil) {
+        FeuilleDeSaisie(
+            titre: TextesPhoto.titre, erreur: envoi.echec,
+            reessayer: envoi.aRefaire ? { Task { await valider() } } : nil
+        ) {
             Section {
                 VStack(spacing: 16) {
                     Image(uiImage: UIImage(data: envoi.jpeg) ?? UIImage())
@@ -153,9 +156,6 @@ struct FeuillePhoto: View {
                         .foregroundStyle(palette.textMuted)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let echec = envoi.echec {
-                        MessageErreur(texte: echec, reessayer: envoi.aRefaire ? { Task { await valider() } } : nil)
-                    }
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
