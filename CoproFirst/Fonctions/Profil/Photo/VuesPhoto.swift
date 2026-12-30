@@ -60,6 +60,8 @@ struct RangeesPhoto: View {
     @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var taille
     @ScaledMetric(relativeTo: .headline) private var coteSuivi: CGFloat = 64
+    /// Pendant un retrait, on ne choisit pas : la photo neuve pourrait partir avec l'ancienne.
+    @State private var retraitEnCours = false
 
     var body: some View {
         let disposition =
@@ -73,6 +75,7 @@ struct RangeesPhoto: View {
                     installation: installation, cote: min(coteSuivi, 96))
             }
             .buttonStyle(.borderless)
+            .disabled(retraitEnCours)
             .gesteEnLigne()
             .accessibilityLabel(compte.photo == nil ? TextesPhoto.sansPhoto : TextesPhoto.titre)
             VStack(alignment: .leading, spacing: 4) {
@@ -86,18 +89,19 @@ struct RangeesPhoto: View {
         ChoixDePhoto(essai: essai, lecture: lecture, roue: true, choisie: choisie, illisible: illisible) {
             Text(compte.photo == nil ? TextesPhoto.ajouter : TextesPhoto.changer)
         }
+        .disabled(retraitEnCours)
         .gesteEnLigne()
         .accessibilityIdentifier("profil.photo.choisir")
         if compte.photo != nil, let retirer {
-            RangeeRetraitDePhoto(retirer: retirer)
+            RangeeRetraitDePhoto(enCours: $retraitEnCours, retirer: retirer)
         }
     }
 }
 
 /// « Retirer la photo », sans confirmation comme le site : la retirer est aussi simple que l'ajouter.
 private struct RangeeRetraitDePhoto: View {
+    @Binding var enCours: Bool
     let retirer: () async -> Void
-    @State private var enCours = false
 
     var body: some View {
         Button(role: .destructive) {
