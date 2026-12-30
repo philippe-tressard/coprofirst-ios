@@ -41,6 +41,8 @@ struct DemandeSuppressionFeuille: View {
             } footer: {
                 Text(TextesSuppressionCompte.transmis)
             }
+            // Exception déclarée à `erreur:` (#903) : le geste est un bouton du contenu, pas de la barre ; le refus
+            // se pose entre le mot de passe et ce bouton, là où la personne vient de toucher.
             if let refus { MessageErreur(texte: refus) }
             supprimer
         } barre: {
