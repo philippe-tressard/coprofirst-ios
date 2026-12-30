@@ -86,8 +86,9 @@ struct RapprochementEnSaisie: Equatable, Sendable {
         enAttente = false
     }
 
-    /// « Aucun inscrit lié » ne se dit qu'une fois le prénom saisi, deux lettres du nom, et la réponse reçue : avant,
-    /// l'absence de correspondance ne dit rien (`sansCorrespondance` de `CarteMembre.svelte`).
+    /// « Aucun inscrit lié » ne se dit qu'une fois le prénom saisi et deux lettres du nom (`sansCorrespondance` de
+    /// `CarteMembre.svelte`), et jamais pendant qu'une question est en route : la phrase clignoterait à chaque lettre.
+    /// Une fiche ouverte sans lien, ou déliée, la dit donc d'emblée, comme sur le site.
     func sansCorrespondance(prenom: String?, nom: String?, lien: Int?) -> Bool {
         parPrenom && lien == nil && !enAttente && !Self.net(prenom).isEmpty && Self.net(nom).count >= Self.nomMin
     }

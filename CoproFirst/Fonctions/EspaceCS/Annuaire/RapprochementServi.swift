@@ -4,7 +4,7 @@
 import SwiftUI
 
 /// Ce que le serveur a rapproché de la saisie (`CarteMembre.svelte`) : l'inscrit lié et « Délier », ou la phrase
-/// qui dit qu'aucun ne l'est — une fois la réponse reçue —, et le logement (conseil).
+/// qui dit qu'aucun ne l'est — tue tant qu'une question est en route —, et le logement (conseil).
 struct RapprochementServi: View {
     @Binding var saisie: RapprochementEnSaisie
     @Binding var lien: Int?
