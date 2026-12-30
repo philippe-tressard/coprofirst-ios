@@ -148,8 +148,8 @@ def a_declarer(etiquette: str, plancher: str, sha: str, greffes: dict | None = N
         from generateurs.contrat import METHODES_AJOUTEES as methodes
     methodes = methodes or {}
     version = etiquette.lstrip("v").removesuffix(".0")
-    routes = " ; ".join(f"{release} : {', '.join((*chemins, *methodes.get(porte, ())))}"
-                        for porte, (release, _, chemins) in greffes.items())
+    ajouts = ((release, (*chemins, *methodes.get(porte, ()))) for porte, (release, _, chemins) in greffes.items())
+    routes = " ; ".join(f"{release} : {', '.join(a)}" for release, a in ajouts if a)  # porte seule : rien à greffer
     return (f"→ À déclarer dans {DEPOT}, sur main, AVANT l'étiquette : « contrat figé de {APP} {version} "
             f"au plancher {plancher} » — son entrée dans `EN_CIRCULATION` (étiquette {etiquette}), son "
             f"contrat figé et ses greffes (`--figer-greffes`{' — ' + routes if routes else ''}), puis une "
@@ -215,6 +215,9 @@ def autotest() -> int:
     greffee = a_declarer("v1.5.0", "v4.0.0", a, {"p": ("v4.6.0", "quoi", ())}, {"p": ("/x:delete",)})
     if "v4.6.0 : /x:delete" not in greffee:
         rate.append(f"à déclarer : une méthode ajoutée se dit ({greffee})")
+    nue = a_declarer("v1.5.0", "v4.0.0", a, {"p": ("v4.7.0", "quoi", ()), "q": ("v4.8.0", "quoi", ("/z",))})
+    if "v4.7.0" in nue or "--figer-greffes` — v4.8.0 : /z)" not in nue:
+        rate.append(f"à déclarer : une porte sans chemin ne s'écrit pas ({nue})")
     if "1.5.1" not in a_declarer("v1.5.1", "v4.0.0", a):
         rate.append("à déclarer : un correctif garde ses trois nombres")
     for r in rate:
