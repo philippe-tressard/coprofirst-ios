@@ -127,7 +127,8 @@ struct BoutonGeste: View {
                 Button(libelle, action: action).buttonStyle(.bordered)
             }
         }
-        .tint(danger ? palette.danger : palette.primary)
+        // Plein, le fond est celui des boutons pleins de la charte : le texte blanc s'y lit au sombre aussi.
+        .tint(danger ? palette.danger : principal ? palette.primaryPlein : palette.primary)
         .disabled(fige)
         .gesteEnLigne()
         .accessibilityLabel(TextesMateriel.geste(libelle, sur: objet.repere))

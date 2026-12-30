@@ -27,6 +27,8 @@ final class EtatMateriel {
     var filtre = FiltreObjets()
     /// La fiche dépliée : une à la fois, comme l'accordéon du site.
     var ouverte: Int?
+    /// La fiche qu'on vient d'ajouter, que l'écran amène sous les yeux puis oublie.
+    var aMontrer: Int?
     /// La fiche dont un geste est parti ; tant qu'il vole, aucun autre ne part.
     private(set) var enVol: Int?
     /// Compte les gestes aboutis : le retour haptique de l'écran.
@@ -89,6 +91,7 @@ final class EtatMateriel {
         aboutis += 1
         // L'ordre de la liste est celui du serveur.
         await charger(porte)
+        aMontrer = cree.id
     }
 
     func corriger(_ objet: ObjetCommun, _ saisie: SaisieObjet, par porte: PorteMateriel) async throws {
@@ -101,6 +104,12 @@ final class EtatMateriel {
     func archiver(_ objet: ObjetCommun, _ archivee: Bool, par porte: PorteMateriel) async {
         _ = await envoyer(sur: objet.id, par: porte) {
             try await porte.service.archiver(objet.id, archivee, dans: porte.installation)
+            // La fiche change de liste ICI : la relecture, qui la remet à sa place du serveur, peut tomber.
+            var rangee = objet
+            rangee.archivee = archivee
+            self.objets?.removeAll { $0.id == objet.id }
+            self.archives.removeAll { $0.id == objet.id }
+            if archivee { self.archives.insert(rangee, at: 0) } else { self.objets = (self.objets ?? []) + [rangee] }
             await self.charger(porte)
             return archivee ? TextesMateriel.auxArchives(objet.repere) : TextesMateriel.restauree
         }

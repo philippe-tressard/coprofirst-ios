@@ -44,8 +44,11 @@ final class MaterielUITests: XCTestCase {
             app.elementAcces("materiel.objet.10.sortie.101.confier"),
             dans: app.elementAcces("materiel.objet.10.sortie.101.plus"), jusqua: exterieur)
         app.retenir(exterieur)
-        app.saisir("Gardien", dans: app.elementAcces("materiel.personne.fonction"))
-        app.saisir("Marc Témoin", dans: app.elementAcces("materiel.personne.nom"))
+        // Sous les trois pastilles : au très grand texte, le formulaire ne pose un champ qu'à l'écran.
+        for (texte, champ) in [("Gardien", "materiel.personne.fonction"), ("Marc Témoin", "materiel.personne.nom")] {
+            XCTAssertTrue(app.amener(app.elementAcces(champ), essais: 20), "\(champ), sous « À qui »")
+            app.saisir(texte, dans: app.elementAcces(champ))
+        }
         let permanent = app.elementAcces("materiel.retour.permanent")
         XCTAssertTrue(app.amener(permanent, essais: 20), "le retour, sous la personne")
         app.basculer(permanent)

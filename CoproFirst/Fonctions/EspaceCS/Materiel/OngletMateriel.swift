@@ -22,6 +22,8 @@ struct OngletMateriel: OngletDePage {
     @State private var etiquettes: URL?
     @State private var etiquettesEnCours = false
     @Environment(\.palette) private var palette
+    @Environment(\.defilementDePage) private var defilement
+    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
@@ -35,6 +37,7 @@ struct OngletMateriel: OngletDePage {
                 })
                 .questionMateriel($question) { geste in Task { await repondre(geste, porte) } }
                 .quickLookPreview($etiquettes)
+                .task(id: etat.aMontrer) { await montrerLaFicheAjoutee() }
                 .sensoryFeedback(.success, trigger: etat.aboutis)
         } else {
             MessageErreur(texte: TextesOnglets.serviceAbsent)
@@ -51,7 +54,7 @@ struct OngletMateriel: OngletDePage {
                     Label(TextesMateriel.ajouter, systemImage: "plus").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(palette.primary)
+                .tint(palette.primaryPlein)
                 .controlSize(.large)
                 .gesteEnLigne()
                 .elementIdentifie("materiel.ajouter", lu: TextesMateriel.ajouter)
@@ -92,7 +95,7 @@ struct OngletMateriel: OngletDePage {
                     .accessibilityIdentifier("materiel.rien")
             }
             LazyVStack(spacing: 10) {
-                ForEach(retenus) { carte($0, porte) }
+                ForEach(retenus) { carte($0, porte).id(AncreObjet(id: $0.id)) }
             }
             if !ranges.isEmpty {
                 ArchivesRepliees(
@@ -114,6 +117,15 @@ struct OngletMateriel: OngletDePage {
             .elementIdentifie("materiel.etiquettes", lu: TextesMateriel.etiquettes(etat.filtre.nature))
         }
         .animation(.snappy(duration: 0.2), value: retenus.map(\.id))
+    }
+
+    /// La fiche qu'on vient d'ajouter s'ouvre en fin de liste, souvent sous le bord : elle vient à l'écran.
+    private func montrerLaFicheAjoutee() async {
+        guard let fiche = etat.aMontrer else { return }
+        // Le temps que la feuille se ferme et que la liste relue se pose.
+        do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+        withAnimation(mouvementReduit ? nil : .snappy) { defilement?.scrollTo(AncreObjet(id: fiche), anchor: .top) }
+        etat.aMontrer = nil
     }
 
     private func carte(_ objet: ObjetCommun, _ porte: PorteMateriel) -> some View {
@@ -157,6 +169,11 @@ struct OngletMateriel: OngletDePage {
             porte.avis.dire(ErreurService.depuis(error).phrase, ton: .error)
         }
     }
+}
+
+/// L'ancre d'une fiche dans la page qui défile, distincte de tout autre identifiant.
+struct AncreObjet: Hashable {
+    let id: Int
 }
 
 /// Ce qu'une carte demande à l'écran.

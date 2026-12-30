@@ -15,6 +15,9 @@ struct ChampsPersonneExterieure: View {
     /// Le clavier s'ouvre sur la fonction : une fiche neuve.
     var focusAuDepart = false
     @FocusState private var champ: Champ?
+    /// Le focus de départ ne se pose qu'UNE fois : la rangée d'un formulaire réapparaît à chaque
+    /// défilement, et le clavier reviendrait sur la fonction.
+    @State private var focusPose = false
 
     private enum Champ: Hashable { case fonction, nom, telephone, courriel }
 
@@ -26,7 +29,11 @@ struct ChampsPersonneExterieure: View {
                 .submitLabel(.next)
                 .onSubmit { champ = .nom }
                 .accessibilityIdentifier("\(identifiant).fonction")
-                .onAppear { if focusAuDepart { champ = .fonction } }
+                .onAppear {
+                    guard focusAuDepart, !focusPose else { return }
+                    focusPose = true
+                    champ = .fonction
+                }
         } header: {
             Text(TextesPersonneExterieure.fonction)
         }

@@ -33,6 +33,7 @@ private func porte(_ service: any ServiceMateriel) -> (PorteMateriel, AvisDuGest
     let cle = try #require(etat.objets?.last)
     #expect(cle.repere == "C-04")
     #expect(etat.ouverte == cle.id)
+    #expect(etat.aMontrer == cle.id, "l'écran l'amène sous les yeux")
     #expect(etat.ficheNeuve.rangement == saisie.rangement, "la fiche suivante reprend le rangement")
     #expect(cle.gesteDuMoment == .prendre)
 
@@ -78,6 +79,8 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     /// Lâché AVANT que le geste ne se soit garé : il ne se gare pas (sinon personne ne le reprendrait).
     private var lache = false
     var refus: String?
+    /// Les lectures tombent (le réseau, après un geste qui a abouti).
+    var lecturesCoupees = false
 
     var lecturesFaites: Int { verrou.withLock { lectures } }
     func lacher() {
@@ -99,6 +102,7 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
 
     func objets(_ installation: Installation, archives: Bool) async throws -> [ObjetCommun] {
         if !archives { verrou.withLock { lectures += 1 } }
+        if lecturesCoupees { throw ErreurService.horsLigne }
         return try await simule.objets(installation, archives: archives)
     }
     func agir(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
@@ -191,4 +195,22 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     let actifs = comptes.filter(\.actif).sorted(by: EtatUtilisateursAdmin.parNom)
     #expect(listes.comptes.map(\.nom) == actifs.map(\.nomAffiche))
     #expect(!listes.prestataires.isEmpty)
+}
+
+/// Le serveur a archivé, puis la relecture tombe : la fiche a quand même changé de liste — l'avis
+/// le dit, et ses gestes de fiche active seraient refusés.
+@MainActor
+@Test func uneFicheArchiveeChangeDeListeMemeSiLaRelectureTombe() async throws {
+    let service = ServiceLent()
+    let (porte, _) = porte(service)
+    let etat = EtatMateriel()
+    await etat.charger(porte)
+    let fiche = try #require(etat.objets?.first { $0.sorties.isEmpty })
+    service.lecturesCoupees = true
+    await etat.archiver(fiche, true, par: porte)
+    #expect(etat.objets?.contains { $0.id == fiche.id } == false)
+    #expect(etat.archives.first { $0.id == fiche.id }?.archivee == true)
+    await etat.archiver(try #require(etat.archives.first { $0.id == fiche.id }), false, par: porte)
+    #expect(etat.objets?.first { $0.id == fiche.id }?.archivee == false)
+    #expect(!etat.archives.contains { $0.id == fiche.id })
 }
