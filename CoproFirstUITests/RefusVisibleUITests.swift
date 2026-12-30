@@ -39,6 +39,11 @@ final class RefusVisibleUITests: XCTestCase {
         let refus = phrase("Saisissez un code", dans: app)
         app.toucher(envoyer, jusqua: refus)
         XCTAssertTrue(seLit("Saisissez un code", dans: app), "la phrase de l'app, à l'écran")
+        _ = refus.demeure(Attente.sonde)
+        let place = refus.frame
+        app.toucher(envoyer, jusqua: refus)
+        _ = refus.demeure(Attente.sonde)
+        XCTAssertEqual(refus.frame, place, "déjà à l'écran : redite, rien ne bouge")
         XCTAssertTrue(app.amener(code), "redescendre au champ")
         XCTAssertFalse(estEntier(refus, dans: app), "la phrase est sortie de l'écran")
         app.toucher(envoyer, jusqua: refus)
