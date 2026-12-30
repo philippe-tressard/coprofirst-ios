@@ -24,6 +24,9 @@ struct SecondLocataire: Hashable, Sendable, Identifiable {
     var gestesOuverts: Bool { !nouveau.aValider }
     /// Seul un locataire qui tient des lots peut être dit parti.
     var partisPossibles: [LocataireDUnLot] { [ancien, nouveau].filter { !$0.lots.isEmpty } }
+    /// Qui la feuille du départ coche à son ouverture : l'ancien s'il peut partir, sinon personne — le nouveau
+    /// se désigne, jamais d'office (le départ de la mauvaise personne s'enregistrerait sans choix).
+    var partiRetenu: String? { partisPossibles.contains(ancien) ? ancien.ref : nil }
 }
 
 struct LocataireDUnLot: Hashable, Sendable, Identifiable {

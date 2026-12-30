@@ -144,7 +144,7 @@ struct SecondsLocataires: View {
 struct DepartDeLocataireFeuille: View {
     let cas: SecondLocataire
     let enregistrer: (LocataireDUnLot, Date) async -> String?
-    @State private var ref: String
+    @State private var ref: String?
     @State private var jour = Date()
     @State private var envoi = false
     @State private var refus: String?
@@ -153,7 +153,7 @@ struct DepartDeLocataireFeuille: View {
     init(cas: SecondLocataire, enregistrer: @escaping (LocataireDUnLot, Date) async -> String?) {
         self.cas = cas
         self.enregistrer = enregistrer
-        _ref = State(initialValue: (cas.partisPossibles.first ?? cas.ancien).ref)
+        _ref = State(initialValue: cas.partiRetenu)
     }
 
     private var parti: LocataireDUnLot? { cas.partisPossibles.first { $0.ref == ref } }
@@ -162,7 +162,7 @@ struct DepartDeLocataireFeuille: View {
         FeuilleDeSaisie(titre: TextesLocatairesDUnLot.enregistrerUnDepart, erreur: refus) {
             Section(TextesLocatairesDUnLot.quiEstParti) {
                 Picker(TextesLocatairesDUnLot.quiEstParti, selection: $ref) {
-                    ForEach(cas.partisPossibles) { Text(verbatim: $0.nom).tag($0.ref) }
+                    ForEach(cas.partisPossibles) { Text(verbatim: $0.nom).tag(Optional($0.ref)) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
@@ -176,7 +176,8 @@ struct DepartDeLocataireFeuille: View {
                 .environment(\.timeZone, FormatsDuSite.paris)
                 .accessibilityIdentifier("cs.depart.date")
             } footer: {
-                Text(TextesLocatairesDUnLot.lotsRendus(parti?.lots.joined(separator: ", ") ?? ""))
+                // Personne de désigné : aucun lot à nommer, plutôt qu'une phrase à trou.
+                if let parti { Text(TextesLocatairesDUnLot.lotsRendus(parti.lots.joined(separator: ", "))) }
             }
         } barre: {
             BoutonsFeuille(
