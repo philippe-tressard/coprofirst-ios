@@ -152,7 +152,7 @@ BOUTON_DE_BARRE = re.compile(r"placement:\s*\.(?:cancellation|confirmation)Actio
 BARRE_FIXE = re.compile(r"\bFeuilleDeSaisie\(|\.barreDeFeuille\(\)")
 BARRES_DE_FEUILLE = "par FeuilleDeSaisie, ou .barreDeFeuille() sur le contenu de la pile — la barre reste au défilement"
 #: Règle de FICHIER (#888) : le repère d'une pastille se pose après son accessibilité.
-REPERE_AVANT = re.compile(r"\.repereDePastille\(.*\)(?:\s*\.repereDePastille\(.*\))*\s*\.accessibility")
+REPERE_AVANT = re.compile(r"\.repereDePastille\(.*\)\s*\.accessibility")
 REPERES = ".repereDePastille(…) EN DERNIER : avant, il élargit le cadre de la pastille du retrait du fondu"
 CONSIGNES_DE_FICHIER = {"etats": ETATS, "barre-de-feuille": BARRES_DE_FEUILLE, "repere": REPERES}
 
@@ -341,6 +341,8 @@ def autotest() -> bool:
         # La rubrique de la Communauté, rouge au premier passage (#888).
         ("CoproFirst/V.swift", ".repereDePastille(o)\n    .accessibilityAddTraits(t)"): {"repere"},
         ("CoproFirst/V.swift", ".accessibilityIdentifier(i)\n    .repereDePastille(o)"): set(),
+        ("CoproFirst/V.swift", ".repereDePastille(a)\n    .repereDePastille(b)\n    .accessibilityIdentifier(i)"): {"repere"},
+        ("CoproFirst/V.swift", ".repereDePastille(a).repereDePastille(b).accessibilityIdentifier(i)"): {"repere"},
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }

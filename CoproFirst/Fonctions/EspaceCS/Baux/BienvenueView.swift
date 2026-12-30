@@ -5,8 +5,8 @@ import SwiftUI
 
 /// « Message de bienvenue » (`BienvenueLocataire.svelte`, coprofirst#3935, #760) : le conseil annonce un
 /// nouveau locataire au fil d'actualité, et au groupe WhatsApp si la case reste cochée : elle l'est d'avance
-/// (coprofirst#4342), le conseil confirme en publiant ou la décoche. La feuille dit ce qu'il annonce, et qu'il ne se publie qu'une fois par personne : le
-/// serveur refuse le second envoi, et le bouton qui l'ouvre disparaît (`Bail.aAccueillir`).
+/// (coprofirst#4342), le conseil confirme en publiant ou la décoche. La feuille dit ce qu'il annonce, et qu'il ne
+/// se publie qu'une fois par personne : le serveur refuse le second envoi, et le bouton qui l'ouvre disparaît (`Bail.aAccueillir`).
 struct BienvenueView: View {
     let bail: Bail
     let installation: Installation
