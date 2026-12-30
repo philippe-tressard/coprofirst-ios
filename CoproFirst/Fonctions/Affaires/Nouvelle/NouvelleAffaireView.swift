@@ -119,7 +119,8 @@ struct NouvelleAffaireView: View {
 
     private func envoyer() async {
         guard let service, prete else { return }
-        envoi = true
+        // Effacée d'abord : la même phrase, redite, doit revenir à l'écran (`FeuilleDeSaisie`, #903).
+        (envoi, erreur) = (true, nil)
         defer { envoi = false }
         var envoyee = saisie
         if envoyee.estBogue { envoyee.perimetre = nil }

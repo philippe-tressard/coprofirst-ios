@@ -16,6 +16,7 @@ struct BoutonsFeuille: ToolbarContent {
     let identifiant: String
     let envoyer: () async -> Void
     @Environment(\.dismiss) private var fermer
+    @Environment(EnvoisDeFeuille.self) private var envois: EnvoisDeFeuille?
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
@@ -27,7 +28,12 @@ struct BoutonsFeuille: ToolbarContent {
             } else if envoi {
                 ProgressView().accessibilityLabel(TextesFeuille.enCours)
             } else {
-                Button(libelle) { Task { await envoyer() } }
+                Button(libelle) {
+                    Task {
+                        await envoyer()
+                        envois?.fini()
+                    }
+                }
                     .fontWeight(.semibold)
                     .disabled(!actif)
                     .gesteEnLigne()
@@ -35,6 +41,15 @@ struct BoutonsFeuille: ToolbarContent {
             }
         }
     }
+}
+
+/// Les envois finis d'une feuille : un refus redit à l'identique ne change aucun état, c'est
+/// l'envoi qui dit à `FeuilleDeSaisie` de le remontrer (#903).
+@Observable @MainActor
+final class EnvoisDeFeuille {
+    private(set) var finis = 0
+
+    func fini() { finis += 1 }
 }
 
 /// Les mots du pied de formulaire, écrits une fois (`PiedFormulaire.svelte`).
