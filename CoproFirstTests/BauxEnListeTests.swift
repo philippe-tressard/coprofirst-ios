@@ -160,6 +160,23 @@ private func trouves(_ recherche: String) -> [String] {
         #expect(pli.lotOuvert(renommes[0].baux) == 22)
     }
 
+    @Test func leLotUniqueReplieSeRouvreQuandLaPersonneRevient() {
+        var pli = PliDesBaux()
+        pli.basculerLot(24, parmi: celeste)
+        pli.garder(alex.map(\.id))
+        pli.garder((alex + celeste).map(\.id))
+        #expect(pli.lotOuvert(celeste) == 24)
+    }
+
+    @Test func leLotDUnePersonneRestantAfficheeNeBougePas() {
+        var pli = PliDesBaux()
+        pli.basculerLot(24, parmi: celeste)
+        pli.basculerLot(22, parmi: alex)
+        pli.garder((alex + celeste).map(\.id))
+        #expect(pli.lotOuvert(celeste) == nil)
+        #expect(pli.lotOuvert(alex) == 22)
+    }
+
     @Test func lArrivantEnregistreSouvreEtVideLaRecherche() {
         var pli = PliDesBaux()
         pli.recherche = "alex"

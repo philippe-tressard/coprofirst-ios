@@ -76,6 +76,7 @@ struct ListeDesBaux: View {
             .padding(.top, 4)
         }
         .onChange(of: archives) { pli.autreListe() }
+        .onChange(of: trouves.flatMap { $0.baux.map(\.id) }) { _, affiches in pli.garder(affiches) }
     }
 
     private func rien(chercheEnVain: Bool) -> String {

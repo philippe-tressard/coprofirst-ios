@@ -88,6 +88,13 @@ struct PliDesBaux: Hashable, Sendable {
         if section == .replie { section = .jamais }
     }
 
+    /// Les baux affichés : les lots de qui n'y est plus sont oubliés, et le lot unique replié à la main se
+    /// rouvre quand la personne revient (le site reconstruit sa section). Restée affichée, rien ne bouge.
+    mutating func garder(_ affiches: [Int]) {
+        lotsOuverts.formIntersection(affiches)
+        lotsReplies.formIntersection(affiches)
+    }
+
     func sectionOuverte(_ groupes: [BauxEnListe.Groupe]) -> String? {
         section.ouvertOuSeul(groupes) { groupe, choisi in
             groupe.cle == choisi.cle || groupe.baux.contains { $0.id == choisi.bail }
