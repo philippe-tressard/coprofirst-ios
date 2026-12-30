@@ -82,5 +82,5 @@ GARDES_AU_PLANCHER: dict[str, tuple[tuple[str, str], ...]] = {
 #: Même retrait au plancher. Une table qu'un générateur ÉCRIT dans `CoproFirst/` n'a pas sa place ici :
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "catalogueAnglais": ("v4.71.0", "l'anglais du site pour les deux locataires d'un lot (#887)"),
+    "catalogueAnglais": ("v4.78.0", "l'anglais du site pour la liste des baux, sa recherche et le bailleur (#906)"),
 }

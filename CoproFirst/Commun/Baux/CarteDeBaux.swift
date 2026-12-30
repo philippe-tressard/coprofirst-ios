@@ -28,8 +28,9 @@ struct PersonneDuBail: Hashable, Sendable {
 /// Écrite une fois pour « Gestion locative », les baux du conseil, « Mes lots » du bailleur (#605) et ceux du
 /// locataire, par propriétaire (#767), qui groupent par `GroupesDeBaux`.
 ///
-/// Les deux rendus divergent, et c'est déclaré (`standards/11` §14) : `Rendu.location` montre chaque bail en
-/// entier, séparé d'un trait, le nom en intitulé ; « Mes lots » du bailleur (`Rendu.bailleur`), une liste de lots
+/// Les rendus divergent, et c'est déclaré (`standards/11` §14) : la liste des baux (conseil et bailleur) plie
+/// chaque personne (`pli`, coprofirst#4364), « Mes lots » du locataire reste ouvert. `Rendu.location` montre
+/// chaque bail en entier, séparé d'un trait, le nom en intitulé ; « Mes lots » du bailleur (`Rendu.bailleur`), une liste de lots
 /// dense, préfixe le nom de 👤 et serre la pastille — les rendus livrés avant le lot, gardés tels quels.
 struct CarteDeBaux<Un: Identifiable, Detail: View>: View {
     enum Rendu { case location, bailleur }
@@ -43,6 +44,8 @@ struct CarteDeBaux<Un: Identifiable, Detail: View>: View {
     var accueillir: (() -> Void)?
     /// L'identifiant de ce geste, pour les tests.
     var identifiantAccueil = ""
+    /// La personne se plie (#906) : son en-tête seul reste lisible ; `nil` : elle est toujours ouverte.
+    var pli: PliageDeBaux?
     @ViewBuilder let detail: (Un) -> Detail
     @Environment(\.palette) private var palette
 
@@ -50,29 +53,40 @@ struct CarteDeBaux<Un: Identifiable, Detail: View>: View {
         let statut = LibellesAcces.statutBail(statut)
         Carte {
             VStack(alignment: .leading, spacing: rendu == .location ? 12 : 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        nom(personne.nom)
-                        if let role = personne.role {
-                            Text(role).font(.subheadline).foregroundStyle(palette.textMuted)
+                if let pli {
+                    EnTetePliee(titre: personne.nom, police: .headline, pli: pli) {
+                        PastilleTeinte(libelle: statut.libelle, badge: statut.badge)
+                    }
+                    .accessibilityAddTraits(.isHeader)
+                } else {
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            nom(personne.nom)
+                            if let role = personne.role {
+                                Text(role).font(.subheadline).foregroundStyle(palette.textMuted)
+                            }
                         }
+                        Spacer(minLength: 8)
+                        PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: rendu == .bailleur)
                     }
-                    Spacer(minLength: 8)
-                    PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: rendu == .bailleur)
                 }
-                CoordonneesView(email: personne.courriel, telephone: personne.telephone)
-                if let accueillir {
-                    Button(action: accueillir) {
-                        Text(TextesBienvenue.bouton).multilineTextAlignment(.leading).frame(minHeight: Mise.cible)
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .accessibilityIdentifier(identifiantAccueil)
-                }
-                ForEach(baux) { bail in
-                    if rendu == .location { Divider() }
-                    detail(bail)
-                }
+                if pli?.ouvert ?? true { contenu }
             }
+        }
+    }
+
+    @ViewBuilder private var contenu: some View {
+        CoordonneesView(email: personne.courriel, telephone: personne.telephone)
+        if let accueillir {
+            Button(action: accueillir) {
+                Text(TextesBienvenue.bouton).multilineTextAlignment(.leading).frame(minHeight: Mise.cible)
+            }
+            .font(.subheadline.weight(.semibold))
+            .accessibilityIdentifier(identifiantAccueil)
+        }
+        ForEach(baux) { bail in
+            if rendu == .location { Divider() }
+            detail(bail)
         }
     }
 
@@ -90,12 +104,39 @@ extension CarteDeBaux where Un == Bail {
     /// La carte d'un locataire, et le geste qui l'accueille au premier de ses baux.
     init(
         locataire groupe: GroupesDeBaux.Groupe<Bail>, rendu: Rendu, accueillir: (() -> Void)? = nil,
-        @ViewBuilder detail: @escaping (Bail) -> Detail
+        pli: PliageDeBaux? = nil, @ViewBuilder detail: @escaping (Bail) -> Detail
     ) {
         let premier = groupe.baux[0]
         self.init(
             personne: PersonneDuBail(locataire: premier), statut: premier.statut, baux: groupe.baux, rendu: rendu,
-            accueillir: accueillir, identifiantAccueil: "bail.bienvenue.\(premier.id)", detail: detail)
+            accueillir: accueillir, identifiantAccueil: "bail.bienvenue.\(premier.id)", pli: pli, detail: detail)
+    }
+}
+
+/// Un bloc pliable de la liste des baux, une personne ou un de ses lots : son état, ce qui se lit sous son
+/// titre, et où le défilement le ramène une fois ouvert.
+struct PliageDeBaux {
+    let ouvert: Bool
+    var precision: String?
+    let identifiant: String
+    let basculer: () -> Void
+}
+
+/// L'en-tête d'un de ces blocs (`EnTeteDepliable`), son identifiant servant aussi d'ancre.
+struct EnTetePliee<Etat: View>: View {
+    let titre: String
+    let police: Font
+    let pli: PliageDeBaux
+    @ViewBuilder let etat: () -> Etat
+
+    var body: some View {
+        EnTeteDepliable(
+            titre: titre, precision: pli.precision, police: police, hauteurMinimale: Mise.cible,
+            deplie: Binding { pli.ouvert } set: { _ in pli.basculer() }, deplier: TextesBauxEnListe.deplier,
+            replier: TextesBauxEnListe.replier, etat: etat
+        )
+        .accessibilityIdentifier(pli.identifiant)
+        .id(pli.identifiant)
     }
 }
 

@@ -71,6 +71,10 @@ enum FixturesArrivants {
     static let arriveeAuDessus = AuDessusDuPlancher(
         schema: "BailArrivantOut", champs: ["arrivee_ancienne"], contrat: "4.4.0")
 
+    /// Qui loue chaque bail, comme le serveur le dit au conseil depuis le contrat 4.46.0 (#906), par numéro de
+    /// bail : deux bailleurs pour la personne des arrivants, un pour le 3, aucun de connu pour le 4.
+    static let bailleurs = [3: "Camille EXEMPLE", 4: "", 5: "Sacha EXEMPLE", 6: "Dominique EXEMPLE"]
+
     static let parSchema: [Reponse] = [
         Reponse(nom: "arrivantsSansBailleur", schema: "BailArrivantOut", json: sansBailleur),
         Reponse(nom: "autresLots", schema: "LotRead", json: autresLots),
@@ -253,7 +257,13 @@ extension Bail {
 extension ServiceSimule: ServiceArrivants {
     func bauxDuConseil(_ installation: Installation) async throws -> [Bail] {
         try await Task.sleep(for: .milliseconds(300))
-        return try BauxSimules.partage.conseil()
+        var baux = try BauxSimules.partage.conseil()
+        if installation.sert(.bailleurAuConseil) {
+            for rang in baux.indices {
+                baux[rang].bailleurNomServi = FixturesArrivants.bailleurs[baux[rang].id] ?? ""
+            }
+        }
+        return baux
     }
 
     func tousLesLots(_ installation: Installation) async throws -> [LotDuCompte] {

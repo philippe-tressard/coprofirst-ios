@@ -17,6 +17,8 @@ struct OngletBauxCS: OngletDePage {
     @State private var feuille: FeuilleBail?
     @State private var badges = BadgesDesBaux()
     @State private var commentaires = EtatDesRetours()
+    /// La recherche et la personne ouverte (#906) : la page les tient, un arrivant enregistré s'y montre.
+    @State private var pli = PliDesBaux()
     @Environment(\.palette) private var palette
     @Environment(Parcours.self) private var parcours
 
@@ -67,7 +69,7 @@ struct OngletBauxCS: OngletDePage {
     @ViewBuilder private var contenu: some View {
         if let lu {
             ListeDesBaux(
-                sousOnglet: contexte.sousOnglet, baux: lu.baux, lots: lu.lots,
+                sousOnglet: contexte.sousOnglet, pli: $pli, vuParLeConseil: true, baux: lu.baux, lots: lu.lots,
                 gestes: GestesDeBail(
                     corriger: { feuille = .corriger($0) },
                     terminer: { feuille = .terminer($0) },
@@ -136,8 +138,15 @@ struct OngletBauxCS: OngletDePage {
             BienvenueView(bail: bail, installation: installation, service: arrivants, fait: dire)
         case .arrivant(let prepare):
             NouvelArrivantView(
-                installation: installation, service: arrivants, baux: lu?.baux.enCours ?? [], prepare: prepare,
-                fait: dire)
+                installation: installation, service: arrivants, baux: lu?.baux.enCours ?? [], prepare: prepare
+            ) { phrase, crees in
+                // Sa section s'ouvre, aux Actifs, même si une recherche la cachait.
+                if let premier = crees.first {
+                    pli.montrer(premier)
+                    contexte.sousOnglet.wrappedValue = nil
+                }
+                dire(phrase)
+            }
         }
     }
 

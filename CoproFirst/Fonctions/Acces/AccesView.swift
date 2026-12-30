@@ -19,6 +19,8 @@ struct AccesView: View {
     @State private var feuille: FeuilleAcces?
     @State private var versionAcces = 0
     @State private var versionFiche = 0
+    /// La personne ouverte à « Gestion locative » (#906).
+    @State private var pli = PliDesBaux()
 
     init(contexte: ContexteDeMenu) { self.contexte = contexte }
 
@@ -44,6 +46,12 @@ struct AccesView: View {
     }
 
     private func page(_ service: any ServiceAcces) -> some View {
+        ScrollViewReader { defilement in
+            defilable(service).environment(\.defilementDePage, defilement)
+        }
+    }
+
+    private func defilable(_ service: any ServiceAcces) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 BarreOnglets(onglets: etat.onglets, actif: $ouvert.choisi)
@@ -111,7 +119,7 @@ struct AccesView: View {
                 }
             case "location":
                 ListeDesBaux(
-                    sousOnglet: $ouvert.sous, baux: etat.baux, lots: etat.lots, historique: historique,
+                    sousOnglet: $ouvert.sous, pli: $pli, baux: etat.baux, lots: etat.lots, historique: historique,
                     badges: accesDesBaux, retours: retours, annulation: AnnulationDeSortie(
                         parcours.service, vuPar: .bailleur, dans: contexte.installation, avis: etat.avis
                     ) { await charger(service) })

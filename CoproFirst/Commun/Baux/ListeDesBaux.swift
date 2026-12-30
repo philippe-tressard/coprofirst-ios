@@ -14,6 +14,10 @@ struct ListeDesBaux: View {
 
     /// « Actifs » (`nil`) ou « Archives », tenu par la page : une alerte y mène (#872).
     @Binding var sousOnglet: String?
+    /// La recherche et ce qui est ouvert, tenus par la page (#906).
+    @Binding var pli: PliDesBaux
+    /// Le conseil a les baux de toute la résidence : il les cherche, et lit qui loue (coprofirst#4364).
+    var vuParLeConseil = false
     let baux: [Bail]
     /// Les lots que l'écran connaît, pour nommer celui d'un bail ; un lot inconnu ne se nomme pas.
     let lots: [LotDuCompte]
@@ -30,12 +34,16 @@ struct ListeDesBaux: View {
     /// Qui s'est suivi sur chaque lot, aux Archives du conseil (#887) ; `nil` : la résidence ne le sert pas.
     var successifs: LocatairesSuccessifs?
     @Environment(\.palette) private var palette
+    @Environment(\.defilementDePage) private var defilement
+    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
     private var archives: Bool { sousOnglet == Self.archives }
 
     var body: some View {
         let choix = Binding { archives } set: { sousOnglet = $0 ? Self.archives : nil }
         let groupes = GroupesDeBaux.parLocataire(archives ? baux.termines : baux.enCours)
+        let trouves = vuParLeConseil ? BauxEnListe.chercher(groupes, lots: lots, pli.recherche) : groupes
+        let ouverte = pli.sectionOuverte(trouves)
         VStack(alignment: .leading, spacing: 12) {
             Picker("Baux", selection: choix.animation(.snappy(duration: 0.22))) {
                 Text(TextesAcces.bauxActifs(baux.enCours.count)).tag(false)
@@ -44,19 +52,17 @@ struct ListeDesBaux: View {
             .pickerStyle(.segmented)
             .sensoryFeedback(.selection, trigger: archives)
             .accessibilityIdentifier("acces.location.sousOnglet")
-            if groupes.isEmpty {
-                NoteAcces(texte: archives ? TextesAcces.aucunBailTermine : TextesAcces.aucunBailActifPoint)
+            if vuParLeConseil {
+                ChampRecherche(
+                    texte: $pli.recherche, indication: TextesBauxEnListe.indication,
+                    identifiant: "acces.location.recherche")
+            }
+            if trouves.isEmpty {
+                NoteAcces(texte: rien(chercheEnVain: !groupes.isEmpty))
+                    .accessibilityIdentifier("acces.location.vide")
             } else {
-                ForEach(groupes, id: \.cle) { groupe in
-                    CarteDeBaux(locataire: groupe, rendu: .location, accueillir: accueil(groupe.baux[0])) { bail in
-                        BlocDeBail(
-                            bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
-                            gestes: gestes, historique: historique, badges: badges?.badges.etat.acces(bail.id),
-                            confies: badges, retours: retours, annulation: annulation
-                        ) {
-                            if let badges, bail.enCours { BadgesDuBail(bail: bail, sous: badges) }
-                        }
-                    }
+                ForEach(trouves, id: \.cle) { groupe in
+                    section(groupe, ouverte: ouverte == groupe.cle, parmi: trouves)
                 }
             }
             if archives, let historique {
@@ -68,6 +74,62 @@ struct ListeDesBaux: View {
             .font(.footnote)
             .foregroundStyle(palette.textMuted)
             .padding(.top, 4)
+        }
+        .onChange(of: archives) { pli.autreListe() }
+    }
+
+    private func rien(chercheEnVain: Bool) -> String {
+        if chercheEnVain { return TextesBauxEnListe.aucunResultat }
+        return archives ? TextesAcces.aucunBailTermine : TextesAcces.aucunBailActifPoint
+    }
+
+    /// Une personne et ses lots, un seul ouvert à chaque étage.
+    private func section(_ groupe: BauxEnListe.Groupe, ouverte: Bool, parmi trouves: [BauxEnListe.Groupe])
+        -> some View {
+        // Un bailleur par lot seulement s'ils diffèrent : sinon la section l'a déjà dit.
+        let parLot = vuParLeConseil && BauxEnListe.bailleurs(groupe.baux).count > 1
+        let precision = [
+            vuParLeConseil ? BauxEnListe.phraseBailleur(groupe.baux) : nil,
+            groupe.baux.count > 1 ? TextesBauxEnListe.lots(groupe.baux.count) : nil,
+        ]
+        .compactMap(\.self).joined(separator: Separateur.point)
+        let personne = PliageDeBaux(
+            ouvert: ouverte, precision: precision.nulSiVide, identifiant: "acces.location.personne.\(groupe.baux[0].id)"
+        ) {
+            basculer(versLe: ouverte ? nil : "acces.location.personne.\(groupe.baux[0].id)") {
+                pli.basculer(groupe, parmi: trouves)
+            }
+        }
+        return CarteDeBaux(
+            locataire: groupe, rendu: .location, accueillir: accueil(groupe.baux[0]), pli: personne
+        ) { bail in
+            let ouvert = pli.lotOuvert(groupe.baux) == bail.id
+            let lot = PliageDeBaux(
+                ouvert: ouvert, precision: parLot ? BauxEnListe.phraseBailleur([bail]) : nil,
+                identifiant: "acces.location.lot.\(bail.id)"
+            ) {
+                basculer(versLe: ouvert ? nil : "acces.location.lot.\(bail.id)") {
+                    pli.basculerLot(bail.id, parmi: groupe.baux)
+                }
+            }
+            BlocDeBail(
+                bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
+                gestes: gestes, historique: historique, badges: badges?.badges.etat.acces(bail.id),
+                confies: badges, retours: retours, annulation: annulation, pli: lot
+            ) {
+                if let badges, bail.enCours { BadgesDuBail(bail: bail, sous: badges) }
+            }
+        }
+    }
+
+    /// Déplie ou replie ; ce qu'on ouvre reste à l'écran, quand le repli du voisin l'en aurait sorti.
+    private func basculer(versLe ancre: String?, _ changer: () -> Void) {
+        let mouvement: Animation? = mouvementReduit ? nil : .snappy
+        withAnimation(mouvement, changer)
+        guard let ancre else { return }
+        Task { @MainActor in
+            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+            withAnimation(mouvement) { defilement?.scrollTo(ancre) }
         }
     }
 
@@ -102,46 +164,62 @@ struct BlocDeBail<Details: View>: View {
     /// Commenter ce bail, et le rendre à qui le loue (#820).
     var retours: RetoursDeLots?
     var annulation: AnnulationDeSortie?
+    /// Le lot se plie (#906) ; `nil` : toujours ouvert.
+    var pli: PliageDeBaux?
     @ViewBuilder let details: () -> Details
     @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if let lot {
-                    Text(lot.intitule).font(.subheadline.weight(.semibold))
+            if let pli {
+                EnTetePliee(
+                    titre: lot?.intitule ?? TextesBauxEnListe.lot, police: .subheadline.weight(.semibold), pli: pli
+                ) { pastille }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if let lot {
+                        Text(lot.intitule).font(.subheadline.weight(.semibold))
+                    }
+                    pastille
                 }
-                if plusieurs {
-                    let statut = LibellesAcces.statutBail(bail.statut)
-                    PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
-                }
             }
-            LigneFiche(
-                libelle: TextesAcces.entree, valeur: EntreeDuBail.lue(bail.dateEntree, connue: bail.entreeConnue))
-            LigneFiche(libelle: TextesAcces.sortiePrevue, valeur: FormatsDuSite.dateCourte(bail.dateSortiePrevue))
-            if let sortie = bail.dateSortieReelle {
-                // Sur un bail en cours, c'est un départ à venir (coprofirst#4132), ce jour compris.
-                let jour = FormatsDuSite.dateCourte(sortie)
-                LigneFiche(
-                    libelle: bail.enCours ? TextesAcces.sortieEnregistree : TextesAcces.sortieReelle,
-                    valeur: bail.enCours ? TextesAcces.jourInclus(jour) : jour)
-            }
-            if let notes = bail.notes, !notes.isEmpty {
-                Text(TexteDuSite.riche(notes))
-                    .font(.subheadline)
-                    .tint(palette.primary)
-            }
-            details()
-            Inventaire(objets: bail.objets)
-            if let historique {
-                HistoriqueSousUnBail(
-                    bail: bail, historiques: historique, badges: badges,
-                    commentaires: retours?.etat.commentes[bail.id] ?? 0)
-            }
-            if let retours { CommenterCeBail(bail: bail.id, lot: lot?.intitule, retours: retours) }
-            if let retours, bail.enCours, let lot { RendreCeLot(lot: lot.id, nom: lot.intitule, retours: retours) }
-            if gestes != nil || (confies != nil && bail.enCours) || aAnnuler != nil { boutons }
+            if pli?.ouvert ?? true { corps }
         }
+    }
+
+    @ViewBuilder private var pastille: some View {
+        if plusieurs {
+            let statut = LibellesAcces.statutBail(bail.statut)
+            PastilleTeinte(libelle: statut.libelle, badge: statut.badge, compacte: true)
+        }
+    }
+
+    @ViewBuilder private var corps: some View {
+        LigneFiche(
+            libelle: TextesAcces.entree, valeur: EntreeDuBail.lue(bail.dateEntree, connue: bail.entreeConnue))
+        LigneFiche(libelle: TextesAcces.sortiePrevue, valeur: FormatsDuSite.dateCourte(bail.dateSortiePrevue))
+        if let sortie = bail.dateSortieReelle {
+            // Sur un bail en cours, c'est un départ à venir (coprofirst#4132), ce jour compris.
+            let jour = FormatsDuSite.dateCourte(sortie)
+            LigneFiche(
+                libelle: bail.enCours ? TextesAcces.sortieEnregistree : TextesAcces.sortieReelle,
+                valeur: bail.enCours ? TextesAcces.jourInclus(jour) : jour)
+        }
+        if let notes = bail.notes, !notes.isEmpty {
+            Text(TexteDuSite.riche(notes))
+                .font(.subheadline)
+                .tint(palette.primary)
+        }
+        details()
+        Inventaire(objets: bail.objets)
+        if let historique {
+            HistoriqueSousUnBail(
+                bail: bail, historiques: historique, badges: badges,
+                commentaires: retours?.etat.commentes[bail.id] ?? 0)
+        }
+        if let retours { CommenterCeBail(bail: bail.id, lot: lot?.intitule, retours: retours) }
+        if let retours, bail.enCours, let lot { RendreCeLot(lot: lot.id, nom: lot.intitule, retours: retours) }
+        if gestes != nil || (confies != nil && bail.enCours) || aAnnuler != nil { boutons }
     }
 }
 
