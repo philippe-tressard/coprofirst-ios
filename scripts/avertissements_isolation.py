@@ -7,7 +7,8 @@ Le compilateur n'en fait qu'un avertissement (`#ActorIsolatedCall`, sur un `stat
 l'app s'arrête à l'exécution. Ni `-Werror ActorIsolatedCall` ni `-warnings-as-errors` ne le rendent
 fatal (essayé sous Swift 6.4) : il se lit au journal du build, sur le Swift du dépôt hors des
 dossiers `…Tests` (aucune liste : une cible neuve est lue d'office). Un build incrémental ne redit que ce qu'il recompile : la CI,
-qui compile tout, juge.
+qui compile tout, juge. Seuls les APPELS (`#ActorIsolatedCall`), et les chemins sous la racine
+résolue : une copie ouverte par un lien symbolique (`/tmp`) n'est pas lue.
 
 Usage : avertissements_isolation.py <journal> [<résumé>]. Sortie : 0 aucun, 1 trouvé, 2 INCONNU
 (journal illisible). `--autotest` prouve qu'il refuse.
