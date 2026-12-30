@@ -54,8 +54,9 @@ struct RapprochementServi: View {
 
 /// Le rapprochement d'une SAISIE (pas celui de l'ouverture), à la règle de `RapprochementEnSaisie` : à chaque
 /// frappe du prénom ou du nom, le lien trouvé en chemin se défait puis, après une courte pause, la question part
-/// au serveur — seule la DERNIÈRE réponse compte, la question d'avant est annulée. Un échec se tait, comme sur
-/// le site : le `PUT` refait le rapprochement, rien ne se perd.
+/// au serveur — seule la DERNIÈRE réponse compte, la question d'avant est annulée (`Question.poser`). Un échec ne
+/// s'annonce pas, comme sur le site — le `PUT` refait le rapprochement, rien ne se perd —, mais il rend la main à
+/// la saisie : l'écran redit « Aucun inscrit lié… » au lieu de se taire.
 struct RapprochementDeLaSaisie: ViewModifier {
     let prenom: String?
     let nom: String?
@@ -70,11 +71,15 @@ struct RapprochementDeLaSaisie: ViewModifier {
             .onChange(of: prenom) { frappe(.prenom) }
             .onChange(of: nom) { frappe(.nom) }
             .task(id: question) {
-                guard let question, (try? await Task.sleep(for: .milliseconds(350))) != nil,
-                    let trouve = try? await rapprocher(question), !Task.isCancelled
-                else { return }
+                guard let question else { return }
+                let issue = await question.poser(rapprocher)
                 withAnimation(.snappy) {
-                    if let logement = saisie.reponse(a: question, trouve, lien: &lien) { loger(logement) }
+                    switch issue {
+                    case .annulee: break
+                    case .echec: saisie.echec(de: question)
+                    case .trouve(let trouve):
+                        if let logement = saisie.reponse(a: question, trouve, lien: &lien) { loger(logement) }
+                    }
                 }
             }
     }

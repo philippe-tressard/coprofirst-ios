@@ -135,7 +135,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
         #expect(une != deux, "l'espace saisi a retiré le lien : la question repart")
     }
 
-    /// Une résidence d'avant la v4.80.0 relie par le nom seul : le prénom n'y demande rien et n'y défait rien.
+    /// Une résidence sous la porte relie par le nom seul : le prénom n'y demande rien et n'y défait rien.
     @Test func avantLaPorteLePrenomNeDemandeRien() throws {
         var saisie = Saisie(localiser: false, parPrenom: false)
         var lien: Int?
@@ -159,6 +159,74 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
         _ = saisie.reponse(a: question, Rapprochement(), lien: &lien)
         #expect(saisie.sansCorrespondance(prenom: "Basile", nom: "Exemple", lien: lien), "le serveur a répondu : aucun")
     }
+
+    /// Le réseau tombe : la saisie reprend la main et l'écran redit « aucun », au lieu de se taire jusqu'à la
+    /// frappe suivante. Le logement reste à demander ; l'échec d'une question dépassée ne compte pas.
+    @Test func unEchecRendLaMainALaSaisie() throws {
+        var saisie = Saisie(localiser: true, parPrenom: true)
+        var lien: Int?
+        let premiere = try #require(saisie.frappe(.nom, prenom: "Basile", nom: "Fictif", lien: &lien))
+        let derniere = try #require(saisie.frappe(.nom, prenom: "Basile", nom: "Exemple", lien: &lien))
+        saisie.echec(de: premiere)
+        #expect(!saisie.sansCorrespondance(prenom: "Basile", nom: "Exemple", lien: lien), "la dernière est en route")
+        saisie.echec(de: derniere)
+        #expect(saisie.sansCorrespondance(prenom: "Basile", nom: "Exemple", lien: lien))
+        #expect(lien == nil)
+        let suivante = try #require(saisie.frappe(.prenom, prenom: "Alix", nom: "Exemple", lien: &lien))
+        #expect(suivante.localiser, "le logement n'a pas eu sa réponse : la frappe suivante le redemande")
+    }
+}
+
+@MainActor private final class Compteur {
+    var nombre = 0
+}
+
+/// La question d'une frappe, posée après sa pause (`Question.poser`, que joue `RapprochementDeLaSaisie`).
+@MainActor
+@Suite struct QuestionPoseeTests {
+    private let question = Saisie.Question(numero: 1, nom: "Exemple", prenom: "Alix", localiser: true)
+
+    @Test func laReponseRevientApresLaPause() async {
+        let issue = await question.poser(apres: .zero) { posee in
+            #expect(posee == question)
+            return logement
+        }
+        #expect(issue == .trouve(logement))
+    }
+
+    /// Une frappe remplace la question pendant sa pause : elle ne part pas.
+    @Test func annuleePendantLaPauseElleNePartPas() async {
+        let question = question
+        let posees = Compteur()
+        let tache = Task { @MainActor in
+            await question.poser(apres: .seconds(3600)) { _ in
+                posees.nombre += 1
+                return logement
+            }
+        }
+        tache.cancel()
+        #expect(await tache.value == .annulee)
+        #expect(posees.nombre == 0)
+    }
+
+    /// Annulée en route, sa réponse ne s'écrit pas — ni son échec : elle n'est plus la question.
+    @Test func annuleeEnRouteSaReponseNeComptePas() async {
+        let reponse = await question.poser(apres: .zero) { _ in
+            withUnsafeCurrentTask { $0?.cancel() }
+            return logement
+        }
+        #expect(reponse == .annulee)
+        let echec = await question.poser(apres: .zero) { _ in
+            withUnsafeCurrentTask { $0?.cancel() }
+            throw ErreurService.horsLigne
+        }
+        #expect(echec == .annulee)
+    }
+
+    @Test func unRefusOuUneCoupureEstUnEchec() async {
+        let issue = await question.poser(apres: .zero) { _ in throw ErreurService.horsLigne }
+        #expect(issue == .echec)
+    }
 }
 
 @Suite struct RapprochementServiTests {
@@ -179,7 +247,10 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
     /// La requête RÉELLE : `prenom` part derrière sa porte, et pas vers une résidence au plancher.
     @Test func lePrenomPartDerriereSaPorte() async throws {
         let route = "GET /admin/annuaire/rapprochement"
-        for (contrat, attendu) in [(VersionContrat.inscritParPrenom, "Alix"), (.plancher, nil)] {
+        // 4.47.0 : le contrat de la v4.80.0, qui lit le prénom, ET de la v4.79.0, qui relierait au nom seul.
+        let dessous = VersionContrat(4, 47, 0)
+        #expect(VersionContrat.inscritParPrenom == VersionContrat(4, 48, 0))
+        for (contrat, attendu) in [(VersionContrat.inscritParPrenom, "Alix"), (dessous, nil), (.plancher, nil)] {
             let serveur = ServeurParMethode([route: (.ok, FixturesAnnuaireCS.rapprochementExemple)])
             let lu = try await ServiceAPI(transport: { _ in serveur })
                 .rapprochement(nom: "Exemple", prenom: "Alix", localiser: false, dans: residence(contrat))

@@ -18,7 +18,7 @@ protocol ServiceAnnuaireCS: Sendable {
     /// PUT /admin/annuaire/syndic : le syndic tel que le serveur l'a retenu.
     func enregistrer(_ syndic: SyndicCS, dans installation: Installation) async throws -> SyndicCS
     /// GET /admin/annuaire/rapprochement : ce qu'un nom saisi désigne — le seul inscrit de ce
-    /// prénom ET de ce nom (coprofirst#4368, #907 ; d'une résidence d'avant la v4.80.0, celui du nom seul) et,
+    /// prénom ET de ce nom (coprofirst#4368, #907 ; sous le contrat 4.48.0 le prénom ne part pas, et c'est celui du nom seul) et,
     /// s'il faut le `localiser` (conseil), son logement d'après le nom. La règle est au serveur :
     /// le `PUT` l'applique de toute façon, l'écran la DEMANDE pour la montrer à la frappe.
     func rapprochement(

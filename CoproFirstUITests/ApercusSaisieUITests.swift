@@ -59,7 +59,7 @@ final class ApercusSaisieUITests: XCTestCase {
     /// #907 (coprofirst#4368) : la fiche se relie au seul inscrit de ce prénom ET de ce nom, avant l'enregistrement.
     /// Alix Exemple est l'inscrit de l'API simulée ; Basile porte le même nom, et n'est pas lui.
     func testUneFicheSeRelieParLePrenomEtLeNom() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.47.0"])
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.48.0"])
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.annuaire"))
         let ajouter = app.elementAcces("cs.annuaire.conseil.ajouter")
         app.toucherLOnglet(app.elementAcces("onglet.annuaire"), jusqua: ajouter)

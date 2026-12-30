@@ -334,7 +334,7 @@ private let toutes = PagesParDefaut.toutes
 }
 
 /// Le nom saisi se rapproche d'un inscrit et d'un logement — le SERVEUR le dit (#55). Au plancher, par le nom
-/// seul ; par le prénom et le nom depuis la v4.80.0 : `RapprochementServiTests` (#907).
+/// seul ; par le prénom et le nom au contrat 4.48.0 : `RapprochementServiTests` (#907).
 @Test func unNomSaisiSeRapprocheParLeServeur() async throws {
     let service = ServiceSimule(delai: .zero)
     let trouve = try await service.rapprochement(

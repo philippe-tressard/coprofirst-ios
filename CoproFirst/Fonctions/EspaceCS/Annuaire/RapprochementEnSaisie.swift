@@ -77,7 +77,15 @@ struct RapprochementEnSaisie: Equatable, Sendable {
         return trouve.batimentId != nil || trouve.etage != nil ? trouve : nil
     }
 
-    /// « Délier » : le lien s'ôte, enregistré ou non, et la réponse encore en route est écartée — elle le reposerait
+    /// La question n'a pas eu de réponse (réseau, refus) : la saisie reprend la main, et l'écran redit ce qu'il
+    /// sait — sans cela « Aucun inscrit lié… » se taisait jusqu'à la frappe suivante. Le logement reste à
+    /// demander ; l'échec d'une question dépassée ne change rien.
+    mutating func echec(de question: Question) {
+        guard question.numero == numero else { return }
+        enAttente = false
+    }
+
+        /// « Délier » : le lien s'ôte, enregistré ou non, et la réponse encore en route est écartée — elle le reposerait
     /// sous le doigt. La frappe suivante redemande.
     mutating func delier(_ lien: inout Int?) {
         lien = nil
@@ -93,5 +101,31 @@ struct RapprochementEnSaisie: Equatable, Sendable {
         parPrenom && lien == nil && !enAttente && !Self.net(prenom).isEmpty && Self.net(nom).count >= Self.nomMin
     }
 
-    private static func net(_ texte: String?) -> String { (texte ?? "").trimmingCharacters(in: .whitespaces) }
+    /// Ce qu'une question est devenue.
+    enum Issue: Equatable, Sendable {
+        /// Une frappe l'a remplacée, ou la feuille s'est fermée : rien ne s'écrit.
+        case annulee
+        case echec
+        case trouve(Rapprochement)
+    }
+
+    /// La pause d'une frappe avant sa question : on ne demande pas à chaque lettre.
+    static let pause = Duration.milliseconds(350)
+
+        private static func net(_ texte: String?) -> String { (texte ?? "").trimmingCharacters(in: .whitespaces) }
+}
+
+extension RapprochementEnSaisie.Question {
+    /// Pose la question après la pause d'une frappe. Annulée pendant la pause, elle ne part pas ; annulée en
+    /// route, sa réponse — ou son échec — ne compte plus.
+    @MainActor
+    func poser(
+        apres pause: Duration = RapprochementEnSaisie.pause,
+        _ rapprocher: (Self) async throws -> Rapprochement
+    ) async -> RapprochementEnSaisie.Issue {
+        guard (try? await Task.sleep(for: pause)) != nil else { return .annulee }
+        let trouve = try? await rapprocher(self)
+        if Task.isCancelled { return .annulee }
+        return trouve.map(RapprochementEnSaisie.Issue.trouve) ?? .echec
+    }
 }

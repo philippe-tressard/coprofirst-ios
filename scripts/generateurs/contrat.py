@@ -58,8 +58,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Retirer sa photo de profil (coprofirst#4351, #893) : une méthode de plus sur un chemin du plancher.
     "retraitPhoto": ("v4.76.0", "le retrait de sa photo de profil", ()),
     # Une fiche de l'annuaire se relie au seul inscrit de ce prénom ET de ce nom (coprofirst#4368, #907). Sans chemin :
-    # la route du plancher reçoit un paramètre de plus, `prenom`.
-    "inscritParPrenom": ("v4.80.0", "l'inscrit d'une fiche de l'annuaire relié par le prénom et le nom", ()),
+    # la route du plancher reçoit un paramètre de plus, `prenom`. Le serveur le lit dès la v4.80.0, mais sous le
+    # contrat 4.47.0, celui de la v4.79.0 qui ne le lit PAS et relie encore au nom seul : la porte se prend donc à
+    # la première release dont le contrat suffit à le dire (v4.82.0, contrat 4.48.0).
+    "inscritParPrenom": (
+        "v4.82.0", "l'inscrit d'une fiche de l'annuaire relié par le prénom et le nom (lu dès v4.80.0)", ()),
 }
 
 #: Les MÉTHODES qu'une porte ajoute à un chemin que le plancher sert déjà, en `/route:methode` (`_greffe.
