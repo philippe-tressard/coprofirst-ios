@@ -151,7 +151,10 @@ ETATS = "par .depliage(ouvert:deplier:replier:) sur l'en-tête qui tourne son ch
 BOUTON_DE_BARRE = re.compile(r"placement:\s*\.(?:cancellation|confirmation)Action\b|\bBoutonsFeuille\(")
 BARRE_FIXE = re.compile(r"\bFeuilleDeSaisie\(|\.barreDeFeuille\(\)")
 BARRES_DE_FEUILLE = "par FeuilleDeSaisie, ou .barreDeFeuille() sur le contenu de la pile — la barre reste au défilement"
-CONSIGNES_DE_FICHIER = {"etats": ETATS, "barre-de-feuille": BARRES_DE_FEUILLE}
+#: Règle de FICHIER (#888) : le repère d'une pastille se pose après son accessibilité.
+REPERE_AVANT = re.compile(r"\.repereDePastille\(.*\)(?:\s*\.repereDePastille\(.*\))*\s*\.accessibility")
+REPERES = ".repereDePastille(…) EN DERNIER : avant, il élargit le cadre de la pastille du retrait du fondu"
+CONSIGNES_DE_FICHIER = {"etats": ETATS, "barre-de-feuille": BARRES_DE_FEUILLE, "repere": REPERES}
 
 #: (fichier, règle) → (nombre de lignes, raison). Une raison dit pourquoi, et depuis quand.
 EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
@@ -231,6 +234,9 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
         fautes["etats"] = chevrons
     if boutons and not BARRE_FIXE.search(texte):
         fautes["barre-de-feuille"] = boutons
+    for m in REPERE_AVANT.finditer(texte):
+        numero = texte.count("\n", 0, m.start()) + 1
+        fautes.setdefault("repere", []).append(f"{chemin}:{numero} : {m.group().splitlines()[0][:90]}")
     return fautes
 
 
@@ -332,6 +338,9 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", ".toolbar {\n    ToolbarItem(placement: .confirmationAction) { b }\n}\n.barreDeFeuille()"): set(),
         ("CoproFirst/V.swift", "FeuilleDeSaisie(titre: t, erreur: e) { c } barre: {\n    BoutonsFeuille(envoi: e, envoyer: f)\n}"): set(),
         ("CoproFirst/V.swift", "ToolbarItem(placement: .topBarTrailing) { b }"): set(),
+        # La rubrique de la Communauté, rouge au premier passage (#888).
+        ("CoproFirst/V.swift", ".repereDePastille(o)\n    .accessibilityAddTraits(t)"): {"repere"},
+        ("CoproFirst/V.swift", ".accessibilityIdentifier(i)\n    .repereDePastille(o)"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }
@@ -361,7 +370,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, barres de feuille, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, barres de feuille, repères de pastille, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 
