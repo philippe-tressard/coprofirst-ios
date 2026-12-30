@@ -71,6 +71,9 @@ private func proprietes(_ jpeg: Data) throws -> [CFString: Any] {
     let refus = ErreurService.refus(.init(phrase: "Image trop grande."))
     #expect(await refuse.envoyer { _ in throw refus } == false)
     #expect(refuse.echec == "Image trop grande.")
+    #expect(refuse.aRefaire)
+    refuse.illisible()
+    #expect(!refuse.aRefaire, "« Réessayer » enverrait la photo d'avant")
     #expect(refuse.jpeg == Data("b".utf8), "la photo choisie reste")
     refuse.choisir(Data("c".utf8))
     #expect(refuse.echec == nil)
@@ -108,4 +111,31 @@ private func proprietes(_ jpeg: Data) throws -> [CFString: Any] {
     service.photoRefusee = true
     await #expect(throws: ErreurService.self) { try await service.changerPhoto(Data("c".utf8), dans: residence) }
     #expect(try await service.compte(residence).photo == seconde)
+}
+
+@MainActor
+@Test(.timeLimit(.minutes(1))) func seulLeDernierChoixDePhotoAboutit() async throws {
+    let lecture = LectureDePhoto()
+    let image = try photoBavarde()
+    var abouties: [String] = []
+    let lente = lecture.lire(
+        {
+            try? await Task.sleep(for: .seconds(30))
+            return image
+        }, choisie: { _ in abouties.append("lente") }, illisible: { abouties.append("lente illisible") })
+    #expect(lecture.enCours)
+    let derniere = lecture.lire(
+        { image }, choisie: { _ in abouties.append("dernière") }, illisible: { abouties.append("illisible") })
+
+    await lente.value
+    await derniere.value
+    #expect(abouties == ["dernière"])
+    #expect(!lecture.enCours)
+
+    let abandonnee = lecture.lire(
+        { image }, choisie: { _ in abouties.append("abandonnée") }, illisible: { abouties.append("illisible") })
+    lecture.abandonner()
+    await abandonnee.value
+    #expect(abouties == ["dernière"])
+    #expect(!lecture.enCours)
 }

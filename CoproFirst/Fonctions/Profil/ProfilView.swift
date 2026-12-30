@@ -19,6 +19,7 @@ struct ProfilView: View {
     /// Un envoi est parti de la dernière feuille : le compte se relit à sa fermeture.
     @State private var dernierEnvoi: EnvoiDePhoto?
     @State private var avis = AvisDuGeste()
+    @State private var lecturePhoto = LectureDePhoto()
     @AppStorage(ThemeChoisi.cle) private var theme = TablesProfil.themeParDefaut
 
     var body: some View {
@@ -118,22 +119,6 @@ struct ProfilView: View {
         }
     }
 
-    private func feuillePhoto(_ envoi: EnvoiDePhoto, _ ouverte: Installation) -> some View {
-        let service = parcours.serviceProfil
-        return FeuillePhoto(
-            envoi: envoi, essai: service.photoDEssai,
-            envoyer: { try await service.changerPhoto($0, dans: ouverte) },
-            reussi: { avis.direApresFermeture(TextesPhoto.reussie) }
-        )
-        .feuilleACrans(pleine: true)
-    }
-
-    private func apresLaPhoto() {
-        avis.feuilleFermee()
-        guard dernierEnvoi?.parti == true, let ouverte = parcours.ouverteAJour else { return }
-        Task { await charger(ouverte) }
-    }
-
     private func charger(_ installation: Installation) async {
         do {
             let lu = try await parcours.serviceProfil.compte(installation)
@@ -195,6 +180,7 @@ struct ProfilView: View {
         Section {
             RangeesPhoto(
                 compte: compte, installation: ouverte, essai: parcours.serviceProfil.photoDEssai,
+                lecture: lecturePhoto,
                 choisie: { jpeg in
                     let envoi = EnvoiDePhoto(jpeg: jpeg)
                     (envoiPhoto, dernierEnvoi) = (envoi, envoi)
@@ -348,5 +334,23 @@ private struct SectionDroits: View {
 extension ProfilView: EcranDeMenu {
     init(contexte: ContexteDeMenu) {
         self.init()
+    }
+}
+
+extension ProfilView {
+    private func feuillePhoto(_ envoi: EnvoiDePhoto, _ ouverte: Installation) -> some View {
+        let service = parcours.serviceProfil
+        return FeuillePhoto(
+            envoi: envoi, essai: service.photoDEssai,
+            envoyer: { try await service.changerPhoto($0, dans: ouverte) },
+            reussi: { avis.direApresFermeture(TextesPhoto.reussie) }
+        )
+        .feuilleACrans(pleine: true)
+    }
+
+    private func apresLaPhoto() {
+        avis.feuilleFermee()
+        guard dernierEnvoi?.parti == true, let ouverte = parcours.ouverteAJour else { return }
+        Task { await charger(ouverte) }
     }
 }

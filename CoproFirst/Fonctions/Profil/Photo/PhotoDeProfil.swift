@@ -28,6 +28,41 @@ enum PhotoAEnvoyer {
     }
 }
 
+/// La photo choisie se lit puis se prépare (iCloud peut tarder) : un seul choix à la fois, le dernier.
+@MainActor
+@Observable
+final class LectureDePhoto {
+    private(set) var enCours = false
+    private var tache: Task<Void, Never>?
+
+    @discardableResult
+    func lire(
+        _ donnees: @escaping @Sendable () async -> Data?, choisie: @escaping (Data) -> Void,
+        illisible: @escaping () -> Void
+    ) -> Task<Void, Never> {
+        tache?.cancel()
+        enCours = true
+        let tache = Task {
+            let jpeg = await Self.preparer(donnees)
+            guard !Task.isCancelled else { return }
+            enCours = false
+            if let jpeg { choisie(jpeg) } else { illisible() }
+        }
+        self.tache = tache
+        return tache
+    }
+
+    func abandonner() {
+        tache?.cancel()
+        enCours = false
+    }
+
+    /// Hors du fil principal, et annulée avec la tâche qui l'attend.
+    private nonisolated static func preparer(_ donnees: @Sendable () async -> Data?) async -> Data? {
+        await donnees().flatMap(PhotoAEnvoyer.preparer)
+    }
+}
+
 /// Une photo choisie, jusqu'à ce que le serveur la garde : ce que la feuille montre.
 @MainActor
 @Observable
@@ -35,6 +70,8 @@ final class EnvoiDePhoto: Identifiable {
     private(set) var jpeg: Data
     private(set) var echec: String?
     private(set) var enCours = false
+    /// `echec` vient d'un envoi, qui se refait ; une image illisible ne se « réessaie » pas.
+    private(set) var aRefaire = false
     /// Un envoi est parti : au retour, le Profil relit le compte, même après un abandon arrivé trop tard.
     private(set) var parti = false
     private var tache: Task<Void, any Error>?
@@ -44,11 +81,11 @@ final class EnvoiDePhoto: Identifiable {
     }
 
     func choisir(_ autre: Data) {
-        (jpeg, echec) = (autre, nil)
+        (jpeg, echec, aRefaire) = (autre, nil, false)
     }
 
     func illisible() {
-        echec = TextesPhoto.illisible
+        (echec, aRefaire) = (TextesPhoto.illisible, false)
     }
 
     /// `true` : le serveur a gardé la photo et personne n'a abandonné. Un échec se lit dans `echec`,
@@ -64,7 +101,7 @@ final class EnvoiDePhoto: Identifiable {
             try await tache.value
             return !tache.isCancelled
         } catch {
-            if !tache.isCancelled { echec = ErreurService.depuis(error).phrase }
+            if !tache.isCancelled { (echec, aRefaire) = (ErreurService.depuis(error).phrase, true) }
             return false
         }
     }

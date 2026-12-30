@@ -361,6 +361,8 @@ jouer_passage() {
   lancer "$RESULTATS/tests.log" "$premier" "${communs[@]}" "$@" -resultBundlePath "$RESULTATS/tests.xcresult"
   code=$?
   resultats_lisibles "$RESULTATS/code" "$RESULTATS/tests.log" || return 2
+  # Un avertissement d'isolation arrête l'app à l'exécution (#893) : jugé au journal de ce build.
+  python3 -I scripts/avertissements_isolation.py "$RESULTATS/tests.log" "$RESUME" || return $?
   # Le runner n'a pas démarré (#50, « AX loaded notification »), ou le simulateur n'a jamais lancé
   # l'app (#591) : aucun test n'a joué l'app. Le passage se rejoue UNE fois, sans rebuild,
   # simulateur redémarré, déclaré — même coupé au silence, jamais à l'échéance du job — et c'est la

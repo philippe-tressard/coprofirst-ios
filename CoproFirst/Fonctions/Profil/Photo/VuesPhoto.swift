@@ -9,6 +9,9 @@ import SwiftUI
 /// d'interface ne pilote pas ce sélecteur.
 struct ChoixDePhoto<Libelle: View>: View {
     let essai: Data?
+    let lecture: LectureDePhoto
+    /// La roue à côté du libellé pendant la lecture ; l'avatar n'en porte pas.
+    var roue = false
     let choisie: (Data) -> Void
     let illisible: () -> Void
     @ViewBuilder let libelle: () -> Libelle
@@ -18,21 +21,28 @@ struct ChoixDePhoto<Libelle: View>: View {
     var body: some View {
         // Un bouton et `.photosPicker` : le libellé de `PhotosPicker` est une fermeture `@Sendable`.
         Button {
-            if let essai { Task { await traiter(essai) } } else { ouvert = true }
+            if let essai { lire { essai } } else { ouvert = true }
         } label: {
-            libelle()
+            if roue, lecture.enCours {
+                HStack {
+                    libelle()
+                    Spacer()
+                    ProgressView().accessibilityLabel(TextesFeuille.enCours)
+                }
+            } else {
+                libelle()
+            }
         }
         .photosPicker(isPresented: $ouvert, selection: $element, matching: .images)
         .onChange(of: element) { _, choisi in
             guard let choisi else { return }
             element = nil
-            Task { await traiter(try? await choisi.loadTransferable(type: Data.self)) }
+            lire { try? await choisi.loadTransferable(type: Data.self) }
         }
     }
 
-    private func traiter(_ donnees: Data?) async {
-        let jpeg = await Task.detached { donnees.flatMap(PhotoAEnvoyer.preparer) }.value
-        if let jpeg { choisie(jpeg) } else { illisible() }
+    private func lire(_ donnees: @escaping @Sendable () async -> Data?) {
+        lecture.lire(donnees, choisie: choisie, illisible: illisible)
     }
 }
 
@@ -42,6 +52,7 @@ struct RangeesPhoto: View {
     let compte: Compte
     let installation: Installation
     let essai: Data?
+    let lecture: LectureDePhoto
     let choisie: (Data) -> Void
     let illisible: () -> Void
     @Environment(\.palette) private var palette
@@ -54,7 +65,7 @@ struct RangeesPhoto: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
             : AnyLayout(HStackLayout(spacing: 14))
         disposition {
-            ChoixDePhoto(essai: essai, choisie: choisie, illisible: illisible) {
+            ChoixDePhoto(essai: essai, lecture: lecture, choisie: choisie, illisible: illisible) {
                 AvatarPersonne(
                     photo: compte.photo, initiales: AvatarPersonne.initiales(compte.prenom, compte.nom),
                     installation: installation, cote: min(coteSuivi, 96))
@@ -70,7 +81,7 @@ struct RangeesPhoto: View {
         .padding(.vertical, 2)
         // Le filet sur toute la largeur : aligné sur le nom, il tomberait à côté du geste.
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-        ChoixDePhoto(essai: essai, choisie: choisie, illisible: illisible) {
+        ChoixDePhoto(essai: essai, lecture: lecture, roue: true, choisie: choisie, illisible: illisible) {
             Text(compte.photo == nil ? TextesPhoto.ajouter : TextesPhoto.changer)
         }
         .gesteEnLigne()
@@ -88,6 +99,7 @@ struct FeuillePhoto: View {
     @Environment(\.palette) private var palette
     @Environment(\.dismiss) private var fermer
     @ScaledMetric(relativeTo: .headline) private var coteSuivi: CGFloat = 200
+    @State private var lecture = LectureDePhoto()
 
     var body: some View {
         FeuilleDeSaisie(titre: TextesPhoto.titre, erreur: nil) {
@@ -106,14 +118,16 @@ struct FeuillePhoto: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                     if let echec = envoi.echec {
-                        MessageErreur(texte: echec) { Task { await valider() } }
+                        MessageErreur(texte: echec, reessayer: envoi.aRefaire ? { Task { await valider() } } : nil)
                     }
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
             }
             Section {
-                ChoixDePhoto(essai: essai, choisie: envoi.choisir, illisible: envoi.illisible) {
+                ChoixDePhoto(
+                    essai: essai, lecture: lecture, roue: true, choisie: envoi.choisir, illisible: envoi.illisible
+                ) {
                     Text(TextesPhoto.autre)
                 }
                 .disabled(envoi.enCours)
@@ -121,14 +135,18 @@ struct FeuillePhoto: View {
             }
         } barre: {
             BoutonsFeuille(
-                envoi: envoi.enCours, envoiEcrit: TextesPhoto.envoi, identifiant: "profil.photo.enregistrer"
+                envoi: envoi.enCours, envoiEcrit: TextesPhoto.envoi, actif: !lecture.enCours,
+                identifiant: "profil.photo.enregistrer"
             ) { await valider() }
         }
-        .onDisappear { envoi.abandonner() }
+        .onDisappear {
+            lecture.abandonner()
+            envoi.abandonner()
+        }
     }
 
     private func valider() async {
-        guard await envoi.envoyer(envoyer) else { return }
+        guard !lecture.enCours, await envoi.envoyer(envoyer) else { return }
         reussi()
         fermer()
     }
