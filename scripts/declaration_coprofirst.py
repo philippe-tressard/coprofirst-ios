@@ -142,10 +142,13 @@ def a_proposer(etat: str, clone: str, porte: str | None, sha: str) -> bool:
 
 def a_declarer(etiquette: str, plancher: str, sha: str, greffes: dict | None = None) -> str:
     """Ce que coprofirst doit déclarer AVANT l'étiquette, prêt à coller (#354, #789)."""
+    methodes: dict = {}
     if greffes is None:  # lu ici seulement : le passage « Publication constatée » n'en a pas l'usage
         from generateurs.contrat import AU_DESSUS_DU_PLANCHER as greffes
+        from generateurs.contrat import METHODES_AJOUTEES as methodes
     version = etiquette.lstrip("v").removesuffix(".0")
-    routes = " ; ".join(f"{release} : {', '.join(chemins)}" for release, _, chemins in greffes.values())
+    routes = " ; ".join(f"{release} : {', '.join((*chemins, *methodes.get(porte, ())))}"
+                        for porte, (release, _, chemins) in greffes.items())
     return (f"→ À déclarer dans {DEPOT}, sur main, AVANT l'étiquette : « contrat figé de {APP} {version} "
             f"au plancher {plancher} » — son entrée dans `EN_CIRCULATION` (étiquette {etiquette}), son "
             f"contrat figé et ses greffes (`--figer-greffes`{' — ' + routes if routes else ''}), puis une "

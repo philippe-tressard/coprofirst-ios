@@ -8,6 +8,8 @@ enum TextesPhoto {
     static var titre: String { Langue.texte("Photo de profil") }
     static var changer: String { Langue.texte("Changer la photo") }
     static var ajouter: String { Langue.texte("Ajouter une photo") }
+    static var retirer: String { Langue.texte("Retirer la photo") }
+    static var retiree: String { Langue.texte("Photo de profil retirée") }
     static var autre: String { Langue.texte("Choisir une autre photo") }
     static var quiLaVoit: String {
         Langue.texte("Toute personne qui a un compte dans la résidence peut voir cette photo.")

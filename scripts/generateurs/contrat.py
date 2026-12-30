@@ -55,6 +55,14 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Le message de bienvenue d'un arrivant part aussi au groupe (coprofirst#4342, #892). Sans chemin : le corps de la
     # route du plancher change de schéma, `partager_whatsapp` s'ajoute à l'envoi et `groupe` se relit du corps servi.
     "accueilAuGroupe": ("v4.75.0", "l'accueil d'un arrivant partagé sur le groupe", ()),
+    # Retirer sa photo de profil (coprofirst#4351, #893) : une méthode de plus sur un chemin du plancher.
+    "retraitPhoto": ("v4.76.0", "le retrait de sa photo de profil", ()),
+}
+
+#: Les MÉTHODES qu'une porte ajoute à un chemin que le plancher sert déjà, en `/route:methode` (`_greffe.
+#: ajouter_methodes`). Littéral seulement : coprofirst le lit par `ast.literal_eval` à la déclaration d'une version.
+METHODES_AJOUTEES: dict[str, tuple[str, ...]] = {
+    "retraitPhoto": ("/uploads/avatar:delete",),
 }
 
 #: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses
@@ -433,17 +441,22 @@ def generer(ctx) -> str:
         raise SystemExit(f"❌ openapi.json de {ctx.version.etiquette} illisible : {erreur}") from erreur
     version = version_du_contrat(ctx, schema)
     portes, ajouts, completes = {}, [], {}
+    if orphelines := sorted(set(METHODES_AJOUTEES) - set(AU_DESSUS_DU_PLANCHER)):
+        raise SystemExit(f"❌ METHODES_AJOUTEES : {', '.join(orphelines)} n'est pas une porte d'AU_DESSUS_DU_PLANCHER")
     for porte, (etiquette, ouvre, chemins) in AU_DESSUS_DU_PLANCHER.items():
         refuser_au_plancher(f"porte {porte}", etiquette, "contrat.AU_DESSUS_DU_PLANCHER")
         publiee = Version(etiquette)
         publie = json.loads(publiee.piece_jointe("openapi.json"))
         contrat = publiee.contrat()
         portes[porte] = (contrat, etiquette, ouvre)
-        if all(c in schema.get("paths", {}) for c in chemins) and ctx.version.etiquette != _plancher.VERSION:
+        methodes = METHODES_AJOUTEES.get(porte, ())
+        servi = all(c in schema.get("paths", {}) for c in chemins) and _greffe.methodes_servies(schema, methodes)
+        if servi and ctx.version.etiquette != _plancher.VERSION:
             continue  # une version plus récente que le plancher les sert déjà (concordance --montee)
         nommes = _greffe.ajouter_routes(schema, publie, chemins, etiquette, SCHEMAS_COMPLETES, completes)
         dits = _greffe.completer_routes(schema, publie, ROUTES_COMPLETEES.get(porte, ()), etiquette, SCHEMAS_COMPLETES,
                                         completes)
+        dits += _greffe.ajouter_methodes(schema, publie, methodes, etiquette, SCHEMAS_COMPLETES, completes)
         # Une porte sans chemin dit un comportement servi sur une route du plancher (`mesureParJeton`).
         quoi = (f"`{'`, `'.join(chemins)}` et {', '.join(f'`{n}`' for n in nommes) or 'aucun schéma'}"
                 if chemins else f"{ouvre}, sur {', '.join(dits) or 'une route du plancher'}")

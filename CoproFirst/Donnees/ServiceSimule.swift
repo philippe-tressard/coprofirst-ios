@@ -21,7 +21,8 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     var residenceServie = ServiceSimule.residence
     /// `-demande-suppression` : une demande déposée avant l'effacement immédiat attend (#875).
     var demandeDeSuppressionDeposee = false
-    /// La photo de profil (#893) : `-photo-choisie` remplace le sélecteur, `-photo-refusee`, `-delai-photo`.
+    /// La photo de profil (#893) : `-photo-choisie` remplace le sélecteur, `-photo-refusee`, `-delai-photo`,
+    /// `-photo-presente` (le compte en a déjà une).
     var photoSimulee: String?
     var photoChoisieDEssai = false
     var photoRefusee = false

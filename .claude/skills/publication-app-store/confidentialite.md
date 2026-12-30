@@ -272,6 +272,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postPerimetresLibelle` | `OtherUserContent` |
 | `postNomsAffiche` | `Name` |
 | `postUploadsAvatar` | `PhotosorVideos` |
+| `deleteUploadsAvatar` | — |
 | `postReglementQuestions` | `OtherUserContent` |
 | `postAnnonces` | `OtherUserContent` |
 | `patchAnnoncesAnnonceIdStatut` | — |

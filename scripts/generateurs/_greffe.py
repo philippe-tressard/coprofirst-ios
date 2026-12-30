@@ -148,6 +148,36 @@ def completer_routes(base: dict, publie: dict, chemins, origine: str, admis: dic
     return dits
 
 
+def methodes_servies(base: dict, declarees) -> bool:
+    """Chaque `/route:methode` de `declarees` est-elle déjà dans `base` ?"""
+    chemins = base.get("paths", {})
+    return all(methode in chemins.get(chemin, {}) for chemin, _, methode in (d.partition(":") for d in declarees))
+
+
+def ajouter_methodes(base: dict, publie: dict, declarees, origine: str, admis: dict[str, str] | None = None,
+                     completes: dict[str, list[str]] | None = None) -> list[str]:
+    """Une méthode servie au-dessus du plancher sur un chemin qu'il sert déjà (`/route:methode`) : elle seule
+    s'ajoute, avec les schémas qu'elle nomme. Rend les ajouts, pour la provenance."""
+    schemas = publie.get("components", {}).get("schemas", {})
+    cibles = base.setdefault("components", {}).setdefault("schemas", {})
+    dits = []
+    for declaree in declarees:
+        chemin, _, methode = declaree.partition(":")
+        basse, haute = base.get("paths", {}).get(chemin), publie.get("paths", {}).get(chemin)
+        if basse is None:
+            raise SystemExit(f"❌ {declaree} : le plancher n'a pas ce chemin — une route neuve se déclare dans "
+                             "AU_DESSUS_DU_PLANCHER")
+        if methode in basse:
+            raise SystemExit(f"❌ {declaree} : le plancher la sert déjà — retirer sa déclaration "
+                             "(METHODES_AJOUTEES) et sa porte")
+        if haute is None or methode not in haute:
+            raise SystemExit(f"❌ {declaree} : absente du contrat de {origine}")
+        basse[methode] = haute[methode]
+        _ajouter_schemas(cibles, schemas, haute[methode], declaree, origine, admis, completes)
+        dits.append(f"`{methode.upper()} {chemin}`")
+    return dits
+
+
 def refuser_les_inutiles(admis: dict[str, str], completes: dict[str, list[str]]) -> None:
     """Une exception qui ne complète plus rien se retire."""
     if inutiles := sorted(set(admis) - set(completes)):
@@ -171,6 +201,7 @@ def autotest() -> None:
         raise SystemExit(f"❌ autotest greffe : {chemins} aurait dû être refusé")
     autotest_completes()
     autotest_routes_completees()
+    autotest_methodes()
 
 
 def refuse(geste) -> bool:
@@ -257,3 +288,19 @@ def autotest_routes_completees() -> None:
     for nom, (publie, chemin) in cas.items():
         if not refuse(lambda publie=publie, chemin=chemin: completer(publie, chemin)):
             raise SystemExit(f"❌ autotest greffe : {nom} aurait dû être refusé")
+
+
+def autotest_methodes() -> None:
+    """Une méthode s'ajoute à un chemin du plancher ; déjà servie, absente ou sur un chemin neuf, elle est refusée."""
+    publie = {"paths": {"/a": {"post": {}, "delete": {"r": {"$ref": "#/components/schemas/D"}}}},
+              "components": {"schemas": {"D": {"type": "string"}}}}
+    base = {"paths": {"/a": {"post": {}}}, "components": {"schemas": {}}}
+    if methodes_servies(base, ["/a:delete"]):
+        raise SystemExit("❌ autotest greffe : une méthode absente du plancher n'est pas servie")
+    if ajouter_methodes(base, publie, ["/a:delete"], "t") != ["`DELETE /a`"] or "D" not in base["components"]["schemas"]:
+        raise SystemExit("❌ autotest greffe : une méthode au-dessus du plancher ne s'ajoute pas")
+    if not methodes_servies(base, ["/a:delete"]):
+        raise SystemExit("❌ autotest greffe : la méthode ajoutée est servie")
+    for declaree in ("/a:delete", "/a:put", "/z:delete"):
+        if not refuse(lambda declaree=declaree: ajouter_methodes(base, publie, [declaree], "t")):
+            raise SystemExit(f"❌ autotest greffe : {declaree} aurait dû être refusée")
