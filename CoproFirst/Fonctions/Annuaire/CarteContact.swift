@@ -39,6 +39,8 @@ struct CarteContact<Detail: View>: View {
     @ViewBuilder let detail: () -> Detail
     @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var taille
+    /// Plafonné : l'avatar n'a pas à grandir comme le texte qu'il accompagne.
+    @ScaledMetric(relativeTo: .headline) private var coteSuivi: CGFloat = 48
 
     var body: some View {
         // L'avatar en haut, à hauteur du nom, comme dans Contacts ; au-dessus du nom aux
@@ -48,7 +50,11 @@ struct CarteContact<Detail: View>: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
         disposition {
-            Avatar(personne: personne, installation: installation)
+            AvatarPersonne(
+                photo: personne.photoUrl, initiales: personne.initiales, installation: installation,
+                cote: min(coteSuivi, 72)
+            )
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
                 Text(personne.nomComplet).font(.headline).foregroundStyle(palette.text)
                 ForEach(medaillons, id: \.self) { medaille in
@@ -63,34 +69,6 @@ struct CarteContact<Detail: View>: View {
         .padding(16)
         // Le gestionnaire principal : un liseré de la couleur d'accent, comme sur le site.
         .surface(contour: principal ? palette.accent : palette.border, epaisseur: principal ? 2 : 1)
-    }
-}
-
-/// La photo de la personne, ou ses initiales.
-private struct Avatar: View {
-    let personne: Annuaire.Membre
-    let installation: Installation
-    @Environment(\.palette) private var palette
-    /// Plafonné : l'avatar n'a pas à grandir comme le texte qu'il accompagne.
-    @ScaledMetric(relativeTo: .headline) private var coteSuivi: CGFloat = 48
-    private var cote: CGFloat { min(coteSuivi, 72) }
-
-    var body: some View {
-        Group {
-            if let photo = personne.photoUrl, !photo.isEmpty {
-                PhotoProtegee(chemin: photo, installation: installation)
-            } else {
-                Text(personne.initiales)
-                    .font(.headline)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .foregroundStyle(palette.primary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(palette.primaryLight)
-            }
-        }
-        .frame(width: cote, height: cote)
-        .clipShape(.circle)
-        .accessibilityHidden(true)
     }
 }
 

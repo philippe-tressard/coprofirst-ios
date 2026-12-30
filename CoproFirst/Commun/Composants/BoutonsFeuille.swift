@@ -9,6 +9,8 @@ import SwiftUI
 struct BoutonsFeuille: ToolbarContent {
     let envoi: Bool
     var libelle = TextesFeuille.enregistrer
+    /// Ce que le bouton DIT pendant l'envoi (#893, « Envoi… ») ; `nil` : la roue seule.
+    var envoiEcrit: String?
     /// Faux tant que le formulaire n'est pas assez rempli pour partir.
     var actif = true
     let identifiant: String
@@ -20,7 +22,9 @@ struct BoutonsFeuille: ToolbarContent {
             Button(TextesFeuille.annuler) { fermer() }
         }
         ToolbarItem(placement: .confirmationAction) {
-            if envoi {
+            if envoi, let envoiEcrit {
+                Button(envoiEcrit) {}.fontWeight(.semibold).disabled(true)
+            } else if envoi {
                 ProgressView().accessibilityLabel(TextesFeuille.enCours)
             } else {
                 Button(libelle) { Task { await envoyer() } }

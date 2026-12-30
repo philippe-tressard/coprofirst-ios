@@ -171,8 +171,8 @@ est dans son annexe, [`confidentialite-apple-watch.md`](confidentialite-apple-wa
 
 ## 5. Le questionnaire « App Privacy » : les réponses
 
-**« Collectez-vous des données depuis cette app ? » → Oui** (§1). Puis cocher ces dix
-types, et eux seuls (le dixième, *Customer Support*, publié dans App Store Connect le 25/12/2026, #813). Pour **chacun** : lié à l'identité de l'utilisateur : **Oui** ;
+**« Collectez-vous des données depuis cette app ? » → Oui** (§1). Puis cocher ces onze
+types, et eux seuls (le dixième, *Customer Support*, publié dans App Store Connect le 25/12/2026, #813 ; le onzième, *Photos or Videos*, **à saisir avant la version qui porte la photo de profil**, #893). Pour **chacun** : lié à l'identité de l'utilisateur : **Oui** ;
 utilisé pour le suivi (*tracking*) : **Non** ; finalité **App Functionality** seule — sauf
 *Product Interaction*, finalité **Analytics** seule.
 
@@ -185,6 +185,7 @@ utilisé pour le suivi (*tracking*) : **Non** ; finalité **App Functionality** 
 | `NSPrivacyCollectedDataTypeEmailsOrTextMessages` | User Content › Emails or Text Messages | les messages d'une affaire | `CoproFirst/Session/ServiceAPI+Detail.swift` › `postTicketsTicketIdMessages(` |
 | `NSPrivacyCollectedDataTypeCustomerSupport` | User Content › Customer Support | un dossier « Bug » et les réponses de son auteur, que la résidence transmet à l'éditeur si elle a activé `remontee_bugs` (#813) : titre, description, rôle, nom de la résidence, lien et date du dossier, gardés 12 mois dans un dépôt privé chez GitHub ; ni nom ni adresse de l'auteur, mais le lien mène à son dossier, donc « lié à l'identité » | `CoproFirst/Fonctions/Affaires/Donnees/ServiceAffaires+API.swift` › `postTickets(body: .json(corps))` |
 | `NSPrivacyCollectedDataTypeOtherUserContent` | User Content › Other User Content | affaires, annonces, idées, avis, votes, questions, demandes de badge | `CoproFirst/Fonctions/Affaires/Donnees/ServiceAffaires+API.swift` › `postTickets(body: .json(corps))` |
+| `NSPrivacyCollectedDataTypePhotosorVideos` | User Content › Photos or Videos | la photo de profil que la personne choisit dans le sélecteur du système (aucun accès à la photothèque), réduite et réécrite sans lieu, date ni appareil avant de partir ; vue des comptes de la résidence | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `postUploadsAvatar(body: CorpsPhoto.avatar(jpeg: jpeg))` |
 | `NSPrivacyCollectedDataTypeUserID` | Identifiers › User ID | le compte et sa session (cookies posés par la résidence), et le jeton de l'Apple Watch | `CoproFirst/Session/ServiceAPI.swift` › `poserCookie("refresh_token", valeur: jeton.enClair, installation)` |
 | `NSPrivacyCollectedDataTypeDeviceID` | Identifiers › Device ID | le jeton d'appareil d'APNs et l'abonnement ; l'Apple Watch reliée au compte (sa plateforme, ses dates) | `CoproFirst/Fonctions/Notifications/Push/ServiceAppareils.swift` › `abonnement: appareil.abonnement` |
 | `NSPrivacyCollectedDataTypeOtherDataTypes` | Other Data › Other Data Types | mot de passe à la connexion, société, fonction, statut et bâtiment demandés, réglages du compte, rôles donnés par un administrateur (avec son mot de passe pour Admin et Opérateur, #859), nom changé confirmé, arrivée ou achat déclaré (date, biens, #837) | `CoproFirst/Fonctions/Profil/ServiceAPI+Profil.swift` › `societe: societe, telephone` |
@@ -208,9 +209,9 @@ moment de l'envoyer.
 - *Search History* : le terme d'une recherche part à la résidence pour y répondre
   (`CoproFirst/Fonctions/Affaires/Donnees/ServiceAffaires+API.swift` › `getTicketsRecherche(query: .init(q: terme))`),
   qui ne le garde pas (lu dans coprofirst à la version du plancher, non contrôlé ici) ;
-- *Photos or Videos*, *Location*, *Contacts*, *Health*, *Financial Info*, *Browsing
-  History*, *Purchases*, *Sensitive Info* : l'app n'en lit ni n'en envoie. Elle ne joint
-  aucune photo ; la caméra ne sert qu'au QR code ;
+- *Location*, *Contacts*, *Health*, *Financial Info*, *Browsing History*, *Purchases*,
+  *Sensitive Info* : l'app n'en lit ni n'en envoie. Elle ne joint aucune photo à un
+  dossier (la photo de profil seule part) ; la caméra ne sert qu'au QR code ;
 - *Tracking* : aucun. `NSPrivacyTracking` est faux, aucun domaine de traçage, aucun
   identifiant publicitaire, aucun SDK de mesure (§7).
 
@@ -270,6 +271,7 @@ dans coprofirst à la version du plancher, non contrôlé ici).
 | `postLecturesApercu` | `OtherUserContent` |
 | `postPerimetresLibelle` | `OtherUserContent` |
 | `postNomsAffiche` | `Name` |
+| `postUploadsAvatar` | `PhotosorVideos` |
 | `postReglementQuestions` | `OtherUserContent` |
 | `postAnnonces` | `OtherUserContent` |
 | `patchAnnoncesAnnonceIdStatut` | — |
@@ -372,7 +374,8 @@ contrôle.
 | `VisionKit` | Apple (iOS) | lecture du QR code, sur l'appareil |
 | `CoreImage` | Apple (tvOS) | le QR code d'un élément du Fil à l'écran de hall, dessiné sur l'appareil — rien n'est envoyé (#429) |
 | `QuickLook` | Apple (iOS) | aperçu d'un document téléchargé |
-| `ImageIO` | Apple (iOS) | une photo lue décodée à la taille où elle s'affiche, sur l'appareil — rien n'est envoyé (#619) |
+| `ImageIO` | Apple (iOS) | une photo décodée à la taille voulue, sur l'appareil : à l'affichage (#619), et la photo de profil réduite avant son envoi (#893) |
+| `PhotosUI` | Apple (iOS) | le sélecteur de photos du système (#893) : l'app ne reçoit que l'image choisie, sans autorisation |
 | `OSLog` | Apple (iOS) | le journal de l'appareil : le chemin du champ d'une réponse illisible, jamais une valeur — rien n'est envoyé (#726) |
 | `SafariServices` | Apple (iOS) | ouvrir une page du site dans Safari intégré |
 | `EventKit` | Apple (iOS) | l'évènement d'une affaire datée, préparé pour la feuille du système (#435) : aucune autorisation, l'app ne lit ni n'écrit aucun calendrier |

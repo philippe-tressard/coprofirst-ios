@@ -12,12 +12,26 @@ extension ServiceSimule: ServiceProfil {
         try await Task.sleep(for: .milliseconds(350))
         return Compte(
             prenom: "Résident", nom: "Exemple", email: "resident@example.com", telephone: nil, societe: nil,
-            fonction: nil, photo: nil, statut: profilSimule.statut ?? "", roles: profilSimule.roles, batimentNom: "A",
+            fonction: nil, photo: photoSimulee, statut: profilSimule.statut ?? "", roles: profilSimule.roles,
+            batimentNom: "A",
             actif: true, creeLe: Date.now.addingTimeInterval(-86_400 * 420),
             derniereConnexion: Date.now.addingTimeInterval(-3_600), preferences: #"{"mon_batiment_mail": true}"#,
             restreindreAMesBatiments: false, nomServi: "Résident EXEMPLE",
             // Ce que le serveur sert : au conseil et à l'administration seuls (coprofirst#4133).
             regleAutresBatimentsMail: profilSimule.estModerateur == true)
+    }
+
+    /// Comme le serveur : chaque envoi prend une adresse neuve ; un refus rend sa phrase.
+    func changerPhoto(_ jpeg: Data, dans installation: Installation) async throws {
+        try await Task.sleep(for: delaiPhoto)
+        if photoRefusee {
+            throw ErreurService.refus(.init(phrase: "Image trop grande : réduisez ses dimensions puis réessayez."))
+        }
+        photoSimulee = "/uploads/avatars/\(UUID().uuidString)_photo.jpg"
+    }
+
+    var photoDEssai: Data? {
+        photoChoisieDEssai ? PhotoDessinee.jpeg("essai") : nil
     }
 
     func modifierIdentite(_ saisie: SaisieIdentite, ancienne: String, dans installation: Installation)
