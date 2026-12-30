@@ -320,7 +320,7 @@ nomme son locataire ; le bailleur remet et reprend les siens dans Mes lots, un �
 **Les fiches du conseil** (coprofirst v4.30.0, contrat 4.4.0, #746, #755, #764, #765, coprofirst#3780) : dans
 Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien, bail, badge, à
 vérifier) et lit sa fiche complète, d'où il ouvre le lot, le dossier et chaque personne nommée, avec ou sans compte.
-En lecture ; le PDF reste au site.
+En lecture ; le PDF reste au site. **Matériel & clés** (coprofirst v4.79.0, contrat 4.47.0, #910, coprofirst#4362) : dans Espace CS › Matériel & clés, le conseil voit où est chaque clé et chaque matériel et qui l'a en main, le prend, le rend ou le note « vu » d'un appui, le confie à un compte, à une entreprise du carnet ou à une personne sans compte, jusqu'à un jour dit ou en garde permanente, ajoute une fiche, la corrige, l'archive et ouvre ses étiquettes en PDF ; ce qu'une clé ouvre, l'ajout de photos et le dossier d'une panne restent au site. Une résidence dont le serveur est plus ancien ne montre pas l'onglet ; rien de cette liste ne va dans un widget, sur la montre ni dans la recherche du système.
 
 **La note du conseil pour l'occupant** (coprofirst v4.18.0, contrat 3.27.0, coprofirst#3849, coprofirst#3850) : dans Mes lots & accès,
 chaque badge et télécommande dit son lot, « Modifié le … » (la date de la dernière modification,

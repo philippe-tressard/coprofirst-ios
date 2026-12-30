@@ -18,11 +18,14 @@ struct EspaceCSView: View {
         // Le libellé du menu (« Espace CS »), et non le titre de la page (« Espace Conseil
         // Syndical (CS) ») : un grand titre ne passe pas à la ligne, il se tronquerait.
         // Écart de rendu assumé avec le site (standards/11 §14) ; le descriptif dit le reste.
-        CadreAOnglets(
-            contexte: contexte,
-            page: PageAOnglets(
-                id: "espace-cs", ecrans: OngletsEspaceCS.ecrans, descriptifs: Self.descriptifs,
-                reserve: TextesEspaceCS.reserve))
+        CadreAOnglets(contexte: contexte, page: Self.page)
+    }
+
+    /// Ce que la page déclare au cadre : ses onglets, leurs descriptifs, et ceux qu'une porte garde.
+    static var page: PageAOnglets {
+        PageAOnglets(
+            id: "espace-cs", ecrans: OngletsEspaceCS.ecrans, descriptifs: descriptifs,
+            reserve: TextesEspaceCS.reserve, portes: OngletsEspaceCS.portes)
     }
 
     /// Les descriptifs du site, moins ceux qui promettent un geste que l'app laisse au site

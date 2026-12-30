@@ -50,9 +50,10 @@ import projet_entier  # noqa: E402  (project.yml et ses inclusions, en un texte,
 
 RACINE = Path(__file__).resolve().parent.parent
 FICHE = ".claude/skills/publication-app-store/confidentialite.md"
-#: Ses annexes, une par plateforme (#611) : jugées avec elle, comme un seul texte.
+#: Ses annexes, une par plateforme (#611) et la table des envois (#910) : jugées avec elle, comme un seul texte.
 ANNEXES = (".claude/skills/publication-app-store/confidentialite-apple-tv.md",
-           ".claude/skills/publication-app-store/confidentialite-apple-watch.md")
+           ".claude/skills/publication-app-store/confidentialite-apple-watch.md",
+           ".claude/skills/publication-app-store/confidentialite-envois.md")
 MANIFESTE = "CoproFirst/PrivacyInfo.xcprivacy"
 RESOLU = "Paquets/ClientAPI/Package.resolved"
 CONSTRUIT = "Paquets/ClientAPI/.build"

@@ -317,7 +317,7 @@ jobs:
         RetourUITests ProtectionUITests SuitesUITests LangueUITests ConnexionParNavigateurUITests
       LOT_5: >-
         PrestatairesUITests PrestatairesAffaireUITests SuppressionCompteUITests
-        ApercusSaisieUITests
+        ApercusSaisieUITests MaterielUITests
       LOT_6: >-
         BauxCSUITests CartesDuFilUITests SondageUITests AProposUITests
       LOT_7: >-

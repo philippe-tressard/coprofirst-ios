@@ -14,6 +14,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : l'accueil d'un arrivant partagé sur le groupe — servi depuis v4.75.0 (contrat 4.44.0).
     static let accueilAuGroupe = VersionContrat(4, 44, 0)
 
+    /// Au-dessus du plancher : les clés et le matériel de la copropriété — servi depuis v4.79.0 (contrat 4.47.0).
+    static let materielEtCles = VersionContrat(4, 47, 0)
+
     /// Au-dessus du plancher : le retrait de sa photo de profil — servi depuis v4.76.0 (contrat 4.45.0).
     static let retraitPhoto = VersionContrat(4, 45, 0)
 

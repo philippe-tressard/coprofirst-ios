@@ -1,0 +1,155 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import Foundation
+
+/// Ce que la liste isole (`SUIVIS_OBJET` du site) : ce qui est dehors, ce qui tarde, la tournée,
+/// ce qui cloche — toujours sur ce que le serveur SERT, jamais sur une date comparée ici.
+enum SuiviObjet: String, CaseIterable, Identifiable, Sendable {
+    case enMain = "en_main", enRetard = "en_retard", aVerifier = "a_verifier", aRegler = "a_regler"
+    var id: String { rawValue }
+
+    func retient(_ objet: ObjetCommun) -> Bool {
+        switch self {
+        case .enMain: !objet.sorties.isEmpty
+        case .enRetard: objet.sorties.contains(where: \.enRetard)
+        case .aVerifier: objet.aVerifier
+        case .aRegler: objet.enPanne || objet.perdus > 0
+        }
+    }
+}
+
+/// Les filtres de la liste (`filtrerObjets` du site). La recherche lit aussi qui l'a :
+/// « qu'a donc pris Untel ? ».
+struct FiltreObjets: Equatable, Sendable {
+    var nature: NatureObjet?
+    var suivi: SuiviObjet?
+    var recherche = ""
+
+    var actif: Bool { nature != nil || suivi != nil || !recherche.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    func retenus(_ objets: [ObjetCommun]) -> [ObjetCommun] {
+        objets.filter { objet in
+            (nature == nil || objet.nature == nature?.rawValue)
+                && (suivi?.retient(objet) ?? true)
+                && Recherche.contientTousLesMots(
+                    [objet.repere, objet.libelle, objet.rangement, objet.ouvreLibelle, objet.note]
+                        + objet.sorties.map(\.nom), recherche)
+        }
+    }
+}
+
+/// Le geste d'un appui de la carte REPLIÉE (`ApercuObjet.svelte`).
+enum GesteDuMoment: Equatable, Sendable {
+    case rendre(Detention), prendre
+}
+
+/// Les gestes sur ce qui est à sa place (`CorpsObjet.svelte`), dans l'ordre du site.
+enum GesteDePlace: String, Equatable, Sendable {
+    case prendre, confier, vu, introuvable, retrouve, panne, repare
+}
+
+/// Les gestes sur un exemplaire sorti (`LigneDetention.svelte`), dans l'ordre du site.
+enum GesteDeDetention: String, Equatable, Sendable {
+    case rendre, prendre, confier, autreDate, perdu
+}
+
+extension ObjetCommun {
+    /// L'exemplaire que le lecteur a en main (`lemien`).
+    var mien: Detention? { sorties.first(where: \.moi) }
+
+    /// Repliée : rendre le mien, sinon prendre s'il en reste un qui marche. Rien aux Archives.
+    var gesteDuMoment: GesteDuMoment? {
+        guard !archivee else { return nil }
+        if let mien { return .rendre(mien) }
+        return disponibles > 0 && !enPanne ? .prendre : nil
+    }
+
+    /// « Vu » sur la carte repliée : la tournée, quand le serveur la demande.
+    var vuDuMoment: Bool { !archivee && aVerifier }
+
+    /// L'exemplaire dont « Rendu » est le geste attendu de la carte ouverte : le mien, sinon le
+    /// premier sorti quand plus rien n'est à sa place — une seule action primaire par carte.
+    var sortiePrincipale: Detention? { mien ?? (disponibles > 0 ? nil : sorties.first) }
+
+    /// Ce qui s'offre sur ce qui est à sa place. Une clé ne tombe pas en panne : c'est la
+    /// serrure, et c'est un dossier.
+    var gestesDeLaPlace: [GesteDePlace] {
+        guard !archivee else { return [] }
+        var gestes: [GesteDePlace] = disponibles > 0 ? [.prendre, .confier, .vu, .introuvable] : []
+        if perdus > 0 { gestes.append(.retrouve) }
+        if enPanne { gestes.append(.repare) } else if nature == NatureObjet.materiel.rawValue { gestes.append(.panne) }
+        return gestes
+    }
+
+    /// Ce qui s'offre sur un exemplaire sorti : « Je le prends » des mains d'un autre seulement.
+    func gestes(de sortie: Detention) -> [GesteDeDetention] {
+        sortie.moi ? [.rendre, .confier, .autreDate, .perdu] : [.rendre, .prendre, .confier, .autreDate, .perdu]
+    }
+}
+
+/// Le jour proposé pour un retour : sous sept jours (`RETOUR_PAR_DEFAUT_JOURS` du serveur, que
+/// « Je prends » applique seul — ici, ce que la feuille PROPOSE, et que la personne change).
+enum RetourPropose {
+    static let jours = 7
+
+    static func jour(depuis maintenant: Date = .now) -> Date {
+        maintenant.addingTimeInterval(TimeInterval(jours) * 24 * 3600)
+    }
+
+    /// Le jour qu'ouvre « Autre date » : celui de la sortie s'il n'est pas passé, sinon le proposé.
+    static func jour(pour sortie: Detention, depuis maintenant: Date = .now) -> Date {
+        guard !sortie.enRetard, let prevu = FormatsDuSite.lire(sortie.retourPrevu) else {
+            return jour(depuis: maintenant)
+        }
+        return prevu
+    }
+}
+
+/// Pourquoi la liste ne montre rien (`OngletMateriel.svelte`) : quatre cas, quatre phrases.
+enum VideMateriel: Equatable, Sendable {
+    case aucun, toutArchive, rien, rienHorsArchives
+
+    static func pour(_ filtre: FiltreObjets, actifs: [ObjetCommun], archives: [ObjetCommun]) -> VideMateriel? {
+        guard filtre.retenus(actifs).isEmpty else { return nil }
+        if actifs.isEmpty && archives.isEmpty { return .aucun }
+        if !filtre.actif { return .toutArchive }
+        return filtre.retenus(archives).isEmpty ? .rien : .rienHorsArchives
+    }
+}
+
+/// Une pastille de la carte : son libellé, sa teinte (la classe `badge-*` du site), et ce qui
+/// la nomme aux tests.
+struct PastilleObjet: Equatable, Sendable {
+    let libelle: String
+    let badge: String
+    let nom: String
+}
+
+extension ObjetCommun {
+    /// Les pastilles de la carte (`CarteObjet.svelte`), chacune lue d'un champ SERVI : l'état
+    /// (avec ce qu'il reste quand il y a plusieurs exemplaires), le retard, la tournée, ce
+    /// qu'une clé ouvre.
+    var pastilles: [PastilleObjet] {
+        let plusieurs = quantite > 1
+        let aSaPlace = etat == EtatObjet.disponible.rawValue
+        let lu = TextesMateriel.etat(etat)
+        var pastilles = [
+            PastilleObjet(
+                libelle: plusieurs && aSaPlace ? TextesMateriel.reste(disponibles, sur: quantite) : lu.libelle,
+                badge: lu.badge, nom: "etat"),
+        ]
+        if plusieurs && disponibles > 0 && !aSaPlace {
+            pastilles.append(
+                .init(libelle: TextesMateriel.reste(disponibles, sur: quantite), badge: "badge-gray", nom: "reste"))
+        }
+        if sorties.contains(where: \.enRetard) {
+            pastilles.append(.init(libelle: TextesMateriel.enRetard, badge: "badge-red", nom: "retard"))
+        }
+        if aVerifier && !archivee {
+            pastilles.append(.init(libelle: TextesMateriel.aVerifier, badge: "badge-yellow", nom: "tournee"))
+        }
+        if !ouvreLibelle.isEmpty { pastilles.append(.init(libelle: ouvreLibelle, badge: "badge-gray", nom: "ouvre")) }
+        return pastilles
+    }
+}

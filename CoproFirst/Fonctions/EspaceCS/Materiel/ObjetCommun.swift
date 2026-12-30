@@ -1,0 +1,103 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import ClientAPI
+import Foundation
+
+/// Une clé ou un matériel de la copropriété (`ObjetRead`, coprofirst#4362, #910) : la clé du
+/// toit, le trousseau du local technique, la tondeuse — ce que le conseil garde, prête et doit
+/// pouvoir retrouver.
+///
+/// Ce qu'il reste (`disponibles`), l'état, la tournée (`aVerifier`), le lieu en clair de ce
+/// qu'une clé ouvre (`ouvreLibelle`) arrivent SERVIS : l'app ne les recalcule pas. Chaque geste
+/// rend l'objet tel qu'il est devenu ; l'écran le remplace.
+struct ObjetCommun: Identifiable, Hashable, Sendable {
+    let id: Int
+    /// Le CODE servi : `cle` ou `materiel` (`NatureObjet`).
+    var nature: String
+    /// Ce qui est écrit sur l'étiquette : « C-04 ».
+    var repere: String
+    var libelle: String
+    var quantite = 1
+    var perdus = 0
+    /// Les exemplaires à leur place : ni sortis, ni perdus.
+    var disponibles = 1
+    /// Le CODE servi : `disponible`, `sorti`, `en_panne`, `introuvable` (`EtatObjet`).
+    var etat = EtatObjet.disponible.rawValue
+    /// Personne ne l'a eu sous les yeux depuis un an.
+    var aVerifier = false
+    /// Ce que la clé ouvre — des CODES ; le lieu en clair est `ouvreLibelle`.
+    var perimetreCible: [String] = []
+    /// SERVI ; vide quand on ne sait pas ce que la clé ouvre.
+    var ouvreLibelle = ""
+    var rangement: String
+    var enPanne = false
+    var note: String?
+    var photos: [String] = []
+    var vuLe: Date?
+    var vuParNom: String?
+    var archivee = false
+    var creeLe: Date = .distantPast
+    /// Les exemplaires dehors, le plus ancien d'abord.
+    var sorties: [Detention] = []
+    /// Le dernier exemplaire revenu ou perdu.
+    var derniere: Detention?
+}
+
+/// Un exemplaire hors de sa place, ou revenu (`DetentionRead`) : qui l'a eu, depuis quand,
+/// jusqu'à quand.
+struct Detention: Identifiable, Hashable, Sendable {
+    var id: Int
+    /// Le CODE servi : `compte`, `prestataire`, `exterieur` ; `inconnu` quand le compte a été
+    /// supprimé ou le nom effacé par la conservation.
+    var genre = "compte"
+    var nom: String
+    var fonction: String?
+    var telephone: String?
+    var courriel: String?
+    /// C'est le lecteur (servi) : l'écran lui dit « Je rends ».
+    var moi = false
+    var prisLe: Date = .distantPast
+    /// Un jour civil, `AAAA-MM-JJ` ; `nil` : garde permanente, sans rappel.
+    var retourPrevu: String?
+    /// SERVI : le jour attendu est passé.
+    var enRetard = false
+    var renduLe: Date?
+    var perdu = false
+    var saisiParNom: String?
+    var renduParNom: String?
+}
+
+extension ObjetCommun {
+    init(_ lu: Components.Schemas.ObjetRead) {
+        self.init(
+            id: lu.id, nature: lu.nature.brute, repere: lu.repere, libelle: lu.libelle, quantite: lu.quantite,
+            perdus: lu.perdus, disponibles: lu.disponibles, etat: lu.etat.brute, aVerifier: lu.aVerifier,
+            perimetreCible: lu.perimetreCible ?? [], ouvreLibelle: lu.ouvreLibelle, rangement: lu.rangement,
+            enPanne: lu.enPanne, note: lu.note, photos: lu.photosUrls ?? [], vuLe: lu.vuLe, vuParNom: lu.vuParNom,
+            archivee: lu.archivee, creeLe: lu.creeLe, sorties: (lu.sorties ?? []).map(Detention.init),
+            derniere: lu.derniere.map(Detention.init))
+    }
+}
+
+extension Detention {
+    init(_ lu: Components.Schemas.DetentionRead) {
+        self.init(
+            id: lu.id, genre: lu.genre.brute, nom: lu.nom, fonction: lu.fonction, telephone: lu.telephone,
+            courriel: lu.courriel, moi: lu.moi ?? false, prisLe: lu.prisLe, retourPrevu: lu.retourPrevu,
+            enRetard: lu.enRetard ?? false, renduLe: lu.renduLe, perdu: lu.perdu ?? false,
+            saisiParNom: lu.saisiParNom, renduParNom: lu.renduParNom)
+    }
+}
+
+/// Les natures que l'app sait SAISIR (`NATURES_OBJET` du site) ; une nature servie qu'elle ne
+/// connaît pas se lit quand même (`ObjetCommun.nature`, le code).
+enum NatureObjet: String, CaseIterable, Identifiable, Sendable {
+    case cle, materiel
+    var id: String { rawValue }
+}
+
+/// L'état que le serveur sert (`lecture.etat`) : un seul mot pour la carte.
+enum EtatObjet: String, CaseIterable, Sendable {
+    case disponible, sorti, enPanne = "en_panne", introuvable
+}

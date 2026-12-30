@@ -57,6 +57,13 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "accueilAuGroupe": ("v4.75.0", "l'accueil d'un arrivant partagé sur le groupe", ()),
     # Retirer sa photo de profil (coprofirst#4351, #893) : une méthode de plus sur un chemin du plancher.
     "retraitPhoto": ("v4.76.0", "le retrait de sa photo de profil", ()),
+    # Espace CS › « Matériel & clés » : qui a quoi, et où ça se range (coprofirst#4362, #910).
+    "materielEtCles": ("v4.79.0", "les clés et le matériel de la copropriété", (
+        "/materiel", "/materiel/archives", "/materiel/etiquettes.pdf", "/materiel/{objet_id}",
+        "/materiel/{objet_id}/historique", "/materiel/{objet_id}/photos", "/materiel/{objet_id}/archivage",
+        "/materiel/{objet_id}/prendre", "/materiel/{objet_id}/confier", "/materiel/{objet_id}/vu",
+        "/materiel/{objet_id}/perdre", "/materiel/{objet_id}/retrouver", "/materiel/prets/{detention_id}",
+        "/materiel/prets/{detention_id}/rendre")),
 }
 
 #: Les MÉTHODES qu'une porte ajoute à un chemin que le plancher sert déjà, en `/route:methode` (`_greffe.
