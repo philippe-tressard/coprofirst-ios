@@ -31948,6 +31948,18 @@
               "title": "Localiser",
               "type": "boolean"
             }
+          },
+          {
+            "in": "query",
+            "name": "prenom",
+            "required": false,
+            "schema": {
+              "title": "Prenom",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         ],
         "responses": {

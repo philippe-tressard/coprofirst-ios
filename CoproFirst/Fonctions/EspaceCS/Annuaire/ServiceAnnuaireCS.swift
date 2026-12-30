@@ -17,10 +17,13 @@ protocol ServiceAnnuaireCS: Sendable {
     func syndic(_ installation: Installation) async throws -> SyndicCS
     /// PUT /admin/annuaire/syndic : le syndic tel que le serveur l'a retenu.
     func enregistrer(_ syndic: SyndicCS, dans installation: Installation) async throws -> SyndicCS
-    /// GET /admin/annuaire/rapprochement : ce qu'un nom saisi désigne — l'inscrit de même
-    /// nom et, s'il faut le `localiser` (conseil), son logement. La règle est au serveur :
+    /// GET /admin/annuaire/rapprochement : ce qu'un nom saisi désigne — le seul inscrit de ce
+    /// prénom ET de ce nom (coprofirst#4368, #907 ; d'une résidence d'avant la v4.80.0, celui du nom seul) et,
+    /// s'il faut le `localiser` (conseil), son logement d'après le nom. La règle est au serveur :
     /// le `PUT` l'applique de toute façon, l'écran la DEMANDE pour la montrer à la frappe.
-    func rapprochement(nom: String, localiser: Bool, dans installation: Installation) async throws -> Rapprochement
+    func rapprochement(
+        nom: String, prenom: String?, localiser: Bool, dans installation: Installation
+    ) async throws -> Rapprochement
 }
 
 extension ContexteOnglet {
@@ -103,8 +106,8 @@ struct MembreSyndic: Hashable, Sendable {
     var nomAffiche: String { FormatsDuSite.nom(affiche: nomServi, prenom: prenom, nom: nom) }
 }
 
-/// Ce qu'un nom saisi désigne (`Rapprochement`) : l'inscrit actif de même nom et, pour
-/// le conseil, son logement d'après le registre importé.
+/// Ce qu'un nom saisi désigne (`Rapprochement`) : le seul inscrit actif de ce prénom et de ce nom et,
+/// pour le conseil, son logement d'après le registre importé.
 struct Rapprochement: Hashable, Sendable {
     var userId: Int?
     var batimentId: Int?
@@ -164,10 +167,13 @@ extension ServiceAPI: ServiceAnnuaireCS {
         }
     }
 
-    func rapprochement(nom: String, localiser: Bool, dans installation: Installation) async throws -> Rapprochement {
+    func rapprochement(
+        nom: String, prenom: String?, localiser: Bool, dans installation: Installation
+    ) async throws -> Rapprochement {
         let sortie = try await appeler {
             try await client(installation.adresse).getAdminAnnuaireRapprochement(
-                query: .init(nom: nom, localiser: localiser))
+                query: .init(
+                    nom: nom, localiser: localiser, prenom: installation.sert(.inscritParPrenom) ? prenom : nil))
         }
         switch sortie {
         case .ok(let ok): return Rapprochement(try ok.body.json)

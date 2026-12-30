@@ -57,6 +57,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "accueilAuGroupe": ("v4.75.0", "l'accueil d'un arrivant partagé sur le groupe", ()),
     # Retirer sa photo de profil (coprofirst#4351, #893) : une méthode de plus sur un chemin du plancher.
     "retraitPhoto": ("v4.76.0", "le retrait de sa photo de profil", ()),
+    # Une fiche de l'annuaire se relie au seul inscrit de ce prénom ET de ce nom (coprofirst#4368, #907). Sans chemin :
+    # la route du plancher reçoit un paramètre de plus, `prenom`.
+    "inscritParPrenom": ("v4.80.0", "l'inscrit d'une fiche de l'annuaire relié par le prénom et le nom", ()),
 }
 
 #: Les MÉTHODES qu'une porte ajoute à un chemin que le plancher sert déjà, en `/route:methode` (`_greffe.
@@ -68,6 +71,7 @@ METHODES_AJOUTEES: dict[str, tuple[str, ...]] = {
 #: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses
 #: schémas (déclarés dans `SCHEMAS_COMPLETES`). Rien d'autre n'y change (`_greffe.completer_routes`, #875).
 ROUTES_COMPLETEES: dict[str, tuple[str, ...]] = {
+    "inscritParPrenom": ("/admin/annuaire/rapprochement",),
 }
 
 
