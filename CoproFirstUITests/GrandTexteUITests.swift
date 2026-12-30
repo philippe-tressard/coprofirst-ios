@@ -37,6 +37,38 @@ final class GrandTexteUITests: XCTestCase {
             }, entree: { _ in })
     }
 
+    /// #900 — sur une feuille de saisie, le titre se tronquait entre « Annuler » et
+    /// « Enregistrer » (« Nouvell… ») : il passe en tête du contenu, entier, et dit une seule fois.
+    @MainActor
+    func testEnAX5LeTitreDUneFeuilleSeLitEnEntierEtUneSeuleFois() throws {
+        let app = ouvrirUneDemandeDAcces(.ax5)
+        let titre = app.elementAcces("feuille.titre")
+        XCTAssertTrue(titre.apparait(), "le titre en tête du contenu")
+        XCTAssertEqual(titre.label, Self.demandeDAcces)
+        let dits = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", Self.demandeDAcces))
+        XCTAssertEqual(dits.count, 1, "pas une fois de plus par la barre")
+        LancementCaptures.capturer("feuille-titre-ax5")
+    }
+
+    @MainActor
+    func testALaTailleParDefautLeTitreDUneFeuilleResteDansLaBarre() throws {
+        let app = ouvrirUneDemandeDAcces(.parDefaut)
+        XCTAssertFalse(app.elementAcces("feuille.titre").sonde(), "rien en tête du contenu")
+        XCTAssertTrue(app.navigationBars[Self.demandeDAcces].descendants(matching: .any)[Self.demandeDAcces].exists)
+    }
+
+    private static let demandeDAcces = "Nouvelle demande d'accès"
+
+    @MainActor
+    private func ouvrirUneDemandeDAcces(_ taille: LancementCaptures.Taille) -> XCUIApplication {
+        let app = LancementCaptures.lancer(taille: taille, arguments: ["-lien", "https://tilleuls.example.com/mon-lot"])
+        let gestes = app.elementAcces("acces.gestes")
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: gestes)
+        let feuille = app.navigationBars[Self.demandeDAcces]
+        app.choisir(app.elementAcces("acces.geste.demander"), dans: gestes, jusqua: feuille)
+        return app
+    }
+
     /// Chaque onglet, puis chaque entrée de « Plus » (le dernier onglet) : `entree` sur
     /// l'entrée dans la liste, `ecran` une fois l'écran ouvert.
     @MainActor

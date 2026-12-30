@@ -12,6 +12,12 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
     let erreur: String?
     @ViewBuilder let contenu: () -> Contenu
     @ToolbarContentBuilder let barre: () -> Barre
+    @Environment(\.dynamicTypeSize) private var taille
+    @Environment(\.palette) private var palette
+
+    /// Aux tailles d'accessibilité, la barre tronque le titre entre ses deux boutons (#900) : il se
+    /// lit en tête du contenu, et la barre, qui le garde pour elle, ne le dessine plus.
+    private var titreEnTete: Bool { taille.isAccessibilitySize }
 
     var body: some View {
         NavigationStack {
@@ -20,12 +26,31 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
                     Section { MessageErreur(texte: erreur).listRowInsets(EdgeInsets()) }
                         .listRowBackground(Color.clear)
                 }
+                // Sous la phrase du serveur : un titre de plusieurs lignes la pousserait hors de la feuille.
+                if titreEnTete {
+                    Section {
+                        Text(titre)
+                            .font(.titre(.title2))
+                            .foregroundStyle(palette.text)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("feuille.titre")
+                    }
+                    .listRowBackground(Color.clear)
+                }
                 contenu()
             }
             .fondDeFormulaire()
             .navigationTitle(titre)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(content: barre)
+            .toolbar {
+                if titreEnTete {
+                    // Une vue vide à la place du titre : `.toolbar(removing:)` n'est pas d'iOS 17.
+                    ToolbarItem(placement: .principal) {
+                        Text(verbatim: "").accessibilityHidden(true)
+                    }
+                }
+            }
             .barreDeFeuille()
         }
     }
