@@ -78,6 +78,8 @@ final class Parcours {
     var porte = EtatPorte()
     /// Ce que l'écran de connexion doit dire en arrivant (déconnexion hors ligne…).
     var avis: String?
+    /// L'invitation à mettre l'app à jour fermée (#890) : en mémoire seule, elle revient au lancement suivant.
+    var miseAJourEcartee = false
     /// La feuille des notifications (la cloche), une seule pour tout l'espace ouvert.
     var clocheOuverte = false
     /// La résidence dont la question de la mesure a été écartée — fermée sans réponse, ou ouverte par ce qui

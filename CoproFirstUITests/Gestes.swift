@@ -255,8 +255,9 @@ extension XCUIApplication {
         _ onglet: XCUIElement, jusqua effet: XCUIElement? = nil, file: StaticString = #filePath, line: UInt = #line
     ) {
         XCTAssertTrue(onglet.apparait(), "à toucher : l'onglet \(onglet) absent", file: file, line: line)
-        // De côté, `toucher` fait glisser la rangée ; au-dessus (la page a défilé), on la remonte.
-        Attente.repeter(auPlus: 6, tantQue: !onglet.isHittable && !deCote(onglet)) { swipeDown() }
+        // De côté, `toucher` fait glisser la rangée ; au-dessus (la page a défilé), on la remonte. Le cadre se lit
+        // D'ABORD : hors de l'écran de côté, `isHittable` fait échouer le test au lieu de répondre (#888).
+        Attente.repeter(auPlus: 6, tantQue: !deCote(onglet) && !onglet.isHittable) { swipeDown() }
         // ENTIER dans sa rangée (#515) : à demi hors d'elle, il est « visible » dans la fenêtre, et
         // le centre de cette partie tombait HORS de la rangée (PR #513 : x 385, rangée jusqu'à 382).
         if let rangee = rangeeDe(onglet), !Attente.entier(onglet.frame, dans: rangee.frame, fenetre: frame) {

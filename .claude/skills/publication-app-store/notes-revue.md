@@ -24,13 +24,13 @@ recopie dans les champs « Sign-In Information » d'App Store Connect, pas ici.
 | La passkey (nouvelle en 1.5) ne s'offre que si la résidence la sert : dans l'app sur un domaine de ses droits (#725), par la page de connexion du site dans le navigateur du système ailleurs (#804) ; jamais sur la démo. La voie du navigateur n'est **pas essayée sur un iPhone** et ne s'annonce pas dans les nouveautés ; elle se dit ici (règle 2.3.1(a) d'Apple ; Philippe, 26/12/2026) | `VoiePasskey.swift` › `PasskeysDeLApp.voie` |
 | Face ID ne sert qu'à rouvrir la session | `NSFaceIDUsageDescription`, `Session/Biometrie.swift` |
 | Une notification poussée n'arrive que pour une actualité marquée urgente, l'autorisation demandée après un geste (relais allumé le 25/12/2026, #318) ; le relais de l'éditeur ne voit que le jeton d'appareil et un identifiant opaque, Apple une phrase fixe et cet identifiant ; l'appareil lit le reste sur la résidence (#809) | `Fonctions/Notifications/Push/RelaisPush.swift` › `static let courant = RelaisPush(allume: true, depuis: .plancher)` ; `OffrePush.swift` ; `Avertissement/BanniereDetaillee.swift`, par l'extension `CoproFirstAvertissement` |
-| Le niveau *time-sensitive* ne sert qu'aux actualités urgentes : la résidence le pose, l'app n'en ajoute jamais | `project.yml` (droits) ; `BanniereDetailleeTests` ; `confidentialite.md` §4 |
+| Le niveau *time-sensitive* ne sert qu'aux actualités et aux dossiers urgents : la résidence le pose, l'app n'en ajoute jamais | `project.yml` (droits) ; `BanniereDetailleeTests` ; `confidentialite.md` §4 |
 | Contenu d'utilisateurs : signalement au conseil syndical — un dossier, une suite, une annonce, une idée, une réponse, un commentaire | `Commun/Composants/SignalementAuConseil.swift` ; affaire et suites (#286) : `BandeauAffaire.swift`, `GestesHistorique.swift` |
 | Réponse de l'assistant (IA) : signalable depuis l'avis | `Fonctions/Residence/QuestionReglementView.swift` (#286, décision du 17/11/2026 « 2a ») |
 | Blocage d'un auteur : « Masquer ce que publie… », pour soi seul, défait dans le Profil | `Commun/Composants/MasquageAuteur.swift`, `Fonctions/Profil/PersonnesMasquees.swift` (#286, décision du 17/11/2026, qui remplace l'arbitrage du 12/11 de #167) ; au plancher depuis v3.121.2 (#313) : toute résidence qui s'ouvre les sert |
-| Suppression du compte : immédiate depuis le Profil (#875, contrat 4.39.0) ; sur une résidence plus ancienne, une demande traitée par son administration | `Fonctions/Profil/SuppressionCompte/` (#166) ; route `/auth/demande-suppression` du contrat 1.27.0 ; la démo accepte le geste sans jamais effacer son compte — **lu dans le code serveur v3.89.0 et v4.67.0, pas rejoué sur la démo : à jouer avant de soumettre** |
+| Suppression du compte : immédiate depuis le Profil (#875) | `Fonctions/Profil/SuppressionCompte/` (#166) ; route `/auth/demande-suppression` du contrat 1.27.0 ; la démo accepte le geste sans jamais effacer son compte — **lu dans le code serveur v3.89.0 et v4.67.0, pas rejoué sur la démo : à jouer avant de soumettre** |
 | Ni suivi, ni publicité, ni achat intégré | `PrivacyInfo.xcprivacy` (`NSPrivacyTracking` faux), `scripts/verifier-confidentialite.py` |
-| Les écrans vus, comptés par la résidence, refusables au Profil (depuis la 1.1) | #199 ; `ProfilView.swift` (« Refuser la collecte de statistiques de navigation ») ; `ProductInteraction` du manifeste |
+| Les écrans vus, comptés par la résidence, liés au compte avec son seul accord | #199, #858 ; `ProfilView.swift` (« Mesure d’audience ») ; `ProductInteraction` du manifeste |
 | Sur iPad, Profil et À propos sont dans la barre latérale, pas sous « Plus » | `BarreLateraleUITests` (#221) |
 | L'app est en français et en anglais (depuis la 1.4) : la langue de l'appareil par défaut, changée dans Profil › Langue, appliquée aussitôt | `Commun/Texte/Langue.swift`, `Fonctions/Profil/SectionLangue.swift` (#540, #546) ; `CFBundleLocalizations` de `project.yml` |
 | Code source ouvert, lien dans l'app | Plus › À propos › « Code source de l'app » (AGPL §13) |
@@ -94,18 +94,18 @@ to the council.
 PERMISSIONS
 - Camera: only to scan the arrival sheet's QR code.
 - Face ID: only to reopen the session without retyping the password.
-- Notifications: asked only after a tap under the bell; sent only for news flagged
-  urgent (time-sensitive). The developer's relay gets the device token and a random
-  ID; Apple, a fixed sentence. The device reads the notice from the residence.
+- Notifications: asked only after a tap under the bell; sent only for urgent news and,
+  to council and admins, urgent cases (time-sensitive). The developer's relay gets a
+  device token and a random ID; Apple, a fixed sentence.
 
 PRIVACY
 No tracking, no advertising, no third-party analytics, no in-app purchase. Data is
 sent only to the residence the user chose. If the residence opted in, its server
 passes "Bug" cases and the author's replies to the developer, without their name
 (declared as Customer Support). Like its website,
-the residence counts the screens viewed (declared as Product Interaction, Analytics);
-the user can opt out in Profile > "Your rights (GDPR)" > "Refuse the collection of
-browsing statistics".
+the residence counts the screens viewed (declared as Product Interaction, Analytics),
+by name only with consent: in Profile > "Your rights (GDPR)", "No, anonymously"
+counts them without it.
 
 APPLE WATCH
 Read-only: it shows the notices (the bell) of the last residence opened on the
@@ -162,9 +162,8 @@ notification. The TV keeps only the residence's address and its pairing token, i
 Keychain; it talks only to the residence the user chose and sends nothing to the
 developer. Like the iPhone app, it lets the residence count the screens viewed for its
 own visit statistics (declared as Usage Data > Product Interaction, Analytics), linked to
-the paired account; the residence's server applies the account's opt-out, set on the
-iPhone in Profile > "Your rights (GDPR)" > "Refuse the collection of browsing
-statistics".
+the paired account only with consent; the residence's server applies the account's
+answer, given on the iPhone in Profile > "Your rights (GDPR)" ("No, anonymously").
 
 SOURCE CODE
 The app is free software (AGPL-3.0 with an additional permission for App Store

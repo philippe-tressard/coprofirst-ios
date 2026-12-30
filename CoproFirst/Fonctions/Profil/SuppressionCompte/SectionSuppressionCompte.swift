@@ -5,9 +5,8 @@ import SwiftUI
 
 /// « Supprimer mon compte », sous « Vos droits (RGPD) » du Profil — le même geste que le
 /// site (`SuppressionCompte.svelte`, coprofirst#2699) et ce qu'exige la revue d'Apple
-/// (#166). Là où l'installation efface aussitôt (`EtatSuppressionCompte.immediat`, #875), le compte se SUPPRIME et
-/// l'app en oublie tout (`Parcours.compteSupprime`) ; ailleurs, la personne DEMANDE et l'administration de la
-/// résidence traite. Le délai et ce qui sera effacé sont SERVIS ; l'app ne les écrit nulle part.
+/// (#166). Le compte se SUPPRIME aussitôt (#875) et l'app en oublie tout (`Parcours.compteSupprime`) ; une demande
+/// déposée avant se lit et se retire. Ce qui sera effacé est SERVI ; l'app ne l'écrit nulle part.
 struct SectionSuppressionCompte: View {
     let installation: Installation
     @Environment(Parcours.self) private var parcours
@@ -33,12 +32,10 @@ struct SectionSuppressionCompte: View {
                     .disabled(envoi)
                     .accessibilityIdentifier("profil.suppression.retirer")
             } else if let etat {
-                Text(etat.immediat ? TextesSuppressionCompte.immediate : invitation(etat))
+                Text(TextesSuppressionCompte.immediate)
                     .font(.footnote).foregroundStyle(palette.textMuted)
                 Button(role: .destructive) { formulaire = true } label: {
-                    Label(
-                        etat.immediat ? TextesSuppressionCompte.titre : TextesSuppressionCompte.demander,
-                        systemImage: "person.crop.circle.badge.xmark")
+                    Label(TextesSuppressionCompte.titre, systemImage: "person.crop.circle.badge.xmark")
                 }
                 .accessibilityIdentifier("profil.suppression.demander")
                 // La feuille tient au BOUTON, pas à la `Section` : posée sur une section de `List`,
@@ -55,15 +52,9 @@ struct SectionSuppressionCompte: View {
             Text(TextesSuppressionCompte.titre).styleLibelle()
         }
         .listRowBackground(palette.surface)
-        // Le contrat aussi : relu à l'ouverture, il peut ouvrir l'effacement immédiat, dont les phrases diffèrent.
-        .task(id: Lecture(adresse: installation.adresse, immediat: installation.sert(.suppressionImmediate))) {
+        .task(id: installation.adresse) {
             await lire()
         }
-    }
-
-    private struct Lecture: Hashable {
-        let adresse: URL
-        let immediat: Bool
     }
 
     private func demandeEnvoyee(_ demande: DemandeSuppressionCompte) -> String {
@@ -71,13 +62,6 @@ struct SectionSuppressionCompte: View {
             + (demande.delaiJours.map {
                 Langue.texte(" L'administration de la résidence la traite sous \($0) jours au plus.")
             } ?? "")
-    }
-
-    private func invitation(_ etat: EtatSuppressionCompte) -> String {
-        Langue.texte("Vous pouvez demander la suppression de votre compte")
-            + (etat.delaiJours.map {
-                Langue.texte(" ; l'administration de la résidence la traite sous \($0) jours au plus.")
-            } ?? ".")
     }
 
     private var service: any ServiceSuppressionCompte { parcours.serviceSuppressionCompte }

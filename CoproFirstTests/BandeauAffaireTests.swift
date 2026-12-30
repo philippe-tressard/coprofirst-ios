@@ -70,7 +70,7 @@ struct BandeauAffaireTests {
         // Les états SERVIS proposables (#105) : le cycle, sans `fermé` ni `publie`.
         #expect(
             SaisieSuite.etats(pour: affaire(tout)).map(\.code)
-                == ["ouvert", "en_ag", "en_cours", "chez_prestataire", "résolu", "annulé"])
+                == ["ouvert", "en_ag", "en_cours", "chez_prestataire", "a_confirmer", "résolu", "annulé"])
         #expect(SaisieSuite.etats(pour: affaire(tout)).first { $0.code == "en_cours" }?.libelle == "Chez le syndic")
         #expect(SaisieSuite.etats(pour: affaire(tout, categorie: "actualite")).isEmpty)
     }

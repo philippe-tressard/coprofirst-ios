@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.60.1 (commit 33959027c64924ad496687ab7982a438f23afe7b), pièce jointe openapi.json de la release v4.60.1 (ArriveeSaisie, ArriveeCompletee, BienSaisi).
+// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), pièce jointe openapi.json de la release v4.70.0 (ArriveeSaisie, ArriveeCompletee, BienSaisi).
 
 /// Ce que le contrat borne d'une arrivée ou d'un achat déclaré (#837) ; au-delà, 422.
 enum LimitesArrivee {

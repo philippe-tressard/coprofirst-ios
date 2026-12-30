@@ -59,7 +59,7 @@ func rienNAccompagneLesAutresGestesDeRole(geste: GesteRole, motDePasse: String?)
     #expect(corps["nom_confirme"] as? Bool == true)
 }
 
-@Test func lAncienNomEtLesRolesSousPreuveSeLisentDuCorps() throws {
+@Test func lAncienNomEtLesRolesSousPreuveSeLisent() throws {
     let comptes = try FixturesUtilisateursAdmin.lus()
     #expect(comptes.first { $0.id == 12 }?.ancienNom == "Dominique EXEMPLE")
     #expect(comptes.first { $0.id == 13 }?.ancienNom == nil)
@@ -68,17 +68,6 @@ func rienNAccompagneLesAutresGestesDeRole(geste: GesteRole, motDePasse: String?)
     #expect(alix.demandeMotDePasse(GesteDeRole(role: "admin", geste: .ajouter)))
     #expect(!alix.demandeMotDePasse(GesteDeRole(role: "admin", geste: .retirer)), "jamais au retrait")
     #expect(!alix.demandeMotDePasse(GesteDeRole(role: "conseil_syndical", geste: .ajouter)))
-}
-
-/// Une installation antérieure ne sert ni l'un ni l'autre : l'écran reste celui d'avant.
-@Test func sansCesChampsRienNeChange() throws {
-    let comptes = try FixturesUtilisateursAdmin.lus()
-    let generes = try Relecture.generee(
-        [Components.Schemas.UtilisateurAdminRead].self, json: FixturesUtilisateursAdmin.utilisateurs)
-    let anciens = UtilisateurAdmin.lus(generes, corps: nil)
-    #expect(anciens.map(\.id) == comptes.map(\.id))
-    #expect(anciens.allSatisfy { $0.ancienNom == nil && $0.rolesSousPreuve.isEmpty })
-    #expect(anciens.allSatisfy { compte in compte.gestesRoles.allSatisfy { !compte.demandeMotDePasse($0) } })
 }
 
 @MainActor

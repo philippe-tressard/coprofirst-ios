@@ -54,17 +54,17 @@ struct LotsStandard: View {
             if lots.count > 1 {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(TextesAcces.lotAffiche).styleLibelle()
-                    ScrollView(.horizontal) {
+                    RangeeDePastilles(retenue: selection?.id) {
                         HStack(spacing: 8) {
                             ForEach(lots) { lot in
                                 Pastille(libelle: lot.intitule, retenue: lot.id == selection?.id) {
                                     withAnimation(.snappy(duration: 0.2)) { choisi = lot.id }
                                 }
                                 .accessibilityIdentifier("acces.lot.\(lot.id)")
+                                .id(lot.id as Int?)
                             }
                         }
                     }
-                    .scrollIndicators(.hidden)
                     .sensoryFeedback(.selection, trigger: choisi)
                 }
             }

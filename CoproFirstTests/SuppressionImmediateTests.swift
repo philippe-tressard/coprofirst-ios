@@ -9,20 +9,20 @@ import Testing
 
 private let route = "/auth/demande-suppression"
 
-/// La résidence inventée, au contrat dit.
-private func residence(_ contrat: VersionContrat = .suppressionImmediate) -> Installation {
+/// La résidence inventée, au plancher.
+private func residence() -> Installation {
     var residence = ServiceSimule.residence
-    residence.versionContrat = contrat.description
+    residence.versionContrat = VersionContrat.plancher.description
     return residence
 }
 
 private func serveurDeSuppression(_ rendue: String = FixturesSuppressionCompte.compteEfface) -> ServeurParMethode {
     ServeurParMethode([
-        "GET \(route)": (.ok, FixturesSuppressionCompte.etatImmediat), "POST \(route)": (.created, rendue),
+        "GET \(route)": (.ok, FixturesSuppressionCompte.etat), "POST \(route)": (.created, rendue),
     ])
 }
 
-/// L'effacement immédiat du compte (#875, coprofirst#4291, contrat 4.39.0) : ce qui part, ce qui s'affiche.
+/// L'effacement immédiat du compte (#875, coprofirst#4291) : ce qui part, ce qui s'affiche.
 struct SuppressionImmediateTests {
     private func envoye(_ saisie: SaisieSuppression) async throws -> NSDictionary {
         let serveur = serveurDeSuppression()
@@ -35,37 +35,25 @@ struct SuppressionImmediateTests {
         let serveur = serveurDeSuppression()
         let etat = try await ServiceAPI(transport: { _ in serveur }).etatSuppression(residence())
         #expect(serveur.parametres(de: "GET \(route)") == ["effacement_immediat": "true"])
-        #expect(etat.immediat && etat.demande == nil)
+        #expect(etat.demande == nil)
         #expect(etat.raisons.map(\.code) == ["vente", "depart_locataire", "autre"])
         #expect(etat.raisons.map(\.libelle) == ["Vente", "Départ du locataire", "Autre"])
         let complet = SaisieSuppression(
-            motDePasse: "secret", motif: "Je déménage", raison: "depart_locataire", immediat: true)
+            motDePasse: "secret", motif: "Je déménage", raison: "depart_locataire")
         #expect(
             try await envoye(complet) == [
                 "mot_de_passe": "secret", "motif": "Je déménage", "effacement_immediat": true,
                 "raison": "depart_locataire",
             ])
         #expect(
-            try await envoye(.init(motDePasse: "secret", immediat: true))
+            try await envoye(.init(motDePasse: "secret"))
                 == ["mot_de_passe": "secret", "effacement_immediat": true], "ni raison ni commentaire : facultatifs")
     }
 
-    /// Sous la porte, rien de neuf ne part et rien de neuf ne se dit.
-    @Test func uneInstallationAnterieureGardeLaDemande() async throws {
-        let serveur = serveurDeSuppression(FixturesSuppressionCompte.demande)
-        let service = ServiceAPI(transport: { _ in serveur })
-        let etat = try await service.etatSuppression(residence(.plancher))
-        #expect(serveur.parametres(de: "GET \(route)").isEmpty)
-        #expect(!etat.immediat && etat.raisons.isEmpty)
-        #expect(
-            try await envoye(.init(motDePasse: "secret", motif: "Vente", raison: "vente", immediat: etat.immediat))
-                == ["mot_de_passe": "secret", "motif": "Vente"])
-    }
-
     @Test func uneRaisonInconnueDeLAppNeSeProposePas() throws {
-        let servi = FixturesSuppressionCompte.etatImmediat.replacingOccurrences(of: #""autre""#, with: #""neuve""#)
+        let servi = FixturesSuppressionCompte.etat.replacingOccurrences(of: #""autre""#, with: #""neuve""#)
         let etat = EtatSuppressionCompte(
-            try Relecture.generee(Components.Schemas.EtatDemandeSuppression.self, json: servi), immediat: true)
+            try Relecture.generee(Components.Schemas.EtatDemandeSuppression.self, json: servi))
         #expect(etat.raisons.map(\.code) == ["vente", "depart_locataire"])
     }
 
@@ -81,7 +69,7 @@ struct SuppressionImmediateTests {
         let refus = ServeurParMethode(["POST \(route)": (.badRequest, #"{"detail": "\#(phrase)"}"#)])
         await #expect(throws: ErreurService.refus(.init(phrase: phrase))) {
             _ = try await ServiceAPI(transport: { _ in refus })
-                .demanderSuppression(.init(motDePasse: "secret", immediat: true), dans: residence())
+                .demanderSuppression(.init(motDePasse: "secret"), dans: residence())
         }
     }
 }

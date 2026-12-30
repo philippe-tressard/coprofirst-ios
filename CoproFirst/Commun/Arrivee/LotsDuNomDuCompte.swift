@@ -18,7 +18,7 @@ final class LotsDuNomDuCompte {
     var retenus: Set<Int> = []
 
     init?(compte: Int, service: any Sendable, installation: Installation) {
-        guard let service = installation.lotsDuNom(par: service) else { return nil }
+        guard let service = service as? any ServiceLotsDuNom else { return nil }
         self.compte = compte
         self.service = service
         self.installation = installation

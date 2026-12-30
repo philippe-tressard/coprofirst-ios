@@ -13,6 +13,10 @@ struct OngletValidationsCS: OngletDePage {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             OngletComptesCS(contexte: contexte)
+            if contexte.installation.sert(.secondsLocataires),
+                let service = contexte.service as? any ServiceLocatairesDUnLot {
+                SecondsLocataires(contexte: contexte, service: service)
+            }
             if contexte.installation.sert(.plancher) {
                 VStack(alignment: .leading, spacing: 0) {
                     TitreFile(texte: TextesDeparts.titre)

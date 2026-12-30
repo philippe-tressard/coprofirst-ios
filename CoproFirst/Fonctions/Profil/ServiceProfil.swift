@@ -21,7 +21,6 @@ struct Compte: Hashable, Sendable {
     /// Du JSON, tel que le serveur le garde : les clés jamais réglées en sont absentes.
     var preferences: String
     var restreindreAMesBatiments: Bool
-    var refusTelemetrie: Bool
     /// `nom_affiche` servi (contrat 1.25.0, #135).
     var nomServi: String?
     /// `regle_autres_batiments_mail` servi (contrat 4.21.0, coprofirst#4133) : la case courriel « Des autres
@@ -78,8 +77,7 @@ protocol ServiceProfil: Sendable {
     /// `nil`, « Automatique », envoie `""` — aucun choix, l'appareil décide (#546).
     func choisirLangue(_ langue: Langue?, dans installation: Installation) async throws
     /// PATCH /auth/me/opt-out-telemetrie ; GET (export) et DELETE /auth/me/telemetrie.
-    /// `anonyme` : le texte affiché disait « vos visites sont comptées sans votre nom » (contrat 4.38.0, #871).
-    func refuserTelemetrie(_ refus: Bool, anonyme: Bool, dans installation: Installation) async throws
+    func refuserTelemetrie(_ refus: Bool, dans installation: Installation) async throws
     /// POST /auth/question-mesure/fermer (contrat 4.37.0) : la fenêtre fermée sans réponse.
     func fermerQuestionMesure(_ installation: Installation) async throws
     /// POST /auth/question-mesure/plus-tard (contrat 4.38.0) : la question revient à la connexion suivante.

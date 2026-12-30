@@ -200,7 +200,7 @@ extension ServiceSimule: ServiceGestesAffaire {
             servir(&detail)
             // Servis à CE compte, comme le vrai serveur.
             detail.referentiels = try FixturesReferentielsAffaires.lus(
-                moderateur: conseil, aConfirmer: residenceServie.sert(.aConfirmer))
+                moderateur: conseil)
             affaires[id] = detail
             return detail
         }

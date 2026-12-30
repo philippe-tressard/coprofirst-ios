@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.60.1 (commit 33959027c64924ad496687ab7982a438f23afe7b), dérivée de jetonsCharte, jetonsCharteSombre, palettesClaires, palettesSombres (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), dérivée de jetonsCharte, jetonsCharteSombre, palettesClaires, palettesSombres (tables-clients.json).
 
 import SwiftUI
 
@@ -66,6 +66,8 @@ struct Palette: Sendable {
     let jauneFond: Color
     /// `--color-jaune-texte`
     let jauneTexte: Color
+    /// `--color-lisere-disque-noir`
+    let lisereDisqueNoir: Color
     /// `--color-neutre-bordure`
     let neutreBordure: Color
     /// `--color-neutre-fond`

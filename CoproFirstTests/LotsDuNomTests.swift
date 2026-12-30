@@ -7,13 +7,12 @@ import Testing
 
 @testable import CoproFirst
 
-// Les lots que le nom ne suffit pas à attribuer (coprofirst#4231, #873) : proposés, jamais cochés d'avance, et
-// rien de neuf ne part vers un serveur plus ancien.
+// Les lots que le nom ne suffit pas à attribuer (coprofirst#4231, #873) : proposés, jamais cochés d'avance.
 
-private func residence(_ contrat: VersionContrat = .lotsDuNom) -> Installation {
+private func residence() -> Installation {
     Installation(
         adresse: URL(string: "https://lots.test")!, nom: "Résidence", aUnLogo: false,
-        versionContrat: contrat.description)
+        versionContrat: VersionContrat.plancher.description)
 }
 
 private func objet(_ octets: Data?) throws -> [String: Any] {
@@ -32,9 +31,8 @@ private let refusDuServeur = ErreurService.refus(
         try #require(LotsDuNomDuCompte(compte: compte, service: service, installation: residence()))
     }
 
-    @Test func unServeurPlusAncienNeSeDemandePas() {
+    @Test func leServiceReelLesDemandeAussi() {
         let _: any ServiceLotsDuNom = ServiceAPI()
-        #expect(LotsDuNomDuCompte(compte: 501, service: service, installation: residence(.plancher)) == nil)
     }
 
     @Test func aucunLotNEstCocheDAvance() async throws {

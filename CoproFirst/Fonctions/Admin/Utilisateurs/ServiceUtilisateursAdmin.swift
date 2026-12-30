@@ -149,29 +149,8 @@ extension UtilisateurAdmin {
             gestesRoles: GesteDeRole.servis(lu.gestesRoles), gestesInconnus: GesteDeRole.inconnus(lu.gestesRoles),
             purgeAvertieLe: lu.purgeAvertieLe,
             derniereConnexion: lu.derniereConnexion, creeLe: lu.creeLe, nomServi: lu.nomAffiche)
-    }
-}
-
-/// Ce qu'un compte sert au-dessus du plancher (contrat 4.34.0, #859), relu dans le corps.
-struct CompteAuDessus: Decodable, Sendable {
-    struct Gestes: Decodable, Sendable { var sousPreuve: [String]? }
-    let id: Int
-    var ancienNom: String?
-    var gestesRoles: Gestes?
-}
-
-extension UtilisateurAdmin {
-    /// La liste servie, complétée de ce que le corps porte au-dessus du plancher — le MÊME
-    /// branchement pour le service réel et l'API simulée.
-    static func lus(_ generes: [Components.Schemas.UtilisateurAdminRead], corps: Data?) -> [UtilisateurAdmin] {
-        let auDessus = Relecture.auDessusDuPlancher([CompteAuDessus].self, corps: corps) ?? []
-        let parId = Dictionary(auDessus.map { ($0.id, $0) }) { premier, _ in premier }
-        return generes.map { lu in
-            var compte = UtilisateurAdmin(lu)
-            compte.ancienNom = parId[lu.id]?.ancienNom
-            compte.rolesSousPreuve = parId[lu.id]?.gestesRoles?.sousPreuve ?? []
-            return compte
-        }
+        ancienNom = lu.ancienNom
+        rolesSousPreuve = lu.gestesRoles.sousPreuve ?? []
     }
 }
 

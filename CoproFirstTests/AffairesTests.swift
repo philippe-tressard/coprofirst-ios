@@ -18,12 +18,16 @@ import Testing
 }
 
 @Test func leSuiviNOffreQueLesEtatsPresentsEtReunitLesGroupes() throws {
-    let actives = Apercu.affaires.filter { !$0.archivee }
+    var actives = Apercu.affaires.filter { !$0.archivee }
+    var aConfirmer = try #require(actives.first { $0.statut == "ouvert" })
+    aConfirmer.statut = "a_confirmer"
+    actives.append(aConfirmer)
     let options = OptionDeSuivi.presentes(dans: actives, servis: try FixturesReferentielsAffaires.lus().statuts)
-    // en_ag, en_cours, chez_prestataire et a_confirmer (#881) se réunissent sous « En cours » (GROUPES_SUIVI).
-    #expect(options.map(\.code) == ["ouvert", "en_cours", "résolu", "annulé"])
-    #expect(options.first { $0.code == "en_cours" }?.statuts
-            == ["en_ag", "en_cours", "chez_prestataire", "a_confirmer"])
+    // en_ag, en_cours et chez_prestataire se réunissent sous « En cours » (GROUPES_SUIVI) ; « À confirmer » a sa
+    // pastille, entre « En cours » et « Résolu » (coprofirst#4320, #727).
+    #expect(options.map(\.code) == ["ouvert", "en_cours", "a_confirmer", "résolu", "annulé"])
+    #expect(options.first { $0.code == "en_cours" }?.statuts == ["en_ag", "en_cours", "chez_prestataire"])
+    #expect(options.first { $0.code == "a_confirmer" }?.statuts == ["a_confirmer"])
     #expect(!options.contains { $0.code == "publie" }, "une actualité n'a pas d'état de suivi")
 }
 
@@ -211,7 +215,9 @@ import Testing
 
 @Test func lesEtatsEtLeursLibellesSontServis() throws {
     let servis = try FixturesReferentielsAffaires.lus()
-    #expect(servis.proposables.map(\.code) == ["ouvert", "en_ag", "en_cours", "chez_prestataire", "résolu", "annulé"])
+    #expect(
+        servis.proposables.map(\.code)
+            == ["ouvert", "en_ag", "en_cours", "chez_prestataire", "a_confirmer", "résolu", "annulé"])
     // L'état en clair, par sa seule écriture (#127, #105) : servi avec l'objet d'abord,
     // sinon par les référentiels servis, sinon le code — plus aucune table du site.
     #expect(StatutsAffaire.libelle("en_cours", servi: "En cours (servi)", dans: servis) == "En cours (servi)")

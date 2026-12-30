@@ -28,19 +28,6 @@ enum TextesDroits {
             "Cette traduction de courtoisie est donnée pour information : la version française fait foi.",
             dans: langue)
     }
-
-    /// Sous « Refuser la collecte » : ce qui est rattaché au compte, dans les mots et la traduction du site.
-    static func noteStatistiques(dans langue: Langue? = nil) -> String {
-        Langue.texte(
-            """
-            Les pages et les onglets que vous ouvrez sont rattachés à votre compte : l'administration du site \
-            voit quels écrans servent, qui utilise le site et quels comptes ne viennent plus. Les erreurs, les \
-            durées d'affichage et les formulaires ouverts ou envoyés sont comptés sans lien avec votre compte. \
-            Ces statistiques ne contiennent aucune donnée personnelle sensible et ne sont jamais partagées avec \
-            des tiers. Votre refus arrête toute la collecte tant que vous êtes connecté ; pour effacer ce qui est \
-            déjà rattaché à votre compte, utilisez le bouton ci-dessous.
-            """, dans: langue)
-    }
 }
 
 /// Le texte des droits et le lien vers la politique, écrits une fois (`TexteDroitsRgpd.svelte`) : au Profil, et

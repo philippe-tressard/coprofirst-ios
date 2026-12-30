@@ -6,14 +6,15 @@ import SwiftUI
 /// Les textes des notifications sur le téléphone, écrits une fois.
 enum TextesPush {
     static var titre: String { Langue.texte("Être averti sur ce téléphone") }
-    /// Ce qui sonne, et rien d'autre (spec push de coprofirst §12, #283) : une actualité
-    /// marquée urgente par un modérateur, c'est-à-dire le conseil syndical ou l'administrateur.
+    /// Ce qui sonne, et rien d'autre (spec push de coprofirst §12, #283) : une actualité marquée urgente par un
+    /// modérateur (le conseil syndical ou l'administrateur) et, chez eux seuls, un dossier urgent (coprofirst#4325).
     static var explication: String {
         Langue.texte(
             """
             Quand le conseil syndical ou l'administrateur marque une actualité urgente, \
-            votre téléphone sonne et la notification montre le début du texte. Votre téléphone le lit \
-            auprès de votre résidence : Apple ne le reçoit pas.
+            votre téléphone sonne et la notification montre le début du texte. Il sonne aussi pour un dossier \
+            urgent, si vous êtes au conseil syndical ou administrateur. Votre téléphone lit ce texte auprès de \
+            votre résidence : Apple ne le reçoit pas.
             """)
     }
     /// Ce qu'iOS affiche quand les aperçus sont masqués : la phrase que le relais envoie.

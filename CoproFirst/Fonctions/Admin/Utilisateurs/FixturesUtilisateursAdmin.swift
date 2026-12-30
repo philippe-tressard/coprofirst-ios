@@ -91,15 +91,9 @@ enum FixturesUtilisateursAdmin {
         Reponse(nom: "rapprochement", schema: "AutoMatchRelance", json: rapprochement),
     ]
 
-    /// Au-dessus du plancher : un nom changé à confirmer, et les rôles qu'on ne donne qu'avec
-    /// son mot de passe (coprofirst#4264, #859).
-    static let nomChange = AuDessusDuPlancher(
-        schema: "UtilisateurAdminRead", champs: ["ancien_nom"], contrat: "4.34.0")
-    static let sousPreuve = AuDessusDuPlancher(schema: "GestesRoles", champs: ["sous_preuve"], contrat: "4.34.0")
-
     static func lus() throws -> [UtilisateurAdmin] {
         let generes = try Relecture.generee([Components.Schemas.UtilisateurAdminRead].self, json: utilisateurs)
-        return UtilisateurAdmin.lus(generes, corps: Data(utilisateurs.utf8))
+        return generes.map(UtilisateurAdmin.init)
     }
 
     static func annonceDuRapprochement() throws -> PhraseAvis {

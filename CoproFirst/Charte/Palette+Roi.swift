@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.60.1 (commit 33959027c64924ad496687ab7982a438f23afe7b), dérivée de jetonsCharte, jetonsCharteSombre, palettesClaires, palettesSombres (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), dérivée de jetonsCharte, jetonsCharteSombre, palettesClaires, palettesSombres (tables-clients.json).
 
 import SwiftUI
 
@@ -37,6 +37,7 @@ extension Palette {
         infoPlein: Color(clair: RVBA(0x25, 0x63, 0xA6, 1), sombre: RVBA(0x25, 0x63, 0xA6, 1)),
         jauneFond: Color(clair: RVBA(0xFE, 0xF9, 0xE7, 1), sombre: RVBA(0x39, 0x3E, 0x3A, 1)),
         jauneTexte: Color(clair: RVBA(0xA1, 0x62, 0x07, 1), sombre: RVBA(0xE5, 0xC5, 0x4F, 1)),
+        lisereDisqueNoir: Color(clair: RVBA(0x00, 0x00, 0x00, 0), sombre: RVBA(0xFF, 0xFF, 0xFF, 1)),
         neutreBordure: Color(clair: RVBA(0xE3, 0xE8, 0xEF, 1), sombre: RVBA(0x24, 0x36, 0x5E, 1)),
         neutreFond: Color(clair: RVBA(0xF7, 0xF8, 0xFA, 1), sombre: RVBA(0x18, 0x26, 0x45, 1)),
         ombreDefilement: Color(clair: RVBA(0x1A, 0x1A, 0x2E, 0.14), sombre: RVBA(0x1A, 0x1A, 0x2E, 0.14)),

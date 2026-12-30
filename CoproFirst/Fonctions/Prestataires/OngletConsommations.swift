@@ -23,7 +23,7 @@ struct OngletConsommations: View {
             if let erreur { MessageErreur(texte: erreur) }
             if let compteurs, !compteurs.isEmpty {
                 Text(TextesPrestataires.compteur).styleLibelle()
-                ScrollView(.horizontal) {
+                RangeeDePastilles(retenue: choisi, debord: Mise.marge) {
                     HStack(spacing: 8) {
                         ForEach(compteurs) { compteur in
                             Pastille(
@@ -31,11 +31,10 @@ struct OngletConsommations: View {
                             ) {
                                 choisi = compteur.typeCompteur
                             }
+                            .id(compteur.typeCompteur as String?)
                         }
                     }
                 }
-                .scrollIndicators(.hidden)
-                .scrollClipDisabled()
                 .sensoryFeedback(.selection, trigger: choisi)
                 if conseil, let compteur = compteurs.first(where: { $0.typeCompteur == choisi }) {
                     let fournisseur = donnees.prestataires.first { $0.id == compteur.prestataireId }

@@ -266,20 +266,12 @@ private struct SectionDroits: View {
     var body: some View {
         Section {
             TexteDesDroits(installation: installation)
-            // La question, là où la résidence la pose (#858) ; l'interrupteur d'avant sur un serveur plus ancien.
-            if parcours.ouverteAJour?.profil?.mesureADemander != nil {
-                Text(TextesMesure.titre).font(.headline).foregroundStyle(palette.text)
-                AccordMesureView(installation: installation) { phrase = $0 }
-                Text(TextesMesure.note(anonyme: parcours.mesureAnonyme))
-                    .font(.footnote)
-                    .foregroundStyle(palette.textMuted)
-            } else {
-                Toggle("Refuser la collecte de statistiques de navigation", isOn: refus)
-                    .gesteEnLigne()
-                Text(TextesDroits.noteStatistiques())
-                    .font(.footnote)
-                    .foregroundStyle(palette.textMuted)
-            }
+            // La question de la mesure (#858).
+            Text(TextesMesure.titre).font(.headline).foregroundStyle(palette.text)
+            AccordMesureView(installation: installation) { phrase = $0 }
+            Text(TextesMesure.note)
+                .font(.footnote)
+                .foregroundStyle(palette.textMuted)
             if let export {
                 ShareLink(item: export) { Label("Partager l'export", systemImage: "square.and.arrow.up") }
             } else {
@@ -301,30 +293,6 @@ private struct SectionDroits: View {
         .confirmationDialog("Effacer mes données de navigation", isPresented: $effacer, titleVisibility: .visible) {
             Button("Oui, effacer", role: .destructive) { Task { await effacerDonnees() } }
         }
-    }
-
-    private var refus: Binding<Bool> {
-        Binding(
-            get: { compte.refusTelemetrie },
-            set: { valeur in
-                var neuf = compte
-                neuf.refusTelemetrie = valeur
-                modifie(neuf)
-                Task {
-                    do {
-                        try await parcours.serviceProfil.refuserTelemetrie(valeur, anonyme: false, dans: installation)
-                        phrase =
-                            valeur
-                            ? Langue.texte("Collecte de statistiques désactivée.")
-                            : Langue.texte("Collecte de statistiques réactivée.")
-                        // La mesure de l'app lit le refus dans le profil de la session.
-                        await parcours.rafraichirProfil()
-                    } catch {
-                        modifie(compte)
-                        phrase = ErreurService.phrase(error, sinon: TextesMesure.echec)
-                    }
-                }
-            })
     }
 
     private func exporter() async {

@@ -28,12 +28,10 @@ extension ServiceAPI: ServiceComptesCS {
     func traiterCompte(
         _ id: Int, valider: Bool, lotsDuNom: [Int]?, dans installation: Installation
     ) async throws -> PhraseAvis? {
-        let corps = Components.Schemas.CompteAction(action: valider ? "valider" : "refuser")
-        let sortie = try await CorpsEnvoye.completer(avec: LotsConfirmes(importIds: lotsDuNom)) {
-            try await appeler {
-                try await client(installation.adresse).postAdminComptesUserIdTraiter(
-                    path: .init(userId: id), body: .json(corps))
-            }
+        let corps = Components.Schemas.CompteAction(action: valider ? "valider" : "refuser", importIds: lotsDuNom)
+        let sortie = try await appeler {
+            try await client(installation.adresse).postAdminComptesUserIdTraiter(
+                path: .init(userId: id), body: .json(corps))
         }
         switch sortie {
         case .ok(let ok): return try ok.body.json.annonce.map(PhraseAvis.init)
@@ -69,11 +67,6 @@ extension ServiceAPI: ServiceComptesCS {
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }
     }
-}
-
-/// Au-dessus du plancher : `import_ids` de `CompteAction` (contrat 4.33.0), absent quand il est `nil`.
-private struct LotsConfirmes: Encodable {
-    let importIds: [Int]?
 }
 
 extension CompteEnAttente {

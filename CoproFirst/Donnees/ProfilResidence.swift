@@ -47,7 +47,7 @@ struct ProfilResidence: Codable, Hashable, Sendable {
     /// coprofirst#4255). `nil` : la résidence ne le dit pas — `mesureADemander` décide.
     var questionMesureAPoser: Bool?
     /// Un « Non » donné à l'ancien texte : rien n'est envoyé (`telemetrie_muette`, contrat 4.38.0,
-    /// coprofirst#4287, #871). `nil` : la résidence ne compte pas sans nom — tout « Non » coupe l'envoi.
+    /// coprofirst#4287, #871). `nil` : profil gardé d'avant — tout « Non » coupe l'envoi.
     var mesureMuette: Bool?
     /// La question revient, « Non » ayant changé de sens (`telemetrie_question_reposee`, contrat 4.38.0).
     var questionMesureReposee: Bool?

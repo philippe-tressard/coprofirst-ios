@@ -19,24 +19,10 @@ import Foundation
 enum FixturesSuppressionCompte {
     typealias Reponse = FixturesAcces.Reponse
 
-    /// GET /auth/demande-suppression → `EtatDemandeSuppression`, sans demande en cours (la clé est absente : le
-    /// contrat ne déclare pas `demande` nullable).
+    /// GET /auth/demande-suppression?effacement_immediat=true → `EtatDemandeSuppression`, sans demande en cours
+    /// (la clé est absente : le contrat ne déclare pas `demande` nullable) ; `CONSEQUENCES` et `RAISONS`,
+    /// coprofirst v4.67.0 (#4291).
     static let etat = #"""
-        {
-          "delai_annonce_jours": 30,
-          "consequences": [
-            "Votre compte et vos données personnelles sont effacés : profil, liens à vos lots, demandes de badge et de modification, notifications, sessions et appareils, petites annonces, avis, délégations et mandats, baux de vos lots, signalements et masques, historique de navigation.",
-            "Les badges d'accès restent attachés à leur lot : seul le lien à votre nom est retiré.",
-            "Ce que vous avez écrit ou publié dans la vie collective de la résidence — dossiers et leurs messages, consultations et votes, idées et soutiens, réponses dans les échanges, documents et rapports, règles de la résidence, annonces du hall, questions au règlement, évaluations des prestataires — reste, sans votre nom : il est attribué à « Ancien résident ».",
-            "L'effacement est définitif. Vous pouvez retirer votre demande tant que l'administration ne l'a pas traitée.",
-            "L'administration de la résidence la traite sous 30 jours au plus."
-          ]
-        }
-        """#
-
-    /// Le même, annoncé par `effacement_immediat=true` à une installation qui efface aussitôt (`CONSEQUENCES` et
-    /// `RAISONS`, coprofirst v4.67.0, #4291).
-    static let etatImmediat = #"""
         {
           "delai_annonce_jours": 30,
           "consequences": [
@@ -80,20 +66,13 @@ enum FixturesSuppressionCompte {
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [
         Reponse(nom: "etat", schema: "EtatDemandeSuppression", json: etat),
-        Reponse(nom: "etatImmediat", schema: "EtatDemandeSuppression", json: etatImmediat),
         Reponse(nom: "demande", schema: "DemandeSuppressionRead", json: demande),
         Reponse(nom: "compteEfface", schema: "DemandeSuppressionRead", json: compteEfface),
         Reponse(nom: "compteConserve", schema: "DemandeSuppressionRead", json: compteConserve),
     ]
 
     static func etatLu() throws -> EtatSuppressionCompte {
-        EtatSuppressionCompte(
-            try Relecture.generee(Components.Schemas.EtatDemandeSuppression.self, json: etat), immediat: false)
-    }
-
-    static func etatImmediatLu() throws -> EtatSuppressionCompte {
-        EtatSuppressionCompte(
-            try Relecture.generee(Components.Schemas.EtatDemandeSuppression.self, json: etatImmediat), immediat: true)
+        EtatSuppressionCompte(try Relecture.generee(Components.Schemas.EtatDemandeSuppression.self, json: etat))
     }
 
     static func traitee(efface: Bool) throws -> DemandeSuppressionCompte {

@@ -74,6 +74,7 @@ private struct FiltresUtilisateursAdmin: View {
             ChampRecherche(
                 texte: $etat.recherche, indication: TextesUtilisateursAdmin.recherche,
                 identifiant: "admin.utilisateurs.recherche")
+            // Des menus d'abord : le fondu seul, rien ne les pousse hors de l'écran (#888).
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     Menu {
@@ -102,6 +103,7 @@ private struct FiltresUtilisateursAdmin: View {
                 .padding(.vertical, 2)
             }
             .scrollIndicators(.hidden)
+            .fonduAuxBords()
             Text(TextesUtilisateursAdmin.compteur(affiches, etat.comptes.count, etat.membresDuConseil))
                 .font(.footnote)
                 .foregroundStyle(palette.textMuted)

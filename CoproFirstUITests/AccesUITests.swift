@@ -58,6 +58,34 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(app.libelleAcces("Ancien locataire DU LOT 31").apparait(), "les archives")
     }
 
+    /// La rangée d'onglets va jusqu'aux bords de l'écran : ce qui s'en voit dans la marge répond au doigt, et au
+    /// repos le premier onglet reste en retrait, comme le contenu (#888).
+    @MainActor
+    func testUnOngletSeToucheDansLaMarge() throws {
+        let app = ouvrirAcces()
+        let premier = app.elementAcces("onglet.lots")
+        XCTAssertTrue(premier.apparait())
+        XCTAssertEqual(premier.frame.minX, 20, accuracy: 1, "aligné sur le contenu au repos")
+        let choisi = app.elementAcces("onglet.telecommandes")
+        app.toucherAuBord(choisi, jusqua: app.elementRetenu("onglet.telecommandes"))
+        app.immobile(choisi)
+        // Et au toucher aussi, la retenue vient entière à l'écran.
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(choisi.frame), "\(choisi.frame)")
+        print("SONDE au-toucher \(choisi.frame)")
+    }
+
+    /// Au très grand texte, un lot plus large que l'écran s'ouvre sur son début, en retrait comme le reste (#888).
+    @MainActor
+    func testUnLotPlusLargeQueLEcranSOuvreSurSonDebut() throws {
+        let app = LancementCaptures.lancer(
+            taille: .ax5, arguments: ["-lien", "https://tilleuls.example.com/mon-lot"])
+        let lot = app.elementAcces("acces.lot.15")
+        XCTAssertTrue(lot.apparait())
+        XCTAssertGreaterThan(lot.frame.width, app.windows.firstMatch.frame.width - 40, "plus large que sa place")
+        let onglet = app.elementAcces("onglet.lots")
+        XCTAssertEqual(lot.frame.minX, onglet.frame.minX, accuracy: 1, "\(lot.frame)")
+    }
+
     @MainActor
     func testMaFicheSeLitSansAVerifierNiLienEtSExporte() throws {
         let app = ouvrirAcces()

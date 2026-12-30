@@ -5,7 +5,7 @@ import Foundation
 
 /// Le relais des notifications sur téléphone, vu de l'app (#283) : est-il ALLUMÉ, et à
 /// partir de quelle version une résidence ne fait sonner que l'alerte d'une actualité
-/// urgente (spec push de coprofirst §12, décision de Philippe du 18/11/2026).
+/// ou d'un dossier urgents (spec push de coprofirst §12, décision de Philippe du 18/11/2026).
 ///
 /// **Allumé le 25/12/2026** (#318, #809 : « lot complet »), le service `notifications_push` l'étant.
 /// Une résidence ne dit pas à un résident si son service est allumé (GET /config/services

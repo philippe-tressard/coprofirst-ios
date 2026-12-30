@@ -6,8 +6,6 @@ import XCTest
 /// Le stand-by d'un dossier (#879), contre l'API simulée : la pastille là où un dossier se montre, la case
 /// dans la Suite du conseil, posée puis levée — prouvée par la fiche relue.
 final class StandByUITests: XCTestCase {
-    private let porte = ["-contrat", "4.40.0"]
-
     @MainActor
     private func ouvrirLeDossier(_ arguments: [String]) -> XCUIApplication {
         let app = LancementCaptures.lancer(arguments: arguments)
@@ -39,7 +37,7 @@ final class StandByUITests: XCTestCase {
 
     @MainActor
     func testLeConseilMetEnPausePuisReprend() throws {
-        let app = ouvrirLeDossier(porte)
+        let app = ouvrirLeDossier([])
         XCTAssertFalse(app.elementAcces("affaire.standby").exists, "le dossier n'est pas en pause")
         ouvrirLaSuite(app)
         let caseStandBy = app.elementAcces("suite.standby")
@@ -64,18 +62,10 @@ final class StandByUITests: XCTestCase {
         XCTAssertTrue(pastille.disparait(), "la pause est levée")
     }
 
-    @MainActor
-    func testUneInstallationAnterieureNOffrePasLaCase() throws {
-        let app = ouvrirLeDossier([])
-        ouvrirLaSuite(app)
-        XCTAssertTrue(app.amener(app.elementAcces("suite.texte"), pourLire: true))
-        XCTAssertFalse(app.elementAcces("suite.standby").exists)
-    }
-
     /// Le dossier 38, en pause : dit sur sa carte du Fil, lue d'un trait.
     @MainActor
     func testLaCarteDuFilDitLaPause() throws {
-        let app = LancementCaptures.lancer(arguments: porte)
+        let app = LancementCaptures.lancer(arguments: [])
         let carte = app.buttons["fil.ticket_mis_a_jour:38"]
         XCTAssertTrue(app.amener(carte, essais: 25), "le dossier en pause, au Fil")
         XCTAssertTrue(carte.label.contains("Stand-by jusqu’au "), carte.label)

@@ -19,32 +19,29 @@ extension Parcours {
             || profil?.questionMesureReposee == true
     }
 
-    /// La résidence compte-t-elle un « Non » sans le nom (coprofirst#4287) ? Ses textes le disent alors.
-    var mesureAnonyme: Bool { ouverteAJour?.profil?.mesureMuette != nil }
-
     /// La fenêtre fermée par la personne, sans répondre : elle ne revient plus, sur aucun appareil. Écartée
     /// par ce qui vient de dehors, ce n'est pas fermée : rien ne part. Pendant qu'une réponse s'envoie non
     /// plus. Un échec ne se dit pas — elle reviendrait une autre fois.
     @discardableResult
     func fermerQuestionMesure(_ installation: Installation) -> Task<Void, Never>? {
-        ecarterLaQuestion(installation, porte: .questionMesure) { try await $0.fermerQuestionMesure(installation) }
+        ecarterLaQuestion(installation) { try await $0.fermerQuestionMesure(installation) }
     }
 
     /// « Plus tard » (coprofirst#4287) : ni une réponse ni un refus, la question revient à la connexion suivante.
     @discardableResult
     func reporterQuestionMesure(_ installation: Installation) -> Task<Void, Never>? {
-        ecarterLaQuestion(installation, porte: .questionPlusTard) {
+        ecarterLaQuestion(installation) {
             try await $0.reporterQuestionMesure(installation)
         }
     }
 
     private func ecarterLaQuestion(
-        _ installation: Installation, porte: VersionContrat,
+        _ installation: Installation,
         dire: @escaping @Sendable (any ServiceProfil) async throws -> Void
     ) -> Task<Void, Never>? {
         guard mesureAPoser(installation) else { return nil }
         mesureFermee = installation.adresse
-        guard !audience.suspendue, installation.sert(porte) else { return nil }
+        guard !audience.suspendue else { return nil }
         let service = serviceProfil
         return Task { try? await dire(service) }
     }
@@ -55,8 +52,7 @@ extension Parcours {
         audience.suspendue = true
         audience.oublier()
         defer { audience.suspendue = false }
-        let anonyme = ouverte?.adresse == installation.adresse && mesureAnonyme
-        try await serviceProfil.refuserTelemetrie(!accepte, anonyme: anonyme, dans: installation)
+        try await serviceProfil.refuserTelemetrie(!accepte, dans: installation)
         // La réponse se note sans attendre la relecture, qui peut manquer.
         if ouverte?.adresse == installation.adresse, var profil = ouverteAJour?.profil {
             profil.refusMesure = !accepte

@@ -58,7 +58,7 @@ struct OngletComptesCS: OngletDePage {
             }
             Section {
                 if etat.comptes.isEmpty {
-                    Vide(texte: TextesComptesCS.aucunCompte)
+                    FileVide(texte: TextesComptesCS.aucunCompte)
                 }
                 ForEach(etat.comptes) { compte in
                     CarteCompte(
@@ -70,7 +70,7 @@ struct OngletComptesCS: OngletDePage {
             }
             Section {
                 if etat.commandes.isEmpty {
-                    Vide(texte: TextesComptesCS.aucuneDemande)
+                    FileVide(texte: TextesComptesCS.aucuneDemande)
                 }
                 ForEach(etat.commandes) { commande in
                     CarteCommande(
@@ -228,7 +228,8 @@ struct TitreFile: View {
     }
 }
 
-private struct Vide: View {
+/// La phrase d'une file vide, partagée avec « Deux locataires sur un même lot » (#887).
+struct FileVide: View {
     let texte: String
     @Environment(\.palette) private var palette
 

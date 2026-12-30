@@ -105,12 +105,13 @@ struct DetailAnnonce: View {
     /// Pour l'auteur : l'état de l'annonce, en pastilles.
     private func suivi(_ annonce: Annonce) -> some View {
         Section {
-            ScrollView(.horizontal, showsIndicators: false) {
+            RangeeDePastilles(retenue: annonce.statut) {
                 HStack(spacing: 8) {
                     ForEach(RegleCommunaute.statutsAnnonce, id: \.code) { statut in
                         Pastille(libelle: statut.libelle, retenue: annonce.statut == statut.code) {
                             Task { await changer(annonce, statut.code) }
                         }
+                        .id(statut.code)
                     }
                 }
                 .padding(.vertical, 4)

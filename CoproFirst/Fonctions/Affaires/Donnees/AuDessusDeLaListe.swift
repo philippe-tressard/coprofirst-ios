@@ -4,13 +4,13 @@
 import ClientAPI
 import Foundation
 
-/// Ce que GET /tickets sert hors du type généré (`LUS_UN_A_UN`, #727) : le nombre de suites (`nombre_suites`, coprofirst#3853) et qui a la main
-/// (`a_la_main`, `prestataires_en_main`, coprofirst#4056, #819), et le stand-by, servi au-dessus du
-/// plancher (`stand_by_reprise`, contrat 4.40.0, coprofirst#4298, #879). Relu dans le corps servi
-/// (`CorpsServi.garder`), par numéro.
+/// Ce que GET /tickets et GET /tickets/{id} servent hors du type généré (`LUS_UN_A_UN`, #727) : le nombre de
+/// suites (`nombre_suites`, coprofirst#3853), qui a la main (`a_la_main`, `prestataires_en_main`,
+/// coprofirst#4056, #819), le stand-by (`stand_by_reprise`, #879) et la mise « à confirmer »
+/// (`a_confirmer_le`, #881). Relu dans le corps servi (`CorpsServi.garder`), par numéro.
 ///
-/// Tout vient du SERVEUR, pour ce lecteur : l'app ne recalcule rien. Le plancher sert les premiers ; ils
-/// restent lus ici pour qu'un champ illisible ne fasse pas échouer toute la liste.
+/// Tout vient du SERVEUR, pour ce lecteur : l'app ne recalcule rien. Le plancher les sert ; ils restent lus
+/// ici pour qu'un champ illisible ne fasse pas échouer toute la liste.
 struct AuDessusDeLaListe: Sendable {
     private let parId: [Int: Champs]
 
@@ -41,7 +41,7 @@ struct AuDessusDeLaListe: Sendable {
         Relecture.auDessusDuPlancher(Champs.self, corps: corps)?.standByReprise?.valeur
     }
 
-    /// L'instant de la mise « à confirmer » d'UN dossier (`a_confirmer_le`, contrat 4.41.0, #881) ; `nil` s'il
+    /// L'instant de la mise « à confirmer » d'UN dossier (`a_confirmer_le`, #881) ; `nil` s'il
     /// ne l'a pas été, s'il est né ainsi, ou non servi.
     static func aConfirmerLe(duDossier corps: Data?) -> Date? {
         Relecture.auDessusDuPlancher(Champs.self, corps: corps)?.aConfirmerLe?.valeur

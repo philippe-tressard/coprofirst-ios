@@ -60,9 +60,7 @@ enum FixturesReferentielsAffaires {
     /// Lus comme le client généré les lit, branchés comme le service réel. Le serveur sert
     /// à CE compte les catégories qu'il peut poser (`permise`) : la simulation fait comme lui
     /// — une catégorie réservée n'est permise qu'à qui modère (`categorie_permise`, #105).
-    /// `aConfirmer` : une installation qui sert « À confirmer » (`-contrat 4.41.0`, #881) ; sinon ni l'état ni
-    /// `a_proposer`, comme le plancher.
-    static func lus(moderateur: Bool = true, aConfirmer: Bool = false) throws -> ReferentielsAffaires {
+    static func lus(moderateur: Bool = true) throws -> ReferentielsAffaires {
         var lu = try Relecture.generee(Components.Schemas.ReferentielsAffaires.self, json: referentiels)
         lu.categories = try Relecture.generee(
             [Components.Schemas.CategorieServie].self, json: FixturesCategoriesServies.categories
@@ -70,10 +68,6 @@ enum FixturesReferentielsAffaires {
             var servie = categorie
             servie.permise = moderateur || !categorie.reservee
             return servie
-        }
-        guard aConfirmer else {
-            lu.statuts.removeAll { $0.code == FinDeSuite.aConfirmer }
-            return ReferentielsAffaires(lu: lu, corps: nil)
         }
         return ReferentielsAffaires(lu: lu, corps: Data(referentiels.utf8))
     }

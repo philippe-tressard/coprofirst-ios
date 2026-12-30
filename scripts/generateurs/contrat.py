@@ -48,30 +48,15 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 #: pour un champ, #89).
 AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Vidé à chaque montée de ce que le plancher atteint (#727).
-    # Les lots que le nom ne suffit pas à attribuer : le conseil dit lesquels sont à la personne (coprofirst#4231, #873).
-    "lotsDuNom": ("v4.61.0", "les lots à confirmer, au seul nom de famille", (
-        "/admin/utilisateurs/{utilisateur_id}/lots-du-nom",
-        "/admin/utilisateurs/{utilisateur_id}/lots-du-nom/confirmer")),
-    # La fenêtre de la mesure fermée sans réponse ne revient plus (coprofirst#4255, #858).
-    "questionMesure": ("v4.63.0", "la question de la mesure fermée sans réponse", ("/auth/question-mesure/fermer",)),
-    # Ce qui ouvre le compte sans mot de passe, à revoir après une réinitialisation (#868).
-    "moyensDEntree": ("v4.62.0", "la revue des moyens d'entrer", ("/auth/moyens-d-entree/revue",)),
-    # « Non, anonyme » : la question reposée peut attendre la connexion suivante (coprofirst#4287, #871).
-    "questionPlusTard": ("v4.65.0", "« Plus tard » sur la question de la mesure", ("/auth/question-mesure/plus-tard",)),
-    # Le compte s'efface aussitôt, à qui l'annonce ; sinon la demande d'avant (coprofirst#4291, #875).
-    "suppressionImmediate": ("v4.67.0", "l'effacement immédiat du compte", ()),
-    # La pause d'un dossier, servie et envoyée hors des types générés : leur énumération des états a changé à
-    # la même époque, une greffe des schémas l'emporterait (coprofirst#4298, #879).
-    "standBy": ("v4.68.0", "le stand-by d'un dossier", ()),
-    # L'état lui-même se propose quand le serveur le sert `a_proposer` ; la porte n'ouvre que sa sortie datée,
-    # envoyée hors des types générés comme le stand-by (coprofirst#4298, #881).
-    "aConfirmer": ("v4.69.0", "la date de fin d'un dossier clos depuis « À confirmer »", ()),
+    # Deux locataires sur un même lot, et qui s'est suivi sur chaque lot (coprofirst#4323, #887).
+    "secondsLocataires": ("v4.71.0", "les deux locataires d'un lot et les locataires successifs", (
+        "/admin/seconds-locataires", "/admin/seconds-locataires/meme-foyer", "/admin/seconds-locataires/depart",
+        "/admin/locataires-successifs")),
 }
 
 #: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses
 #: schémas (déclarés dans `SCHEMAS_COMPLETES`). Rien d'autre n'y change (`_greffe.completer_routes`, #875).
 ROUTES_COMPLETEES: dict[str, tuple[str, ...]] = {
-    "suppressionImmediate": ("/auth/demande-suppression",),
 }
 
 
@@ -80,10 +65,6 @@ ROUTES_COMPLETEES: dict[str, tuple[str, ...]] = {
 #: quand plus aucune greffe ne le complète. Chaque route du plancher qui sert ce schéma lit alors ces champs
 #: par le type généré, `nil` d'une installation antérieure.
 SCHEMAS_COMPLETES: dict[str, str] = {
-    "UserRead": "la revue des moyens d'entrer rend le compte relu, `moyens_a_revoir` compris (#868)",
-    "DemandeSuppressionCreate": "ce qu'envoie l'effacement immédiat : `effacement_immediat`, `raison` (#875)",
-    "DemandeSuppressionRead": "`compte_efface` : le serveur a effacé le compte, la session se ferme (#875)",
-    "EtatDemandeSuppression": "`raisons` : les raisons proposées, facultatives (#875)",
 }
 
 
@@ -91,7 +72,8 @@ SCHEMAS_COMPLETES: dict[str, str] = {
 #: champ illisible ferait échouer toute une réponse qui s'affichait avant. Leurs lectures restent déclarées
 #: `AuDessusDuPlancher`. Un champ que le plancher ne déclare pas arrête la génération.
 LUS_UN_A_UN: dict[str, tuple[str, ...]] = {
-    "TicketRead": ("nombre_suites", "a_la_main", "prestataires_en_main"),
+    "TicketRead": ("nombre_suites", "a_la_main", "prestataires_en_main", "stand_by_reprise", "a_confirmer_le"),
+    "StatutServi": ("a_proposer",),
     "BailOut": ("locataire_cle", "date_entree_connue"),
     "BailArrivantOut": ("locataire_cle", "acces_par_le_conseil", "bienvenue_publiee", "date_entree_connue",
                         "arrivee_ancienne"),
@@ -99,7 +81,8 @@ LUS_UN_A_UN: dict[str, tuple[str, ...]] = {
     "AccesPorteur": ("personne_exterieure", "peut_confier", "note_occupant", "modifie_le"),
     "NotificationRead": ("etiquettes",),
     "EtatReglement": ("avertissement_question",),
-    "UserRead": ("regle_autres_batiments_mail", "telemetrie_a_demander"),
+    "UserRead": ("regle_autres_batiments_mail", "telemetrie_a_demander", "telemetrie_question_a_poser",
+                 "telemetrie_muette", "telemetrie_question_reposee"),
 }
 
 

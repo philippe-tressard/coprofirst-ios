@@ -31,7 +31,7 @@ import Foundation
 /// le jour où il y en a une ; #286, #313).
 /// `-mesure-a-demander` : le compte n'a pas répondu à la question de la mesure d'audience (#858) ;
 /// `-question-mesure oui|non` : ce que le serveur dit de la fenêtre à cette ouverture (absent : il ne le dit pas) ;
-/// `-mesure-anonyme`, `-mesure-reposee` : la question de la mesure depuis le contrat 4.38.0 (#871) ;
+/// `-mesure-reposee` : la question de la mesure reposée (#871) ;
 /// `-delai-profil <ms>` : le compte lu en <ms> ;
 /// `-installation-suspendue` : la résidence servie est suspendue, en lecture seule (#262).
 /// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre,
@@ -133,13 +133,15 @@ enum LancementSimule {
     /// variante sombre, servis à ce contrat (#70) ; avec `-instance-commune`, l'opérateur
     /// désigné par l'exploitant (`operateur_par_exploitant`, #94) ; avec `-contrat <version>`,
     /// ce contrat servi — une porte au-dessus du plancher ouverte (#286) ; avec `-demonstration`,
-    /// une installation de démonstration (`mode_demo`, #875).
+    /// une installation de démonstration (`mode_demo`, #875) ; avec `-version-minimale <vX.Y.Z>`, la version de
+    /// l'app qu'elle demande (#890).
     private static func residenceSimulee(_ arguments: [String]) -> Installation {
         var residence = ServiceSimule.residence
         if arguments.contains("-instance-commune") { residence.operateurParExploitant = true }
         if let contrat = argument("-contrat", arguments) { residence.versionContrat = contrat }
         if arguments.contains("-demonstration") { residence.demonstration = true }
         if arguments.contains("-installation-suspendue") { residence.suspendue = true }
+        residence.versionMinimale = argument("-version-minimale", arguments)
         residence.adresseDeclaree = argument("-adresse-declaree", arguments)
         if let contrat = argument("-logo-residence", arguments) {
             residence.aUnLogo = true
@@ -169,9 +171,10 @@ enum LancementSimule {
             simule.profilSimule.libelleLogement = "Bât 4 (A), T4 duplex, 12ème étage, porte gauche"
         }
         simule.refuserFaceID = arguments.contains("-faceid-refuse")
+        simule.demandeDeSuppressionDeposee = arguments.contains("-demande-suppression")
         simule.profilSimule.mesureADemander = arguments.contains("-mesure-a-demander")
         simule.profilSimule.questionMesureAPoser = argument("-question-mesure", arguments).map { $0 == "oui" }
-        mesureAnonyme(arguments, simule)
+        mesureReposee(arguments, simule)
         simule.ficheAbsente = arguments.contains("-fiche-absente")
         simule.delaiProfil = .milliseconds(argument("-delai-profil", arguments).flatMap(Int.init) ?? 200)
         if let lecture = argument("-hors-ligne", arguments) {
@@ -199,11 +202,9 @@ enum LancementSimule {
         profilChoisi(argument("-compte", arguments), simule)
     }
 
-    /// `-mesure-anonyme` : la résidence compte un « Non » sans le nom (#871) ; `-mesure-reposee` : elle
-    /// repose la question à qui avait dit « Non » à l'ancien texte.
+    /// `-mesure-reposee` : la résidence repose la question à qui avait dit « Non » à l'ancien texte.
     @MainActor
-    private static func mesureAnonyme(_ arguments: [String], _ simule: ServiceSimule) {
-        if arguments.contains("-mesure-anonyme") { simule.profilSimule.mesureMuette = false }
+    private static func mesureReposee(_ arguments: [String], _ simule: ServiceSimule) {
         if arguments.contains("-mesure-reposee") {
             (simule.profilSimule.refusMesure, simule.profilSimule.mesureADemander) = (true, false)
             (simule.profilSimule.mesureMuette, simule.profilSimule.questionMesureReposee) = (true, true)

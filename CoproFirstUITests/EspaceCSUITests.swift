@@ -73,7 +73,7 @@ final class EspaceCSUITests: XCTestCase {
     /// d'autre porte ce nom. Un aidant, sans question d'arrivée, les a aussi.
     @MainActor
     func testLeConseilConfirmeLesLotsDuNom() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.33.0"])
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
         app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
@@ -116,6 +116,36 @@ final class EspaceCSUITests: XCTestCase {
         app.amener(departs)
         XCTAssertTrue(departs.apparait())
         LancementCaptures.capturer("cs-3-departs")
+    }
+
+    /// (#887) Deux locataires sur un même lot : « Même foyer », puis le départ de l'un des deux.
+    @MainActor
+    func testLeConseilDitSiDeuxLocatairesSontDUnMemeFoyer() throws {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.42.0"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let foyer = app.elementAcces("cs.locataires.compte:22.meme-foyer")
+        XCTAssertTrue(app.amener(foyer, essais: 24), "le cas, sous les files")
+        LancementCaptures.capturer("cs-locataires-1")
+        app.toucher(foyer)
+        XCTAssertTrue(foyer.disparait(), "confirmé, il ne demande plus rien")
+
+        let depart = app.elementAcces("cs.locataires.bail:7.depart")
+        XCTAssertFalse(depart.exists, "rien tant que son compte attend")
+        XCTAssertTrue(app.amener(app.elementAcces("cs.locataires.foyers"), essais: 24), "les mêmes foyers, repliés")
+    }
+
+    /// (#887) Le départ se dit avec sa date et les lots rendus.
+    @MainActor
+    func testLeConseilEnregistreLeDepartDUnDesDeuxLocataires() throws {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.42.0"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let depart = app.elementAcces("cs.locataires.compte:22.depart")
+        XCTAssertTrue(app.amener(depart, essais: 24))
+        let enregistrer = app.elementAcces("cs.depart.enregistrer")
+        app.toucher(depart, jusqua: enregistrer)
+        LancementCaptures.capturer("cs-locataires-2-depart")
+        app.toucher(enregistrer)
+        XCTAssertTrue(depart.disparait(), "le cas réglé quitte la liste")
     }
 
     /// Une commande : acceptée avec le code du badge remis.

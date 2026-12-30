@@ -115,9 +115,9 @@ struct AccordMesureTests {
 struct MomentDeLaQuestionTests {
     private let adresse = ServiceSimule.residence.adresse
 
-    /// La résidence ouverte, son compte lu, d'une installation qui sert la fermeture.
-    private func lu(question: Bool? = true, contrat: VersionContrat = .questionMesure) async throws -> ResidenceLue {
-        let (parcours, service) = try parcoursOuvert(contrat: contrat, question: question)
+    /// La résidence ouverte, son compte lu.
+    private func lu(question: Bool? = true) async throws -> ResidenceLue {
+        let (parcours, service) = try parcoursOuvert(question: question)
         await parcours.rafraichirProfil()
         return ResidenceLue(parcours: parcours, service: service, residence: try #require(parcours.ouverte))
     }
@@ -211,17 +211,6 @@ struct MomentDeLaQuestionTests {
         #expect(parcours.mesureAPoser(residence))
     }
 
-    @Test func uneResidenceSansLaRouteNeRecoitRien() async throws {
-        let lue = try await lu(question: nil, contrat: .plancher)
-        let parcours = lue.parcours
-        let service = lue.service
-        let residence = lue.residence
-        #expect(parcours.mesureAPoser(residence), "serveur ancien : la règle de la réponse absente")
-        #expect(parcours.fermerQuestionMesure(residence) == nil)
-        #expect(parcours.mesureAPoser(residence) == false)
-        #expect(service.fermeturesDeQuestion == 0)
-    }
-
     @Test func laFermetureVaASaRoute() async throws {
         let serveur = RouteGardee()
         try? await ServiceAPI(transport: { _ in serveur }).fermerQuestionMesure(ServiceSimule.residence)
@@ -232,9 +221,9 @@ struct MomentDeLaQuestionTests {
 /// « Non, anonyme » et « Plus tard » (coprofirst#4287, contrat 4.38.0, #871).
 @MainActor
 struct MesureAnonymeTests {
-    /// La résidence 4.38.0 ouverte, son compte lu ; `muette` : un « Non » donné à l'ancien texte.
+    /// La résidence ouverte, son compte lu ; `muette` : un « Non » donné à l'ancien texte.
     private func ouverte(muette: Bool = false) async throws -> (Parcours, ServiceSimule) {
-        let (parcours, service) = try parcoursOuvert(contrat: .questionPlusTard, question: !muette)
+        let (parcours, service) = try parcoursOuvert(question: !muette)
         service.profilSimule.mesureMuette = muette
         service.profilSimule.questionMesureReposee = muette
         if muette {
@@ -281,15 +270,13 @@ struct MesureAnonymeTests {
         #expect(parcours.ouverteAJour?.profil?.mesureADemander == true)
     }
 
-    @Test func anonymeNePartQuAvecLeTexteQuiLAnnonce() async throws {
+    @Test func unNonPartAnonyme() async throws {
         let serveur = RouteGardee()
         let service = ServiceAPI(transport: { _ in serveur })
-        try? await service.refuserTelemetrie(true, anonyme: true, dans: ServiceSimule.residence)
-        try? await service.refuserTelemetrie(true, anonyme: false, dans: ServiceSimule.residence)
+        try? await service.refuserTelemetrie(true, dans: ServiceSimule.residence)
         try? await service.reporterQuestionMesure(ServiceSimule.residence)
-        #expect(serveur.corps.prefix(2) == [
-            #"{"anonyme":true,"opt_out_telemetrie":true}"#, #"{"opt_out_telemetrie":true}"#,
-        ])
+        let corps = try JSONSerialization.jsonObject(with: Data(try #require(serveur.corps.first).utf8))
+        #expect(corps as? [String: Bool] == ["anonyme": true, "opt_out_telemetrie": true])
         #expect(serveur.demandes.last == "POST /auth/question-mesure/plus-tard")
     }
 }

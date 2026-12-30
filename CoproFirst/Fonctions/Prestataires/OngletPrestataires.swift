@@ -87,11 +87,12 @@ struct OngletPrestataires: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(titre).styleLibelle()
-            ScrollView(.horizontal) {
+            RangeeDePastilles(retenue: valeur.wrappedValue, debord: Mise.marge) {
                 HStack(spacing: 8) {
                     Pastille(libelle: TextesPrestataires.tous, retenue: valeur.wrappedValue == nil) {
                         valeur.wrappedValue = nil
                     }
+                    .id(nil as String?)
                     ForEach(options, id: \.code) { option in
                         // Sans le compte du site : `Pastille` le dit « affaires » à
                         // VoiceOver (signalé à la coordination le 04/11/2026).
@@ -100,11 +101,10 @@ struct OngletPrestataires: View {
                                 valeur.wrappedValue = valeur.wrappedValue == option.code ? nil : option.code
                             }
                         }
+                        .id(option.code as String?)
                     }
                 }
             }
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
             .sensoryFeedback(.selection, trigger: valeur.wrappedValue)
         }
     }

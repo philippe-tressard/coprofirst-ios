@@ -13,7 +13,7 @@ final class LigneAuBordUITests: XCTestCase {
         // Où tombe le toucher, en part de la hauteur de la ligne — le milieu de ce qui dépasse.
         let part: CGFloat = 0.06
         let app = LancementCaptures.lancer(
-            taille: .ax5, arguments: ["-compte", "administrateur", "-contrat", "4.32.0"])
+            taille: .ax5, arguments: ["-compte", "administrateur"])
         app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("onglet.maintenance"))
         app.toucherLOnglet(
             app.elementAcces("onglet.utilisateurs"), jusqua: app.elementAcces("admin.utilisateurs.recherche"))

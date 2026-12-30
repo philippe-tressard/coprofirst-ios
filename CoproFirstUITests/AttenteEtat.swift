@@ -6,6 +6,7 @@ import XCTest
 /// Les gestes qui ne sont pas IDEMPOTENTS (#384, #468) : un interrupteur, un dépliage. Touchés
 /// deux fois, ils se défont — leur reprise se décide sur leur VALEUR, jamais sur un élément qui
 /// apparaît (`toucher(_:jusqua:)`, Gestes.swift).
+/// S'y ajoute le toucher au bord d'une pastille (`toucherAuBord`, #888) : un point choisi, pas le centre du visible.
 extension XCUIApplication {
     /// BASCULER un interrupteur (#340, #468), puis attendre sa VALEUR : « 0 » devient « 1 », ou
     /// l'inverse. Sous charge, un toucher perdu ne la change pas. Le 29/11/2026, sur #465
@@ -160,5 +161,21 @@ extension XCUIApplication {
             return !boutons.contains { $0.contains(point) }
         }
         return libre.map { barre.coordinate(withNormalizedOffset: CGVector(dx: $0, dy: 0.5)) }
+    }
+
+    /// Le toucher PRÈS DU BORD DROIT de l'écran, sur la partie visible d'une pastille qui en dépasse (#888) : ce
+    /// que fait le doigt, et que `toucher`, qui vise le centre du visible, ne prouve pas. La précondition le dit :
+    /// la pastille doit être à cheval sur ce point.
+    @MainActor
+    func toucherAuBord(
+        _ pastille: XCUIElement, jusqua effet: XCUIElement, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        XCTAssertTrue(pastille.apparait(), "à toucher au bord : \(pastille) absent", file: file, line: line)
+        immobile(pastille)
+        let cadre = pastille.frame, x = windows.firstMatch.frame.maxX - 8
+        XCTAssertTrue(cadre.minX < x && cadre.maxX > x, "à cheval sur le bord : \(cadre)", file: file, line: line)
+        jusqua(effet, ("toucher au bord", pastille), file: file, line: line) {
+            coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: cadre.midY)).tap()
+        }
     }
 }

@@ -7,13 +7,12 @@ import Foundation
 /// La demande de suppression par le client GÉNÉRÉ (coprofirst#2699, contrat 1.27.0).
 extension ServiceAPI: ServiceSuppressionCompte {
     func etatSuppression(_ installation: Installation) async throws -> EtatSuppressionCompte {
-        let immediat = installation.sert(.suppressionImmediate)
         let sortie = try await appeler {
             try await client(installation.adresse).getAuthDemandeSuppression(
-                query: .init(effacementImmediat: immediat ? true : nil))
+                query: .init(effacementImmediat: true))
         }
         switch sortie {
-        case .ok(let ok): return EtatSuppressionCompte(try ok.body.json, immediat: immediat)
+        case .ok(let ok): return EtatSuppressionCompte(try ok.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -44,11 +43,10 @@ extension ServiceAPI: ServiceSuppressionCompte {
 }
 
 extension Components.Schemas.DemandeSuppressionCreate {
-    /// Une installation qui n'efface pas aussitôt reçoit le corps d'avant, sans un champ de plus.
     init(_ saisie: SaisieSuppression) {
         self.init(
-            effacementImmediat: saisie.immediat ? true : nil, motDePasse: saisie.motDePasse,
+            effacementImmediat: true, motDePasse: saisie.motDePasse,
             motif: saisie.motif.nulSiVide,
-            raison: saisie.immediat ? saisie.raison.flatMap(Components.Schemas.RaisonSuppression.init(connue:)) : nil)
+            raison: saisie.raison.flatMap(Components.Schemas.RaisonSuppression.init(connue:)))
     }
 }

@@ -51,6 +51,7 @@ struct FiltresFiches: View {
             }
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
+            .jusquAuxBords(Mise.marge)
         }
     }
 

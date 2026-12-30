@@ -30,18 +30,18 @@ struct OngletTelemetrie: OngletDePage {
 
     private func vues(_ service: any ServiceTelemetrie) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            ScrollView(.horizontal) {
+            RangeeDePastilles(retenue: etat.portee) {
                 HStack(spacing: 8) {
                     ForEach(PorteeTelemetrie.allCases) { portee in
                         Pastille(libelle: TextesTelemetrie.vue(portee), retenue: etat.portee == portee) {
                             Task { await etat.choisir(portee, service, contexte.installation) }
                         }
                         .accessibilityIdentifier("admin.telemetrie.vue.\(portee.rawValue)")
+                        .id(portee)
                     }
                 }
                 .padding(.vertical, 2)
             }
-            .scrollIndicators(.hidden)
             if let filtre = etat.tableau?.filtreGestionnaire {
                 if filtre.propose {
                     Toggle(

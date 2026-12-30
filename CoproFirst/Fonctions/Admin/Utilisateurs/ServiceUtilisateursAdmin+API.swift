@@ -8,11 +8,9 @@ import Foundation
 /// (`gestes_roles`, `communaute_banni` au contrat depuis 1.18.0, #89).
 extension ServiceAPI: ServiceUtilisateursAdmin {
     func utilisateurs(_ installation: Installation) async throws -> [UtilisateurAdmin] {
-        let servie = try await appeler {
-            try await CorpsServi.garder { try await client(installation.adresse).getAdminUtilisateurs() }
-        }
-        switch servie.sortie {
-        case .ok(let ok): return UtilisateurAdmin.lus(try ok.body.json, corps: servie.corps)
+        let sortie = try await appeler { try await client(installation.adresse).getAdminUtilisateurs() }
+        switch sortie {
+        case .ok(let ok): return try ok.body.json.map(UtilisateurAdmin.init)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -49,12 +47,10 @@ extension ServiceAPI: ServiceUtilisateursAdmin {
         let corps = Components.Schemas.RoleAction(role: role)
         switch geste {
         case .ajouter:
-            // Le mot de passe est au-dessus du plancher ; `nil`, il n'ajoute rien au corps.
-            let preuve = PreuveDuRole(motDePasseActuel: motDePasse)
-            switch try await CorpsEnvoye.completer(avec: preuve, {
-                try await appeler {
-                    try await client.postAdminUtilisateursUserIdAjouterRole(path: .init(userId: id), body: .json(corps))
-                }
+            // Un rôle sous preuve se donne avec le mot de passe de qui le donne (#859) ; `nil`, il ne part pas.
+            let donne = Components.Schemas.RoleDonne(motDePasseActuel: motDePasse, role: role)
+            switch try await appeler({
+                try await client.postAdminUtilisateursUserIdAjouterRole(path: .init(userId: id), body: .json(donne))
             }) {
             case .ok: return
             case .unprocessableContent: throw ErreurService.inattendue(422)
@@ -72,12 +68,10 @@ extension ServiceAPI: ServiceUtilisateursAdmin {
     }
 
     func confirmerNom(_ id: Int, dans installation: Installation) async throws {
-        // Le corps généré VIDE, plus ce seul champ : le serveur agit sur tout champ présent.
-        let sortie = try await CorpsEnvoye.completer(avec: NomConfirme(nomConfirme: true)) {
-            try await appeler {
-                try await client(installation.adresse).patchAdminUtilisateursUserId(
-                    path: .init(userId: id), body: .json(.init()))
-            }
+        // Ce seul champ : le serveur agit sur tout champ présent.
+        let sortie = try await appeler {
+            try await client(installation.adresse).patchAdminUtilisateursUserId(
+                path: .init(userId: id), body: .json(.init(nomConfirme: true)))
         }
         switch sortie {
         case .ok: return
@@ -108,7 +102,3 @@ extension ServiceAPI: ServiceUtilisateursAdmin {
         }
     }
 }
-
-/// Les champs envoyés au-dessus du plancher (contrat 4.34.0, #859).
-private struct PreuveDuRole: Encodable { let motDePasseActuel: String? }
-private struct NomConfirme: Encodable { let nomConfirme: Bool }

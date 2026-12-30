@@ -25,11 +25,11 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v4.60.1"
+VERSION = "v4.70.0"
 RAISON = (
-    "contrat 4.32.0 : demo.coprofirst.fr sert le 4.32.0 et 5hostachy.fr le 4.37.0, mesuré le 28/12/2026 "
-    "(`version_contrat` de GET /config, #83). v4.60.1 est la release la plus récente à ce contrat (concordance "
-    "--montee, #727)"
+    "contrat 4.41.0 : demo.coprofirst.fr sert le 4.41.0 et 5hostachy.fr le 4.42.0, mesuré le 29/12/2026 "
+    "(`version_contrat` de GET /config, #83). v4.70.0 est la release la plus récente à ce contrat, et la première "
+    "dont le filtre Suivi range « À confirmer » à part (coprofirst#4320, #727)"
 )
 
 #: Les routes DÉPRÉCIÉES que l'app n'appelle pas : le client généré ne les compile pas (#727). coprofirst lit ce
@@ -62,15 +62,12 @@ PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: n'ajoute qu'aux listes à `id` qu'il porte — `_commun._ne_fait_qu_ajouter` ; `value` vaut `id`). Même retrait que les
 #: pièces : au plancher, la génération s'arrête.
 TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "statutsTicket": ("v4.69.0", "la pastille de « À confirmer » (coprofirst#4298, #881)"),
-    "groupesSuivi": ("v4.69.0", "« À confirmer » sous « En cours » dans le filtre Suivi (coprofirst#4298, #881)"),
 }
 
 #: Les listes de CODES qu'une table de `TABLES_AU_DESSUS` peut allonger : table → clés. Un code de plus n'y ouvre
 #: rien : l'app ne le croise qu'avec ce que l'installation sert. Hors d'ici, une liste de codes ne change pas (les
 #: rôles d'une page, par exemple, ouvriraient un accès). Les codes du plancher y restent, dans leur ordre.
 LISTES_ALLONGEES: dict[str, tuple[str, ...]] = {
-    "groupesSuivi": ("statuts",),
 }
 
 #: Ce qu'une table de `TABLES_AU_DESSUS` garde à la valeur du PLANCHER : table → (id de l'élément, clé). Un texte
@@ -85,6 +82,5 @@ GARDES_AU_PLANCHER: dict[str, tuple[tuple[str, str], ...]] = {
 #: Même retrait au plancher. Une table qu'un générateur ÉCRIT dans `CoproFirst/` n'a pas sa place ici :
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "catalogueAnglais": ("v4.68.0", "les textes de la suppression immédiate du compte (coprofirst#4291, #875) et du "
-                         "stand-by d'un dossier (coprofirst#4298, #879)"),
+    "catalogueAnglais": ("v4.71.0", "l'anglais du site pour les deux locataires d'un lot (#887)"),
 }

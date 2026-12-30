@@ -60,13 +60,14 @@ struct NouvelleAnnonceHall: View {
     private var choixFormat: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(TextesAnnoncesHall.format).styleLibelle()
-            ScrollView(.horizontal, showsIndicators: false) {
+            RangeeDePastilles(retenue: saisie.format) {
                 HStack(spacing: 8) {
                     ForEach(TablesAnnoncesHall.formats, id: \.code) { format in
                         Pastille(libelle: format.libelle, retenue: saisie.format == format.code) {
                             withAnimation(.snappy) { saisie.format = format.code }
                         }
                         .accessibilityIdentifier("nouvelle-annonce-hall.format.\(format.code)")
+                        .id(format.code)
                     }
                 }
             }

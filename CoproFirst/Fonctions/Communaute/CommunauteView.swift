@@ -121,44 +121,39 @@ private struct BarreRubriques: View {
     @Namespace private var trait
 
     var body: some View {
-        ScrollViewReader { defilement in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 22) {
-                    ForEach(onglets) { onglet in
-                        let retenu = onglet == choisi
-                        Button {
-                            withAnimation(mouvementReduit ? .none : .snappy) { choisi = onglet }
-                        } label: {
-                            Text(onglet.libelle)
-                                .font(.subheadline.weight(retenu ? .semibold : .regular))
-                                .foregroundStyle(retenu ? palette.text : palette.textMuted)
-                                .padding(.vertical, 10)
-                                .frame(minHeight: Mise.cible)
-                                .overlay(alignment: .bottom) {
-                                    if retenu {
-                                        Capsule()
-                                            .fill(palette.primary)
-                                            .frame(height: 3)
-                                            .matchedGeometryEffect(id: "trait", in: trait)
-                                    }
+        RangeeDePastilles(retenue: choisi, ancre: .center) {
+            HStack(spacing: 22) {
+                ForEach(onglets) { onglet in
+                    let retenu = onglet == choisi
+                    Button {
+                        withAnimation(mouvementReduit ? .none : .snappy) { choisi = onglet }
+                    } label: {
+                        Text(onglet.libelle)
+                            .font(.subheadline.weight(retenu ? .semibold : .regular))
+                            .foregroundStyle(retenu ? palette.text : palette.textMuted)
+                            .padding(.vertical, 10)
+                            .frame(minHeight: Mise.cible)
+                            .overlay(alignment: .bottom) {
+                                if retenu {
+                                    Capsule()
+                                        .fill(palette.primary)
+                                        .frame(height: 3)
+                                        .matchedGeometryEffect(id: "trait", in: trait)
                                 }
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        // Une barre de navigation ne grandit pas sans fin : au-delà, la loupe
-                        // d'accessibilité montre le libellé en grand (appui long).
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .accessibilityShowsLargeContentViewer()
-                        .id(onglet)
-                        .accessibilityAddTraits(retenu ? [.isSelected, .isHeader] : [])
-                        .accessibilityIdentifier("communaute.onglet.\(onglet.rawValue)")
+                            }
+                            .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
+                    // Une barre de navigation ne grandit pas sans fin : au-delà, la loupe
+                    // d'accessibilité montre le libellé en grand (appui long).
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .accessibilityShowsLargeContentViewer()
+                    .id(onglet)
+                    .accessibilityAddTraits(retenu ? [.isSelected, .isHeader] : [])
+                    .accessibilityIdentifier("communaute.onglet.\(onglet.rawValue)")
                 }
-                .padding(.horizontal, Mise.marge)
             }
-            .onChange(of: choisi) { _, nouveau in
-                withAnimation(mouvementReduit ? .none : .snappy) { defilement.scrollTo(nouveau, anchor: .center) }
-            }
+            .padding(.horizontal, Mise.marge)
         }
         .overlay(alignment: .bottom) { Rectangle().fill(palette.border).frame(height: 1) }
         .accessibilityElement(children: .contain)
