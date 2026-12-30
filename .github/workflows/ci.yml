@@ -302,13 +302,13 @@ jobs:
       # 51962577233) ; une classe ou un test venu ensuite (#747, #832) compte sa durée au poste × 2,25.
       # Huit lots depuis la PR 833. Rééquilibrés le 29/12/2026 sur le run 52429433811 (PR 874), le lot 8 tombé à
       # 64 min : étapes de 39 à 54 min attendues, et le 8 garde de la place aux classes neuves, qui y tombent
-      # d'office. L'équilibre se juge chaque jour (scripts/equilibre_lots.py). Avant : git log -L.
-      # Un lot ajouté = une entrée de la matrice et un LOT_ de plus (#243).
+      # d'office (RefusVisibleUITests au lot 2 le 30/12/2026 : le 8 à 66 min, run 52748737831). L'équilibre se juge
+      # chaque jour (scripts/equilibre_lots.py). Avant : git log -L. Un lot ajouté = une entrée de matrice et un LOT_ (#243).
       LOT_1: >-
         AffairesUITests PlanLotsUITests EcheanceUITests LiensUITests
         NatureUITests InstallationSuspendueUITests AccordMesureUITests
       LOT_2: >-
-        SaisieAffaireUITests TelevisionsUITests GrandTexteUITests
+        SaisieAffaireUITests TelevisionsUITests GrandTexteUITests RefusVisibleUITests
         ConfirmationHoteUITests LogoResidenceUITests PiecesJointesUITests ConnexionUITests ClocheUITests ModerationUITests
       LOT_3: >-
         AccesUITests ParcoursUITests PushUITests ResidenceUITests VitrineUITests RetourDeLotUITests HorsLigneUITests

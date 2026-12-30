@@ -134,7 +134,8 @@ struct DeclarerAccesView: View {
             erreur = TextesAcces.saisirUnCode
             return
         }
-        envoi = true
+        // Effacée d'abord : le clavier envoie aussi, hors de la barre (`FeuilleDeSaisie`, #903).
+        (envoi, erreur) = (true, nil)
         defer { envoi = false }
         do {
             let importResolu = try await service.declarer(type, code: saisi, dans: installation)
