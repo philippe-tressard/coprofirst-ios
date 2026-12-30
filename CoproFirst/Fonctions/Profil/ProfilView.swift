@@ -15,6 +15,11 @@ struct ProfilView: View {
     @State private var erreur: ErreurService?
     @State private var identite = false
     @State private var phrase: String?
+    @State private var envoiPhoto: EnvoiDePhoto?
+    /// Un envoi est parti de la dernière feuille : le compte se relit à sa fermeture.
+    @State private var dernierEnvoi: EnvoiDePhoto?
+    @State private var avis = AvisDuGeste()
+    @State private var lecturePhoto = LectureDePhoto()
     @AppStorage(ThemeChoisi.cle) private var theme = TablesProfil.themeParDefaut
 
     var body: some View {
@@ -27,7 +32,7 @@ struct ProfilView: View {
                         .listRowInsets(EdgeInsets())
                 }
                 if let compte {
-                    sectionIdentite(compte)
+                    sectionIdentite(compte, ouverte)
                     if let service = ouverte.arrivees(par: parcours.service) {
                         SectionArrivee(
                             questions: QuestionsDArrivee(statut: compte.statut), lue: $arrivee, service: service,
@@ -99,6 +104,12 @@ struct ProfilView: View {
                 }
             }
         }
+        .avisEphemere(avis)
+        .sheet(item: $envoiPhoto, onDismiss: apresLaPhoto) { envoi in
+            if let ouverte = parcours.ouverteAJour {
+                feuillePhoto(envoi, ouverte)
+            }
+        }
         .alert(phrase ?? "", isPresented: Binding(get: { phrase != nil }, set: { if !$0 { phrase = nil } })) {
             Button("OK", role: .cancel) {}
         }
@@ -165,13 +176,17 @@ struct ProfilView: View {
         }
     }
 
-    private func sectionIdentite(_ compte: Compte) -> some View {
+    private func sectionIdentite(_ compte: Compte, _ ouverte: Installation) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(compte.nomAffiche).font(.headline).foregroundStyle(palette.text)
-                Text(compte.email).font(.subheadline).foregroundStyle(palette.textMuted)
-            }
-            .padding(.vertical, 2)
+            RangeesPhoto(
+                compte: compte, installation: ouverte, essai: parcours.serviceProfil.photoDEssai,
+                lecture: lecturePhoto,
+                choisie: { jpeg in
+                    let envoi = EnvoiDePhoto(jpeg: jpeg)
+                    (envoiPhoto, dernierEnvoi) = (envoi, envoi)
+                },
+                illisible: { phrase = TextesPhoto.illisible }
+            )
             .listRowBackground(palette.surface)
             Group {
                 if let telephone = compte.telephone { LabeledContent("Téléphone", value: telephone) }
@@ -185,7 +200,7 @@ struct ProfilView: View {
         } header: {
             Text(FormulaireIdentite.titre).styleLibelle()
         } footer: {
-            Text("La photo de profil et l'étage de votre logement se règlent sur le site.")
+            Text("L'étage de votre logement se règle sur le site.")
         }
     }
 
@@ -319,5 +334,23 @@ private struct SectionDroits: View {
 extension ProfilView: EcranDeMenu {
     init(contexte: ContexteDeMenu) {
         self.init()
+    }
+}
+
+extension ProfilView {
+    private func feuillePhoto(_ envoi: EnvoiDePhoto, _ ouverte: Installation) -> some View {
+        let service = parcours.serviceProfil
+        return FeuillePhoto(
+            envoi: envoi, essai: service.photoDEssai,
+            envoyer: { try await service.changerPhoto($0, dans: ouverte) },
+            reussi: { avis.direApresFermeture(TextesPhoto.reussie) }
+        )
+        .feuilleACrans(pleine: true)
+    }
+
+    private func apresLaPhoto() {
+        avis.feuilleFermee()
+        guard dernierEnvoi?.parti == true, let ouverte = parcours.ouverteAJour else { return }
+        Task { await charger(ouverte) }
     }
 }

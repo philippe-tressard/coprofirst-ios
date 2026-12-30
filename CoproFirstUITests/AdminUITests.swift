@@ -76,6 +76,20 @@ final class AdminUITests: XCTestCase {
         LancementCaptures.capturer("admin-3-fiche-votre-compte")
     }
 
+    /// #895 : la touche Rechercher ferme le clavier, la saisie reste — ce qui rend la barre du bas, et au
+    /// pliable ouvert les intercalaires (`CarnetDuPliableUITests`, que la CI ne joue pas).
+    @MainActor
+    func testRechercherFermeLeClavierEtGardeLaSaisie() throws {
+        let app = LancementCaptures.lancer(arguments: ["-compte", "administrateur"])
+        app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("onglet.maintenance"))
+        let champ = app.elementAcces("admin.utilisateurs.recherche")
+        app.toucherLOnglet(app.elementAcces("onglet.utilisateurs"), jusqua: champ)
+        app.saisir("ex", dans: champ)
+        XCTAssertTrue(app.keyboards.firstMatch.apparait(), "le clavier")
+        app.fermerParRechercher(champ)
+        XCTAssertEqual(champ.value as? String, "ex", "la saisie reste")
+    }
+
     /// #859 : « + Admin » demande le mot de passe, un refus reste dans la feuille ; le nom
     /// changé se confirme depuis la fiche.
     @MainActor

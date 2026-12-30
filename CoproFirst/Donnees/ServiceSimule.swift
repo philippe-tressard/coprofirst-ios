@@ -21,6 +21,11 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     var residenceServie = ServiceSimule.residence
     /// `-demande-suppression` : une demande déposée avant l'effacement immédiat attend (#875).
     var demandeDeSuppressionDeposee = false
+    /// La photo de profil (#893) : `-photo-choisie` remplace le sélecteur, `-photo-refusee`, `-delai-photo`.
+    var photoSimulee: String?
+    var photoChoisieDEssai = false
+    var photoRefusee = false
+    var delaiPhoto: Duration = .milliseconds(300)
     /// Le marque-page du parcours simulé, effacé à la déconnexion comme par la vraie porte.
     var marques: MarquesPages?
     /// Le délai d'une réponse : assez pour voir le squelette, pas pour attendre.

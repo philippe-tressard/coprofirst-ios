@@ -1905,6 +1905,16 @@
         }
       }
     },
+    "Ajouter une photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a photo"
+          }
+        }
+      }
+    },
     "Ajouter une suite" : {
       "localizations" : {
         "en" : {
@@ -4595,6 +4605,16 @@
         }
       }
     },
+    "Changer la photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change photo"
+          }
+        }
+      }
+    },
     "Chaque session sera fermée et l'app reviendra à son accueil, comme neuve." : {
       "localizations" : {
         "en" : {
@@ -4701,6 +4721,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose this password"
+          }
+        }
+      }
+    },
+    "Choisir une autre photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another photo"
           }
         }
       }
@@ -8425,6 +8455,16 @@
         }
       }
     },
+    "Impossible de lire l'image." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read the image."
+          }
+        }
+      }
+    },
     "Impossible de lire l'état de votre demande : %@" : {
       "localizations" : {
         "en" : {
@@ -9005,6 +9045,16 @@
         }
       }
     },
+    "L'étage de votre logement se règle sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The floor of your home is set on the site."
+          }
+        }
+      }
+    },
     "L'état d'avant l'entrée : elle reste un commentaire." : {
       "localizations" : {
         "en" : {
@@ -9121,16 +9171,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has the outside person returned the access fob? Their record will be erased."
-          }
-        }
-      }
-    },
-    "La photo de profil et l'étage de votre logement se règlent sur le site." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your profile photo and your home's floor are set on the website."
           }
         }
       }
@@ -13116,6 +13156,26 @@
         }
       }
     },
+    "Photo de profil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile photo"
+          }
+        }
+      }
+    },
+    "Photo de profil mise à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile photo updated"
+          }
+        }
+      }
+    },
     "Photo indisponible" : {
       "localizations" : {
         "en" : {
@@ -16932,6 +16992,16 @@
         }
       }
     },
+    "Toute personne qui a un compte dans la résidence peut voir cette photo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone with an account in the residence can see this photo."
+          }
+        }
+      }
+    },
     "Toutes" : {
       "localizations" : {
         "en" : {
@@ -17418,6 +17488,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "User updated."
+          }
+        }
+      }
+    },
+    "Utilisateur sans photo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User without a photo"
           }
         }
       }

@@ -158,6 +158,18 @@ extension ServiceAPI: ServiceProfil {
         }
     }
 
+    /// La réponse n'est pas typée : le compte se relit ensuite.
+    func changerPhoto(_ jpeg: Data, dans installation: Installation) async throws {
+        let sortie = try await appeler {
+            try await client(installation.adresse).postUploadsAvatar(body: CorpsPhoto.avatar(jpeg: jpeg))
+        }
+        switch sortie {
+        case .ok: return
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
+
     private func modifier(_ corps: Components.Schemas.MeUpdate, _ installation: Installation) async throws {
         let sortie = try await appeler {
             try await client(installation.adresse).patchAuthMe(body: .json(corps))

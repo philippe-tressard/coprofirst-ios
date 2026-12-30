@@ -51,7 +51,7 @@ struct Annuaire: Codable, Hashable, Sendable {
         }
 
         var initiales: String {
-            [prenom, nom].compactMap { $0?.first }.map(String.init).joined().uppercased()
+            AvatarPersonne.initiales(prenom, nom)
         }
 
         /// Les numéros d'un contact : le champ en porte parfois plusieurs, séparés par
@@ -106,7 +106,10 @@ extension ServiceAPI: ServiceAnnuaire {
 extension ServiceSimule: ServiceAnnuaire {
     func annuaire(_ installation: Installation) async throws -> Annuaire {
         try await Task.sleep(for: .milliseconds(400))
-        return Apercu.annuaire
+        var annuaire = Apercu.annuaire
+        // La photo envoyée depuis le Profil se voit sur la première fiche du conseil, comme le serveur la sert.
+        if let photoSimulee, !annuaire.cs.membres.isEmpty { annuaire.cs.membres[0].photoUrl = photoSimulee }
+        return annuaire
     }
 }
 #endif

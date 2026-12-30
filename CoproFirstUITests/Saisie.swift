@@ -36,6 +36,15 @@ extension XCUIApplication {
         cible.typeText(texte)
     }
 
+    /// Le geste qui ferme un champ de RECHERCHE : la touche « Rechercher » du clavier, la saisie reste
+    /// (#895) : le retour est cette touche. Ni le glissé ni un toucher ailleurs ne le ferment : au
+    /// pliable ouvert, il couvre les intercalaires.
+    @MainActor
+    func fermerParRechercher(_ champ: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        saisirAuFocus("\n", dans: champ, file: file, line: line)
+        XCTAssertTrue(keyboards.firstMatch.disparait(), "la touche Rechercher ferme le clavier", file: file, line: line)
+    }
+
     @MainActor
     private static func aLeFocus(_ champ: XCUIElement) -> Bool {
         NSPredicate(format: Attente.focus).evaluate(with: champ)

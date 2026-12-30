@@ -60,10 +60,14 @@ struct BatimentResidence: Codable, Hashable, Sendable, Identifiable {
     let numero: String
 }
 
-/// Ce que l'écran Profil demande à une installation (#14). La photo, les étages et la
-/// démarche « nouvel arrivant » restent au site pour l'instant ; l'écran le dit.
+/// Ce que l'écran Profil demande à une installation (#14). L'étage du logement reste au site ;
+/// l'écran le dit.
 protocol ServiceProfil: Sendable {
     func compte(_ installation: Installation) async throws -> Compte
+    /// POST /uploads/avatar : la photo déjà préparée (`PhotoAEnvoyer`, #893).
+    func changerPhoto(_ jpeg: Data, dans installation: Installation) async throws
+    /// Une image à la place du sélecteur du système : l'API simulée seule en rend une.
+    var photoDEssai: Data? { get }
     /// PATCH /auth/me : l'identité ; `true` si un lien de confirmation est parti.
     func modifierIdentite(_ saisie: SaisieIdentite, ancienne: String, dans installation: Installation) async throws
         -> Bool
@@ -89,6 +93,10 @@ protocol ServiceProfil: Sendable {
     func demanderModification(statut: String?, batiment: Int?, motif: String, dans installation: Installation)
         async throws
     func batiments(_ installation: Installation) async throws -> [BatimentResidence]
+}
+
+extension ServiceProfil {
+    var photoDEssai: Data? { nil }
 }
 
 extension Parcours {

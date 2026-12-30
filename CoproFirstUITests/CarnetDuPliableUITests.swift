@@ -62,6 +62,8 @@ final class CarnetDuPliableUITests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.apparait(), "le clavier")
         LancementCaptures.capturer("duo-clavier")
         XCTAssertEqual(try premier.snapshot().frame.height, avant.height, accuracy: 0.5, "même écart sous le clavier")
+        // Ouvert, il couvre le bas de la colonne (#895) : la touche Rechercher rend les intercalaires.
+        app.fermerParRechercher(champ)
         app.toucher(app.elementAcces("carnet.a-propos"), jusqua: app.elementRetenu("carnet.a-propos"))
     }
 

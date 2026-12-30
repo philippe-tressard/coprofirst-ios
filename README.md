@@ -246,6 +246,8 @@ Pendant la saisie, la résidence dit ce qu'elle en fera, à mesure qu'on écrit
 clair (dans le dossier comme dans une affiche de hall), et le nom affiché d'une
 personne qu'on nomme (le Profil, une fiche de l'annuaire du conseil). Sans réseau, la
 dernière réponse reste et rien n'empêche de saisir.
+La **photo de profil** se change dans Profil (#893) par le sélecteur du système, sans accès à la
+photothèque : un aperçu, puis l'envoi réduit, sans lieu ni date ; la résidence la voit.
 Une suite de l'Historique d'un dossier se corrige — et s'efface, pour
 l'administrateur — depuis son entrée, quand la résidence en sert le droit
 (coprofirst v3.84.0, contrat 1.19.0). Quand le dossier ne suit pas la correction —

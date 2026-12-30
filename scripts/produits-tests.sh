@@ -46,6 +46,7 @@ construire_produits() {
     echo "Build des tests : en échec." >> "$RESUME"
     return 1
   }
+  python3 -I scripts/avertissements_isolation.py "$RESULTATS/build.log" "$RESUME" || return $?
   # Jugé sur le journal du build, pas supposé : un Xcode qui filtrerait quand même le catalogue
   # pour l'appareil du build ferait jouer l'iPad sans ses images (#461). Les filtres d'actool
   # seuls : `--filter-for-swift-os`, de swiftStdLibTool, n'en est pas un.
