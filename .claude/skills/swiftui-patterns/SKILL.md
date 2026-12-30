@@ -344,7 +344,7 @@ seule la CI le dit.
    vérifie l'EFFET. Le clavier couvre PLUS que son cadre : la barre des prédictions est
    au-dessus, et `toucher` la retranche de la zone utile. Un clavier que la barre de
    navigation ne ferme pas reste donc ouvert sans dommage ; un test ne le ferme pas lui-même
-   par un retour (`typeText("…\n")`) pour atteindre le champ suivant (#379). Sur l'iPad, une feuille
+   par un retour (`typeText("…\n")`) pour atteindre le champ suivant (#379). Un champ de RECHERCHE fait exception : quand son clavier couvre ce que l'essai doit toucher, `app.fermerParRechercher(champ)` (le retour, soit la touche Rechercher, le geste de la personne ; au pliable ouvert, ni le glissé ni le titre ne le ferment, #895). Sur l'iPad, une feuille
    s'arrête avant le bas de l'écran : `toucher` borne la partie visible à la liste qui porte l'élément,
    sans quoi le toucher tombait à côté de la feuille et la fermait (#776). Un `tap()` direct partait sur une feuille qui montait encore et ne
    faisait rien, sans erreur (#217). Les `tap()` directs restants sont une dette au
