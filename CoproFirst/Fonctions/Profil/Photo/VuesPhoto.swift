@@ -46,7 +46,7 @@ struct ChoixDePhoto<Libelle: View>: View {
     }
 }
 
-/// La photo et le nom en tête de « Informations personnelles », puis le geste, sur sa propre rangée :
+/// La photo et le nom en tête de « Informations personnelles », puis chaque geste sur sa propre rangée :
 /// deux cibles dans une rangée de liste partiraient d'un seul toucher.
 struct RangeesPhoto: View {
     let compte: Compte
@@ -55,9 +55,13 @@ struct RangeesPhoto: View {
     let lecture: LectureDePhoto
     let choisie: (Data) -> Void
     let illisible: () -> Void
+    /// `nil` : la résidence ne sait pas retirer une photo (`sert(.retraitPhoto)`).
+    let retirer: (() async -> Void)?
     @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var taille
     @ScaledMetric(relativeTo: .headline) private var coteSuivi: CGFloat = 64
+    /// Pendant un retrait, on ne choisit pas : la photo neuve pourrait partir avec l'ancienne.
+    @State private var retraitEnCours = false
 
     var body: some View {
         let disposition =
@@ -71,6 +75,7 @@ struct RangeesPhoto: View {
                     installation: installation, cote: min(coteSuivi, 96))
             }
             .buttonStyle(.borderless)
+            .disabled(retraitEnCours)
             .gesteEnLigne()
             .accessibilityLabel(compte.photo == nil ? TextesPhoto.sansPhoto : TextesPhoto.titre)
             VStack(alignment: .leading, spacing: 4) {
@@ -84,8 +89,39 @@ struct RangeesPhoto: View {
         ChoixDePhoto(essai: essai, lecture: lecture, roue: true, choisie: choisie, illisible: illisible) {
             Text(compte.photo == nil ? TextesPhoto.ajouter : TextesPhoto.changer)
         }
+        .disabled(retraitEnCours)
         .gesteEnLigne()
         .accessibilityIdentifier("profil.photo.choisir")
+        if compte.photo != nil, let retirer {
+            RangeeRetraitDePhoto(enCours: $retraitEnCours, retirer: retirer)
+        }
+    }
+}
+
+/// « Retirer la photo », sans confirmation comme le site : la retirer est aussi simple que l'ajouter.
+private struct RangeeRetraitDePhoto: View {
+    @Binding var enCours: Bool
+    let retirer: () async -> Void
+
+    var body: some View {
+        Button(role: .destructive) {
+            enCours = true
+            Task {
+                await retirer()
+                enCours = false
+            }
+        } label: {
+            HStack {
+                Text(TextesPhoto.retirer)
+                if enCours {
+                    Spacer()
+                    ProgressView().accessibilityLabel(TextesFeuille.enCours)
+                }
+            }
+        }
+        .disabled(enCours)
+        .gesteEnLigne()
+        .accessibilityIdentifier("profil.photo.retirer")
     }
 }
 

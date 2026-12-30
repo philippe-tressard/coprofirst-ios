@@ -185,7 +185,8 @@ struct ProfilView: View {
                     let envoi = EnvoiDePhoto(jpeg: jpeg)
                     (envoiPhoto, dernierEnvoi) = (envoi, envoi)
                 },
-                illisible: { phrase = TextesPhoto.illisible }
+                illisible: { phrase = TextesPhoto.illisible },
+                retirer: ouverte.sert(.retraitPhoto) ? { await retirerPhoto(ouverte) } : nil
             )
             .listRowBackground(palette.surface)
             Group {
@@ -346,6 +347,14 @@ extension ProfilView {
             reussi: { avis.direApresFermeture(TextesPhoto.reussie) }
         )
         .feuilleACrans(pleine: true)
+    }
+
+    private func retirerPhoto(_ ouverte: Installation) async {
+        let service = parcours.serviceProfil
+        let retiree = await avis.agir(avec: service, reussite: TextesPhoto.retiree) {
+            try await $0.retirerPhoto(dans: ouverte)
+        }
+        if retiree { await charger(ouverte) }
     }
 
     private func apresLaPhoto() {

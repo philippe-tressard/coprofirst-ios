@@ -178,6 +178,7 @@ enum LancementSimule {
         simule.ficheAbsente = arguments.contains("-fiche-absente")
         simule.photoChoisieDEssai = arguments.contains("-photo-choisie")
         simule.photoRefusee = arguments.contains("-photo-refusee")
+        simule.photoSimulee = arguments.contains("-photo-presente") ? "/uploads/avatars/essai_photo.jpg" : nil
         simule.delaiPhoto = .milliseconds(argument("-delai-photo", arguments).flatMap(Int.init) ?? 300)
         simule.delaiProfil = .milliseconds(argument("-delai-profil", arguments).flatMap(Int.init) ?? 200)
         if let lecture = argument("-hors-ligne", arguments) {

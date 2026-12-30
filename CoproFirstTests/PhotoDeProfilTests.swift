@@ -113,6 +113,22 @@ private func proprietes(_ jpeg: Data) throws -> [CFString: Any] {
     #expect(try await service.compte(residence).photo == seconde)
 }
 
+@Test func leRetraitSimuleOteLaPhotoEtUnRefusLaGarde() async throws {
+    let service = ServiceSimule(delai: .milliseconds(1))
+    service.delaiPhoto = .milliseconds(1)
+    let residence = ServiceSimule.residence
+    try await service.changerPhoto(Data("a".utf8), dans: residence)
+    let photo = try await service.compte(residence).photo
+
+    service.photoRefusee = true
+    await #expect(throws: ErreurService.self) { try await service.retirerPhoto(dans: residence) }
+    #expect(try await service.compte(residence).photo == photo)
+
+    service.photoRefusee = false
+    try await service.retirerPhoto(dans: residence)
+    #expect(try await service.compte(residence).photo == nil)
+}
+
 @MainActor
 @Test(.timeLimit(.minutes(1))) func seulLeDernierChoixDePhotoAboutit() async throws {
     let lecture = LectureDePhoto()

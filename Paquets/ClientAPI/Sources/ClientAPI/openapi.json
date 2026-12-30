@@ -54075,6 +54075,29 @@
       }
     },
     "/uploads/avatar": {
+      "delete": {
+        "description": "Retire la photo de la personne connectée, et d'elle seule. Sans photo, rien à faire.",
+        "operationId": "delete_uploads_avatar",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirer la photo de profil",
+        "tags": [
+          "uploads"
+        ]
+      },
       "post": {
         "description": "Upload et sauvegarde la photo de profil de l'utilisateur connecté.",
         "operationId": "post_uploads_avatar",

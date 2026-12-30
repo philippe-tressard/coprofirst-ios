@@ -48,4 +48,46 @@ final class ProfilPhotoUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("profil.photo.apercu").disparait())
         XCTAssertEqual(app.elementAcces("profil.photo.choisir").label, "Ajouter une photo")
     }
+
+    /// Un compte qui a déjà sa photo, sur le Profil, la rangée de la photo à l'écran.
+    @MainActor
+    private func ouvrirAvecUnePhoto(_ arguments: [String]) -> XCUIApplication {
+        let app = LancementCaptures.lancer(arguments: ["-compte", "resident", "-photo-presente"] + arguments)
+        app.ouvrirLeProfil()
+        let choisir = app.elementAcces("profil.photo.choisir")
+        XCTAssertTrue(app.amener(choisir), "le geste de la photo")
+        XCTAssertEqual(choisir.label, "Changer la photo")
+        return app
+    }
+
+    @MainActor
+    func testRetirerLaPhotoRendLesInitiales() throws {
+        let app = ouvrirAvecUnePhoto(["-contrat", "4.45.0", "-avis-durable"])
+        let retirer = app.elementAcces("profil.photo.retirer")
+        XCTAssertTrue(app.amener(retirer), "le geste du retrait")
+        LancementCaptures.capturer("photo-6-retirer")
+        app.toucher(retirer)
+        XCTAssertTrue(app.libelleAcces("Photo de profil retirée").apparait())
+        XCTAssertTrue(retirer.disparait(), "plus de photo, plus rien à retirer")
+        XCTAssertEqual(app.elementAcces("profil.photo.choisir").label, "Ajouter une photo")
+        LancementCaptures.capturer("photo-7-retiree")
+    }
+
+    @MainActor
+    func testUnRetraitRefuseDitSaPhraseEtGardeLaPhoto() throws {
+        let app = ouvrirAvecUnePhoto(["-contrat", "4.45.0", "-photo-refusee", "-avis-durable"])
+        let retirer = app.elementAcces("profil.photo.retirer")
+        XCTAssertTrue(app.amener(retirer), "le geste du retrait")
+        app.toucher(retirer)
+        XCTAssertTrue(app.libelleAcces("La photo n'a pas pu être retirée.").apparait(), "la phrase du serveur")
+        XCTAssertEqual(app.elementAcces("profil.photo.choisir").label, "Changer la photo")
+        XCTAssertTrue(retirer.exists)
+    }
+
+    @MainActor
+    func testUneResidencePlusAncienneNOffrePasLeRetrait() throws {
+        let app = ouvrirAvecUnePhoto(["-contrat", "4.44.0"])
+        // Cherchée en défilant : une rangée sous le bord n'existe pas encore, même offerte.
+        XCTAssertFalse(app.amener(app.elementAcces("profil.photo.retirer"), essais: 2), "pas de retrait offert")
+    }
 }

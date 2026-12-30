@@ -170,6 +170,18 @@ extension ServiceAPI: ServiceProfil {
         }
     }
 
+    /// Sans photo, le serveur répond 204 de même.
+    func retirerPhoto(dans installation: Installation) async throws {
+        let sortie = try await appeler {
+            try await client(installation.adresse).deleteUploadsAvatar()
+        }
+        switch sortie {
+        case .noContent: return
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
+        }
+    }
+
     private func modifier(_ corps: Components.Schemas.MeUpdate, _ installation: Installation) async throws {
         let sortie = try await appeler {
             try await client(installation.adresse).patchAuthMe(body: .json(corps))

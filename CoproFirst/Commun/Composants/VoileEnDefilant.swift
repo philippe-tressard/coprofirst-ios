@@ -8,10 +8,11 @@ extension View {
     /// lui-même que sous un titre, et le contenu défilait à nu derrière les boutons. Seulement une
     /// fois la page descendue : au repos, il coupait le haut du grand titre. Rien avant iOS 27, où
     /// le système pose un fondu dans les deux cas. À poser sur l'écran qui montre le défaut, pas partout.
+    /// `actif` : une barre qui ne montre son titre que parfois (`FeuilleDeSaisie`, #900), sans changer l'identité de l'écran.
     @ViewBuilder
-    func voileEnDefilant() -> some View {
+    func voileEnDefilant(actif: Bool = true) -> some View {
         if #available(iOS 27.0, *) {
-            modifier(VoileEnDefilant())
+            modifier(VoileEnDefilant(actif: actif))
         } else {
             self
         }
@@ -22,6 +23,7 @@ extension View {
 /// modificateur, jamais la liste.
 @available(iOS 27.0, *)
 private struct VoileEnDefilant: ViewModifier {
+    let actif: Bool
     @State private var descendu = false
 
     /// Au-delà d'un frémissement du doigt. En haut, et tiré pour actualiser, la page est à zéro ou moins.
@@ -29,7 +31,7 @@ private struct VoileEnDefilant: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .scrollEdgeEffectStyle(descendu ? .hard : nil, for: .top)
+            .scrollEdgeEffectStyle(actif && descendu ? .hard : nil, for: .top)
             .onScrollGeometryChange(for: Bool.self) { geometrie in
                 geometrie.contentOffset.y + geometrie.contentInsets.top > Self.seuil
             } action: { _, passe in

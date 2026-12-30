@@ -140,12 +140,16 @@ def a_proposer(etat: str, clone: str, porte: str | None, sha: str) -> bool:
     return etat == ROUGE and clone == OK and porte in (None, sha)
 
 
-def a_declarer(etiquette: str, plancher: str, sha: str, greffes: dict | None = None) -> str:
+def a_declarer(etiquette: str, plancher: str, sha: str, greffes: dict | None = None,
+               methodes: dict | None = None) -> str:
     """Ce que coprofirst doit déclarer AVANT l'étiquette, prêt à coller (#354, #789)."""
     if greffes is None:  # lu ici seulement : le passage « Publication constatée » n'en a pas l'usage
         from generateurs.contrat import AU_DESSUS_DU_PLANCHER as greffes
+        from generateurs.contrat import METHODES_AJOUTEES as methodes
+    methodes = methodes or {}
     version = etiquette.lstrip("v").removesuffix(".0")
-    routes = " ; ".join(f"{release} : {', '.join(chemins)}" for release, _, chemins in greffes.values())
+    ajouts = ((release, (*chemins, *methodes.get(porte, ()))) for porte, (release, _, chemins) in greffes.items())
+    routes = " ; ".join(f"{release} : {', '.join(a)}" for release, a in ajouts if a)  # porte seule : rien à greffer
     return (f"→ À déclarer dans {DEPOT}, sur main, AVANT l'étiquette : « contrat figé de {APP} {version} "
             f"au plancher {plancher} » — son entrée dans `EN_CIRCULATION` (étiquette {etiquette}), son "
             f"contrat figé et ses greffes (`--figer-greffes`{' — ' + routes if routes else ''}), puis une "
@@ -208,6 +212,12 @@ def autotest() -> int:
     if not all(m in texte for m in ("coprofirst-ios 1.5 au plancher v4.0.0", "EN_CIRCULATION", "v1.5.0",
                                     "--figer-greffes", "v4.6.0 : /x, /y", "`Annonce`", a)):
         rate.append(f"à déclarer : {texte}")
+    greffee = a_declarer("v1.5.0", "v4.0.0", a, {"p": ("v4.6.0", "quoi", ())}, {"p": ("/x:delete",)})
+    if "v4.6.0 : /x:delete" not in greffee:
+        rate.append(f"à déclarer : une méthode ajoutée se dit ({greffee})")
+    nue = a_declarer("v1.5.0", "v4.0.0", a, {"p": ("v4.7.0", "quoi", ()), "q": ("v4.8.0", "quoi", ("/z",))})
+    if "v4.7.0" in nue or "--figer-greffes` — v4.8.0 : /z)" not in nue:
+        rate.append(f"à déclarer : une porte sans chemin ne s'écrit pas ({nue})")
     if "1.5.1" not in a_declarer("v1.5.1", "v4.0.0", a):
         rate.append("à déclarer : un correctif garde ses trois nombres")
     for r in rate:

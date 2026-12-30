@@ -30,6 +30,12 @@ extension ServiceSimule: ServiceProfil {
         photoSimulee = "/uploads/avatars/\(UUID().uuidString)_photo.jpg"
     }
 
+    func retirerPhoto(dans installation: Installation) async throws {
+        try await Task.sleep(for: delaiPhoto)
+        if photoRefusee { throw ErreurService.refus(.init(phrase: "La photo n'a pas pu être retirée.")) }
+        photoSimulee = nil
+    }
+
     var photoDEssai: Data? {
         photoChoisieDEssai ? PhotoDessinee.jpeg("essai") : nil
     }

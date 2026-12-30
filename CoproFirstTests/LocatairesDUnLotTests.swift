@@ -38,6 +38,18 @@ private func corps(_ serveur: ServeurParMethode, _ route: String) throws -> [Str
         #expect(cas[1].partisPossibles.map(\.nom) == ["Camille EXEMPLE"])
     }
 
+    /// L'ancien s'il peut partir, sinon personne : le nouveau n'est jamais coché d'office.
+    @Test func leNouveauNestJamaisRetenuDOffice() {
+        let avecLot = LocataireDUnLot(ref: "compte:1", nom: "Alix EXEMPLE", lots: ["Cave (lot 2)"])
+        let sansLot = LocataireDUnLot(ref: "compte:2", nom: "Sacha EXEMPLE")
+        func retenu(_ ancien: LocataireDUnLot, _ nouveau: LocataireDUnLot) -> String? {
+            SecondLocataire(ancien: ancien, nouveau: nouveau, hypothese: "a_confirmer", lots: []).partiRetenu
+        }
+        #expect(retenu(avecLot, sansLot) == "compte:1")
+        #expect(retenu(sansLot, avecLot) == nil)
+        #expect(retenu(sansLot, sansLot) == nil)
+    }
+
     @Test func leLieuDitQuiAConfirme() throws {
         let cas = try FixturesLocatairesDUnLot.secondsLus()
         #expect(TextesLocatairesDUnLot.lieu(cas[0]).hasPrefix("Logement 12 (lot 12)"))

@@ -23,6 +23,27 @@ private final class TransportDuCorps: ClientTransport, @unchecked Sendable {
     }
 }
 
+private final class TransportDuRetrait: ClientTransport, @unchecked Sendable {
+    private(set) var demande = ""
+
+    func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws
+        -> (HTTPResponse, HTTPBody?) {
+        demande = "\(request.method.rawValue) \(baseURL.path)\(request.path ?? "")"
+        return (HTTPResponse(status: .noContent), nil)
+    }
+}
+
+/// La méthode greffée au-dessus du plancher (#893) part bien, et son 204 se lit.
+@Test func leRetraitDeLaPhotoPartEnDelete() async throws {
+    let transport = TransportDuRetrait()
+    let client = ClientCoproFirst.client(
+        installation: URL(string: "https://demo.coprofirst.fr")!, transport: transport)
+
+    _ = try await client.deleteUploadsAvatar().noContent
+
+    #expect(transport.demande == "DELETE /api/uploads/avatar")
+}
+
 @Test func laPhotoPartEnUnePartieNommeeSansNomPersonnel() async throws {
     let transport = TransportDuCorps()
     let client = ClientCoproFirst.client(
