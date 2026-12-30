@@ -21,8 +21,9 @@ protocol ServiceComptesCS: Sendable {
         _ id: Int, valider: Bool, lotsDuNom: [Int]?, dans installation: Installation
     ) async throws -> PhraseAvis?
     /// POST /admin/utilisateurs/{id}/accueil-arrivant : bienvenue, consignes, demandes
-    /// au syndic et au conseil, pour un résident qui emménage.
-    func accueillir(_ id: Int, _ accueil: AccueilArrivant, dans installation: Installation) async throws
+    /// au syndic et au conseil, pour un résident qui emménage. Rend le `groupe` servi (`TextesAuGroupe.annonce`) ;
+    /// `nil` d'une installation qui ne partage pas l'accueil sur le groupe.
+    func accueillir(_ id: Int, _ accueil: AccueilArrivant, dans installation: Installation) async throws -> String?
     /// POST /admin/commandes-acces/{id}/traiter — accepter (avec les codes remis, s'il y
     /// en a : le serveur les pose sur le lot commandé) ou refuser.
     func traiterCommande(_ id: Int, accepter codes: [String]?, dans installation: Installation) async throws
@@ -88,4 +89,11 @@ extension PhraseAvis {
 struct AccueilArrivant: Hashable, Sendable {
     var batiment = ""
     var ancienResident = ""
+    /// `partager_whatsapp`, cochée d'avance ; ne part qu'à une installation qui le sert (`.accueilAuGroupe`).
+    var auGroupe = true
+}
+
+/// Ce que l'accueil répond du message au groupe (contrat 4.44.0, coprofirst#4342), relu du corps servi.
+struct GroupeServi: Decodable {
+    var groupe: String?
 }

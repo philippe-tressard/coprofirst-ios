@@ -61,7 +61,7 @@ struct LotsStandard: View {
                                     withAnimation(.snappy(duration: 0.2)) { choisi = lot.id }
                                 }
                                 .accessibilityIdentifier("acces.lot.\(lot.id)")
-                                .id(lot.id as Int?)
+                                .repereDePastille(lot.id as Int?)
                             }
                         }
                     }

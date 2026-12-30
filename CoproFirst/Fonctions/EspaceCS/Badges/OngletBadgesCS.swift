@@ -107,13 +107,13 @@ private struct FiltreTypes: View {
             RangeeDePastilles(retenue: type, debord: Mise.marge) {
                 HStack(spacing: 8) {
                     Pastille(libelle: TextesBadgesCS.tous, retenue: type == nil) { type = nil }
-                        .id(nil as TypeAcces?)
+                        .repereDePastille(nil as TypeAcces?)
                     ForEach(TypeAcces.allCases) { option in
                         Pastille(libelle: option.libelle, retenue: type == option) {
                             withAnimation(.snappy(duration: 0.2)) { type = type == option ? nil : option }
                         }
                         .accessibilityIdentifier("cs.badges.type.\(option.rawValue)")
-                        .id(option as TypeAcces?)
+                        .repereDePastille(option as TypeAcces?)
                     }
                 }
                 .padding(.vertical, 2)

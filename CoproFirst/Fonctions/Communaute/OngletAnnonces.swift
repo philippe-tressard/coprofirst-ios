@@ -91,12 +91,12 @@ struct OngletAnnonces: View {
                     Pastille(libelle: Langue.texte("Tous"), retenue: type == nil) {
                         withAnimation(.snappy) { type = nil }
                     }
-                    .id(nil as String?)
+                    .repereDePastille(nil as String?)
                     ForEach(RegleCommunaute.typesAnnonce, id: \.code) { genre in
                         Pastille(libelle: genre.libelle, retenue: type == genre.code) {
                             withAnimation(.snappy) { type = genre.code }
                         }
-                        .id(genre.code as String?)
+                        .repereDePastille(genre.code as String?)
                     }
                 }
                 .padding(.vertical, 4)

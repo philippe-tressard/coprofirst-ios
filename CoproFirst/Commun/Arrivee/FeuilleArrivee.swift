@@ -31,7 +31,9 @@ struct FeuilleArrivee: View {
     var body: some View {
         FeuilleDeSaisie(titre: parLeConseil ? TextesArrivee.titreFiche : TextesArrivee.titre, erreur: erreur) {
             if questions.emmenage {
-                question(TextesArrivee.emmenage(parLeConseil: parLeConseil), $saisie.emmenage, "emmenage")
+                question(
+                    TextesArrivee.emmenage(parLeConseil: parLeConseil), $saisie.emmenage, "emmenage",
+                    aide: parLeConseil ? nil : TextesArrivee.emmenageAide)
             }
             if questions.achat {
                 question(TextesArrivee.achat(parLeConseil: parLeConseil), $saisie.achat, "achat")
@@ -96,8 +98,14 @@ struct FeuilleArrivee: View {
         }
     }
 
-    private func question(_ libelle: String, _ reponse: Binding<Bool?>, _ nom: String) -> some View {
-        Section { QuestionOuiNon(libelle: libelle, reponse: reponse, identifiant: "arrivee.\(nom)") }
+    private func question(
+        _ libelle: String, _ reponse: Binding<Bool?>, _ nom: String, aide: String? = nil
+    ) -> some View {
+        Section {
+            QuestionOuiNon(libelle: libelle, reponse: reponse, identifiant: "arrivee.\(nom)")
+        } footer: {
+            if let aide { Text(aide) }
+        }
     }
 
     /// Le libellé reste au-dessus de la saisie : une indication seule disparaît à la première lettre.

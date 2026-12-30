@@ -7,7 +7,14 @@ enum TextesArrivee {
     // Les questions.
     static var titre: String { Langue.texte("Votre arrivée ou votre achat") }
     static func emmenage(parLeConseil: Bool) -> String {
-        parLeConseil ? Langue.texte("A-t-elle emménagé récemment ?") : Langue.texte("Venez-vous d’emménager ?")
+        parLeConseil
+            ? Langue.texte("A-t-elle emménagé récemment ?") : Langue.texte("Emménagez-vous dans la résidence ?")
+    }
+    /// Sous la question, à la personne elle-même : « Oui » n'est pas « créer seulement son compte ».
+    static var emmenageAide: String {
+        Langue.texte("""
+            « Oui » si vous arrivez ou venez d’arriver. « Non » si vous y habitez déjà et créez seulement votre compte.
+            """)
     }
     static func achat(parLeConseil: Bool) -> String {
         parLeConseil ? Langue.texte("A-t-elle acheté récemment ?") : Langue.texte("Avez-vous acheté récemment ?")

@@ -66,12 +66,21 @@ enum FixturesComptesCS {
          "annonce": {"ton": "warning", "texte": "Compte activé. ⚠️ Aucun lot trouvé dans l'import."}}
         """#
 
+    /// L'accueil d'un arrivant dont le message part au groupe.
+    static let accueil = #"""
+        {"ok": true, "notifications_envoyees": 3, "email_syndic": true, "annonce_publiee": true,
+         "consignes_transmises": true, "groupe": "programme"}
+        """#
+
+    static let auDessus = AuDessusDuPlancher(schema: "AccueilArrivantResultat", champs: ["groupe"], contrat: "4.44.0")
+
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [
         Reponse(nom: "comptes", schema: "UserRead", json: comptes),
         Reponse(nom: "commandes", schema: "CommandeAccesEnAttente", json: commandes),
         Reponse(nom: "validation", schema: "CompteTraiteResult", json: validation),
         Reponse(nom: "validationSansLot", schema: "CompteTraiteResult", json: validationSansLot),
+        Reponse(nom: "accueil", schema: "AccueilArrivantResultat", json: accueil),
     ]
 
     // MARK: - Lues comme le client généré les lit, branchées comme le service réel

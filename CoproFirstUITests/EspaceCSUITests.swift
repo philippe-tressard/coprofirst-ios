@@ -118,6 +118,20 @@ final class EspaceCSUITests: XCTestCase {
         LancementCaptures.capturer("cs-3-departs")
     }
 
+    /// (#892) L'accueil partage sur le groupe, case cochée d'avance, sur une résidence qui le sert.
+    @MainActor
+    func testLAccueilProposeLeGroupeCocheDAvance() throws {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.44.0"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
+        app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
+        XCTAssertTrue(nouvelArrivant.attendre("value == '1'"), "« J'emménage » coche la case")
+        let groupe = app.elementAcces("cs.validation.groupe")
+        XCTAssertTrue(app.amener(groupe, essais: 20))
+        XCTAssertEqual(groupe.value as? String, "1", "cochée d'avance")
+        LancementCaptures.capturer("cs-2b-accueil-au-groupe")
+    }
+
     /// (#887) Deux locataires sur un même lot : « Même foyer », puis le départ de l'un des deux.
     @MainActor
     func testLeConseilDitSiDeuxLocatairesSontDUnMemeFoyer() throws {

@@ -462,6 +462,8 @@ par l'éditeur devient l'exception des dossiers « Bug », dans les mots de la f
 « Dossiers » (« Affaires » jusqu'au plancher v3.155.0, #667) est celle de la fiche Play
 (coprofirst-android#318), à l'identique : la fiche Play la reprend aussi.
 
+**À accepter par Philippe** : la phrase sur les statistiques de visite a changé avec « Non, anonyme » (#871) ; rien n'est saisi dans App Store Connect.
+
 <!-- description -->
 ```text
 CoproFirst est l'application de votre résidence. Elle se connecte au site de votre copropriété, installé par elle ou hébergé pour elle, et montre à chacun ce qui le concerne, et rien de plus.
@@ -480,7 +482,7 @@ Pour entrer : saisissez l'adresse de votre résidence, scannez le QR code de vot
 
 CoproFirst est un logiciel libre (AGPL-3.0), sans compte chez l'éditeur : vos données sont gardées par votre résidence.
 
-Confidentialité. CoproFirst se connecte au site de votre résidence, dont vous saisissez l'adresse ou scannez le QR code. Ce que vous lisez et écrivez est gardé par votre résidence. Une exception, coupée par défaut : si votre résidence l'active, un dossier « Bug » et vos réponses sont aussi transmis à l'éditeur, sans votre nom, pour corriger le défaut. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; vous pouvez le refuser dans votre profil. Les notifications se lisent dans l'application, sous la cloche. Si vous l'acceptez, une actualité que votre résidence marque urgente s'affiche aussi sur l'écran de votre appareil, avec le début de son texte, que l'appareil lit auprès de votre résidence : Apple n'en reçoit qu'une phrase générale.
+Confidentialité. CoproFirst se connecte au site de votre résidence, dont vous saisissez l'adresse ou scannez le QR code. Ce que vous lisez et écrivez est gardé par votre résidence. Une exception, coupée par défaut : si votre résidence l'active, un dossier « Bug » et vos réponses sont aussi transmis à l'éditeur, sans votre nom, pour corriger le défaut. Aucune publicité, aucun traceur. Comme sur son site, votre résidence compte les pages consultées pour ses statistiques de fréquentation ; elles ne sont rattachées à votre compte qu'avec votre accord, et « Non, anonyme » les compte sans votre nom. Les notifications se lisent dans l'application, sous la cloche. Si vous l'acceptez, une actualité que votre résidence marque urgente s'affiche aussi sur l'écran de votre appareil, avec le début de son texte, que l'appareil lit auprès de votre résidence : Apple n'en reçoit qu'une phrase générale.
 ```
 <!-- /description -->
 

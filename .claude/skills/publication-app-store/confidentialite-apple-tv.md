@@ -50,6 +50,8 @@ d'adresse : App Store Connect demande le texte lui-même. Il dit ce que fait `Co
 (coprofirst-site#189). « Aucune mesure d'audience pour l'éditeur » : la résidence compte les
 écrans vus, l'éditeur rien.
 
+**À accepter par Philippe** : la phrase sur les statistiques de visite a changé avec « Non, anonyme » (#871) ; rien n'est saisi dans App Store Connect.
+
 ```text
 CoproFirst sur Apple TV — politique de confidentialité
 
@@ -59,7 +61,7 @@ Appairage. La TV affiche un code de huit lettres, valable dix minutes, que vous 
 
 Ce que la TV garde. L'adresse de la résidence et le jeton d'appairage, dans le Trousseau de l'Apple TV, sans synchronisation iCloud. Ce qu'elle affiche est lu en mémoire seulement et n'est pas conservé.
 
-Statistiques de visite. Comme l'application iPhone et le site, la résidence compte les écrans vus sur la TV (le fil, et la seule classe d'appareil « Apple TV », jamais un identifiant de l'appareil), rattachés au compte appairé, pour ses propres statistiques. Si vous avez refusé la collecte de statistiques de navigation (Profil > Vos droits (RGPD) sur l'iPhone), les écrans vus sur la TV ne sont pas comptés non plus.
+Statistiques de visite. Comme l'application iPhone et le site, la résidence compte les écrans vus sur la TV (le fil, et la seule classe d'appareil « Apple TV », jamais un identifiant de l'appareil), pour ses propres statistiques. Ils ne sont rattachés au compte appairé qu'avec votre accord : « Non, anonyme » (Profil > Vos droits (RGPD) sur l'iPhone) les compte sans votre nom.
 
 Ce que la TV ne fait pas : aucun suivi, aucune publicité, aucune mesure d'audience pour l'éditeur, aucun achat intégré, aucune notification, aucune bibliothèque de mesure ni de rapport de plantage. Les QR codes affichés sont dessinés sur l'appareil ; ils ne contiennent que l'adresse d'une page de la résidence, qui demande une connexion.
 

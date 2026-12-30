@@ -40,15 +40,23 @@ extension ServiceAPI: ServiceComptesCS {
         }
     }
 
-    func accueillir(_ id: Int, _ accueil: AccueilArrivant, dans installation: Installation) async throws {
+    func accueillir(
+        _ id: Int, _ accueil: AccueilArrivant, dans installation: Installation
+    ) async throws -> String? {
         let corps = Components.Schemas.AccueilArrivantBody(
             ancienResident: accueil.ancienResident.nulSiVide, batiment: accueil.batiment.nulSiVide)
-        let sortie = try await appeler {
-            try await client(installation.adresse).postAdminUtilisateursUserIdAccueilArrivant(
-                path: .init(userId: id), body: .json(corps))
+        // Une installation plus ancienne l'ignorerait, et la case ne s'y montre pas : rien ne part au groupe.
+        let ajouts = installation.sert(.accueilAuGroupe) ? ["partager_whatsapp": accueil.auGroupe] : [:]
+        let servie = try await CorpsServi.garder {
+            try await CorpsEnvoye.completer(avec: ajouts) {
+                try await appeler {
+                    try await client(installation.adresse).postAdminUtilisateursUserIdAccueilArrivant(
+                        path: .init(userId: id), body: .json(corps))
+                }
+            }
         }
-        switch sortie {
-        case .ok: return
+        switch servie.sortie {
+        case .ok: return Relecture.auDessusDuPlancher(GroupeServi.self, corps: servie.corps)?.groupe
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }

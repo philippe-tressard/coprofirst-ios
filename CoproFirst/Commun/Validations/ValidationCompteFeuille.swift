@@ -15,6 +15,8 @@ struct ValidationCompteFeuille: View {
     ) async throws -> PhraseAvis?
 
     let compte: CompteEnAttente
+    /// La résidence partage l'accueil sur le groupe (`.accueilAuGroupe`) : la case se montre.
+    let auGroupeOffert: Bool
     let valider: Validation
     let fait: (PhraseAvis?) -> Void
     /// `nil` : la résidence ne sert pas la déclaration, ou ce profil n'a pas de question.
@@ -30,10 +32,11 @@ struct ValidationCompteFeuille: View {
 
     init(
         compte: CompteEnAttente, arrivee: ArriveeDuCompte? = nil, lotsDuNom: LotsDuNomDuCompte? = nil,
-        valider: @escaping Validation,
+        auGroupeOffert: Bool = false, valider: @escaping Validation,
         fait: @escaping (PhraseAvis?) -> Void
     ) {
         self.compte = compte
+        self.auGroupeOffert = auGroupeOffert
         self.valider = valider
         self.fait = fait
         _arrivee = State(initialValue: arrivee)
@@ -65,6 +68,9 @@ struct ValidationCompteFeuille: View {
                     }
                 }
                 .transition(.opacity)
+                if auGroupeOffert {
+                    BienvenueAuGroupe(coche: $accueil.auGroupe, identifiant: "cs.validation.groupe")
+                }
             }
             if let arrivee {
                 Section(TextesArrivee.titreFiche) { ReponsesDuCompte(arrivee: arrivee) }

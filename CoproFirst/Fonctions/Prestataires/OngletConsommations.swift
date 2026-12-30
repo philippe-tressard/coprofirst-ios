@@ -31,7 +31,7 @@ struct OngletConsommations: View {
                             ) {
                                 choisi = compteur.typeCompteur
                             }
-                            .id(compteur.typeCompteur as String?)
+                            .repereDePastille(compteur.typeCompteur as String?)
                         }
                     }
                 }

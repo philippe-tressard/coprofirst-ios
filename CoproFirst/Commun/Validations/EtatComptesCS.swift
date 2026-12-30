@@ -61,12 +61,20 @@ final class EtatComptesCS {
                     texte: TextesArrivee.nonRattaches(ErreurService.depuis(error).phrase), ton: .warning)
             }
         }
-        if let accueil { try await service.accueillir(compte.id, accueil, dans: installation) }
+        var groupe: PhraseAvis?
+        if let accueil {
+            groupe = TextesAuGroupe.annonce(try await service.accueillir(compte.id, accueil, dans: installation))
+        }
         guard accueil != nil || lots != nil else { return annonce }
-        let phrases = [annonce?.texte, lots?.texte, accueil == nil ? nil : TextesComptesCS.accueilEnvoye]
+        let phrases = [
+            annonce?.texte, lots?.texte, accueil == nil ? nil : TextesComptesCS.accueilEnvoye, groupe?.texte,
+        ]
+        var ton = annonce?.ton ?? .success
+        // Un message qui n'est pas parti au groupe ne se fête pas.
+        if ton == .success, groupe?.ton == .info { ton = .info }
         return PhraseAvis(
             texte: phrases.compactMap(\.self).joined(separator: " "),
-            ton: lots?.ton == .warning ? .warning : annonce?.ton ?? .success)
+            ton: lots?.ton == .warning ? .warning : ton)
     }
 
     func rejeter(

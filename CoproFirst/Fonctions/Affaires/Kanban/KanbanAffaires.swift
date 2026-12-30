@@ -113,7 +113,7 @@ struct KanbanAffaires: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("\(colonne.libelle), \(etat.cartes(de: colonne).count) dossiers")
                         .accessibilityAddTraits(visible == colonne.id ? .isSelected : [])
-                        .id(colonne.id as String?)
+                        .repereDePastille(colonne.id as String?)
                     }
                 }
                 .padding(.horizontal, Mise.marge)
