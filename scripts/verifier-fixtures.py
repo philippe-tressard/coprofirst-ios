@@ -62,7 +62,7 @@ import tempfile
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 import portee  # noqa: E402  (la liste des dossiers, #341)
-from generateurs.contrat import enumeration_ouverte  # noqa: E402  (le motif de #444)
+from generateurs._enumerations import enumeration_ouverte  # noqa: E402  (le motif de #444)
 CONTRAT = RACINE / "Paquets" / "ClientAPI" / "Sources" / "ClientAPI" / "openapi.json"
 JSON_BRUT = re.compile(r'static let (\w+) = #"""\n(.*?)\n\s*"""#', re.S)
 DECLAREE = re.compile(r'Reponse\(nom: "(\w+)", schema: "(\w+)", json: (\w+)\)')
