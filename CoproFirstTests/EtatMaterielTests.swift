@@ -83,6 +83,8 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     /// La lecture des fiches actives est LUE, puis retenue : elle arrivera en retard (#932).
     var lecturesRetenues = false
     var garee: Bool { verrou.withLock { attente != nil } }
+    /// La fiche est CRÉÉE, puis sa réponse retenue : une relecture la porte avant elle (#932).
+    var ajoutRetenu = false
     /// Les lectures tombent (le réseau, après un geste qui a abouti).
     var lecturesCoupees = false
 
@@ -119,7 +121,9 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     func historique(de objet: Int, dans installation: Installation) async throws -> [Detention] { [] }
     func ajouter(_ saisie: SaisieObjet, dans installation: Installation) async throws -> ObjetCommun {
         if let refus { throw ErreurService.refus(.init(phrase: refus)) }
-        return try await simule.ajouter(saisie, dans: installation)
+        let cree = try await simule.ajouter(saisie, dans: installation)
+        if ajoutRetenu { await attendre() }
+        return cree
     }
     func corriger(_ objet: Int, _ correction: CorrectionObjet, dans installation: Installation) async throws
         -> ObjetCommun {
@@ -218,6 +222,39 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     // Rien de changé : rien ne part.
     try await etat.corriger(try #require(etat.objets?.first), saisie, par: porte)
     #expect(etat.aboutis == 1)
+    // Le réseau tombé avec l'envoi : la relecture tombe aussi, la liste affichée reste.
+    service.refus = "Réseau"
+    service.lecturesCoupees = true
+    saisie.quantite += 1
+    await #expect(throws: ErreurService.self) {
+        try await etat.corriger(try #require(etat.objets?.first), saisie, par: porte)
+    }
+    #expect(etat.objets?.isEmpty == false)
+    #expect(etat.erreur == nil)
+}
+
+/// La fiche est créée, sa réponse tarde, et la liste se relit entre-temps : la relecture la porte
+/// déjà. Elle n'y entre pas deux fois — même si la relecture qui suit l'ajout tombe (#932).
+@MainActor
+@Test func uneFicheAjouteePendantUneRelectureNEntrePasDeuxFois() async throws {
+    let service = ServiceLent()
+    let (porte, _) = porte(service)
+    let etat = EtatMateriel()
+    await etat.charger(porte)
+    var saisie = SaisieObjet()
+    saisie.libelle = "Cave commune"
+    saisie.rangement = "Boîte à clés du local vélos, crochet 5"
+    service.ajoutRetenu = true
+    let ajout = Task { try await etat.ajouter(saisie, par: porte) }
+    while !service.garee { await Task.yield() }
+    await etat.charger(porte)
+    #expect(etat.objets?.last?.libelle == "Cave commune", "la relecture la porte déjà")
+    service.lecturesCoupees = true
+    service.lacher()
+    try await ajout.value
+    let ids = try #require(etat.objets).map(\.id)
+    #expect(Set(ids).count == ids.count, "une fiche, une ligne")
+    #expect(etat.ouverte == ids.last)
 }
 
 /// Introuvable (à sa place, ou des mains de quelqu'un), retrouvé, en panne, réparé : l'état que le
@@ -238,6 +275,7 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     #expect(try fiche(2).gestesDeLaPlace.contains(.retrouve))
 
     #expect(await etat.agir(.perdre(objet: 1, sortie: nil), par: porte))
+    #expect(avis.texte == TextesMateriel.annoncePerdu("C-01"))
     #expect(try fiche(1).etat == EtatObjet.introuvable.rawValue)
     #expect(await etat.agir(.retrouver(objet: 1), par: porte))
     #expect(avis.texte == TextesMateriel.annonceRetrouve("C-01"))

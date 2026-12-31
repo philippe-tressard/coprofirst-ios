@@ -107,7 +107,8 @@ final class EtatMateriel {
         let cree = try await relueAuRefus(porte) {
             try await porte.service.ajouter(saisie, dans: porte.installation)
         }
-        objets = (objets ?? []) + [cree]
+        // Une relecture passée pendant l'envoi la porte peut-être déjà : elle n'entre pas deux fois.
+        objets = (objets ?? []).filter { $0.id != cree.id } + [cree]
         changements += 1
         ouverte = cree.id
         ficheNeuve = SaisieObjet(nature: saisie.nature, rangement: saisie.rangementPropre)
