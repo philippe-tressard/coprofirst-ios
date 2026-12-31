@@ -2545,6 +2545,16 @@
         }
       }
     },
+    "Aucun bail ne correspond à cette recherche." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lease matches this search."
+          }
+        }
+      }
+    },
     "Aucun bail terminé." : {
       "localizations" : {
         "en" : {
@@ -3705,12 +3715,32 @@
         }
       }
     },
+    "Bailleur non renseigné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Landlord not recorded"
+          }
+        }
+      }
+    },
     "Bailleur ou locataire, mais aucun bail enregistré" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Landlord or tenant, but no lease on record"
+          }
+        }
+      }
+    },
+    "Bailleurs : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Landlords: %@"
           }
         }
       }
@@ -10561,6 +10591,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tenant"
+          }
+        }
+      }
+    },
+    "Locataire, bailleur, lot, e-mail, téléphone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenant, landlord, unit, email, phone"
           }
         }
       }

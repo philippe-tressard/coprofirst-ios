@@ -175,6 +175,9 @@ struct Bail: Hashable, Sendable, Identifiable {
     var bienvenuePubliee: Bool?
     /// La personne est entrée depuis deux mois ou plus (`arrivee_ancienne`, contrat 4.4.0, #768) — absent : non.
     var arriveeAncienne = false
+    /// Qui loue (`bailleur_nom_affiche`, contrat 4.46.0, coprofirst#4364, #906), au conseil seul : `""`,
+    /// personne ne le connaît ; `nil`, la résidence ne le dit pas, et l'écran se tait.
+    var bailleurNomServi: String?
 
     /// `bailEnCours`, `front/src/lib/bail.ts`. Un statut que l'app ne connaît pas (#444) reste
     /// avec les baux en cours : il ne sort ni des lots loués ni de la vue par locataire (#450).
