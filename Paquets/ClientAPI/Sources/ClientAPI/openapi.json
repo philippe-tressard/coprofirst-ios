@@ -3981,6 +3981,13 @@
               "null"
             ]
           },
+          "bailleur_nom_affiche": {
+            "title": "Bailleur Nom Affiche",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "cree_le": {
             "format": "date-time",
             "title": "Cree Le",

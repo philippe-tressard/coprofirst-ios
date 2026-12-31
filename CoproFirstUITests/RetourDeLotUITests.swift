@@ -75,7 +75,7 @@ final class RetourDeLotUITests: XCTestCase {
         XCTAssertTrue(
             app.amener(app.elementAcces("onglet.lots"), sous: app.navigationBars.firstMatch),
             "la rangée des onglets, en haut de la page")
-        app.toucher(app.elementAcces("onglet.location"), jusqua: app.elementAcces("bail.commenter.3"))
+        app.toucher(app.elementAcces("onglet.location"), jusqua: app.elementAcces("acces.location.personne.3"))
         XCTAssertFalse(rendus.exists, "aux Archives seulement")
         app.toucher(app.libelleAcces("📁 Archives"), jusqua: rendus)
         app.deplier(rendus)
