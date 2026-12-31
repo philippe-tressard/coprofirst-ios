@@ -34,10 +34,11 @@ enum MiseTV {
     /// Le QR code d'une tuile, puis celui de la lecture : plus gros, lu de plus loin.
     static let codeQR: CGFloat = 80
     static let codeQRAgrandi: CGFloat = 260
-    /// La lecture d'une tuile (#582) : la colonne du QR code à droite du texte, et la hauteur
-    /// d'une photo, qui défile sous le texte.
+    /// La lecture d'une tuile (#582) : la colonne du QR code à droite du texte.
     static let colonneLecture: CGFloat = 340
-    static let photoLue: CGFloat = 620
+    /// La hauteur de ses photos, en rangée sous le texte (#928) : l'extrait d'un dossier et la rangée
+    /// tiennent ensemble à l'écran, deux photos en paysage (4:3) ou trois en portrait côte à côte.
+    static let photoEnRangee: CGFloat = 460
     /// L'en-tête de l'Accueil (#582) se pose À LA HAUTEUR de la barre des menus de tvOS, de part et
     /// d'autre : la grille garde la hauteur qu'elle avait sans barre. Le haut de l'en-tête, depuis
     /// le bord de l'écran (la barre se centre vers 80 points), et la place laissée au nom.
@@ -66,6 +67,8 @@ enum RythmeTV {
     /// le mouvement réduit, une page entière à la fois, toutes les `pageReduite`.
     static let avantDefilement: Duration = .seconds(4)
     static let vitesseDefilement: Double = 30
+    /// Celle de la rangée de photos (#928) : une image se regarde plus vite qu'une ligne ne se lit.
+    static let vitessePhotos: Double = 60
     static let pageReduite: Duration = .seconds(10)
     /// Sans un geste de la télécommande, l'écran revient à l'Accueil, et le carrousel repart.
     static let inactivite: Duration = .seconds(120)

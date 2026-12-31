@@ -11,6 +11,7 @@ import SwiftUI
 /// le Fil du compte en tuiles (#429, #443, `FilSimule`, jeton de portée « tv »), ou un Fil vide.
 /// La résidence sert le contrat du plancher, qui porte la TV du compte (#473). Le Fil se règle : `-fil-sans urgence,annonce…`
 /// (`FilSimule.Manque`), `-fil-plein` (une alerte, trois urgences, six épinglés),
+/// `-photos paysage,portrait,panorama,illisible,attente` (celles du dossier 41 et de l'annonce à la une, #928),
 /// `-ouvrir <tuile>` (une tuile ouverte dès le lancement : `urgence.ticket_ouvert:41`, `epingles`…, #582),
 /// `-onglet alertes|fil|communaute|reglages` (le menu ouvert au lancement, #582),
 /// `-sans-cadence` (la grille immobile, pour la mesurer), `-mouvement-reduit`, `-grand-texte`. `-a-propos` ouvre « À propos » à l'entrée et à
@@ -42,7 +43,7 @@ enum LancementTVSimule {
         let lecture: Result<FilDuHall, ErreurService>
         if etape(arguments) == "fil" {
             let plein = arguments.contains("-fil-plein")
-            lecture = Result { try FilSimule.fil(sans: manques(arguments), plein: plein) }
+            lecture = Result { try FilSimule.fil(sans: manques(arguments), plein: plein, photos: photos(arguments)) }
                 .mapError { _ in ErreurService.inattendue(500) }
         } else {
             lecture = .success(.vide)
@@ -60,6 +61,10 @@ enum LancementTVSimule {
     private static func manques(_ arguments: [String]) -> Set<FilSimule.Manque> {
         let noms = (valeur("-fil-sans", arguments) ?? "").split(separator: ",")
         return Set(noms.compactMap { FilSimule.Manque(rawValue: String($0)) })
+    }
+
+    private static func photos(_ arguments: [String]) -> [FilSimule.Photo]? {
+        valeur("-photos", arguments)?.split(separator: ",").compactMap { FilSimule.Photo(rawValue: String($0)) }
     }
 
     static func theme(_ arguments: [String]) -> ColorScheme? {

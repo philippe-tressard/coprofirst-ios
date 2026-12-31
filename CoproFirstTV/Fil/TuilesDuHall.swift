@@ -38,23 +38,41 @@ struct TuileView: View {
     /// Rouge plein, comme l'urgence du Fil du site : la seule tuile qui garde son QR code (la
     /// maquette retenue, #582) — on l'ouvre souvent depuis son téléphone. Ses photos se comptent,
     /// elles se voient à l'ouverture.
+    ///
+    /// Le texte passe SOUS le QR code, sur toute la largeur (#928) : à côté, il ne tenait plus dans
+    /// une carte du menu Fil, et le dossier y perdait son texte.
     private func urgence(_ element: ElementDuHall) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: MiseTV.joint) {
-                VStack(alignment: .leading, spacing: 8) {
-                    EnTeteDeTuile(libelle: EcranDeHall.urgent, icone: element.nature.icone)
-                    TitreEtTexte(titre: element.titre, detail: element.detail, police: .headline.weight(.bold))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                CodeQRView(adresse: diffusion.adresse(element.lien), cote: MiseTV.codeQR, titre: element.titre)
+        let apercu = ApercuDeTuile.texte(element.detail, evenement: element.evenement)
+        return VStack(alignment: .leading, spacing: 2) {
+            ViewThatFits(in: .vertical) {
+                corpsDUrgence(element, lignesDuTitre: 2, apercu: apercu)
+                // Une carte du menu Fil (250 points) la tient au point près : resserrée.
+                corpsDUrgence(element, lignesDuTitre: 1, apercu: apercu, ecart: 2)
+                corpsDUrgence(element, lignesDuTitre: 2, apercu: nil)
             }
-            Spacer(minLength: 0)
+            .frame(maxHeight: .infinity, alignment: .top)
             if let ligne = element.ligne(debut: element.echeance) {
                 Text(ligne).font(.caption.weight(.semibold)).lineLimit(1)
             }
         }
         .foregroundStyle(palette.surPlein)
         .surfaceDeTuile(palette.dangerPlein)
+    }
+
+    private func corpsDUrgence(
+        _ element: ElementDuHall, lignesDuTitre: Int, apercu: AttributedString?, ecart: CGFloat = 4
+    ) -> some View {
+        VStack(alignment: .leading, spacing: ecart) {
+            HStack(alignment: .top, spacing: MiseTV.joint) {
+                VStack(alignment: .leading, spacing: ecart) {
+                    EnTeteDeTuile(libelle: EcranDeHall.urgent, icone: element.nature.icone)
+                    Text(element.titre).font(.headline.weight(.bold)).lineLimit(lignesDuTitre)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                CodeQRView(adresse: diffusion.adresse(element.lien), cote: MiseTV.codeQR, titre: element.titre)
+            }
+            if let apercu { Text(apercu).font(.callout).opacity(0.85).lineLimit(2) }
+        }
     }
 
     /// Fond doré pâle : les épinglés réunis, chacun avec son texte quand la tuile le tient, son
@@ -91,9 +109,8 @@ struct TuileView: View {
             ForEach(elements) { element in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(element.titre).font(.headline).lineLimit(1)
-                    if details, let detail = element.detail {
-                        Text(TexteDuSite.apercu(detail)).font(.subheadline).foregroundStyle(palette.textMuted)
-                            .lineLimit(2)
+                    if details, let apercu = ApercuDeTuile.texte(element.detail, evenement: element.evenement) {
+                        Text(apercu).font(.subheadline).foregroundStyle(palette.textMuted).lineLimit(2)
                     }
                 }
             }
@@ -196,14 +213,13 @@ struct EnTeteDeTuile: View {
     }
 }
 
-/// Le délai et le lieu servis d'un élément, sur une ligne : « J-2 · Parking ». Une carte du
-/// carrousel porte déjà son délai en tête : le lieu seul.
+/// À la lecture, ce qui est arrivé au dossier, le délai et le lieu servis, sur une ligne :
+/// « Réponse du CS · J-2 · Parking ».
 struct LigneDuLieu: View {
     let element: ElementDuHall
-    var avecEcheance = true
 
     var body: some View {
-        let morceaux = [avecEcheance ? element.echeance : nil, element.lieu].compactMap { $0 }
+        let morceaux = [element.evenement, element.echeance, element.lieu].compactMap { $0 }
         if !morceaux.isEmpty {
             Text(morceaux.joined(separator: Separateur.point)).font(.caption.weight(.semibold)).lineLimit(1)
         }
@@ -227,6 +243,7 @@ extension View {
 struct TitreEtTexte: View {
     let titre: String
     let detail: String?
+    var evenement: String?
     let police: Font
 
     var body: some View {
@@ -247,7 +264,17 @@ struct TitreEtTexte: View {
         }
     }
 
-    private var apercu: String? {
-        detail.map(TexteDuSite.apercu).flatMap { $0.isEmpty ? nil : $0 }
+    private var apercu: AttributedString? { ApercuDeTuile.texte(detail, evenement: evenement) }
+}
+
+/// Le texte d'une tuile, que la vue coupe à deux lignes : pour un dossier, l'événement en tête, en
+/// gras — « **Mise à jour** · La porte du local… » (#928) — il se lit même quand le texte est coupé.
+enum ApercuDeTuile {
+    static func texte(_ detail: String?, evenement: String?) -> AttributedString? {
+        guard let apercu = detail.map(TexteDuSite.apercu), !apercu.isEmpty else { return nil }
+        guard let evenement else { return AttributedString(apercu) }
+        var enTete = AttributedString(evenement)
+        enTete.inlinePresentationIntent = .stronglyEmphasized
+        return enTete + AttributedString(Separateur.point + apercu)
     }
 }

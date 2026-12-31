@@ -152,29 +152,28 @@ petite annonce en cours la plus récente, avec son auteur) ; en bas, le reste du
 (documents compris) en carrousel, qui avance d'une carte toutes les 13 s
 (en fondu avec le mouvement réduit). **À la télécommande** (#582) : chaque tuile dit son titre
 et deux lignes de texte, se soulève sous le focus (le style « carte » de tvOS) et s'ouvre d'un
-clic en plein écran — son texte entier puis ses photos défilent seuls, ↑ ↓ font défiler à la
-main, Lecture/Pause arrête ou reprend, Retour referme ; son QR code est agrandi à côté. Le
-carrousel ne bouge plus tant que le focus y est, et un glissé au bord le fait avancer. Plus
-aucune tuile ne grandit seule. La barre du haut mène de l'Accueil aux menus **Alertes** (toute
-la cloche, lues comprises, en « Aujourd'hui », « Hier » et « Plus anciennes » comme sur l'iPhone ; celle
-qui a le focus se lit à droite), **Fil** (tout le Fil, jour par jour, filtré par rubrique) et
-**Communauté** (tous les sondages ouverts, les idées à soutenir et les petites annonces en
-cours, en trois colonnes — la tête de chacune est à la une de l'Accueil), puis à Réglages ;
-chaque menu compte sa page vue sous le chemin de sa page du site. Deux minutes sans geste —
-parcourir un menu en est un — ramènent à l'Accueil. Chaque élément porte son QR
-code (Core Image, sur l'appareil), qui ouvre sa page dans l'app ou sur le site : à l'ouverture de
-sa tuile, et sur la tuile pour l'urgence seule ; les photos s'y comptent et se voient à l'ouverture. Le registre de
-chaque élément (urgent, épinglé, fil) est servi (`FluxItem.registre`), jamais recomposé ; au-
-delà de trois urgences, les suivantes passent au carrousel. Les lectures sont celles de
-l'iPhone, compilées par la cible (`ElementDuFil(item:)`, `NotificationRecue`, `Idee`,
-`Annonce`, `SondageResume`), composées par `CompositionDuCompte`. En Debug, `-hall fil|fil-vide`
-le montre sans serveur, réglé par `-fil-sans alertes,urgence,epingles,sondage,idee,annonce`,
-`-ouvrir <tuile>` (une tuile ouverte au lancement), `-onglet alertes|fil|communaute|reglages`
-(le menu ouvert au lancement),
-`-sans-cadence` (la grille immobile, pour la mesurer),
-`-mouvement-reduit` et `-grand-texte` (`LancementTVSimule`, `FilSimule` : les jeux de démo de
-l'iPhone). Elle embarque son propre manifeste de confidentialité
-(`CoproFirstTV/PrivacyInfo.xcprivacy` : rien de collecté, aucune API à raison requise),
+clic en plein écran — son texte puis la rangée de ses photos, entières et côte à côte (#928), défilent seuls ; ↑ ↓
+font défiler à la main, ← → passent d'une photo à l'autre, Lecture/Pause arrête ou reprend, Retour referme. Un dossier
+y montre l'extrait de son texte que sert le Fil (`meta.description`, 300 caractères) et l'événement (« Mise à
+jour ») : le texte entier et ses suites se lisent dans l'app, la portée « tv » ne les ouvre pas ; son QR code est agrandi à
+côté. Le carrousel ne bouge plus tant que le focus y est, et un glissé au bord le fait avancer. Plus
+aucune tuile ne grandit seule. La barre du haut mène de l'Accueil aux menus **Alertes** (toute la cloche, lues
+comprises, en « Aujourd'hui », « Hier » et « Plus anciennes » comme sur l'iPhone ; celle qui a le focus se lit à
+droite), **Fil** (tout le Fil, jour par jour, filtré par rubrique) et **Communauté** (tous les sondages ouverts, les
+idées à soutenir et les petites annonces en cours, en trois colonnes — la tête de chacune est à la une de l'Accueil),
+puis à Réglages ; chaque menu compte sa page vue sous le chemin de sa page du site. Deux minutes sans geste —
+parcourir un menu en est un — ramènent à l'Accueil. Chaque élément porte son QR code (Core Image, sur l'appareil), qui
+ouvre sa page dans l'app ou sur le site : à l'ouverture de sa tuile, et sur la tuile pour l'urgence seule ; les photos
+s'y comptent et se voient à l'ouverture. Le registre de chaque élément (urgent, épinglé, fil) est servi
+(`FluxItem.registre`), jamais recomposé ; au-delà de trois urgences, les suivantes passent au carrousel. Les lectures
+sont celles de l'iPhone, compilées par la cible (`ElementDuFil(item:)`, `NotificationRecue`, `Idee`,
+`Annonce`, `SondageResume`), composées par `CompositionDuCompte`. En Debug, `-hall fil|fil-vide` le montre sans
+serveur, réglé par `-fil-sans alertes,urgence,epingles,sondage,idee,annonce`,
+`-photos paysage,portrait,panorama,illisible,attente` (celles du dossier urgent et de l'annonce), `-ouvrir <tuile>` (une tuile ouverte au
+lancement), `-onglet alertes|fil|communaute|reglages` (le menu ouvert au lancement), `-sans-cadence` (la grille
+immobile, pour la mesurer), `-mouvement-reduit` et `-grand-texte` (`LancementTVSimule`, `FilSimule` : les jeux de démo
+de l'iPhone). Elle embarque son propre manifeste de confidentialité (`CoproFirstTV/PrivacyInfo.xcprivacy` : rien de
+collecté, aucune API à raison requise),
 jugé sur le code qu'elle compile, comme celui de l'Apple Watch
 (`scripts/confidentialite_cibles.py`). Elle compile les
 fichiers de l'app que `project.yml` nomme — la charte, le texte du site, l'entrée

@@ -75,8 +75,48 @@ final class TelecommandeUITests: XCTestCase {
         XCTAssertTrue(focalisee(app, "urgence.ticket_ouvert:41"))
     }
 
-    /// Lecture/Pause arrête le défilement, et l'état le dit — sur l'urgence, que ses photos
-    /// rendent plus haute que l'écran (des épinglés courts tiennent sans défiler : « Tout est lu »).
+    /// → passe d'une photo à l'autre (#928) : la rangée tient dans la tuile ouverte, à droite des
+    /// premières vient la suivante, et la lecture se met en pause. ← revient.
+    @MainActor
+    func testLeGlisseDeCotePasseLesPhotos() {
+        let app = lancer([
+            "-ouvrir", "urgence.ticket_ouvert:41", "-photos", "paysage,portrait,paysage,portrait,paysage",
+        ])
+        let photos = element(app, "hall.lecture.photos")
+        XCTAssertTrue(photos.apparait())
+        XCTAssertEqual(photos.label, "5 photos")
+        // En pause d'abord : la rangée ne bouge plus que sous la télécommande.
+        XCUIRemote.shared.press(.playPause)
+        let etat = element(app, "hall.lecture.etat")
+        XCTAssertTrue(etat.attendre("label CONTAINS 'En pause'"), etat.label)
+        // Le premier glissé amène la rangée à l'écran si le texte la tenait plus bas.
+        var glisses = 0
+        while glisses < 3, !photos.attendre("value BEGINSWITH 'Photos 2'", pendant: Attente.sonde) {
+            XCUIRemote.shared.press(.right)
+            glisses += 1
+        }
+        XCTAssertTrue(photos.attendre("value BEGINSWITH 'Photos 2'"), "\(String(describing: photos.value))")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(photos.frame), "\(photos.frame) : la rangée est entière")
+        XCUIRemote.shared.press(.left)
+        XCTAssertTrue(photos.attendre("value BEGINSWITH 'Photos 1'"), "\(String(describing: photos.value))")
+    }
+
+    /// Un dossier dit son texte, pas seulement l'événement (#928) : sur sa tuile, puis à la lecture.
+    @MainActor
+    func testUnDossierMontreSonDescriptif() {
+        let app = lancer(["-ouvrir", "urgence.ticket_ouvert:41"])
+        XCTAssertTrue(element(app, "hall.lecture").apparait())
+        for texte in ["De l'eau coule du plafond", "Nouveau ticket"] {
+            let ligne = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", texte))
+            XCTAssertTrue(ligne.firstMatch.apparait(), texte)
+        }
+        XCUIRemote.shared.press(.menu)
+        let tuile = element(app, "hall.tuile.urgence.ticket_ouvert:41")
+        XCTAssertTrue(tuile.attendre("label CONTAINS 'De l’eau' OR label CONTAINS \"De l'eau\""), tuile.label)
+    }
+
+    /// Lecture/Pause arrête le défilement, et l'état le dit — sur l'urgence, dont les quatre photos
+    /// ne tiennent pas en largeur (des épinglés courts tiennent sans défiler : « Tout est lu »).
     @MainActor
     func testLecturePauseArreteLeDefilement() {
         let app = lancer(["-ouvrir", "urgence.ticket_ouvert:41"])

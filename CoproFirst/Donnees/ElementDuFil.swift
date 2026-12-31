@@ -14,7 +14,8 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     let type: String
     let date: Date
     let titre: String
-    let detail: String?
+    /// Le détail servi : le texte de la rubrique, ou le libellé de l'événement pour un dossier.
+    var detail: String?
     let badges: [String]
     let meConcerne: Bool
     /// Ce qu'ouvre un toucher sur la carte.
@@ -52,6 +53,9 @@ struct ElementDuFil: Identifiable, Hashable, Sendable {
     /// Le dossier est en stand-by jusqu'à ce jour, SERVI (`meta.affaire.stand_by_reprise`, #879) ; `nil`
     /// hors dossier, hors d'une pause, ou non servi.
     var standByReprise: String?
+    /// L'extrait du texte d'un DOSSIER, SERVI en texte brut (`meta.description`, #928) ; `nil` pour
+    /// une autre rubrique, sans texte, ou illisible. L'Apple TV le montre ; l'iPhone ouvre la fiche.
+    var descriptif: String?
 
     var nature: NatureDuFil { NaturesDuFil.parType[type] ?? .inconnue }
 
@@ -93,6 +97,8 @@ extension ElementDuFil {
             statut: affaire?.statut?.valeur, suivi: affaire?.suiviActualite?.valeur)
         standByReprise = affaire?.standByReprise?.valeur
         pieces = meta?.pieces ?? .aucune
+        let texte = meta?.description?.valeur?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        descriptif = CibleDuFil.typesDossier.contains(type) && !texte.isEmpty ? texte : nil
     }
 }
 

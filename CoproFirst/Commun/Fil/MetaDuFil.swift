@@ -15,6 +15,11 @@ struct MetaDuFil: Decodable {
     /// carte signale (`VignettePieces`) et que le résumé montre (`PiecesJointesView`).
     let photosUrls: [String]?
     let fichiersUrls: [String]?
+    /// Le texte d'un dossier, en extrait : du texte brut, sans balise, coupé au mot par le serveur
+    /// (`strip_html`, 300 caractères) — sa carte ne porte dans `detail` que le libellé de
+    /// l'événement (#928). Illisible, il n'emporte pas le reste. D'autres rubriques servent cette
+    /// clé (un contrat, un diagnostic) : `ElementDuFil.poser` ne la garde que pour un dossier.
+    let description: Tolere<String>?
 
     var pieces: PiecesJointes { PiecesJointes(urls: (photosUrls ?? []) + (fichiersUrls ?? [])) }
 
