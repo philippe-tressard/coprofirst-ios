@@ -32,5 +32,12 @@ enum OngletsEspaceCS {
         "baux": OngletBauxCS.self,
 
         "plan-lots": OngletPlanLots.self,
+
+        "materiel": OngletMateriel.self,
     ]
+
+    /// Les onglets servis au-dessus du plancher : la barre ne les offre qu'à une installation qui
+    /// sert leur porte (`PageAOnglets.servis`). Une porte se retire d'ici quand le plancher l'atteint
+    /// (la génération s'arrête, `AU_DESSUS_DU_PLANCHER`).
+    static let portes: [String: VersionContrat] = ["materiel": .materielEtCles]
 }

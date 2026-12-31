@@ -10928,6 +10928,114 @@
         "title": "DerogationEntree",
         "type": "object"
       },
+      "DetentionRead": {
+        "properties": {
+          "courriel": {
+            "title": "Courriel",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "en_retard": {
+            "default": false,
+            "title": "En Retard",
+            "type": "boolean"
+          },
+          "fonction": {
+            "title": "Fonction",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "genre": {
+            "anyOf": [
+              {
+                "enum": [
+                  "compte",
+                  "prestataire",
+                  "exterieur",
+                  "inconnu"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Genre"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "moi": {
+            "default": false,
+            "title": "Moi",
+            "type": "boolean"
+          },
+          "nom": {
+            "title": "Nom",
+            "type": "string"
+          },
+          "perdu": {
+            "default": false,
+            "title": "Perdu",
+            "type": "boolean"
+          },
+          "pris_le": {
+            "format": "date-time",
+            "title": "Pris Le",
+            "type": "string"
+          },
+          "rendu_le": {
+            "format": "date-time",
+            "title": "Rendu Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rendu_par_nom": {
+            "title": "Rendu Par Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retour_prevu": {
+            "format": "date",
+            "title": "Retour Prevu",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "saisi_par_nom": {
+            "title": "Saisi Par Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "telephone": {
+            "title": "Telephone",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "genre",
+          "nom",
+          "pris_le"
+        ],
+        "title": "DetentionRead",
+        "type": "object"
+      },
       "DeuxLocataires": {
         "description": "Les deux `ref` que la liste a servies.",
         "properties": {
@@ -18815,6 +18923,147 @@
         "title": "ObjetCreate",
         "type": "object"
       },
+      "ObjetCree": {
+        "properties": {
+          "libelle": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle",
+            "type": "string"
+          },
+          "nature": {
+            "enum": [
+              "cle",
+              "materiel"
+            ],
+            "title": "Nature",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 1000,
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "perimetre_cible": {
+            "items": {
+              "maxLength": 100000,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Perimetre Cible",
+            "type": "array"
+          },
+          "photos": {
+            "items": {
+              "maxLength": 100000,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Photos",
+            "type": "array"
+          },
+          "quantite": {
+            "default": 1,
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Quantite",
+            "type": "integer"
+          },
+          "rangement": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Rangement",
+            "type": "string"
+          },
+          "repere": {
+            "maxLength": 20,
+            "title": "Repere",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "nature",
+          "libelle",
+          "rangement"
+        ],
+        "title": "ObjetCree",
+        "type": "object"
+      },
+      "ObjetModifie": {
+        "description": "Une correction partielle : ce qui n'est pas envoyé ne change pas. La nature non plus.",
+        "properties": {
+          "en_panne": {
+            "title": "En Panne",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "libelle": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "maxLength": 1000,
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "perimetre_cible": {
+            "items": {
+              "maxLength": 100000,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Perimetre Cible",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "quantite": {
+            "maximum": 99.0,
+            "minimum": 1.0,
+            "title": "Quantite",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rangement": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Rangement",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "repere": {
+            "maxLength": 20,
+            "title": "Repere",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "ObjetModifie",
+        "type": "object"
+      },
       "ObjetOut": {
         "description": "Le même, pour le bailleur et le conseil.",
         "properties": {
@@ -18890,6 +19139,160 @@
           "notes"
         ],
         "title": "ObjetOut",
+        "type": "object"
+      },
+      "ObjetRead": {
+        "properties": {
+          "a_verifier": {
+            "title": "A Verifier",
+            "type": "boolean"
+          },
+          "archivee": {
+            "title": "Archivee",
+            "type": "boolean"
+          },
+          "cree_le": {
+            "format": "date-time",
+            "title": "Cree Le",
+            "type": "string"
+          },
+          "derniere": {
+            "$ref": "#/components/schemas/DetentionRead"
+          },
+          "disponibles": {
+            "title": "Disponibles",
+            "type": "integer"
+          },
+          "en_panne": {
+            "title": "En Panne",
+            "type": "boolean"
+          },
+          "etat": {
+            "anyOf": [
+              {
+                "enum": [
+                  "introuvable",
+                  "en_panne",
+                  "sorti",
+                  "disponible"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Etat"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "libelle": {
+            "title": "Libelle",
+            "type": "string"
+          },
+          "nature": {
+            "anyOf": [
+              {
+                "enum": [
+                  "cle",
+                  "materiel"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Nature"
+          },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ouvre_libelle": {
+            "description": "« Bât. 2 › Toit » — vide quand on ne sait pas ce que la clé ouvre.",
+            "readOnly": true,
+            "title": "Ouvre Libelle",
+            "type": "string"
+          },
+          "perdus": {
+            "title": "Perdus",
+            "type": "integer"
+          },
+          "perimetre_cible": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Perimetre Cible",
+            "type": "array"
+          },
+          "photos_urls": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Photos Urls",
+            "type": "array"
+          },
+          "quantite": {
+            "title": "Quantite",
+            "type": "integer"
+          },
+          "rangement": {
+            "title": "Rangement",
+            "type": "string"
+          },
+          "repere": {
+            "title": "Repere",
+            "type": "string"
+          },
+          "sorties": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DetentionRead"
+            },
+            "title": "Sorties",
+            "type": "array"
+          },
+          "vu_le": {
+            "format": "date-time",
+            "title": "Vu Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vu_par_nom": {
+            "title": "Vu Par Nom",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nature",
+          "repere",
+          "libelle",
+          "quantite",
+          "perdus",
+          "disponibles",
+          "etat",
+          "a_verifier",
+          "rangement",
+          "en_panne",
+          "archivee",
+          "cree_le",
+          "ouvre_libelle"
+        ],
+        "title": "ObjetRead",
         "type": "object"
       },
       "ObjetRecuOut": {
@@ -20464,6 +20867,20 @@
           "nom"
         ],
         "title": "PersonneNommee",
+        "type": "object"
+      },
+      "Perte": {
+        "description": "L'exemplaire que quelqu'un avait ; vide, un exemplaire qui n'est plus à sa place.",
+        "properties": {
+          "detention_id": {
+            "title": "Detention Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "title": "Perte",
         "type": "object"
       },
       "PhotosCible": {
@@ -22830,6 +23247,50 @@
         "title": "ReleveUpdate",
         "type": "object"
       },
+      "Remise": {
+        "description": "« Confier à… » : un compte, une entreprise du carnet, OU une personne sans compte.",
+        "properties": {
+          "detention_id": {
+            "title": "Detention Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "personne_exterieure": {
+            "$ref": "#/components/schemas/PersonneExterieureBody"
+          },
+          "prestataire_id": {
+            "title": "Prestataire Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "retour_prevu": {
+            "format": "date",
+            "title": "Retour Prevu",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sans_retour": {
+            "default": false,
+            "title": "Sans Retour",
+            "type": "boolean"
+          },
+          "utilisateur_id": {
+            "title": "Utilisateur Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "title": "Remise",
+        "type": "object"
+      },
       "RemiseAccesOut": {
         "description": "Une remise ou un retour d'un badge du bail, et son auteur (#3934).",
         "properties": {
@@ -23693,6 +24154,30 @@
         "title": "ResumesRedigesRead",
         "type": "object"
       },
+      "RetoucheObjet": {
+        "properties": {
+          "ajouter": {
+            "items": {
+              "maxLength": 100000,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Ajouter",
+            "type": "array"
+          },
+          "retirer": {
+            "items": {
+              "maxLength": 100000,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Retirer",
+            "type": "array"
+          }
+        },
+        "title": "RetoucheObjet",
+        "type": "object"
+      },
       "RetouchePhotos": {
         "description": "Ce qu'on ajoute et ce qu'on retire, sur UNE cible : `etage` ou `lot_id`.",
         "properties": {
@@ -23882,6 +24367,24 @@
           }
         },
         "title": "RetourObjet",
+        "type": "object"
+      },
+      "RetourPrevu": {
+        "description": "La date attendue d'un exemplaire déjà sorti. `null` : garde permanente.",
+        "properties": {
+          "retour_prevu": {
+            "format": "date",
+            "title": "Retour Prevu",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "retour_prevu"
+        ],
+        "title": "RetourPrevu",
         "type": "object"
       },
       "RetraitLot": {
@@ -24924,6 +25427,33 @@
           }
         },
         "title": "SondageUpdate",
+        "type": "object"
+      },
+      "Sortie": {
+        "description": "« Je prends » : sans rien dire, un exemplaire du rangement, à revoir sous sept jours.",
+        "properties": {
+          "detention_id": {
+            "title": "Detention Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "retour_prevu": {
+            "format": "date",
+            "title": "Retour Prevu",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sans_retour": {
+            "default": false,
+            "title": "Sans Retour",
+            "type": "boolean"
+          }
+        },
+        "title": "Sortie",
         "type": "object"
       },
       "SourceReprenable": {
@@ -46685,6 +47215,742 @@
         "summary": "Demasquer",
         "tags": [
           "masquages"
+        ]
+      }
+    },
+    "/materiel": {
+      "get": {
+        "description": "Les clés et le matériel en service, avec qui les a.",
+        "operationId": "get_materiel",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ObjetRead"
+                  },
+                  "title": "Response Get Materiel",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister",
+        "tags": [
+          "materiel"
+        ]
+      },
+      "post": {
+        "operationId": "post_materiel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetCree"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Creer",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/archives": {
+      "get": {
+        "operationId": "get_materiel_archives",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ObjetRead"
+                  },
+                  "title": "Response Get Materiel Archives",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lister Archives",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/etiquettes.pdf": {
+      "get": {
+        "description": "Celles d'un objet, ou de tous ceux d'une nature.",
+        "operationId": "get_materiel_etiquettes_pdf",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "nature",
+            "required": false,
+            "schema": {
+              "enum": [
+                "cle",
+                "materiel"
+              ],
+              "title": "Nature",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "objet_id",
+            "required": false,
+            "schema": {
+              "title": "Objet Id",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Les étiquettes à découper, en PDF (CS/Admin)",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/prets/{detention_id}": {
+      "patch": {
+        "description": "Une autre date de retour ; `null` : garde permanente.",
+        "operationId": "patch_materiel_prets_detention_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "detention_id",
+            "required": true,
+            "schema": {
+              "title": "Detention Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetourPrevu"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Changer Retour",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/prets/{detention_id}/rendre": {
+      "post": {
+        "operationId": "post_materiel_prets_detention_id_rendre",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "detention_id",
+            "required": true,
+            "schema": {
+              "title": "Detention Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rendre",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}": {
+      "delete": {
+        "description": "Définitif : l'historique et les photos partent avec. Aux Archives seulement.",
+        "operationId": "delete_materiel_objet_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer",
+        "tags": [
+          "materiel"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_materiel_objet_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjetModifie"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Modifier",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/archivage": {
+      "patch": {
+        "operationId": "patch_materiel_objet_id_archivage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Archivage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archiver",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/confier": {
+      "post": {
+        "operationId": "post_materiel_objet_id_confier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Remise"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confier",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/historique": {
+      "get": {
+        "description": "Qui l'a eu avant, tant que la conservation le garde (`materiel/conservation`).",
+        "operationId": "get_materiel_objet_id_historique",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DetentionRead"
+                  },
+                  "title": "Response Get Materiel Objet Id Historique",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire Historique",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/perdre": {
+      "post": {
+        "operationId": "post_materiel_objet_id_perdre",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Perte"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Perdre",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/photos": {
+      "post": {
+        "operationId": "post_materiel_objet_id_photos",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetoucheObjet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retoucher Photos",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/prendre": {
+      "post": {
+        "description": "« Je prends » : un exemplaire de sa place, ou des mains de qui l'avait.",
+        "operationId": "post_materiel_objet_id_prendre",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Sortie"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Prendre",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/retrouver": {
+      "post": {
+        "operationId": "post_materiel_objet_id_retrouver",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retrouver",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/vu": {
+      "post": {
+        "operationId": "post_materiel_objet_id_vu",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Marquer Vu",
+        "tags": [
+          "materiel"
         ]
       }
     },

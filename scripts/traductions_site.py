@@ -52,6 +52,7 @@ DIVERGENCES: dict[str, str] = {
 #: Clé du catalogue de l'app → contexte de la clé du site (`Titre|rubrique`) : la notion minoritaire.
 CONTEXTES: dict[str, str] = {
     "Titre (rubrique)": "rubrique",  # le titre d'une affiche de hall, comme FormulaireAnnonceHall.svelte
+    "Note (fiche)": "fiche",  # la note d'une clé ou d'un matériel, pas la note d'un avis (coprofirst#4379, #910)
 }
 
 #: Un contexte de clé : `|mot` en minuscules, collé à la fin (`MOTIF` de front/src/lib/i18n/contexte.ts).

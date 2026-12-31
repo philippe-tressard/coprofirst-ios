@@ -1,0 +1,287 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import ClientAPI
+import Foundation
+import Testing
+
+@testable import CoproFirst
+
+// Espace CS › « Matériel & clés » (#910, coprofirst#4362) : l'entrée derrière sa porte, les
+// règles de la carte lues sur ce que le serveur sert, et ce qui part pour chaque geste.
+
+private func residence(contrat: String?) -> Installation {
+    Installation(
+        adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false, versionContrat: contrat)
+}
+
+private let conseil = DroitsOnglet(roles: ["conseil_syndical"], role: nil, statut: nil, estModerateur: true)
+
+private func fiches() throws -> [ObjetCommun] { try FixturesMateriel.lus().objets }
+private func fiche(_ repere: String) throws -> ObjetCommun {
+    try #require(try fiches().first { $0.repere == repere })
+}
+
+// MARK: - L'entrée : un serveur plus ancien ne la montre pas
+
+@MainActor
+@Test(arguments: [("4.47.0", true), ("5.0.0", true), ("4.46.0", false), ("4.41.0", false), (nil, false)])
+func lOngletNeSOffreQuAUneInstallationQuiLeSert(contrat: String?, offert: Bool) {
+    let page = EspaceCSView.page
+    let ouverts = OngletsDuSite.ouverts(page: "espace-cs", droits: conseil)
+    #expect(ouverts.contains { $0.id == "materiel" }, "la table du site le déclare")
+    let servis = page.servis(ouverts, par: residence(contrat: contrat)).map(\.id)
+    #expect(servis.contains("materiel") == offert)
+    // Rien d'autre ne bouge : les onglets du plancher restent, dans l'ordre du site.
+    #expect(servis.filter { $0 != "materiel" } == ouverts.map(\.id).filter { $0 != "materiel" })
+}
+
+/// Un lien ou une mémoire qui demande l'onglet à une installation qui ne le sert pas : le premier, sans erreur.
+@MainActor
+@Test func unOngletDemandeQueLeServeurNeSertPasLaisseLePremier() {
+    let page = EspaceCSView.page
+    let ouverts = OngletsDuSite.ouverts(page: "espace-cs", droits: conseil)
+    let ancienne = page.servis(ouverts, par: residence(contrat: "4.46.0"))
+    #expect(CadreAOnglets.actif("materiel", dans: ancienne)?.id == "validations")
+    let recente = page.servis(ouverts, par: residence(contrat: "4.47.0"))
+    #expect(CadreAOnglets.actif("materiel", dans: recente)?.id == "materiel")
+}
+
+@MainActor
+@Test func laPorteEstCelleDuContratQuiPublieLesRoutes() {
+    #expect(OngletsEspaceCS.portes == ["materiel": .materielEtCles])
+    #expect(VersionContrat.materielEtCles == VersionContrat(4, 47, 0))
+    #expect(OngletsEspaceCS.ecrans["materiel"] == OngletMateriel.self)
+}
+
+@Test func lesDeuxServicesRealisentLeMateriel() {
+    let _: any ServiceMateriel = ServiceAPI()
+    let _: any ServiceMateriel = ServiceSimule(delai: .zero)
+}
+
+// MARK: - Les règles de la carte, sur les champs servis
+
+@Test func repliéeLaCarteOffreLeGesteDuMoment() throws {
+    // À sa place : « Je prends » ; la tournée la réclame : « Vu ».
+    let toit = try fiche("C-01")
+    #expect(toit.gesteDuMoment == .prendre)
+    #expect(toit.vuDuMoment)
+    // Le lecteur en a un en main : « Je rends » le SIEN, même s'il en reste un à prendre.
+    let local = try fiche("C-02")
+    #expect(local.gesteDuMoment == .rendre(try #require(local.sorties.first { $0.moi })))
+    #expect(!local.vuDuMoment)
+    // En panne : on ne le prend pas d'un appui. Tout dehors, chez un autre : rien à faire d'un appui.
+    #expect(try fiche("M-01").gesteDuMoment == nil)
+    #expect(try fiche("M-02").gesteDuMoment == nil)
+    // Aux Archives, aucun geste — ni la tournée.
+    let rangee = try fiche("C-09")
+    #expect(rangee.gesteDuMoment == nil)
+    #expect(!rangee.vuDuMoment)
+    #expect(rangee.gestesDeLaPlace.isEmpty)
+}
+
+@Test func deplieeLaCarteOffreLesGestesDuSite() throws {
+    #expect(try fiche("C-01").gestesDeLaPlace == [.prendre, .confier, .vu, .introuvable])
+    // Une clé ne tombe pas en panne ; un matériel, si — et « Réparé » quand il l'est.
+    #expect(try fiche("M-01").gestesDeLaPlace == [.prendre, .confier, .vu, .introuvable, .repare])
+    // Plus rien à sa place : il ne reste que la panne à déclarer.
+    #expect(try fiche("M-02").gestesDeLaPlace == [.panne])
+    var perdue = try fiche("C-01")
+    perdue.perdus = 1
+    perdue.disponibles = 0
+    #expect(perdue.gestesDeLaPlace == [.retrouve])
+
+    let local = try fiche("C-02")
+    let mien = try #require(local.sorties.first { $0.moi })
+    let autre = try #require(local.sorties.first { !$0.moi })
+    #expect(local.gestes(de: mien) == [.rendre, .confier, .autreDate, .perdu])
+    #expect(local.gestes(de: autre) == [.rendre, .prendre, .confier, .autreDate, .perdu])
+    // « Rendu » principal : le mien d'abord ; sinon le premier sorti quand plus rien n'est à sa place.
+    #expect(local.sortiePrincipale == mien)
+    #expect(try fiche("M-02").sortiePrincipale?.nom == "Sacha Témoin")
+    #expect(try fiche("C-01").sortiePrincipale == nil)
+}
+
+@Test func lesPastillesDisentLEtatServi() throws {
+    #expect(try fiche("C-01").pastilles.map(\.nom) == ["etat", "tournee", "ouvre"])
+    #expect(try fiche("C-01").pastilles.first?.libelle == "À sa place")
+    // Plusieurs exemplaires : ce qu'il reste, et le retard d'un seul suffit.
+    let local = try fiche("C-02")
+    #expect(local.pastilles.map(\.nom) == ["etat", "retard"])
+    #expect(local.pastilles.first?.libelle == TextesMateriel.reste(1, sur: 3))
+    #expect(try fiche("M-01").pastilles.first == PastilleObjet(libelle: "En panne", badge: "badge-orange", nom: "etat"))
+    // Archivée, la tournée ne se réclame plus.
+    #expect(try fiche("C-09").pastilles.map(\.nom) == ["etat"])
+    // Un état qu'une installation plus récente servirait : sa phrase de repli, jamais le code.
+    var neuve = try fiche("C-01")
+    neuve.etat = "en_revision"
+    #expect(neuve.pastilles.first?.libelle == ReplisServis.etat)
+}
+
+@Test func leFiltreLitCeQuiEstServi() throws {
+    let toutes = try fiches().filter { !$0.archivee }
+    func reperes(_ filtre: FiltreObjets) -> [String] { filtre.retenus(toutes).map(\.repere) }
+    #expect(reperes(FiltreObjets(nature: .materiel)) == ["M-01", "M-02"])
+    #expect(reperes(FiltreObjets(suivi: .enMain)) == ["C-02", "M-02"])
+    #expect(reperes(FiltreObjets(suivi: .enRetard)) == ["C-02"])
+    #expect(reperes(FiltreObjets(suivi: .aVerifier)) == ["C-01"])
+    #expect(reperes(FiltreObjets(suivi: .aRegler)) == ["M-01"])
+    // La recherche lit le repère, le nom, le rangement, ce qu'elle ouvre, la note — et qui l'a.
+    #expect(reperes(FiltreObjets(recherche: "sacha")) == ["M-02"])
+    #expect(reperes(FiltreObjets(recherche: "velos crochet")) == ["C-01", "C-02"])
+    #expect(reperes(FiltreObjets(recherche: "syndic")) == ["C-01"])
+    #expect(reperes(FiltreObjets(nature: .cle, suivi: .enMain, recherche: "ascenseurs")) == ["C-02"])
+}
+
+@Test func uneListeVideDitPourquoi() throws {
+    let toutes = try fiches()
+    let actifs = toutes.filter { !$0.archivee }
+    let archives = toutes.filter(\.archivee)
+    #expect(VideMateriel.pour(FiltreObjets(), actifs: actifs, archives: archives) == nil)
+    #expect(VideMateriel.pour(FiltreObjets(), actifs: [], archives: []) == .aucun)
+    #expect(VideMateriel.pour(FiltreObjets(), actifs: [], archives: archives) == .toutArchive)
+    #expect(VideMateriel.pour(FiltreObjets(recherche: "loge"), actifs: actifs, archives: archives) == .rienHorsArchives)
+    #expect(VideMateriel.pour(FiltreObjets(recherche: "zzz"), actifs: actifs, archives: archives) == .rien)
+}
+
+// MARK: - Ce qui part
+
+private let rendu = #"""
+    {"id": 2, "nature": "cle", "repere": "C-02", "libelle": "Local technique", "quantite": 3, "perdus": 0,
+     "disponibles": 1, "etat": "disponible", "a_verifier": false, "ouvre_libelle": "", "en_panne": false,
+     "archivee": false, "rangement": "Crochet 2", "cree_le": "2025-06-12T08:35:00Z",
+     "sorties": [{"id": 77, "genre": "compte", "nom": "Camille EXEMPLE", "moi": true,
+                  "pris_le": "2026-12-30T10:00:00Z", "retour_prevu": "2027-01-09"}]}
+    """#
+
+private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [String: Any] {
+    let corps = try #require(serveur.corps(de: route))
+    return try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])
+}
+
+@Test func jePrendsNEnvoieRienEtLitLeJourRendu() async throws {
+    let serveur = ServeurParMethode(["POST /materiel/2/prendre": (.ok, rendu)])
+    let service = ServiceAPI(transport: { _ in serveur })
+    let objet = try await service.agir(.prendre(objet: 2, de: nil), dans: residence(contrat: "4.47.0"))
+    // Ni jour ni exemplaire : le serveur choisit ; le jour annoncé est celui qu'il REND (le 9, pas « dans 7 jours »).
+    #expect(try envoye(serveur, "POST /materiel/2/prendre").isEmpty)
+    #expect(
+        AnnonceObjet.phrase(.prendre(objet: 2, de: nil), rendu: objet)
+            == TextesMateriel.annonceRetour("C-02", FormatsDuSite.date("2027-01-09")))
+    // Des mains d'un autre : son exemplaire, nommé.
+    _ = try await service.agir(.prendre(objet: 2, de: 21), dans: residence(contrat: "4.47.0"))
+    #expect(try envoye(serveur, "POST /materiel/2/prendre")["detention_id"] as? Int == 21)
+}
+
+@Test func laGardePermanentePartEnNullExplicite() async throws {
+    let serveur = ServeurParMethode(["PATCH /materiel/prets/77": (.ok, rendu)])
+    let service = ServiceAPI(transport: { _ in serveur })
+    _ = try await service.agir(.retour(sortie: 77, .permanent), dans: residence(contrat: "4.47.0"))
+    var corps = try envoye(serveur, "PATCH /materiel/prets/77")
+    // Le contrat EXIGE la clé : absente, le serveur répondrait 422.
+    #expect(corps.keys.sorted() == ["retour_prevu"])
+    #expect(corps["retour_prevu"] is NSNull)
+    _ = try await service.agir(.retour(sortie: 77, .le("2027-02-01")), dans: residence(contrat: "4.47.0"))
+    corps = try envoye(serveur, "PATCH /materiel/prets/77")
+    #expect(corps["retour_prevu"] as? String == "2027-02-01")
+}
+
+@Test func confierNEnvoieQuUnDestinataire() async throws {
+    let serveur = ServeurParMethode(["POST /materiel/2/confier": (.ok, rendu)])
+    let service = ServiceAPI(transport: { _ in serveur })
+    var saisie = SaisieRemise()
+    saisie.compte = 12
+    saisie.genre = .exterieur
+    #expect(saisie.remise(de: nil) == nil, "il manque la fonction et le nom")
+    saisie.personne.fonction = " Jardinier "
+    saisie.personne.nom = "Sacha Témoin"
+    saisie.retour.permanent = true
+    let remise = try #require(saisie.remise(de: nil))
+    _ = try await service.agir(.confier(objet: 2, remise), dans: residence(contrat: "4.47.0"))
+    var corps = try envoye(serveur, "POST /materiel/2/confier")
+    // Le compte choisi AVANT ne part pas ; la garde permanente se dit, sans jour.
+    #expect(corps.keys.sorted() == ["personne_exterieure", "sans_retour"])
+    #expect((corps["personne_exterieure"] as? [String: Any])?["fonction"] as? String == "Jardinier")
+    #expect(corps["sans_retour"] as? Bool == true)
+
+    saisie.genre = .compte
+    saisie.retour = SaisieRetour(permanent: false, jour: try #require(FormatsDuSite.lire("2027-03-04")))
+    let passee = try #require(saisie.remise(de: Detention(id: 21, nom: "Ascenseurs Démo")))
+    _ = try await service.agir(.confier(objet: 2, passee), dans: residence(contrat: "4.47.0"))
+    corps = try envoye(serveur, "POST /materiel/2/confier")
+    #expect(corps.keys.sorted() == ["detention_id", "retour_prevu", "utilisateur_id"])
+    #expect(corps["utilisateur_id"] as? Int == 12)
+    #expect(corps["detention_id"] as? Int == 21)
+    #expect(corps["retour_prevu"] as? String == "2027-03-04")
+}
+
+@Test func laCorrectionNEnvoieQueCeQuiAChange() async throws {
+    let serveur = ServeurParMethode(["PATCH /materiel/1": (.ok, rendu)])
+    let service = ServiceAPI(transport: { _ in serveur })
+    let toit = try fiche("C-01")
+    var saisie = SaisieObjet(toit)
+    #expect(saisie.correction(de: toit).vide, "rien de touché : rien à envoyer")
+    saisie.rangement = "Armoire du conseil, crochet 3"
+    _ = try await service.corriger(1, saisie.correction(de: toit), dans: residence(contrat: "4.47.0"))
+    var corps = try envoye(serveur, "PATCH /materiel/1")
+    // Ni ce qu'elle ouvre, ni ses photos, ni sa note : le site les a peut-être posés.
+    #expect(corps.keys.sorted() == ["rangement"])
+    saisie = SaisieObjet(toit)
+    saisie.note = "  "
+    _ = try await service.corriger(1, saisie.correction(de: toit), dans: residence(contrat: "4.47.0"))
+    corps = try envoye(serveur, "PATCH /materiel/1")
+    // Une note vidée s'EFFACE : `null` explicite, que le type généré aurait tu.
+    #expect(corps.keys.sorted() == ["note"])
+    #expect(corps["note"] is NSNull)
+}
+
+@Test func uneFicheNeuveSeContenteDUnNomEtDUnRangement() async throws {
+    var saisie = SaisieObjet(nature: .materiel, rangement: "Local jardin")
+    #expect(saisie.incomplete(correction: false))
+    saisie.libelle = "Brouette"
+    #expect(!saisie.incomplete(correction: false))
+    #expect(saisie.incomplete(correction: true), "corrigée, une fiche garde un repère")
+    saisie.quantite = LimitesMateriel.quantiteMax + 1
+    #expect(saisie.incomplete(correction: false))
+    saisie.quantite = 2
+    let serveur = ServeurParMethode(["POST /materiel": (.created, rendu)])
+    _ = try await ServiceAPI(transport: { _ in serveur }).ajouter(saisie, dans: residence(contrat: "4.47.0"))
+    let corps = try envoye(serveur, "POST /materiel")
+    // Le repère vide ne part pas : le serveur pose le suivant de la série.
+    #expect(corps.keys.sorted() == ["libelle", "nature", "quantite", "rangement"])
+    #expect(corps["nature"] as? String == "materiel")
+}
+
+@Test func unRefusDitLaPhraseDuServeur() async throws {
+    let phrase = "Cet exemplaire est déjà rendu : rafraîchissez la page."
+    let serveur = ServeurParMethode(["POST /materiel/prets/22/rendre": (.conflict, #"{"detail": "\#(phrase)"}"#)])
+    let service = ServiceAPI(transport: { _ in serveur })
+    await #expect(throws: ErreurService.self) {
+        try await service.agir(.rendre(sortie: 22), dans: residence(contrat: "4.47.0"))
+    }
+    do {
+        _ = try await service.agir(.rendre(sortie: 22), dans: residence(contrat: "4.47.0"))
+    } catch {
+        #expect(ErreurService.depuis(error).phrase == phrase)
+    }
+}
+
+@Test func lesEtiquettesSeDemandentParFicheOuParNature() async throws {
+    let serveur = ServeurParMethode([:])
+    let service = ServiceAPI(transport: { _ in serveur })
+    _ = try? await service.etiquettes(.objet(4), dans: residence(contrat: "4.47.0"))
+    #expect(serveur.parametres(de: "GET /materiel/etiquettes.pdf") == ["objet_id": "4"])
+    _ = try? await service.etiquettes(.nature(.cle), dans: residence(contrat: "4.47.0"))
+    #expect(serveur.parametres(de: "GET /materiel/etiquettes.pdf") == ["nature": "cle"])
+    _ = try? await service.etiquettes(.toutes, dans: residence(contrat: "4.47.0"))
+    #expect(serveur.parametres(de: "GET /materiel/etiquettes.pdf").isEmpty)
+}
+
+/// Un mot français, deux notions (#559) : la « Note » d'une fiche est une remarque (« Note », la clé
+/// « Note|fiche » du site, coprofirst#4379) ; celle d'un avis reste « Rating ». Deux clés, et le français
+/// de la seconde reste « Note » — jamais sa clé brute.
+@Test func laNoteDUneFicheNEstPasLaNoteDUnAvis() {
+    #expect(Langue.texte(TextesMateriel.noteDeFiche, dans: .en) == "Note")
+    #expect(Langue.texte(TextesMateriel.noteDeFiche, dans: .fr) == "Note")
+    #expect(Langue.texte("Note", dans: .en) == "Rating")
+}

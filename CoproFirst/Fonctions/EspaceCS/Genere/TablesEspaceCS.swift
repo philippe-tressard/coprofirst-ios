@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), front/src/lib/pages.ts#PAGES, front/src/lib/annuaire.ts#CIVILITES, front/src/lib/liens-lot.ts#TYPES_LIEN (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), front/src/lib/pages.ts#PAGES (de v4.79.0, au-dessus du plancher), front/src/lib/annuaire.ts#CIVILITES, front/src/lib/liens-lot.ts#TYPES_LIEN (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit de l'Espace conseil syndical et que le contrat ne sert pas.
@@ -13,6 +13,7 @@ enum TablesEspaceCS {
         [
             "validations": Langue.texte("Comptes en attente, demandes d'accès et validations à traiter."),
             "badges": Langue.texte("Tous les badges Vigik et télécommandes de la copropriété, avec leur porteur et leur lot, à tenir à jour et à exporter. Le fichier du syndic s’importe depuis l’administration (Admin › Imports)."),
+            "materiel": Langue.texte("Où est chaque clé et chaque matériel de la copropriété, et qui l’a en main : prendre, rendre ou confier en un appui, depuis la liste ou le QR code de l’étiquette."),
             "reporting": Langue.texte("Synthèses et indicateurs du conseil syndical, de l’état des dossiers ouverts aux échéances des contrats — à consulter ou à exporter."),
             "annonces-hall": Langue.texte("Créez une annonce à afficher dans le hall des bâtiments : PDF à la charte de la résidence, envoyé par mail aux membres du CS concernés, puis conservé dans l'historique."),
             "annuaire": Langue.texte("Coordonnées des membres du CS et du syndic."),
@@ -26,6 +27,7 @@ enum TablesEspaceCS {
     static let routes: [String: String] = [
         "validations": "/espace-cs",
         "badges": "/espace-cs/badges",
+        "materiel": "/espace-cs/materiel",
         "reporting": "/espace-cs/reporting",
         "annonces-hall": "/espace-cs/annonces-hall",
         "annuaire": "/espace-cs/annuaire",
