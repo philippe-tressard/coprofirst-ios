@@ -4,17 +4,8 @@
 import SwiftUI
 
 /// Un accès du parc : son code, son type et son état, puis qui le porte — ou la personne
-/// extérieure qui l'a en main (#720) —, pour quel lot, et ce qu'il ouvre.
-struct CarteAccesDuParc: View {
-    let acces: AccesDuParc
-
-    var body: some View {
-        Carte { ContenuAccesDuParc(acces: acces) }
-            .accessibilityIdentifier("cs.badge.\(acces.id)")
-    }
-}
-
-/// Ce que la carte dit, sans sa surface : une fiche du conseil la compose avec ses liens (`CarteQuiOuvre`).
+/// extérieure qui l'a en main (#720) —, pour quel lot, et ce qu'il ouvre. Sans surface : la carte
+/// du porteur (Espace CS, #929) ou celle d'une fiche (`CarteQuiOuvre`) la donne.
 struct ContenuAccesDuParc: View {
     let acces: AccesDuParc
     /// Faux quand la fiche nomme les porteurs un par un, dessous (#755).

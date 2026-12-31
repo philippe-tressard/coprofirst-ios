@@ -18,6 +18,11 @@ enum TextesBadgesCS {
     static var prestataire: String { Langue.texte("Prestataire") }
     static var exceptionCS: String { Langue.texte("Exception CS") }
     static var commentaire: String { Langue.texte("Commentaire") }
+    /// Le porteur que le serveur nomme « — » (`TableParcAcces.svelte`, #929).
+    static var porteurNonRenseigne: String { Langue.texte("Porteur non renseigné") }
+
+    /// Ce que détient un porteur, badges et télécommandes confondus ; le français ne varie pas, l'anglais si.
+    static func acces(_ n: Int) -> String { Langue.texte("\(n) accès") }
 
     /// « Modifié le 18/12/2026 par Prénom NOM » (le site, en infobulle), ou « Modifié le 18/12/2026 » quand
     /// l'auteur n'est pas connu (accès modifié avant le 18/12/2026) ; rien sans date servie (#719).

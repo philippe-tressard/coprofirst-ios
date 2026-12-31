@@ -58,11 +58,17 @@ CITE = re.compile(r'"([^"]+)"')
 HORS_CATALOGUE = {"copropriété", "conseil syndical"}  # le mot français, dit au réviseur
 
 
+def valeurs(en: dict) -> list[str]:
+    """Les textes d'une traduction : un seul, ou un par forme d'un pluriel (`catalogue.py traduire`)."""
+    formes = [en] if "stringUnit" in en else en["variations"]["plural"].values()
+    return [f["stringUnit"]["value"] for f in formes]
+
+
 def libelles_inconnus(texte: str, catalogue: str | None) -> list[str] | None:
     """Les libellés cités qu'aucune valeur anglaise du catalogue ne porte ; `None` : illisible."""
     try:
         chaines = json.loads(catalogue or "")["strings"].values()
-        anglais = {c["localizations"]["en"]["stringUnit"]["value"] for c in chaines if "en" in c.get("localizations", {})}
+        anglais = {v for c in chaines if "en" in c.get("localizations", {}) for v in valeurs(c["localizations"]["en"])}
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
     cites = {" ".join(c.split()).replace("…", "%@") for c in CITE.findall(texte)}
@@ -164,7 +170,8 @@ def autotest() -> bool:
     notes = ('## Texte à coller : iPhone\n\n```text\n- Notifications: this version sends no push notification.\n'
              '- Blocking: "Hide what … posts", then More > "Hidden\npeople".\n```\n')
     catalogue = json.dumps({"strings": {k: {"localizations": {"en": {"stringUnit": {"value": en}}}} for k, en in {
-        "Masquer ce que publie %@": "Hide what %@ posts", "Personnes masquées": "Hidden people"}.items()}})
+        "Masquer ce que publie %@": "Hide what %@ posts", "Personnes masquées": "Hidden people"}.items()} | {"%lld accès": {"localizations": {"en": {"variations": {
+            "plural": {"one": {"stringUnit": {"value": "%lld item"}}, "other": {"stringUnit": {"value": "%lld items"}}}}}}}}})
 
     anglaise = ("<!-- description:en -->\n• Cases: report a fault; view its photos and documents.\n"
                 "Notifications are read under the bell: this version sends none.\n<!-- /description:en -->\n"
