@@ -19,10 +19,7 @@ struct ConfierAccesView: View {
     @State private var saisie: SaisiePersonneExterieure
     @State private var envoi = false
     @State private var erreur: String?
-    @FocusState private var champ: Champ?
     @Environment(\.dismiss) private var fermer
-
-    private enum Champ: Hashable { case fonction, nom, telephone, courriel }
 
     init(
         acces: AccesDetenu, installation: Installation, service: any ServiceAcces, fait: @escaping (String) -> Void
@@ -41,48 +38,14 @@ struct ConfierAccesView: View {
                     Text(acces.code).font(.body.monospaced())
                 }
             }
-            Section {
-                TextField(TextesPersonneExterieure.fonctionIndication, text: $saisie.fonction)
-                    .textInputAutocapitalization(.sentences)
-                    .focused($champ, equals: .fonction)
-                    .submitLabel(.next)
-                    .onSubmit { champ = .nom }
-                    .accessibilityIdentifier("acces.personne.fonction")
-            } header: {
-                Text(TextesPersonneExterieure.fonction)
-            }
-            Section(TextesPersonneExterieure.nom) {
-                TextField(TextesPersonneExterieure.nom, text: $saisie.nom)
-                    .textContentType(.name)
-                    .autocorrectionDisabled()
-                    .focused($champ, equals: .nom)
-                    .submitLabel(.next)
-                    .onSubmit { champ = .telephone }
-                    .accessibilityIdentifier("acces.personne.nom")
-            }
-            Section {
-                TextField(TextesPersonneExterieure.telephone, text: $saisie.telephone)
-                    .keyboardType(.phonePad)
-                    .textContentType(.telephoneNumber)
-                    .focused($champ, equals: .telephone)
-                    .accessibilityIdentifier("acces.personne.telephone")
-                TextField(TextesPersonneExterieure.courriel, text: $saisie.courriel)
-                    .keyboardType(.emailAddress)
-                    .textContentType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .focused($champ, equals: .courriel)
-                    .submitLabel(.done)
-                    .accessibilityIdentifier("acces.personne.courriel")
-            } footer: {
-                Text(TextesPersonneExterieure.aide)
-            }
+            ChampsPersonneExterieure(
+                saisie: $saisie, identifiant: "acces.personne", aide: TextesPersonneExterieure.aide,
+                focusAuDepart: acces.ficheACorriger == nil)
         } barre: {
             BoutonsFeuille(
                 envoi: envoi, actif: !saisie.incomplete, identifiant: "acces.personne.enregistrer", envoyer: envoyer)
         }
         .disabled(envoi)
-        .onAppear { champ = acces.ficheACorriger == nil ? .fonction : nil }
     }
 
     private func envoyer() async {

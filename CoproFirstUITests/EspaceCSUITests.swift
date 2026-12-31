@@ -21,6 +21,8 @@ final class EspaceCSUITests: XCTestCase {
         for id in ["badges", "reporting", "annonces-hall", "annuaire", "courriels"] {
             XCTAssertTrue(app.elementAcces("onglet.\(id)").exists, "l'onglet \(id)")
         }
+        // Au contrat du plancher, le serveur ne sert pas « Matériel & clés » : l'onglet ne s'offre pas (#910).
+        XCTAssertFalse(app.elementAcces("onglet.materiel").exists, "une entrée que le serveur ne sert pas")
 
         // Comptes & accès : approuver un compte, en nouvel arrivant.
         let compte = app.elementAcces("cs.compte.501")

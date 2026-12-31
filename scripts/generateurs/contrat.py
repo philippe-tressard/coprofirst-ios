@@ -66,6 +66,13 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # la première release dont le contrat suffit à le dire (v4.82.0, contrat 4.48.0).
     "inscritParPrenom": (
         "v4.82.0", "l'inscrit d'une fiche de l'annuaire relié par le prénom et le nom (lu dès v4.80.0)", ()),
+    # Espace CS › « Matériel & clés » : qui a quoi, et où ça se range (coprofirst#4362, #910).
+    "materielEtCles": ("v4.79.0", "les clés et le matériel de la copropriété", (
+        "/materiel", "/materiel/archives", "/materiel/etiquettes.pdf", "/materiel/{objet_id}",
+        "/materiel/{objet_id}/historique", "/materiel/{objet_id}/photos", "/materiel/{objet_id}/archivage",
+        "/materiel/{objet_id}/prendre", "/materiel/{objet_id}/confier", "/materiel/{objet_id}/vu",
+        "/materiel/{objet_id}/perdre", "/materiel/{objet_id}/retrouver", "/materiel/prets/{detention_id}",
+        "/materiel/prets/{detention_id}/rendre")),
 }
 
 #: Les MÉTHODES qu'une porte ajoute à un chemin que le plancher sert déjà, en `/route:methode` (`_greffe.

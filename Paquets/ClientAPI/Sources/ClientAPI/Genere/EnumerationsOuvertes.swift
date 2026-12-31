@@ -12,6 +12,7 @@ extension Components.Schemas.Annonce.TonPayload: EnumerationOuverte {}
 extension Components.Schemas.BadgeAilleurs.TypeAccesPayload: EnumerationOuverte {}
 extension Components.Schemas.CategorieAnnonce: EnumerationOuverte {}
 extension Components.Schemas.DepartLu.EtatPayload: EnumerationOuverte {}
+extension Components.Schemas.DetentionRead.GenrePayload: EnumerationOuverte {}
 extension Components.Schemas.Devenir: EnumerationOuverte {}
 extension Components.Schemas.DiagnosticAEcheance.UrgenceEcheancePayload: EnumerationOuverte {}
 extension Components.Schemas.EntreeCarnetLue.OriginePayload: EnumerationOuverte {}
@@ -25,6 +26,8 @@ extension Components.Schemas.InfoSyndicAdmin.NomSyndicSourcePayload: Enumeration
 extension Components.Schemas.LotDuDecoupage.ReservePayload: EnumerationOuverte {}
 extension Components.Schemas.NatureSigne: EnumerationOuverte {}
 extension Components.Schemas.NatureZone: EnumerationOuverte {}
+extension Components.Schemas.ObjetRead.EtatPayload: EnumerationOuverte {}
+extension Components.Schemas.ObjetRead.NaturePayload: EnumerationOuverte {}
 extension Components.Schemas.PieceJointeRecue._TypePayload: EnumerationOuverte {}
 extension Components.Schemas.QuestionReglementRead.VerdictTonPayload: EnumerationOuverte {}
 extension Components.Schemas.RaisonSuppression: EnumerationOuverte {}

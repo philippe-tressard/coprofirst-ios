@@ -51,8 +51,9 @@ private let toutes = PagesParDefaut.toutes
 
 @Test func lesOngletsSuiventLOrdreDuSite() {
     let ids = OngletsDuSite.ouverts(page: "espace-cs", droits: droits(["conseil_syndical"])).map(\.id)
-    // Tables 1.47.0, lues au-dessus du plancher (#744).
-    let attendus = ["validations", "badges", "reporting", "annonces-hall", "annuaire", "courriels"]
+    // Tables lues au-dessus du plancher (#744) ; « materiel » ne s'offre qu'à qui le sert (#910,
+    // `MaterielEtClesTests`).
+    let attendus = ["validations", "badges", "materiel", "reporting", "annonces-hall", "annuaire", "courriels"]
         + ["fiches", "baux", "plan-lots"]
     #expect(ids == attendus)
 }
@@ -62,7 +63,7 @@ private let toutes = PagesParDefaut.toutes
     // Ceux qui promettent un geste laissé au site se taisent, d'UNE table (#358, #355, #402) ;
     // qu'un tu serve encore, `scripts/verifier-descriptifs.py` le juge.
     let tus = DescriptifsRelus.tus.keys.filter { $0.hasPrefix("espace-cs.") }.map { String($0.dropFirst(10)) }
-    #expect(Set(tus) == ["reporting", "badges", "annonces-hall"])
+    #expect(Set(tus) == ["reporting", "badges", "annonces-hall", "materiel"])
     for tu in tus { #expect(EspaceCSView.descriptifs[tu] == nil, "« \(tu) » : affiché malgré DescriptifsRelus") }
     #expect(EspaceCSView.descriptifs.count == TablesEspaceCS.descriptifs.count - tus.count)
     #expect(TablesEspaceCS.civilites.first == AnnuaireCS.civiliteParDefaut)
