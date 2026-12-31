@@ -31,25 +31,27 @@ extension ServiceSimule {
 
     func noter(_ envoi: EnvoiAvis, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
+        let instant = maintenant
         try avisSimules { simules in
             let avis = AvisPrestataire(
                 id: simules.prochain, etat: envoi.etat, commentaire: envoi.commentaire, auteurNom: AvisSimules.auteur,
-                creeLe: .now, peutModifier: true, contratId: envoi.contratId)
+                creeLe: instant, peutModifier: true, contratId: envoi.contratId)
             simules.prochain += 1
-            try simules.poser(avis, envoi: envoi, annee: nil)
+            try simules.poser(avis, envoi: envoi, annee: nil, le: instant)
         }
     }
 
     func corriger(_ avis: Int, _ envoi: EnvoiAvis, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
+        let instant = maintenant
         try avisSimules { simules in
             guard let (lu, annee) = simules.retirer(avis, de: envoi.prestataireId) else {
                 throw ErreurService.refus(.init(phrase: "Notation introuvable"))
             }
             var corrige = lu
             (corrige.etat, corrige.commentaire) = (envoi.etat, envoi.commentaire)
-            do { try simules.poser(corrige, envoi: envoi, annee: annee) } catch {
-                try simules.poser(lu, envoi: EnvoiAvis(lu, prestataire: envoi.prestataireId), annee: annee)
+            do { try simules.poser(corrige, envoi: envoi, annee: annee, le: instant) } catch {
+                try simules.poser(lu, envoi: EnvoiAvis(lu, prestataire: envoi.prestataireId), annee: annee, le: instant)
                 throw error
             }
         }
@@ -125,13 +127,14 @@ extension AvisSimules {
 
     /// Range l'avis : dans l'exercice `annee` (l'exercice courant pour un nouvel avis), sur
     /// la ligne de son affaire — ajoutée, et le prestataire avec, si l'ajout est confirmé.
-    mutating func poser(_ avis: AvisPrestataire, envoi: EnvoiAvis, annee: Int?) throws {
+    /// L'exercice courant est celui des réponses simulées, jamais l'année de `instant` (#941).
+    mutating func poser(_ avis: AvisPrestataire, envoi: EnvoiAvis, annee: Int?, le instant: Date) throws {
         let prestataire = envoi.prestataireId
         var exercices = try recapitulatif(prestataire)
         var affairesDuPrestataire = try affaires(prestataire)
         var avis = avis
         avis.ticketId = envoi.affaire
-        let courante = annee ?? FormatsDuSite.annee(.now)
+        let courante = try annee ?? FixturesNotations.exerciceCourant()
         var indice = exercices.firstIndex { $0.annee == courante }
         if indice == nil {
             exercices.insert(
@@ -154,7 +157,7 @@ extension AvisSimules {
             if !exercices[indice].lignes.contains(where: { $0.id == cle }) {
                 let ajoutee = affairesDuPrestataire[choisie]
                 exercices[indice].lignes.insert(
-                    LigneIntervention(id: cle, date: .now, numero: ajoutee.numero, titre: ajoutee.titre, avis: []),
+                    LigneIntervention(id: cle, date: instant, numero: ajoutee.numero, titre: ajoutee.titre, avis: []),
                     at: 0)
             }
             exercices[indice].lignes[exercices[indice].lignes.firstIndex { $0.id == cle } ?? 0].avis.append(avis)

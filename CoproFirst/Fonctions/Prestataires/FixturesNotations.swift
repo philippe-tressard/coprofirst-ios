@@ -70,6 +70,15 @@ enum FixturesNotations {
     /// Les prestataires qui ont des avis simulés.
     static let prestataires = [1]
 
+    /// L'exercice courant de l'installation simulée : le plus récent que servent ces réponses, jamais
+    /// l'année du jour — un avis posé en 2027 ouvrait un exercice vide (#941).
+    static func exerciceCourant() throws -> Int {
+        guard let courant = try prestataires.flatMap({ try lus($0) }).map(\.annee).max() else {
+            throw CocoaError(.coderValueNotFound)
+        }
+        return courant
+    }
+
     /// Chaque réponse et le schéma de sa route, pour le juge.
     static let parSchema: [Reponse] = [
         Reponse(nom: "ascenseurs", schema: "ExerciceInterventions", json: ascenseurs),
