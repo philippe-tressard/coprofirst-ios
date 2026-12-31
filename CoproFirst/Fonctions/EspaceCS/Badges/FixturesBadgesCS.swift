@@ -27,20 +27,24 @@ enum FixturesBadgesCS {
     static let vigiks = #"""
         [
           {"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
+           "porteur_cle": "compte:21",
            "lot_id": 12, "lot_libelle": "Logement 12", "perimetre_cible": ["copropriete", "bat_a"],
            "perimetre_libelle": "Bât. A", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-02-10T09:00:00Z", "exception_cs": true,
            "modifie_le": "2026-12-18T10:30:00Z", "modifie_par_nom": "Céleste Inventé",
            "commentaire": "Ouvre aussi le Bât. B : accès au local vélos, décidé en réunion."},
           {"id": 2, "code": "417D5927", "porteur_id": 22, "porteur_nom": "Basile Fictif", "porteur_rang": 1,
+           "porteur_cle": "compte:22",
            "lot_id": 21, "lot_libelle": "Logement 21", "perimetre_cible": ["copropriete", "bat_b"],
            "perimetre_libelle": "Bât. B", "statut": "perdu", "chez_locataire": true,
            "locataire_nom": "Dominique FICTIF", "cree_le": "2026-03-02T09:00:00Z"},
           {"id": 6, "code": "5806", "porteur_id": null, "porteur_nom": "Désirée Modèle", "porteur_rang": 3,
+           "porteur_cle": "fichier:modele-desiree",
            "porteur_sans_compte": true, "lot_id": 31, "lot_libelle": "Logement (lot 31)",
            "perimetre_cible": ["copropriete", "bat_a"], "perimetre_libelle": "Bât. A", "statut": "actif",
            "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"},
           {"id": 4, "code": "7731", "porteur_id": 23, "porteur_nom": "Céleste Inventé", "porteur_rang": 4,
+           "porteur_cle": "compte:23",
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "suspendu",
            "chez_locataire": false, "cree_le": "2025-12-01T09:00:00Z",
            "modifie_le": "2026-11-05T08:00:00Z", "modifie_par_nom": null}
@@ -51,20 +55,24 @@ enum FixturesBadgesCS {
     static let telecommandes = #"""
         [
           {"id": 3, "code": "TC-0042", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
+           "porteur_cle": "compte:21",
            "lot_id": 104, "lot_libelle": "Place 104", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-04-18T09:00:00Z", "exception_cs": false, "commentaire": null},
           {"id": 9, "code": "TC-0050", "porteur_id": null, "porteur_nom": "Ascenseurs Fictif", "porteur_rang": 0,
+           "porteur_cle": "prestataire:4",
            "prestataire_id": 4, "lot_id": null, "lot_libelle": null, "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-06-02T09:00:00Z"},
           {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 5,
+           "porteur_cle": "inconnu",
            "lot_id": 105, "lot_libelle": "Place 105", "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-05-09T09:00:00Z", "peut_confier": true,
            "personne_exterieure": {"id": 4, "fonction": "Infirmière", "nom": "Camille EXEMPLE",
             "telephone": "01 99 00 00 12", "courriel": null}},
           {"id": 8, "code": "TC-0003", "porteur_id": null, "porteur_nom": "En stock", "porteur_rang": 5,
+           "porteur_cle": "stock",
            "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "",
            "statut": "actif", "chez_locataire": false, "cree_le": "2026-05-09T09:00:00Z"}
         ]
@@ -95,6 +103,7 @@ enum FixturesBadgesCS {
     static let parSchema: [Reponse] = [
         Reponse(nom: "vigiks", schema: "AccesAdminOut", json: vigiks),
         Reponse(nom: "telecommandes", schema: "AccesAdminOut", json: telecommandes),
+        Reponse(nom: "homonyme", schema: "AccesAdminOut", json: homonyme),
         Reponse(nom: "ecartsBadges", schema: "Constat", json: ecartsBadges),
         Reponse(nom: "ecartsTelecommandes", schema: "Constat", json: ecartsTelecommandes),
     ]
@@ -113,9 +122,26 @@ enum FixturesBadgesCS {
     static let locataireAuDessus = AuDessusDuPlancher(
         schema: "AccesAdminOut", champs: ["locataire_nom"], contrat: "3.41.0")
 
+    /// Ce qui réunit les accès d'un porteur (contrat 4.55.0, coprofirst#4424, #937) : opaque, comparable
+    /// d'une liste à l'autre — Alix a la même sur son badge et sa télécommande.
+    static let porteurAuDessus = AuDessusDuPlancher(
+        schema: "AccesAdminOut", champs: ["porteur_cle"], contrat: "4.55.0")
+
+    /// Une SECONDE personne au nom d'Alix, à sa propre clé (#937) : `-badges-homonyme` l'ajoute au parc.
+    static let homonyme = #"""
+        [
+          {"id": 10, "code": "9044", "porteur_id": 24, "porteur_nom": "Alix Exemple", "porteur_rang": 2,
+           "porteur_cle": "compte:24", "lot_id": 33, "lot_libelle": "Logement 33",
+           "perimetre_cible": ["copropriete"], "perimetre_libelle": "", "statut": "actif",
+           "chez_locataire": false, "cree_le": "2026-07-01T09:00:00Z"}
+        ]
+        """#
+
     /// Lu comme le client généré le lit, branché comme le service réel.
     static func parcLu() throws -> [AccesDuParc] {
-        try lu(.vigik, json: vigiks) + lu(.telecommande, json: telecommandes)
+        let avecHomonyme = ProcessInfo.processInfo.arguments.contains("-badges-homonyme")
+        return try lu(.vigik, json: vigiks) + (avecHomonyme ? lu(.vigik, json: homonyme) : [])
+            + lu(.telecommande, json: telecommandes)
     }
 
     /// Une liste servie, lue par le type généré puis relue dans son corps (#720).

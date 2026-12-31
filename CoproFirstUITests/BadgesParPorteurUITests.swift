@@ -10,8 +10,8 @@ final class BadgesParPorteurUITests: XCTestCase {
     private static let alix = "cs.badges.porteur.vigik-1"
 
     @MainActor
-    private func ouvrir(taille: LancementCaptures.Taille? = nil) -> XCUIApplication {
-        let app = LancementCaptures.lancer(taille: taille)
+    private func ouvrir(taille: LancementCaptures.Taille? = nil, _ arguments: [String] = []) -> XCUIApplication {
+        let app = LancementCaptures.lancer(taille: taille, arguments: arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         // Jamais `toucherLOnglet` : au très grand texte, il refuse un onglet plus large que sa rangée (#912).
         app.toucher(app.elementAcces("onglet.badges"), jusqua: app.elementAcces("cs.badges.recherche"))
@@ -48,6 +48,28 @@ final class BadgesParPorteurUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("cs.badge.telecommande-3").apparait(), "seul : ouvert sans geste")
         XCTAssertTrue(app.elementAcces(Self.basile).disparait(), "la recherche filtre")
         LancementCaptures.capturer("cs-badges-porteurs-3-recherche")
+    }
+
+    /// Deux personnes au même nom ont chacune leur ligne : la clé servie les sépare (#937, coprofirst#4424).
+    @MainActor
+    func testDeuxHomonymesOntChacunLeurLigne() throws {
+        let app = ouvrir(["-badges-homonyme"])
+        let alix = app.elementAcces(Self.alix)
+        let autre = app.elementAcces("cs.badges.porteur.vigik-10")
+        XCTAssertTrue(alix.apparait())
+        XCTAssertTrue(app.amener(autre), "une seconde ligne au même nom")
+        XCTAssertTrue(alix.label.contains("Alix Exemple") && autre.label.contains("Alix Exemple"), "le même nom")
+
+        app.deplier(autre)
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-10").apparait(), "son badge, et lui seul")
+        XCTAssertFalse(app.elementAcces("cs.badge.vigik-1").exists, "l'homonyme reste replié")
+        XCTAssertFalse(app.elementAcces("cs.badge.telecommande-3").exists)
+        LancementCaptures.capturer("cs-badges-porteurs-5-homonymes")
+
+        app.deplier(alix)
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-1").apparait())
+        XCTAssertTrue(app.elementAcces("cs.badge.telecommande-3").apparait(), "le badge et la télécommande d'une clé")
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-10").disparait(), "un seul porteur à la fois")
     }
 
     @MainActor

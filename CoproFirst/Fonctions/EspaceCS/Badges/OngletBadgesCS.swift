@@ -74,7 +74,7 @@ struct OngletBadgesCS: OngletDePage {
                     Text(TextesBadgesCS.aucunResultat).font(.subheadline).foregroundStyle(palette.textMuted)
                 }
                 LazyVStack(spacing: 10) {
-                    ForEach(groupes) { carte($0, ouverte: ouvert == $0.nom, parmi: groupes) }
+                    ForEach(groupes) { carte($0, ouverte: ouvert == $0.cle, parmi: groupes) }
                 }
                 Text(TextesBadgesCS.compte(groupes.reduce(0) { $0 + $1.acces.count }, sur: parc.count))
                     .font(.footnote)

@@ -46,8 +46,8 @@ private let parc = [
         #expect(Langue.texte("Porteur non renseigné", dans: .en) == "Holder not recorded")
     }
 
-    /// Le nom AFFICHÉ fait le groupe : deux homonymes partagent une ligne (limite acceptée), un couple et l'un
-    /// des deux seul sont deux porteurs.
+    /// Sans clé servie (serveur d'avant le contrat 4.55.0), le nom AFFICHÉ fait le groupe : deux homonymes
+    /// partagent une ligne, un couple et l'un des deux seul sont deux porteurs. Avec la clé : `ParcParCleTests`.
     @Test func leNomAfficheFaitLeGroupe() {
         let groupes = GroupeDuParc.par([
             acces(.vigik, 1, "Alix EXEMPLE", rang: 1, porteur: 12),
@@ -67,7 +67,11 @@ private let parc = [
 }
 
 @Suite struct PliDuParcTests {
-    private func ouvert(_ pli: PliDuParc) -> String? { pli.ouvert(pli.groupes(parc)) }
+    /// Le NOM du porteur ouvert : la clé qui l'ouvre est interne (#937).
+    private func ouvert(_ pli: PliDuParc) -> String? {
+        let groupes = pli.groupes(parc)
+        return pli.ouvert(groupes).flatMap { cle in groupes.first { $0.cle == cle }?.nom }
+    }
 
     private func toucher(_ nom: String, _ pli: inout PliDuParc) throws {
         let groupes = pli.groupes(parc)
