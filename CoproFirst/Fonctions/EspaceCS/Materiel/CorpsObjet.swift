@@ -27,6 +27,7 @@ struct CorpsObjet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(TextesMateriel.note).styleLibelle()
                     Text(verbatim: note).font(.subheadline).foregroundStyle(palette.text)
+                        .accessibilityIdentifier("materiel.objet.\(objet.id).note")
                 }
             }
             if !objet.photos.isEmpty {

@@ -110,7 +110,10 @@ final class MaterielUITests: XCTestCase {
         XCTAssertTrue(app.amener(note, essais: 20), "la note, en fin de feuille")
         app.saisir("Culot à vis", dans: note)
         LancementCaptures.capturer("cs-materiel-6-type-inconnu")
-        app.toucher(app.elementAcces("materiel.fiche.enregistrer"), jusqua: app.libelleAcces("Culot à vis"))
+        // L'effet ne se lit que sur la carte : la note de la fiche, que la feuille ne porte pas.
+        app.toucher(
+            app.elementAcces("materiel.fiche.enregistrer"),
+            jusqua: app.elementDisant("materiel.objet.5.note", "Culot à vis"))
         XCTAssertTrue(nom.disparait(), "la feuille se ferme : le serveur a pris la correction")
     }
 }
