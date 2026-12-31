@@ -1090,6 +1090,28 @@
     "%lld %%" : {
       "shouldTranslate" : false
     },
+    "%lld accès" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld access item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld access items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld dossier(s) lié(s) pourraient y être fusionné(s). La fusion se fait depuis le site." : {
       "localizations" : {
         "en" : {
@@ -14158,6 +14180,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Holder"
+          }
+        }
+      }
+    },
+    "Porteur non renseigné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holder not recorded"
           }
         }
       }

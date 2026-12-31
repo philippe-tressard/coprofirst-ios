@@ -94,7 +94,7 @@ struct ListeDesBaux: View {
             groupe.baux.count > 1 ? TextesBauxEnListe.lots(groupe.baux.count) : nil,
         ]
         .compactMap(\.self).joined(separator: Separateur.point)
-        let personne = PliageDeBaux(
+        let personne = Pliage(
             ouvert: ouverte, precision: precision.nulSiVide, identifiant: "acces.location.personne.\(groupe.baux[0].id)"
         ) {
             basculer(versLe: ouverte ? nil : "acces.location.personne.\(groupe.baux[0].id)") {
@@ -105,7 +105,7 @@ struct ListeDesBaux: View {
             locataire: groupe, rendu: .location, accueillir: accueil(groupe.baux[0]), pli: personne
         ) { bail in
             let ouvert = pli.lotOuvert(groupe.baux) == bail.id
-            let lot = PliageDeBaux(
+            let lot = Pliage(
                 ouvert: ouvert, precision: parLot ? BauxEnListe.phraseBailleur([bail]) : nil,
                 identifiant: "acces.location.lot.\(bail.id)"
             ) {
@@ -123,15 +123,8 @@ struct ListeDesBaux: View {
         }
     }
 
-    /// Déplie ou replie ; ce qu'on ouvre reste à l'écran, quand le repli du voisin l'en aurait sorti.
     private func basculer(versLe ancre: String?, _ changer: () -> Void) {
-        let mouvement: Animation? = mouvementReduit ? nil : .snappy
-        withAnimation(mouvement, changer)
-        guard let ancre else { return }
-        Task { @MainActor in
-            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
-            withAnimation(mouvement) { defilement?.scrollTo(ancre) }
-        }
+        Pliage.basculer(versLe: ancre, dans: defilement, anime: !mouvementReduit, changer)
     }
 
     /// Accueillir la personne, au premier de ses baux : le serveur en déduit les autres.
@@ -166,7 +159,7 @@ struct BlocDeBail<Details: View>: View {
     var retours: RetoursDeLots?
     var annulation: AnnulationDeSortie?
     /// Le lot se plie (#906) ; `nil` : toujours ouvert.
-    var pli: PliageDeBaux?
+    var pli: Pliage?
     @ViewBuilder let details: () -> Details
     @Environment(\.palette) private var palette
 

@@ -3,8 +3,8 @@
 
 import Foundation
 
-/// Ce que la LISTE des baux cherche, nomme et ouvre (`baux-en-liste.ts` et `ouvertOuSeul` du site,
-/// coprofirst#4364) : des règles pures, hors des vues.
+/// Ce que la LISTE des baux cherche, nomme et ouvre (`baux-en-liste.ts` du site,
+/// coprofirst#4364) : des règles pures, hors des vues. L'accordéon lui-même : `Depli`.
 enum BauxEnListe {
     typealias Groupe = GroupesDeBaux.Groupe<Bail>
 
@@ -47,24 +47,6 @@ enum BauxEnListe {
     }
 }
 
-/// Le bloc choisi d'un accordéon : jamais touché (le seul de sa liste s'ouvre alors), replié à la main
-/// (il ne se rouvre pas), ou celui qu'on a ouvert.
-enum Depli<Choix: Hashable & Sendable>: Hashable, Sendable {
-    case jamais, replie
-    case ouvert(Choix)
-
-    /// L'élément ouvert d'une liste (`ouvertOuSeul` du site) : un choix qui n'y est plus vaut « pas de choix ».
-    func ouvertOuSeul<Element>(_ liste: [Element], est: (Element, Choix) -> Bool) -> Element? {
-        switch self {
-        case .replie: return nil
-        case .ouvert(let choix):
-            if let choisi = liste.first(where: { est($0, choix) }) { return choisi }
-        case .jamais: break
-        }
-        return liste.count == 1 ? liste.first : nil
-    }
-}
-
 /// Ce qu'un écran de baux garde de sa liste : la recherche, la section ouverte et, sous chaque personne,
 /// son lot ouvert. Une section, et un lot par section, à la fois.
 struct PliDesBaux: Hashable, Sendable {
@@ -85,7 +67,7 @@ struct PliDesBaux: Hashable, Sendable {
     /// « Replié à la main » vaut pour la liste qu'on regardait : une autre recherche, un autre sous-onglet,
     /// et la personne seule à répondre s'ouvre de nouveau.
     mutating func autreListe() {
-        if section == .replie { section = .jamais }
+        section.autreListe()
     }
 
     /// Les baux affichés : les lots de qui n'y est plus sont oubliés, et le lot unique replié à la main se
@@ -141,6 +123,4 @@ enum TextesBauxEnListe {
     /// Dès deux lots : d'un seul, la section n'a rien à compter.
     static func lots(_ n: Int) -> String { Langue.texte("\(String(n)) lots") }
     static var lot: String { Langue.texte("Lot") }
-    static var deplier: String { Langue.texte("Déplie la section") }
-    static var replier: String { Langue.texte("Replie la section") }
 }

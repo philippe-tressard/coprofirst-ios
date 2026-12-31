@@ -201,7 +201,7 @@ final class EspaceCSUITests: XCTestCase {
         let badge = app.elementAcces("cs.badge.vigik-1")
         XCTAssertTrue(badge.apparait())
         XCTAssertTrue(badge.label.contains("Exception CS"), "l'exception du conseil, servie au plancher")
-        XCTAssertTrue(app.elementAcces("cs.badge.vigik-4").disparait(), "la recherche filtre")
+        XCTAssertTrue(app.elementAcces("cs.badges.porteur.vigik-4").disparait(), "la recherche filtre")
     }
 
     @MainActor
