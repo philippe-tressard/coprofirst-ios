@@ -57,6 +57,9 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "accueilAuGroupe": ("v4.75.0", "l'accueil d'un arrivant partagé sur le groupe", ()),
     # Retirer sa photo de profil (coprofirst#4351, #893) : une méthode de plus sur un chemin du plancher.
     "retraitPhoto": ("v4.76.0", "le retrait de sa photo de profil", ()),
+    # Qui loue, à côté du locataire sur les baux du conseil (coprofirst#4364, #906) : un champ de plus sur une route
+    # du plancher.
+    "bailleurAuConseil": ("v4.78.0", "le nom du bailleur sur les baux du conseil", ()),
 }
 
 #: Les MÉTHODES qu'une porte ajoute à un chemin que le plancher sert déjà, en `/route:methode` (`_greffe.
@@ -68,6 +71,7 @@ METHODES_AJOUTEES: dict[str, tuple[str, ...]] = {
 #: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses
 #: schémas (déclarés dans `SCHEMAS_COMPLETES`). Rien d'autre n'y change (`_greffe.completer_routes`, #875).
 ROUTES_COMPLETEES: dict[str, tuple[str, ...]] = {
+    "bailleurAuConseil": ("/bailleur/baux-du-conseil",),
 }
 
 
@@ -76,6 +80,7 @@ ROUTES_COMPLETEES: dict[str, tuple[str, ...]] = {
 #: quand plus aucune greffe ne le complète. Chaque route du plancher qui sert ce schéma lit alors ces champs
 #: par le type généré, `nil` d'une installation antérieure.
 SCHEMAS_COMPLETES: dict[str, str] = {
+    "BailArrivantOut": "le nom du bailleur, sur les baux du conseil (coprofirst#4364, #906)",
 }
 
 

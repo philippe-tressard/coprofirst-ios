@@ -302,26 +302,26 @@ jobs:
       # 51962577233) ; une classe ou un test venu ensuite (#747, #832) compte sa durée au poste × 2,25.
       # Huit lots depuis la PR 833. Rééquilibrés le 29/12/2026 sur le run 52429433811 (PR 874), le lot 8 tombé à
       # 64 min : étapes de 39 à 54 min attendues, et le 8 garde de la place aux classes neuves, qui y tombent
-      # d'office (RefusVisibleUITests au lot 2 le 30/12/2026 : le 8 à 66 min, run 52748737831). L'équilibre se juge
+      # d'office (BauxSectionsUITests au lot 5 le 30/12/2026 : le 8 coupé à 65 min, run 52813337906). L'équilibre se juge
       # chaque jour (scripts/equilibre_lots.py). Avant : git log -L. Un lot ajouté = une entrée de matrice et un LOT_ (#243).
       LOT_1: >-
         AffairesUITests PlanLotsUITests EcheanceUITests LiensUITests
-        NatureUITests InstallationSuspendueUITests AccordMesureUITests
+        NatureUITests InstallationSuspendueUITests AccordMesureUITests ClocheUITests
       LOT_2: >-
         SaisieAffaireUITests TelevisionsUITests GrandTexteUITests RefusVisibleUITests
-        ConfirmationHoteUITests LogoResidenceUITests PiecesJointesUITests ConnexionUITests ClocheUITests ModerationUITests
+        ConfirmationHoteUITests LogoResidenceUITests PiecesJointesUITests ConnexionUITests ModerationUITests
       LOT_3: >-
         AccesUITests ParcoursUITests PushUITests ResidenceUITests VitrineUITests RetourDeLotUITests HorsLigneUITests
       LOT_4: >-
         AdminUITests HistoriqueUITests AvisReglementUITests MessagesAffaireUITests ReclassementUITests
-        RetourUITests ProtectionUITests SuitesUITests LangueUITests ConnexionParNavigateurUITests
+        RetourUITests ProtectionUITests SuitesUITests LangueUITests ConnexionParNavigateurUITests ProfilPhotoUITests
       LOT_5: >-
         PrestatairesUITests PrestatairesAffaireUITests SuppressionCompteUITests
-        ApercusSaisieUITests
+        BauxSectionsUITests
       LOT_6: >-
         BauxCSUITests CartesDuFilUITests SondageUITests AProposUITests
       LOT_7: >-
-        CadreAOngletsUITests FichesCSUITests DelegationsCSUITests EspaceCSUITests
+        CadreAOngletsUITests FichesCSUITests DelegationsCSUITests EspaceCSUITests ApercusSaisieUITests
       # Minutes de l'étape de tests : sous le plafond du job (70), pour qu'un lot qui grossit
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les tests, plus 5 à 7 min de mise en route (simulateur, app et

@@ -88,8 +88,8 @@ extension ServiceAPI: ServiceArrivants {
 }
 
 /// Un bail tel que les deux familles de routes le servent : `BailOut` (bailleur et copropriétaire) et
-/// `BailArrivantOut` (le conseil, où `bailleur_id` peut manquer). Les champs sont les mêmes, et l'app
-/// ne lit pas le bailleur : UN seul branchement (`Bail.init(_:)`), jamais une copie par schéma.
+/// `BailArrivantOut` (le conseil, où `bailleur_id` peut manquer, et qui seul nomme le bailleur, #906). Les autres
+/// champs sont les mêmes : UN seul branchement (`Bail.init(_:)`), jamais une copie par schéma.
 protocol BailServi {
     var id: Int { get }
     var lotId: Int { get }
@@ -105,9 +105,13 @@ protocol BailServi {
     var notes: String? { get }
     var objets: [Components.Schemas.ObjetOut]? { get }
     var locataireNomAffiche: String { get }
+    var bailleurNomAffiche: String? { get }
 }
 
-extension Components.Schemas.BailOut: BailServi {}
+extension Components.Schemas.BailOut: BailServi {
+    /// Un bailleur ne lit que ses baux : son propre nom ne lui apprendrait rien.
+    var bailleurNomAffiche: String? { nil }
+}
 extension Components.Schemas.BailArrivantOut: BailServi {}
 
 extension Bail {
@@ -120,6 +124,7 @@ extension Bail {
             dateEntree: bail.dateEntree, dateSortiePrevue: bail.dateSortiePrevue,
             dateSortieReelle: bail.dateSortieReelle, notes: bail.notes,
             objets: (bail.objets ?? []).map(ObjetRemis.init), locataireNomServi: bail.locataireNomAffiche)
+        bailleurNomServi = bail.bailleurNomAffiche
     }
 }
 

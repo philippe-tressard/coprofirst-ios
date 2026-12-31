@@ -43,6 +43,10 @@ final class BauxCSUITests: XCTestCase {
         let app = ouvrirLesBaux(jusqua: "Arrivant DU LOT 450")
         LancementCaptures.capturer("cs-baux-1-tous-les-baux")
 
+        // Une recherche qui cacherait l'arrivant : elle se vide à l'enregistrement.
+        let recherche = app.elementAcces("acces.location.recherche")
+        app.saisir("introuvable\n", dans: recherche)
+        XCTAssertTrue(app.elementAcces("acces.location.vide").apparait())
         let lot = app.elementAcces("arrivant.lot.31")
         app.toucher(app.elementAcces("baux.arrivant.nouveau"), jusqua: lot)
         // La feuille s'ouvre à mi-hauteur : la liste est paresseuse, le locataire n'existe pas encore
@@ -53,8 +57,12 @@ final class BauxCSUITests: XCTestCase {
         app.saisir("Inventé", dans: nom)
         LancementCaptures.capturer("cs-baux-2-nouvel-arrivant")
         app.toucher(app.elementAcces("arrivant.enregistrer"), jusqua: app.libelleAcces("Bail créé"))
-        XCTAssertTrue(app.libelleAcces("INVENTÉ").apparait(), "le locataire entre, la liste est relue")
+        let arrive = app.libelleAcces("INVENTÉ")
+        XCTAssertTrue(arrive.apparait(), "le locataire entre, la liste est relue")
+        XCTAssertEqual(arrive.value as? String, "déplié", "sa section s'ouvre")
 
+        app.ouvrirLaPersonne(5)
+        app.ouvrirLeLot(5)
         let terminer = app.elementAcces("bail.terminer.5")
         app.toucher(terminer, jusqua: app.elementAcces("bail.terminer.confirmer"))
         app.toucher(app.elementAcces("bail.terminer.confirmer"))
@@ -65,6 +73,7 @@ final class BauxCSUITests: XCTestCase {
     @MainActor
     func testLeConseilAnnuleUneSortieAVenir() throws {
         let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        app.ouvrirLaPersonne(4)
         let annuler = app.elementAcces("bail.annulerSortie.4")
         app.toucher(annuler)
         XCTAssertTrue(app.libelleAcces("Sortie annulée").apparait())
@@ -77,6 +86,8 @@ final class BauxCSUITests: XCTestCase {
     @MainActor
     func testLeConseilConfiePuisReprendUnBadge() throws {
         let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        app.ouvrirLaPersonne(5)
+        app.ouvrirLeLot(5)
         LancementCaptures.capturer("cs-baux-3-par-personne")
 
         let transferer = app.elementAcces("bail.acces.transferer")
@@ -97,7 +108,8 @@ final class BauxCSUITests: XCTestCase {
         XCTAssertTrue(tout.disparait(), "plus rien chez le locataire")
         XCTAssertTrue(app.elementAcces("bail.historique.rendu").apparait(), "l'historique ouvert se relit")
         XCTAssertFalse(transferer.exists, "le badge repris n'est pas retenu d'office")
-        app.toucher(app.elementAcces("bail.acces.fermer"), jusqua: app.elementAcces("bail.acces.6"))
+        app.toucher(app.elementAcces("bail.acces.fermer"), jusqua: app.elementAcces("acces.location.lot.6"))
+        app.ouvrirLeLot(6)
 
         let encart = app.libelleAcces("Un copropriétaire est inscrit sur ce lot")
         app.toucher(app.elementAcces("bail.acces.6"), jusqua: encart)
@@ -109,6 +121,7 @@ final class BauxCSUITests: XCTestCase {
     @MainActor
     func testLeConseilAccueilleUneFoisUnLocataire() throws {
         let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        app.ouvrirLaPersonne(5)
         let bouton = app.elementAcces("bail.bienvenue.5")
         XCTAssertFalse(app.elementAcces("bail.bienvenue.6").exists, "une personne, un bouton")
         LancementCaptures.capturer("cs-baux-7-bienvenue")
@@ -129,6 +142,8 @@ final class BauxCSUITests: XCTestCase {
     @MainActor
     func testLesBadgesEtLaDateInconnueSousLeurBail() throws {
         let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        app.ouvrirLaPersonne(5)
+        app.ouvrirLeLot(5)
         XCTAssertTrue(app.elementAcces("bail.badges.5").apparait(), "les badges du bail, sans ouvrir la feuille")
         let remettre = app.elementAcces("bail.badge.5.telecommande-41.remettre")
         let rendre = app.elementAcces("bail.badge.5.telecommande-41.rendre")
@@ -139,6 +154,7 @@ final class BauxCSUITests: XCTestCase {
         app.toucher(rendre, jusqua: remettre)
         XCTAssertTrue(app.libelleAcces("TC-4501 rendu au bailleur").apparait())
 
+        app.ouvrirLeLot(6)
         app.toucher(app.elementAcces("bail.corriger.6"), jusqua: app.elementAcces("bail.nom"), essais: 24)
         // Au très grand texte, la date est sous le bas de la feuille, dans une liste paresseuse.
         let entree = app.elementAcces("bail.entree")
@@ -155,6 +171,8 @@ final class BauxCSUITests: XCTestCase {
     @MainActor
     func testLeConseilRelitLHistoriqueDUnBail() throws {
         let app = ouvrirLesBaux(["-avis-durable"], jusqua: "Arrivant DU LOT 450")
+        app.ouvrirLaPersonne(5)
+        app.ouvrirLeLot(5)
         let historique = app.elementAcces("bail.gestes.5")
         XCTAssertTrue(app.amener(historique))
         app.deplier(historique)

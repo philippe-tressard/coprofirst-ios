@@ -183,7 +183,9 @@ final class AccesUITests: XCTestCase {
         let app = ouvrirAcces(["-compte", "bailleur"])
         let rendre = app.elementAcces("bail.badge.3.vigik-14.rendre")
         let remettre = app.elementAcces("bail.badge.3.vigik-14.remettre")
-        app.toucher(app.elementAcces("onglet.location"), jusqua: rendre)
+        app.toucher(app.elementAcces("onglet.location"), jusqua: app.elementAcces("acces.location.personne.3"))
+        app.ouvrirLaPersonne(3)
+        XCTAssertTrue(rendre.apparait(), "les badges sous son lot, seul et ouvert")
         LancementCaptures.capturer("acces-location-badges")
         // Des envois et un interrupteur : touchés une fois, jamais rejoués.
         app.toucher(rendre)
@@ -220,7 +222,8 @@ final class AccesUITests: XCTestCase {
     func testLeBailleurLitLHistoriqueDeSesBaux() throws {
         let app = ouvrirAcces(["-compte", "bailleur"])
         let historique = app.elementAcces("bail.gestes.3")
-        app.toucher(app.elementAcces("onglet.location"), jusqua: historique)
+        app.toucher(app.elementAcces("onglet.location"), jusqua: app.elementAcces("acces.location.personne.3"))
+        app.ouvrirLaPersonne(3)
         XCTAssertFalse(app.elementAcces("bail.historique").exists, "un seul historique sous un bail")
         XCTAssertFalse(app.elementAcces("bail.geste").exists, "replié")
         app.deplier(historique)
