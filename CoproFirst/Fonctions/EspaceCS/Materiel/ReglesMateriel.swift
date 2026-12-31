@@ -55,14 +55,20 @@ enum GesteDeDetention: String, Equatable, Sendable {
 }
 
 extension ObjetCommun {
+    /// Ce qui se PRÊTE : une clé, un matériel. La règle nomme ce qui se prête plutôt que ce qui ne
+    /// se prête pas : un type qu'un serveur plus récent ajoute (le consommable, coprofirst#4415)
+    /// n'est ni pris, ni confié, ni dit introuvable — le serveur le refuserait (#927).
+    var sePrete: Bool { NatureObjet(rawValue: nature) != nil }
+
     /// L'exemplaire que le lecteur a en main (`lemien`).
     var mien: Detention? { sorties.first(where: \.moi) }
 
-    /// Repliée : rendre le mien, sinon prendre s'il en reste un qui marche. Rien aux Archives.
+    /// Repliée : rendre le mien, sinon prendre s'il en reste un qui marche — de ce qui se prête.
+    /// Rien aux Archives.
     var gesteDuMoment: GesteDuMoment? {
         guard !archivee else { return nil }
         if let mien { return .rendre(mien) }
-        return disponibles > 0 && !enPanne ? .prendre : nil
+        return sePrete && disponibles > 0 && !enPanne ? .prendre : nil
     }
 
     /// « Vu » sur la carte repliée : la tournée, quand le serveur la demande.
@@ -73,10 +79,12 @@ extension ObjetCommun {
     var sortiePrincipale: Detention? { mien ?? (disponibles > 0 ? nil : sorties.first) }
 
     /// Ce qui s'offre sur ce qui est à sa place. Une clé ne tombe pas en panne : c'est la
-    /// serrure, et c'est un dossier.
+    /// serrure, et c'est un dossier. Ce qui ne se prête pas garde « Vu », et ce qui LÈVE un état
+    /// déjà posé (retrouvé, réparé) : le serveur juge.
     var gestesDeLaPlace: [GesteDePlace] {
         guard !archivee else { return [] }
-        var gestes: [GesteDePlace] = disponibles > 0 ? [.prendre, .confier, .vu, .introuvable] : []
+        var gestes: [GesteDePlace] = []
+        if disponibles > 0 { gestes = sePrete ? [.prendre, .confier, .vu, .introuvable] : [.vu] }
         if perdus > 0 { gestes.append(.retrouve) }
         if enPanne { gestes.append(.repare) } else if nature == NatureObjet.materiel.rawValue { gestes.append(.panne) }
         return gestes

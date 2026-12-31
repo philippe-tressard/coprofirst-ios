@@ -33,7 +33,8 @@ struct CorpsObjet: View {
                 PiecesJointesView(
                     pieces: PiecesJointes(urls: objet.photos), installation: porte.installation, format: .compact)
             }
-            HistoriqueObjet(objet: objet, porte: porte)
+            // Ce qui ne se prête pas n'a pas d'historique de prêt (#927).
+            if objet.sePrete { HistoriqueObjet(objet: objet, porte: porte) }
             fiche
         }
     }
@@ -74,9 +75,13 @@ struct CorpsObjet: View {
                             demander(.confier(de: nil))
                         }
                     }
-                    MenuDeGestes(objet: objet, nom: "plus") {
-                        ForEach(gestes.filter { $0 != .prendre && $0 != .confier }, id: \.self) { geste in
-                            bouton(geste)
+                    // Sans prêt à offrir, « Vu » est le geste de la rangée, pas une ligne d'un menu.
+                    let seul = !gestes.contains(.prendre) && gestes.contains(.vu)
+                    if seul { BoutonVu(objet: objet, demander: demander) }
+                    let autres = gestes.filter { $0 != .prendre && $0 != .confier && !(seul && $0 == .vu) }
+                    if !autres.isEmpty {
+                        MenuDeGestes(objet: objet, nom: "plus") {
+                            ForEach(autres, id: \.self) { geste in bouton(geste) }
                         }
                     }
                 }

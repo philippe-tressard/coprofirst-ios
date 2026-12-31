@@ -82,11 +82,25 @@ enum FixturesMateriel {
         Reponse(nom: "historique", schema: "DetentionRead", json: historique),
     ]
 
+    /// `-materiel-type-inconnu` : le faux serveur range aussi une fiche d'un type que le contrat du
+    /// client ne nomme pas, comme un serveur plus récent en sert (#927). Construite ici, pas en
+    /// JSON : le juge des fixtures la refuserait, à raison, tant que le contrat ne la sert pas.
+    static var typeInconnu: [ObjetCommun] {
+        guard ProcessInfo.processInfo.arguments.contains("-materiel-type-inconnu") else { return [] }
+        return [
+            ObjetCommun(
+                id: 5, nature: "consommable", repere: "S-01", libelle: "Ampoules E27", quantite: 150,
+                disponibles: 150, rangement: "Armoire du conseil, étagère du bas",
+                creeLe: Date(timeIntervalSince1970: 1_798_000_000)),
+        ]
+    }
+
     /// Lues comme le client généré les lit, branchées comme le service réel.
     static func lus() throws -> MaterielSimule {
         MaterielSimule(
             objets: try Relecture.generee([Components.Schemas.ObjetRead].self, json: objets).map(ObjetCommun.init)
-                + Relecture.generee([Components.Schemas.ObjetRead].self, json: archives).map(ObjetCommun.init),
+                + Relecture.generee([Components.Schemas.ObjetRead].self, json: archives).map(ObjetCommun.init)
+                + typeInconnu,
             historiques: [
                 2: try Relecture.generee([Components.Schemas.DetentionRead].self, json: historique)
                     .map(Detention.init),

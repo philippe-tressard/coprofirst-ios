@@ -13,7 +13,8 @@ import Foundation
 /// rend l'objet tel qu'il est devenu ; l'écran le remplace.
 struct ObjetCommun: Identifiable, Hashable, Sendable {
     let id: Int
-    /// Le CODE servi : `cle` ou `materiel` (`NatureObjet`).
+    /// Le CODE servi : `cle` ou `materiel` (`NatureObjet`) — ou un type qu'un serveur plus récent
+    /// ajoute, lu tel quel : il ne se prête pas (`sePrete`).
     var nature: String
     /// Ce qui est écrit sur l'étiquette : « C-04 ».
     var repere: String

@@ -4795,6 +4795,16 @@
         }
       }
     },
+    "Cette quantité se règle sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This quantity is set on the website."
+          }
+        }
+      }
+    },
     "Cette réponse\n\nCette action est irréversible." : {
       "localizations" : {
         "en" : {
