@@ -3,11 +3,12 @@
 
 import SwiftUI
 
-/// Une tuile ouverte d'un clic (#582), en plein écran : son texte entier puis ses photos défilent
-/// seuls, à gauche ; à droite, son QR code et où en est la lecture.
+/// Une tuile ouverte d'un clic (#582), en plein écran : son texte entier, puis la rangée de ses
+/// photos (#928), défilent seuls, à gauche ; à droite, son QR code et où en est la lecture.
 ///
-/// La télécommande : glisser ↑ ↓ fait défiler à la main (et met en pause), Lecture/Pause — ou un
-/// clic — arrête ou reprend, Retour referme. Un seul élément a le focus : la page entière.
+/// La télécommande : glisser ↑ ↓ fait défiler à la main, ← → passe d'une photo à l'autre (les deux
+/// mettent en pause), Lecture/Pause — ou un clic — arrête ou reprend, Retour referme. Un seul élément
+/// a le focus : la page entière.
 struct LectureDeTuileView: View {
     let tuile: TuileDuHall
     let diffusion: DiffusionDuFil
@@ -25,7 +26,7 @@ struct LectureDeTuileView: View {
         self.diffusion = diffusion
         self.geste = geste
         self.lectureEnCours = lectureEnCours
-        _defilement = State(initialValue: DefilementDeLecture(parPages: reduit))
+        _defilement = State(initialValue: DefilementDeLecture(parPages: reduit, photos: tuile.photos?.nombre ?? 0))
     }
 
     var body: some View {
@@ -44,7 +45,9 @@ struct LectureDeTuileView: View {
             switch sens {
             case .up: defilement.deplacer(.haut)
             case .down: defilement.deplacer(.bas)
-            default: return
+            case .left: passerLesPhotos(.gauche)
+            case .right: passerLesPhotos(.droite)
+            @unknown default: return
             }
             geste()
         }
@@ -62,14 +65,13 @@ struct LectureDeTuileView: View {
     /// s'estompent quand il en reste à lire.
     private var fenetre: some View {
         GeometryReader { vue in
-            ContenuDeLecture(tuile: tuile, diffusion: diffusion)
+            ContenuDeLecture(tuile: tuile, diffusion: diffusion, defilement: defilement)
                 .padding(MiseTV.dedans * 2)
                 .frame(width: vue.size.width, alignment: .topLeading)
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { defilement.hauteurContenu = $0 }
                 .offset(y: -defilement.decalage)
-                .animation(defilement.parPages ? .easeInOut(duration: RythmeTV.fondu) : .linear(duration: 1),
-                           value: defilement.decalage)
+                .animation(defilement.glissement, value: defilement.decalage)
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { defilement.hauteurVue = $0 }
         .background(palette.fond(de: tuile))
@@ -108,6 +110,9 @@ struct LectureDeTuileView: View {
             Label(libelle, systemImage: symbole).font(.headline)
             Text(aide).font(.caption).foregroundStyle(palette.textMuted)
             Text(EcranDeHall.glisserPourDefiler).font(.caption).foregroundStyle(palette.textMuted)
+            if defilement.photos.defile {
+                Text(EcranDeHall.glisserPourLesPhotos).font(.caption).foregroundStyle(palette.textMuted)
+            }
             ProgressView(value: defilement.progression)
                 .tint(palette.primary)
                 .accessibilityIdentifier("hall.lecture.progression")
@@ -119,5 +124,21 @@ struct LectureDeTuileView: View {
     private func lirePause() {
         defilement.lirePause()
         geste()
+    }
+
+    /// Une photo de plus ou de moins — et VoiceOver dit lesquelles sont à l'écran : la page, seul
+    /// élément à avoir le focus, ne le lui apprend pas.
+    private func passerLesPhotos(_ sens: DefilementDeLecture.Sens) {
+        defilement.deplacer(sens)
+        if let vues = defilement.photosVues { AccessibilityNotification.Announcement(vues).post() }
+    }
+}
+
+extension DefilementDeLecture {
+    /// Le mouvement d'un décalage, celui du texte comme celui des photos : un fondu par page sous le
+    /// mouvement réduit ; seul, une seconde de glissement continu ; à la main, une réponse vive.
+    var glissement: Animation {
+        if parPages { return .easeInOut(duration: RythmeTV.fondu) }
+        return enPause ? .smooth(duration: 0.4) : .linear(duration: 1)
     }
 }

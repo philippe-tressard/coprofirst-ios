@@ -116,7 +116,7 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
     #expect(await serveur.lectures >= 3, "le Fil se relit")
 }
 
-/// Les photos se lisent une fois avec le jeton ; celles d'un élément qui n'est plus servi
+/// Chaque photo se lit une fois avec le jeton ; celles d'un élément qui n'est plus servi
 /// s'oublient à la relecture.
 @MainActor
 @Test func lesPhotosSeLisentUneFoisPuisSOublient() async {
@@ -124,15 +124,29 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
     let modele = diffusion(serveur)
     await modele.relire()
     let source = SourcePhoto.element("ticket_ouvert:1")
-    #expect(await modele.photosDe(source).count == 2)
-    _ = await modele.photosDe(source)
+    for rang in [0, 1, 0, 1] { #expect(await modele.photo(rang, de: source) != nil) }
+    #expect(await modele.photo(2, de: source) == nil, "il n'y en a que deux")
     #expect(
         await serveur.photosLues == ["/uploads/tickets/1-0.jpg", "/uploads/tickets/1-1.jpg"],
         "deux photos, par leur chemin servi, lues une seule fois")
     await serveur.regler(lecture: .success(reste([5])))
     await modele.relire()
-    #expect(await modele.photosDe(source).isEmpty, "l'élément parti, plus rien à lire")
+    #expect(await modele.photo(0, de: source) == nil, "l'élément parti, plus rien à lire")
     #expect(await serveur.photosLues.count == 2, "l'élément parti, sa copie aussi")
+}
+
+/// Une photo illisible ne décale ni n'empêche les autres, et se redemande à l'ouverture suivante (#928).
+@MainActor
+@Test func unePhotoIllisibleNEmportePasLesAutres() async throws {
+    let serveur = ServeurFilSimule(lecture: .success(try FilSimule.fil(photos: [.paysage, .illisible, .portrait])))
+    let modele = diffusion(serveur)
+    await modele.relire()
+    let source = SourcePhoto.element("ticket_ouvert:41")
+    #expect(await modele.photo(0, de: source) != nil)
+    #expect(await modele.photo(1, de: source) == nil)
+    #expect(await modele.photo(2, de: source) != nil)
+    _ = await modele.photo(1, de: source)
+    #expect(await serveur.photosLues.filter { $0.contains("illisible") }.count == 2)
 }
 
 /// Le QR code porte l'adresse servie, sur le site de la résidence — relu par Core Image.
@@ -163,6 +177,10 @@ private func reste(_ numeros: [Int]) -> FilDuHall {
     #expect(fil.communaute.idee?.soutiens == 18)
     #expect(fil.communaute.annonce?.prixCentimes == 18_000)
     #expect(fil.communaute.annonce?.auteur != nil, "l'auteur tel que le compte le lit")
+    // Un dossier a la forme du serveur (#928) : l'événement d'un côté, son texte de l'autre.
+    let dossiers = fil.elements.filter { CibleDuFil.typesDossier.contains($0.type) }
+    #expect(!dossiers.isEmpty && dossiers.allSatisfy { $0.evenement == FilSimule.evenements[$0.type] })
+    #expect(dossiers.allSatisfy { $0.detail != nil && $0.detail != $0.evenement })
     let sans = try FilSimule.fil(sans: [.urgence, .idee, .alertes])
     #expect(sans.du(.urgent).isEmpty && sans.communaute.idee == nil && sans.communaute.sondage != nil)
     #expect(sans.alertes.isEmpty)

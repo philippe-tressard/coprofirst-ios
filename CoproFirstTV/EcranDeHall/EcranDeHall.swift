@@ -73,6 +73,14 @@ enum EcranDeHall {
     static func photos(_ nombre: Int) -> String {
         nombre > 1 ? Langue.texte("\(String(nombre)) photos") : Langue.texte("1 photo")
     }
+    static var photoIndisponible: String { Langue.texte("Photo indisponible") }
+    /// Les photos entières à l'écran, pour VoiceOver : « Photos 2 à 3 sur 6 », « Photo 6 sur 6 ».
+    static func photosVues(_ rangs: ClosedRange<Int>, sur total: Int) -> String {
+        let (premiere, derniere) = (String(rangs.lowerBound + 1), String(rangs.upperBound + 1))
+        return rangs.count > 1
+            ? Langue.texte("Photos \(premiere) à \(derniere) sur \(String(total))")
+            : Langue.texte("Photo \(premiere) sur \(String(total))")
+    }
     /// La place de la première carte du carrousel dans le reste du Fil : « 5 sur 12 ».
     static func position(_ premiere: Int, sur total: Int) -> String {
         Langue.texte("\(String(premiere + 1)) sur \(String(total))")
@@ -88,6 +96,7 @@ enum EcranDeHall {
     static var pourReprendre: String { Langue.texte("Lecture/Pause pour reprendre") }
     static var pourRelire: String { Langue.texte("Lecture/Pause pour relire") }
     static var glisserPourDefiler: String { Langue.texte("Glissez vers le haut ou le bas pour faire défiler") }
+    static var glisserPourLesPhotos: String { Langue.texte("Glissez vers la gauche ou la droite pour les photos") }
 
     // Les menus de la barre (#582) : Alertes, Fil, Communauté.
     static var fil: String { Langue.texte("Fil") }

@@ -29,13 +29,55 @@ enum FilSimule {
     /// urgence, une tuile de la communauté absente.
     enum Manque: String, CaseIterable { case alertes, urgence, epingles, sondage, idee, annonce }
 
-    static func fil(sans manques: Set<Manque> = [], plein: Bool = false) throws -> FilDuHall {
-        try CompositionDuCompte.fil(lecture(sans: manques, plein: plein))
+    /// Une photo simulée (`-photos paysage,portrait…`, #928) : sa forme, ou une qui ne se lit pas, ou
+    /// une qui n'arrive jamais. Son chemin la nomme ; `ServeurFilSimule` la sert.
+    enum Photo: String, CaseIterable {
+        case paysage, portrait, panorama, illisible, attente
+
+        init(chemin: String) { self = Self.allCases.first { chemin.contains("-\($0.rawValue).") } ?? .paysage }
+
+        var taille: CGSize {
+            switch self {
+            case .portrait: CGSize(width: 480, height: 640)
+            case .panorama: CGSize(width: 1_600, height: 400)
+            case .paysage, .illisible, .attente: CGSize(width: 640, height: 480)
+            }
+        }
+    }
+
+    /// Le libellé que `GET /flux` sert en `detail` d'un dossier (`flux/tickets.py` de coprofirst) : la
+    /// démo de l'iPhone y met le texte, et la TV a montré ce libellé pour tout texte sans qu'aucun
+    /// essai le voie (#928).
+    static let evenements = [
+        "ticket_ouvert": "Nouveau ticket", "ticket_mis_a_jour": "Mise à jour", "ticket_resolu": "Résolu en 02j04h10'",
+    ]
+    /// L'extrait servi du dossier 41, à la longueur que le serveur coupe (300 caractères).
+    static let descriptif41 = """
+        De l'eau coule du plafond au niveau -1, devant la place 12, depuis ce matin. La flaque gagne l'allée et \
+        rend le sol glissant : merci de contourner par la rampe nord. Le plombier passe dans la matinée ; l'arrivée \
+        d'eau du local technique restera coupée jusqu'à la fin de…
+        """
+
+    static func fil(
+        sans manques: Set<Manque> = [], plein: Bool = false, photos: [Photo]? = nil
+    ) throws -> FilDuHall {
+        var fil = try CompositionDuCompte.fil(lecture(sans: manques, plein: plein, photos: photos))
+        // La petite annonce à la une porte les mêmes : la rangée de sa tuile ouverte est la même vue.
+        if let photos, !fil.communaute.annonces.isEmpty {
+            fil.communaute.annonces[0].photos = chemins(photos, "annonce-21")
+        }
+        return fil
+    }
+
+    private static func chemins(_ photos: [Photo], _ dossier: String) -> [String] {
+        photos.enumerated().map { "/uploads/\(dossier)-\($0.offset + 1)-\($0.element.rawValue).jpg" }
     }
 
     /// La lecture du compte de démo, telle que les routes du compte la serviraient.
-    static func lecture(sans manques: Set<Manque> = [], plein: Bool = false) throws -> LectureDuCompte {
-        var fil = Apercu.fil
+    static func lecture(
+        sans manques: Set<Manque> = [], plein: Bool = false, photos: [Photo]? = nil
+    ) throws -> LectureDuCompte {
+        var fil = Apercu.fil.map { commeServi($0, photos: photos) }
         if plein {
             fil = fil.map { element in
                 var servi = element
@@ -51,6 +93,20 @@ enum FilSimule {
             sondages: manques.contains(.sondage) ? [] : try sondages(),
             idees: manques.contains(.idee) ? [] : try FixturesCommunaute.ideesLues(),
             annonces: manques.contains(.annonce) ? [] : try FixturesCommunaute.annoncesLues())
+    }
+
+    /// Un dossier à la forme du serveur : l'événement en `detail`, son texte en extrait brut ; et les
+    /// photos demandées, sur le dossier 41.
+    private static func commeServi(_ element: ElementDuFil, photos: [Photo]?) -> ElementDuFil {
+        guard let evenement = evenements[element.type] else { return element }
+        var servi = element
+        let est41 = element.id == "ticket_ouvert:41"
+        servi.descriptif = est41 ? descriptif41 : element.detail.map(TexteDuSite.apercu)
+        servi.detail = evenement
+        if est41, let photos {
+            servi.pieces = PiecesJointes(urls: chemins(photos, "dossier-41"))
+        }
+        return servi
     }
 
     /// Les sondages de la démo, tels que `GET /sondages` les lirait : les fiches de l'iPhone, le
@@ -89,7 +145,13 @@ actor ServeurFilSimule: ServiceFilDuHall {
 
     func photo(_ chemin: String, _ adresse: URL, jeton: JetonMasque) async throws -> Data {
         photosLues.append(chemin)
-        return PhotoDessinee.jpeg(chemin)
+        let photo = FilSimule.Photo(chemin: chemin)
+        switch photo {
+        case .illisible: throw ErreurService.introuvable
+        case .attente: try await Task.sleep(for: .seconds(3_600))
+        case .paysage, .portrait, .panorama: break
+        }
+        return PhotoDessinee.jpeg(chemin, taille: photo.taille)
     }
 
     func demander(_ adresse: URL) async throws -> DemandeAppairageTV { try await ecran.demander(adresse) }

@@ -124,8 +124,11 @@ struct CarteDuHallView: View {
                 .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(palette.textMuted)
                 .lineLimit(1)
-            TitreEtTexte(titre: element.titre, detail: element.detail, police: .callout.weight(.semibold))
-                .foregroundStyle(palette.text)
+            TitreEtTexte(
+                titre: element.titre, detail: element.detail, evenement: element.evenement,
+                police: .callout.weight(.semibold)
+            )
+            .foregroundStyle(palette.text)
         }
         .surfaceDeTuile(palette.surface)
         .overlay(RoundedRectangle(cornerRadius: MiseTV.rayon, style: .continuous).stroke(palette.border))

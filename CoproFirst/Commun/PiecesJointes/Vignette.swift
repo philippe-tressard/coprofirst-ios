@@ -46,10 +46,4 @@ enum Vignette {
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         return UIImage(cgImage: image)
     }
-
-    /// Le décodage d'une demande, pour `ImagesEnMemoire.charger`.
-    static func decoder(pour demande: PhotoDemande) -> @Sendable (Data) -> UIImage? {
-        let (cote, remplir) = (demande.cote, demande.remplir)
-        return { decoder($0, cote: cote, remplir: remplir) }
-    }
 }

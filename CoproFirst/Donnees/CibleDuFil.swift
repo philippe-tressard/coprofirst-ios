@@ -16,7 +16,10 @@ enum CibleDuFil: Hashable, Sendable {
     /// `lien` : la page du site, s'il en a une (« Voir sur le site »).
     case resume(lien: String?)
 
-    static let typesAffaire: Set<String> = ["ticket_ouvert", "ticket_resolu", "ticket_mis_a_jour", "publication"]
+    /// Les cartes d'un dossier : leur `detail` servi dit l'événement (« Nouveau ticket »), leur texte
+    /// est dans `meta.description` (#928).
+    static let typesDossier: Set<String> = ["ticket_ouvert", "ticket_resolu", "ticket_mis_a_jour"]
+    static let typesAffaire: Set<String> = typesDossier.union(["publication"])
 
     /// Ce que \`meta\` d'un élément du fil désigne (\`routers/flux/*.py\` de coprofirst).
     struct Meta: Hashable, Sendable {
