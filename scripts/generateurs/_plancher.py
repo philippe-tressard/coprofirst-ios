@@ -62,6 +62,8 @@ PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: n'ajoute qu'aux listes à `id` qu'il porte — `_commun._ne_fait_qu_ajouter` ; `value` vaut `id`). Même retrait que les
 #: pièces : au plancher, la génération s'arrête.
 TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
+    "pages": ("v4.79.0", "l'onglet « Matériel & clés » de l'Espace CS (coprofirst#4362, #910), que seule ouvre une "
+              "installation qui le sert (`VersionContrat.materielEtCles`)"),
 }
 
 #: Les listes de CODES qu'une table de `TABLES_AU_DESSUS` peut allonger : table → clés. Un code de plus n'y ouvre
@@ -82,5 +84,7 @@ GARDES_AU_PLANCHER: dict[str, tuple[tuple[str, str], ...]] = {
 #: Même retrait au plancher. Une table qu'un générateur ÉCRIT dans `CoproFirst/` n'a pas sa place ici :
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "catalogueAnglais": ("v4.78.0", "l'anglais du site pour la liste des baux, sa recherche et le bailleur (#906)"),
+    "catalogueAnglais": (
+        "v4.82.2", "l'anglais du site pour la liste des baux, sa recherche et le bailleur (#906), et pour "
+        "« Matériel & clés », la clé « Note|fiche » comprise (coprofirst#4362, #4379, #910)"),
 }

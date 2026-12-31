@@ -52,6 +52,16 @@
     "%@ : %@" : {
       "shouldTranslate" : false
     },
+    "%@ : garde permanente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: permanent custody"
+          }
+        }
+      }
+    },
     "%@ : la pièce dessinée réunit plusieurs lots, son emplacement exact n’y figure pas." : {
       "localizations" : {
         "en" : {
@@ -82,6 +92,36 @@
         }
       }
     },
+    "%@ : retour attendu le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: due back on %2$@"
+          }
+        }
+      }
+    },
+    "%@ : un exemplaire perdu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: one item lost"
+          }
+        }
+      }
+    },
+    "%@ : vu aujourd’hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: seen today"
+          }
+        }
+      }
+    },
     "%@ Go" : {
       "localizations" : {
         "en" : {
@@ -108,6 +148,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ MB"
+          }
+        }
+      }
+    },
+    "%@ a perdu %@ ? L’exemplaire ne compte plus parmi ceux qui restent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has %1$@ lost %2$@? It no longer counts among those left."
           }
         }
       }
@@ -352,6 +402,26 @@
         }
       }
     },
+    "%@ est aux Archives, en bas de la liste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is in the Archives, at the bottom of the list."
+          }
+        }
+      }
+    },
+    "%@ est confié" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is handed over"
+          }
+        }
+      }
+    },
     "%@ est distribué sous la %@." : {
       "localizations" : {
         "en" : {
@@ -362,12 +432,52 @@
         }
       }
     },
+    "%@ est noté en panne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: fault recorded"
+          }
+        }
+      }
+    },
+    "%@ est rendu : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is returned: %2$@"
+          }
+        }
+      }
+    },
+    "%@ est retrouvé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has been found"
+          }
+        }
+      }
+    },
     "%@ exécution(s) en échec ces %@ derniers jours." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ failed run(s) in the last %@ days."
+          }
+        }
+      }
+    },
+    "%@ fonctionne de nouveau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is working again"
           }
         }
       }
@@ -600,6 +710,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ open"
+          }
+        }
+      }
+    },
+    "%@ passe de %@ à quelqu’un d’autre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ goes from %2$@ to someone else."
           }
         }
       }
@@ -854,6 +974,16 @@
         }
       }
     },
+    "%@ « %@ », son historique et ses photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@”, its history and its photos"
+          }
+        }
+      }
+    },
     "%@ à vérifier" : {
       "localizations" : {
         "en" : {
@@ -990,6 +1120,26 @@
         }
       }
     },
+    "%lld exemplaire perdu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld item lost"
+          }
+        }
+      }
+    },
+    "%lld exemplaires perdus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld items lost"
+          }
+        }
+      }
+    },
     "%lld filtre(s) retenu(s)" : {
       "localizations" : {
         "en" : {
@@ -1006,6 +1156,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld replies"
+          }
+        }
+      }
+    },
+    "%lld sur %lld à sa place" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld in place"
           }
         }
       }
@@ -1905,6 +2065,16 @@
         }
       }
     },
+    "Ajouter une clé ou un matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a key or equipment"
+          }
+        }
+      }
+    },
     "Ajouter une photo" : {
       "localizations" : {
         "en" : {
@@ -1951,6 +2121,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Added to the thread"
+          }
+        }
+      }
+    },
+    "Ajouté le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added on %@"
           }
         }
       }
@@ -2321,6 +2501,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archive"
+          }
+        }
+      }
+    },
+    "Archives (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archives (%lld)"
           }
         }
       }
@@ -3125,6 +3315,26 @@
         }
       }
     },
+    "Aucune clé, aucun matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No keys, no equipment"
+          }
+        }
+      }
+    },
+    "Aucune date, aucun rappel : il reste en main tant que personne ne le rend." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No date, no reminder: it stays with them until it is returned."
+          }
+        }
+      }
+    },
     "Aucune demande en attente." : {
       "localizations" : {
         "en" : {
@@ -3425,12 +3635,32 @@
         }
       }
     },
+    "Autre date" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another date"
+          }
+        }
+      }
+    },
     "Autres dossiers" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other cases"
+          }
+        }
+      }
+    },
+    "Autres gestes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More actions"
           }
         }
       }
@@ -3845,6 +4075,16 @@
         }
       }
     },
+    "Boîte à clés du local vélos, crochet 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key box in the bike room, hook 4"
+          }
+        }
+      }
+    },
     "Boîte à idées" : {
       "localizations" : {
         "en" : {
@@ -3951,6 +4191,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Requested block"
+          }
+        }
+      }
+    },
+    "C-04, toit, tondeuse…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C-04, roof, mower…"
           }
         }
       }
@@ -4261,6 +4511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What you missed"
+          }
+        }
+      }
+    },
+    "Ce qu’une clé ouvre et les photos se règlent sur le site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a key opens and the photos are set on the website."
           }
         }
       }
@@ -4755,6 +5015,16 @@
         }
       }
     },
+    "Choisir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        }
+      }
+    },
     "Choisir ce mot de passe" : {
       "localizations" : {
         "en" : {
@@ -4871,6 +5141,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Closed on"
+          }
+        }
+      }
+    },
+    "Clé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key"
           }
         }
       }
@@ -5325,6 +5605,26 @@
         }
       }
     },
+    "Confier %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand over %@"
+          }
+        }
+      }
+    },
+    "Confier à…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand over to…"
+          }
+        }
+      }
+    },
     "Confirmation" : {
       "localizations" : {
         "en" : {
@@ -5761,6 +6061,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Correct"
+          }
+        }
+      }
+    },
+    "Corriger la fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct the record"
           }
         }
       }
@@ -6605,6 +6915,16 @@
         }
       }
     },
+    "Déclarer perdu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report as lost"
+          }
+        }
+      }
+    },
     "Déclarer un accès" : {
       "localizations" : {
         "en" : {
@@ -7105,6 +7425,36 @@
         }
       }
     },
+    "En main" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In hand"
+          }
+        }
+      }
+    },
+    "En panne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has a fault"
+          }
+        }
+      }
+    },
+    "En panne ou introuvable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fault or missing"
+          }
+        }
+      }
+    },
     "En pause" : {
       "localizations" : {
         "en" : {
@@ -7141,6 +7491,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In a few words"
+          }
+        }
+      }
+    },
+    "En retard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Late"
           }
         }
       }
@@ -7825,6 +8185,46 @@
         }
       }
     },
+    "Fiche ajoutée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record added"
+          }
+        }
+      }
+    },
+    "Fiche enregistrée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record saved"
+          }
+        }
+      }
+    },
+    "Fiche restaurée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record restored"
+          }
+        }
+      }
+    },
+    "Fiche supprimée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record deleted"
+          }
+        }
+      }
+    },
     "Fiche établie le %@" : {
       "localizations" : {
         "en" : {
@@ -8041,6 +8441,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GNU Affero General Public License, version 3 or later"
+          }
+        }
+      }
+    },
+    "Garde permanente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanent custody"
           }
         }
       }
@@ -8625,6 +9035,16 @@
         }
       }
     },
+    "Impossible d’afficher les clés et le matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to display keys and equipment"
+          }
+        }
+      }
+    },
     "Impossible d’afficher les demandes de profil" : {
       "localizations" : {
         "en" : {
@@ -8641,6 +9061,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unable to display the records"
+          }
+        }
+      }
+    },
+    "Impossible d’afficher les listes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to display the lists"
           }
         }
       }
@@ -8671,6 +9101,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not display your units"
+          }
+        }
+      }
+    },
+    "Imprimer son étiquette (PDF)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print its label (PDF)"
           }
         }
       }
@@ -8895,6 +9335,16 @@
         }
       }
     },
+    "Introuvable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing"
+          }
+        }
+      }
+    },
     "Inventaire (%@ objets)" : {
       "localizations" : {
         "en" : {
@@ -8935,6 +9385,16 @@
         }
       }
     },
+    "Je le prends" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m taking it over"
+          }
+        }
+      }
+    },
     "Je le rends" : {
       "localizations" : {
         "en" : {
@@ -8951,6 +9411,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I undertake to remain respectful towards all members of the residence. Any disrespectful remark may lead to the comment being deleted and my account being suspended."
+          }
+        }
+      }
+    },
+    "Je prends" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m taking it"
+          }
+        }
+      }
+    },
+    "Je rends" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m returning it"
           }
         }
       }
@@ -9221,6 +9701,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The read notification"
+          }
+        }
+      }
+    },
+    "La personne est prévenue dans l’application, sans détail sur ce qui est confié." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person is notified in the app, with no details of what is handed over."
           }
         }
       }
@@ -9521,6 +10011,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The residence's broadcast channel: group connection and message footer."
+          }
+        }
+      }
+    },
+    "Le changer oblige à réimprimer l’étiquette." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing it means printing the label again."
           }
         }
       }
@@ -10225,6 +10725,16 @@
         }
       }
     },
+    "Les exemplaires identiques, sous un seul repère." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identical items, under a single tag."
+          }
+        }
+      }
+    },
     "Les fiches archivées sont rangées dans les Archives, ci-dessous." : {
       "localizations" : {
         "en" : {
@@ -10585,6 +11095,16 @@
         }
       }
     },
+    "Lieu exact" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exact place"
+          }
+        }
+      }
+    },
     "Lisez-les dans l'app" : {
       "localizations" : {
         "en" : {
@@ -10845,6 +11365,16 @@
         }
       }
     },
+    "Lu par le conseil syndical et l’administration seulement. Le téléphone et le courriel s’effacent au retour ; le nom, 12 mois après, ou 3 ans pour la dernière personne à l’avoir eu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read by the co-owners’ council and the site administrator only. The phone number and email are erased on return; the name, 12 months later, or 3 years for the last person to have had it."
+          }
+        }
+      }
+    },
     "L’annonce d’arrivée n’est pas publiée à tous : rien n’est parti au groupe." : {
       "localizations" : {
         "en" : {
@@ -10881,6 +11411,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF export stays on the website. The unit map opens from a unit’s record."
+          }
+        }
+      }
+    },
+    "L’historique n’a pas pu être lu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The history could not be read."
           }
         }
       }
@@ -11051,6 +11591,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide password"
+          }
+        }
+      }
+    },
+    "Matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipment"
+          }
+        }
+      }
+    },
+    "Matériel & clés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipment & keys"
           }
         }
       }
@@ -12015,6 +12575,22 @@
         }
       }
     },
+    "Note (fiche)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
     "Note du conseil syndical :" : {
       "localizations" : {
         "en" : {
@@ -12241,6 +12817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New carer delegation"
+          }
+        }
+      }
+    },
+    "Nouvelle fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New record"
           }
         }
       }
@@ -12736,6 +13322,16 @@
         }
       }
     },
+    "Où est chaque clé et chaque matériel de la copropriété, et qui l’a en main : prendre, rendre ou confier en un appui, depuis la liste ou le QR code de l’étiquette." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where each of the co-owned building’s keys and pieces of equipment is, and who has it: take, return or hand over in one tap, from the list or from the QR code on the label."
+          }
+        }
+      }
+    },
     "Où se trouve chaque lot : le plan à l’échelle de chaque étage dessiné par l’administration, et la coupe — les bâtiments étage par étage, les places et les caves groupées par l’ascenseur ou l’escalier qui y mène." : {
       "localizations" : {
         "en" : {
@@ -13066,6 +13662,16 @@
         }
       }
     },
+    "Passé ce jour, un rappel part : à la personne si elle a un compte, sinon à qui l’a confié." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After that day, a reminder goes out: to the person if they have an account, otherwise to whoever handed it over."
+          }
+        }
+      }
+    },
     "Perdu" : {
       "localizations" : {
         "en" : {
@@ -13122,6 +13728,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outside person"
+          }
+        }
+      }
+    },
+    "Personne ne l’a encore rendu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody has returned it yet"
           }
         }
       }
@@ -14116,6 +14732,16 @@
         }
       }
     },
+    "Qui l’a eu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who has had it"
+          }
+        }
+      }
+    },
     "Quiconque connaît le code de cet appareil rouvre votre session." : {
       "localizations" : {
         "en" : {
@@ -14152,6 +14778,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reason for the request…"
+          }
+        }
+      }
+    },
+    "Rangement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage"
+          }
+        }
+      }
+    },
+    "Rangements déjà saisis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage places already entered"
           }
         }
       }
@@ -14746,6 +15392,16 @@
         }
       }
     },
+    "Repère sur l’étiquette" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag on the label"
+          }
+        }
+      }
+    },
     "Restaurer" : {
       "localizations" : {
         "en" : {
@@ -14956,6 +15612,26 @@
         }
       }
     },
+    "Retour attendu le" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due back on"
+          }
+        }
+      }
+    },
+    "Retrouvé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found"
+          }
+        }
+      }
+    },
     "Retrouvé dans le texte" : {
       "localizations" : {
         "en" : {
@@ -15002,6 +15678,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing new"
+          }
+        }
+      }
+    },
+    "Rien ne correspond" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing matches"
+          }
+        }
+      }
+    },
+    "Rien ne correspond hors des Archives" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing matches outside the Archives"
           }
         }
       }
@@ -15182,6 +15878,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Réparé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repaired"
           }
         }
       }
@@ -16486,6 +17192,16 @@
         }
       }
     },
+    "Supprimer la fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the record"
+          }
+        }
+      }
+    },
     "Supprimer le compte" : {
       "localizations" : {
         "en" : {
@@ -16812,6 +17528,26 @@
         }
       }
     },
+    "Toit du bâtiment 2, local technique…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roof of block 2, plant room…"
+          }
+        }
+      }
+    },
+    "Tondeuse, échelle…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mower, ladder…"
+          }
+        }
+      }
+    },
     "Total" : {
       "localizations" : {
         "en" : {
@@ -17022,6 +17758,16 @@
         }
       }
     },
+    "Tout est archivé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is archived"
+          }
+        }
+      }
+    },
     "Tout est lu" : {
       "localizations" : {
         "en" : {
@@ -17158,6 +17904,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All views for the period come from: %@."
+          }
+        }
+      }
+    },
+    "Toutes les étiquettes (PDF)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All labels (PDF)"
           }
         }
       }
@@ -17352,6 +18108,16 @@
         }
       }
     },
+    "Un compte du site" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A site account"
+          }
+        }
+      }
+    },
     "Un copropriétaire est inscrit sur ce lot : il décide seul de ses badges." : {
       "localizations" : {
         "en" : {
@@ -17368,6 +18134,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "An urgent case keeps a record of the issue you raise; it does not alert the emergency services. In case of danger: %@."
+          }
+        }
+      }
+    },
+    "Un exemplaire de %@ n’est plus à sa place ? Il ne compte plus parmi ceux qui restent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is one %@ no longer in its place? It no longer counts among those left."
+          }
+        }
+      }
+    },
+    "Un exemplaire de %@ quitte sa place." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One %@ leaves its place."
           }
         }
       }
@@ -17422,12 +18208,32 @@
         }
       }
     },
+    "Un nom et un rangement suffisent pour commencer ; les étiquettes s’impriment après." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A name and a storage place are enough to start; labels are printed afterwards."
+          }
+        }
+      }
+    },
     "Un parking, mais aucune télécommande" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A parking space, but no remote control"
+          }
+        }
+      }
+    },
+    "Un prestataire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A contractor"
           }
         }
       }
@@ -17488,6 +18294,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A hall notice"
+          }
+        }
+      }
+    },
+    "Une autre personne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone else"
           }
         }
       }
@@ -17708,6 +18524,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sold"
+          }
+        }
+      }
+    },
+    "Vide, le numéro suivant de la série." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave empty for the next number in the series."
           }
         }
       }
@@ -18422,6 +19248,36 @@
         }
       }
     },
+    "Vu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seen"
+          }
+        }
+      }
+    },
+    "Vu le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seen on %@"
+          }
+        }
+      }
+    },
+    "Vu le %@ par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seen on %1$@ by %2$@"
+          }
+        }
+      }
+    },
     "Vue" : {
       "localizations" : {
         "en" : {
@@ -18598,6 +19454,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "since %@"
+          }
+        }
+      }
+    },
+    "dernière personne : %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last person: %1$@, %2$@"
           }
         }
       }
@@ -18832,6 +19698,16 @@
         }
       }
     },
+    "garde permanente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "permanent custody"
+          }
+        }
+      }
+    },
     "https://…" : {
       "localizations" : {
         "en" : {
@@ -18962,6 +19838,16 @@
         }
       }
     },
+    "noté par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recorded by %@"
+          }
+        }
+      }
+    },
     "par %@" : {
       "localizations" : {
         "en" : {
@@ -18978,6 +19864,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "left, date unknown"
+          }
+        }
+      }
+    },
+    "perdu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lost"
           }
         }
       }
@@ -19108,6 +20004,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "late"
+          }
+        }
+      }
+    },
+    "retour attendu le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "due back on %@"
           }
         }
       }
@@ -19351,6 +20257,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "About CoproFirst"
+          }
+        }
+      }
+    },
+    "À qui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To whom"
+          }
+        }
+      }
+    },
+    "À sa place" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In its place"
           }
         }
       }
@@ -19611,6 +20537,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Status to check on the website"
+          }
+        }
+      }
+    },
+    "Étiquettes des clés (PDF)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key labels (PDF)"
+          }
+        }
+      }
+    },
+    "Étiquettes du matériel (PDF)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipment labels (PDF)"
           }
         }
       }
@@ -19976,6 +20922,26 @@
     "👤 %@" : {
       "shouldTranslate" : false
     },
+    "👤 %@, depuis le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "👤 %1$@, since %2$@"
+          }
+        }
+      }
+    },
+    "👤 Vous l’avez depuis le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "👤 You have had it since %@"
+          }
+        }
+      }
+    },
     "👥 Locataires" : {
       "localizations" : {
         "en" : {
@@ -20326,6 +21292,16 @@
         }
       }
     },
+    "🔑 Clés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🔑 Keys"
+          }
+        }
+      }
+    },
     "🔒 Clôturé" : {
       "localizations" : {
         "en" : {
@@ -20402,6 +21378,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "🛡️ Insurance"
+          }
+        }
+      }
+    },
+    "🧰 Matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🧰 Equipment"
           }
         }
       }

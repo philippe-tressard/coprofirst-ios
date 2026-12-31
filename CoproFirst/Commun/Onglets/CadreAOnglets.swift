@@ -22,6 +22,14 @@ struct PageAOnglets {
     var titre: KeyPath<PageDeNavigation, String> = \.libelle
     /// Sous « Sur le site », les chemins d'ici vers un onglet que l'app porte.
     var chemins: [String: CheminVersUnOnglet] = [:]
+    /// Les onglets servis AU-DESSUS du plancher, chacun derrière sa porte (#910) : une installation
+    /// qui ne la sert pas ne montre pas l'entrée — elle mènerait à une route qu'elle n'a pas.
+    var portes: [String: VersionContrat] = [:]
+
+    /// Ceux de `onglets` que cette installation sert : tous, moins ceux dont la porte est fermée.
+    func servis(_ onglets: [OngletDuSite], par installation: Installation) -> [OngletDuSite] {
+        onglets.filter { portes[$0.id].map(installation.sert) ?? true }
+    }
 }
 
 /// Le CADRE d'une page à onglets (#15, #16) — titre, barre d'onglets dans l'ordre du
@@ -50,9 +58,10 @@ struct CadreAOnglets: View {
         DroitsOnglet(profil: parcours.ouverteAJour?.profil ?? contexte.installation.profil)
     }
 
-    /// Les onglets que ce compte ouvre, dans l'ordre du site (`OngletsDuSite.ouverts`).
+    /// Les onglets que ce compte ouvre, dans l'ordre du site (`OngletsDuSite.ouverts`), et que
+    /// l'installation sert (`PageAOnglets.servis`).
     private var ouverts: [OngletDuSite] {
-        OngletsDuSite.ouverts(page: page.id, droits: droits)
+        page.servis(OngletsDuSite.ouverts(page: page.id, droits: droits), par: contexte.installation)
     }
 
     /// Ceux que l'app ne porte pas, sur une page qui renvoie au site.
