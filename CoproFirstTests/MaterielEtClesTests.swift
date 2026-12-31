@@ -186,6 +186,31 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
     #expect(corps["retour_prevu"] as? String == "2027-02-01")
 }
 
+/// Introuvable, retrouvé, en panne, réparé : la route de chacun, et ce qu'il envoie (#932).
+@Test func perduRetrouveEtPanneEnvoientLeurSeulChamp() async throws {
+    let serveur = ServeurParMethode([
+        "POST /materiel/2/perdre": (.ok, rendu), "POST /materiel/2/retrouver": (.ok, rendu),
+        "PATCH /materiel/2": (.ok, rendu),
+    ])
+    let service = ServiceAPI(transport: { _ in serveur })
+    let residence = residence(contrat: "4.47.0")
+    // Un exemplaire à sa place : aucun exemplaire nommé. Celui de quelqu'un : le sien.
+    _ = try await service.agir(.perdre(objet: 2, sortie: nil), dans: residence)
+    #expect(try envoye(serveur, "POST /materiel/2/perdre").isEmpty)
+    _ = try await service.agir(.perdre(objet: 2, sortie: 77), dans: residence)
+    #expect(try envoye(serveur, "POST /materiel/2/perdre")["detention_id"] as? Int == 77)
+    _ = try await service.agir(.retrouver(objet: 2), dans: residence)
+    #expect(serveur.routes.last == "POST /materiel/2/retrouver")
+    #expect(serveur.corps(de: "POST /materiel/2/retrouver") == nil, "aucun corps")
+    // La panne est un champ de la fiche, et le seul qui part.
+    for enPanne in [true, false] {
+        _ = try await service.agir(.panne(objet: 2, enPanne), dans: residence)
+        let corps = try envoye(serveur, "PATCH /materiel/2")
+        #expect(corps.keys.sorted() == ["en_panne"])
+        #expect(corps["en_panne"] as? Bool == enPanne)
+    }
+}
+
 @Test func confierNEnvoieQuUnDestinataire() async throws {
     let serveur = ServeurParMethode(["POST /materiel/2/confier": (.ok, rendu)])
     let service = ServiceAPI(transport: { _ in serveur })

@@ -31,7 +31,7 @@ final class MaterielUITests: XCTestCase {
         // La fiche ajoutée (n° 10 du faux serveur) s'ouvre : ses gestes sont là.
         let prendre = app.elementAcces("materiel.objet.10.prendre")
         app.toucher(app.elementAcces("materiel.fiche.enregistrer"), jusqua: prendre)
-        XCTAssertTrue(app.libelleAcces("C-04").apparait(), "le repère suivant de la série")
+        XCTAssertTrue(app.libelleAcces("C-10").apparait(), "le repère qui suit le plus grand de la série")
 
         // Prendre : un appui ; l'exemplaire sorti (n° 101) est le mien, « Je rends » le dit.
         let rendre = app.elementAcces("materiel.objet.10.sortie.101.rendre")

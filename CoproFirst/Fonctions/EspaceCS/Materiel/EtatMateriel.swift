@@ -18,7 +18,8 @@ struct PorteMateriel {
 ///
 /// Un geste réussi remplace la fiche par celle que le serveur REND, et l'annonce se compose
 /// d'elle. Un geste refusé — le 409 d'un écran en retard, surtout — dit la phrase du serveur
-/// et RELIT la liste : ce qui est affiché n'était plus vrai.
+/// et RELIT la liste : ce qui est affiché n'était plus vrai. Une lecture partie avant un geste et
+/// arrivée après lui ne dit plus vrai non plus : elle se refait (`changements`, #932).
 @MainActor @Observable
 final class EtatMateriel {
     private(set) var objets: [ObjetCommun]?
@@ -33,6 +34,9 @@ final class EtatMateriel {
     private(set) var enVol: Int?
     /// Compte les gestes aboutis : le retour haptique de l'écran.
     private(set) var aboutis = 0
+    /// Compte ce que l'écran a changé de lui-même — une fiche rendue par un geste, ajoutée, rangée,
+    /// supprimée : une lecture qui l'a vu bouger pendant son vol est en retard (#932).
+    private var changements = 0
 
     var occupe: Bool { enVol != nil }
     var retenus: [ObjetCommun] { filtre.retenus(objets ?? []) }
@@ -46,9 +50,17 @@ final class EtatMateriel {
 
     func charger(_ porte: PorteMateriel) async {
         do {
-            async let actifs = porte.service.objets(porte.installation, archives: false)
-            async let ranges = porte.service.objets(porte.installation, archives: true)
-            (objets, archives) = try await (actifs, ranges)
+            var lus: (actifs: [ObjetCommun], ranges: [ObjetCommun])
+            var avant: Int
+            // Un geste a abouti pendant la lecture : elle peut dater d'avant lui, et reprendrait la clé
+            // qu'on vient de prendre. Elle se refait ; si la suivante tombe, l'écran garde ce qu'il a.
+            repeat {
+                avant = changements
+                async let actifs = porte.service.objets(porte.installation, archives: false)
+                async let ranges = porte.service.objets(porte.installation, archives: true)
+                lus = try await (actifs, ranges)
+            } while avant != changements
+            (objets, archives) = lus
             erreur = nil
         } catch {
             if objets == nil { erreur = ErreurService.phrase(error, sinon: TextesMateriel.erreurTitre) }
@@ -68,11 +80,19 @@ final class EtatMateriel {
     /// Le geste d'une FEUILLE (« Confier à… », « Autre date ») : sa phrase lui revient, qu'elle dit
     /// une fois fermée ; un refus aussi, qui se lit en tête de feuille — la liste relue d'abord.
     func soumettre(_ geste: GesteObjet, par porte: PorteMateriel) async throws -> String {
+        let rendu = try await relueAuRefus(porte) { try await porte.service.agir(geste, dans: porte.installation) }
+        remplacer(rendu)
+        aboutis += 1
+        return AnnonceObjet.phrase(geste, rendu: rendu)
+    }
+
+    /// L'envoi d'une FEUILLE : son refus lui revient, la liste relue d'abord — ce qui est affiché
+    /// n'était plus vrai (un collègue a sorti un exemplaire, pris ce repère).
+    private func relueAuRefus<Rendu: Sendable>(
+        _ porte: PorteMateriel, _ envoi: () async throws -> Rendu
+    ) async throws -> Rendu {
         do {
-            let rendu = try await porte.service.agir(geste, dans: porte.installation)
-            remplacer(rendu)
-            aboutis += 1
-            return AnnonceObjet.phrase(geste, rendu: rendu)
+            return try await envoi()
         } catch {
             await charger(porte)
             throw error
@@ -84,8 +104,11 @@ final class EtatMateriel {
 
     /// La fiche ajoutée s'ouvre : on vient de la créer, on veut la voir (et l'étiqueter).
     func ajouter(_ saisie: SaisieObjet, par porte: PorteMateriel) async throws {
-        let cree = try await porte.service.ajouter(saisie, dans: porte.installation)
+        let cree = try await relueAuRefus(porte) {
+            try await porte.service.ajouter(saisie, dans: porte.installation)
+        }
         objets = (objets ?? []) + [cree]
+        changements += 1
         ouverte = cree.id
         ficheNeuve = SaisieObjet(nature: saisie.nature, rangement: saisie.rangementPropre)
         aboutis += 1
@@ -97,7 +120,10 @@ final class EtatMateriel {
     func corriger(_ objet: ObjetCommun, _ saisie: SaisieObjet, par porte: PorteMateriel) async throws {
         let correction = saisie.correction(de: objet)
         guard !correction.vide else { return }
-        remplacer(try await porte.service.corriger(objet.id, correction, dans: porte.installation))
+        remplacer(
+            try await relueAuRefus(porte) {
+                try await porte.service.corriger(objet.id, correction, dans: porte.installation)
+            })
         aboutis += 1
     }
 
@@ -110,6 +136,7 @@ final class EtatMateriel {
             self.objets?.removeAll { $0.id == objet.id }
             self.archives.removeAll { $0.id == objet.id }
             if archivee { self.archives.insert(rangee, at: 0) } else { self.objets = (self.objets ?? []) + [rangee] }
+            self.changements += 1
             await self.charger(porte)
             return archivee ? TextesMateriel.auxArchives(objet.repere) : TextesMateriel.restauree
         }
@@ -119,6 +146,7 @@ final class EtatMateriel {
         _ = await envoyer(sur: objet.id, par: porte) {
             try await porte.service.supprimer(objet.id, dans: porte.installation)
             self.archives.removeAll { $0.id == objet.id }
+            self.changements += 1
             return TextesMateriel.ficheSupprimee
         }
     }
@@ -141,6 +169,7 @@ final class EtatMateriel {
     }
 
     private func remplacer(_ rendu: ObjetCommun) {
+        changements += 1
         if let i = objets?.firstIndex(where: { $0.id == rendu.id }) { objets?[i] = rendu }
         if let i = archives.firstIndex(where: { $0.id == rendu.id }) { archives[i] = rendu }
     }

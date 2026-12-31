@@ -25,13 +25,14 @@ private func porte(_ service: any ServiceMateriel) -> (PorteMateriel, AvisDuGest
     #expect(etat.objets?.map(\.repere) == ["C-01", "C-02", "M-01", "M-02"])
     #expect(etat.archives.map(\.repere) == ["C-09"])
 
-    // Ajouter : un nom et un rangement ; le repère est le suivant de la série, la fiche s'ouvre.
+    // Ajouter : un nom et un rangement ; le repère suit le PLUS GRAND de la série, Archives comprises
+    // (C-09 y est), comme le serveur — jamais « le nombre de fiches + 1 » (#932). La fiche s'ouvre.
     var saisie = SaisieObjet()
     saisie.libelle = "Cave commune"
     saisie.rangement = "Boîte à clés du local vélos, crochet 5"
     try await etat.ajouter(saisie, par: porte)
     let cle = try #require(etat.objets?.last)
-    #expect(cle.repere == "C-04")
+    #expect(cle.repere == "C-10")
     #expect(etat.ouverte == cle.id)
     #expect(etat.aMontrer == cle.id, "l'écran l'amène sous les yeux")
     #expect(etat.ficheNeuve.rangement == saisie.rangement, "la fiche suivante reprend le rangement")
@@ -42,7 +43,7 @@ private func porte(_ service: any ServiceMateriel) -> (PorteMateriel, AvisDuGest
     var lue = try #require(etat.objets?.first { $0.id == cle.id })
     let mienne = try #require(lue.mien)
     #expect(lue.etat == EtatObjet.sorti.rawValue)
-    #expect(avis.texte == TextesMateriel.annonceRetour("C-04", FormatsDuSite.date(mienne.retourPrevu)))
+    #expect(avis.texte == TextesMateriel.annonceRetour("C-10", FormatsDuSite.date(mienne.retourPrevu)))
     #expect(lue.gesteDuMoment == .rendre(mienne))
 
     // Confier : de main en main, à une personne sans compte, en garde permanente.
@@ -53,7 +54,7 @@ private func porte(_ service: any ServiceMateriel) -> (PorteMateriel, AvisDuGest
     remise.retour.permanent = true
     let phrase = try await etat.soumettre(
         .confier(objet: cle.id, try #require(remise.remise(de: mienne))), par: porte)
-    #expect(phrase == TextesMateriel.annonceConfie("C-04"))
+    #expect(phrase == TextesMateriel.annonceConfie("C-10"))
     lue = try #require(etat.objets?.first { $0.id == cle.id })
     #expect(lue.sorties.map(\.nomEtFonction) == ["Marc Témoin (Gardien)"])
     #expect(lue.sorties.first?.retourPrevu == nil)
@@ -65,7 +66,7 @@ private func porte(_ service: any ServiceMateriel) -> (PorteMateriel, AvisDuGest
     lue = try #require(etat.objets?.first { $0.id == cle.id })
     #expect(lue.etat == EtatObjet.disponible.rawValue)
     #expect(lue.sorties.isEmpty)
-    #expect(avis.texte == TextesMateriel.annonceRendu("C-04", lue.rangement))
+    #expect(avis.texte == TextesMateriel.annonceRendu("C-10", lue.rangement))
     let historique = try await porte.service.historique(de: cle.id, dans: porte.installation)
     #expect(historique.map(\.nom) == ["Marc Témoin", "Camille EXEMPLE"])
 }
@@ -79,6 +80,9 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     /// Lâché AVANT que le geste ne se soit garé : il ne se gare pas (sinon personne ne le reprendrait).
     private var lache = false
     var refus: String?
+    /// La lecture des fiches actives est LUE, puis retenue : elle arrivera en retard (#932).
+    var lecturesRetenues = false
+    var garee: Bool { verrou.withLock { attente != nil } }
     /// Les lectures tombent (le réseau, après un geste qui a abouti).
     var lecturesCoupees = false
 
@@ -103,7 +107,9 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     func objets(_ installation: Installation, archives: Bool) async throws -> [ObjetCommun] {
         if !archives { verrou.withLock { lectures += 1 } }
         if lecturesCoupees { throw ErreurService.horsLigne }
-        return try await simule.objets(installation, archives: archives)
+        let lus = try await simule.objets(installation, archives: archives)
+        if lecturesRetenues && !archives { await attendre() }
+        return lus
     }
     func agir(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
         if let refus { throw ErreurService.refus(.init(phrase: refus)) }
@@ -112,11 +118,13 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
     }
     func historique(de objet: Int, dans installation: Installation) async throws -> [Detention] { [] }
     func ajouter(_ saisie: SaisieObjet, dans installation: Installation) async throws -> ObjetCommun {
-        try await simule.ajouter(saisie, dans: installation)
+        if let refus { throw ErreurService.refus(.init(phrase: refus)) }
+        return try await simule.ajouter(saisie, dans: installation)
     }
     func corriger(_ objet: Int, _ correction: CorrectionObjet, dans installation: Installation) async throws
         -> ObjetCommun {
-        try await simule.corriger(objet, correction, dans: installation)
+        if let refus { throw ErreurService.refus(.init(phrase: refus)) }
+        return try await simule.corriger(objet, correction, dans: installation)
     }
     func archiver(_ objet: Int, _ archivee: Bool, dans installation: Installation) async throws {
         try await simule.archiver(objet, archivee, dans: installation)
@@ -165,6 +173,84 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
         try await etat.soumettre(.retour(sortie: 22, .permanent), par: porte)
     }
     #expect(service.lecturesFaites == 3)
+}
+
+/// Tirer pour actualiser, puis « Je prends » : la liste lue AVANT la prise arrive APRÈS elle. Elle ne dit
+/// plus vrai — l'écran la relit au lieu de remettre la clé « à sa place » (#932).
+@MainActor
+@Test func uneRelectureEnVolNEffacePasUnGesteAbouti() async throws {
+    let service = ServiceLent()
+    let (porte, _) = porte(service)
+    let etat = EtatMateriel()
+    await etat.charger(porte)
+    service.lecturesRetenues = true
+    let relecture = Task { await etat.charger(porte) }
+    while !service.garee { await Task.yield() }
+    #expect(await etat.agir(.prendre(objet: 1, de: nil), par: porte))
+    #expect(etat.objets?.first { $0.id == 1 }?.mien != nil)
+    service.lacher()
+    await relecture.value
+    #expect(etat.objets?.first { $0.id == 1 }?.mien != nil, "la lecture en retard n'a pas repris la clé")
+    #expect(service.lecturesFaites == 3, "elle s'est relue : l'arrivée, la retardée, la bonne")
+}
+
+/// Le refus d'une feuille (une quantité sous ce qui est sorti, un repère pris) : la liste affichée n'était
+/// plus vraie, elle se relit — comme après un geste refusé (#932).
+@MainActor
+@Test func uneFicheRefuseeRelitLaListe() async throws {
+    let service = ServiceLent()
+    let (porte, _) = porte(service)
+    let etat = EtatMateriel()
+    await etat.charger(porte)
+    let cle = try #require(etat.objets?.first)
+    var saisie = SaisieObjet(cle)
+    saisie.quantite = cle.quantite + 1
+    service.refus = "Deux exemplaires sont sortis : la quantité ne peut pas descendre sous 2."
+    await #expect(throws: ErreurService.self) { try await etat.corriger(cle, saisie, par: porte) }
+    #expect(service.lecturesFaites == 2)
+    await #expect(throws: ErreurService.self) { try await etat.ajouter(saisie, par: porte) }
+    #expect(service.lecturesFaites == 3)
+    // Acceptée, la correction remplace la fiche par celle que le serveur rend, sans relire.
+    service.refus = nil
+    try await etat.corriger(cle, saisie, par: porte)
+    #expect(etat.objets?.first?.quantite == cle.quantite + 1)
+    #expect(service.lecturesFaites == 3)
+    // Rien de changé : rien ne part.
+    try await etat.corriger(try #require(etat.objets?.first), saisie, par: porte)
+    #expect(etat.aboutis == 1)
+}
+
+/// Introuvable (à sa place, ou des mains de quelqu'un), retrouvé, en panne, réparé : l'état que le
+/// serveur rend, et la phrase qui le dit (#932).
+@MainActor
+@Test func perduRetrouveEnPanneRepare() async throws {
+    let (porte, avis) = porte(ServiceSimule(delai: .zero))
+    let etat = EtatMateriel()
+    await etat.charger(porte)
+    func fiche(_ id: Int) throws -> ObjetCommun { try #require(etat.objets?.first { $0.id == id }) }
+
+    let avant = try fiche(2)
+    let sortie = try #require(avant.sorties.first)
+    #expect(await etat.agir(.perdre(objet: 2, sortie: sortie.id), par: porte))
+    #expect(avis.texte == TextesMateriel.annoncePerdu("C-02"))
+    #expect(try fiche(2).perdus == avant.perdus + 1)
+    #expect(try fiche(2).sorties.map(\.id) == avant.sorties.dropFirst().map(\.id), "celui qu'il avait en main")
+    #expect(try fiche(2).gestesDeLaPlace.contains(.retrouve))
+
+    #expect(await etat.agir(.perdre(objet: 1, sortie: nil), par: porte))
+    #expect(try fiche(1).etat == EtatObjet.introuvable.rawValue)
+    #expect(await etat.agir(.retrouver(objet: 1), par: porte))
+    #expect(avis.texte == TextesMateriel.annonceRetrouve("C-01"))
+    #expect(try fiche(1).etat == EtatObjet.disponible.rawValue)
+
+    // La tondeuse arrive en panne : réparée, elle se prend ; notée en panne, plus.
+    #expect(await etat.agir(.panne(objet: 3, false), par: porte))
+    #expect(avis.texte == TextesMateriel.annonceRepare("M-01"))
+    #expect(try fiche(3).etat == EtatObjet.disponible.rawValue)
+    #expect(try fiche(3).gesteDuMoment == .prendre)
+    #expect(await etat.agir(.panne(objet: 3, true), par: porte))
+    #expect(avis.texte == TextesMateriel.annoncePanne("M-01"))
+    #expect(try fiche(3).gesteDuMoment == nil, "en panne, il ne se prend pas")
 }
 
 @MainActor

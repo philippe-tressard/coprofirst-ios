@@ -33,7 +33,14 @@ extension ServiceSimule: ServiceMateriel {
         try await Task.sleep(for: .milliseconds(350))
         return try modifierSimule(depuis: FixturesMateriel.lus) { magasin in
             let prefixe = saisie.nature == .cle ? "C" : "M"
-            let suivant = (magasin.objets.filter { $0.repere.hasPrefix(prefixe + "-") }.count) + 1
+            // `_prochain_repere` du serveur : le PLUS GRAND numéro de la série, Archives comprises, plus un
+            // — jamais le nombre de fiches (#932).
+            let numeros = magasin.objets.compactMap { fiche -> Int? in
+                guard fiche.repere.hasPrefix(prefixe + "-") else { return nil }
+                let numero = fiche.repere.dropFirst(prefixe.count + 1)
+                return numero.allSatisfy(\.isWholeNumber) ? Int(numero) : nil
+            }
+            let suivant = (numeros.max() ?? 0) + 1
             let repere = saisie.reperePropre ?? "\(prefixe)-\(suivant < 10 ? "0" : "")\(suivant)"
             guard !magasin.objets.contains(where: { $0.repere == repere }) else {
                 throw MaterielSimule.conflit("Ce repère est déjà pris : choisissez-en un autre.")
