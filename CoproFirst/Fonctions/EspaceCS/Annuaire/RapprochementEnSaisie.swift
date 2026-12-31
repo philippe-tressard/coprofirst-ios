@@ -31,9 +31,6 @@ struct RapprochementEnSaisie: Equatable, Sendable {
 
     /// Les fiches du conseil ont un logement ; le syndic n'habite pas ici.
     let localiser: Bool
-    /// La résidence relie par le prénom ET le nom (`VersionContrat.inscritParPrenom`). Avant, le nom seul : le
-    /// prénom n'y demande rien, et l'écran ne dit pas qu'il en faut un.
-    let parPrenom: Bool
     /// Le lien de la fiche vient d'une frappe, pas encore enregistré.
     private var lienDeLaFrappe = false
     /// Le nom saisi attend son logement.
@@ -41,17 +38,14 @@ struct RapprochementEnSaisie: Equatable, Sendable {
     /// Une question est partie, sa réponse n'est pas là : l'écran ne dit pas encore « aucun ».
     private var enAttente = false
     private var numero = 0
-    private var derniere: Question?
 
-    init(localiser: Bool, parPrenom: Bool) {
+    init(localiser: Bool) {
         self.localiser = localiser
-        self.parPrenom = parPrenom
     }
 
-    /// Une frappe dans `champ` : rend la question à poser, `nil` s'il n'y en a pas. Avant la porte, le prénom ne
-    /// change rien : la question du nom encore en attente reste la question.
+    /// Une frappe dans `champ` : rend la question à poser, `nil` s'il n'y en a pas. L'inscrit se relie par le
+    /// prénom ET le nom (coprofirst#4368, au plancher depuis v4.82.4) : une frappe dans l'un ou l'autre redemande.
     mutating func frappe(_ champ: ChampDuNom, prenom: String?, nom: String?, lien: inout Int?) -> Question? {
-        if champ == .prenom && !parPrenom { return enAttente ? derniere : nil }
         numero += 1
         if lienDeLaFrappe {
             lien = nil
@@ -60,9 +54,8 @@ struct RapprochementEnSaisie: Equatable, Sendable {
         if champ == .nom && localiser { aLoger = true }
         let nom = Self.net(nom)
         enAttente = nom.count >= Self.nomMin
-        derniere = enAttente
+        return enAttente
             ? Question(numero: numero, nom: nom, prenom: Self.net(prenom).nulSiVide, localiser: aLoger) : nil
-        return derniere
     }
 
     /// La réponse à `question` : pose le lien trouvé si la fiche n'en a pas, et rend le logement à poser.
@@ -98,7 +91,7 @@ struct RapprochementEnSaisie: Equatable, Sendable {
     /// `CarteMembre.svelte`), et jamais pendant qu'une question est en route : la phrase clignoterait à chaque lettre.
     /// Une fiche ouverte sans lien, ou déliée, la dit donc d'emblée, comme sur le site.
     func sansCorrespondance(prenom: String?, nom: String?, lien: Int?) -> Bool {
-        parPrenom && lien == nil && !enAttente && !Self.net(prenom).isEmpty && Self.net(nom).count >= Self.nomMin
+        lien == nil && !enAttente && !Self.net(prenom).isEmpty && Self.net(nom).count >= Self.nomMin
     }
 
     /// Ce qu'une question est devenue.

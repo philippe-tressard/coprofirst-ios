@@ -7,10 +7,10 @@ import Testing
 
 @testable import CoproFirst
 
-// Espace CS › « Matériel & clés » (#910, coprofirst#4362) : l'entrée derrière sa porte, les
+// Espace CS › « Matériel & clés » (#910, coprofirst#4362) : l'entrée, au plancher depuis v4.82.4 (#897), les
 // règles de la carte lues sur ce que le serveur sert, et ce qui part pour chaque geste.
 
-private func residence(contrat: String?) -> Installation {
+private func residence(contrat: String? = VersionContrat.plancher.description) -> Installation {
     Installation(
         adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false, versionContrat: contrat)
 }
@@ -22,36 +22,33 @@ private func fiche(_ repere: String) throws -> ObjetCommun {
     try #require(try fiches().first { $0.repere == repere })
 }
 
-// MARK: - L'entrée : un serveur plus ancien ne la montre pas
+// MARK: - L'entrée : au plancher, sans porte ; le cadre garde la porte d'un onglet au-dessus
 
+/// Le plancher sert « Matériel & clés » (v4.82.4, #897) : l'onglet s'offre à toute installation, sans porte.
 @MainActor
-@Test(arguments: [("4.47.0", true), ("5.0.0", true), ("4.46.0", false), ("4.41.0", false), (nil, false)])
-func lOngletNeSOffreQuAUneInstallationQuiLeSert(contrat: String?, offert: Bool) {
+@Test func lOngletSOffreATouteInstallation() {
     let page = EspaceCSView.page
     let ouverts = OngletsDuSite.ouverts(page: "espace-cs", droits: conseil)
     #expect(ouverts.contains { $0.id == "materiel" }, "la table du site le déclare")
+    #expect(page.portes.isEmpty, "plus aucun onglet de l'Espace CS au-dessus du plancher")
+    #expect(page.servis(ouverts, par: residence()).map(\.id) == ouverts.map(\.id))
+    #expect(OngletsEspaceCS.ecrans["materiel"] == OngletMateriel.self)
+}
+
+/// La porte d'un onglet au-dessus du plancher, que le CADRE tient (`PageAOnglets.portes`) : posée ici sur
+/// « materiel », elle ne l'offre qu'à l'installation qui la sert, et rien d'autre ne bouge.
+@MainActor
+@Test(arguments: [("5.0.0", true), ("6.1.0", true), ("4.99.0", false), (nil, false)])
+func unOngletDerriereUnePorteNeSOffreQuAQuiLaSert(contrat: String?, offert: Bool) {
+    var page = EspaceCSView.page
+    page.portes = ["materiel": VersionContrat(5, 0, 0)]
+    let ouverts = OngletsDuSite.ouverts(page: "espace-cs", droits: conseil)
     let servis = page.servis(ouverts, par: residence(contrat: contrat)).map(\.id)
     #expect(servis.contains("materiel") == offert)
-    // Rien d'autre ne bouge : les onglets du plancher restent, dans l'ordre du site.
     #expect(servis.filter { $0 != "materiel" } == ouverts.map(\.id).filter { $0 != "materiel" })
-}
-
-/// Un lien ou une mémoire qui demande l'onglet à une installation qui ne le sert pas : le premier, sans erreur.
-@MainActor
-@Test func unOngletDemandeQueLeServeurNeSertPasLaisseLePremier() {
-    let page = EspaceCSView.page
-    let ouverts = OngletsDuSite.ouverts(page: "espace-cs", droits: conseil)
-    let ancienne = page.servis(ouverts, par: residence(contrat: "4.46.0"))
-    #expect(CadreAOnglets.actif("materiel", dans: ancienne)?.id == "validations")
-    let recente = page.servis(ouverts, par: residence(contrat: "4.47.0"))
-    #expect(CadreAOnglets.actif("materiel", dans: recente)?.id == "materiel")
-}
-
-@MainActor
-@Test func laPorteEstCelleDuContratQuiPublieLesRoutes() {
-    #expect(OngletsEspaceCS.portes == ["materiel": .materielEtCles])
-    #expect(VersionContrat.materielEtCles == VersionContrat(4, 47, 0))
-    #expect(OngletsEspaceCS.ecrans["materiel"] == OngletMateriel.self)
+    // Un lien ou une mémoire qui demande l'onglet à une installation qui ne le sert pas : le premier, sans erreur.
+    let actif = CadreAOnglets.actif("materiel", dans: page.servis(ouverts, par: residence(contrat: contrat)))
+    #expect(actif?.id == (offert ? "materiel" : "validations"))
 }
 
 @Test func lesDeuxServicesRealisentLeMateriel() {
@@ -162,26 +159,26 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
 @Test func jePrendsNEnvoieRienEtLitLeJourRendu() async throws {
     let serveur = ServeurParMethode(["POST /materiel/2/prendre": (.ok, rendu)])
     let service = ServiceAPI(transport: { _ in serveur })
-    let objet = try await service.agir(.prendre(objet: 2, de: nil), dans: residence(contrat: "4.47.0"))
+    let objet = try await service.agir(.prendre(objet: 2, de: nil), dans: residence())
     // Ni jour ni exemplaire : le serveur choisit ; le jour annoncé est celui qu'il REND (le 9, pas « dans 7 jours »).
     #expect(try envoye(serveur, "POST /materiel/2/prendre").isEmpty)
     #expect(
         AnnonceObjet.phrase(.prendre(objet: 2, de: nil), rendu: objet)
             == TextesMateriel.annonceRetour("C-02", FormatsDuSite.date("2027-01-09")))
     // Des mains d'un autre : son exemplaire, nommé.
-    _ = try await service.agir(.prendre(objet: 2, de: 21), dans: residence(contrat: "4.47.0"))
+    _ = try await service.agir(.prendre(objet: 2, de: 21), dans: residence())
     #expect(try envoye(serveur, "POST /materiel/2/prendre")["detention_id"] as? Int == 21)
 }
 
 @Test func laGardePermanentePartEnNullExplicite() async throws {
     let serveur = ServeurParMethode(["PATCH /materiel/prets/77": (.ok, rendu)])
     let service = ServiceAPI(transport: { _ in serveur })
-    _ = try await service.agir(.retour(sortie: 77, .permanent), dans: residence(contrat: "4.47.0"))
+    _ = try await service.agir(.retour(sortie: 77, .permanent), dans: residence())
     var corps = try envoye(serveur, "PATCH /materiel/prets/77")
     // Le contrat EXIGE la clé : absente, le serveur répondrait 422.
     #expect(corps.keys.sorted() == ["retour_prevu"])
     #expect(corps["retour_prevu"] is NSNull)
-    _ = try await service.agir(.retour(sortie: 77, .le("2027-02-01")), dans: residence(contrat: "4.47.0"))
+    _ = try await service.agir(.retour(sortie: 77, .le("2027-02-01")), dans: residence())
     corps = try envoye(serveur, "PATCH /materiel/prets/77")
     #expect(corps["retour_prevu"] as? String == "2027-02-01")
 }
@@ -193,7 +190,7 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
         "PATCH /materiel/2": (.ok, rendu),
     ])
     let service = ServiceAPI(transport: { _ in serveur })
-    let residence = residence(contrat: "4.47.0")
+    let residence = residence()
     // Un exemplaire à sa place : aucun exemplaire nommé. Celui de quelqu'un : le sien.
     _ = try await service.agir(.perdre(objet: 2, sortie: nil), dans: residence)
     #expect(try envoye(serveur, "POST /materiel/2/perdre").isEmpty)
@@ -222,7 +219,7 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
     saisie.personne.nom = "Sacha Témoin"
     saisie.retour.permanent = true
     let remise = try #require(saisie.remise(de: nil))
-    _ = try await service.agir(.confier(objet: 2, remise), dans: residence(contrat: "4.47.0"))
+    _ = try await service.agir(.confier(objet: 2, remise), dans: residence())
     var corps = try envoye(serveur, "POST /materiel/2/confier")
     // Le compte choisi AVANT ne part pas ; la garde permanente se dit, sans jour.
     #expect(corps.keys.sorted() == ["personne_exterieure", "sans_retour"])
@@ -232,7 +229,7 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
     saisie.genre = .compte
     saisie.retour = SaisieRetour(permanent: false, jour: try #require(FormatsDuSite.lire("2027-03-04")))
     let passee = try #require(saisie.remise(de: Detention(id: 21, nom: "Ascenseurs Démo")))
-    _ = try await service.agir(.confier(objet: 2, passee), dans: residence(contrat: "4.47.0"))
+    _ = try await service.agir(.confier(objet: 2, passee), dans: residence())
     corps = try envoye(serveur, "POST /materiel/2/confier")
     #expect(corps.keys.sorted() == ["detention_id", "retour_prevu", "utilisateur_id"])
     #expect(corps["utilisateur_id"] as? Int == 12)
@@ -247,13 +244,13 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
     var saisie = SaisieObjet(toit)
     #expect(saisie.correction(de: toit).vide, "rien de touché : rien à envoyer")
     saisie.rangement = "Armoire du conseil, crochet 3"
-    _ = try await service.corriger(1, saisie.correction(de: toit), dans: residence(contrat: "4.47.0"))
+    _ = try await service.corriger(1, saisie.correction(de: toit), dans: residence())
     var corps = try envoye(serveur, "PATCH /materiel/1")
     // Ni ce qu'elle ouvre, ni ses photos, ni sa note : le site les a peut-être posés.
     #expect(corps.keys.sorted() == ["rangement"])
     saisie = SaisieObjet(toit)
     saisie.note = "  "
-    _ = try await service.corriger(1, saisie.correction(de: toit), dans: residence(contrat: "4.47.0"))
+    _ = try await service.corriger(1, saisie.correction(de: toit), dans: residence())
     corps = try envoye(serveur, "PATCH /materiel/1")
     // Une note vidée s'EFFACE : `null` explicite, que le type généré aurait tu.
     #expect(corps.keys.sorted() == ["note"])
@@ -270,7 +267,7 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
     #expect(saisie.incomplete(correction: false))
     saisie.quantite = 2
     let serveur = ServeurParMethode(["POST /materiel": (.created, rendu)])
-    _ = try await ServiceAPI(transport: { _ in serveur }).ajouter(saisie, dans: residence(contrat: "4.47.0"))
+    _ = try await ServiceAPI(transport: { _ in serveur }).ajouter(saisie, dans: residence())
     let corps = try envoye(serveur, "POST /materiel")
     // Le repère vide ne part pas : le serveur pose le suivant de la série.
     #expect(corps.keys.sorted() == ["libelle", "nature", "quantite", "rangement"])
@@ -282,10 +279,10 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
     let serveur = ServeurParMethode(["POST /materiel/prets/22/rendre": (.conflict, #"{"detail": "\#(phrase)"}"#)])
     let service = ServiceAPI(transport: { _ in serveur })
     await #expect(throws: ErreurService.self) {
-        try await service.agir(.rendre(sortie: 22), dans: residence(contrat: "4.47.0"))
+        try await service.agir(.rendre(sortie: 22), dans: residence())
     }
     do {
-        _ = try await service.agir(.rendre(sortie: 22), dans: residence(contrat: "4.47.0"))
+        _ = try await service.agir(.rendre(sortie: 22), dans: residence())
     } catch {
         #expect(ErreurService.depuis(error).phrase == phrase)
     }
@@ -294,11 +291,11 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
 @Test func lesEtiquettesSeDemandentParFicheOuParNature() async throws {
     let serveur = ServeurParMethode([:])
     let service = ServiceAPI(transport: { _ in serveur })
-    _ = try? await service.etiquettes(.objet(4), dans: residence(contrat: "4.47.0"))
+    _ = try? await service.etiquettes(.objet(4), dans: residence())
     #expect(serveur.parametres(de: "GET /materiel/etiquettes.pdf") == ["objet_id": "4"])
-    _ = try? await service.etiquettes(.nature(.cle), dans: residence(contrat: "4.47.0"))
+    _ = try? await service.etiquettes(.nature(.cle), dans: residence())
     #expect(serveur.parametres(de: "GET /materiel/etiquettes.pdf") == ["nature": "cle"])
-    _ = try? await service.etiquettes(.toutes, dans: residence(contrat: "4.47.0"))
+    _ = try? await service.etiquettes(.toutes, dans: residence())
     #expect(serveur.parametres(de: "GET /materiel/etiquettes.pdf").isEmpty)
 }
 

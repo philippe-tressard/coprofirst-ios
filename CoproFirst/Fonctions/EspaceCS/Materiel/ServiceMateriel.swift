@@ -4,8 +4,7 @@
 import Foundation
 
 /// « Matériel & clés » de l'Espace CS (#910, coprofirst#4362) — `routers/materiel.py`, conseil
-/// syndical et administration seulement, derrière `installation.sert(.materielEtCles)` (l'onglet
-/// ne s'offre pas sans elle, `OngletsEspaceCS.portes`).
+/// syndical et administration seulement (contrat 4.47.0, au plancher depuis v4.82.4, #897).
 ///
 /// Chaque geste rend l'objet tel qu'il est devenu, sauf l'archivage et la suppression. Un 409
 /// dit que l'écran est en retard : sa phrase se montre, et la liste se relit (`EtatMateriel`).

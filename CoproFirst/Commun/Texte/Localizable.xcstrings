@@ -4447,6 +4447,16 @@
         }
       }
     },
+    "Ce que le syndic facture pour un badge ou une télécommande, où ils se programment, et quand commander." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the managing agent charges for an access fob or a remote, where they are programmed, and when to order."
+          }
+        }
+      }
+    },
     "Ce que publie %@ est masqué pour vous" : {
       "localizations" : {
         "en" : {

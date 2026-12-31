@@ -85,8 +85,8 @@ extension LocatairesSuccessifsDUnLot {
     }
 }
 
-/// Les routes du conseil et de l'administration, derrière `installation.sert(.secondsLocataires)`. Chaque geste
-/// rend la liste à jour ; un refus (409) dit que la situation a changé : la liste se relit.
+/// Les routes du conseil et de l'administration (contrat 4.42.0, au plancher depuis v4.82.4). Chaque geste rend
+/// la liste à jour ; un refus (409) dit que la situation a changé : la liste se relit.
 protocol ServiceLocatairesDUnLot: Sendable {
     func secondsLocataires(_ installation: Installation) async throws -> [SecondLocataire]
     func memeFoyer(_ cas: SecondLocataire, dans installation: Installation) async throws -> [SecondLocataire]

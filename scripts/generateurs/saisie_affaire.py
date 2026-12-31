@@ -79,7 +79,11 @@ def fixture(ctx, base: list[str], par_categorie: dict[str, list[str]]) -> None:
     servies = [
         {
             "code": c["value"], "libelle": c["label"], "emoji": c["emoji"], "description": c["description"],
-            "carnet": bool(c.get("carnet")), "reservee": bool(c.get("reserveCS")),
+            "carnet": bool(c.get("carnet")),
+            # Une entreprise y intervient : le bâti, plus les catégories que la table marque (`intervenant`,
+            # coprofirst#4344) — la table du site, que le serveur tient en concordance (#897).
+            "intervenant": bool(c.get("carnet") or c.get("intervenant")),
+            "reservee": bool(c.get("reserveCS")),
             # Le compte simulé est du conseil syndical : tout lui est permis.
             "permise": True, "en_tete": bool(c.get("enTete")),
             "sections_essentielles": [*base, *par_categorie.get(c["value"], [])],

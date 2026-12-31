@@ -7,8 +7,8 @@ import XCTest
 /// site). Les règles : `BauxEnListeTests` ; ici ce que l'écran montre, au conseil et au bailleur.
 final class BauxSectionsUITests: XCTestCase {
     @MainActor
-    private func ouvrirLeConseil(_ arguments: [String] = []) -> XCUIApplication {
-        let app = LancementCaptures.lancer(arguments: arguments)
+    private func ouvrirLeConseil() -> XCUIApplication {
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         app.toucher(app.elementAcces("onglet.baux"), jusqua: app.elementAcces("acces.location.personne.5"), essais: 24)
         return app
@@ -55,7 +55,7 @@ final class BauxSectionsUITests: XCTestCase {
     /// Depuis le contrat 4.46.0, le conseil lit qui loue : sur la section, et sur chaque lot quand il diffère.
     @MainActor
     func testLeConseilLitQuiLoue() throws {
-        let app = ouvrirLeConseil(["-contrat", "4.46.0"])
+        let app = ouvrirLeConseil()
         let deux = "Bailleurs : Sacha EXEMPLE, Dominique EXEMPLE"
         XCTAssertTrue(app.elementDisant("acces.location.personne.5", deux).apparait())
         XCTAssertTrue(app.elementDisant("acces.location.personne.3", "Bailleur : Camille EXEMPLE").exists)
@@ -69,15 +69,6 @@ final class BauxSectionsUITests: XCTestCase {
         app.saisir("dominique\n", dans: recherche)
         XCTAssertTrue(app.elementAcces("acces.location.personne.3").disparait(), "la recherche porte sur le bailleur")
         XCTAssertTrue(app.elementAcces("acces.location.lot.5").exists, "la personne trouvée garde tous ses lots")
-    }
-
-    /// Une résidence plus ancienne ne le sert pas : l'écran n'en dit rien.
-    @MainActor
-    func testUneResidencePlusAncienneNeDitRienDuBailleur() throws {
-        let app = ouvrirLeConseil()
-        XCTAssertTrue(app.elementAcces("acces.location.personne.5").apparait())
-        XCTAssertFalse(app.libelleAcces("Bailleur").exists)
-        XCTAssertFalse(app.elementDisant("acces.location.personne.5", "Bailleur").exists)
     }
 
     /// Le bailleur a les mêmes sections, sans recherche.

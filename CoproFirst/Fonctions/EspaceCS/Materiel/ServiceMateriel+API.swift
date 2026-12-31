@@ -5,9 +5,8 @@ import ClientAPI
 import Foundation
 import OpenAPIRuntime
 
-/// « Matériel & clés » par le client GÉNÉRÉ (#910) : routes greffées au-dessus du plancher
-/// (`AU_DESSUS_DU_PLANCHER`, porte `materielEtCles`). Un refus d'un geste — le 409 d'un écran
-/// en retard, le 403 d'une suppression — se dit avec la phrase du serveur.
+/// « Matériel & clés » par le client GÉNÉRÉ (#910), routes du plancher depuis v4.82.4 (#897). Un refus
+/// d'un geste — le 409 d'un écran en retard, le 403 d'une suppression — se dit avec la phrase du serveur.
 extension ServiceAPI: ServiceMateriel {
     func objets(_ installation: Installation, archives: Bool) async throws -> [ObjetCommun] {
         let client = client(installation.adresse)

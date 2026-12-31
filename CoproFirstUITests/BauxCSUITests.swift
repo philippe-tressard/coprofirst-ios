@@ -30,7 +30,7 @@ final class BauxCSUITests: XCTestCase {
     /// (#887) Aux Archives, qui s'est suivi sur chaque lot.
     @MainActor
     func testLesArchivesDisentLesLocatairesSuccessifs() throws {
-        let app = ouvrirLesBaux(["-contrat", "4.42.0"], jusqua: "Arrivant DU LOT 450")
+        let app = ouvrirLesBaux(jusqua: "Arrivant DU LOT 450")
         app.toucher(app.segmentedControls.buttons.element(boundBy: 1))
         let successifs = app.elementAcces("baux.successifs")
         XCTAssertTrue(app.amener(successifs, essais: 24), "sous les baux terminés")

@@ -37,9 +37,8 @@ extension ServiceSimule: ServiceComptesCS {
         _ id: Int, _ accueil: AccueilArrivant, dans installation: Installation
     ) async throws -> String? {
         try await Task.sleep(for: .milliseconds(250))
-        guard installation.sert(.accueilAuGroupe), accueil.auGroupe else { return nil }
-        let corps = Data(FixturesComptesCS.accueil.utf8)
-        return Relecture.auDessusDuPlancher(GroupeServi.self, corps: corps)?.groupe
+        guard accueil.auGroupe else { return nil }
+        return try FixturesComptesCS.accueilLu().groupe?.brute
     }
 
     func traiterCommande(_ id: Int, accepter codes: [String]?, dans installation: Installation) async throws {

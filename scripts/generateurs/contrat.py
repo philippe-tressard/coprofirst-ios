@@ -47,33 +47,8 @@ VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 #: pour un champ, #89).
 AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # Vidé à chaque montée de ce que le plancher atteint (#727).
-    # Deux locataires sur un même lot, et qui s'est suivi sur chaque lot (coprofirst#4323, #887).
-    "secondsLocataires": ("v4.71.0", "les deux locataires d'un lot et les locataires successifs", (
-        "/admin/seconds-locataires", "/admin/seconds-locataires/meme-foyer", "/admin/seconds-locataires/depart",
-        "/admin/locataires-successifs")),
-    # Le message de bienvenue d'un arrivant part aussi au groupe (coprofirst#4342, #892). Sans chemin : le corps de la
-    # route du plancher change de schéma, `partager_whatsapp` s'ajoute à l'envoi et `groupe` se relit du corps servi.
-    "accueilAuGroupe": ("v4.75.0", "l'accueil d'un arrivant partagé sur le groupe", ()),
-    # Retirer sa photo de profil (coprofirst#4351, #893) : une méthode de plus sur un chemin du plancher.
-    "retraitPhoto": ("v4.76.0", "le retrait de sa photo de profil", ()),
-    # Qui loue, à côté du locataire sur les baux du conseil (coprofirst#4364, #906) : un champ de plus sur une route
-    # du plancher.
-    "bailleurAuConseil": ("v4.78.0", "le nom du bailleur sur les baux du conseil", ()),
-    # Une fiche de l'annuaire se relie au seul inscrit de ce prénom ET de ce nom (coprofirst#4368, #907). Sans chemin :
-    # la route du plancher reçoit un paramètre de plus, `prenom`. Le serveur le lit dès la v4.80.0, mais sous le
-    # contrat 4.47.0, celui de la v4.79.0 qui ne le lit PAS et relie encore au nom seul : la porte se prend donc à
-    # la première release dont le contrat suffit à le dire (v4.82.0, contrat 4.48.0).
-    "inscritParPrenom": (
-        "v4.82.0", "l'inscrit d'une fiche de l'annuaire relié par le prénom et le nom (lu dès v4.80.0)", ()),
-    # Espace CS › « Matériel & clés » : qui a quoi, et où ça se range (coprofirst#4362, #910).
-    "materielEtCles": ("v4.79.0", "les clés et le matériel de la copropriété", (
-        "/materiel", "/materiel/archives", "/materiel/etiquettes.pdf", "/materiel/{objet_id}",
-        "/materiel/{objet_id}/historique", "/materiel/{objet_id}/photos", "/materiel/{objet_id}/archivage",
-        "/materiel/{objet_id}/prendre", "/materiel/{objet_id}/confier", "/materiel/{objet_id}/vu",
-        "/materiel/{objet_id}/perdre", "/materiel/{objet_id}/retrouver", "/materiel/prets/{detention_id}",
-        "/materiel/prets/{detention_id}/rendre")),
     # Le périmètre du rangement d'un objet, à côté du lieu exact (coprofirst#4435, #934). Sans chemin : `ObjetRead`,
-    # greffé à la v4.79.0, sert deux champs de plus — `rangement_lieu` et `rangement_perimetre`, relus du corps servi
+    # du plancher, sert deux champs de plus — `rangement_lieu` et `rangement_perimetre`, relus du corps servi
     # — et `rangement_perimetre` s'ajoute à l'envoi d'une fiche.
     "rangementParPerimetre": ("v4.91.0", "le périmètre du rangement d'un objet", ()),
 }
@@ -81,14 +56,11 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
 #: Les MÉTHODES qu'une porte ajoute à un chemin que le plancher sert déjà, en `/route:methode` (`_greffe.
 #: ajouter_methodes`). Littéral seulement : coprofirst le lit par `ast.literal_eval` à la déclaration d'une version.
 METHODES_AJOUTEES: dict[str, tuple[str, ...]] = {
-    "retraitPhoto": ("/uploads/avatar:delete",),
 }
 
 #: Les routes du PLANCHER qu'une porte complète : un paramètre de requête facultatif, ou des champs facultatifs de ses
 #: schémas (déclarés dans `SCHEMAS_COMPLETES`). Rien d'autre n'y change (`_greffe.completer_routes`, #875).
 ROUTES_COMPLETEES: dict[str, tuple[str, ...]] = {
-    "bailleurAuConseil": ("/bailleur/baux-du-conseil",),
-    "inscritParPrenom": ("/admin/annuaire/rapprochement",),
 }
 
 
@@ -97,7 +69,6 @@ ROUTES_COMPLETEES: dict[str, tuple[str, ...]] = {
 #: quand plus aucune greffe ne le complète. Chaque route du plancher qui sert ce schéma lit alors ces champs
 #: par le type généré, `nil` d'une installation antérieure.
 SCHEMAS_COMPLETES: dict[str, str] = {
-    "BailArrivantOut": "le nom du bailleur, sur les baux du conseil (coprofirst#4364, #906)",
 }
 
 

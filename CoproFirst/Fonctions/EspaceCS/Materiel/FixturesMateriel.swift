@@ -90,7 +90,7 @@ enum FixturesMateriel {
     ]
 
     /// Le périmètre du rangement et son lieu en clair (contrat 4.56.0, coprofirst#4435, #934), relus du corps
-    /// servi par `RangementsServis` : `ObjetRead` est greffé à la v4.79.0, qui ne les sert pas.
+    /// servi par `RangementsServis` : `ObjetRead`, au plancher, ne les sert pas.
     static let auDessus = AuDessusDuPlancher(
         schema: "ObjetRead", champs: ["rangement_lieu", "rangement_perimetre"], contrat: "4.56.0")
 

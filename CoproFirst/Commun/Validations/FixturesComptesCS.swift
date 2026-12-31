@@ -72,8 +72,6 @@ enum FixturesComptesCS {
          "consignes_transmises": true, "groupe": "programme"}
         """#
 
-    static let auDessus = AuDessusDuPlancher(schema: "AccueilArrivantResultat", champs: ["groupe"], contrat: "4.44.0")
-
     /// Chaque réponse et le schéma de sa route, pour le juge (`scripts/verifier-fixtures.py`).
     static let parSchema: [Reponse] = [
         Reponse(nom: "comptes", schema: "UserRead", json: comptes),
@@ -84,6 +82,10 @@ enum FixturesComptesCS {
     ]
 
     // MARK: - Lues comme le client généré les lit, branchées comme le service réel
+
+    static func accueilLu() throws -> Components.Schemas.AccueilArrivantResultat {
+        try Relecture.generee(Components.Schemas.AccueilArrivantResultat.self, json: accueil)
+    }
 
     static func comptesLus() throws -> [CompteEnAttente] {
         try Relecture.generee([Components.Schemas.UserRead].self, json: comptes).map(CompteEnAttente.init)

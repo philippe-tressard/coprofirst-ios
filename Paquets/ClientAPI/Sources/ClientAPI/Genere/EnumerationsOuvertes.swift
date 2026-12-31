@@ -3,19 +3,30 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), openapi.json de la release (énumérations des schémas servis).
+// Source : philippe-tressard/coprofirst v4.82.4 (commit 272592d2724c1f37bb50fbfcb8b7cffdd488d48a), openapi.json de la release (énumérations des schémas servis).
 
 /// Chaque énumération de chaînes ouverte du contrat (#444) : `brute` et `connue(_:)` (`EnumerationOuverte`).
+extension Components.Schemas.AccueilArrivantResultat.GroupePayload: EnumerationOuverte {}
 extension Components.Schemas.Alerte.CodePayload: EnumerationOuverte {}
 extension Components.Schemas.Anglais.EtatPayload: EnumerationOuverte {}
 extension Components.Schemas.Annonce.TonPayload: EnumerationOuverte {}
 extension Components.Schemas.BadgeAilleurs.TypeAccesPayload: EnumerationOuverte {}
 extension Components.Schemas.CategorieAnnonce: EnumerationOuverte {}
+extension Components.Schemas.CodeEcarteOut.MotifPayload: EnumerationOuverte {}
+extension Components.Schemas.CommandeFiche.EtapePayload: EnumerationOuverte {}
+extension Components.Schemas.CommandeSuivie.RaisonPayload: EnumerationOuverte {}
+extension Components.Schemas.CommandeSuivie.SuiviPayload: EnumerationOuverte {}
+extension Components.Schemas.DemandeDetail.EtapePayload: EnumerationOuverte {}
+extension Components.Schemas.DemandeDetail.RaisonPayload: EnumerationOuverte {}
+extension Components.Schemas.DemandeDetail.RemisLieuPayload: EnumerationOuverte {}
+extension Components.Schemas.DemandeLigne.EtapePayload: EnumerationOuverte {}
+extension Components.Schemas.DemandeLigne.RaisonPayload: EnumerationOuverte {}
 extension Components.Schemas.DepartLu.EtatPayload: EnumerationOuverte {}
 extension Components.Schemas.DetentionRead.GenrePayload: EnumerationOuverte {}
 extension Components.Schemas.Devenir: EnumerationOuverte {}
 extension Components.Schemas.DiagnosticAEcheance.UrgenceEcheancePayload: EnumerationOuverte {}
 extension Components.Schemas.EntreeCarnetLue.OriginePayload: EnumerationOuverte {}
+extension Components.Schemas.EtapeFaite.ClePayload: EnumerationOuverte {}
 extension Components.Schemas.EtiquetteFil.TeintePayload: EnumerationOuverte {}
 extension Components.Schemas.FluxItem.RattachementPayload: EnumerationOuverte {}
 extension Components.Schemas.FluxItem.RegistrePayload: EnumerationOuverte {}
@@ -31,6 +42,7 @@ extension Components.Schemas.ObjetRead.NaturePayload: EnumerationOuverte {}
 extension Components.Schemas.PieceJointeRecue._TypePayload: EnumerationOuverte {}
 extension Components.Schemas.QuestionReglementRead.VerdictTonPayload: EnumerationOuverte {}
 extension Components.Schemas.RaisonSuppression: EnumerationOuverte {}
+extension Components.Schemas.ReglagesAcces.StockVigikPayload: EnumerationOuverte {}
 extension Components.Schemas.ReponseNotification.StatutPayload: EnumerationOuverte {}
 extension Components.Schemas.RoleUtilisateur: EnumerationOuverte {}
 extension Components.Schemas.SecondLocataireLu.HypothesePayload: EnumerationOuverte {}

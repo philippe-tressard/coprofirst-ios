@@ -85,15 +85,10 @@ extension PhraseAvis {
     }
 }
 
-/// Ce que la case « Nouvel Arrivant » envoie (`AccueilArrivantBody`).
+/// Ce que la case « Nouvel Arrivant » envoie (`AccueilParLeConseil`).
 struct AccueilArrivant: Hashable, Sendable {
     var batiment = ""
     var ancienResident = ""
-    /// `partager_whatsapp`, cochée d'avance ; ne part qu'à une installation qui le sert (`.accueilAuGroupe`).
+    /// `partager_whatsapp`, cochée d'avance (coprofirst#4342).
     var auGroupe = true
-}
-
-/// Ce que l'accueil répond du message au groupe (contrat 4.44.0, coprofirst#4342), relu du corps servi.
-struct GroupeServi: Decodable {
-    var groupe: String?
 }

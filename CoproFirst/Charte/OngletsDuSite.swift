@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), front/src/lib/pages.ts#PAGES (de v4.79.0, au-dessus du plancher), front/src/lib/roles.ts#ROLES_DU_DROIT, front/src/lib/roles.ts#STATUTS_DU_PROFIL (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.82.4 (commit 272592d2724c1f37bb50fbfcb8b7cffdd488d48a), front/src/lib/pages.ts#PAGES, front/src/lib/roles.ts#ROLES_DU_DROIT, front/src/lib/roles.ts#STATUTS_DU_PROFIL (tables-clients.json).
 
 /// Les onglets de chaque page du site, dans leur ordre, avec leur réserve (#29).
 /// La règle qui en décide l'ouverture : `OngletsDuSite.ouverts` (Navigation/OngletsOuverts.swift).
@@ -40,15 +40,15 @@ enum OngletsDuSite {
             ],
             "espace-cs": [
                 OngletDuSite(id: "validations", libelle: Langue.texte("Comptes & accès"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "courriels", libelle: Langue.texte("Courriels dossiers"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "fiches", libelle: Langue.texte("Fiches"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "baux", libelle: Langue.texte("Baux"), reserve: nil, ouvertOperateur: false, sous: ["actif", "archives"]),
+                OngletDuSite(id: "plan-lots", libelle: Langue.texte("Plan des lots"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "badges", libelle: Langue.texte("Badges & télécommandes"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "materiel", libelle: Langue.texte("Matériel & clés"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "reporting", libelle: Langue.texte("Reporting"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "annonces-hall", libelle: Langue.texte("Annonces Hall"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "annuaire", libelle: Langue.texte("Annuaire CS & Syndic"), reserve: nil, ouvertOperateur: false),
-                OngletDuSite(id: "courriels", libelle: Langue.texte("Courriels dossiers"), reserve: nil, ouvertOperateur: false),
-                OngletDuSite(id: "fiches", libelle: Langue.texte("Fiches"), reserve: nil, ouvertOperateur: false),
-                OngletDuSite(id: "baux", libelle: Langue.texte("Baux"), reserve: nil, ouvertOperateur: false, sous: ["actif", "archives"]),
-                OngletDuSite(id: "plan-lots", libelle: Langue.texte("Plan des lots"), reserve: nil, ouvertOperateur: false),
             ],
             "admin": [
                 OngletDuSite(id: "a_traiter", libelle: Langue.texte("À traiter"), reserve: nil, ouvertOperateur: false),
@@ -60,6 +60,7 @@ enum OngletsDuSite {
                 OngletDuSite(id: "perimetres", libelle: Langue.texte("Périmètres"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "equipements", libelle: Langue.texte("Équipements"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "lots", libelle: Langue.texte("Lots"), reserve: nil, ouvertOperateur: false),
+                OngletDuSite(id: "badges", libelle: Langue.texte("Badges et télécommandes"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "fonctionnement", libelle: Langue.texte("Fonctionnement"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "legal", libelle: Langue.texte("Pages légales"), reserve: nil, ouvertOperateur: false),
                 OngletDuSite(id: "services", libelle: Langue.texte("Services"), reserve: nil, ouvertOperateur: false),

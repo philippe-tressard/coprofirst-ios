@@ -258,10 +258,8 @@ extension ServiceSimule: ServiceArrivants {
     func bauxDuConseil(_ installation: Installation) async throws -> [Bail] {
         try await Task.sleep(for: .milliseconds(300))
         var baux = try BauxSimules.partage.conseil()
-        if installation.sert(.bailleurAuConseil) {
-            for rang in baux.indices {
-                baux[rang].bailleurNomServi = FixturesArrivants.bailleurs[baux[rang].id] ?? ""
-            }
+        for rang in baux.indices {
+            baux[rang].bailleurNomServi = FixturesArrivants.bailleurs[baux[rang].id] ?? ""
         }
         return baux
     }

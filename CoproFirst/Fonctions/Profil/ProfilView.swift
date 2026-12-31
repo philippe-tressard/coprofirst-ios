@@ -186,7 +186,7 @@ struct ProfilView: View {
                     (envoiPhoto, dernierEnvoi) = (envoi, envoi)
                 },
                 illisible: { phrase = TextesPhoto.illisible },
-                retirer: ouverte.sert(.retraitPhoto) ? { await retirerPhoto(ouverte) } : nil
+                retirer: { await retirerPhoto(ouverte) }
             )
             .listRowBackground(palette.surface)
             Group {

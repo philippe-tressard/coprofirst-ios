@@ -25,11 +25,10 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v4.70.0"
+VERSION = "v4.82.4"
 RAISON = (
-    "contrat 4.41.0 : demo.coprofirst.fr sert le 4.41.0 et 5hostachy.fr le 4.42.0, mesuré le 29/12/2026 "
-    "(`version_contrat` de GET /config, #83). v4.70.0 est la release la plus récente à ce contrat, et la première "
-    "dont le filtre Suivi range « À confirmer » à part (coprofirst#4320, #727)"
+    "contrat 4.49.0 : demo.coprofirst.fr sert le 4.49.0 et 5hostachy.fr le 4.56.0, mesuré le 01/01/2027 "
+    "(`version_contrat` de GET /config, #83). v4.82.4 est la release la plus récente à ce contrat (#897)"
 )
 
 #: Les routes DÉPRÉCIÉES que l'app n'appelle pas : le client généré ne les compile pas (#727). coprofirst lit ce
@@ -62,8 +61,6 @@ PIECES_AU_DESSUS: dict[str, tuple[str, str]] = {
 #: n'ajoute qu'aux listes à `id` qu'il porte — `_commun._ne_fait_qu_ajouter` ; `value` vaut `id`). Même retrait que les
 #: pièces : au plancher, la génération s'arrête.
 TABLES_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "pages": ("v4.79.0", "l'onglet « Matériel & clés » de l'Espace CS (coprofirst#4362, #910), que seule ouvre une "
-              "installation qui le sert (`VersionContrat.materielEtCles`)"),
 }
 
 #: Les listes de CODES qu'une table de `TABLES_AU_DESSUS` peut allonger : table → clés. Un code de plus n'y ouvre
@@ -84,7 +81,4 @@ GARDES_AU_PLANCHER: dict[str, tuple[tuple[str, str], ...]] = {
 #: Même retrait au plancher. Une table qu'un générateur ÉCRIT dans `CoproFirst/` n'a pas sa place ici :
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
-    "catalogueAnglais": (
-        "v4.82.2", "l'anglais du site pour la liste des baux, sa recherche et le bailleur (#906), et pour "
-        "« Matériel & clés », la clé « Note|fiche » comprise (coprofirst#4362, #4379, #910)"),
 }
