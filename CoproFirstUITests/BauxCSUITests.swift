@@ -104,7 +104,9 @@ final class BauxCSUITests: XCTestCase {
 
         let confirmer = app.elementAcces("bail.acces.tout.confirmer")
         app.toucher(tout, jusqua: confirmer)
-        app.toucher(confirmer)
+        // Le bouton d'une question part avec elle dès qu'il est touché : resté là, le toucher s'est perdu, et il se
+        // rejoue sans risque d'un second envoi (#921 — un seul toucher, « tout » resté 30 s, run 52844863732).
+        app.toucherJusquaDisparition(confirmer)
         XCTAssertTrue(tout.disparait(), "plus rien chez le locataire")
         XCTAssertTrue(app.elementAcces("bail.historique.rendu").apparait(), "l'historique ouvert se relit")
         XCTAssertFalse(transferer.exists, "le badge repris n'est pas retenu d'office")
