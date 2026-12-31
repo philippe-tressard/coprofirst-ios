@@ -173,8 +173,12 @@ private struct LigneDetention: View {
                     libelle: sortie.moi ? TextesMateriel.jeRends : TextesMateriel.rendu, objet: objet,
                     nom: nom + ".rendre", principal: objet.sortiePrincipale?.id == sortie.id
                 ) { demander(.geste(.rendre(sortie: sortie.id))) }
-                MenuDeGestes(objet: objet, nom: nom + ".plus") {
-                    ForEach(objet.gestes(de: sortie).filter { $0 != .rendre }, id: \.self) { bouton($0) }
+                // Un menu vide ne s'ouvre sur rien : ce qui ne se prête pas n'a que « Rendu ».
+                let autres = objet.gestes(de: sortie).filter { $0 != .rendre }
+                if !autres.isEmpty {
+                    MenuDeGestes(objet: objet, nom: nom + ".plus") {
+                        ForEach(autres, id: \.self) { bouton($0) }
+                    }
                 }
             }
         }

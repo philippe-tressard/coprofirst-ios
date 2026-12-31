@@ -58,7 +58,14 @@ extension ObjetCommun {
     /// Ce qui se PRÊTE : une clé, un matériel. La règle nomme ce qui se prête plutôt que ce qui ne
     /// se prête pas : un type qu'un serveur plus récent ajoute (le consommable, coprofirst#4415)
     /// n'est ni pris, ni confié, ni dit introuvable — le serveur le refuserait (#927).
-    var sePrete: Bool { NatureObjet(rawValue: nature) != nil }
+    /// Un `switch` sans défaut : un type que l'app apprend (un `case` de plus) ne se prête pas tant
+    /// que cette ligne ne l'a pas dit — le compilateur la demande.
+    var sePrete: Bool {
+        switch NatureObjet(rawValue: nature) {
+        case .cle, .materiel: true
+        case nil: false
+        }
+    }
 
     /// L'exemplaire que le lecteur a en main (`lemien`).
     var mien: Detention? { sorties.first(where: \.moi) }
@@ -91,8 +98,11 @@ extension ObjetCommun {
     }
 
     /// Ce qui s'offre sur un exemplaire sorti : « Je le prends » des mains d'un autre seulement.
+    /// De ce qui ne se prête pas, seul « Rendu » reste : il LÈVE la sortie, et le serveur juge —
+    /// rien ne le reprête, ne le date ni ne le dit perdu.
     func gestes(de sortie: Detention) -> [GesteDeDetention] {
-        sortie.moi ? [.rendre, .confier, .autreDate, .perdu] : [.rendre, .prendre, .confier, .autreDate, .perdu]
+        guard sePrete else { return [.rendre] }
+        return sortie.moi ? [.rendre, .confier, .autreDate, .perdu] : [.rendre, .prendre, .confier, .autreDate, .perdu]
     }
 }
 

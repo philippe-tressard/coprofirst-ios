@@ -38,7 +38,7 @@ extension ServiceAPI: ServiceMateriel {
 
     func ajouter(_ saisie: SaisieObjet, dans installation: Installation) async throws -> ObjetCommun {
         let corps = Components.Schemas.ObjetCree(
-            libelle: saisie.libellePropre, nature: saisie.nature == .cle ? .cle : .materiel, note: saisie.notePropre,
+            libelle: saisie.libellePropre, nature: saisie.nature.creee, note: saisie.notePropre,
             quantite: saisie.quantite, rangement: saisie.rangementPropre, repere: saisie.reperePropre)
         let sortie = try await appeler { try await client(installation.adresse).postMateriel(body: .json(corps)) }
         switch sortie {
@@ -104,13 +104,31 @@ extension ServiceAPI: ServiceMateriel {
         var requete = Operations.GetMaterielEtiquettesPdf.Input.Query()
         switch choix {
         case .objet(let id): requete.objetId = id
-        case .nature(let nature): requete.nature = nature == .cle ? .cle : .materiel
+        case .nature(let nature): requete.nature = nature.etiquetee
         case .toutes: break
         }
         return try await Self.fichierServi(nom: "etiquettes.pdf", defaut: "etiquettes.pdf") {
             let sortie = try await client.getMaterielEtiquettesPdf(query: requete)
             // Le 409 d'une adresse publique non réglée porte sa phrase : elle se montre.
             if case .undocumented(let statut, let reponse) = sortie { throw await Self.refus(statut, reponse) }
+        }
+    }
+}
+
+/// Le type tel qu'il s'ENVOIE, par un `switch` sans défaut : un type que l'app apprend est une ligne
+/// de plus ici, que le compilateur demande — jamais un repli sur « matériel ».
+extension NatureObjet {
+    fileprivate var creee: Components.Schemas.ObjetCree.NaturePayload {
+        switch self {
+        case .cle: .cle
+        case .materiel: .materiel
+        }
+    }
+
+    fileprivate var etiquetee: Operations.GetMaterielEtiquettesPdf.Input.Query.NaturePayload {
+        switch self {
+        case .cle: .cle
+        case .materiel: .materiel
         }
     }
 }
