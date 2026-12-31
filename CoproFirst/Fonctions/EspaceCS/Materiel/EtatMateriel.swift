@@ -111,7 +111,8 @@ final class EtatMateriel {
         objets = (objets ?? []).filter { $0.id != cree.id } + [cree]
         changements += 1
         ouverte = cree.id
-        ficheNeuve = SaisieObjet(nature: saisie.nature, rangement: saisie.rangementPropre)
+        ficheNeuve = SaisieObjet(
+            nature: saisie.nature, rangement: saisie.rangementPropre, perimetre: saisie.perimetre)
         aboutis += 1
         // L'ordre de la liste est celui du serveur.
         await charger(porte)

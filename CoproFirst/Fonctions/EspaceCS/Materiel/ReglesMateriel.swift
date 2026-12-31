@@ -33,7 +33,7 @@ struct FiltreObjets: Equatable, Sendable {
             (nature == nil || objet.nature == nature?.rawValue)
                 && (suivi?.retient(objet) ?? true)
                 && Recherche.contientTousLesMots(
-                    [objet.repere, objet.libelle, objet.rangement, objet.ouvreLibelle, objet.note]
+                    [objet.repere, objet.libelle, objet.rangement, objet.rangementLieu, objet.ouvreLibelle, objet.note]
                         + objet.sorties.map(\.nom), recherche)
         }
     }
@@ -55,6 +55,10 @@ enum GesteDeDetention: String, Equatable, Sendable {
 }
 
 extension ObjetCommun {
+    /// Où il se range, en entier (`ouSeRange` du site) : « Bât. 2 › Caves — Local eau » ; le lieu exact seul
+    /// quand le périmètre du rangement n'est pas précisé, ou pas servi (#934).
+    var ouSeRange: String { rangementLieu.isEmpty ? rangement : rangementLieu + Separateur.tiret + rangement }
+
     /// Ce qui se PRÊTE : une clé, un matériel. La règle nomme ce qui se prête plutôt que ce qui ne
     /// se prête pas : un type qu'un serveur plus récent ajoute (le consommable, coprofirst#4415)
     /// n'est ni pris, ni confié, ni dit introuvable — le serveur le refuserait (#927).

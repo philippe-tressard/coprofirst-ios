@@ -11,6 +11,15 @@ import OpenAPIRuntime
 /// se lit, et un refus dit sa phrase, à un seul endroit.
 extension ServiceAPI {
     func agir(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
+        // Le corps servi se garde : la fiche rendue y dit où elle se range (`RangementsServis`, #934).
+        let (lu, corps) = try await CorpsServi.garder { try await envoyer(geste, a: installation) }
+        return ObjetCommun(lu, servi: RangementsServis(corps: corps))
+    }
+
+    /// L'objet que rend la route du geste, tel que le client généré le lit ; un refus dit sa phrase.
+    private func envoyer(
+        _ geste: GesteObjet, a installation: Installation
+    ) async throws -> Components.Schemas.ObjetRead {
         let client = client(installation.adresse)
         let lue: LectureDUnGeste
         switch geste {
@@ -82,9 +91,11 @@ enum LectureDUnGeste {
     case refus(Int, UndocumentedPayload)
 
     /// L'objet devenu, ou l'erreur à lever : `refus` dit la phrase du serveur (`ServiceAPI.refus`).
-    func objet(refus: (Int, UndocumentedPayload) async -> ErreurService) async throws -> ObjetCommun {
+    func objet(
+        refus: (Int, UndocumentedPayload) async -> ErreurService
+    ) async throws -> Components.Schemas.ObjetRead {
         switch self {
-        case .objet(let lu): return ObjetCommun(try lu())
+        case .objet(let lu): return try lu()
         case .validation: throw ErreurService.inattendue(422)
         case .refus(let statut, let reponse): throw await refus(statut, reponse)
         }

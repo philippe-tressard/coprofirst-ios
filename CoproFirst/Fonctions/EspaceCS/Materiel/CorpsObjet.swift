@@ -44,7 +44,7 @@ struct CorpsObjet: View {
     private var place: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(TextesMateriel.range(objet.rangement)).font(.subheadline).foregroundStyle(palette.text)
+                Text(TextesMateriel.range(objet.ouSeRange)).font(.subheadline).foregroundStyle(palette.text)
                 Group {
                     if objet.quantite > 1 { Text(TextesMateriel.reste(objet.disponibles, sur: objet.quantite)) }
                     if objet.perdus > 0 { Text(TextesMateriel.perdus(objet.perdus)) }

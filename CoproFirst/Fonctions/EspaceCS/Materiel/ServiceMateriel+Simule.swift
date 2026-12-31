@@ -21,7 +21,8 @@ struct MaterielSimule {
 extension ServiceSimule: ServiceMateriel {
     func objets(_ installation: Installation, archives: Bool) async throws -> [ObjetCommun] {
         try await Task.sleep(for: .milliseconds(300))
-        return try modifierSimule(depuis: FixturesMateriel.lus) { $0.objets }.filter { $0.archivee == archives }
+        return try modifierSimule(depuis: FixturesMateriel.lus) { $0.objets }
+            .filter { $0.archivee == archives }.map { $0.servi(par: installation) }
     }
 
     func historique(de objet: Int, dans installation: Installation) async throws -> [Detention] {
@@ -31,6 +32,8 @@ extension ServiceSimule: ServiceMateriel {
 
     func ajouter(_ saisie: SaisieObjet, dans installation: Installation) async throws -> ObjetCommun {
         try await Task.sleep(for: .milliseconds(350))
+        let perimetre = saisie.perimetreEnvoye ?? []
+        let lieu = try MaterielSimule.lieu(perimetre)
         return try modifierSimule(depuis: FixturesMateriel.lus) { magasin in
             let prefixe = saisie.nature == .cle ? "C" : "M"
             // `_prochain_repere` du serveur : le PLUS GRAND numéro de la série, Archives comprises, plus un
@@ -48,18 +51,24 @@ extension ServiceSimule: ServiceMateriel {
             let cree = ObjetCommun(
                 id: (magasin.objets.map(\.id).max() ?? 0) + 1, nature: saisie.nature.rawValue, repere: repere,
                 libelle: saisie.libellePropre, quantite: saisie.quantite, disponibles: saisie.quantite,
-                rangement: saisie.rangementPropre, note: saisie.notePropre, creeLe: .now)
+                rangement: saisie.rangementPropre, rangementLieu: lieu, rangementPerimetre: perimetre,
+                note: saisie.notePropre, creeLe: .now)
             magasin.objets.append(cree)
             return cree
-        }
+        }.servi(par: installation)
     }
 
     func corriger(_ objet: Int, _ correction: CorrectionObjet, dans installation: Installation) async throws
         -> ObjetCommun {
         try await Task.sleep(for: .milliseconds(300))
+        let lieu = try correction.rangementPerimetre.map(MaterielSimule.lieu)
         return try changer(objet) { fiche, _ in
             if let libelle = correction.libelle { fiche.libelle = libelle }
             if let rangement = correction.rangement { fiche.rangement = rangement }
+            if let perimetre = correction.rangementPerimetre, let lieu {
+                fiche.rangementPerimetre = perimetre
+                fiche.rangementLieu = lieu
+            }
             if let repere = correction.repere { fiche.repere = repere }
             if let quantite = correction.quantite { fiche.quantite = quantite }
             switch correction.note {
@@ -67,7 +76,7 @@ extension ServiceSimule: ServiceMateriel {
             case .effacee: fiche.note = nil
             case nil: break
             }
-        }
+        }.servi(par: installation)
     }
 
     func archiver(_ objet: Int, _ archivee: Bool, dans installation: Installation) async throws {
@@ -119,6 +128,24 @@ extension ServiceSimule: ServiceMateriel {
 extension MaterielSimule {
     /// Le 409 du serveur : l'écran est en retard, sa phrase le dit.
     static func conflit(_ phrase: String) -> ErreurService { .refus(.init(phrase: phrase)) }
+
+    /// `perimetre_badge` du serveur : le périmètre par défaut, ou aucun, se TAIT ; tout autre se nomme — du nom
+    /// que le faux serveur donne à un lieu (`FixturesApercus`).
+    static func lieu(_ codes: [String]) throws -> String {
+        codes.isEmpty || codes == [FixturesApercus.codeParDefaut] ? "" : try FixturesApercus.lieu(codes)
+    }
+}
+
+extension ObjetCommun {
+    /// La fiche telle qu'une installation la sert : avant le contrat 4.56.0, ni le lieu ni le périmètre de
+    /// son rangement (#934) — le faux serveur d'un contrat plus ancien se tait comme lui.
+    func servi(par installation: Installation) -> ObjetCommun {
+        guard !installation.sert(.rangementParPerimetre) else { return self }
+        var ancienne = self
+        ancienne.rangementLieu = ""
+        ancienne.rangementPerimetre = []
+        return ancienne
+    }
 }
 
 extension ObjetCommun {

@@ -72,6 +72,10 @@ AU_DESSUS_DU_PLANCHER: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "/materiel/{objet_id}/prendre", "/materiel/{objet_id}/confier", "/materiel/{objet_id}/vu",
         "/materiel/{objet_id}/perdre", "/materiel/{objet_id}/retrouver", "/materiel/prets/{detention_id}",
         "/materiel/prets/{detention_id}/rendre")),
+    # Le périmètre du rangement d'un objet, à côté du lieu exact (coprofirst#4435, #934). Sans chemin : `ObjetRead`,
+    # greffé à la v4.79.0, sert deux champs de plus — `rangement_lieu` et `rangement_perimetre`, relus du corps servi
+    # — et `rangement_perimetre` s'ajoute à l'envoi d'une fiche.
+    "rangementParPerimetre": ("v4.91.0", "le périmètre du rangement d'un objet", ()),
 }
 
 #: Les MÉTHODES qu'une porte ajoute à un chemin que le plancher sert déjà, en `/route:methode` (`_greffe.

@@ -227,6 +227,7 @@ enum TextesSaisieMateriel {
     static var rangementIndication: String { Langue.texte("Boîte à clés du local vélos, crochet 4") }
     static var rangementsConnus: String { Langue.texte("Rangements déjà saisis") }
     static var lieuExact: String { Langue.texte("Lieu exact") }
+    static var perimetre: String { Langue.texte("Périmètre") }
     static var quantite: String { Langue.texte("Quantité") }
     static var quantiteAide: String { Langue.texte("Les exemplaires identiques, sous un seul repère.") }
     static var quantiteAuSite: String { Langue.texte("Cette quantité se règle sur le site.") }

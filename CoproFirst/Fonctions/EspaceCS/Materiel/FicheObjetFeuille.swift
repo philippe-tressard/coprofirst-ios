@@ -7,6 +7,9 @@ import SwiftUI
 /// `ChampsObjet.svelte`) : un nom et un rangement suffisent ; le repère vide prend le suivant de
 /// la série. Une fiche neuve reprend le type et le rangement de la précédente — on vide un tiroir.
 ///
+/// Le rangement se dit en deux temps (#934) : son périmètre, choisi dans l'arbre des lieux et facultatif —
+/// offert à une installation qui le lit seulement —, puis le lieu exact, en toutes lettres.
+///
 /// La correction n'envoie que ce qui a changé (`SaisieObjet.correction`). Ce qu'une clé ouvre et
 /// les photos se règlent sur le site : la feuille le dit, et n'y touche pas.
 struct FicheObjetFeuille: View {
@@ -15,6 +18,7 @@ struct FicheObjetFeuille: View {
     let etat: EtatMateriel
     let porte: PorteMateriel
     @State private var saisie: SaisieObjet
+    @State private var arbre = ArbreDesPerimetres([])
     @State private var envoi = false
     @State private var erreur: String?
     @FocusState private var nomActif: Bool
@@ -46,8 +50,22 @@ struct FicheObjetFeuille: View {
                     .accessibilityIdentifier("materiel.fiche.nom")
             }
             Section {
-                TextField(TextesSaisieMateriel.rangementIndication, text: $saisie.rangement, axis: .vertical)
-                    .accessibilityIdentifier("materiel.fiche.rangement")
+                if perimetreOffert {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(TextesSaisieMateriel.perimetre).styleLibelle()
+                        ChoixPerimetres(arbre: arbre, choix: $saisie.perimetre, identifiant: "materiel.fiche.perimetre")
+                    }
+                    // Dans une liste, une étiquette range son épingle dans la colonne des icônes et tire le filet
+                    // sous son texte : ici elle suit des pastilles, au bord de la rangée.
+                    .labelStyle(EpingleAuBord())
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    // Sous le périmètre, le champ se nomme ; seul, la note de la section le dit.
+                    if perimetreOffert { Text(TextesSaisieMateriel.lieuExact).styleLibelle() }
+                    TextField(TextesSaisieMateriel.rangementIndication, text: $saisie.rangement, axis: .vertical)
+                        .accessibilityIdentifier("materiel.fiche.rangement")
+                }
                 if !etat.rangements.isEmpty {
                     Picker(TextesSaisieMateriel.rangementsConnus, selection: $saisie.rangement) {
                         if !etat.rangements.contains(saisie.rangement) {
@@ -60,7 +78,7 @@ struct FicheObjetFeuille: View {
             } header: {
                 Text(TextesSaisieMateriel.rangement)
             } footer: {
-                Text(TextesSaisieMateriel.lieuExact)
+                if !perimetreOffert { Text(TextesSaisieMateriel.lieuExact) }
             }
             Section {
                 if saisie.typeConnu {
@@ -99,7 +117,16 @@ struct FicheObjetFeuille: View {
         }
         .disabled(envoi)
         .onAppear { nomActif = objet == nil }
+        .task {
+            // Le périmètre du rangement (#934) ne s'offre qu'à une installation qui le lit ; sans l'arbre des
+            // lieux, pas de choix, et la correction n'y touche pas.
+            guard porte.installation.sert(.rangementParPerimetre) else { return }
+            arbre = ArbreDesPerimetres((try? await porte.service.perimetres(porte.installation)) ?? [])
+        }
     }
+
+    /// L'arbre des lieux est lu : le périmètre du rangement se choisit.
+    private var perimetreOffert: Bool { !arbre.noeuds.isEmpty }
 
     private var quantite: some View {
         LabeledContent(TextesSaisieMateriel.quantite) { Text(verbatim: String(saisie.quantite)) }
@@ -120,6 +147,16 @@ struct FicheObjetFeuille: View {
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }
+        }
+    }
+}
+
+/// L'épingle puis le lieu, côte à côte, comme hors d'une liste.
+private struct EpingleAuBord: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            configuration.icon
+            configuration.title
         }
     }
 }

@@ -14,13 +14,19 @@ import Testing
 /// Un stock tel qu'un serveur plus récent le sert : un type et un état que le contrat du
 /// client ne nomme pas, une quantité hors des bornes d'une clé.
 private func stock(quantite: Int, etat: String = "disponible", sorties: String = "[]") throws -> ObjetCommun {
-    let json = """
+    let json = stockServi(quantite: quantite, etat: etat, sorties: sorties)
+    return ObjetCommun(
+        try Relecture.generee(Components.Schemas.ObjetRead.self, json: json),
+        servi: RangementsServis(corps: Data(json.utf8)))
+}
+
+private func stockServi(quantite: Int, etat: String = "disponible", sorties: String = "[]") -> String {
+    """
         {"id": 7, "nature": "consommable", "repere": "S-01", "libelle": "Ampoules E27", "quantite": \(quantite),
          "perdus": 0, "disponibles": \(quantite), "etat": "\(etat)", "a_verifier": false, "perimetre_cible": [],
          "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Armoire du conseil",
          "photos_urls": [], "cree_le": "2026-12-30T08:30:00Z", "sorties": \(sorties)}
         """
-    return ObjetCommun(try Relecture.generee(Components.Schemas.ObjetRead.self, json: json))
 }
 
 private func cle() throws -> ObjetCommun {
@@ -79,7 +85,7 @@ private func cle() throws -> ObjetCommun {
 }
 
 @Test(arguments: [0, 150, 500])
-func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) throws {
+func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) async throws {
     let ampoules = try stock(quantite: quantite)
     var saisie = SaisieObjet(ampoules)
     #expect(!saisie.typeConnu)
@@ -88,7 +94,14 @@ func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) throws {
     saisie.libelle = "Ampoules E27, 60 W"
     let correction = saisie.correction(de: ampoules)
     #expect(correction.libelle == "Ampoules E27, 60 W")
-    #expect(correction.quantite == nil, "la quantité ne part pas : le total d'un stock n'est pas réécrit")
+    // Ce qui PART le dit : le nom seul — une feuille qui ne règle pas le total d'un stock ne le réécrit pas.
+    let serveur = ServeurParMethode(["PATCH /materiel/7": (.ok, stockServi(quantite: quantite))])
+    let residence = Installation(
+        adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false, versionContrat: "4.47.0")
+    _ = try await ServiceAPI(transport: { _ in serveur }).corriger(7, correction, dans: residence)
+    let corps = try #require(serveur.corps(de: "PATCH /materiel/7"))
+    let envoye = try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])
+    #expect(envoye.keys.sorted() == ["libelle"])
     // Les autres bornes du contrat, elles, tiennent toujours.
     saisie.libelle = String(repeating: "a", count: LimitesMateriel.libelleMax + 1)
     #expect(saisie.incomplete(correction: true))

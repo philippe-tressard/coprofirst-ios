@@ -119,6 +119,7 @@ private final class ServiceLent: ServiceMateriel, @unchecked Sendable {
         return try await simule.agir(geste, dans: installation)
     }
     func historique(de objet: Int, dans installation: Installation) async throws -> [Detention] { [] }
+    func perimetres(_ installation: Installation) async throws -> [Perimetre] { [] }
     func ajouter(_ saisie: SaisieObjet, dans installation: Installation) async throws -> ObjetCommun {
         if let refus { throw ErreurService.refus(.init(phrase: refus)) }
         let cree = try await simule.ajouter(saisie, dans: installation)

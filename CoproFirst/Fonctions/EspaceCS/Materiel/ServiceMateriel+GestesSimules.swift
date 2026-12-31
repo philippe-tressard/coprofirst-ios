@@ -9,6 +9,10 @@ import Foundation
 /// retard demande encore.
 extension ServiceSimule {
     func agir(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
+        try await faire(geste, dans: installation).servi(par: installation)
+    }
+
+    private func faire(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
         try await Task.sleep(for: .milliseconds(300))
         let moi = Self.lecteur
         switch geste {

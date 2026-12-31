@@ -8,8 +8,8 @@ import XCTest
 /// la rendre. Qu'un serveur plus ancien ne montre pas l'onglet : `EspaceCSUITests`.
 final class MaterielUITests: XCTestCase {
     @MainActor
-    private func ouvrirLeMateriel(_ arguments: [String] = []) -> XCUIApplication {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.47.0"] + arguments)
+    private func ouvrirLeMateriel(_ arguments: [String] = [], contrat: String = "4.47.0") -> XCUIApplication {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", contrat] + arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         // Deuxième onglet de la rangée : il peut être sous le bord au très grand texte (#183).
         app.toucher(app.elementAcces("onglet.materiel"), jusqua: app.elementAcces("materiel.objet.1"), essais: 24)
@@ -27,6 +27,9 @@ final class MaterielUITests: XCTestCase {
         app.toucher(app.elementAcces("materiel.ajouter"), jusqua: nom)
         app.saisirAuFocus("Cave commune", dans: nom)
         app.saisir("Armoire du conseil, crochet 5", dans: app.elementAcces("materiel.fiche.rangement"))
+        XCTAssertFalse(
+            app.elementAcces("materiel.fiche.perimetre.bat_a").sonde(),
+            "un serveur d'avant le contrat 4.56.0 : pas de périmètre du rangement à choisir (#934)")
         LancementCaptures.capturer("cs-materiel-2-nouvelle-fiche")
         // La fiche ajoutée (n° 10 du faux serveur) s'ouvre : ses gestes sont là.
         let prendre = app.elementAcces("materiel.objet.10.prendre")
@@ -115,5 +118,31 @@ final class MaterielUITests: XCTestCase {
             app.elementAcces("materiel.fiche.enregistrer"),
             jusqua: app.elementDisant("materiel.objet.5.note", "Culot à vis"))
         XCTAssertTrue(nom.disparait(), "la feuille se ferme : le serveur a pris la correction")
+    }
+
+    /// Le périmètre du rangement, à côté du lieu exact (#934, coprofirst#4435) : au contrat qui le sert
+    /// (4.56.0), la carte dit le lieu servi devant le lieu exact, et la feuille l'offre au choix. Qu'un
+    /// serveur plus ancien ne montre ni l'un ni l'autre : le premier essai, au contrat 4.47.0.
+    @MainActor
+    func testLePerimetreDuRangementSeLitEtSeChoisit() throws {
+        let app = ouvrirLeMateriel(contrat: "4.56.0")
+        XCTAssertTrue(app.libelleAcces("📍 Bât. A").apparait(), "le lieu servi, devant le lieu exact")
+        LancementCaptures.capturer("cs-materiel-7-rangement-lieu")
+
+        // Corriger C-01 : son périmètre est déjà retenu ; un bâtiment de plus se choisit d'un toucher.
+        let corriger = app.elementAcces("materiel.objet.1.corriger")
+        app.deplier(app.elementAcces("materiel.objet.1"))
+        XCTAssertTrue(app.amener(corriger, essais: 20), "la fiche, sous la place")
+        let nom = app.elementAcces("materiel.fiche.nom")
+        app.toucher(corriger, jusqua: nom)
+        let autreBatiment = app.elementAcces("materiel.fiche.perimetre.bat_b")
+        XCTAssertTrue(app.amener(autreBatiment, essais: 20), "le périmètre, au-dessus du lieu exact")
+        XCTAssertTrue(app.elementRetenu("materiel.fiche.perimetre.bat_a").exists, "celui de la fiche est retenu")
+        app.retenir(autreBatiment)
+        LancementCaptures.capturer("cs-materiel-8-perimetre-du-rangement")
+        // Le faux serveur nomme toute autre sélection « Bâtiment A › Toit » : la carte dit ce qu'il REND.
+        app.toucher(
+            app.elementAcces("materiel.fiche.enregistrer"), jusqua: app.libelleAcces("📍 Bâtiment A › Toit"))
+        XCTAssertTrue(nom.disparait(), "la feuille se ferme : le serveur a pris le périmètre")
     }
 }
