@@ -2795,6 +2795,16 @@
         }
       }
     },
+    "Aucun inscrit lié : il en faut un seul à ce prénom et ce NOM" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No linked account: exactly one must have this first name and SURNAME"
+          }
+        }
+      }
+    },
     "Aucun lot" : {
       "localizations" : {
         "en" : {
@@ -6681,6 +6691,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Already read"
+          }
+        }
+      }
+    },
+    "Délier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink"
           }
         }
       }

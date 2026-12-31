@@ -48,9 +48,12 @@ extension ServiceSimule: ServiceAnnuaireCS {
         }
     }
 
-    func rapprochement(nom: String, localiser: Bool, dans installation: Installation) async throws -> Rapprochement {
+    func rapprochement(
+        nom: String, prenom: String?, localiser: Bool, dans installation: Installation
+    ) async throws -> Rapprochement {
         try await Task.sleep(for: .milliseconds(150))
-        var trouve = try FixturesAnnuaireCS.rapprochementLu(nom)
+        var trouve = try FixturesAnnuaireCS.rapprochementLu(
+            nom, prenom: prenom, parPrenom: installation.sert(.inscritParPrenom))
         if !localiser { trouve = Rapprochement(userId: trouve.userId) }
         return trouve
     }

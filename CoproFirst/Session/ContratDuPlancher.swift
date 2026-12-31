@@ -17,6 +17,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : le nom du bailleur sur les baux du conseil — servi depuis v4.78.0 (contrat 4.46.0).
     static let bailleurAuConseil = VersionContrat(4, 46, 0)
 
+    /// Au-dessus du plancher : l'inscrit d'une fiche de l'annuaire relié par le prénom et le nom (lu dès v4.80.0) — servi depuis v4.82.0 (contrat 4.48.0).
+    static let inscritParPrenom = VersionContrat(4, 48, 0)
+
     /// Au-dessus du plancher : le retrait de sa photo de profil — servi depuis v4.76.0 (contrat 4.45.0).
     static let retraitPhoto = VersionContrat(4, 45, 0)
 

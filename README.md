@@ -319,8 +319,8 @@ nomme son locataire ; le bailleur remet et reprend les siens dans Mes lots, un �
 **L'arrivée ou l'achat déclaré** (coprofirst v4.52.0, contrat 4.28.0, #837, coprofirst#4130) : au Profil, un copropriétaire ou un locataire dit qu'il vient d'acheter ou d'emménager, tout facultatif, et l'efface quand il veut ; le conseil lit ses réponses en approuvant son compte et sur sa fiche, coche les lots de sa société, prépare le bail d'un locataire ou note un bien comme traité.
 **Les fiches du conseil** (coprofirst v4.30.0, contrat 4.4.0, #746, #755, #764, #765, coprofirst#3780) : dans
 Espace CS › Fiches, le conseil cherche une personne ou un lot (bâtiment, étage, nature, lien, bail, badge, à
-vérifier) et lit sa fiche complète, d'où il ouvre le lot, le dossier et chaque personne nommée, avec ou sans compte.
-En lecture ; le PDF reste au site.
+vérifier) et lit sa fiche complète, d'où il ouvre le lot, le dossier et chaque personne nommée, avec ou sans compte. En lecture ; le PDF reste au site.
+**L'annuaire du conseil et du syndic** (Espace CS › Annuaire CS & Syndic) : une fiche se relie au seul inscrit de ce prénom **et** de ce nom (au contrat 4.48.0, v4.82.0 ; #907, coprofirst#4368 ; le nom seul donnait parfois le compte d'un parent). Le lien s'affiche dès la saisie, avant l'enregistrement ; trouvé en chemin, il se retire à la frappe suivante ; enregistré, il reste jusqu'à « Délier ». Sans correspondance, la fiche le dit : « Aucun inscrit lié : il en faut un seul à ce prénom et ce NOM ». Une résidence d'avant la v4.80.0 relie encore par le nom seul.
 
 **La note du conseil pour l'occupant** (coprofirst v4.18.0, contrat 3.27.0, coprofirst#3849, coprofirst#3850) : dans Mes lots & accès,
 chaque badge et télécommande dit son lot, « Modifié le … » (la date de la dernière modification,
