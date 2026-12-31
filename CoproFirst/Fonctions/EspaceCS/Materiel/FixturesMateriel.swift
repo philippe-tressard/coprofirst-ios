@@ -66,9 +66,15 @@ enum FixturesMateriel {
         ]
         """#
 
-    /// GET /materiel/2/historique → `[DetentionRead]` : rendu une fois, perdu une fois.
+    /// GET /materiel/2/historique → `[DetentionRead]`, les quatre cas de « Qui l'a eu » (#935) : rendu par un
+    /// autre, perdu et noté par un autre, rendu par l'emprunteur, perdu par un compte qui n'existe plus.
     static let historique = #"""
         [
+          {"id": 26, "genre": "exterieur", "nom": "Sacha Témoin", "fonction": "Jardinier", "moi": false,
+           "pris_le": "2026-12-30T10:05:00Z", "rendu_le": "2026-12-31T08:12:00Z", "perdu": false,
+           "rendu_par_nom": "Camille EXEMPLE"},
+          {"id": 25, "genre": "compte", "nom": "Marc Témoin", "moi": false, "pris_le": "2026-11-03T08:30:00Z",
+           "rendu_le": "2026-11-20T17:45:00Z", "perdu": true, "rendu_par_nom": "Camille EXEMPLE"},
           {"id": 20, "genre": "compte", "nom": "Lucie EXEMPLE", "moi": false, "pris_le": "2026-10-11T09:00:00Z",
            "rendu_le": "2026-10-12T18:00:00Z", "perdu": false, "rendu_par_nom": "Lucie EXEMPLE"},
           {"id": 19, "genre": "inconnu", "nom": "Personne effacée", "moi": false,

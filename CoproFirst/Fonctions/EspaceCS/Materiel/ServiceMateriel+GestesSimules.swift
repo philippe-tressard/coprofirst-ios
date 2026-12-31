@@ -58,6 +58,7 @@ extension ServiceSimule {
             if let sortie {
                 var perdue = try fiche.retirer(sortie)
                 perdue.renduLe = .now
+                perdue.renduParNom = Self.lecteur.nom
                 perdue.perdu = true
                 revenus.insert(perdue, at: 0)
                 fiche.derniere = perdue
@@ -79,6 +80,7 @@ extension ServiceSimule {
             if let de {
                 var passee = try fiche.retirer(de)
                 passee.renduLe = .now
+                passee.renduParNom = Self.lecteur.nom
                 revenus.insert(passee, at: 0)
             } else if fiche.disponibles == 0 {
                 throw MaterielSimule.plusAucun

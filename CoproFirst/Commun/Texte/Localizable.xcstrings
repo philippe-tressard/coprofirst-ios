@@ -20060,6 +20060,16 @@
         }
       }
     },
+    "retour enregistré par %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "return recorded by %@"
+          }
+        }
+      }
+    },
     "réglage par défaut" : {
       "localizations" : {
         "en" : {

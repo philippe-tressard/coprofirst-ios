@@ -20,6 +20,8 @@ final class MaterielUITests: XCTestCase {
     func testLeConseilAjouteUneClePuisLaPrendLaConfieEtLaRend() throws {
         let app = ouvrirLeMateriel()
         XCTAssertTrue(app.elementAcces("materiel.objet.2.retard").exists, "le retard servi se lit sur la carte")
+        XCTAssertFalse(
+            app.libelleAcces("📍 Bât. A").exists, "un serveur d'avant le contrat 4.56.0 : le lieu exact seul (#934)")
         LancementCaptures.capturer("cs-materiel-1-liste")
 
         // Ajouter : un nom et un rangement suffisent, le repère est le suivant de la série.

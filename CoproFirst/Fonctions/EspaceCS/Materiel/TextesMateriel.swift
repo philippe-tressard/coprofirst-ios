@@ -142,6 +142,7 @@ enum TextesMateriel {
     static var personneEncore: String { Langue.texte("Personne ne l’a encore rendu") }
     static func periode(du debut: String, au fin: String) -> String { Langue.texte("du \(debut) au \(fin)") }
     static var perduCourt: String { Langue.texte("perdu") }
+    static func retourEnregistrePar(_ auteur: String) -> String { Langue.texte("retour enregistré par \(auteur)") }
     static var deplierHistorique: String { Langue.texte("Déplie l’historique") }
     static var replierHistorique: String { Langue.texte("Replie l’historique") }
     static var historiqueIllisible: String { Langue.texte("L’historique n’a pas pu être lu.") }
