@@ -10,7 +10,8 @@ struct NouvelArrivantView: View {
     let installation: Installation
     let service: any ServiceArrivants
     let baux: [Bail]
-    let fait: (PhraseAvis) -> Void
+    /// La phrase, et les baux que le serveur vient de créer.
+    let fait: (PhraseAvis, [Bail]) -> Void
     @State private var saisie: SaisieArrivant
     @State private var lots: [LotDuCompte]?
     @State private var envoi = false
@@ -20,7 +21,7 @@ struct NouvelArrivantView: View {
 
     init(
         installation: Installation, service: any ServiceArrivants, baux: [Bail], prepare: BailAPreparer? = nil,
-        fait: @escaping (PhraseAvis) -> Void
+        fait: @escaping (PhraseAvis, [Bail]) -> Void
     ) {
         self.installation = installation
         self.service = service
@@ -122,7 +123,7 @@ struct NouvelArrivantView: View {
         defer { envoi = false }
         do {
             let crees = try await service.enregistrer(saisie, dans: installation)
-            fait(PhraseAvis(texte: TextesArrivants.crees(crees.count)))
+            fait(PhraseAvis(texte: TextesArrivants.crees(crees.count)), crees)
             fermer()
         } catch {
             withAnimation(.snappy) { erreur = ErreurService.depuis(error).phrase }

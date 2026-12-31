@@ -85,5 +85,6 @@ GARDES_AU_PLANCHER: dict[str, tuple[tuple[str, str], ...]] = {
 #: l'app l'embarquerait, et la condition d'ajout sauterait sans juge.
 TABLES_DE_BUILD_AU_DESSUS: dict[str, tuple[str, str]] = {
     "catalogueAnglais": (
-        "v4.82.2", "l'anglais du site pour « Matériel & clés », la clé « Note|fiche » comprise (coprofirst#4362, #4379, #910)"),
+        "v4.82.2", "l'anglais du site pour la liste des baux, sa recherche et le bailleur (#906), et pour "
+        "« Matériel & clés », la clé « Note|fiche » comprise (coprofirst#4362, #4379, #910)"),
 }

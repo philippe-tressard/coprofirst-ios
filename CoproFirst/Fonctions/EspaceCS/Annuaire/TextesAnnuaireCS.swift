@@ -15,6 +15,10 @@ enum TextesAnnuaireCS {
     static var nouveauMembreSyndic: String { Langue.texte("Nouveau membre Syndic") }
     static var ficheMembre: String { Langue.texte("Fiche") }
     static var inscritLie: String { Langue.texte("Inscrit lié") }
+    static var delier: String { Langue.texte("Délier") }
+    static var aucunInscritLie: String {
+        Langue.texte("Aucun inscrit lié : il en faut un seul à ce prénom et ce NOM")
+    }
     static var monter: String { Langue.texte("Monter") }
     static var descendre: String { Langue.texte("Descendre") }
     static var aucun: String { Langue.texte("Aucun") }

@@ -3981,6 +3981,13 @@
               "null"
             ]
           },
+          "bailleur_nom_affiche": {
+            "title": "Bailleur Nom Affiche",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "cree_le": {
             "format": "date-time",
             "title": "Cree Le",
@@ -32477,6 +32484,18 @@
               "default": true,
               "title": "Localiser",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prenom",
+            "required": false,
+            "schema": {
+              "title": "Prenom",
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         ],

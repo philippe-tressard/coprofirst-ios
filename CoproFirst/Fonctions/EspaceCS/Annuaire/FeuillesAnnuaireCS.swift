@@ -65,11 +65,12 @@ struct FeuilleEnteteConseil: View {
     }
 }
 
-/// Un membre du conseil : sa civilité, son prénom, son nom — et, dès la frappe du nom,
-/// l'inscrit et le logement que le SERVEUR y rapproche (#55), comme le site les montre.
+/// Un membre du conseil : sa civilité, son prénom, son nom — et, dès la frappe, l'inscrit (par le
+/// prénom et le nom, #907) et le logement (par le nom) que le SERVEUR y rapproche (#55), comme le site.
 struct FeuilleMembreConseil: View {
     @State var membre: MembreConseil
-    let rapprocher: (String) async throws -> Rapprochement
+    @State var saisie: RapprochementEnSaisie
+    let rapprocher: (RapprochementEnSaisie.Question) async throws -> Rapprochement
     let enregistrer: (MembreConseil) async throws -> Void
 
     var body: some View {
@@ -80,22 +81,23 @@ struct FeuilleMembreConseil: View {
         ) {
             ChampsIdentite(
                 genre: $membre.genre, prenom: $membre.prenom, nom: $membre.nom, nomServi: membre.nomServi)
-            RapprochementServi(lie: membre.userId != nil, batiment: membre.batimentNom)
+            RapprochementServi(
+                saisie: $saisie, lien: $membre.userId, prenom: membre.prenom, nom: membre.nom,
+                batiment: membre.batimentNom)
         }
-        .rapprochement(du: membre.nom, avec: rapprocher, saisi: { membre.userId = nil }, appliquer: appliquer)
+        .modifier(
+            RapprochementDeLaSaisie(
+                prenom: membre.prenom, nom: membre.nom, saisie: $saisie, lien: $membre.userId,
+                rapprocher: rapprocher, loger: loger))
     }
 
-    /// Ce que fait le site (`AnnuaireConseil.svelte`) : le logement trouvé remplace
-    /// l'ancien ; un lien déjà posé reste.
-    private func appliquer(_ trouve: Rapprochement) {
-        if trouve.batimentId != nil || trouve.etage != nil {
-            membre.batimentId = trouve.batimentId
-            membre.batimentNom = trouve.batimentNom
-            membre.etage = trouve.etage
-            // L'étage en clair tel que le serveur le sert ; à défaut, rien jusqu'à la relecture.
-            membre.etageLibelle = trouve.etageLibelle
-        }
-        membre.userId = membre.userId ?? trouve.userId
+    /// Ce que fait le site (`AnnuaireConseil.svelte`) : le logement trouvé remplace l'ancien.
+    private func loger(_ trouve: Rapprochement) {
+        membre.batimentId = trouve.batimentId
+        membre.batimentNom = trouve.batimentNom
+        membre.etage = trouve.etage
+        // L'étage en clair tel que le serveur le sert ; à défaut, rien jusqu'à la relecture.
+        membre.etageLibelle = trouve.etageLibelle
     }
 
     private func envoyer() async throws { try await enregistrer(membre) }
@@ -161,7 +163,8 @@ struct FeuilleEnteteSyndic: View {
 /// un champ par numéro.
 struct FeuilleMembreSyndic: View {
     @State var membre: MembreSyndic
-    let rapprocher: (String) async throws -> Rapprochement
+    @State var saisie: RapprochementEnSaisie
+    let rapprocher: (RapprochementEnSaisie.Question) async throws -> Rapprochement
     let enregistrer: (MembreSyndic) async throws -> Void
     @State private var telephones: [AnnuaireCS.ChampTelephone] = []
 
@@ -173,7 +176,8 @@ struct FeuilleMembreSyndic: View {
         ) {
             ChampsIdentite(
                 genre: $membre.genre, prenom: $membre.prenom, nom: $membre.nom, nomServi: membre.nomServi)
-            RapprochementServi(lie: membre.userId != nil, batiment: nil)
+            RapprochementServi(
+                saisie: $saisie, lien: $membre.userId, prenom: membre.prenom, nom: membre.nom, batiment: nil)
             Section {
                 TextField(TextesAnnuaireCS.fonctionIndication, text: champ(\.fonction))
                     .accessibilityLabel(TextesAnnuaireCS.fonction)
@@ -197,9 +201,10 @@ struct FeuilleMembreSyndic: View {
         }
         .onAppear { telephones = AnnuaireCS.champsTelephone(membre.telephones).map { .init(numero: $0) } }
         // Un interlocuteur se lie à un inscrit, sans logement (`localiser=false`).
-        .rapprochement(
-            du: membre.nom, avec: rapprocher, saisi: { membre.userId = nil },
-            appliquer: { membre.userId = membre.userId ?? $0.userId })
+        .modifier(
+            RapprochementDeLaSaisie(
+                prenom: membre.prenom, nom: membre.nom, saisie: $saisie, lien: $membre.userId,
+                rapprocher: rapprocher, loger: { _ in }))
     }
 
     private func champ(_ chemin: WritableKeyPath<MembreSyndic, String?>) -> Binding<String> {
@@ -209,68 +214,6 @@ struct FeuilleMembreSyndic: View {
     private func envoyer() async throws {
         membre.telephone = AnnuaireCS.champTelephone(telephones.map(\.numero))
         try await enregistrer(membre)
-    }
-}
-
-/// Ce que le serveur a rapproché du nom : l'inscrit lié, et le logement (conseil).
-private struct RapprochementServi: View {
-    let lie: Bool
-    let batiment: String?
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        if lie || batiment?.nulSiVide != nil {
-            Section {
-                if lie {
-                    Label(TextesAnnuaireCS.inscritLie, systemImage: "link")
-                        .elementIdentifie("cs.feuille.inscrit-lie", lu: TextesAnnuaireCS.inscritLie)
-                }
-                if let batiment = batiment?.nulSiVide {
-                    let logement = TextesAnnuaireCS.batiment(batiment)
-                    Label(logement, systemImage: "building.2")
-                        .elementIdentifie("cs.feuille.logement", lu: logement)
-                }
-            }
-            .font(.subheadline)
-            .foregroundStyle(palette.textMuted)
-            .transition(.opacity)
-        }
-    }
-}
-
-extension View {
-    /// Le rapprochement d'un nom SAISI (pas celui de l'ouverture) : le lien d'avant se
-    /// défait (`saisi`), puis, après une courte pause, la question au serveur — seule la
-    /// DERNIÈRE réponse compte, la question d'avant est annulée. Un échec se tait, comme
-    /// sur le site : le `PUT` refait le rapprochement, rien ne se perd.
-    fileprivate func rapprochement(
-        du nom: String?, avec rapprocher: @escaping (String) async throws -> Rapprochement,
-        saisi: @escaping () -> Void, appliquer: @escaping (Rapprochement) -> Void
-    ) -> some View {
-        modifier(RapprochementDuNom(nom: nom, rapprocher: rapprocher, saisi: saisi, appliquer: appliquer))
-    }
-}
-
-private struct RapprochementDuNom: ViewModifier {
-    let nom: String?
-    let rapprocher: (String) async throws -> Rapprochement
-    let saisi: () -> Void
-    let appliquer: (Rapprochement) -> Void
-    @State private var question: String?
-
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: nom) { _, nouveau in
-                saisi()
-                question = nouveau
-            }
-            .task(id: question) {
-                guard let question = question?.trimmingCharacters(in: .whitespaces), !question.isEmpty else { return }
-                guard (try? await Task.sleep(for: .milliseconds(350))) != nil,
-                    let trouve = try? await rapprocher(question), !Task.isCancelled
-                else { return }
-                withAnimation(.snappy) { appliquer(trouve) }
-            }
     }
 }
 

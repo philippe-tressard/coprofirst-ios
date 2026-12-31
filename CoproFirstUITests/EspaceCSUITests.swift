@@ -63,7 +63,9 @@ final class EspaceCSUITests: XCTestCase {
         XCTAssertTrue(app.amener(lot, essais: 20), "les lots de la société")
         app.retenir(lot)
         LancementCaptures.capturer("arrivee-5-validation-societe")
-        XCTAssertFalse(app.elementAcces("lots-du-nom.81").exists, "#873 : rien de neuf sous un serveur plus ancien")
+        // Les lots du nom (#873) sont plus bas dans la feuille, servis dès le plancher : aucun ne se coche seul —
+        // vrai que la liste paresseuse ait déjà construit la ligne ou non (#917).
+        XCTAssertFalse(app.elementRetenu("lots-du-nom.81").exists, "#873 : aucun lot du nom coché d'avance")
         app.toucher(app.elementAcces("cs.validation.enregistrer"))
         XCTAssertTrue(
             app.descendants(matching: .any)
