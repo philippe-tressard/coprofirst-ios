@@ -66,7 +66,7 @@ private func porte(_ service: any ServiceMateriel) -> (PorteMateriel, AvisDuGest
     lue = try #require(etat.objets?.first { $0.id == cle.id })
     #expect(lue.etat == EtatObjet.disponible.rawValue)
     #expect(lue.sorties.isEmpty)
-    #expect(avis.texte == TextesMateriel.annonceRendu("C-10", lue.rangement))
+    #expect(avis.texte == TextesMateriel.annonceRendu("C-10", lue.ouSeRange))
     let historique = try await porte.service.historique(de: cle.id, dans: porte.installation)
     #expect(historique.map(\.nom) == ["Marc Témoin", "Camille EXEMPLE"])
 }

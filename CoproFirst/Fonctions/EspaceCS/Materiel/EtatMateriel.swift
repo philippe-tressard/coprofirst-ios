@@ -211,7 +211,7 @@ enum AnnonceObjet {
             return retour(repere, rendu.sorties.last(where: \.moi)?.retourPrevu)
         case .retour(let sortie, _):
             return retour(repere, rendu.sorties.first { $0.id == sortie }?.retourPrevu)
-        case .rendre: return TextesMateriel.annonceRendu(repere, rendu.rangement)
+        case .rendre: return TextesMateriel.annonceRendu(repere, rendu.ouSeRange)
         case .confier: return TextesMateriel.annonceConfie(repere)
         case .vu: return TextesMateriel.annonceVu(repere)
         case .perdre: return TextesMateriel.annoncePerdu(repere)

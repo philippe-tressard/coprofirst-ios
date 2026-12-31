@@ -174,3 +174,23 @@ private func toit() throws -> ObjetCommun {
     #expect(etat.ficheNeuve.rangement == "Local jardin")
     #expect(etat.objets?.last?.rangementPerimetre == ["jardin"])
 }
+
+// MARK: - Ce qui s'annonce
+
+/// L'annonce d'un retour dit où l'objet se range EN ENTIER, comme la carte et la fiche
+/// (`ouSeRange(maj)` de `materiel-gestes.ts`) : le lieu exact seul taisait le bâtiment.
+@MainActor
+@Test func lAnnonceDuRetourDitOuIlSeRangeEnEntier() async throws {
+    let exact = "Boîte à clés du local vélos, crochet 1"
+    for (installation, attendu) in [(recente, "Bât. A" + Separateur.tiret + exact), (ancienne, exact)] {
+        let avis = AvisDuGeste()
+        let porte = PorteMateriel(service: ServiceSimule(delai: .zero), installation: installation, avis: avis)
+        let etat = EtatMateriel()
+        await etat.charger(porte)
+        let cle = try #require(etat.objets?.first { $0.repere == "C-01" })
+        #expect(await etat.agir(.prendre(objet: cle.id, de: nil), par: porte))
+        let mienne = try #require(etat.objets?.first { $0.id == cle.id }?.mien)
+        #expect(await etat.agir(.rendre(sortie: mienne.id), par: porte))
+        #expect(avis.texte == TextesMateriel.annonceRendu("C-01", attendu))
+    }
+}
