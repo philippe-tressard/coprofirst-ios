@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import ClientAPI
+import Foundation
+import Testing
+
+@testable import CoproFirst
+
+// Espace CS › « Matériel & clés », une fiche d'un type que l'app ne connaît pas (#927) : un
+// serveur plus récent sert des consommables (coprofirst#4415). L'écran les lit sans tomber
+// (énumérations ouvertes) ; il ne doit ni les prêter comme une clé, ni fermer leur correction.
+
+/// Un stock tel qu'un serveur plus récent le sert : un type et un état que le contrat du
+/// client ne nomme pas, une quantité hors des bornes d'une clé.
+private func stock(quantite: Int, etat: String = "disponible") throws -> ObjetCommun {
+    let json = """
+        {"id": 7, "nature": "consommable", "repere": "S-01", "libelle": "Ampoules E27", "quantite": \(quantite),
+         "perdus": 0, "disponibles": \(quantite), "etat": "\(etat)", "a_verifier": false, "perimetre_cible": [],
+         "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Armoire du conseil",
+         "photos_urls": [], "cree_le": "2026-12-30T08:30:00Z", "sorties": []}
+        """
+    return ObjetCommun(try Relecture.generee(Components.Schemas.ObjetRead.self, json: json))
+}
+
+private func cle() throws -> ObjetCommun {
+    try #require(try FixturesMateriel.lus().objets.first { $0.repere == "C-01" })
+}
+
+@Test func unTypeInconnuSeLitAvecSonCode() throws {
+    let ampoules = try stock(quantite: 150, etat: "epuise")
+    #expect(ampoules.nature == "consommable")
+    #expect(ampoules.etat == "epuise")
+    #expect(ampoules.quantite == 150)
+    #expect(!ampoules.sePrete)
+    #expect(try cle().sePrete)
+}
+
+@Test func unTypeInconnuNeSePretePas() throws {
+    var ampoules = try stock(quantite: 40)
+    // Repliée : pas de « Je prends ». Dépliée : ni prêt, ni « Introuvable », ni « En panne » ;
+    // « Vu » reste.
+    #expect(ampoules.gesteDuMoment == nil)
+    #expect(ampoules.gestesDeLaPlace == [.vu])
+    // Lever ce qu'un autre écran a posé reste permis : le serveur juge.
+    ampoules.enPanne = true
+    ampoules.perdus = 1
+    #expect(ampoules.gestesDeLaPlace == [.vu, .retrouve, .repare])
+    // La tournée, elle, vaut pour tout ce qui se range.
+    ampoules.aVerifier = true
+    #expect(ampoules.vuDuMoment)
+    // Une clé garde ses gestes.
+    #expect(try cle().gesteDuMoment == .prendre)
+    #expect(try cle().gestesDeLaPlace == [.prendre, .confier, .vu, .introuvable])
+}
+
+@Test(arguments: [0, 150, 500])
+func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) throws {
+    let ampoules = try stock(quantite: quantite)
+    var saisie = SaisieObjet(ampoules)
+    #expect(!saisie.typeConnu)
+    // Ses bornes sont celles du serveur : la feuille ne les juge pas, « Enregistrer » reste offert.
+    #expect(!saisie.incomplete(correction: true))
+    saisie.libelle = "Ampoules E27, 60 W"
+    let correction = saisie.correction(de: ampoules)
+    #expect(correction.libelle == "Ampoules E27, 60 W")
+    #expect(correction.quantite == nil, "la quantité ne part pas : le total d'un stock n'est pas réécrit")
+    // Les autres bornes du contrat, elles, tiennent toujours.
+    saisie.libelle = String(repeating: "a", count: LimitesMateriel.libelleMax + 1)
+    #expect(saisie.incomplete(correction: true))
+}
+
+@Test func uneCleGardeSesBornesEtSonIndication() throws {
+    var saisie = SaisieObjet(try cle())
+    #expect(saisie.typeConnu)
+    #expect(!saisie.incomplete(correction: true))
+    for horsBornes in [0, LimitesMateriel.quantiteMax + 1] {
+        saisie.quantite = horsBornes
+        #expect(saisie.incomplete(correction: true), "\(horsBornes)")
+    }
+    // La feuille ne présente pas un type inconnu comme une clé : aucune indication de nom.
+    #expect(!TextesSaisieMateriel.nomIndication(saisie.natureConnue).isEmpty)
+    #expect(TextesSaisieMateriel.nomIndication(SaisieObjet(try stock(quantite: 3)).natureConnue).isEmpty)
+}

@@ -8,8 +8,8 @@ import XCTest
 /// la rendre. Qu'un serveur plus ancien ne montre pas l'onglet : `EspaceCSUITests`.
 final class MaterielUITests: XCTestCase {
     @MainActor
-    private func ouvrirLeMateriel() -> XCUIApplication {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.47.0"])
+    private func ouvrirLeMateriel(_ arguments: [String] = []) -> XCUIApplication {
+        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.47.0"] + arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         // Deuxième onglet de la rangée : il peut être sous le bord au très grand texte (#183).
         app.toucher(app.elementAcces("onglet.materiel"), jusqua: app.elementAcces("materiel.objet.1"), essais: 24)
@@ -79,5 +79,41 @@ final class MaterielUITests: XCTestCase {
         app.toucher(
             app.elementAcces("materiel.fiche.enregistrer"), jusqua: app.libelleAcces("Ce repère est déjà pris"))
         XCTAssertTrue(nom.exists, "la feuille reste, la saisie avec elle")
+    }
+
+    /// Une fiche d'un type que l'app ne connaît pas (#927, un consommable d'un serveur plus récent) :
+    /// elle ne se prête pas, et se corrige sans que sa quantité, hors des bornes d'une clé, ferme
+    /// « Enregistrer ».
+    @MainActor
+    func testUnTypeInconnuNeSePretePasEtSeCorrige() throws {
+        let app = ouvrirLeMateriel(["-materiel-type-inconnu"])
+        let carte = app.elementAcces("materiel.objet.5")
+        XCTAssertTrue(app.amener(carte, essais: 20), "la fiche se lit au milieu des autres")
+        XCTAssertFalse(app.elementAcces("materiel.objet.5.prendre").sonde(), "repliée : pas de « Je prends »")
+
+        // Dépliée : « Vu » et « Corriger », ni prêt, ni menu d'« Introuvable », ni « Qui l'a eu ».
+        let corriger = app.elementAcces("materiel.objet.5.corriger")
+        app.deplier(carte)
+        XCTAssertTrue(app.amener(corriger, essais: 20), "la fiche, sous la place")
+        XCTAssertTrue(app.elementAcces("materiel.objet.5.vu").exists, "la tournée vaut pour tout ce qui se range")
+        for absent in ["prendre", "confier", "plus", "historique"] {
+            XCTAssertFalse(app.elementAcces("materiel.objet.5.\(absent)").sonde(), absent)
+        }
+
+        // Corriger : la quantité (150) se lit sans sélecteur, et une note s'enregistre.
+        let nom = app.elementAcces("materiel.fiche.nom")
+        app.toucher(corriger, jusqua: nom)
+        let lue = app.elementAcces("materiel.fiche.quantite.lue")
+        XCTAssertTrue(app.amener(lue, essais: 20), "la quantité, sous le rangement")
+        XCTAssertFalse(app.elementAcces("materiel.fiche.quantite").sonde(), "aucun sélecteur borné à 99")
+        let note = app.elementAcces("materiel.fiche.note")
+        XCTAssertTrue(app.amener(note, essais: 20), "la note, en fin de feuille")
+        app.saisir("Culot à vis", dans: note)
+        LancementCaptures.capturer("cs-materiel-6-type-inconnu")
+        // L'effet ne se lit que sur la carte : la note de la fiche, que la feuille ne porte pas.
+        app.toucher(
+            app.elementAcces("materiel.fiche.enregistrer"),
+            jusqua: app.elementDisant("materiel.objet.5.note", "Culot à vis"))
+        XCTAssertTrue(nom.disparait(), "la feuille se ferme : le serveur a pris la correction")
     }
 }

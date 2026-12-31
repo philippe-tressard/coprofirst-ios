@@ -209,10 +209,12 @@ enum TextesSaisieMateriel {
 
     static var nouvelleFiche: String { Langue.texte("Nouvelle fiche") }
     static var nom: String { Langue.texte("Nom") }
-    static func nomIndication(_ nature: NatureObjet) -> String {
+    /// Aucune indication pour un type que l'app ne connaît pas : la feuille ne le présente pas comme une clé.
+    static func nomIndication(_ nature: NatureObjet?) -> String {
         switch nature {
         case .cle: Langue.texte("Toit du bâtiment 2, local technique…")
         case .materiel: Langue.texte("Tondeuse, échelle…")
+        case nil: ""
         }
     }
     static func natureSeule(_ nature: NatureObjet) -> String {
@@ -227,6 +229,7 @@ enum TextesSaisieMateriel {
     static var lieuExact: String { Langue.texte("Lieu exact") }
     static var quantite: String { Langue.texte("Quantité") }
     static var quantiteAide: String { Langue.texte("Les exemplaires identiques, sous un seul repère.") }
+    static var quantiteAuSite: String { Langue.texte("Cette quantité se règle sur le site.") }
     static var repere: String { Langue.texte("Repère sur l’étiquette") }
     static var repereVide: String { Langue.texte("Vide, le numéro suivant de la série.") }
     static var repereChange: String { Langue.texte("Le changer oblige à réimprimer l’étiquette.") }

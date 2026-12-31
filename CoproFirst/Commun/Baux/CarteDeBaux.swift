@@ -45,7 +45,7 @@ struct CarteDeBaux<Un: Identifiable, Detail: View>: View {
     /// L'identifiant de ce geste, pour les tests.
     var identifiantAccueil = ""
     /// La personne se plie (#906) : son en-tête seul reste lisible ; `nil` : elle est toujours ouverte.
-    var pli: PliageDeBaux?
+    var pli: Pliage?
     @ViewBuilder let detail: (Un) -> Detail
     @Environment(\.palette) private var palette
 
@@ -104,39 +104,12 @@ extension CarteDeBaux where Un == Bail {
     /// La carte d'un locataire, et le geste qui l'accueille au premier de ses baux.
     init(
         locataire groupe: GroupesDeBaux.Groupe<Bail>, rendu: Rendu, accueillir: (() -> Void)? = nil,
-        pli: PliageDeBaux? = nil, @ViewBuilder detail: @escaping (Bail) -> Detail
+        pli: Pliage? = nil, @ViewBuilder detail: @escaping (Bail) -> Detail
     ) {
         let premier = groupe.baux[0]
         self.init(
             personne: PersonneDuBail(locataire: premier), statut: premier.statut, baux: groupe.baux, rendu: rendu,
             accueillir: accueillir, identifiantAccueil: "bail.bienvenue.\(premier.id)", pli: pli, detail: detail)
-    }
-}
-
-/// Un bloc pliable de la liste des baux, une personne ou un de ses lots : son état, ce qui se lit sous son
-/// titre, et où le défilement le ramène une fois ouvert.
-struct PliageDeBaux {
-    let ouvert: Bool
-    var precision: String?
-    let identifiant: String
-    let basculer: () -> Void
-}
-
-/// L'en-tête d'un de ces blocs (`EnTeteDepliable`), son identifiant servant aussi d'ancre.
-struct EnTetePliee<Etat: View>: View {
-    let titre: String
-    let police: Font
-    let pli: PliageDeBaux
-    @ViewBuilder let etat: () -> Etat
-
-    var body: some View {
-        EnTeteDepliable(
-            titre: titre, precision: pli.precision, police: police, hauteurMinimale: Mise.cible,
-            deplie: Binding { pli.ouvert } set: { _ in pli.basculer() }, deplier: TextesBauxEnListe.deplier,
-            replier: TextesBauxEnListe.replier, etat: etat
-        )
-        .accessibilityIdentifier(pli.identifiant)
-        .id(pli.identifiant)
     }
 }
 

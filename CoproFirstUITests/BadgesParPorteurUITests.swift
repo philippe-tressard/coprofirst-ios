@@ -1,0 +1,62 @@
+// SPDX-FileCopyrightText: 2026 Philippe TRESSARD
+// SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
+
+import XCTest
+
+/// « Badges & télécommandes » du conseil se plie par porteur (#929, `badges-par-porteur.spec.ts` du site). Les
+/// règles : `ParcParPorteurTests` ; ici ce que l'écran montre, contre l'API simulée.
+final class BadgesParPorteurUITests: XCTestCase {
+    private static let basile = "cs.badges.porteur.vigik-2"
+    private static let alix = "cs.badges.porteur.vigik-1"
+
+    @MainActor
+    private func ouvrir(taille: LancementCaptures.Taille? = nil) -> XCUIApplication {
+        let app = LancementCaptures.lancer(taille: taille)
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        // Jamais `toucherLOnglet` : au très grand texte, il refuse un onglet plus large que sa rangée (#912).
+        app.toucher(app.elementAcces("onglet.badges"), jusqua: app.elementAcces("cs.badges.recherche"))
+        return app
+    }
+
+    @MainActor
+    func testUnSeulPorteurOuvertAvecBadgesEtTelecommandes() throws {
+        let app = ouvrir()
+        let alix = app.elementAcces(Self.alix)
+        XCTAssertTrue(app.amener(alix))
+        XCTAssertTrue(alix.label.contains("2 accès"), "le compte se lit replié")
+        XCTAssertEqual(alix.value as? String, "replié")
+        XCTAssertFalse(app.elementAcces("cs.badge.vigik-1").exists, "replié à l'arrivée")
+        LancementCaptures.capturer("cs-badges-porteurs-1-replies")
+
+        app.deplier(alix)
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-1").apparait())
+        XCTAssertTrue(app.elementAcces("cs.badge.telecommande-3").apparait(), "sa télécommande, sans autre geste")
+        LancementCaptures.capturer("cs-badges-porteurs-2-ouvert")
+
+        app.deplier(app.elementAcces(Self.basile))
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-2").apparait())
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-1").disparait(), "un seul porteur à la fois")
+        app.replier(app.elementAcces(Self.basile))
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-2").disparait(), "retouché, il se replie")
+    }
+
+    @MainActor
+    func testLaRechercheOuvreLeSeulPorteurTrouve() throws {
+        let app = ouvrir()
+        let recherche = app.elementAcces("cs.badges.recherche")
+        app.saisir("TC-0042\n", dans: recherche)
+        XCTAssertTrue(app.elementAcces("cs.badge.telecommande-3").apparait(), "seul : ouvert sans geste")
+        XCTAssertTrue(app.elementAcces(Self.basile).disparait(), "la recherche filtre")
+        LancementCaptures.capturer("cs-badges-porteurs-3-recherche")
+    }
+
+    @MainActor
+    func testAuTresGrandTexte() throws {
+        let app = ouvrir(taille: .ax5)
+        let alix = app.elementAcces(Self.alix)
+        XCTAssertTrue(app.amener(alix, essais: 24))
+        app.deplier(alix, essais: 24)
+        XCTAssertTrue(app.elementAcces("cs.badge.vigik-1").apparait())
+        LancementCaptures.capturer("cs-badges-porteurs-4-tres-grand-texte")
+    }
+}

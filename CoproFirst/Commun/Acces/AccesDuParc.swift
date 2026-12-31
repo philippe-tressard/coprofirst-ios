@@ -56,10 +56,14 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
 
     var id: String { "\(type.rawValue)-\(numero)" }
 
-    /// L'ordre « par porteur » du site : le rang servi, SEUL (#659). Le serveur range le
-    /// stock en dernier ; trier à part les lignes sans `porteurId` rejetait en fin les
-    /// badges du lot sans détenteur.
+    /// Ni lot, ni détenteur, ni prestataire : personne à nommer (`sansPorteur` du site), « En stock ».
+    var sansPersonne: Bool { lotLibelle == nil && porteurId == nil && !porteurSansCompte && !parUnPrestataire }
+
+    /// L'ordre « par porteur » du site : le rang servi (#659). Le serveur range le stock en
+    /// dernier ; trier à part les lignes sans `porteurId` rejetait en fin les badges du lot sans
+    /// détenteur. À rang égal, et là seulement, le stock passe après un porteur non renseigné (#929).
     static func parPorteur(_ a: AccesDuParc, _ b: AccesDuParc) -> Bool {
-        a.porteurRang < b.porteurRang
+        guard a.porteurRang == b.porteurRang else { return a.porteurRang < b.porteurRang }
+        return !a.sansPersonne && b.sansPersonne
     }
 }

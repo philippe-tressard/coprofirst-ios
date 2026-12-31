@@ -87,6 +87,14 @@ extension XCUIApplication {
         toucherJusqua(entete, deplie, essais: essais, file: file, line: line)
     }
 
+    /// REPLIER ce que `deplier` ouvre (#929) : la même attente, sur la valeur « replié » (ou « repliée »).
+    @MainActor
+    func replier(_ entete: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(entete.apparait(), "à replier : \(entete) absent", file: file, line: line)
+        let replie = (condition: "value BEGINSWITH 'repli'", dite: "la valeur « replié »")
+        toucherJusqua(entete, replie, essais: 10, file: file, line: line)
+    }
+
     /// RETENIR une pastille qui BASCULE (#681) — le choix des périmètres (`ChoixPerimetres`) : le
     /// toucher, puis attendre son ÉTAT, le trait `isSelected`. Le 17/12/2026 (run 50072337336),
     /// le Toit a été touché sous charge et il est resté libre : la tête lue aussitôt disait

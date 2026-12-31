@@ -88,11 +88,7 @@ private struct ApercuObjet: View {
                         ) { demander(.geste(.prendre(objet: objet.id, de: nil))) }
                     case nil: EmptyView()
                     }
-                    if objet.vuDuMoment {
-                        BoutonGeste(libelle: TextesMateriel.vu, objet: objet, nom: "vu") {
-                            demander(.geste(.vu(objet: objet.id)))
-                        }
-                    }
+                    if objet.vuDuMoment { BoutonVu(objet: objet, demander: demander) }
                 }
             }
         }
@@ -102,6 +98,17 @@ private struct ApercuObjet: View {
 extension Detention {
     /// « Sacha Témoin (Jardinier) » : qui, et ce qu'il est pour la copropriété.
     var nomEtFonction: String { fonction.map { "\(nom) (\($0))" } ?? nom }
+}
+
+/// « Vu » en bouton de rangée : sur la carte repliée quand la tournée le réclame, et dépliée
+/// quand la fiche n'a pas de prêt à offrir (#927).
+struct BoutonVu: View {
+    let objet: ObjetCommun
+    let demander: (DemandeMateriel) -> Void
+
+    var body: some View {
+        BoutonGeste(libelle: TextesMateriel.vu, objet: objet, nom: "vu") { demander(.geste(.vu(objet: objet.id))) }
+    }
 }
 
 /// Un geste d'un appui sur une fiche : un bouton du système, teinté à la charte, lu par

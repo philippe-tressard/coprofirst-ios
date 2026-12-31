@@ -88,6 +88,12 @@ struct SaisieObjet: Equatable, Sendable {
     var repere = ""
     var quantite = 1
     var note = ""
+    /// Faux pour la fiche d'un type que l'app ne connaît pas (#927) : la feuille ne la présente
+    /// pas comme une clé, et ne règle ni ne juge sa quantité — ses bornes sont celles du serveur.
+    private(set) var typeConnu = true
+
+    /// Le type à présenter : `nil` quand l'app ne le connaît pas.
+    var natureConnue: NatureObjet? { typeConnu ? nature : nil }
 
     /// Une fiche neuve reprend le type et le rangement de la précédente : on vide un tiroir.
     init(nature: NatureObjet = .cle, rangement: String = "") {
@@ -96,9 +102,11 @@ struct SaisieObjet: Equatable, Sendable {
     }
 
     /// La fiche à corriger. La nature ne se corrige pas ; une nature que l'app ne connaît pas
-    /// reste ce que le serveur a (`correction` ne l'envoie jamais).
+    /// reste ce que le serveur a (`correction` ne l'envoie jamais), et se dit par `typeConnu`.
     init(_ objet: ObjetCommun) {
-        nature = NatureObjet(rawValue: objet.nature) ?? .cle
+        let connue = NatureObjet(rawValue: objet.nature)
+        nature = connue ?? .cle
+        typeConnu = connue != nil
         libelle = objet.libelle
         rangement = objet.rangement
         repere = objet.repere
@@ -110,13 +118,15 @@ struct SaisieObjet: Equatable, Sendable {
 
     /// Un nom et un rangement suffisent (`objetIncomplet`) ; à la correction, le repère aussi
     /// se garde : l'étiquette est déjà imprimée. Ce qui dépasse une borne du contrat
-    /// (`LimitesMateriel`, générées) ne part pas : le serveur le refuserait.
+    /// (`LimitesMateriel`, générées) ne part pas : le serveur le refuserait. La quantité d'un type
+    /// inconnu n'est pas jugée : ces bornes sont celles d'une clé et d'un matériel.
     func incomplete(correction: Bool) -> Bool {
         libellePropre.isEmpty || rangementPropre.isEmpty || (correction && reperePropre == nil) || horsBornes
     }
 
     private var horsBornes: Bool {
-        !(1...LimitesMateriel.quantiteMax).contains(quantite) || libellePropre.count > LimitesMateriel.libelleMax
+        (typeConnu && !(1...LimitesMateriel.quantiteMax).contains(quantite))
+            || libellePropre.count > LimitesMateriel.libelleMax
             || rangementPropre.count > LimitesMateriel.rangementMax
             || (reperePropre?.count ?? 0) > LimitesMateriel.repereMax
             || (notePropre?.count ?? 0) > LimitesMateriel.noteMax

@@ -41,7 +41,7 @@ struct FicheObjetFeuille: View {
                 }
             }
             Section(TextesSaisieMateriel.nom) {
-                TextField(TextesSaisieMateriel.nomIndication(saisie.nature), text: $saisie.libelle)
+                TextField(TextesSaisieMateriel.nomIndication(saisie.natureConnue), text: $saisie.libelle)
                     .focused($nomActif)
                     .accessibilityIdentifier("materiel.fiche.nom")
             }
@@ -63,12 +63,15 @@ struct FicheObjetFeuille: View {
                 Text(TextesSaisieMateriel.lieuExact)
             }
             Section {
-                Stepper(value: $saisie.quantite, in: 1...LimitesMateriel.quantiteMax) {
-                    LabeledContent(TextesSaisieMateriel.quantite) { Text(verbatim: String(saisie.quantite)) }
+                if saisie.typeConnu {
+                    Stepper(value: $saisie.quantite, in: 1...LimitesMateriel.quantiteMax) { quantite }
+                        .accessibilityIdentifier("materiel.fiche.quantite")
+                } else {
+                    // Un type que l'app ne connaît pas (#927) : sa quantité se lit, et ne se règle pas ici.
+                    quantite.accessibilityIdentifier("materiel.fiche.quantite.lue")
                 }
-                .accessibilityIdentifier("materiel.fiche.quantite")
             } footer: {
-                Text(TextesSaisieMateriel.quantiteAide)
+                Text(saisie.typeConnu ? TextesSaisieMateriel.quantiteAide : TextesSaisieMateriel.quantiteAuSite)
             }
             Section {
                 TextField(TextesSaisieMateriel.repere, text: $saisie.repere)
@@ -96,6 +99,10 @@ struct FicheObjetFeuille: View {
         }
         .disabled(envoi)
         .onAppear { nomActif = objet == nil }
+    }
+
+    private var quantite: some View {
+        LabeledContent(TextesSaisieMateriel.quantite) { Text(verbatim: String(saisie.quantite)) }
     }
 
     private func envoyer() async {

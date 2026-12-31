@@ -4,8 +4,8 @@
 import SwiftUI
 
 /// « Badges & télécommandes » (onglet `badges`, `BadgesCopropriete.svelte`) : qui
-/// détient quoi. La recherche en tête (code, porteur, lot), le type dessous, puis le
-/// parc, rangé par porteur — la question qu'on pose à cette liste est « que détient
+/// détient quoi. La recherche en tête (code, porteur, lot), le type dessous, puis une ligne
+/// par porteur, qui se déplie (#929) — la question qu'on pose à cette liste est « que détient
 /// cette personne ».
 ///
 /// Consultation seule dans l'app : enregistrer, corriger, exporter et retirer un accès
@@ -14,9 +14,10 @@ struct OngletBadgesCS: OngletDePage {
     let contexte: ContexteOnglet
     @State private var parc: [AccesDuParc]?
     @State private var erreur: String?
-    @State private var recherche = ""
-    @State private var type: TypeAcces?
+    @State private var pli = PliDuParc()
     @Environment(\.palette) private var palette
+    @Environment(\.defilementDePage) private var defilement
+    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
     init(contexte: ContexteOnglet) { self.contexte = contexte }
 
@@ -44,8 +45,12 @@ struct OngletBadgesCS: OngletDePage {
             }
         } else {
             VStack(spacing: 12) {
-                ForEach(0..<3, id: \.self) { _ in
-                    CarteAccesDuParc(acces: TextesBadgesCS.exempleSquelette)
+                ForEach(0..<3, id: \.self) { rang in
+                    CarteDePorteur(
+                        groupe: GroupeDuParc.par([TextesBadgesCS.exempleSquelette])[0],
+                        pli: Pliage(
+                            ouvert: false, precision: TextesBadgesCS.acces(1),
+                            identifiant: "cs.badges.squelette.\(rang)") {})
                 }
             }
             .redacted(reason: .placeholder)
@@ -59,32 +64,38 @@ struct OngletBadgesCS: OngletDePage {
             ContentUnavailableView(
                 TextesBadgesCS.videTitre, systemImage: "key.slash", description: Text(TextesBadgesCS.videMessage))
         } else {
-            let filtres = filtrer(parc)
+            let groupes = pli.groupes(parc)
+            let ouvert = pli.ouvert(groupes)
             VStack(alignment: .leading, spacing: 12) {
                 ChampRecherche(
-                    texte: $recherche, indication: TextesBadgesCS.recherche, identifiant: "cs.badges.recherche")
-                FiltreTypes(type: $type)
-                if filtres.isEmpty {
+                    texte: $pli.recherche, indication: TextesBadgesCS.recherche, identifiant: "cs.badges.recherche")
+                FiltreTypes(type: $pli.type)
+                if groupes.isEmpty {
                     Text(TextesBadgesCS.aucunResultat).font(.subheadline).foregroundStyle(palette.textMuted)
                 }
                 LazyVStack(spacing: 10) {
-                    ForEach(filtres) { CarteAccesDuParc(acces: $0) }
+                    ForEach(groupes) { carte($0, ouverte: ouvert == $0.nom, parmi: groupes) }
                 }
-                Text(TextesBadgesCS.compte(filtres.count, sur: parc.count))
+                Text(TextesBadgesCS.compte(groupes.reduce(0) { $0 + $1.acces.count }, sur: parc.count))
                     .font(.footnote)
                     .foregroundStyle(palette.textMuted)
                     .accessibilityIdentifier("cs.badges.compte")
             }
-            .animation(.snappy(duration: 0.2), value: filtres.map(\.id))
+            .animation(.snappy(duration: 0.2), value: groupes)
         }
     }
 
-    private func filtrer(_ parc: [AccesDuParc]) -> [AccesDuParc] {
-        parc.filter { acces in
-            (type == nil || acces.type == type)
-                && Recherche.contientTousLesMots([acces.code, acces.porteurNom, acces.lotLibelle], recherche)
-        }
-        .sorted(by: AccesDuParc.parPorteur)
+    private func carte(_ groupe: GroupeDuParc, ouverte: Bool, parmi groupes: [GroupeDuParc]) -> some View {
+        let identifiant = "cs.badges.porteur.\(groupe.acces[0].id)"
+        return CarteDePorteur(
+            groupe: groupe,
+            pli: Pliage(
+                ouvert: ouverte, precision: TextesBadgesCS.acces(groupe.acces.count), identifiant: identifiant
+            ) {
+                Pliage.basculer(versLe: ouverte ? nil : identifiant, dans: defilement, anime: !mouvementReduit) {
+                    pli.basculer(groupe, parmi: groupes)
+                }
+            })
     }
 
     private func charger(_ service: any ServiceBadgesCS) async {
