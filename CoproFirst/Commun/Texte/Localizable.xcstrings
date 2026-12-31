@@ -8585,6 +8585,16 @@
         }
       }
     },
+    "Glissez vers la gauche ou la droite pour les photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe left or right for the photos"
+          }
+        }
+      }
+    },
     "Glissez vers le haut ou le bas pour faire défiler" : {
       "localizations" : {
         "en" : {
@@ -13868,6 +13878,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo unavailable"
+          }
+        }
+      }
+    },
+    "Photos %@ à %@ sur %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos %1$@ to %2$@ of %3$@"
           }
         }
       }

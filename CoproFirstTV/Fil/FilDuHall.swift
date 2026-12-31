@@ -26,6 +26,9 @@ struct ElementDuHall: Identifiable, Hashable, Sendable {
     /// Le détail servi, en HTML assaini ou en texte : `TexteDuSite.apercu` sur la tuile,
     /// `TexteRiche` à la lecture d'une tuile ouverte (#582).
     let detail: String?
+    /// Ce qui vient d'arriver au dossier, servi (« Nouveau ticket », « Réponse du CS ») : dit devant
+    /// son texte sur la tuile, sous son titre à la lecture (#928) ; `nil` hors dossier.
+    var evenement: String?
     let date: Date
     /// Le délai servi (`meta.affaire.echeance.libelle` : « J-2 », « Jour J »), tel quel.
     let echeance: String?
@@ -67,7 +70,7 @@ struct AnnonceALaUne: Hashable, Sendable {
     /// En centimes ; `nil` pour un don ou une recherche.
     let prixCentimes: Int?
     let negociable: Bool
-    let photos: [String]
+    var photos: [String]
     let lien: String
     var auteur: String?
     var detail: String?

@@ -135,6 +135,32 @@ private func element(_ id: Int, _ registre: RegistreDuFil = .fil) -> ElementDuFi
     #expect(fil.communaute.idee?.id == 3, "l'idée la plus soutenue, hors archives")
 }
 
+/// Un dossier (#928) : son texte est l'extrait de `meta.description`, et son `detail` servi — un
+/// libellé — dit l'événement. Une autre rubrique garde son `detail`, même si elle sert cette clé.
+@Test func unDossierMontreSonDescriptifEtDitLEvenement() async throws {
+    let fil = try await ServiceEcranAPI(transport: ServeurDuCompte(ServeurDuCompte.compte))
+        .fil(adresse, jeton: "secret-tv")
+    let fuite = try #require(fil.elements.first { $0.titre == "Fuite au parking" })
+    #expect(fuite.evenement == "Nouveau ticket")
+    #expect(TexteDuSite.apercu(fuite.detail ?? "") == "Débit < 2 l/min & sol glissant.", "du texte brut, pas du HTML")
+    let tuile = try #require(ApercuDeTuile.texte(fuite.detail, evenement: fuite.evenement))
+    #expect(String(tuile.characters) == "Nouveau ticket\(Separateur.point)Débit < 2 l/min & sol glissant.")
+    let actualite = try #require(fil.elements.first { $0.titre == "AG le 15 janvier" })
+    #expect(actualite.detail == "<p>Salle des fêtes.</p>" && actualite.evenement == nil)
+}
+
+/// Un descriptif absent, vide ou illisible : le libellé reste le texte, comme avant, et le reste de
+/// `meta` se lit.
+@Test(arguments: ["", #""description": null, "#, #""description": "  ", "#, #""description": 7, "#])
+func sansDescriptifLeLibelleReste(description: String) {
+    var dossier = element(41)
+    dossier.detail = "Mise à jour"
+    dossier.poser(MetaDuFil(json: #"{\#(description)"photos_urls": ["/uploads/tickets/41-1.jpg"]}"#))
+    let lu = CompositionDuCompte.fil(LectureDuCompte(fil: [dossier])).elements.first
+    #expect(lu?.detail == "Mise à jour" && lu?.evenement == nil)
+    #expect(lu?.photos == ["/uploads/tickets/41-1.jpg"], "le reste de `meta` se lit")
+}
+
 // MARK: - Les textes
 
 /// L'écran du code dit où le saisir — depuis le profil, dans l'app de l'iPhone ou sur le site —,
@@ -205,10 +231,13 @@ private final class ServeurDuCompte: ClientTransport, @unchecked Sendable {
         "/flux": #"""
             {"delai_recent_jours": 7, "items": [
               {"type": "ticket_ouvert", "id": "41", "date": "2026-11-29T07:00:00", "titre": "Fuite au parking",
+               "detail": "Nouveau ticket",
                "badges": ["urgent"], "lien": "/tickets/41", "registre": "urgent",
-               "meta": {"ticket_id": 41, "photos_urls": ["/uploads/tickets/41-1.jpg"]}},
+               "meta": {"ticket_id": 41, "description": "Débit < 2 l/min & sol glissant.",
+                        "photos_urls": ["/uploads/tickets/41-1.jpg"]}},
               {"type": "publication", "id": "12", "date": "2026-11-28T07:00:00", "titre": "AG le 15 janvier",
-               "lien": "/tickets/12", "registre": "epingle", "meta": {"ticket_id": 12}},
+               "detail": "<p>Salle des fêtes.</p>", "lien": "/tickets/12", "registre": "epingle",
+               "meta": {"ticket_id": 12, "description": "Autre texte"}},
               {"type": "ticket_mis_a_jour", "id": "44", "date": "2026-11-27T07:00:00", "titre": "Ramonage",
                "badges": ["urgent"], "lien": "/tickets/44", "registre": "fil", "meta": {"ticket_id": 44}}
             ]}

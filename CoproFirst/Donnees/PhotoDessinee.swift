@@ -9,14 +9,16 @@ import UIKit
 /// pictogramme. L'iPhone la sert pour un fichier de `/uploads/` (`ServiceSimule`), l'écran de
 /// hall pour les photos du Fil (#429) — une seule fabrique, aucune image embarquée.
 enum PhotoDessinee {
-    static func jpeg(_ chemin: String) -> Data {
+    /// Le paysage d'un téléphone, sauf demande de l'écran de hall (#928 : portrait, panorama).
+    static func jpeg(_ chemin: String, taille: CGSize = CGSize(width: 640, height: 480)) -> Data {
         let teintes = [Palette.seine.filIndigoFond, Palette.seine.filCyanFond, Palette.seine.infoFond]
         let teinte = UIColor(teintes[chemin.unicodeScalars.reduce(0) { $0 + Int($1.value) } % teintes.count])
-        let image = UIGraphicsImageRenderer(size: CGSize(width: 640, height: 480)).image { contexte in
+        let cadre = CGRect(origin: .zero, size: taille)
+        let image = UIGraphicsImageRenderer(size: taille).image { contexte in
             teinte.setFill()
-            contexte.fill(CGRect(x: 0, y: 0, width: 640, height: 480))
+            contexte.fill(cadre)
             let symbole = UIImage(systemName: "drop.fill")?.withTintColor(UIColor(Palette.seine.primary))
-            symbole?.draw(in: CGRect(x: 260, y: 180, width: 120, height: 120))
+            symbole?.draw(in: CGRect(x: cadre.midX - 60, y: cadre.midY - 60, width: 120, height: 120))
         }
         return image.jpegData(compressionQuality: 0.8) ?? Data()
     }

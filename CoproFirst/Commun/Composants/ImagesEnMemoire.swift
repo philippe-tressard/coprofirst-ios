@@ -113,6 +113,15 @@ struct PhotoDemande: Hashable, Sendable {
     var remplir = true
 }
 
+extension Vignette {
+    /// Le décodage d'une demande, pour `ImagesEnMemoire.charger` — ici, et non dans `Vignette`, que
+    /// l'Apple TV compile sans la mémoire d'images de l'iPhone (#928).
+    static func decoder(pour demande: PhotoDemande) -> @Sendable (Data) -> UIImage? {
+        let (cote, remplir) = (demande.cote, demande.remplir)
+        return { decoder($0, cote: cote, remplir: remplir) }
+    }
+}
+
 extension UIImage {
     /// Ce que l'image pèse décodée en mémoire : ses pixels, quatre octets chacun.
     var octetsDecodes: Int {

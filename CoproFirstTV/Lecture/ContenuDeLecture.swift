@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
 import SwiftUI
-import UIKit
 
 /// Tout ce qu'une tuile ouverte montre (#582), de haut en bas : sa rubrique, son titre, son texte
-/// entier, puis ses photos l'une sous l'autre — `DefilementDeLecture` le fait passer sous les
-/// yeux. Ce que la mise en avant de #429 montrait, retirée, sans hauteur imposée ni texte réduit.
+/// entier, puis ses photos en rangée (`PhotosLues`, #928) — `DefilementDeLecture` les fait passer
+/// sous les yeux. Ce que la mise en avant de #429 montrait, retirée, sans hauteur imposée ni texte réduit.
 struct ContenuDeLecture: View {
     let tuile: TuileDuHall
     let diffusion: DiffusionDuFil
+    let defilement: DefilementDeLecture
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -41,7 +41,7 @@ struct ContenuDeLecture: View {
             Text(element.titre).font(.titre(.title2))
             LigneDuLieu(element: element)
             texte(element.detail, teinte: urgent ? palette.surPlein : palette.primary)
-            PhotosLues(source: .element(element.id), nombre: element.photos.count, diffusion: diffusion)
+            photos
         }
     }
 
@@ -88,7 +88,13 @@ struct ContenuDeLecture: View {
                 Text(EcranDeHall.parAuteur(auteur)).font(.headline).foregroundStyle(palette.textMuted)
             }
             texte(annonce.detail, teinte: palette.primary)
-            PhotosLues(source: .annonce(annonce.id), nombre: annonce.photos.count, diffusion: diffusion)
+            photos
+        }
+    }
+
+    @ViewBuilder private var photos: some View {
+        if let photos = tuile.photos {
+            PhotosLues(source: photos.source, diffusion: diffusion, defilement: defilement)
         }
     }
 
@@ -105,6 +111,17 @@ extension TuileDuHall {
     var surPlein: Bool {
         if case .urgence = self { return true }
         return false
+    }
+
+    /// Les photos que son ouverture montre ; `nil` sans photo. Les épinglés, réunis, n'en montrent pas.
+    var photos: (source: SourcePhoto, nombre: Int)? {
+        let (source, nombre): (SourcePhoto, Int)
+        switch self {
+        case .urgence(let element), .carte(let element): (source, nombre) = (.element(element.id), element.photos.count)
+        case .annonce(let annonce): (source, nombre) = (.annonce(annonce.id), annonce.photos.count)
+        case .alertes, .epingles, .sondage, .idee, .alerte: return nil
+        }
+        return nombre > 0 ? (source, nombre) : nil
     }
 
     /// Le lien de son QR code, quand elle n'en a qu'un ; les alertes se lisent dans l'app, les
@@ -131,41 +148,6 @@ extension Palette {
         case .sondage: self[keyPath: (NaturesDuFil.parType["sondage_ouvert"] ?? .inconnue).fond]
         case .idee: self[keyPath: (NaturesDuFil.parType["idee"] ?? .inconnue).fond]
         case .annonce: self[keyPath: (NaturesDuFil.parType["annonce"] ?? .inconnue).fond]
-        }
-    }
-}
-
-/// Les photos d'un élément l'une sous l'autre, entières, lues avec le jeton de la TV : elles
-/// défilent après le texte.
-private struct PhotosLues: View {
-    let source: SourcePhoto
-    let nombre: Int
-    let diffusion: DiffusionDuFil
-    @State private var photos: [UIImage] = []
-    @Environment(\.palette) private var palette
-
-    var body: some View {
-        if nombre > 0 {
-            VStack(alignment: .leading, spacing: MiseTV.joint) {
-                ForEach(0..<nombre, id: \.self) { rang in
-                    Group {
-                        if photos.indices.contains(rang) {
-                            Image(uiImage: photos[rang]).resizable().scaledToFit()
-                        } else {
-                            palette.neutreFond.aspectRatio(4 / 3, contentMode: .fit)
-                        }
-                    }
-                    .frame(maxHeight: MiseTV.photoLue)
-                    .clipShape(.rect(cornerRadius: MiseTV.rayon, style: .continuous))
-                }
-            }
-            .padding(.top, MiseTV.joint)
-            .accessibilityElement()
-            .accessibilityLabel(EcranDeHall.photos(nombre))
-            .accessibilityIdentifier("hall.lecture.photos")
-            .task(id: source) {
-                photos = await diffusion.photosDe(source).compactMap(UIImage.init(data:))
-            }
         }
     }
 }

@@ -43,9 +43,13 @@ enum CompositionDuCompte {
                 urgences += 1
                 if urgences > urgencesMax { registre = .fil }
             }
+            // Un dossier (#928) : son texte est l'extrait servi — du texte brut, mis au format du
+            // détail —, et son `detail` dit l'événement. Sans extrait, le libellé reste le texte.
+            let extrait = element.descriptif.map(TexteDuSite.html(saisi:))
             return ElementDuHall(
                 id: element.id, type: element.type, registre: registre, titre: element.titre,
-                detail: element.detail, date: element.date, echeance: element.echeance?.libelle,
+                detail: extrait ?? element.detail, evenement: extrait == nil ? nil : element.detail,
+                date: element.date, echeance: element.echeance?.libelle,
                 lieu: element.lieu, photos: element.pieces.photos, lien: lien(element))
         }
         return FilDuHall(

@@ -30,7 +30,7 @@ final class DiffusionDuFil {
     /// La grille immobile (Debug : `-sans-cadence`, pour la mesurer) : aucun cran.
     private let sansCadence: Bool
     private var cadence = CadenceDuHall()
-    private var photos: [SourcePhoto: [Data]] = [:]
+    private var photos: [SourcePhoto: [String: Data]] = [:]
 
     init(
         residence: Installation, jeton: JetonMasque, service: any ServiceFilDuHall, sansCadence: Bool = false,
@@ -89,22 +89,17 @@ final class DiffusionDuFil {
         premiere = ((premiere + pas) % nombre + nombre) % nombre
     }
 
-    /// Les photos d'un élément, lues une fois avec le jeton. Une photo illisible — refusée
-    /// comprise : `/uploads` passe par Caddy, et les lectures de l'API disent seules un jeton
-    /// retiré — est sautée, et l'élément se relira à son prochain passage.
-    func photosDe(_ source: SourcePhoto) async -> [Data] {
-        if let connues = photos[source] { return connues }
-        var lues: [Data] = []
-        var complete = true
-        for chemin in chemins(source) {
-            do {
-                lues.append(try await service.photo(chemin, residence.adresse, jeton: jeton))
-            } catch {
-                complete = false
-            }
-        }
-        if complete { photos[source] = lues }
-        return lues
+    /// La photo de ce rang, lue une fois avec le jeton (#928 : une à une, chacune s'affiche dès
+    /// qu'elle arrive). `nil`, elle ne se lit pas — refusée comprise : `/uploads` passe par Caddy, et
+    /// les lectures de l'API disent seules un jeton retiré ; elle se relira à la prochaine ouverture.
+    func photo(_ rang: Int, de source: SourcePhoto) async -> Data? {
+        let chemins = chemins(source)
+        guard chemins.indices.contains(rang) else { return nil }
+        let chemin = chemins[rang]
+        if let connue = photos[source]?[chemin] { return connue }
+        guard let lue = try? await service.photo(chemin, residence.adresse, jeton: jeton) else { return nil }
+        photos[source, default: [:]][chemin] = lue
+        return lue
     }
 
     /// L'adresse que porte le QR code d'un élément : son chemin servi, sur le site de la résidence

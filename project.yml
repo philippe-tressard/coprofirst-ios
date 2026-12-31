@@ -232,6 +232,8 @@ targets:
       - path: CoproFirst/Commun/Session/Relecture.swift
       - path: CoproFirst/Commun/Session/Fichiers.swift
       - path: CoproFirst/Commun/PiecesJointes/PiecesJointes.swift
+      # Une photo décodée à la taille où elle s'affiche (#619), dans la rangée d'une tuile ouverte (#928).
+      - path: CoproFirst/Commun/PiecesJointes/Vignette.swift
       # La TV du compte (#443) lit ce que l'iPhone lit, par SES lectures des types générés : le
       # Fil (`ElementDuFil(item:)`), la cloche (`NotificationRecue`, son type et son pictogramme),
       # la Communauté (sondage, idée, annonce et leurs réponses) — les fichiers de l'iPhone,
