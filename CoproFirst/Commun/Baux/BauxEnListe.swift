@@ -6,7 +6,7 @@ import Foundation
 /// Ce que la LISTE des baux cherche, nomme et ouvre (`baux-en-liste.ts` du site,
 /// coprofirst#4364) : des règles pures, hors des vues. L'accordéon lui-même : `Depli`.
 enum BauxEnListe {
-    typealias Groupe = GroupesDeBaux.Groupe<Bail>
+    typealias Groupe = GroupeParCle<Bail>
 
     /// Les personnes qui répondent à la recherche, chacune avec TOUS ses lots : n'en garder que le lot
     /// trouvé ferait croire qu'elle n'en loue qu'un. Un téléphone se cherche comme il est écrit, ou en
@@ -16,7 +16,7 @@ enum BauxEnListe {
         let lieux = Dictionary(lots.map { ($0.id, $0.intitule) }, uniquingKeysWith: { premier, _ in premier })
         return groupes.filter { groupe in
             Recherche.contientTousLesMots(
-                groupe.baux.flatMap { bail in
+                groupe.elements.flatMap { bail in
                     [
                         bail.nomLocataire, bail.bailleurNomServi, lieux[bail.lotId], bail.locataireEmail,
                         bail.locataireTelephone, bail.locataireTelephone?.filter(\.isNumber),
@@ -79,13 +79,13 @@ struct PliDesBaux: Hashable, Sendable {
 
     func sectionOuverte(_ groupes: [BauxEnListe.Groupe]) -> String? {
         section.ouvertOuSeul(groupes) { groupe, choisi in
-            groupe.cle == choisi.cle || groupe.baux.contains { $0.id == choisi.bail }
+            groupe.cle == choisi.cle || groupe.elements.contains { $0.id == choisi.bail }
         }?.cle
     }
 
     mutating func basculer(_ groupe: BauxEnListe.Groupe, parmi groupes: [BauxEnListe.Groupe]) {
         section = sectionOuverte(groupes) == groupe.cle
-            ? .replie : .ouvert(Choisi(bail: groupe.baux[0].id, cle: groupe.cle))
+            ? .replie : .ouvert(Choisi(bail: groupe.elements[0].id, cle: groupe.cle))
     }
 
     /// Le bail qu'on vient d'enregistrer : la recherche se vide et sa section s'ouvre — dans une liste

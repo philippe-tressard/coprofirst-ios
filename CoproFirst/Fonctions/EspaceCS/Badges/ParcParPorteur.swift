@@ -32,17 +32,19 @@ struct GroupeDuParc: Hashable, Sendable, Identifiable {
     let acces: [AccesDuParc]
 
     var id: String { cle }
-    /// Un nom que personne ne connaît se DIT : un tiret seul se lirait comme un oubli de l'écran.
-    var titre: String { nom == FormatsDuSite.tiret ? TextesBadgesCS.porteurNonRenseigne : nom }
+    /// Un nom que personne ne connaît se DIT, une fois, sur sa ligne (`TextesBadgesCS.porteur`).
+    var titre: String { TextesBadgesCS.porteur(nom) }
+    /// Faux pour le porteur que personne ne connaît : dépliés, ses accès ne redisent pas son tiret un à un.
+    var nomme: Bool { nom != FormatsDuSite.tiret }
 
     /// Le parc rangé sous ses porteurs, au rang servi, les accès sans personne à la fin. `reunis` : la règle
     /// du parc ENTIER quand `parc` n'en est qu'une part (une recherche, un type) — un porteur garde sa ligne.
     static func par(_ parc: [AccesDuParc], reunis: ReunionDuParc? = nil) -> [GroupeDuParc] {
         let reunion = reunis ?? ReunionDuParc(parc)
-        return GroupesDeBaux.par(parc.sorted(by: AccesDuParc.parPorteur), cle: reunion.de).map { groupe in
+        return GroupeParCle.ranger(parc.sorted(by: AccesDuParc.parPorteur), cle: reunion.de).map { groupe in
             GroupeDuParc(
-                cle: groupe.cle, nom: groupe.baux[0].porteurNom,
-                acces: TypeAcces.allCases.flatMap { type in groupe.baux.filter { $0.type == type } })
+                cle: groupe.cle, nom: groupe.elements[0].porteurNom,
+                acces: TypeAcces.allCases.flatMap { type in groupe.elements.filter { $0.type == type } })
         }
     }
 }
@@ -58,11 +60,13 @@ struct PliDuParc: Hashable, Sendable {
     private var porteur = Depli<String>.jamais
 
     /// Les accès qui répondent, sous leurs porteurs : le compte d'un porteur est celui de ce qui s'affiche.
+    /// Le porteur se cherche sous le nom que sa ligne DIT : « non renseigné » trouve celui qui n'en a pas.
     func groupes(_ parc: [AccesDuParc]) -> [GroupeDuParc] {
         GroupeDuParc.par(
             parc.filter { acces in
-                (type == nil || acces.type == type)
-                    && Recherche.contientTousLesMots([acces.code, acces.porteurNom, acces.lotLibelle], recherche)
+                let nom = TextesBadgesCS.porteur(acces.porteurNom)
+                return (type == nil || acces.type == type)
+                    && Recherche.contientTousLesMots([acces.code, nom, acces.lotLibelle], recherche)
             }, reunis: ReunionDuParc(parc))
     }
 

@@ -72,6 +72,21 @@ final class BadgesParPorteurUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("cs.badge.vigik-10").disparait(), "un seul porteur à la fois")
     }
 
+    /// Le porteur que personne ne connaît se cherche sous les mots de sa ligne, et ses accès ne redisent pas
+    /// le tiret servi (#937).
+    @MainActor
+    func testLePorteurNonRenseigneSeChercheEtNeSeReditPas() throws {
+        let app = ouvrir()
+        app.saisir("non renseigné\n", dans: app.elementAcces("cs.badges.recherche"))
+        let acces = app.elementAcces("cs.badge.telecommande-5")
+        XCTAssertTrue(acces.apparait(), "seul à répondre : ouvert sans geste")
+        XCTAssertTrue(app.elementAcces(Self.basile).disparait(), "la recherche filtre")
+        let dits = acces.label.components(separatedBy: ", ")
+        XCTAssertTrue(dits.contains("Place 105"), "l'accès se lit morceau par morceau : \(acces.label)")
+        XCTAssertFalse(dits.contains("—"), "le tiret servi ne se redit pas sous « Porteur non renseigné »")
+        LancementCaptures.capturer("cs-badges-porteurs-6-non-renseigne")
+    }
+
     @MainActor
     func testAuTresGrandTexte() throws {
         let app = ouvrir(taille: .ax5)

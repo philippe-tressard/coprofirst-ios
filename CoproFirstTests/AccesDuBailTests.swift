@@ -45,7 +45,7 @@ private let bailCinq = Bail(
         let service = ServiceAPI(transport: { _ in serveur })
         let conseil = try await service.bauxDuConseil(residence())
         #expect(conseil.map(\.accesParLeConseil) == [true, false])
-        #expect(GroupesDeBaux.parLocataire(conseil).map(\.baux.count) == [2], "une personne, un bloc")
+        #expect(GroupesDeBaux.parLocataire(conseil).map(\.elements.count) == [2], "une personne, un bloc")
         let baux = try await service.baux(residence())
         #expect(baux.map(\.cleServie) == ["compte:81", "nom:locataire du lot 32", "compte:80"])
         #expect(baux.allSatisfy { !$0.accesParLeConseil }, "absent : non")

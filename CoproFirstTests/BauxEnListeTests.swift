@@ -57,7 +57,7 @@ private func trouves(_ recherche: String) -> [String] {
 
     @Test func laPersonneTrouveeGardeTousSesLots() {
         let lignes = BauxEnListe.chercher(groupes, lots: lots, "lot 32")
-        #expect(lignes.map { $0.baux.map(\.id) } == [[21, 22]])
+        #expect(lignes.map { $0.elements.map(\.id) } == [[21, 22]])
     }
 }
 
@@ -157,7 +157,7 @@ private func trouves(_ recherche: String) -> [String] {
         let renommes = GroupesDeBaux.parLocataire(
             alex.map { bail($0.id, lot: $0.lotId, cle: "nom:autre") } + celeste)
         #expect(pli.sectionOuverte(renommes) == "nom:autre")
-        #expect(pli.lotOuvert(renommes[0].baux) == 22)
+        #expect(pli.lotOuvert(renommes[0].elements) == 22)
     }
 
     @Test func leLotUniqueReplieSeRouvreQuandLaPersonneRevient() {

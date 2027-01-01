@@ -4,7 +4,8 @@
 import SwiftUI
 
 /// Un porteur, son nom et le nombre d'accès qu'il détient ; dépliée, ses badges puis ses télécommandes d'un
-/// seul tenant — aucun second pliage par type : « pour tout voir » (arbitrage n° 139 du site, #929).
+/// seul tenant — aucun second pliage par type : « pour tout voir » (arbitrage n° 139 du site, #929). Sous
+/// « Porteur non renseigné », un accès ne redit pas le tiret servi : sa ligne l'a déjà dit en clair (#937).
 struct CarteDePorteur: View {
     let groupe: GroupeDuParc
     let pli: Pliage
@@ -17,7 +18,8 @@ struct CarteDePorteur: View {
                 if pli.ouvert {
                     ForEach(groupe.acces) { acces in
                         Divider()
-                        ContenuAccesDuParc(acces: acces).accessibilityIdentifier("cs.badge.\(acces.id)")
+                        ContenuAccesDuParc(acces: acces, avecPorteur: groupe.nomme)
+                            .accessibilityIdentifier("cs.badge.\(acces.id)")
                     }
                 }
             }

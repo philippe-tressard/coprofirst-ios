@@ -20,6 +20,9 @@ enum TextesBadgesCS {
     static var commentaire: String { Langue.texte("Commentaire") }
     /// Le porteur que le serveur nomme « — » (`TableParcAcces.svelte`, #929).
     static var porteurNonRenseigne: String { Langue.texte("Porteur non renseigné") }
+    /// Le porteur tel que la liste le NOMME : un tiret seul se lirait comme un oubli de l'écran. La recherche
+    /// lit ces mots-là, ceux qu'on a sous les yeux (#937).
+    static func porteur(_ nom: String) -> String { nom == FormatsDuSite.tiret ? porteurNonRenseigne : nom }
 
     /// Ce que détient un porteur, badges et télécommandes confondus ; le français ne varie pas, l'anglais si.
     static func acces(_ n: Int) -> String { Langue.texte("\(n) accès") }
