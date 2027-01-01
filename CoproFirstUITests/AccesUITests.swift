@@ -149,12 +149,12 @@ final class AccesUITests: XCTestCase {
         app.toucher(app.elementAcces("acces.gestes"))
         app.toucher(app.elementAcces("acces.geste.demander"))
         XCTAssertTrue(app.navigationBars["Nouvelle demande d'accès"].apparait())
-        // Un lot est exigé : la feuille le dit, et reste ouverte.
-        app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: app.libelleAcces("Sélectionnez un lot"))
+        // Un lot et un motif sont exigés : sans eux, « Enregistrer » est grisé (#908, `DemandesDeBadgeUITests`).
         app.toucher(app.elementAcces("acces.demande.lot"))
         XCTAssertTrue(app.libelleAcces("Bât. A / Logement 21 (lot 15)").apparait())
         XCTAssertTrue(app.libelleAcces("Bât. B / Place 5 & 6 (lot 450)").exists)
         app.toucher(app.libelleAcces("Bât. A / Logement 21 (lot 15)"))
+        app.retenir(app.elementAcces("acces.demande.raison.vol"))
         app.capturerAcces("acces-6-nouvel-acces", dans: self)
         let avis = app.libelleAcces("Demande envoyée au conseil syndical")
         app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: avis)

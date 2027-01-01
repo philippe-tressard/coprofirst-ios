@@ -6617,6 +6617,16 @@
         }
       }
     },
+    "Demandé le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requested on %@"
+          }
+        }
+      }
+    },
     "Depuis le %@" : {
       "localizations" : {
         "en" : {
@@ -7733,6 +7743,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Register your passkey"
+          }
+        }
+      }
+    },
+    "Enregistrée en votre nom par le conseil syndical." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved on your behalf by the co-owners’ council."
           }
         }
       }
@@ -9257,6 +9277,16 @@
         }
       }
     },
+    "Impossible d’afficher vos demandes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to display your requests"
+          }
+        }
+      }
+    },
     "Impossible d’afficher vos lots" : {
       "localizations" : {
         "en" : {
@@ -10247,6 +10277,16 @@
         }
       }
     },
+    "Le conseil syndical vous demande de relire vos badges et télécommandes : signalez ceux que vous avez perdus, déclarez ceux qui manquent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The co-owners’ council asks you to check your access fobs and remotes: report those you have lost, declare those that are missing."
+          }
+        }
+      }
+    },
     "Le contour des bâtiments de la résidence, à l’échelle." : {
       "localizations" : {
         "en" : {
@@ -10583,6 +10623,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Technical monitoring of the installation and safekeeping of its data — everyone sees what their role gives them access to."
+          }
+        }
+      }
+    },
+    "Le syndic lui enverra la facture, et il est prévenu de votre demande, sans votre commentaire." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The managing agent will send them the bill. They are told about your request, without your comment."
+          }
+        }
+      }
+    },
+    "Le syndic vous facturera %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The managing agent will bill you %@."
           }
         }
       }
@@ -11557,6 +11617,16 @@
         }
       }
     },
+    "Lu par vous et par le conseil syndical." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read by you and the co-owners’ council."
+          }
+        }
+      }
+    },
     "L’annonce d’arrivée n’est pas publiée à tous : rien n’est parti au groupe." : {
       "localizations" : {
         "en" : {
@@ -11633,6 +11703,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My record"
+          }
+        }
+      }
+    },
+    "Ma liste est à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My list is up to date"
           }
         }
       }
@@ -11877,6 +11957,16 @@
         }
       }
     },
+    "Merci, le conseil syndical en est informé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thank you, the co-owners’ council has been informed"
+          }
+        }
+      }
+    },
     "Mercier, 214, bâtiment 2…" : {
       "localizations" : {
         "en" : {
@@ -11933,6 +12023,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My service charges under the rules"
+          }
+        }
+      }
+    },
+    "Mes demandes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My requests"
           }
         }
       }
@@ -12383,6 +12483,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reason for refusal (optional)"
+          }
+        }
+      }
+    },
+    "Motif du refus : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason for declining: %@"
           }
         }
       }
@@ -13974,6 +14084,16 @@
         }
       }
     },
+    "Perte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loss"
+          }
+        }
+      }
+    },
     "Petite annonce" : {
       "localizations" : {
         "en" : {
@@ -14970,16 +15090,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reason (optional)"
-          }
-        }
-      }
-    },
-    "Raison de la demande…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reason for the request…"
           }
         }
       }
@@ -17374,6 +17484,16 @@
         }
       }
     },
+    "Supplémentaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Additional"
+          }
+        }
+      }
+    },
     "Supprimer" : {
       "localizations" : {
         "en" : {
@@ -18600,6 +18720,16 @@
         }
       }
     },
+    "Une précision, vos heures de présence…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A detail, when you are at home…"
+          }
+        }
+      }
+    },
     "Une question sur cette annonce ?" : {
       "localizations" : {
         "en" : {
@@ -18880,6 +19010,16 @@
         }
       }
     },
+    "Vol" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theft"
+          }
+        }
+      }
+    },
     "Vos alertes, le Fil et la Communauté s'afficheront ici." : {
       "localizations" : {
         "en" : {
@@ -19056,6 +19196,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your feedback…"
+          }
+        }
+      }
+    },
+    "Votre bailleur sera facturé %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your landlord will be billed %@."
+          }
+        }
+      }
+    },
+    "Votre bailleur sera facturé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your landlord will be billed."
           }
         }
       }
@@ -20036,6 +20196,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mandate expired on %@"
+          }
+        }
+      }
+    },
+    "motif : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reason: %@"
           }
         }
       }

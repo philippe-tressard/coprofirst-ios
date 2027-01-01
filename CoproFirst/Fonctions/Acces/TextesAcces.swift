@@ -108,7 +108,6 @@ enum TextesAcces {
     static var selectionner: String { Langue.texte("— Sélectionner —") }
     static var quantite: String { Langue.texte("Quantité") }
     static var motif: String { Langue.texte("Motif") }
-    static var motifIndication: String { Langue.texte("Raison de la demande…") }
     static var choisirUnLot: String { Langue.texte("Sélectionnez un lot") }
     static var demandeEnvoyee: String { Langue.texte("Demande envoyée au conseil syndical") }
     static var declarerExistant: String { Langue.texte("Déclarer un accès existant") }

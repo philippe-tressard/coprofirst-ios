@@ -35,10 +35,11 @@ extension ServiceSimule: ServiceAcces {
 
     func demander(_ demande: DemandeAcces, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(450))
-        guard let lot = demande.lotId, try FixturesAcces.lots().contains(where: { $0.id == lot }) else {
+        guard let lot = try FixturesAcces.lots().first(where: { $0.id == demande.lotId }) else {
             // La règle du serveur : un lot qui n'est pas le sien est refusé.
             throw ErreurService.refus(.init(phrase: "Vous n'êtes pas associé à ce lot"))
         }
+        try recevoirSimulee(demande, lot: lot)
     }
 
     func declarer(_ type: TypeAcces, code: String, dans installation: Installation) async throws -> Bool {
