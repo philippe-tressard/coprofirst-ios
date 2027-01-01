@@ -23,6 +23,7 @@ enum FixturesMateriel {
            "perdus": 0, "disponibles": 1, "etat": "disponible", "a_verifier": true,
            "perimetre_cible": ["bat_a"], "ouvre_libelle": "Bât. A", "en_panne": false, "archivee": false,
            "rangement": "Boîte à clés du local vélos, crochet 1", "note": "Ne pas la prêter sans prévenir le syndic.",
+           "rangement_perimetre": ["bat_a"], "rangement_lieu": "Bât. A",
            "photos_urls": [], "vu_le": "2025-11-03T09:00:00Z", "vu_par_nom": "Camille EXEMPLE",
            "cree_le": "2025-06-12T08:30:00Z", "sorties": []},
           {"id": 2, "nature": "cle", "repere": "C-02", "libelle": "Local technique", "quantite": 3,
@@ -65,9 +66,15 @@ enum FixturesMateriel {
         ]
         """#
 
-    /// GET /materiel/2/historique → `[DetentionRead]` : rendu une fois, perdu une fois.
+    /// GET /materiel/2/historique → `[DetentionRead]`, les quatre cas de « Qui l'a eu » (#935) : rendu par un
+    /// autre, perdu et noté par un autre, rendu par l'emprunteur, perdu par un compte qui n'existe plus.
     static let historique = #"""
         [
+          {"id": 26, "genre": "exterieur", "nom": "Sacha Témoin", "fonction": "Jardinier", "moi": false,
+           "pris_le": "2026-12-30T10:05:00Z", "rendu_le": "2026-12-31T08:12:00Z", "perdu": false,
+           "rendu_par_nom": "Camille EXEMPLE"},
+          {"id": 25, "genre": "compte", "nom": "Marc Témoin", "moi": false, "pris_le": "2026-11-03T08:30:00Z",
+           "rendu_le": "2026-11-20T17:45:00Z", "perdu": true, "rendu_par_nom": "Camille EXEMPLE"},
           {"id": 20, "genre": "compte", "nom": "Lucie EXEMPLE", "moi": false, "pris_le": "2026-10-11T09:00:00Z",
            "rendu_le": "2026-10-12T18:00:00Z", "perdu": false, "rendu_par_nom": "Lucie EXEMPLE"},
           {"id": 19, "genre": "inconnu", "nom": "Personne effacée", "moi": false,
@@ -82,6 +89,11 @@ enum FixturesMateriel {
         Reponse(nom: "historique", schema: "DetentionRead", json: historique),
     ]
 
+    /// Le périmètre du rangement et son lieu en clair (contrat 4.56.0, coprofirst#4435, #934), relus du corps
+    /// servi par `RangementsServis` : `ObjetRead` est greffé à la v4.79.0, qui ne les sert pas.
+    static let auDessus = AuDessusDuPlancher(
+        schema: "ObjetRead", champs: ["rangement_lieu", "rangement_perimetre"], contrat: "4.56.0")
+
     /// `-materiel-type-inconnu` : le faux serveur range aussi une fiche d'un type que le contrat du
     /// client ne nomme pas, comme un serveur plus récent en sert (#927). Construite ici, pas en
     /// JSON : le juge des fixtures la refuserait, à raison, tant que le contrat ne la sert pas.
@@ -95,12 +107,18 @@ enum FixturesMateriel {
         ]
     }
 
+    /// Une liste servie, branchée comme le service réel : le type généré, puis ce que le corps dit du rangement.
+    private static func fiches(_ json: String) throws -> [ObjetCommun] {
+        let servi = RangementsServis(corps: Data(json.utf8))
+        return try Relecture.generee([Components.Schemas.ObjetRead].self, json: json).map {
+            ObjetCommun($0, servi: servi)
+        }
+    }
+
     /// Lues comme le client généré les lit, branchées comme le service réel.
     static func lus() throws -> MaterielSimule {
         MaterielSimule(
-            objets: try Relecture.generee([Components.Schemas.ObjetRead].self, json: objets).map(ObjetCommun.init)
-                + Relecture.generee([Components.Schemas.ObjetRead].self, json: archives).map(ObjetCommun.init)
-                + typeInconnu,
+            objets: try fiches(objets) + fiches(archives) + typeInconnu,
             historiques: [
                 2: try Relecture.generee([Components.Schemas.DetentionRead].self, json: historique)
                     .map(Detention.init),

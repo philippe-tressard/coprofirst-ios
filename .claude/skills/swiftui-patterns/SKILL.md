@@ -173,6 +173,12 @@ extension, dans ce même dossier — modèle d'exemple : `Fonctions/Affaires/Don
   (`Relecture.generee` → `Modele(_:)`). Une liste que les gestes simulés changent se tient
   par `modifierSimule(depuis: Fixtures….lues) { … }` (`EspaceCS/MagasinSimuleCS.swift`) :
   lue des fixtures au premier usage, une par type et par service simulé.
+- **Le faux serveur ne calcule aucune année** (#941) : l'année d'un exercice vient des réponses
+  simulées (`FixturesNotations.exerciceCourant`), et l'instant d'un geste se lit à l'horloge du
+  service (`ServiceSimule.maintenant`, qu'un essai pose loin par `ServiceSimule(delai:horloge:)`) —
+  un avis rangé dans « l'année du jour » ouvrait un exercice vide dès le 01/01/2027. La règle
+  « années » de `scripts/verifier-ecritures-vues.py` refuse une année calculée dans un fichier du
+  faux serveur ou de ses réponses.
 - **Une route que le contrat ne type pas** (sans `response_model`) : le service la relit par
   `Relecture.lire(_:depuis:)` — chaque usage est un ticket coprofirst —, et sa réponse
   simulée se déclare par sa ROUTE, `ReponseNonTypee(nom:route:json:)`, lue par le même

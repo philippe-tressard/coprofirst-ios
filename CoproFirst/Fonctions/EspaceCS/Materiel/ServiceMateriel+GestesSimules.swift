@@ -9,6 +9,10 @@ import Foundation
 /// retard demande encore.
 extension ServiceSimule {
     func agir(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
+        try await faire(geste, dans: installation).servi(par: installation)
+    }
+
+    private func faire(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
         try await Task.sleep(for: .milliseconds(300))
         let moi = Self.lecteur
         switch geste {
@@ -54,6 +58,7 @@ extension ServiceSimule {
             if let sortie {
                 var perdue = try fiche.retirer(sortie)
                 perdue.renduLe = .now
+                perdue.renduParNom = Self.lecteur.nom
                 perdue.perdu = true
                 revenus.insert(perdue, at: 0)
                 fiche.derniere = perdue
@@ -75,6 +80,7 @@ extension ServiceSimule {
             if let de {
                 var passee = try fiche.retirer(de)
                 passee.renduLe = .now
+                passee.renduParNom = Self.lecteur.nom
                 revenus.insert(passee, at: 0)
             } else if fiche.disponibles == 0 {
                 throw MaterielSimule.plusAucun

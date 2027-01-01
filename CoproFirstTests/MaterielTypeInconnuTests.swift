@@ -13,14 +13,20 @@ import Testing
 
 /// Un stock tel qu'un serveur plus récent le sert : un type et un état que le contrat du
 /// client ne nomme pas, une quantité hors des bornes d'une clé.
-private func stock(quantite: Int, etat: String = "disponible") throws -> ObjetCommun {
-    let json = """
+private func stock(quantite: Int, etat: String = "disponible", sorties: String = "[]") throws -> ObjetCommun {
+    let json = stockServi(quantite: quantite, etat: etat, sorties: sorties)
+    return ObjetCommun(
+        try Relecture.generee(Components.Schemas.ObjetRead.self, json: json),
+        servi: RangementsServis(corps: Data(json.utf8)))
+}
+
+private func stockServi(quantite: Int, etat: String = "disponible", sorties: String = "[]") -> String {
+    """
         {"id": 7, "nature": "consommable", "repere": "S-01", "libelle": "Ampoules E27", "quantite": \(quantite),
          "perdus": 0, "disponibles": \(quantite), "etat": "\(etat)", "a_verifier": false, "perimetre_cible": [],
          "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Armoire du conseil",
-         "photos_urls": [], "cree_le": "2026-12-30T08:30:00Z", "sorties": []}
+         "photos_urls": [], "cree_le": "2026-12-30T08:30:00Z", "sorties": \(sorties)}
         """
-    return ObjetCommun(try Relecture.generee(Components.Schemas.ObjetRead.self, json: json))
 }
 
 private func cle() throws -> ObjetCommun {
@@ -54,8 +60,32 @@ private func cle() throws -> ObjetCommun {
     #expect(try cle().gestesDeLaPlace == [.prendre, .confier, .vu, .introuvable])
 }
 
+/// Un exemplaire d'un type inconnu servi « sorti » (ce serveur ne le fait pas d'un consommable ; un
+/// type à venir, on ne sait pas) : seul ce qui LÈVE la sortie reste — « Rendu », le serveur juge,
+/// comme « Retrouvé » et « Réparé ». Ni « Je le prends », ni « Confier à… », ni « Autre date », ni
+/// « Perdu » (relecture de la PR 938).
+@Test func unExemplaireSortiDUnTypeInconnuNeSeRePretePas() throws {
+    func sortie(moi: Bool) -> String {
+        """
+        [{"id": 71, "genre": "compte", "nom": "Camille EXEMPLE", "moi": \(moi), "pris_le": "2026-12-28T17:20:00Z",
+          "retour_prevu": "2027-01-04", "en_retard": false, "perdu": false, "saisi_par_nom": "Camille EXEMPLE"}]
+        """
+    }
+    for moi in [true, false] {
+        let ampoules = try stock(quantite: 40, sorties: sortie(moi: moi))
+        let sortie = try #require(ampoules.sorties.first)
+        #expect(ampoules.gestes(de: sortie) == [.rendre])
+        #expect(ampoules.gesteDuMoment == (moi ? .rendre(sortie) : nil))
+    }
+    // Une clé garde les siens : des mains d'un autre, puis des miennes.
+    let cle = try #require(try FixturesMateriel.lus().objets.first { $0.repere == "C-02" })
+    #expect(cle.sorties.map { cle.gestes(de: $0) } == [
+        [.rendre, .prendre, .confier, .autreDate, .perdu], [.rendre, .confier, .autreDate, .perdu],
+    ])
+}
+
 @Test(arguments: [0, 150, 500])
-func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) throws {
+func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) async throws {
     let ampoules = try stock(quantite: quantite)
     var saisie = SaisieObjet(ampoules)
     #expect(!saisie.typeConnu)
@@ -64,7 +94,14 @@ func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) throws {
     saisie.libelle = "Ampoules E27, 60 W"
     let correction = saisie.correction(de: ampoules)
     #expect(correction.libelle == "Ampoules E27, 60 W")
-    #expect(correction.quantite == nil, "la quantité ne part pas : le total d'un stock n'est pas réécrit")
+    // Ce qui PART le dit : le nom seul — une feuille qui ne règle pas le total d'un stock ne le réécrit pas.
+    let serveur = ServeurParMethode(["PATCH /materiel/7": (.ok, stockServi(quantite: quantite))])
+    let residence = Installation(
+        adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false, versionContrat: "4.47.0")
+    _ = try await ServiceAPI(transport: { _ in serveur }).corriger(7, correction, dans: residence)
+    let corps = try #require(serveur.corps(de: "PATCH /materiel/7"))
+    let envoye = try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])
+    #expect(envoye.keys.sorted() == ["libelle"])
     // Les autres bornes du contrat, elles, tiennent toujours.
     saisie.libelle = String(repeating: "a", count: LimitesMateriel.libelleMax + 1)
     #expect(saisie.incomplete(correction: true))

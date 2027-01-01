@@ -89,7 +89,10 @@ final class SuppressionCompteUITests: XCTestCase {
         XCTAssertTrue(
             app.staticTexts["Votre compte a été supprimé."].firstMatch.apparait(), "dit à la connexion")
         XCTAssertTrue(app.elementAcces("connexion.email").apparait())
-        XCTAssertFalse(app.navigationBars["Supprimer mon compte"].exists, "la feuille est partie avec l'espace")
+        // La feuille part en animation, après l'arrivée de la connexion : son départ s'ATTEND (lue sans attente,
+        // elle était encore là 0,4 s plus tard sur une machine lente, CI du 31/12/2026).
+        XCTAssertTrue(
+            app.navigationBars["Supprimer mon compte"].disparait(), "la feuille est partie avec l'espace")
         LancementCaptures.capturer("effacement-5-connexion")
     }
 

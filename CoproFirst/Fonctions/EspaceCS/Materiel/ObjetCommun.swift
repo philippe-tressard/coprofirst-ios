@@ -32,6 +32,11 @@ struct ObjetCommun: Identifiable, Hashable, Sendable {
     /// SERVI ; vide quand on ne sait pas ce que la clé ouvre.
     var ouvreLibelle = ""
     var rangement: String
+    /// SERVI (contrat 4.56.0, #934) : le périmètre du rangement en clair, « Bât. 2 › Caves » ; vide quand il
+    /// n'est pas précisé, et d'une installation antérieure (`RangementsServis`).
+    var rangementLieu = ""
+    /// Les CODES du périmètre du rangement ; vide : non précisé.
+    var rangementPerimetre: [String] = []
     var enPanne = false
     var note: String?
     var photos: [String] = []
@@ -70,12 +75,15 @@ struct Detention: Identifiable, Hashable, Sendable {
 }
 
 extension ObjetCommun {
-    init(_ lu: Components.Schemas.ObjetRead) {
+    /// `servi` : ce que le corps de la réponse porte au-dessus du plancher. Exigé : une route qui rend une
+    /// fiche sans garder son corps perdrait où elle se range au premier geste.
+    init(_ lu: Components.Schemas.ObjetRead, servi: RangementsServis) {
         self.init(
             id: lu.id, nature: lu.nature.brute, repere: lu.repere, libelle: lu.libelle, quantite: lu.quantite,
             perdus: lu.perdus, disponibles: lu.disponibles, etat: lu.etat.brute, aVerifier: lu.aVerifier,
             perimetreCible: lu.perimetreCible ?? [], ouvreLibelle: lu.ouvreLibelle, rangement: lu.rangement,
-            enPanne: lu.enPanne, note: lu.note, photos: lu.photosUrls ?? [], vuLe: lu.vuLe, vuParNom: lu.vuParNom,
+            rangementLieu: servi.lieu(lu.id), rangementPerimetre: servi.perimetre(lu.id), enPanne: lu.enPanne,
+            note: lu.note, photos: lu.photosUrls ?? [], vuLe: lu.vuLe, vuParNom: lu.vuParNom,
             archivee: lu.archivee, creeLe: lu.creeLe, sorties: (lu.sorties ?? []).map(Detention.init),
             derniere: lu.derniere.map(Detention.init))
     }

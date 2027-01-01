@@ -44,7 +44,7 @@ struct CorpsObjet: View {
     private var place: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(TextesMateriel.range(objet.rangement)).font(.subheadline).foregroundStyle(palette.text)
+                Text(TextesMateriel.range(objet.ouSeRange)).font(.subheadline).foregroundStyle(palette.text)
                 Group {
                     if objet.quantite > 1 { Text(TextesMateriel.reste(objet.disponibles, sur: objet.quantite)) }
                     if objet.perdus > 0 { Text(TextesMateriel.perdus(objet.perdus)) }
@@ -173,8 +173,12 @@ private struct LigneDetention: View {
                     libelle: sortie.moi ? TextesMateriel.jeRends : TextesMateriel.rendu, objet: objet,
                     nom: nom + ".rendre", principal: objet.sortiePrincipale?.id == sortie.id
                 ) { demander(.geste(.rendre(sortie: sortie.id))) }
-                MenuDeGestes(objet: objet, nom: nom + ".plus") {
-                    ForEach(objet.gestes(de: sortie).filter { $0 != .rendre }, id: \.self) { bouton($0) }
+                // Un menu vide ne s'ouvre sur rien : ce qui ne se prête pas n'a que « Rendu ».
+                let autres = objet.gestes(de: sortie).filter { $0 != .rendre }
+                if !autres.isEmpty {
+                    MenuDeGestes(objet: objet, nom: nom + ".plus") {
+                        ForEach(autres, id: \.self) { bouton($0) }
+                    }
                 }
             }
         }
@@ -259,7 +263,7 @@ private struct HistoriqueObjet: View {
                 if let lignes {
                     if lignes.isEmpty { Text(TextesMateriel.personneEncore) }
                     ForEach(lignes) { ligne in
-                        Text(verbatim: Self.phrase(ligne))
+                        Text(verbatim: ligne.passage)
                     }
                 } else if echec {
                     Text(TextesMateriel.historiqueIllisible)
@@ -291,11 +295,19 @@ private struct HistoriqueObjet: View {
             }
         }
     }
+}
 
-    /// « Lucie EXEMPLE, du 11 oct. 2026 au 12 oct. 2026 · perdu ».
-    static func phrase(_ ligne: Detention) -> String {
-        let periode = TextesMateriel.periode(
-            du: FormatsDuSite.date(ligne.prisLe), au: FormatsDuSite.date(ligne.renduLe))
-        return ligne.nomEtFonction + ", " + periode + (ligne.perdu ? Separateur.point + TextesMateriel.perduCourt : "")
+extension Detention {
+    /// Un emprunt fini, dans « Qui l'a eu » (`HistoriqueObjet.svelte`, #935) : « Lucie EXEMPLE, du 30 déc. 2026,
+    /// 11:05 au 31 déc. 2026, 09:12 », puis « perdu » et qui a enregistré le retour ou la perte — seulement si
+    /// c'est un autre que l'emprunteur (`rendu_par_nom` servi ; vide quand le compte n'existe plus).
+    var passage: String {
+        let periode = TextesMateriel.periode(du: FormatsDuSite.dateHeure(prisLe), au: FormatsDuSite.dateHeure(renduLe))
+        var morceaux = [nomEtFonction + ", " + periode]
+        if perdu { morceaux.append(TextesMateriel.perduCourt) }
+        if let auteur = renduParNom?.nulSiVide, auteur != nom {
+            morceaux.append(perdu ? TextesMateriel.notePar(auteur) : TextesMateriel.retourEnregistrePar(auteur))
+        }
+        return morceaux.joined(separator: Separateur.point)
     }
 }

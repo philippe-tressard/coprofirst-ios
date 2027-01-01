@@ -142,6 +142,7 @@ enum TextesMateriel {
     static var personneEncore: String { Langue.texte("Personne ne l’a encore rendu") }
     static func periode(du debut: String, au fin: String) -> String { Langue.texte("du \(debut) au \(fin)") }
     static var perduCourt: String { Langue.texte("perdu") }
+    static func retourEnregistrePar(_ auteur: String) -> String { Langue.texte("retour enregistré par \(auteur)") }
     static var deplierHistorique: String { Langue.texte("Déplie l’historique") }
     static var replierHistorique: String { Langue.texte("Replie l’historique") }
     static var historiqueIllisible: String { Langue.texte("L’historique n’a pas pu être lu.") }
@@ -227,6 +228,7 @@ enum TextesSaisieMateriel {
     static var rangementIndication: String { Langue.texte("Boîte à clés du local vélos, crochet 4") }
     static var rangementsConnus: String { Langue.texte("Rangements déjà saisis") }
     static var lieuExact: String { Langue.texte("Lieu exact") }
+    static var perimetre: String { Langue.texte("Périmètre") }
     static var quantite: String { Langue.texte("Quantité") }
     static var quantiteAide: String { Langue.texte("Les exemplaires identiques, sous un seul repère.") }
     static var quantiteAuSite: String { Langue.texte("Cette quantité se règle sur le site.") }

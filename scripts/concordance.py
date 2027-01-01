@@ -51,7 +51,8 @@ import generer  # noqa: E402
 from generateurs import _plancher, _source  # noqa: E402
 from generateurs._commun import PROVENANCE, SIGNATURE  # noqa: E402
 from generateurs._source import SourceIllisible, Version, contrat_servi, derniere_version, versions_publiees  # noqa: E402
-from generateurs.contrat import CONTRAT, enumeration_ouverte  # noqa: E402
+from generateurs._enumerations import enumeration_ouverte  # noqa: E402
+from generateurs.contrat import CONTRAT  # noqa: E402
 
 LIGNES_DE_DIFF = 40
 # Où vivent les fichiers générés ; un dossier caché ou de build n'est pas le dépôt.

@@ -50,8 +50,14 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
         saisieAffaire: "essentielle", estModerateur: true, idCompte: 11, refusMesure: false,
         mesureADemander: false)
 
-    init(delai: Duration = .milliseconds(450)) {
+    /// L'horloge du faux serveur : l'instant d'un geste simulé se lit ICI, qu'un essai pose loin (#941).
+    /// Aucune année ne s'en déduit — celle d'un exercice vient des réponses simulées.
+    private let horloge: @Sendable () -> Date
+    var maintenant: Date { horloge() }
+
+    init(delai: Duration = .milliseconds(450), horloge: @escaping @Sendable () -> Date = { .now }) {
         self.delai = delai
+        self.horloge = horloge
     }
 
     func decouvrir(_ adresse: URL) async throws -> Installation {

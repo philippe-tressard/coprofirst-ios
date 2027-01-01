@@ -64,7 +64,7 @@ private struct ApercuObjet: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 if objet.disponibles > 0 || objet.sorties.isEmpty {
-                    Text(TextesMateriel.range(objet.rangement))
+                    Text(TextesMateriel.range(objet.ouSeRange))
                 }
                 ForEach(objet.sorties) { sortie in
                     Text(

@@ -23,6 +23,9 @@ extension VersionContrat {
     /// Au-dessus du plancher : les clés et le matériel de la copropriété — servi depuis v4.79.0 (contrat 4.47.0).
     static let materielEtCles = VersionContrat(4, 47, 0)
 
+    /// Au-dessus du plancher : le périmètre du rangement d'un objet — servi depuis v4.91.0 (contrat 4.56.0).
+    static let rangementParPerimetre = VersionContrat(4, 56, 0)
+
     /// Au-dessus du plancher : le retrait de sa photo de profil — servi depuis v4.76.0 (contrat 4.45.0).
     static let retraitPhoto = VersionContrat(4, 45, 0)
 

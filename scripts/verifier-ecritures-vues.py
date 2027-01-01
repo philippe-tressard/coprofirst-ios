@@ -50,7 +50,11 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
 - **feuilles longues** (#884, règle de FICHIER) : une feuille qui porte ses boutons dans la barre
   (`.cancellationAction`, `.confirmationAction`, `BoutonsFeuille`) passe par `FeuilleDeSaisie`, ou
   pose `.barreDeFeuille()` — sans quoi iOS 27 replie la barre au défilement, et « Annuler » quitte
-  l'écran et l'arbre d'accessibilité. Une présence dans le fichier, pas une par feuille.
+  l'écran et l'arbre d'accessibilité. Une présence dans le fichier, pas une par feuille ;
+- **années** (#941) : le faux serveur et ses réponses simulées ne calculent aucune année — celle
+  d'un exercice vient des réponses simulées, l'instant d'un geste de l'horloge du service simulé
+  (`ServiceSimule.maintenant`). Un avis rangé dans « l'année du jour » ouvrait un exercice vide dès
+  le 01/01/2027, et l'essai qui le comptait est tombé au changement d'année.
 
 Une divergence légitime se déclare dans `EXCEPTIONS` : le fichier, la règle, le NOMBRE de lignes
 qu'elle couvre et sa raison. Une ligne de plus est refusée ; une de moins aussi — l'exception
@@ -136,7 +140,15 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
         "CoproFirst/Commun/Composants/FondDePage.swift",
         "par .fondDePage(), ou .fondDeFormulaire() pour une liste ou un formulaire — sous le clavier aussi",
     ),
+    "annees": (
+        re.compile(r"\bannee\(|\.component\(\.year\b|dateComponents\(\[[^\]]*\.year\b|toGranularity:\s*\.year\b"),
+        "CoproFirst/Commun/Texte/",
+        "l'année d'un exercice se lit des réponses simulées (FixturesNotations.exerciceCourant), jamais de l'horloge",
+    ),
 }
+
+#: Une règle qui ne vaut que pour les fichiers du faux serveur et de ses réponses simulées (#941).
+FICHIERS = {"annees": re.compile(r"/(?:[^/]*Simule[^/]*|Fixtures[^/]*|Magasin[^/]*)\.swift$")}
 
 #: Une règle qui ne vaut que pour une cible : l'Apple TV a sa surface, `surfaceDeTuile` (#605), et
 #: aucun clavier posé sur ses pages (#883).
@@ -223,6 +235,8 @@ def lignes_fautives(chemin: str, texte: str) -> dict[str, list[str]]:
             continue
         code = ligne.split(" // ")[0]
         for nom, (motif, permis, _) in REGLES.items():
+            if nom in FICHIERS and not FICHIERS[nom].search(chemin):
+                continue
             if motif.search(code) and not chemin.startswith(permis) and chemin.startswith(PORTEES.get(nom, "")):
                 fautes.setdefault(nom, []).append(f"{chemin}:{numero} : {ligne.strip()[:90]}")
         if CHEVRON_TOURNE.search(code):
@@ -343,6 +357,13 @@ def autotest() -> bool:
         ("CoproFirst/V.swift", ".accessibilityIdentifier(i)\n    .repereDePastille(o)"): set(),
         ("CoproFirst/V.swift", ".repereDePastille(a)\n    .repereDePastille(b)\n    .accessibilityIdentifier(i)"): {"repere"},
         ("CoproFirst/V.swift", ".repereDePastille(a).repereDePastille(b).accessibilityIdentifier(i)"): {"repere"},
+        # L'avis rangé dans l'année du jour, rouge au 01/01/2027 (#941).
+        ("CoproFirst/P/ServiceSimule+AvisPrestataire.swift", "let courante = annee ?? FormatsDuSite.annee(.now)"): {"annees"},
+        ("CoproFirst/P/ServiceP+Simule.swift", "let a = calendrier.component(.year, from: maintenant)"): {"annees"},
+        ("CoproFirst/P/FixturesP.swift", "let memes = calendrier.isDate(a, equalTo: b, toGranularity: .year)"): {"annees"},
+        ("CoproFirst/P/ServiceSimule+AvisPrestataire.swift", "let courante = try annee ?? FixturesNotations.exerciceCourant()"): set(),
+        ("CoproFirst/P/ServiceSimule+AvisPrestataire.swift", "guard let (lu, annee) = simules.retirer(avis, de: p) else {"): set(),
+        ("CoproFirst/P/RecapitulatifAvis.swift", "let a = FormatsDuSite.annee(d)"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }
@@ -372,7 +393,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, barres de feuille, repères de pastille, dépliages et leurs états par leur point commun ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, barres de feuille, repères de pastille, dépliages et leurs états par leur point commun, aucune année calculée par le faux serveur ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 

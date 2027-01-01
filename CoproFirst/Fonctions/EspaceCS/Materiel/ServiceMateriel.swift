@@ -12,7 +12,7 @@ import Foundation
 ///
 /// 🔒 Rien de cette liste ne sort de l'écran : ni lecture gardée hors ligne, ni partage, ni
 /// recherche du système, ni widget, ni montre.
-protocol ServiceMateriel: Sendable {
+protocol ServiceMateriel: ServicePerimetres {
     /// GET /materiel, ou GET /materiel/archives.
     func objets(_ installation: Installation, archives: Bool) async throws -> [ObjetCommun]
     /// GET /materiel/{objet_id}/historique : qui l'a eu, et rendu ou perdu.
@@ -84,6 +84,8 @@ struct SaisieObjet: Equatable, Sendable {
     var nature = NatureObjet.cle
     var libelle = ""
     var rangement = ""
+    /// Le périmètre du rangement (`rangement_perimetre`, #934) ; sans code : non précisé.
+    var perimetre = ChoixDePerimetres()
     /// Vide à la création : le prochain de la série, posé par le serveur.
     var repere = ""
     var quantite = 1
@@ -95,10 +97,12 @@ struct SaisieObjet: Equatable, Sendable {
     /// Le type à présenter : `nil` quand l'app ne le connaît pas.
     var natureConnue: NatureObjet? { typeConnu ? nature : nil }
 
-    /// Une fiche neuve reprend le type et le rangement de la précédente : on vide un tiroir.
-    init(nature: NatureObjet = .cle, rangement: String = "") {
+    /// Une fiche neuve reprend le type et le rangement de la précédente, son périmètre compris : on vide un
+    /// tiroir.
+    init(nature: NatureObjet = .cle, rangement: String = "", perimetre: ChoixDePerimetres = .init()) {
         self.nature = nature
         self.rangement = rangement
+        self.perimetre = perimetre
     }
 
     /// La fiche à corriger. La nature ne se corrige pas ; une nature que l'app ne connaît pas
@@ -109,6 +113,7 @@ struct SaisieObjet: Equatable, Sendable {
         typeConnu = connue != nil
         libelle = objet.libelle
         rangement = objet.rangement
+        perimetre.codes = Set(objet.rangementPerimetre)
         repere = objet.repere
         quantite = objet.quantite
         note = objet.note ?? ""
@@ -134,6 +139,8 @@ struct SaisieObjet: Equatable, Sendable {
 
     var libellePropre: String { Self.propre(libelle) }
     var rangementPropre: String { Self.propre(rangement) }
+    /// Les codes tels que le sélecteur les tient, comme le site les envoie ; `nil` sans code : rien ne part.
+    var perimetreEnvoye: [String]? { perimetre.codes.isEmpty ? nil : perimetre.codes.sorted() }
     var reperePropre: String? { Self.propre(repere).isEmpty ? nil : Self.propre(repere) }
     var notePropre: String? { Self.propre(note).isEmpty ? nil : Self.propre(note) }
 
@@ -143,6 +150,9 @@ struct SaisieObjet: Equatable, Sendable {
         var correction = CorrectionObjet()
         if libellePropre != objet.libelle { correction.libelle = libellePropre }
         if rangementPropre != objet.rangement { correction.rangement = rangementPropre }
+        if perimetre.codes != Set(objet.rangementPerimetre) {
+            correction.rangementPerimetre = perimetre.codes.sorted()
+        }
         if let repere = reperePropre, repere != objet.repere { correction.repere = repere }
         if quantite != objet.quantite { correction.quantite = quantite }
         if notePropre != objet.note { correction.note = notePropre.map(CorrectionObjet.Note.texte) ?? .effacee }
@@ -158,6 +168,8 @@ struct CorrectionObjet: Equatable, Sendable {
     }
     var libelle: String?
     var rangement: String?
+    /// La liste ENTIÈRE ; vide, elle efface le périmètre du rangement (contrat 4.56.0, #934).
+    var rangementPerimetre: [String]?
     var repere: String?
     var quantite: Int?
     var note: Note?

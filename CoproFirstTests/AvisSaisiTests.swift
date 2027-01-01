@@ -161,3 +161,30 @@ private let affaires = [
     #expect(!apres.lignes.contains { $0.id == "generaux" } && apres.compte.isEmpty)
     await #expect(throws: ErreurService.self) { try await service.retirer(9, dans: residence) }
 }
+
+/// Le faux serveur ne déduit aucune année de l'horloge du jour (#941) : un avis neuf va à l'exercice
+/// le plus récent que servent les réponses simulées, quel que soit le jour. Posé en 2027, il ouvrait un
+/// exercice vide — l'essai d'au-dessus est tombé au changement d'année. L'instant du geste, lui, est
+/// celui de l'horloge du service.
+@MainActor
+@Test(arguments: ["2026-11-20T10:00:00Z", "2031-03-15T10:00:00Z"])
+func unAvisNeufVaALExerciceServiQuelleQueSoitLAnnee(jour: String) async throws {
+    let instant = try #require(FormatsDuSite.lire(jour))
+    let service = ServiceSimule(delai: .zero, horloge: { instant })
+    let residence = ServiceSimule.residence
+    try await service.noter(
+        EnvoiAvis(
+            prestataireId: 1, contratId: nil, etat: "mauvais", commentaire: "Fuite revenue.", affaire: 52,
+            confirmerAjout: true), dans: residence)
+    let exercices = try await service.interventions(de: 1, dans: residence)
+    #expect(exercices.map(\.annee) == [2026, 2025], "aucun exercice ne naît de l'horloge")
+    let ligne = try #require(exercices.first?.lignes.first)
+    #expect(ligne.id == "t52" && ligne.date == instant && ligne.avis.first?.creeLe == instant)
+    #expect(exercices.first?.nbInterventions == 3 && exercices.first?.nbNotees == 2)
+    // Un prestataire sans avis : son premier va au même exercice, celui de l'installation simulée.
+    try await service.noter(
+        EnvoiAvis(
+            prestataireId: 2, contratId: nil, etat: "excellent", commentaire: nil, affaire: nil,
+            confirmerAjout: false), dans: residence)
+    #expect(try await service.interventions(de: 2, dans: residence).map(\.annee) == [2026])
+}
