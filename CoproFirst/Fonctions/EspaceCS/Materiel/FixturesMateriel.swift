@@ -29,7 +29,7 @@ enum FixturesMateriel {
           {"id": 2, "nature": "cle", "repere": "C-02", "libelle": "Local technique", "quantite": 3,
            "perdus": 0, "disponibles": 1, "etat": "disponible", "a_verifier": false,
            "perimetre_cible": [], "ouvre_libelle": "", "en_panne": false, "archivee": false,
-           "rangement": "Boîte à clés du local vélos, crochet 2", "photos_urls": [],
+           "rangement": "Boîte à clés du local vélos, crochet 2", "rangement_lieu": "", "photos_urls": [],
            "vu_le": "2026-12-01T10:00:00Z", "vu_par_nom": "Lucie EXEMPLE", "cree_le": "2025-06-12T08:35:00Z",
            "sorties": [
              {"id": 21, "genre": "prestataire", "nom": "Ascenseurs Démo", "telephone": "01 99 00 12 34",
@@ -41,12 +41,14 @@ enum FixturesMateriel {
           {"id": 3, "nature": "materiel", "repere": "M-01", "libelle": "Tondeuse", "quantite": 1,
            "perdus": 0, "disponibles": 1, "etat": "en_panne", "a_verifier": false, "perimetre_cible": [],
            "ouvre_libelle": "", "en_panne": true, "archivee": false, "rangement": "Local jardin, à gauche",
+           "rangement_lieu": "",
            "photos_urls": ["/uploads/tondeuse.jpg"], "cree_le": "2026-03-02T14:00:00Z", "sorties": [],
            "derniere": {"id": 30, "genre": "compte", "nom": "Marc DÉMO", "moi": false,
                         "pris_le": "2026-10-03T09:00:00Z", "rendu_le": "2026-10-03T12:10:00Z", "perdu": false}},
           {"id": 4, "nature": "materiel", "repere": "M-02", "libelle": "Échelle 3 m", "quantite": 1,
            "perdus": 0, "disponibles": 0, "etat": "sorti", "a_verifier": false, "perimetre_cible": [],
            "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Local jardin, au mur",
+           "rangement_lieu": "",
            "photos_urls": [], "cree_le": "2026-03-02T14:05:00Z",
            "sorties": [
              {"id": 41, "genre": "exterieur", "nom": "Sacha Témoin", "fonction": "Jardinier",
@@ -62,6 +64,7 @@ enum FixturesMateriel {
           {"id": 9, "nature": "cle", "repere": "C-09", "libelle": "Ancienne loge", "quantite": 1,
            "perdus": 0, "disponibles": 1, "etat": "disponible", "a_verifier": true, "perimetre_cible": [],
            "ouvre_libelle": "", "en_panne": false, "archivee": true, "rangement": "Armoire du conseil",
+           "rangement_lieu": "",
            "photos_urls": [], "cree_le": "2024-02-10T10:00:00Z", "sorties": []}
         ]
         """#
@@ -89,14 +92,8 @@ enum FixturesMateriel {
         Reponse(nom: "historique", schema: "DetentionRead", json: historique),
     ]
 
-    /// Le périmètre du rangement et son lieu en clair (contrat 4.56.0, coprofirst#4435, #934), relus du corps
-    /// servi par `RangementsServis` : `ObjetRead`, au plancher, ne les sert pas.
-    static let auDessus = AuDessusDuPlancher(
-        schema: "ObjetRead", champs: ["rangement_lieu", "rangement_perimetre"], contrat: "4.56.0")
-
-    /// `-materiel-type-inconnu` : le faux serveur range aussi une fiche d'un type que le contrat du
-    /// client ne nomme pas, comme un serveur plus récent en sert (#927). Construite ici, pas en
-    /// JSON : le juge des fixtures la refuserait, à raison, tant que le contrat ne la sert pas.
+    /// `-materiel-type-inconnu` : le faux serveur range aussi une fiche d'un type que l'app
+    /// ne connaît pas (#927) : un stock, que le serveur sert et dont elle ne sait encore que lire la fiche.
     static var typeInconnu: [ObjetCommun] {
         guard ProcessInfo.processInfo.arguments.contains("-materiel-type-inconnu") else { return [] }
         return [
@@ -107,12 +104,9 @@ enum FixturesMateriel {
         ]
     }
 
-    /// Une liste servie, branchée comme le service réel : le type généré, puis ce que le corps dit du rangement.
+    /// Une liste servie, branchée comme le service réel.
     private static func fiches(_ json: String) throws -> [ObjetCommun] {
-        let servi = RangementsServis(corps: Data(json.utf8))
-        return try Relecture.generee([Components.Schemas.ObjetRead].self, json: json).map {
-            ObjetCommun($0, servi: servi)
-        }
+        try Relecture.generee([Components.Schemas.ObjetRead].self, json: json).map(ObjetCommun.init)
     }
 
     /// Lues comme le client généré les lit, branchées comme le service réel.

@@ -51,7 +51,7 @@ private let toutes = PagesParDefaut.toutes
 
 @Test func lesOngletsSuiventLOrdreDuSite() {
     let ids = OngletsDuSite.ouverts(page: "espace-cs", droits: droits(["conseil_syndical"])).map(\.id)
-    // L'ordre du site au plancher v4.82.4 (#897) : les personnes d'abord, puis le matériel et le suivi.
+    // L'ordre du site : les personnes d'abord, puis le matériel et le suivi.
     let attendus = ["validations", "courriels", "fiches", "baux", "plan-lots"]
         + ["badges", "materiel", "reporting", "annonces-hall", "annuaire"]
     #expect(ids == attendus)
@@ -229,6 +229,7 @@ private let toutes = PagesParDefaut.toutes
 @Test func auPlancherNiExceptionNiCommentaireNiPrestataire() throws {
     let plancher = #"""
         [{"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 0,
+          "porteur_cle": "c21",
           "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
           "chez_locataire": false, "cree_le": "2026-06-11T09:00:00Z"}]
         """#

@@ -36,8 +36,8 @@ import Testing
         let lu = try Relecture.generee(
             [Components.Schemas.AccesAdminOut].self,
             json: #"""
-            [{"id": 8, "code": "9", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 1, "lot_id": null,
-              "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
+            [{"id": 8, "code": "9", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 1, "porteur_cle": "",
+              "lot_id": null, "lot_libelle": null, "perimetre_cible": [], "perimetre_libelle": "", "statut": "actif",
               "chez_locataire": false, "cree_le": "2026-02-10T09:00:00Z",
               "modifie_le": "2026-12-18T10:30:00Z", "modifie_par_nom": "   "}]
             """#)

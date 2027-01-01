@@ -272,6 +272,10 @@
             "title": "Perimetre Libelle",
             "type": "string"
           },
+          "porteur_cle": {
+            "title": "Porteur Cle",
+            "type": "string"
+          },
           "porteur_id": {
             "title": "Porteur Id",
             "type": [
@@ -311,6 +315,7 @@
           "cree_le",
           "porteur_nom",
           "porteur_rang",
+          "porteur_cle",
           "perimetre_libelle"
         ],
         "title": "AccesAdminOut",
@@ -534,6 +539,10 @@
             "title": "Peut Confier",
             "type": "boolean"
           },
+          "porteur_cle": {
+            "title": "Porteur Cle",
+            "type": "string"
+          },
           "porteur_id": {
             "title": "Porteur Id",
             "type": [
@@ -595,6 +604,7 @@
           "cree_le",
           "porteur_nom",
           "porteur_rang",
+          "porteur_cle",
           "type_acces",
           "perimetre_libelle"
         ],
@@ -7169,6 +7179,11 @@
             "title": "Remise",
             "type": "string"
           },
+          "saisie_par_conseil": {
+            "default": false,
+            "title": "Saisie Par Conseil",
+            "type": "boolean"
+          },
           "statut": {
             "title": "Statut",
             "type": "string"
@@ -10763,6 +10778,10 @@
             "title": "Ouvre",
             "type": "string"
           },
+          "peut_effacer": {
+            "title": "Peut Effacer",
+            "type": "boolean"
+          },
           "peut_refuser": {
             "title": "Peut Refuser",
             "type": "boolean"
@@ -10854,9 +10873,36 @@
             "title": "Remplacables",
             "type": "array"
           },
+          "saisie_le": {
+            "format": "date-time",
+            "title": "Saisie Le",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "saisie_par": {
+            "title": "Saisie Par",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sans_compte": {
+            "default": false,
+            "title": "Sans Compte",
+            "type": "boolean"
+          },
           "site": {
             "title": "Site",
             "type": "string"
+          },
+          "site_url": {
+            "title": "Site Url",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "statut": {
             "$ref": "#/components/schemas/StatutCommande"
@@ -10916,6 +10962,7 @@
           "lot_id",
           "etapes",
           "peut_refuser",
+          "peut_effacer",
           "badges",
           "remplacables",
           "disponibles",
@@ -11087,6 +11134,11 @@
           "rang": {
             "title": "Rang",
             "type": "integer"
+          },
+          "sans_compte": {
+            "default": false,
+            "title": "Sans Compte",
+            "type": "boolean"
           },
           "statut": {
             "$ref": "#/components/schemas/StatutCommande"
@@ -11380,6 +11432,67 @@
         "title": "DemandeProfilTraitee",
         "type": "object"
       },
+      "DemandeSaisieIn": {
+        "description": "Le conseil la saisit au nom de celui qui a besoin du badge : son compte, ou la référence\nde sa fiche s'il n'en a pas — l'un des deux.",
+        "properties": {
+          "commentaire_cs": {
+            "maxLength": 1000,
+            "title": "Commentaire Cs",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fiche_sans_compte": {
+            "maxLength": 100000,
+            "pattern": "^(bail|fichier)-[0-9]{1,9}$",
+            "title": "Fiche Sans Compte",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lot_id": {
+            "title": "Lot Id",
+            "type": "integer"
+          },
+          "quantite": {
+            "default": 1,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Quantite",
+            "type": "integer"
+          },
+          "raison": {
+            "enum": [
+              "perte",
+              "vol",
+              "supplementaire"
+            ],
+            "title": "Raison",
+            "type": "string"
+          },
+          "type": {
+            "maxLength": 100000,
+            "title": "Type",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "lot_id",
+          "type",
+          "raison"
+        ],
+        "title": "DemandeSaisieIn",
+        "type": "object"
+      },
       "DemandeServices": {
         "properties": {
           "motif": {
@@ -11600,6 +11713,31 @@
           "modele"
         ],
         "title": "DemandeTarif",
+        "type": "object"
+      },
+      "DemandeurOut": {
+        "description": "Pour qui le conseil saisit une demande : ses lots, et ce qu'un badge coûtera.",
+        "properties": {
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/LotDemandeur"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "prix": {
+            "items": {
+              "$ref": "#/components/schemas/PrixType"
+            },
+            "title": "Prix",
+            "type": "array"
+          }
+        },
+        "required": [
+          "prix",
+          "lots"
+        ],
+        "title": "DemandeurOut",
         "type": "object"
       },
       "DepartDeLocataire": {
@@ -16369,6 +16507,16 @@
       "LigneRecherche": {
         "description": "Une ligne de la recherche — une personne ou un lot, et ce qui la résume.",
         "properties": {
+          "attend_son_entree": {
+            "default": false,
+            "title": "Attend Son Entree",
+            "type": "boolean"
+          },
+          "compte_ouvert": {
+            "default": false,
+            "title": "Compte Ouvert",
+            "type": "boolean"
+          },
           "coproprietaire": {
             "default": "",
             "title": "Coproprietaire",
@@ -17295,6 +17443,36 @@
           "nature"
         ],
         "title": "LotDeZone",
+        "type": "object"
+      },
+      "LotDemandeur": {
+        "properties": {
+          "batiment_situation": {
+            "title": "Batiment Situation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "facture_au_bailleur": {
+            "title": "Facture Au Bailleur",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nom_du_lot": {
+            "title": "Nom Du Lot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom_du_lot",
+          "facture_au_bailleur"
+        ],
+        "title": "LotDemandeur",
         "type": "object"
       },
       "LotDuDecoupage": {
@@ -18224,6 +18402,11 @@
               "null"
             ]
           },
+          "lien_retire": {
+            "default": false,
+            "title": "Lien Retire",
+            "type": "boolean"
+          },
           "nom": {
             "maxLength": 500,
             "title": "Nom",
@@ -18292,6 +18475,18 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "inscrit_nom_affiche": {
+            "title": "Inscrit Nom Affiche",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lien_a_revoir": {
+            "default": false,
+            "title": "Lien A Revoir",
+            "type": "boolean"
           },
           "nom": {
             "title": "Nom",
@@ -18480,6 +18675,18 @@
             "title": "Id",
             "type": "integer"
           },
+          "inscrit_nom_affiche": {
+            "title": "Inscrit Nom Affiche",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lien_a_revoir": {
+            "default": false,
+            "title": "Lien A Revoir",
+            "type": "boolean"
+          },
           "nom": {
             "title": "Nom",
             "type": "string"
@@ -18572,6 +18779,11 @@
               "integer",
               "null"
             ]
+          },
+          "lien_retire": {
+            "default": false,
+            "title": "Lien Retire",
+            "type": "boolean"
           },
           "nom": {
             "maxLength": 500,
@@ -19999,7 +20211,8 @@
           "nature": {
             "enum": [
               "cle",
-              "materiel"
+              "materiel",
+              "consommable"
             ],
             "title": "Nature",
             "type": "string"
@@ -20032,8 +20245,8 @@
           },
           "quantite": {
             "default": 1,
-            "maximum": 99.0,
-            "minimum": 1.0,
+            "maximum": 999.0,
+            "minimum": 0.0,
             "title": "Quantite",
             "type": "integer"
           },
@@ -20042,6 +20255,15 @@
             "minLength": 1,
             "title": "Rangement",
             "type": "string"
+          },
+          "rangement_perimetre": {
+            "items": {
+              "maxLength": 100000,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Rangement Perimetre",
+            "type": "array"
           },
           "repere": {
             "maxLength": 20,
@@ -20100,8 +20322,8 @@
             ]
           },
           "quantite": {
-            "maximum": 99.0,
-            "minimum": 1.0,
+            "maximum": 999.0,
+            "minimum": 0.0,
             "title": "Quantite",
             "type": [
               "integer",
@@ -20114,6 +20336,18 @@
             "title": "Rangement",
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "rangement_perimetre": {
+            "items": {
+              "maxLength": 100000,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Rangement Perimetre",
+            "type": [
+              "array",
               "null"
             ]
           },
@@ -20236,6 +20470,7 @@
             "anyOf": [
               {
                 "enum": [
+                  "epuise",
                   "introuvable",
                   "en_panne",
                   "sorti",
@@ -20262,7 +20497,8 @@
               {
                 "enum": [
                   "cle",
-                  "materiel"
+                  "materiel",
+                  "consommable"
                 ],
                 "type": "string"
               },
@@ -20313,6 +20549,20 @@
             "title": "Rangement",
             "type": "string"
           },
+          "rangement_lieu": {
+            "description": "« Bât. 2 › Caves » — vide quand le périmètre du rangement n'est pas précisé.",
+            "readOnly": true,
+            "title": "Rangement Lieu",
+            "type": "string"
+          },
+          "rangement_perimetre": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Rangement Perimetre",
+            "type": "array"
+          },
           "repere": {
             "title": "Repere",
             "type": "string"
@@ -20355,7 +20605,8 @@
           "en_panne",
           "archivee",
           "cree_le",
-          "ouvre_libelle"
+          "ouvre_libelle",
+          "rangement_lieu"
         ],
         "title": "ObjetRead",
         "type": "object"
@@ -23853,6 +24104,18 @@
             "title": "Etage Libelle",
             "type": "string"
           },
+          "inscrit_nom_affiche": {
+            "title": "Inscrit Nom Affiche",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lien_a_revoir": {
+            "default": false,
+            "title": "Lien A Revoir",
+            "type": "boolean"
+          },
           "user_id": {
             "title": "User Id",
             "type": [
@@ -23908,6 +24171,22 @@
           "lot_ids"
         ],
         "title": "RattachementLocation",
+        "type": "object"
+      },
+      "Reapprovisionnement": {
+        "description": "« Réapprovisionner » : ce qu'on ajoute au stock, jamais le nouveau total — deux membres\ndu conseil qui rangent chacun une boîte s'additionnent.",
+        "properties": {
+          "nombre": {
+            "maximum": 999.0,
+            "minimum": 1.0,
+            "title": "Nombre",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nombre"
+        ],
+        "title": "Reapprovisionnement",
         "type": "object"
       },
       "Record": {
@@ -24130,13 +24409,13 @@
           },
           "site_telecommande": {
             "default": "",
-            "maxLength": 60,
+            "maxLength": 200,
             "title": "Site Telecommande",
             "type": "string"
           },
           "site_vigik": {
             "default": "",
-            "maxLength": 60,
+            "maxLength": 200,
             "title": "Site Vigik",
             "type": "string"
           },
@@ -31923,7 +32202,7 @@
   "info": {
     "description": "API de gestion de copropriétés",
     "title": "CoproFirst API",
-    "version": "4.49.0"
+    "version": "4.56.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -33457,9 +33736,170 @@
         "tags": [
           "acces"
         ]
+      },
+      "post": {
+        "description": "Une demande reçue de vive voix ou par courriel : elle est au résident, qui l'apprend s'il\na un compte.",
+        "operationId": "post_acces_demandes",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeSaisieIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Saisir",
+        "tags": [
+          "acces"
+        ]
+      }
+    },
+    "/acces/demandes/demandeurs-sans-compte/{reference}": {
+      "get": {
+        "description": "Les lots qu'un bail ou le fichier des lots donne à cette personne.",
+        "operationId": "get_acces_demandes_demandeurs_sans_compte_reference",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference",
+            "required": true,
+            "schema": {
+              "pattern": "^(bail|fichier)-[0-9]{1,9}$",
+              "title": "Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandeurOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire Le Demandeur Sans Compte",
+        "tags": [
+          "acces"
+        ]
+      }
+    },
+    "/acces/demandes/demandeurs/{compte_id}": {
+      "get": {
+        "description": "Ses lots, et ce qu'un badge coûtera pour chacun.",
+        "operationId": "get_acces_demandes_demandeurs_compte_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "compte_id",
+            "required": true,
+            "schema": {
+              "title": "Compte Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandeurOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lire Le Demandeur",
+        "tags": [
+          "acces"
+        ]
       }
     },
     "/acces/demandes/{demande_id}": {
+      "delete": {
+        "description": "La demande d'une personne sans compte, effacée parce qu'elle le demande (#4404).",
+        "operationId": "delete_acces_demandes_demande_id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "demande_id",
+            "required": true,
+            "schema": {
+              "title": "Demande Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Supprimer",
+        "tags": [
+          "acces"
+        ]
+      },
       "get": {
         "operationId": "get_acces_demandes_demande_id",
         "parameters": [
@@ -33855,7 +34295,7 @@
     },
     "/acces/demandes/{demande_id}/recap/apercu": {
       "get": {
-        "description": "Le récap tel qu'il partira au demandeur.",
+        "description": "Le récap tel qu'il partira au demandeur — à son bailleur, s'il n'a pas de compte.",
         "operationId": "get_acces_demandes_demande_id_recap_apercu",
         "parameters": [
           {
@@ -34727,7 +35167,7 @@
     },
     "/admin/annuaire/rapprochement": {
       "get": {
-        "description": "Le nom qu'on saisit dans une fiche : l'inscrit qu'il désigne avec le prénom, et son\nlogement.\n\nL'écran le montre dès la frappe ; le `PUT` applique la même règle à ce qu'il\nreçoit — l'app iOS n'a rien à rapprocher elle-même (#2522).",
+        "description": "Le nom qu'on saisit dans une fiche : l'inscrit qu'il désigne avec le prénom, et son\nlogement. `user_id` : l'inscrit auquel la fiche est déjà liée.\n\nL'écran le montre dès la frappe ; le `PUT` applique la même règle à ce qu'il\nreçoit — l'app iOS n'a rien à rapprocher elle-même (#2522).",
         "operationId": "get_admin_annuaire_rapprochement",
         "parameters": [
           {
@@ -34759,6 +35199,18 @@
               "default": true,
               "title": "Localiser",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "title": "User Id",
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           }
         ],
@@ -34988,7 +35440,7 @@
     },
     "/admin/commandes-acces/{cmd_id}/traiter": {
       "post": {
-        "description": "Accepter ou refuser d'un seul geste — ce qu'appellent les apps publiées.\n\nLe site traite la demande étape par étape (`routers/acces/demandes`, #4370). Les deux passent\npar les mêmes gestes : un badge accepté se pose sur le lot, et sort du stock s'il y était. Une\ndemande dont une étape est faite se termine sur le site : 409.",
+        "description": "Accepter ou refuser d'un seul geste — ce qu'appellent les apps publiées.\n\nLe site traite la demande étape par étape (`routers/acces/demandes`, #4370). Les deux passent\npar les mêmes gestes : un badge accepté se pose sur le lot, et sort du stock s'il y était. Une\ndemande dont une étape est faite se termine sur le site : 409. Celle d'une personne sans compte\ns'y traite en entier : les apps ne la montrent pas, elles ne la règlent pas non plus.",
         "operationId": "post_admin_commandes_acces_cmd_id_traiter",
         "parameters": [
           {
@@ -35852,7 +36304,38 @@
     },
     "/admin/emails/historique": {
       "get": {
+        "description": "Les derniers envois ; avec un mot ou un statut, ceux de tout l'historique conservé.",
         "operationId": "get_admin_emails_historique",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "statut",
+            "required": false,
+            "schema": {
+              "enum": [
+                "succes",
+                "erreur",
+                "ignore"
+              ],
+              "title": "Statut",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -45664,6 +46147,38 @@
       "get": {
         "description": "Ce que la relève a fait des derniers messages, et pourquoi (#1447).\n\nLes IGNORE y figurent — c'est eux qui étaient muets.",
         "operationId": "get_courriels_affaires",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verdict",
+            "required": false,
+            "schema": {
+              "enum": [
+                "a_classer",
+                "accepte",
+                "relance",
+                "refuse",
+                "ignore"
+              ],
+              "title": "Verdict",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -49484,7 +49999,7 @@
     },
     "/materiel": {
       "get": {
-        "description": "Les clés et le matériel en service, avec qui les a.",
+        "description": "Les clés, le matériel et les consommables en service, avec qui les a.",
         "operationId": "get_materiel",
         "responses": {
           "200": {
@@ -49604,7 +50119,8 @@
             "schema": {
               "enum": [
                 "cle",
-                "materiel"
+                "materiel",
+                "consommable"
               ],
               "title": "Nature",
               "type": [
@@ -49930,6 +50446,49 @@
         ]
       }
     },
+    "/materiel/{objet_id}/consommer": {
+      "post": {
+        "description": "« J'en prends » : un de moins en stock, sans retour attendu.",
+        "operationId": "post_materiel_objet_id_consommer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consommer",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
     "/materiel/{objet_id}/historique": {
       "get": {
         "description": "Qui l'a eu avant, tant que la conservation le garde (`materiel/conservation`).",
@@ -50129,6 +50688,59 @@
           }
         },
         "summary": "Prendre",
+        "tags": [
+          "materiel"
+        ]
+      }
+    },
+    "/materiel/{objet_id}/reapprovisionner": {
+      "post": {
+        "description": "Ce qu'on ajoute au stock.",
+        "operationId": "post_materiel_objet_id_reapprovisionner",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objet_id",
+            "required": true,
+            "schema": {
+              "title": "Objet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reapprovisionnement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjetRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reapprovisionner",
         "tags": [
           "materiel"
         ]

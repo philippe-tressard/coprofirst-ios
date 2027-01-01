@@ -33,7 +33,7 @@ struct ObjetCommun: Identifiable, Hashable, Sendable {
     var ouvreLibelle = ""
     var rangement: String
     /// SERVI (contrat 4.56.0, #934) : le périmètre du rangement en clair, « Bât. 2 › Caves » ; vide quand il
-    /// n'est pas précisé, et d'une installation antérieure (`RangementsServis`).
+    /// n'est pas précisé.
     var rangementLieu = ""
     /// Les CODES du périmètre du rangement ; vide : non précisé.
     var rangementPerimetre: [String] = []
@@ -75,14 +75,12 @@ struct Detention: Identifiable, Hashable, Sendable {
 }
 
 extension ObjetCommun {
-    /// `servi` : ce que le corps de la réponse porte au-dessus du plancher. Exigé : une route qui rend une
-    /// fiche sans garder son corps perdrait où elle se range au premier geste.
-    init(_ lu: Components.Schemas.ObjetRead, servi: RangementsServis) {
+    init(_ lu: Components.Schemas.ObjetRead) {
         self.init(
             id: lu.id, nature: lu.nature.brute, repere: lu.repere, libelle: lu.libelle, quantite: lu.quantite,
             perdus: lu.perdus, disponibles: lu.disponibles, etat: lu.etat.brute, aVerifier: lu.aVerifier,
             perimetreCible: lu.perimetreCible ?? [], ouvreLibelle: lu.ouvreLibelle, rangement: lu.rangement,
-            rangementLieu: servi.lieu(lu.id), rangementPerimetre: servi.perimetre(lu.id), enPanne: lu.enPanne,
+            rangementLieu: lu.rangementLieu, rangementPerimetre: lu.rangementPerimetre ?? [], enPanne: lu.enPanne,
             note: lu.note, photos: lu.photosUrls ?? [], vuLe: lu.vuLe, vuParNom: lu.vuParNom,
             archivee: lu.archivee, creeLe: lu.creeLe, sorties: (lu.sorties ?? []).map(Detention.init),
             derniere: lu.derniere.map(Detention.init))
@@ -104,6 +102,15 @@ extension Detention {
 enum NatureObjet: String, CaseIterable, Identifiable, Sendable {
     case cle, materiel
     var id: String { rawValue }
+
+    /// Ce qu'une fiche de ce type admet d'exemplaires, la règle du serveur (`gestes._exiger_quantite`), écrite ici
+    /// seulement : le contrat ne publie que la borne la plus large, celle d'un stock (`LimitesMateriel.quantiteMax`,
+    /// #946).
+    var quantites: ClosedRange<Int> {
+        switch self {
+        case .cle, .materiel: 1...99
+        }
+    }
 }
 
 /// L'état que le serveur sert (`lecture.etat`) : un seul mot pour la carte.

@@ -12,7 +12,8 @@ import Testing
 
 private func residence() -> Installation {
     Installation(
-        adresse: URL(string: "https://horloge.test")!, nom: "Résidence", aUnLogo: false, versionContrat: "4.56.0")
+        adresse: URL(string: "https://horloge.test")!, nom: "Résidence", aUnLogo: false,
+        versionContrat: VersionContrat.plancher.description)
 }
 
 private func service(au jour: String) throws -> (ServiceSimule, Date) {

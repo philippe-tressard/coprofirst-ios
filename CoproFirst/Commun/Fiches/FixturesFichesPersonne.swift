@@ -39,6 +39,7 @@ enum FixturesFichesPersonne {
             {"id": 11, "code": "A4F21C07", "type_acces": "vigik", "type_libelle": "Badge Vigik", "statut": "actif",
              "statut_libelle": "Actif", "chez_locataire": false, "lot_id": 15, "lot_libelle": "Logement 21 (lot 15)",
              "porteur_id": 11, "porteur_nom": "Camille EXEMPLE, Alix MODÈLE", "porteur_rang": 1,
+             "porteur_cle": "compte:11+compte:13",
              "porteurs": [{"id": 11, "nom": "Camille EXEMPLE"}, {"id": 13, "nom": "Alix MODÈLE"}],
              "perimetre_libelle": "Bât. A", "exception_cs": true,
              "commentaire": "Ouvre aussi le local vélos.", "cree_le": "2026-02-10T09:00:00Z"}

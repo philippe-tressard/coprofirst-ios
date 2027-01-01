@@ -7,17 +7,16 @@ import Testing
 
 @testable import CoproFirst
 
-// Espace CS › « Matériel & clés », une fiche d'un type que l'app ne connaît pas (#927) : un
-// serveur plus récent sert des consommables (coprofirst#4415). L'écran les lit sans tomber
+// Espace CS › « Matériel & clés », une fiche d'un type que l'app ne connaît pas (#927) : le
+// serveur sert des consommables (coprofirst#4415). L'écran les lit sans tomber
 // (énumérations ouvertes) ; il ne doit ni les prêter comme une clé, ni fermer leur correction.
 
-/// Un stock tel qu'un serveur plus récent le sert : un type et un état que le contrat du
-/// client ne nomme pas, une quantité hors des bornes d'une clé.
+/// Un stock tel que le serveur le sert : un type et un état que l'app ne nomme pas,
+/// une quantité hors des bornes d'une clé.
 private func stock(quantite: Int, etat: String = "disponible", sorties: String = "[]") throws -> ObjetCommun {
-    let json = stockServi(quantite: quantite, etat: etat, sorties: sorties)
-    return ObjetCommun(
-        try Relecture.generee(Components.Schemas.ObjetRead.self, json: json),
-        servi: RangementsServis(corps: Data(json.utf8)))
+    ObjetCommun(
+        try Relecture.generee(
+            Components.Schemas.ObjetRead.self, json: stockServi(quantite: quantite, etat: etat, sorties: sorties)))
 }
 
 private func stockServi(quantite: Int, etat: String = "disponible", sorties: String = "[]") -> String {
@@ -25,6 +24,7 @@ private func stockServi(quantite: Int, etat: String = "disponible", sorties: Str
         {"id": 7, "nature": "consommable", "repere": "S-01", "libelle": "Ampoules E27", "quantite": \(quantite),
          "perdus": 0, "disponibles": \(quantite), "etat": "\(etat)", "a_verifier": false, "perimetre_cible": [],
          "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Armoire du conseil",
+         "rangement_lieu": "",
          "photos_urls": [], "cree_le": "2026-12-30T08:30:00Z", "sorties": \(sorties)}
         """
 }
@@ -112,7 +112,7 @@ func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) async th
     var saisie = SaisieObjet(try cle())
     #expect(saisie.typeConnu)
     #expect(!saisie.incomplete(correction: true))
-    for horsBornes in [0, LimitesMateriel.quantiteMax + 1] {
+    for horsBornes in [0, NatureObjet.cle.quantites.upperBound + 1] {
         saisie.quantite = horsBornes
         #expect(saisie.incomplete(correction: true), "\(horsBornes)")
     }

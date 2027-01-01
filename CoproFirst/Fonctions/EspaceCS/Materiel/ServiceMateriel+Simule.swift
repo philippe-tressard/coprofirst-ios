@@ -22,7 +22,7 @@ extension ServiceSimule: ServiceMateriel {
     func objets(_ installation: Installation, archives: Bool) async throws -> [ObjetCommun] {
         try await Task.sleep(for: .milliseconds(300))
         return try modifierSimule(depuis: FixturesMateriel.lus) { $0.objets }
-            .filter { $0.archivee == archives }.map { $0.servi(par: installation) }
+            .filter { $0.archivee == archives }
     }
 
     func historique(de objet: Int, dans installation: Installation) async throws -> [Detention] {
@@ -56,7 +56,7 @@ extension ServiceSimule: ServiceMateriel {
                 note: saisie.notePropre, creeLe: instant)
             magasin.objets.append(cree)
             return cree
-        }.servi(par: installation)
+        }
     }
 
     func corriger(_ objet: Int, _ correction: CorrectionObjet, dans installation: Installation) async throws
@@ -77,7 +77,7 @@ extension ServiceSimule: ServiceMateriel {
             case .effacee: fiche.note = nil
             case nil: break
             }
-        }.servi(par: installation)
+        }
     }
 
     func archiver(_ objet: Int, _ archivee: Bool, dans installation: Installation) async throws {
@@ -136,18 +136,6 @@ extension MaterielSimule {
     /// que le faux serveur donne à un lieu (`FixturesApercus`).
     static func lieu(_ codes: [String]) throws -> String {
         codes.isEmpty || codes == [FixturesApercus.codeParDefaut] ? "" : try FixturesApercus.lieu(codes)
-    }
-}
-
-extension ObjetCommun {
-    /// La fiche telle qu'une installation la sert : avant le contrat 4.56.0, ni le lieu ni le périmètre de
-    /// son rangement (#934) — le faux serveur d'un contrat plus ancien se tait comme lui.
-    func servi(par installation: Installation) -> ObjetCommun {
-        guard !installation.sert(.rangementParPerimetre) else { return self }
-        var ancienne = self
-        ancienne.rangementLieu = ""
-        ancienne.rangementPerimetre = []
-        return ancienne
     }
 }
 

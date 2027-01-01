@@ -82,7 +82,7 @@ struct FicheObjetFeuille: View {
             }
             Section {
                 if saisie.typeConnu {
-                    Stepper(value: $saisie.quantite, in: 1...LimitesMateriel.quantiteMax) { quantite }
+                    Stepper(value: $saisie.quantite, in: saisie.nature.quantites) { quantite }
                         .accessibilityIdentifier("materiel.fiche.quantite")
                 } else {
                     // Un type que l'app ne connaît pas (#927) : sa quantité se lit, et ne se règle pas ici.
@@ -118,9 +118,7 @@ struct FicheObjetFeuille: View {
         .disabled(envoi)
         .onAppear { nomActif = objet == nil }
         .task {
-            // Le périmètre du rangement (#934) ne s'offre qu'à une installation qui le lit ; sans l'arbre des
-            // lieux, pas de choix, et la correction n'y touche pas.
-            guard porte.installation.sert(.rangementParPerimetre) else { return }
+            // Sans l'arbre des lieux, pas de périmètre du rangement à choisir (#934), et la correction n'y touche pas.
             arbre = ArbreDesPerimetres((try? await porte.service.perimetres(porte.installation)) ?? [])
         }
     }
