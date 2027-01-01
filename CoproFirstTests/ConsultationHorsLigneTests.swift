@@ -296,9 +296,9 @@ private struct Banc {
         let photo = Data([0xFF, 0xD8, 0xFF])
         banc.magasin.garder(photo, type: nil, cle: LectureGardee.cleFichier("/uploads/a.jpg"), de: residence.hote)
         _ = banc.service.consulterHorsLigne(residence)
-        #expect(try await banc.service.fichierConsultable("/uploads/a.jpg", dans: residence) == photo)
+        #expect(try await banc.service.fichierConsultable("/uploads/a.jpg", dans: residence, garder: true) == photo)
         await #expect(throws: ErreurService.horsLigne) {
-            try await banc.service.fichierConsultable("/uploads/b.jpg", dans: residence)
+            try await banc.service.fichierConsultable("/uploads/b.jpg", dans: residence, garder: true)
         }
     }
 }

@@ -69,16 +69,24 @@ enum Fichiers {
     enum Copie: String, CaseIterable {
         /// Les documents et les pièces jointes ouverts : un dossier chacun.
         case documents, pieces
+        /// Les pièces ouvertes depuis une page qui ne garde rien (`GardeHorsLigne`, #952),
+        /// effacées au lancement suivant. Pas dès la fermeture : un partage lancé de Coup d'œil
+        /// (AirDrop) peut encore lire le fichier.
+        case consultees
         /// L'export des données de navigation (Profil › Vos droits) : un fichier.
         case export = "mes-donnees-telemetrie.json"
+
+        static func desPieces(garder: Bool) -> Copie { garder ? .pieces : .consultees }
 
         var adresse: URL { FileManager.default.temporaryDirectory.appending(path: rawValue) }
     }
 
     /// Effacées à la déconnexion, avec la lecture gardée (#101).
     static func effacerLesCopies() {
-        for copie in Copie.allCases { try? FileManager.default.removeItem(at: copie.adresse) }
+        Copie.allCases.forEach(effacer)
     }
+
+    static func effacer(_ copie: Copie) { try? FileManager.default.removeItem(at: copie.adresse) }
 
     /// L'extension d'un nom (« pdf »), vide sans point ou pour un nom qui commence par un point.
     private static func extensionDe(_ nom: String) -> String {

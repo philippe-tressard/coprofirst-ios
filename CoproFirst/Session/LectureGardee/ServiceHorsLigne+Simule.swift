@@ -29,7 +29,7 @@ extension ServiceSimule: ServiceHorsLigne {
 
     func purgerLesLectures(sauf gardees: [Installation]) {}
 
-    func fichierGarde(_ chemin: String, dans installation: Installation) async throws -> Data {
+    func fichierGarde(_ chemin: String, dans installation: Installation, garder: Bool) async throws -> Data {
         try await fichierProtege(chemin, dans: installation)
     }
 }

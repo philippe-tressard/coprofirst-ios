@@ -105,12 +105,14 @@ enum ImagesGardees {
 
 /// Une photo protégée : son installation (l'hôte), son chemin sous `/uploads/`, et la taille
 /// où elle s'affiche — le côté en pixels (`Vignette.cote`), `nil` pour l'image entière, et si
-/// elle remplit son cadre (#619). Deux tailles d'une même photo sont deux entrées.
+/// elle remplit son cadre (#619). Deux tailles d'une même photo sont deux entrées ; gardée hors
+/// ligne ou non, deux aussi : lue d'abord depuis l'Espace CS, elle ne serait jamais gardée (#952).
 struct PhotoDemande: Hashable, Sendable {
     let hote: String
     let chemin: String
     var cote: Int?
     var remplir = true
+    var garder = true
 }
 
 extension Vignette {

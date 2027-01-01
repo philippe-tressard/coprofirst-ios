@@ -33,6 +33,9 @@ struct DetailAffaireView: View {
         // compris, pour ne pas sauter — et revient au retour, comme Photos ou Fichiers.
         .toolbar(.hidden, for: .tabBar)
         .pageVue(CheminDuSite.affaire(id))
+        // Un dossier se relit hors ligne d'où qu'il ait été ouvert, Courriels et Reporting de l'Espace
+        // CS compris : ses photos se gardent avec son texte (#952).
+        .environment(\.gardeHorsLigne, true)
     }
 
     /// La forme d'une affaire, le temps qu'elle arrive.
