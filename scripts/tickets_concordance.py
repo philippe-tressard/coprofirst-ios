@@ -5,16 +5,18 @@
 `.github/workflows/concordance.yml`, qui n'exécute que ce qu'elle dit.
 
 Entrées : les codes de sortie de `scripts/concordance.py` (`--plancher`, `--montee` :
-0 rien, 1 écart, 2 INCONNU, 3 montée possible ; une chaîne vide si le pas n'a rien
+0 rien, 1 écart, 2 INCONNU, 3 montée possible, 4 une version au-dessus qui n'apporte rien ; une chaîne vide si le pas n'a rien
 écrit) et les tickets ouverts sous chaque étiquette.
 
-- VERT (plancher 0, montée 0 ou 3) : le ticket « concordance » ouvert est FERMÉ, avec
+- VERT (plancher 0, montée 0, 3 ou 4) : le ticket « concordance » ouvert est FERMÉ, avec
   le run en commentaire — un incident passager ne laisse plus de faux ticket (#65) ;
 - ROUGE (plancher 1) ou INCONNU (tout le reste, codes vides compris) : le ticket est
   ouvert, ou complété s'il l'est déjà. Rien ne se ferme sur un rouge ni sur un INCONNU :
   ce qui n'a pas pu être comparé n'est pas un vert (standards/04) ;
-- « a-monter » (montée 3) garde sa logique propre : ouvert une fois, puis mis à jour,
-  jamais rouge, jamais fermé ici — il se ferme quand on monte le plancher.
+- « a-monter » garde sa logique propre, jamais un rouge : ouvert une fois (montée 3), puis mis
+  à jour ; FERMÉ quand il n'y a plus rien à monter (#946) — le plancher EST la dernière version
+  (0), ou celle du dessus n'apporte rien (4). Une fermeture se prouve : un plancher ou une
+  montée INCONNUS ne ferment rien. Une version qui apporte quelque chose en rouvre un.
 
 Le ticket d'une étiquette se reconnaît à son étiquette ET à son TITRE (`TITRES`, le seul
 endroit où ils s'écrivent) : le 11/11/2026, un ticket fonctionnel étiqueté « a-monter »
@@ -48,14 +50,14 @@ TITRES = {
 class Decision:
     verdict: str
     concordance: str  # ouvrir | completer | fermer | rien
-    a_monter: str  # ouvrir | mettre-a-jour | rien
+    a_monter: str  # ouvrir | mettre-a-jour | fermer | rien
 
 
 def verdict(plancher: str, montee: str) -> str:
-    """Un vert se prouve : seuls 0/0 et 0/3 en sont un ; un code inattendu est INCONNU."""
+    """Un vert se prouve : seuls 0/0, 0/3 et 0/4 en sont un ; un code inattendu est INCONNU."""
     if plancher == "1":
         return ROUGE
-    if plancher == "0" and montee in ("0", "3"):
+    if plancher == "0" and montee in ("0", "3", "4"):
         return VERT
     return INCONNU
 
@@ -66,7 +68,11 @@ def decider(plancher: str, montee: str, concordance_ouvert: bool, a_monter_ouver
         concordance = FERMER if concordance_ouvert else RIEN
     else:
         concordance = COMPLETER if concordance_ouvert else OUVRIR
-    a_monter = (METTRE_A_JOUR if a_monter_ouvert else OUVRIR) if montee == "3" else RIEN
+    if montee == "3":
+        a_monter = METTRE_A_JOUR if a_monter_ouvert else OUVRIR
+    else:
+        prouve = montee in ("0", "4") and juge != INCONNU
+        a_monter = FERMER if prouve and a_monter_ouvert else RIEN
     return Decision(juge, concordance, a_monter)
 
 
@@ -85,7 +91,7 @@ def rejouer(runs: list[tuple[str, str]]) -> list[tuple[str, bool, bool]]:
     for plancher, montee in runs:
         d = decider(plancher, montee, concordance, a_monter)
         concordance = {OUVRIR: True, FERMER: False}.get(d.concordance, concordance)
-        a_monter = a_monter or d.a_monter == OUVRIR
+        a_monter = {OUVRIR: True, FERMER: False}.get(d.a_monter, a_monter)
         etats.append((d.concordance, concordance, a_monter))
     return etats
 
@@ -102,6 +108,16 @@ def autotest() -> int:
          [(OUVRIR, True, False), (COMPLETER, True, False), (COMPLETER, True, False)]),
         ("une montée seule n'est pas un rouge : a-monter ouvert une fois",
          [("0", "3"), ("0", "3")], [(RIEN, False, True), (RIEN, False, True)]),
+        ("la version au-dessus n'apporte rien : a-monter se ferme, la suivante en rouvre un (#946)",
+         [("0", "3"), ("0", "4"), ("0", "4"), ("0", "3")],
+         [(RIEN, False, True), (RIEN, False, False), (RIEN, False, False), (RIEN, False, True)]),
+        ("le plancher atteint la dernière version : a-monter se ferme",
+         [("0", "3"), ("0", "0")], [(RIEN, False, True), (RIEN, False, False)]),
+        ("un écart au plancher n'empêche pas de fermer a-monter : le plancher est lu",
+         [("0", "3"), ("1", "4")], [(RIEN, False, True), (OUVRIR, True, False)]),
+        ("rien ne se ferme sur un INCONNU, a-monter compris",
+         [("0", "3"), ("2", "4"), ("", "4"), ("", "0"), ("0", "2"), ("0", ""), ("0", "9")],
+         [(RIEN, False, True), (OUVRIR, True, True)] + [(COMPLETER, True, True)] * 5),
         ("INCONNU de la montée → vert avec montée : fermé, a-monter ouvert",
          [("0", "2"), ("0", "3")], [(OUVRIR, True, False), (FERMER, False, True)]),
         ("un pas qui n'a rien écrit est INCONNU, jamais vert", [("1", "0"), ("", "0"), ("0", "")],

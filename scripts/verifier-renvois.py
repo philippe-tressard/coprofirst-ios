@@ -5,7 +5,8 @@
 
 La montée du plancher (#313) n'a touché ni le README ni les skills : `VersionContrat.moderation`,
 `PrestatairesServis`, « #18 … en attente » sont restés vrais au texte et faux au code. Ce juge lit
-le README, `CLAUDE.md`, `.claude/skills/**/*.md` et `Parite/PARITE.md`, et refuse :
+le README et ses pages (`Documentation/**/*.md`, #944), `CLAUDE.md`, `.claude/skills/**/*.md` et
+`Parite/PARITE.md`, et refuse :
 
   1. un identifiant entre accents graves — `Type`, `Type.membre`, `fonction(` — que le code ne
      porte plus (le client généré compris, lu dans `openapi.json`), et un `Fichier.ext` qu'aucun
@@ -30,6 +31,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 DEPOT = "philippe-tressard/coprofirst-ios"
@@ -62,8 +64,10 @@ PARITE_NON = re.compile(r"(non porté|reste au site|site seulement)[^|\n]{0,80}?
 
 
 def documents(racine: pathlib.Path) -> dict[str, str]:
+    # `Documentation/` : les pages sorties du README (#944) ; une page neuve y entre sans se déclarer.
     noms = ["README.md", "CLAUDE.md", "Parite/PARITE.md", *sorted(
-        p.relative_to(racine).as_posix() for p in (racine / ".claude" / "skills").rglob("*.md"))]
+        p.relative_to(racine).as_posix() for dossier in ("Documentation", ".claude/skills")
+        for p in (racine / dossier).rglob("*.md"))]
     return {n: (racine / n).read_text(encoding="utf-8") for n in noms if (racine / n).is_file()}
 
 
@@ -177,7 +181,16 @@ def autotest() -> bool:
     f, i = refus_distants({"Parite/PARITE.md": "| faq | — | non porté (coprofirst#2506) |"}, lire)
     ok &= len(f) == 1
     f, i = refus_distants({"README.md": "en attente (#999)"}, lire)
-    return ok and not f and len(i) == 1
+    ok &= not f and len(i) == 1
+    # Une page de `Documentation/` se lit comme le README (#944) : un renvoi périmé s'y refuse.
+    with tempfile.TemporaryDirectory() as dossier:
+        racine = pathlib.Path(dossier)
+        (racine / "Documentation").mkdir()
+        (racine / "README.md").write_text("# Construire\n", encoding="utf-8")
+        (racine / "Documentation" / "PAGE.md").write_text("voir `PrestatairesServis`\n", encoding="utf-8")
+        lus = documents(racine)
+        ok &= "Documentation/PAGE.md" in lus and len(refus_locaux(lus, mots, tous, textes)) == 1
+    return ok
 
 
 def main() -> int:

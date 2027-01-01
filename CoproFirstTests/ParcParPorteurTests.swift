@@ -9,12 +9,13 @@ import Testing
 // Le parc des badges se plie par porteur (#929, `parc-acces.ts` et `badges-par-porteur.spec.ts` du site).
 // Ici les règles, hors des vues ; l'écran : `BadgesParPorteurUITests`.
 
+/// Un porteur par nom : la clé est servie, deux homonymes se jugent dans `ParcParCleTests`.
 private func acces(
     _ type: TypeAcces, _ numero: Int, _ nom: String, rang: Int, porteur: Int? = nil, lot: String? = "Logement 12"
 ) -> AccesDuParc {
     AccesDuParc(
         type: type, numero: numero, code: "\(type == .vigik ? "V" : "T")-000\(numero)", porteurNom: nom,
-        porteurRang: rang, porteurId: porteur, lotLibelle: lot, statut: "actif", chezLocataire: false)
+        porteurRang: rang, porteurId: porteur, porteurCle: nom, lotLibelle: lot, statut: "actif", chezLocataire: false)
 }
 
 /// Servi dans le désordre : le stock et une télécommande d'Alix avant ses badges.
@@ -45,17 +46,6 @@ private let parc = [
             == ["Basile FICTIF", "Alix EXEMPLE", TextesBadgesCS.porteurNonRenseigne, "En stock"])
         #expect(Langue.texte("Porteur non renseigné", dans: .en) == "Holder not recorded")
         #expect(GroupeDuParc.par(parc).map(\.nomme) == [true, true, false, true], "son tiret ne se redit pas dessous")
-    }
-
-    /// Sans clé servie (serveur d'avant le contrat 4.55.0), le nom AFFICHÉ fait le groupe : deux homonymes
-    /// partagent une ligne, un couple et l'un des deux seul sont deux porteurs. Avec la clé : `ParcParCleTests`.
-    @Test func leNomAfficheFaitLeGroupe() {
-        let groupes = GroupeDuParc.par([
-            acces(.vigik, 1, "Alix EXEMPLE", rang: 1, porteur: 12),
-            acces(.vigik, 2, "Alix EXEMPLE, Basile FICTIF", rang: 1, porteur: 12),
-            acces(.vigik, 3, "Alix EXEMPLE", rang: 2, porteur: 14),
-        ])
-        #expect(groupes.map { $0.acces.map(\.numero) } == [[1, 3], [2]])
     }
 
     /// L'API simulée, telle que le serveur la sert : aucun accès ne se perd en route.

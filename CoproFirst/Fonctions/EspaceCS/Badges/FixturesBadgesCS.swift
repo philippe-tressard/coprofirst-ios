@@ -122,11 +122,6 @@ enum FixturesBadgesCS {
     static let locataireAuDessus = AuDessusDuPlancher(
         schema: "AccesAdminOut", champs: ["locataire_nom"], contrat: "3.41.0")
 
-    /// Ce qui réunit les accès d'un porteur (contrat 4.55.0, coprofirst#4424, #937) : opaque, comparable
-    /// d'une liste à l'autre — Alix a la même sur son badge et sa télécommande.
-    static let porteurAuDessus = AuDessusDuPlancher(
-        schema: "AccesAdminOut", champs: ["porteur_cle"], contrat: "4.55.0")
-
     /// Une SECONDE personne au nom d'Alix, à sa propre clé (#937) : `-badges-homonyme` l'ajoute au parc.
     static let homonyme = #"""
         [

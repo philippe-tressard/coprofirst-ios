@@ -3,28 +3,11 @@
 
 import Foundation
 
-/// Ce qui RÉUNIT les accès d'un porteur, décidé une fois pour TOUT le parc (#937) : la clé servie
-/// (`porteur_cle`, contrat 4.55.0, coprofirst#4424) quand CHAQUE accès en porte une, sinon le nom affiché, comme
-/// avant. Jamais ligne à ligne : les badges et les télécommandes sont deux lectures, et une seule sans clé
-/// (serveur plus ancien, corps illisible) couperait un porteur en deux lignes au même nom.
-enum ReunionDuParc: Hashable, Sendable {
-    case cle, nom
-
-    init(_ parc: [AccesDuParc]) { self = parc.allSatisfy { $0.porteurCle != nil } ? .cle : .nom }
-
-    func de(_ acces: AccesDuParc) -> String {
-        switch self {
-        case .cle: acces.porteurCle ?? acces.porteurNom
-        case .nom: acces.porteurNom
-        }
-    }
-}
-
-/// Un porteur et ce qu'il détient (`GroupeParc` de `parc-acces.ts`, #929). La clé SERVIE fait le groupe (#937) :
-/// deux conjoints sur un lot et l'un d'eux seul sur un autre sont deux porteurs, deux homonymes aussi. D'un
-/// serveur plus ancien, le nom AFFICHÉ la remplace — et deux homonymes y partagent une ligne, comme au site d'alors.
+/// Un porteur et ce qu'il détient (`GroupeParc` de `parc-acces.ts`, #929). La clé SERVIE
+/// (`porteur_cle`, coprofirst#4424) fait le groupe (#937) : deux conjoints sur un lot et l'un d'eux seul sur un
+/// autre sont deux porteurs, deux homonymes aussi.
 struct GroupeDuParc: Hashable, Sendable, Identifiable {
-    /// Ce qui réunit ses accès (`ReunionDuParc`) : interne, jamais affichée.
+    /// Ce qui réunit ses accès : interne, jamais affichée.
     let cle: String
     /// Le nom servi (`porteur_nom`) : « Prénom NOM », « En stock », ou « — ».
     let nom: String
@@ -37,11 +20,9 @@ struct GroupeDuParc: Hashable, Sendable, Identifiable {
     /// Faux pour le porteur que personne ne connaît : dépliés, ses accès ne redisent pas son tiret un à un.
     var nomme: Bool { nom != FormatsDuSite.tiret }
 
-    /// Le parc rangé sous ses porteurs, au rang servi, les accès sans personne à la fin. `reunis` : la règle
-    /// du parc ENTIER quand `parc` n'en est qu'une part (une recherche, un type) — un porteur garde sa ligne.
-    static func par(_ parc: [AccesDuParc], reunis: ReunionDuParc? = nil) -> [GroupeDuParc] {
-        let reunion = reunis ?? ReunionDuParc(parc)
-        return GroupeParCle.ranger(parc.sorted(by: AccesDuParc.parPorteur), cle: reunion.de).map { groupe in
+    /// Le parc rangé sous ses porteurs, au rang servi, les accès sans personne à la fin.
+    static func par(_ parc: [AccesDuParc]) -> [GroupeDuParc] {
+        GroupeParCle.ranger(parc.sorted(by: AccesDuParc.parPorteur), cle: \.porteurCle).map { groupe in
             GroupeDuParc(
                 cle: groupe.cle, nom: groupe.elements[0].porteurNom,
                 acces: TypeAcces.allCases.flatMap { type in groupe.elements.filter { $0.type == type } })
@@ -67,7 +48,7 @@ struct PliDuParc: Hashable, Sendable {
                 let nom = TextesBadgesCS.porteur(acces.porteurNom)
                 return (type == nil || acces.type == type)
                     && Recherche.contientTousLesMots([acces.code, nom, acces.lotLibelle], recherche)
-            }, reunis: ReunionDuParc(parc))
+            })
     }
 
     /// La clé du porteur ouvert : deux homonymes ne s'ouvrent pas ensemble.

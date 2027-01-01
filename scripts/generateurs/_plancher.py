@@ -25,11 +25,10 @@ AU-DESSUS, le ticket « a-monter » dit jusqu'où le plancher peut monter.
 # aucun, et n'en lit aucun (spec multi-coproprietes §4.1 bis de coprofirst).
 INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
-VERSION = "v4.82.4"
+VERSION = "v4.92.3"
 RAISON = (
-    "contrat 4.49.0, celui que servait demo.coprofirst.fr à la montée (#897) ; depuis le 01/01/2027, elle et "
-    "5hostachy.fr servent le 4.56.0 (`version_contrat` de GET /config, #83 ; montée suivante : #946). "
-    "v4.82.4 est la release la plus récente au contrat 4.49.0"
+    "contrat 4.56.0, celui que servent demo.coprofirst.fr et 5hostachy.fr (`version_contrat` de GET /config, #83, "
+    "mesuré le 01/01/2027, #946) ; v4.92.3 est la release que sert la démo"
 )
 
 #: Les routes DÉPRÉCIÉES que l'app n'appelle pas : le client généré ne les compile pas (#727). coprofirst lit ce

@@ -70,11 +70,10 @@ def autotest() -> None:
 
 
 def generer(ctx) -> str:
-    version = ctx.version
-    lues = bornes(json.loads(version.piece_jointe("openapi.json")))
+    lues = bornes(json.loads(ctx.version.piece_jointe("openapi.json")))
     dits = {nom: dit for nom, (_, _, dit) in BORNES.items()} | {"numero": "Les caractères du numéro d'un bien."}
     corps = "".join(f"    /// {dits[nom]}\n    static let {nom} = {valeur}\n" for nom, valeur in lues.items())
     ecrire_table(
-        ctx, CIBLE, f"pièce jointe openapi.json de la release {version.etiquette} ({', '.join(CORPS)}, BienSaisi)",
+        ctx, CIBLE, f"pièce jointe openapi.json de la release ({', '.join(CORPS)}, BienSaisi)",
         "LimitesArrivee", "Ce que le contrat borne d'une arrivée ou d'un achat déclaré (#837) ; au-delà, 422.", corps)
     return f"{len(lues)} bornes d'une arrivée déclarée"

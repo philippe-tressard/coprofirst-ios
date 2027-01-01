@@ -40,7 +40,7 @@ extension ServiceAPI: ServiceAnnulationDeSortie {
 extension ServiceSimule: ServiceAnnulationDeSortie {
     func annulerSortie(bail: Int, vuPar lecteur: LecteurDuBail, dans installation: Installation) async throws {
         try await Task.sleep(for: .milliseconds(300))
-        try BauxSimules.partage.annulerSortie(bail: bail)
+        try BauxSimules.partage.annulerSortie(bail: bail, aujourdhui: FormatsDuSite.jourISO(maintenant))
     }
 }
 #endif

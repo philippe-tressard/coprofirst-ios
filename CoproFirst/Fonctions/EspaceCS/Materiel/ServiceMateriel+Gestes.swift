@@ -11,9 +11,7 @@ import OpenAPIRuntime
 /// se lit, et un refus dit sa phrase, à un seul endroit.
 extension ServiceAPI {
     func agir(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
-        // Le corps servi se garde : la fiche rendue y dit où elle se range (`RangementsServis`, #934).
-        let (lu, corps) = try await CorpsServi.garder { try await envoyer(geste, a: installation) }
-        return ObjetCommun(lu, servi: RangementsServis(corps: corps))
+        ObjetCommun(try await envoyer(geste, a: installation))
     }
 
     /// L'objet que rend la route du geste, tel que le client généré le lit ; un refus dit sa phrase.

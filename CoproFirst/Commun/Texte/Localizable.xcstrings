@@ -13364,12 +13364,12 @@
         }
       }
     },
-    "Où est chaque clé et chaque matériel de la copropriété, et qui l’a en main : prendre, rendre ou confier en un appui, depuis la liste ou le QR code de l’étiquette." : {
+    "Où est chaque clé et chaque matériel de la copropriété, qui l’a en main, et ce qu’il reste des consommables : prendre, rendre ou confier en un appui, depuis la liste ou le QR code de l’étiquette." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Where each of the co-owned building’s keys and pieces of equipment is, and who has it: take, return or hand over in one tap, from the list or from the QR code on the label."
+            "value" : "Where each of the co-owned building’s keys and pieces of equipment is, who has it, and what is left of the consumables: take, return or hand over in one tap, from the list or from the QR code on the label."
           }
         }
       }

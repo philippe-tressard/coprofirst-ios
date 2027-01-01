@@ -71,7 +71,8 @@ HORS_BUILD = (
     "scripts/verifier-renvois.py", "scripts/verifier-replis.py", "scripts/verifier-separateurs.py",
     "scripts/verifier-simule.py", "scripts/verifier-touchers.sh", "scripts/touchers_onglets.py",
     # Les workflows planifiés et ceux de `main` (Linux) : concordance, santé, dépôt à jour, publication.
-    "scripts/concordance.py", "scripts/tickets_concordance.py", "scripts/sante_main.py", "scripts/depot_a_jour.py",
+    "scripts/concordance.py", "scripts/concordance_autotest.py",
+    "scripts/tickets_concordance.py", "scripts/sante_main.py", "scripts/depot_a_jour.py",
     "scripts/equilibre_lots.py", "scripts/alerte_planifiee.sh",
     "scripts/verifier_publication.py", "scripts/fiche_magasin.py", "scripts/avant_soumission.py",
     "scripts/ecran_pliable.py",

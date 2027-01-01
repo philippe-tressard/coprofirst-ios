@@ -12,8 +12,9 @@
 #      montée exigerait, et jusqu'à quelle release le plancher mesuré permet de monter).
 # Une version illisible : INCONNU, rouge, jamais vert. La décision des tickets est
 # pure et testée (scripts/tickets_concordance.py, #67) : un vert ferme le ticket
-# « concordance » en citant le run ; un rouge ou un INCONNU ne ferme jamais rien ;
-# « a-monter » se ferme à la main, quand le plancher monte.
+# « concordance » en citant le run, un rouge ou un INCONNU ne le ferme jamais ;
+# « a-monter » se ferme quand il n'y a plus rien à monter : le plancher est la dernière
+# version, ou celle du dessus n'apporte rien à l'app (sortie 4, #946) ; jamais sur un INCONNU.
 # Actions épinglées par SHA de commit : une étiquette se déplace, un SHA non.
 name: Concordance avec CoproFirst
 
@@ -105,7 +106,7 @@ jobs:
             [ "$ESSAI" != "true" ] || printf '🧪 Essai : écart posé exprès (simuler_ecart, ouvrir_ticket). Le prochain vert doit fermer ce ticket (#67).\n\n'
             cat "$RUNNER_TEMP/plancher.md" 2>/dev/null || echo "❓ INCONNU — aucun rapport du plancher (code « $PLANCHER »)."
             [ "$MONTEE" != "2" ] || cat "$RUNNER_TEMP/montee.md"
-            [ "$MONTEE" = "0" ] || [ "$MONTEE" = "2" ] || [ "$MONTEE" = "3" ] || echo "❓ INCONNU — montée : code « $MONTEE »."
+            case "$MONTEE" in 0 | 2 | 3 | 4) ;; *) echo "❓ INCONNU — montée : code « $MONTEE »." ;; esac
             printf '\nExécution : %s\n' "$RUN"
           }
           # 1. Écart au plancher ou INCONNU : un ticket ouvert ou complété ; vert : fermé.
@@ -125,9 +126,11 @@ jobs:
             *) echo "❓ décision illisible : « $CONCORDANCE »"; exit 1 ;;
           esac
           # 2. Montée possible : une information, un seul ticket, tenu à jour.
-          if [ "$A_MONTER" != "rien" ]; then
-            printf '\nMis à jour par %s\n' "$RUN" >> "$RUNNER_TEMP/montee.md"
-          fi
+          case "$A_MONTER" in
+            rien) ;;
+            fermer) printf '\nFermé par la concordance (#946) : %s\n' "$RUN" >> "$RUNNER_TEMP/montee.md" ;;
+            *) printf '\nMis à jour par %s\n' "$RUN" >> "$RUNNER_TEMP/montee.md" ;;
+          esac
           case "$A_MONTER" in
             mettre-a-jour)
               gh issue edit "$TICKET_A_MONTER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/montee.md" ;;
@@ -135,6 +138,9 @@ jobs:
               etiquette a-monter 0E8A16 "Une version de coprofirst publiée au-dessus du plancher de l'app (#20)"
               gh issue create --repo "$GITHUB_REPOSITORY" --label a-monter --body-file "$RUNNER_TEMP/montee.md" \
                 --title "$(python3 -I scripts/tickets_concordance.py titre a-monter)" ;;
+            fermer)
+              gh issue close "$TICKET_A_MONTER" --repo "$GITHUB_REPOSITORY" --reason completed \
+                --comment "$(cat "$RUNNER_TEMP/montee.md")" ;;
             rien) ;;
             *) echo "❓ décision illisible : « $A_MONTER »"; exit 1 ;;
           esac
@@ -144,6 +150,7 @@ jobs:
           VERDICT: ${{ steps.decision.outputs.verdict }}
         run: |
           [ "$MONTEE" != "3" ] || echo "ℹ️ montée possible — ticket « a-monter » (information, pas un rouge)"
+          [ "$MONTEE" != "4" ] || echo "✅ une version au-dessus du plancher n'apporte rien à l'app"
           case "$VERDICT" in
             vert) echo "✅ aucun écart au plancher" ;;
             rouge) echo "❌ écart au plancher — ticket « concordance »"; exit 1 ;;

@@ -146,7 +146,8 @@ func unOngletDerriereUnePorteNeSOffreQuAQuiLaSert(contrat: String?, offert: Bool
 private let rendu = #"""
     {"id": 2, "nature": "cle", "repere": "C-02", "libelle": "Local technique", "quantite": 3, "perdus": 0,
      "disponibles": 1, "etat": "disponible", "a_verifier": false, "ouvre_libelle": "", "en_panne": false,
-     "archivee": false, "rangement": "Crochet 2", "cree_le": "2025-06-12T08:35:00Z",
+     "archivee": false, "rangement": "Crochet 2", "rangement_lieu": "",
+     "cree_le": "2025-06-12T08:35:00Z",
      "sorties": [{"id": 77, "genre": "compte", "nom": "Camille EXEMPLE", "moi": true,
                   "pris_le": "2026-12-30T10:00:00Z", "retour_prevu": "2027-01-09"}]}
     """#
@@ -263,7 +264,7 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
     saisie.libelle = "Brouette"
     #expect(!saisie.incomplete(correction: false))
     #expect(saisie.incomplete(correction: true), "corrigée, une fiche garde un repère")
-    saisie.quantite = LimitesMateriel.quantiteMax + 1
+    saisie.quantite = NatureObjet.materiel.quantites.upperBound + 1
     #expect(saisie.incomplete(correction: false))
     saisie.quantite = 2
     let serveur = ServeurParMethode(["POST /materiel": (.created, rendu)])
@@ -272,6 +273,19 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
     // Le repère vide ne part pas : le serveur pose le suivant de la série.
     #expect(corps.keys.sorted() == ["libelle", "nature", "quantite", "rangement"])
     #expect(corps["nature"] as? String == "materiel")
+}
+
+/// La borne se tient par type (#946) : 99 exemplaires d'une clé ou d'un matériel, comme le serveur
+/// (`gestes._exiger_quantite`) et le site (`QUANTITE_MAX`) ; celle du contrat est celle d'un stock (`STOCK_MAX`).
+/// Si elle change, la règle du serveur a pu changer aussi : la relire avant de toucher à ce test.
+@Test(arguments: NatureObjet.allCases) func laQuantiteSeBorneParType(nature: NatureObjet) {
+    #expect(LimitesMateriel.quantiteMax == 999)
+    var saisie = SaisieObjet(nature: nature, rangement: "Local jardin")
+    saisie.libelle = "Cave"
+    for (quantite, refusee) in [(0, true), (1, false), (99, false), (100, true)] {
+        saisie.quantite = quantite
+        #expect(saisie.incomplete(correction: false) == refusee, "\(nature) \(quantite)")
+    }
 }
 
 @Test func unRefusDitLaPhraseDuServeur() async throws {

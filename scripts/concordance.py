@@ -18,7 +18,9 @@ dérive du serveur se surveille chaque jour). Deux verdicts, jamais confondus :
    champs devenus requis, propriétés et routes retirées, fichiers générés qui
    changeraient, réponses simulées que le nouveau contrat refuserait — et le plancher
    MESURÉ : jusqu'à quelle release il peut monter, d'après le plus ancien contrat servi.
-   Sortie 0 si la dernière version EST le plancher.
+   Sortie 0 si la dernière version EST le plancher ; sortie 4 si, au-dessus, elle n'apporte RIEN
+   à l'app (#946) : même contrat et les trois listes vides. Rien ne se dit que prouvé : un
+   contrat ou une installation illisible, un générateur qui échoue rendent INCONNU.
 
 Une version, une archive ou une table illisible : INCONNU (sortie 2), jamais vert. Une 502, 503 ou
 504 se réessaie d'abord 2 à 3 minutes (#778, `generateurs/_source.py`).
@@ -30,25 +32,19 @@ Usage : python3 scripts/concordance.py [--plancher | --montee | --autotest]
 from __future__ import annotations
 
 import argparse
-import contextlib
 import difflib
-import http.server
 import importlib.util
-import io
 import json
 import pathlib
 import re
-import socket
 import sys
 import tempfile
-import threading
-import time
 
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "scripts"))
 
 import generer  # noqa: E402
-from generateurs import _plancher, _source  # noqa: E402
+from generateurs import _plancher  # noqa: E402
 from generateurs._commun import PROVENANCE, SIGNATURE  # noqa: E402
 from generateurs._source import SourceIllisible, Version, contrat_servi, derniere_version, versions_publiees  # noqa: E402
 from generateurs._enumerations import enumeration_ouverte  # noqa: E402
@@ -59,6 +55,7 @@ LIGNES_DE_DIFF = 40
 DOSSIERS_GENERES = ("CoproFirst", "Paquets/ClientAPI", "Parite")
 COMMIT_NOMME = re.compile(r"`[0-9a-f]{40}` \(`v\d+\.\d+\.\d+`\)")
 REGENERER = "python3 scripts/generer.py"
+INFORMATION, RIEN_A_MONTER = 3, 4
 
 
 def _juge():
@@ -116,6 +113,13 @@ def comparer(depot: pathlib.Path, genere: pathlib.Path, ecrits: list[str], decla
     ecarts += [f"`{r}` : se dit GÉNÉRÉ, mais plus aucun générateur ne l'écrit"
                for r in sorted(set(declares) - set(ecrits))]
     return ecarts
+
+
+def version_hors_provenance(genere: pathlib.Path, ecrits: list[str], etiquette: str) -> list[str]:
+    """Les fichiers générés qui nomment la version lue AILLEURS que dans leur provenance : chaque release les
+    changerait, et une montée qui n'apporte rien ne se reconnaîtrait jamais (#946)."""
+    return [f"`{r}` : nomme {etiquette} hors de sa provenance — le générateur ne la redit pas"
+            for r in sorted(set(ecrits)) if etiquette in sans_provenance((genere / r).read_text(encoding="utf-8"))]
 
 
 def exigences(ancien: dict, nouveau: dict) -> list[str]:
@@ -207,7 +211,10 @@ def juger_fixtures(contrat: pathlib.Path) -> list[str]:
 
 
 def contrat_de(dossier: pathlib.Path) -> str:
-    return json.loads((dossier / CONTRAT).read_text(encoding="utf-8"))["info"]["version"]
+    lu = json.loads((dossier / CONTRAT).read_text(encoding="utf-8")).get("info", {}).get("version")
+    if not re.fullmatch(r"\d+(\.\d+)*", str(lu)):
+        raise SourceIllisible(f"version du contrat illisible : {lu!r}")
+    return lu
 
 
 def plancher(simuler: bool) -> tuple[int, str]:
@@ -218,6 +225,7 @@ def plancher(simuler: bool) -> tuple[int, str]:
         ecrits = generer_dans(_plancher.VERSION, sortie, simuler)
         ecarts = comparer(RACINE, sortie, ecrits, generes_du_depot(RACINE))
         ecarts += [f"API simulée : {e}" for e in juger_fixtures(sortie / CONTRAT)]
+        ecarts += version_hors_provenance(sortie, ecrits, _plancher.VERSION)
         ecarts += sous_le_plancher(servis, contrat_de(sortie))
     mesure = f"Contrat servi par les installations connues : {mesure_lue(servis)}.\n"
     if not ecarts:
@@ -227,18 +235,34 @@ def plancher(simuler: bool) -> tuple[int, str]:
     return 1, corps + f"\nRégénérer : `{REGENERER}`, relire le diff, puis `xcodebuild test`.\n"
 
 
+def ce_qu_elle_apporte(plancher_contrat: str, son_contrat: str, *listes: list[str]) -> int:
+    """Le code d'une version publiée au-dessus du plancher (#946) : rien à monter quand le contrat est le
+    même et que chaque liste est vide. Le contrat se compare à part : une route ou un champ facultatif
+    ajouté n'« exige » rien, et se monte pourtant."""
+    meme = nombres(plancher_contrat) == nombres(son_contrat)
+    return RIEN_A_MONTER if meme and not any(listes) else INFORMATION
+
+
 def montee() -> tuple[int, str]:
     derniere = derniere_version()
     if derniere == _plancher.VERSION:
         return 0, f"## Montée : la dernière version publiée est le plancher ({derniere})\n"
     with tempfile.TemporaryDirectory(prefix="montee-") as dossier:
         bas, haut = pathlib.Path(dossier, "plancher"), pathlib.Path(dossier, "derniere")
-        generer_dans(_plancher.VERSION, bas)
-        changeraient = comparer(bas, haut, generer_dans(derniere, haut), [], a_l_octet=False)
+        du_plancher, de_la_derniere = generer_dans(_plancher.VERSION, bas), generer_dans(derniere, haut)
+        if not du_plancher or not de_la_derniere:
+            raise SourceIllisible("les générateurs n'ont rien écrit : la comparaison ne prouverait rien")
+        changeraient = comparer(bas, haut, de_la_derniere, du_plancher, a_l_octet=False)
         contrat = exigences(json.loads((bas / CONTRAT).read_text(encoding="utf-8")),
                             json.loads((haut / CONTRAT).read_text(encoding="utf-8")))
         refusees = juger_fixtures(haut / CONTRAT)
         mesure = plancher_mesure(mesurer(), contrat_de(bas))
+        code = ce_qu_elle_apporte(contrat_de(bas), contrat_de(haut), contrat, refusees, changeraient)
+    if code == RIEN_A_MONTER:
+        return code, (f"## Rien à monter : {derniere}, publiée au-dessus du plancher {_plancher.VERSION}, "
+                      "n'apporte rien à l'app\n\nMême contrat, aucun fichier généré ne changerait, aucune réponse "
+                      "simulée refusée. Un ticket « a-monter » se rouvre dès qu'une version bouge l'un des trois "
+                      f"(#946).\n\n- {mesure[0]}\n")
     corps = (f"## Montée possible : {derniere} est publiée, le plancher est {_plancher.VERSION}\n\n"
              f"Une information, pas un écart. Le plancher ({_plancher.RAISON}) ne monte que sur "
              "décision, quand toutes les installations connues ont dépassé la nouvelle version : "
@@ -248,7 +272,7 @@ def montee() -> tuple[int, str]:
                 ("Fichiers générés qui changeraient", changeraient)]
     for titre, lignes in sections:
         corps += f"### {titre}\n\n" + ("".join(f"- {ligne}\n" for ligne in lignes) or "- aucun\n") + "\n"
-    return 3, corps
+    return code, corps
 
 
 def executer(mode: str, simuler: bool) -> tuple[int, str]:
@@ -262,163 +286,6 @@ def executer(mode: str, simuler: bool) -> tuple[int, str]:
     return 2, f"## Concordance ({mode}) : ❓ INCONNU\n\n{motif}\n\nRien n'a pu être comparé : ce n'est pas un vert.\n"
 
 
-def _autotest_comparer(dossier: pathlib.Path) -> None:
-    depot, genere = dossier / "depot", dossier / "genere"
-    entete = f"// {SIGNATURE}\n// Source : philippe-tressard/coprofirst v1.2.3 (commit {'a' * 40}), x.\n"
-    for racine in (depot, genere):
-        (racine / "CoproFirst").mkdir(parents=True)
-        (racine / "CoproFirst" / "T.swift").write_text(entete + "let a = 1\n", encoding="utf-8")
-    declares, ecrits = generes_du_depot(depot), ["CoproFirst/T.swift"]
-    if declares != ecrits or comparer(depot, genere, ecrits, declares):
-        raise SystemExit("❌ autotest : le cas zéro doit passer")
-    (genere / "CoproFirst" / "T.swift").write_text(entete.replace("v1.2.3", "v1.2.4") + "let a = 1\n", "utf-8")
-    if len(comparer(depot, genere, ecrits, declares)) != 1 or comparer(depot, genere, ecrits, declares,
-                                                                       a_l_octet=False):
-        raise SystemExit("❌ autotest : une autre version sans changement est un écart à l'octet seulement")
-    (genere / "CoproFirst" / "T.swift").write_text(entete + "let a = 2\n", encoding="utf-8")
-    ecarts = comparer(depot, genere, ecrits, declares)
-    if len(ecarts) != 1 or "CoproFirst/T.swift" not in ecarts[0] or "+let a = 2" not in ecarts[0]:
-        raise SystemExit(f"❌ autotest : un écart posé exprès doit être vu ({ecarts})")
-    (depot / "CoproFirst" / "Vieux.swift").write_text(entete, encoding="utf-8")
-    orphelins = comparer(depot, depot, ecrits, generes_du_depot(depot))
-    if len(orphelins) != 1 or "plus aucun générateur" not in orphelins[0]:
-        raise SystemExit(f"❌ autotest : un fichier généré orphelin doit être vu ({orphelins})")
-
-
-def autotest() -> None:
-    """Hors réseau : un cas zéro passe, un écart posé exprès est vu, chaque forme d'écart."""
-    with tempfile.TemporaryDirectory() as dossier:
-        _autotest_comparer(pathlib.Path(dossier))
-    ancien = {"paths": {"/a": {}, "/b": {}}, "components": {"schemas": {
-        "T": {"required": ["id"], "properties": {"id": {}, "vieux": {}}}, "E": {"enum": ["x", "y"]}, "R": {}}}}
-    nouveau = {"paths": {"/a": {}}, "components": {"schemas": {
-        "T": {"required": ["id", "neuf"], "properties": {"id": {}, "neuf": {}}}, "E": {"enum": ["x"]}}}}
-    attendu = ["route retirée : `/b`", "schéma retiré : `R`", "`E` : valeur(s) retirée(s) de l'énumération — y",
-               "`T` : champ(s) devenu(s) requis — `neuf`", "`T` : propriété(s) retirée(s) — `vieux`"]
-    ouvrir = lambda e: {"anyOf": [e, {"type": "string"}]}  # noqa: E731 — la forme de #444
-    ouverts = json.loads(json.dumps(nouveau))
-    ouverts["components"]["schemas"]["E"] = ouvrir(nouveau["components"]["schemas"]["E"])
-    if exigences(ancien, ouverts) != attendu:
-        raise SystemExit(f"❌ autotest : une valeur retirée d'une énumération ouverte doit se voir ({exigences(ancien, ouverts)})")
-    if exigences(ancien, nouveau) != attendu or exigences(ancien, ancien):
-        raise SystemExit(f"❌ autotest : exigences d'une montée ({exigences(ancien, nouveau)})")
-    _autotest_mesure()
-    _autotest_delai()
-    _autotest_reessais()
-    print("✅ autotest : cas zéro, version seule, écart posé exprès, orphelin, exigences d'une montée, "
-          "plancher mesuré, appel figé coupé, 502/503/504 réessayée")
-
-
-def _autotest_delai() -> None:
-    """Un serveur qui accepte et ne répond jamais (#293) : l'appel est coupé, nommé, et la
-    concordance qui en dépend rend INCONNU — jamais un vert, jamais une attente sans fin."""
-    with socket.socket() as muet:
-        muet.bind(("127.0.0.1", 0))
-        muet.listen()
-        url = f"http://127.0.0.1:{muet.getsockname()[1]}/figee"
-        debut = time.monotonic()
-        try:
-            _source._lire(url, delai=1)
-        except SourceIllisible as erreur:
-            if url not in str(erreur) or "délai de 1 s dépassé" not in str(erreur):
-                raise SystemExit(f"❌ autotest : l'appel figé coupé doit se nommer ({erreur})") from erreur
-        else:
-            raise SystemExit("❌ autotest : un appel figé doit lever SourceIllisible")
-        if time.monotonic() - debut > 5:
-            raise SystemExit("❌ autotest : l'appel figé n'est pas coupé à son délai")
-        # La première lecture de --plancher (la mesure des installations) figée : INCONNU.
-        global mesurer  # noqa: PLW0603 — remis en place ci-dessous
-        vraie = mesurer
-        mesurer = lambda: _source._lire(url, delai=0.5)  # noqa: E731
-        try:
-            code, texte = executer("plancher", False)
-        finally:
-            mesurer = vraie
-    if code != 2 or "INCONNU" not in texte or "délai de 0.5 s dépassé" not in texte:
-        raise SystemExit(f"❌ autotest : un appel coupé doit rendre la concordance INCONNU ({code}, {texte!r})")
-
-
-def _autotest_reessais() -> None:
-    """Une bascule de serveur (#778) : 503 puis 200 se lit ; 503 sans fin rend INCONNU après
-    plusieurs essais, chacun au journal ; 404 rend INCONNU au premier. Serveur local, sans réseau."""
-    codes: list[int] = []
-    recus: list[str] = []
-
-    class Serveur(http.server.BaseHTTPRequestHandler):
-        def do_GET(self):  # noqa: N802 — le nom qu'attend http.server
-            recus.append(self.path)
-            self.send_response(codes.pop(0) if len(codes) > 1 else codes[0])
-            self.send_header("Content-Length", "2")
-            self.end_headers()
-            self.wfile.write(b"ok")
-
-        def log_message(self, *arguments):
-            pass
-
-    def lire(*reponses: int) -> tuple[bytes | None, str, str, int]:
-        codes[:] = reponses
-        recus.clear()
-        journal = io.StringIO()
-        with contextlib.redirect_stderr(journal):
-            try:
-                corps, motif = _source._lire(url), ""
-            except SourceIllisible as erreur:
-                corps, motif = None, str(erreur)
-        return corps, motif, journal.getvalue(), len(recus)
-
-    vraies = (_source.PAUSE_REESSAI, _source.DUREE_REESSAIS)
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Serveur) as serveur:
-        threading.Thread(target=serveur.serve_forever, daemon=True).start()
-        url = f"http://127.0.0.1:{serveur.server_address[1]}/api/config"
-        _source.PAUSE_REESSAI, _source.DUREE_REESSAIS = 0.05, 0.3
-        try:
-            for passagere in (502, 503, 504):
-                _source.oublier_reessais()
-                corps, motif, journal, essais = lire(passagere, 200)
-                if corps != b"ok" or essais != 2 or journal.count("↻") != 1 or str(passagere) not in journal:
-                    raise SystemExit(f"❌ autotest : {passagere} puis 200 doit se lire ({corps}, {motif}, {journal!r})")
-            _source.oublier_reessais()
-            corps, motif, journal, essais = lire(503)
-            if corps is not None or essais < 3 or journal.count("↻") != essais or "503" not in motif:
-                raise SystemExit(f"❌ autotest : 503 sans fin doit rendre INCONNU, chaque essai dit "
-                                 f"({essais} essais, {motif!r}, {journal!r})")
-            # Le budget est celui du PASSAGE : épuisé, une autre lecture n'attend plus.
-            if lire(503)[3] != 1:
-                raise SystemExit("❌ autotest : le budget de réessais est commun à tout le passage")
-            global mesurer  # noqa: PLW0603 — remis en place ci-dessous
-            vraie = mesurer
-            mesurer = lambda: _source._lire(url)  # noqa: E731
-            try:
-                with contextlib.redirect_stderr(io.StringIO()):
-                    code, texte = executer("plancher", False)
-            finally:
-                mesurer = vraie
-            if code != 2 or "INCONNU" not in texte:
-                raise SystemExit(f"❌ autotest : 503 sans fin doit rendre la concordance INCONNU ({code})")
-            _source.oublier_reessais()
-            corps, motif, journal, essais = lire(404, 200)
-            if corps is not None or essais != 1 or journal or "404" not in motif:
-                raise SystemExit(f"❌ autotest : 404 rend INCONNU au premier essai ({essais}, {motif!r}, {journal!r})")
-        finally:
-            _source.PAUSE_REESSAI, _source.DUREE_REESSAIS = vraies
-            _source.oublier_reessais()
-            serveur.shutdown()
-
-
-def _autotest_mesure() -> None:
-    """Le plancher MESURÉ (#83) : une installation sous le plancher est vue, par ses nombres."""
-    if sous_le_plancher({"a.test": "1.14.0", "b.test": "1.18.0"}, "1.14.0"):
-        raise SystemExit("❌ autotest : au plancher et au-dessus, aucun écart")
-    fautif = sous_le_plancher({"a.test": "1.12.0", "b.test": "1.18.0"}, "1.14.0")
-    if len(fautif) != 1 or "`a.test`" not in fautif[0]:
-        raise SystemExit(f"❌ autotest : une installation sous le plancher doit être vue ({fautif})")
-    if len(sous_le_plancher({"a.test": "1.9.0"}, "1.15.0")) != 1:
-        raise SystemExit("❌ autotest : 1.9.0 < 1.15.0 — une version se compare par ses nombres")
-    contrats = [("v4", "1.18.0"), ("v3", "1.15.0"), ("v2", "1.14.0"), ("v1", "1.14.0")]
-    if cible(contrats, "1.14.0") != "v2" or cible(contrats, "1.16.0") != "v3" or cible(contrats, "1.0.0"):
-        raise SystemExit("❌ autotest : la cible d'une montée est la release la plus récente au contrat ≤ mesuré")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     choix = parser.add_mutually_exclusive_group()
@@ -429,13 +296,15 @@ def main() -> int:
     parser.add_argument("--simuler-ecart", action="store_true", help="pose un écart exprès : doit rendre rouge")
     arguments = parser.parse_args()
     if arguments.autotest:
-        autotest()
+        import concordance_autotest  # il importe ce module : au premier usage seulement
+        concordance_autotest.autotest()
         return 0
     code, texte = executer("montee" if arguments.montee else "plancher", arguments.simuler_ecart)
     if arguments.rapport:
         arguments.rapport.write_text(texte[:60000], encoding="utf-8")
     print(texte)
-    print({0: "✅ rien à signaler", 1: "❌ écart au plancher", 2: "❓ INCONNU", 3: "ℹ️ montée possible"}[code])
+    print({0: "✅ rien à signaler", 1: "❌ écart au plancher", 2: "❓ INCONNU", 3: "ℹ️ montée possible",
+           4: "✅ rien à monter"}[code])
     return code
 
 

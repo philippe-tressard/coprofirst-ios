@@ -31,6 +31,7 @@ enum FixturesFichesLot {
             {"id": 11, "code": "A4F21C07", "type_acces": "vigik", "type_libelle": "Badge Vigik", "statut": "actif",
              "statut_libelle": "Actif", "chez_locataire": false, "lot_id": 15, "lot_libelle": "Logement 21 (lot 15)",
              "porteur_id": 11, "porteur_nom": "Camille EXEMPLE, Alix MODÈLE", "porteur_rang": 1,
+             "porteur_cle": "compte:11+compte:13",
              "porteurs": [{"id": 11, "nom": "Camille EXEMPLE"}, {"id": 13, "nom": "Alix MODÈLE"}],
              "perimetre_libelle": "Bât. A", "cree_le": "2026-02-10T09:00:00Z"}
           ],
@@ -69,6 +70,7 @@ enum FixturesFichesLot {
             {"id": 14, "code": "A4F21C31", "type_acces": "vigik", "type_libelle": "Badge Vigik", "statut": "perdu",
              "statut_libelle": "Perdu", "chez_locataire": true, "locataire_nom": "Dominique FICTIF", "lot_id": 31,
              "lot_libelle": "Logement (lot 31)", "porteur_id": 13, "porteur_nom": "Alix MODÈLE", "porteur_rang": 2,
+             "porteur_cle": "compte:13",
              "porteurs": [{"id": 13, "nom": "Alix MODÈLE"}], "perimetre_libelle": "Bât. B",
              "cree_le": "2025-09-01T10:00:00Z"}
           ],

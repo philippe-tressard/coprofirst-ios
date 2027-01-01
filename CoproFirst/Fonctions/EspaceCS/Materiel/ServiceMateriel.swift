@@ -122,14 +122,14 @@ struct SaisieObjet: Equatable, Sendable {
 
     /// Un nom et un rangement suffisent (`objetIncomplet`) ; à la correction, le repère aussi
     /// se garde : l'étiquette est déjà imprimée. Ce qui dépasse une borne du contrat
-    /// (`LimitesMateriel`, générées) ne part pas : le serveur le refuserait. La quantité d'un type
-    /// inconnu n'est pas jugée : ces bornes sont celles d'une clé et d'un matériel.
+    /// (`LimitesMateriel`, générées), ou la quantité que son type admet (`NatureObjet.quantites`), ne part
+    /// pas : le serveur le refuserait. La quantité d'un type inconnu n'est pas jugée.
     func incomplete(correction: Bool) -> Bool {
         libellePropre.isEmpty || rangementPropre.isEmpty || (correction && reperePropre == nil) || horsBornes
     }
 
     private var horsBornes: Bool {
-        (typeConnu && !(1...LimitesMateriel.quantiteMax).contains(quantite))
+        (typeConnu && !nature.quantites.contains(quantite))
             || libellePropre.count > LimitesMateriel.libelleMax
             || rangementPropre.count > LimitesMateriel.rangementMax
             || (reperePropre?.count ?? 0) > LimitesMateriel.repereMax
@@ -167,7 +167,7 @@ struct CorrectionObjet: Equatable, Sendable {
     }
     var libelle: String?
     var rangement: String?
-    /// La liste ENTIÈRE ; vide, elle efface le périmètre du rangement (contrat 4.56.0, #934).
+    /// La liste ENTIÈRE ; vide, elle efface le périmètre du rangement (#934).
     var rangementPerimetre: [String]?
     var repere: String?
     var quantite: Int?

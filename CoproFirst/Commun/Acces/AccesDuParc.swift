@@ -16,10 +16,10 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     /// nommer, il suit le dernier.
     var porteurRang: Int
     var porteurId: Int?
-    /// La clé du porteur AFFICHÉ, opaque (`porteur_cle`, contrat 4.55.0, au-dessus du plancher, #937,
-    /// coprofirst#4424) : deux lignes à la même clé sont au même porteur, deux clés sont deux personnes,
-    /// même homonymes. Elle ne s'affiche ni ne s'interprète ; `nil` d'un serveur plus ancien.
-    var porteurCle: String?
+    /// La clé du porteur AFFICHÉ, opaque (`porteur_cle`, #937, coprofirst#4424) : deux lignes
+    /// à la même clé sont au même porteur, deux clés sont deux personnes, même homonymes. Elle ne s'affiche ni ne
+    /// s'interprète ; vide hors du parc (les fiches, le squelette), où rien ne se groupe.
+    var porteurCle = ""
     /// Nommé par le fichier des lots, faute de compte (`porteur_sans_compte`, contrat
     /// 3.10.0, #659, au plancher depuis v3.155.0) : une pastille, comme le site.
     var porteurSansCompte = false

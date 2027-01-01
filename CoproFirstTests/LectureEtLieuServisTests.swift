@@ -104,6 +104,7 @@ private let lectureCS = Apercu.lecturesServies["cs"] ?? "null"
         func parc(_ servi: String) async throws -> AccesDuParc? {
             let acces = #"""
                 [{"id": 1, "code": "4521", "porteur_id": 21, "porteur_nom": "Alix Exemple", "porteur_rang": 1,
+                  "porteur_cle": "c21",
                   "lot_id": null, "lot_libelle": null, "perimetre_cible": ["bat_a"], "statut": "actif",
                   "chez_locataire": false, "cree_le": "2026-02-10T09:00:00"
                 """# + servi + "}]"

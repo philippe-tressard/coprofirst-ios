@@ -11,18 +11,16 @@ extension ServiceAPI: ServiceMateriel {
     func objets(_ installation: Installation, archives: Bool) async throws -> [ObjetCommun] {
         let client = client(installation.adresse)
         if archives {
-            let (sortie, corps) = try await appeler {
-                try await CorpsServi.garder { try await client.getMaterielArchives() }
-            }
+            let sortie = try await appeler { try await client.getMaterielArchives() }
             switch sortie {
-            case .ok(let ok): return try Self.fiches(ok.body.json, corps)
+            case .ok(let ok): return try ok.body.json.map(ObjetCommun.init)
             case .unprocessableContent: throw ErreurService.inattendue(422)
             case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
             }
         }
-        let (sortie, corps) = try await appeler { try await CorpsServi.garder { try await client.getMateriel() } }
+        let sortie = try await appeler { try await client.getMateriel() }
         switch sortie {
-        case .ok(let ok): return try Self.fiches(ok.body.json, corps)
+        case .ok(let ok): return try ok.body.json.map(ObjetCommun.init)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -42,15 +40,13 @@ extension ServiceAPI: ServiceMateriel {
     func ajouter(_ saisie: SaisieObjet, dans installation: Installation) async throws -> ObjetCommun {
         let corps = Components.Schemas.ObjetCree(
             libelle: saisie.libellePropre, nature: saisie.nature.creee, note: saisie.notePropre,
-            quantite: saisie.quantite, rangement: saisie.rangementPropre, repere: saisie.reperePropre)
-        let ajouts = AjoutsDeFiche(rangementPerimetre: Self.perimetre(saisie.perimetreEnvoye, a: installation))
-        let (sortie, servi) = try await CorpsEnvoye.completer(avec: ajouts) {
-            try await appeler {
-                try await CorpsServi.garder { try await client(installation.adresse).postMateriel(body: .json(corps)) }
-            }
+            quantite: saisie.quantite, rangement: saisie.rangementPropre,
+            rangementPerimetre: saisie.perimetreEnvoye, repere: saisie.reperePropre)
+        let sortie = try await appeler {
+            try await client(installation.adresse).postMateriel(body: .json(corps))
         }
         switch sortie {
-        case .created(let cree): return ObjetCommun(try cree.body.json, servi: RangementsServis(corps: servi))
+        case .created(let cree): return ObjetCommun(try cree.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }
@@ -60,28 +56,19 @@ extension ServiceAPI: ServiceMateriel {
         -> ObjetCommun {
         var corps = Components.Schemas.ObjetModifie(
             libelle: correction.libelle, quantite: correction.quantite, rangement: correction.rangement,
-            repere: correction.repere)
+            rangementPerimetre: correction.rangementPerimetre, repere: correction.repere)
         if case .texte(let note) = correction.note { corps.note = note }
-        let ajouts = AjoutsDeFiche(
-            noteEffacee: correction.note == .effacee,
-            rangementPerimetre: Self.perimetre(correction.rangementPerimetre, a: installation))
-        return try await modifier(objet, corps, ajouts: ajouts, dans: installation)
-    }
-
-    private func modifier(
-        _ objet: Int, _ corps: Components.Schemas.ObjetModifie, ajouts: AjoutsDeFiche,
-        dans installation: Installation
-    ) async throws -> ObjetCommun {
-        let (sortie, servi) = try await CorpsEnvoye.completer(avec: ajouts) {
+        let envoye = corps
+        // Une note vidée part en `null` explicite : le type généré la tairait, et le serveur la garderait.
+        let nuls = correction.note == .effacee ? ["note": nil as String?] : [:]
+        let sortie = try await CorpsEnvoye.completer(avec: nuls) {
             try await appeler {
-                try await CorpsServi.garder {
-                    try await client(installation.adresse).patchMaterielObjetId(
-                        path: .init(objetId: objet), body: .json(corps))
-                }
+                try await client(installation.adresse).patchMaterielObjetId(
+                    path: .init(objetId: objet), body: .json(envoye))
             }
         }
         switch sortie {
-        case .ok(let ok): return ObjetCommun(try ok.body.json, servi: RangementsServis(corps: servi))
+        case .ok(let ok): return ObjetCommun(try ok.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, let reponse): throw await Self.refus(statut, reponse)
         }
@@ -123,37 +110,6 @@ extension ServiceAPI: ServiceMateriel {
             // Le 409 d'une adresse publique non réglée porte sa phrase : elle se montre.
             if case .undocumented(let statut, let reponse) = sortie { throw await Self.refus(statut, reponse) }
         }
-    }
-}
-
-extension ServiceAPI {
-    /// Les fiches d'une liste, chacune avec ce que le corps servi dit de son rangement.
-    fileprivate static func fiches(_ lues: [Components.Schemas.ObjetRead], _ corps: Data?) -> [ObjetCommun] {
-        let servi = RangementsServis(corps: corps)
-        return lues.map { ObjetCommun($0, servi: servi) }
-    }
-
-    /// Le périmètre du rangement ne part qu'à une installation qui le lit (`.rangementParPerimetre`).
-    fileprivate static func perimetre(_ codes: [String]?, a installation: Installation) -> [String]? {
-        installation.sert(.rangementParPerimetre) ? codes : nil
-    }
-}
-
-/// Ce que le type généré d'une fiche envoyée ne sait pas dire, ajouté à son corps en UN objet (`CorpsEnvoye`) :
-/// la note EFFACÉE — un `null` explicite, que le type généré tairait et que le serveur garderait —, et le
-/// périmètre du rangement, que le contrat du client n'a pas (4.56.0, #934). Rien de donné : `{}`.
-struct AjoutsDeFiche: Encodable, Sendable {
-    var noteEffacee = false
-    var rangementPerimetre: [String]?
-
-    private enum Cles: String, CodingKey {
-        case note, rangementPerimetre
-    }
-
-    func encode(to encodeur: any Encoder) throws {
-        var champs = encodeur.container(keyedBy: Cles.self)
-        if noteEffacee { try champs.encodeNil(forKey: .note) }
-        try champs.encodeIfPresent(rangementPerimetre, forKey: .rangementPerimetre)
     }
 }
 
