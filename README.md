@@ -275,7 +275,8 @@ déclare au juge (`AuDessusDuPlancher`) ; la méthode est dans la skill
   `concordance` ;
 - **montée possible** : une version publiée au-dessus du plancher. Une information,
   jamais un rouge : un ticket `a-monter`, ouvert une fois et tenu à jour, dit ce que
-  la montée exigerait (champs devenus requis, fichiers qui changeraient).
+  la montée exigerait (champs devenus requis, fichiers qui changeraient), et que le
+  workflow ferme quand il n'y a plus rien à monter (#946).
 
 Une version illisible donne INCONNU — rouge, jamais vert.
 
