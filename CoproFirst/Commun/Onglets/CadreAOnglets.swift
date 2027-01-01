@@ -82,15 +82,16 @@ struct CadreAOnglets: View {
         parcours.porte.ongletVise.flatMap { $0.page == page.id ? $0 : nil }
     }
 
-    /// L'onglet ouvert : celui qu'on demande s'il est dans la barre, le premier sinon.
-    static func actif(_ demande: String?, dans barre: [OngletDuSite]) -> OngletDuSite? {
-        barre.first { $0.id == demande } ?? barre.first
+    /// L'onglet ouvert : celui qu'on demande s'il est dans la barre ; sinon le premier de sa rubrique, ou de la barre
+    /// (`Rubrique.repli`).
+    static func actif(_ demande: String?, dans barre: [OngletDuSite], page: [OngletDuSite] = []) -> OngletDuSite? {
+        barre.first { $0.id == demande } ?? Rubrique.repli(de: demande, dans: barre, page: page)
     }
 
     var body: some View {
         Group {
             if PagesOuvertes.ouverte(page.id, droits: droits),
-                let actif = Self.actif((vise ?? tenu).onglet, dans: barre)
+                let actif = Self.actif((vise ?? tenu).onglet, dans: barre, page: OngletsDuSite.parPage[page.id] ?? [])
             {
                 contenu(actif)
             } else {
@@ -118,7 +119,7 @@ struct CadreAOnglets: View {
     private func page(_ actif: OngletDuSite) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                BarreOnglets(onglets: barre, actif: Binding { actif.id } set: { choisir($0, sous: nil) })
+                barres(actif)
                 if let descriptif = page.descriptifs[actif.id] ?? OngletSurLeSite.descriptif(actif) {
                     Text(TexteDuSite.apercu(descriptif))
                         .font(.subheadline)
@@ -138,6 +139,27 @@ struct CadreAOnglets: View {
         .avisEphemere(avis)
         // Un onglet se note comme le site (`trackTabView`) ; « Sur le site » n'en est pas un.
         .pageVue(actif == .surLeSite ? nil : CheminDuSite.onglet(actif.id, de: contexte.page.route))
+    }
+
+    /// Les rubriques du site au-dessus des onglets de celle qui est ouverte (#905) — toucher une rubrique ouvre son
+    /// premier onglet ; une page sans rubrique, ou qui n'en ouvre qu'une à ce compte, garde sa seule rangée.
+    @ViewBuilder
+    private func barres(_ actif: OngletDuSite) -> some View {
+        let onglet = Binding { actif.id } set: { choisir($0, sous: nil) }
+        let rubriques = Rubrique.de(barre)
+        if let ouverte = rubriques.first(where: { $0.onglets.contains(actif) }) {
+            let rubrique = Binding { ouverte } set: { $0.onglets.first.map { choisir($0.id, sous: nil) } ?? () }
+            VStack(alignment: .leading, spacing: 10) {
+                BarreSoulignee(
+                    elements: rubriques, choisi: rubrique,
+                    debord: Mise.marge, libelle: \.nom, identifiant: "rubrique", repere: \.id)
+                if ouverte.deplie { BarreOnglets(onglets: ouverte.onglets, actif: onglet) }
+            }
+            // La rangée d'onglets dit elle-même un onglet choisi ; absente d'un côté, rien ne le dirait.
+            .sensoryFeedback(.selection, trigger: ouverte.deplie)
+        } else {
+            BarreOnglets(onglets: barre, actif: onglet)
+        }
     }
 
     @ViewBuilder

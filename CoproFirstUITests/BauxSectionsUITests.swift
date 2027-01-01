@@ -10,7 +10,7 @@ final class BauxSectionsUITests: XCTestCase {
     private func ouvrirLeConseil() -> XCUIApplication {
         let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
-        app.toucher(app.elementAcces("onglet.baux"), jusqua: app.elementAcces("acces.location.personne.5"), essais: 24)
+        app.toucherLOnglet(app.elementAcces("onglet.baux"), jusqua: app.elementAcces("acces.location.personne.5"))
         return app
     }
 

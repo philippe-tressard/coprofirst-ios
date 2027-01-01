@@ -11,9 +11,9 @@ final class MaterielUITests: XCTestCase {
     private func ouvrirLeMateriel(_ arguments: [String] = []) -> XCUIApplication {
         let app = LancementCaptures.lancer(arguments: arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
-        // Au milieu de la rangée : il peut être sous le bord (#183).
+        // Rangé sous « Accès & matériel » : sa rubrique s'ouvre d'abord (`toucherLOnglet`, #905).
         let cles = app.elementAcces("materiel.bandeau.cle")
-        app.toucher(app.elementAcces("onglet.materiel"), jusqua: cles, essais: 24)
+        app.toucherLOnglet(app.elementAcces("onglet.materiel"), jusqua: cles)
         // Un bandeau par type, tous pliés à l'arrivée (#927).
         XCTAssertFalse(app.elementAcces("materiel.objet.1").sonde(), "pliées, les clés ne se montrent pas")
         app.deplier(cles)

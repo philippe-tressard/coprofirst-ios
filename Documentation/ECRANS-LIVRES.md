@@ -35,6 +35,7 @@ son nom, un téléphone et un courriel s'il le faut —, corrige la fiche ou la 
 la fiche s'efface). Le conseil la lit aussi dans Espace CS › Badges & télécommandes, où la
 confier se fait sur le site. Le geste ne s'offre que là où la résidence le permet
 (`peut_confier`), derrière la porte de sa route.
+**Les rubriques** (coprofirst v4.81.0, #905, coprofirst#4363) : l'Espace CS range ses onglets sous les quatre rubriques du site — À traiter, Lots & occupants, Accès & matériel, Conseil ; toucher une rubrique ouvre son premier onglet, et les onglets de la rubrique ouverte se lisent dessous. Le Paramétrage de même : Personnes, Exploitation, puis « Sur le site ».
 **Les badges du conseil, une ligne par porteur** (#929, #937, coprofirst#4423, coprofirst#4424) : dans Espace CS › Badges & télécommandes, chaque porteur a sa ligne, repliée à l'arrivée, un seul ouvert à la fois ; sa clé servie fait la ligne (v4.90.0, au plancher depuis v4.92.3, #946) : deux personnes au même nom ont chacune la leur. « Porteur non renseigné » se cherche sous ces mots, et ses accès ne redisent pas son tiret.
 **Enregistrer un arrivant** (coprofirst v4.9.0, contrat 3.19.0, #723, #744, coprofirst#3918) : dans
 Espace CS › Baux, le conseil syndical enregistre le locataire qui emménage (le bail en cours du lot se termine à la

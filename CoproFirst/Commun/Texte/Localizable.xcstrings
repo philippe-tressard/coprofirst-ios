@@ -1717,6 +1717,16 @@
         }
       }
     },
+    "Accès & matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access & equipment"
+          }
+        }
+      }
+    },
     "Accès : site ou application" : {
       "localizations" : {
         "en" : {
@@ -5837,6 +5847,16 @@
         }
       }
     },
+    "Conseil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co-owners' council"
+          }
+        }
+      }
+    },
     "Conseil Syndical" : {
       "localizations" : {
         "en" : {
@@ -8173,6 +8193,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Explain briefly…"
+          }
+        }
+      }
+    },
+    "Exploitation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operations"
           }
         }
       }
@@ -11403,6 +11433,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Units"
+          }
+        }
+      }
+    },
+    "Lots & occupants" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units & occupants"
           }
         }
       }
@@ -14684,6 +14724,16 @@
         }
       }
     },
+    "Présentation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
     "Président du Conseil Syndical" : {
       "localizations" : {
         "en" : {
@@ -15900,6 +15950,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing to check."
+          }
+        }
+      }
+    },
+    "Rubriques" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sections"
           }
         }
       }

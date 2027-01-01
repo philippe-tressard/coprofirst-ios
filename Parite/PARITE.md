@@ -109,7 +109,7 @@ Session parallèle. Dossiers : `Fonctions/Communaute`, `Fonctions/FAQ`, `Fonctio
 
 ### #15 — Espace conseil syndical et Délégations
 
-Après les écrans des résidents. Dossiers : `Fonctions/EspaceCS`, `Fonctions/Delegations`.
+Après les écrans des résidents. Dossiers : `Fonctions/EspaceCS`, `Fonctions/Delegations`. Les onglets de l'Espace CS se rangent sous les rubriques du site (`groupe` de `pages.ts`, coprofirst#4363, #905 : `Rubrique`, `BarreSoulignee`), dans son ordre ; le Paramétrage aussi, sur les onglets que l'app porte.
 
 | Page | Onglet | État | Ticket | Note |
 |---|---|---|---|---|

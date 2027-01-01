@@ -371,7 +371,9 @@ extension AccesUITests {
 /// ou par libellé, quel que soit le type de l'élément.
 extension XCUIApplication {
     func elementAcces(_ identifiant: String) -> XCUIElement {
-        descendants(matching: .any).matching(identifier: identifiant).firstMatch
+        let element = descendants(matching: .any).matching(identifier: identifiant).firstMatch
+        element.identifiantCherche = identifiant
+        return element
     }
 
     /// L'élément de cet identifiant, RETENU (`isSelected`) : une carte ouverte à côté, une

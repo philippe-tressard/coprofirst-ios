@@ -103,7 +103,7 @@ Un onglet du site (`liste`, `kanban`…) est une **section de l'écran du menu**
 (segment, picker), pas une entrée du registre : le registre ne connaît que les pages.
 
 **Une page à beaucoup d'onglets** (l'Espace CS #15, le Paramétrage #16) : un CADRE écrit
-une fois, `CadreAOnglets` (`Commun/Onglets/` : titre, `BarreOnglets` sur
+une fois, `CadreAOnglets` (`Commun/Onglets/` : titre, les rubriques du site — `Rubrique.de`, `BarreSoulignee` — au-dessus de `BarreOnglets` sur
 `OngletsDuSite.ouverts`, descriptif généré, défilement, « tirer pour actualiser »,
 `avisEphemere`), que la page déclare par une `PageAOnglets` (id, table, descriptifs, phrase
 de réserve), et une TABLE d'onglets (`OngletsEspaceCS.ecrans`, `OngletsAdmin.ecrans`, une
@@ -230,6 +230,7 @@ fonctionnalité reste dans son dossier ; il monte dans `Commun/` à son deuxièm
 | `.encartAvertissement()` | l'encart d'avertissement du site (fond, bordure et rayon « warning ») — jamais ces trois lignes recopiées | `Commun/Composants/EncartAvertissement.swift` |
 | `.gesteEnLigne()` | **tout** contrôle qui agit sur le serveur (envoyer, voter, déposer, exporter, modifier, archiver…) : en consultation hors ligne, il reste en place, grisé, et VoiceOver dit pourquoi — jamais un `if horsLigne` dans un écran. Un geste oublié ne part pas pour autant : la porte du client le refuse | `Commun/Composants/GesteEnLigne.swift` |
 | `LigneResidence` | une résidence connue : pictogramme, nom, adresse, chevron | idem |
+| `BarreSoulignee`, `Rubrique` | une rangée de titres qui défile, le choisi souligné, le trait qui glisse : les rubriques de la Communauté et celles d'une page à onglets (#905). `Rubrique.de(barre)` range la barre FINALE (droits, contrat servi, onglets inscrits, « Sur le site ») par le `groupe` généré du site ; aucune rangée pour une page sans rubrique ou qui n'en ouvre qu'une ; la rubrique ouverte est celle de l'onglet ouvert — aucun état de plus ; un onglet sans rubrique en tient lieu. Pour les tests : `rubrique.<identifiants de ses onglets, joints par un point>` | `Commun/Composants/BarreSoulignee.swift`, `Commun/Onglets/Rubrique.swift` (tests : `RubriqueTests`) |
 | `BarreOnglets` | les onglets d'une page en pastilles qui défilent (`onglet.<id>` pour les tests) ; ses onglets viennent d'`OngletsDuSite.ouverts` | `Commun/Composants/BarreOnglets.swift` |
 | `RangeeDePastilles`, `.jusquAuxBords(_:)`, `.fonduAuxBords()` | **toute rangée qui défile** (filtres, onglets, rubriques, sauts du Kanban) : un fondu au bord où il en reste (iOS 18), la retenue ramenée à l'écran quand elle change et quand la rangée se reconstruit — jamais un `ScrollView(.horizontal)` nu. Chaque pastille porte son `.repereDePastille(…)`, jamais `.id(…)` (la retenue finirait sous le fondu), posé après les modificateurs d'accessibilité (avant, le cadre de la pastille gagne 28 points de chaque côté), **du même type** que `retenue` (`.repereDePastille(nil as String?)` pour « Tous ») : sinon rien ne revient, sans erreur. `debord` : jusqu'où elle va au-delà de sa place (`Mise.marge` dans une page à marge) — `.jusquAuxBords`, jamais `.scrollClipDisabled()` seul : ce qui se dessine hors du cadre d'un `ScrollView` ne répond pas au doigt. Des menus sans retenue : `.jusquAuxBords`, ou `.fonduAuxBords()` dans leur cadre (#888) | `Commun/Composants/RangeeDePastilles.swift` (tests : `RangeeDePastillesTests`, `AffairesUITests`) |
 | `HistoriquesRanges`, `HistoriqueRange` | des historiques repliés sous une liste d'archives, chargés à l'ouverture : l'appelant donne `charger` et sa `rangee` (retours de lot, baux supprimés, locataires successifs) | `Commun/Baux/BauxSupprimes.swift` |
@@ -390,8 +391,9 @@ seule la CI le dit.
    rejoue qu'à état inchangé ; le juge refuse tout autre toucher, `jusqua:` compris (#681). Un bouton que son effet RETIRE
    (« Tout marquer lu ») se touche par `app.toucherJusquaDisparition(bouton)`, rejoué tant qu'il est là
    (#788) ; jamais un envoi. Ces gestes à valeur sont dans
-   `AttenteEtat.swift`, seul fichier avec `Gestes.swift` (le toucher commun, sorti d'`Attente.swift`,
-   #611) à garder des `tap()` hors du plafond ; la montre compile les deux (`CoproFirstWatchUITests`
+   `AttenteEtat.swift`, seul fichier avec `Gestes.swift` (le toucher commun, sorti d'`Attente.swift`, #611 ;
+   le toucher d'un onglet est dans `GestesOnglets.swift`, que l'iPhone seul compile — `toucherLOnglet` ouvre d'abord la
+   rubrique qui range l'onglet, et l'absence d'un onglet se prouve par celle de sa rubrique, `app.rubrique(de:)`, #905) à garder des `tap()` hors du plafond ; la montre compile les deux (`CoproFirstWatchUITests`
    de `project.yml`). Un ONGLET s'y touche toujours ; trouvé par son libellé, il se
    range dans une variable nommée `onglet…` — le juge (`scripts/touchers_onglets.py`, #334)
    ne reconnaît un onglet qu'à son identifiant et à ce nom. Un toucher voulu aux COORDONNÉES (sans le défilement

@@ -14,7 +14,7 @@ final class LigneAuBordUITests: XCTestCase {
         let part: CGFloat = 0.06
         let app = LancementCaptures.lancer(
             taille: .ax5, arguments: ["-compte", "administrateur"])
-        app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("onglet.maintenance"))
+        app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("rubrique.maintenance"))
         app.toucherLOnglet(
             app.elementAcces("onglet.utilisateurs"), jusqua: app.elementAcces("admin.utilisateurs.recherche"))
         let compte = app.elementAcces("admin.utilisateur.15")

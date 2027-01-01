@@ -20,10 +20,39 @@ final class CadreAOngletsUITests: XCTestCase {
         XCTAssertTrue(app.elementRetenu("onglet.fiches").exists, "l'onglet est resté retenu")
     }
 
+    /// Les rubriques du site (#905) : toucher une rubrique ouvre son premier onglet et montre les siens, ceux des
+    /// autres s'effacent ; « Sur le site », que l'app ajoute au Paramétrage, n'a pas de rangée d'onglets.
+    @MainActor
+    func testUneRubriqueOuvreSonPremierOngletEtMontreLesSiens() throws {
+        let app = LancementCaptures.lancer(arguments: ["-compte", "administrateur"])
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementRetenu("onglet.validations"))
+        XCTAssertTrue(app.elementRetenu("rubrique.validations.courriels").exists, "la rubrique du premier onglet")
+        LancementCaptures.capturer("rubriques-1-a-traiter")
+
+        let lots = app.elementAcces("rubrique.fiches.baux.plan-lots")
+        app.toucher(lots, jusqua: app.elementRetenu("onglet.fiches"))
+        XCTAssertTrue(app.elementRetenu("rubrique.fiches.baux.plan-lots").exists, "la rubrique touchée est retenue")
+        XCTAssertTrue(app.elementAcces("onglet.plan-lots").exists, "ses onglets se lisent dessous")
+        XCTAssertFalse(app.elementAcces("onglet.validations").exists, "ceux d'une autre rubrique s'effacent")
+        LancementCaptures.capturer("rubriques-2-lots-et-occupants")
+
+        // Un onglet touché dans la rubrique la laisse ouverte.
+        app.toucherLOnglet(app.elementAcces("onglet.baux"))
+        XCTAssertTrue(app.elementRetenu("rubrique.fiches.baux.plan-lots").exists, "la rubrique reste ouverte")
+
+        // Le Paramétrage : la rubrique « Sur le site » est l'onglet lui-même.
+        app.ouvrirDansPlus("Admin", jusqua: app.elementRetenu("onglet.a_traiter"))
+        app.toucher(app.elementAcces("rubrique.sur-le-site"), jusqua: app.elementAcces("site.chemin.audit_lots"))
+        XCTAssertTrue(app.elementRetenu("rubrique.sur-le-site").exists)
+        XCTAssertFalse(app.elementAcces("onglet.sur-le-site").exists, "aucune rangée ne redit son nom")
+        XCTAssertFalse(app.elementAcces("onglet.a_traiter").exists)
+        LancementCaptures.capturer("rubriques-3-sur-le-site")
+    }
+
     @MainActor
     func testLeParametrageGardeSonOngletEtSonDefilement() throws {
         let app = LancementCaptures.lancer(taille: .ax5, arguments: ["-compte", "administrateur"])
-        app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("onglet.maintenance"))
+        app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("rubrique.maintenance"))
         app.toucherLOnglet(
             app.elementAcces("onglet.utilisateurs"), jusqua: app.elementAcces("admin.utilisateurs.recherche"))
         let compte = app.elementAcces("admin.utilisateur.15")

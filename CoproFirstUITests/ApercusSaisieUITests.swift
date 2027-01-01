@@ -38,9 +38,8 @@ final class ApercusSaisieUITests: XCTestCase {
 
     func testUneFicheNeuveDeLAnnuaireSeNommeParLeServeur() throws {
         let app = LancementCaptures.lancer()
-        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.annuaire"))
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let ongletAnnuaire = app.elementAcces("onglet.annuaire")
-        XCTAssertTrue(ongletAnnuaire.apparait(), "la barre d'onglets")
         let ajouter = app.elementAcces("cs.annuaire.conseil.ajouter")
         app.toucherLOnglet(ongletAnnuaire, jusqua: ajouter)
         XCTAssertTrue(ajouter.apparait(), "le conseil")
@@ -60,7 +59,7 @@ final class ApercusSaisieUITests: XCTestCase {
     /// Alix Exemple est l'inscrit de l'API simulée ; Basile porte le même nom, et n'est pas lui.
     func testUneFicheSeRelieParLePrenomEtLeNom() throws {
         let app = LancementCaptures.lancer()
-        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.annuaire"))
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let ajouter = app.elementAcces("cs.annuaire.conseil.ajouter")
         app.toucherLOnglet(app.elementAcces("onglet.annuaire"), jusqua: ajouter)
         Attente.repeter(auPlus: 8, tantQue: !ajouter.isHittable) { app.swipeUp() }
