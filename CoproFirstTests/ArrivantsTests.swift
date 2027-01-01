@@ -133,6 +133,9 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
 }
 
 @Suite struct ArrivantsSimulesTests {
+    /// Le jour du faux serveur, donné par qui appelle (#942) : un essai ne lit pas celui du poste.
+    private let jour = "2026-12-15"
+
     @Test func leBailSansBailleurSeLitAuConseilSeulement() throws {
         let baux = BauxSimules()
         #expect(try baux.conseil().contains { $0.id == 5 })
@@ -160,7 +163,7 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
         correction.nom = "AUTRE"
         try baux.corriger(bail: 5, correction.envoyee)
         #expect(try baux.conseil().first { $0.id == 5 }?.locataireNom == "AUTRE")
-        try baux.terminer(bail: 5, le: "2026-12-20")
+        try baux.terminer(bail: 5, le: "2026-12-20", aujourdhui: jour)
         let tous = try baux.conseil()
         let fini = try #require(tous.first { $0.id == 5 })
         #expect(fini.termine && fini.dateSortieReelle == "2026-12-20")
@@ -168,17 +171,29 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
 
     @Test func uneSortieAVenirGardeLeBailPuisSAnnule() throws {
         let baux = BauxSimules()
-        let rendu = try baux.terminer(bail: 5, le: "2099-01-31", gardeAVenir: true)
+        let rendu = try baux.terminer(bail: 5, le: "2099-01-31", gardeAVenir: true, aujourdhui: jour)
         #expect(rendu.enCours && rendu.sortieAVenir())
         #expect(!rendu.sortieAVenir(apres: "2099-01-31"), "le jour même, elle ne s'annule plus")
-        try baux.annulerSortie(bail: 5)
+        try baux.annulerSortie(bail: 5, aujourdhui: jour)
         let repris = try #require(try baux.conseil().first { $0.id == 5 })
         #expect(repris.statut == "actif" && repris.dateSortieReelle == nil)
-        #expect(throws: ErreurService.self) { try baux.annulerSortie(bail: 5) }
+        #expect(throws: ErreurService.self) { try baux.annulerSortie(bail: 5, aujourdhui: jour) }
+    }
+
+    /// Une sortie « à venir » se juge au jour du faux serveur, pas à celui du poste (#942) : le jour
+    /// venu à SON horloge, elle termine le bail, et celle qui attendait ne s'annule plus.
+    @Test func uneSortieSeJugeAuJourDuFauxServeur() throws {
+        let passee = try BauxSimules().terminer(bail: 5, le: "2098-06-30", gardeAVenir: true, aujourdhui: "2099-01-01")
+        #expect(passee.termine, "le 30/06/2098 est passé au 01/01/2099")
+        let baux = BauxSimules()
+        let attendue = try baux.terminer(bail: 5, le: "2099-01-31", gardeAVenir: true, aujourdhui: jour)
+        #expect(attendue.enCours)
+        #expect(throws: ErreurService.self) { try baux.annulerSortie(bail: 5, aujourdhui: "2099-02-01") }
+        #expect(try baux.terminer(bail: 5, le: nil, aujourdhui: "2099-03-01").dateSortieReelle == "2099-03-01")
     }
 
     @Test func dUneResidenceAnterieureUneDateAVenirTermine() throws {
-        let rendu = try BauxSimules().terminer(bail: 5, le: "2099-01-31")
+        let rendu = try BauxSimules().terminer(bail: 5, le: "2099-01-31", aujourdhui: jour)
         #expect(rendu.termine && !rendu.sortieAVenir())
     }
 
@@ -192,7 +207,7 @@ private func objet(_ corps: Data?) throws -> [String: Any] {
     }
 
     @Test func unBailInconnuSeDitIntrouvable() {
-        #expect(throws: ErreurService.self) { try BauxSimules().terminer(bail: 999, le: nil) }
+        #expect(throws: ErreurService.self) { try BauxSimules().terminer(bail: 999, le: nil, aujourdhui: jour) }
     }
 }
 

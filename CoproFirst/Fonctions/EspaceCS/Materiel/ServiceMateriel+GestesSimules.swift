@@ -15,6 +15,7 @@ extension ServiceSimule {
     private func faire(_ geste: GesteObjet, dans installation: Installation) async throws -> ObjetCommun {
         try await Task.sleep(for: .milliseconds(300))
         let moi = Self.lecteur
+        let instant = maintenant
         switch geste {
         case .prendre(let objet, let de):
             return try sortir(objet, de: de, vers: moi, retour: nil)
@@ -25,7 +26,7 @@ extension ServiceSimule {
         case .rendre(let sortie):
             return try changer(try objet(de: sortie)) { fiche, revenus in
                 var rendue = try fiche.retirer(sortie)
-                rendue.renduLe = .now
+                rendue.renduLe = instant
                 rendue.renduParNom = moi.nom
                 revenus.insert(rendue, at: 0)
                 fiche.derniere = rendue
@@ -40,7 +41,7 @@ extension ServiceSimule {
             }
         case .vu(let objet):
             return try changer(objet) { fiche, _ in
-                fiche.vuLe = .now
+                fiche.vuLe = instant
                 fiche.vuParNom = moi.nom
             }
         case .perdre(let objet, let sortie):
@@ -54,10 +55,11 @@ extension ServiceSimule {
 
     /// Un exemplaire perdu : celui qu'on avait en main (`sortie`), sinon un de ceux à leur place.
     private func perdre(_ objet: Int, sortie: Int?) throws -> ObjetCommun {
-        try changer(objet) { fiche, revenus in
+        let instant = maintenant
+        return try changer(objet) { fiche, revenus in
             if let sortie {
                 var perdue = try fiche.retirer(sortie)
-                perdue.renduLe = .now
+                perdue.renduLe = instant
                 perdue.renduParNom = Self.lecteur.nom
                 perdue.perdu = true
                 revenus.insert(perdue, at: 0)
@@ -76,10 +78,11 @@ extension ServiceSimule {
             magasin.derniereSortie += 1
             return magasin.derniereSortie
         }
+        let instant = maintenant
         return try changer(objet) { fiche, revenus in
             if let de {
                 var passee = try fiche.retirer(de)
-                passee.renduLe = .now
+                passee.renduLe = instant
                 passee.renduParNom = Self.lecteur.nom
                 revenus.insert(passee, at: 0)
             } else if fiche.disponibles == 0 {
@@ -87,10 +90,10 @@ extension ServiceSimule {
             }
             var sortie = detenteur
             sortie.id = numero
-            sortie.prisLe = .now
+            sortie.prisLe = instant
             sortie.saisiParNom = Self.lecteur.nom
             // Sans rien dire, le retour sous sept jours (`RETOUR_PAR_DEFAUT_JOURS`).
-            sortie.retourPrevu = retour.map(\.jour) ?? FormatsDuSite.jourISO(RetourPropose.jour())
+            sortie.retourPrevu = retour.map(\.jour) ?? FormatsDuSite.jourISO(RetourPropose.jour(depuis: instant))
             fiche.sorties.append(sortie)
         }
     }

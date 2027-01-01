@@ -54,7 +54,11 @@ Les règles qu'elle énonce et que rien ne tenait (audit du 23/11/2026) :
 - **années** (#941) : le faux serveur et ses réponses simulées ne calculent aucune année — celle
   d'un exercice vient des réponses simulées, l'instant d'un geste de l'horloge du service simulé
   (`ServiceSimule.maintenant`). Un avis rangé dans « l'année du jour » ouvrait un exercice vide dès
-  le 01/01/2027, et l'essai qui le comptait est tombé au changement d'année.
+  le 01/01/2027, et l'essai qui le comptait est tombé au changement d'année ;
+- **jours** (#942) : le faux serveur ne compare rien au jour du POSTE (`< Date.now`,
+  `> FormatsDuSite.jourISO(.now)`) — le jour se lit à l'horloge du service simulé, ou se reçoit de
+  qui l'appelle. Une fiche simulée datée une fois pour toutes devenait « à vérifier » un an après,
+  sans changement de code.
 
 Une divergence légitime se déclare dans `EXCEPTIONS` : le fichier, la règle, le NOMBRE de lignes
 qu'elle couvre et sa raison. Une ligne de plus est refusée ; une de moins aussi — l'exception
@@ -145,10 +149,17 @@ REGLES: dict[str, tuple[re.Pattern[str], str, str]] = {
         "CoproFirst/Commun/Texte/",
         "l'année d'un exercice se lit des réponses simulées (FixturesNotations.exerciceCourant), jamais de l'horloge",
     ),
+    "jours": (
+        re.compile(r"(?:(?<!-)[<>]=?|\.\.[.<])\s*(?:FormatsDuSite\.jourISO\()?(?:Date)?\.now\b"),
+        "CoproFirst/Commun/Texte/",
+        "le jour du faux serveur se lit à son horloge (ServiceSimule.maintenant) ou se reçoit de qui appelle",
+    ),
 }
 
-#: Une règle qui ne vaut que pour les fichiers du faux serveur et de ses réponses simulées (#941).
-FICHIERS = {"annees": re.compile(r"/(?:[^/]*Simule[^/]*|Fixtures[^/]*|Magasin[^/]*)\.swift$")}
+#: Les fichiers du faux serveur et de ses réponses simulées.
+FAUX_SERVEUR = re.compile(r"/(?:[^/]*Simule[^/]*|Fixtures[^/]*|Magasin[^/]*)\.swift$")
+#: Une règle qui ne vaut que pour eux (#941, #942).
+FICHIERS = {"annees": FAUX_SERVEUR, "jours": FAUX_SERVEUR}
 
 #: Une règle qui ne vaut que pour une cible : l'Apple TV a sa surface, `surfaceDeTuile` (#605), et
 #: aucun clavier posé sur ses pages (#883).
@@ -209,6 +220,10 @@ EXCEPTIONS: dict[tuple[str, str], tuple[int, str]] = {
     ("CoproFirst/Session/ServiceAPI+Detail.swift", "lectures"): (
         1, "les photos et pièces jointes de `/uploads/`, servies hors du contrat, derrière la "
            "session (forward_auth)"),
+    ("CoproFirst/Commun/Detail/Affaire/ServiceGestesAffaire+Simule.swift", "jours"): (
+        2, "la date de fin et la reprise d'un stand-by, refusées hors bornes : les dossiers simulés se "
+           "datent du jour (`Apercu`), aucun essai n'y pose une date fixe — à passer à l'horloge du "
+           "service quand ce fichier se touche (01/01/2027, #942)"),
     ("CoproFirst/Commun/Composants/BoutonsFeuille.swift", "barre-de-feuille"): (
         2, "les deux boutons eux-mêmes : la feuille qui les emploie tient sa barre (29/12/2026, #884)"),
     ("CoproFirst/Fonctions/Notifications/NotificationsView.swift", "barre-de-feuille"): (
@@ -364,6 +379,14 @@ def autotest() -> bool:
         ("CoproFirst/P/ServiceSimule+AvisPrestataire.swift", "let courante = try annee ?? FixturesNotations.exerciceCourant()"): set(),
         ("CoproFirst/P/ServiceSimule+AvisPrestataire.swift", "guard let (lu, annee) = simules.retirer(avis, de: p) else {"): set(),
         ("CoproFirst/P/RecapitulatifAvis.swift", "let a = FormatsDuSite.annee(d)"): set(),
+        # La tournée jugée au jour du poste, qui dérivait un an après la date de la fiche (#942).
+        ("CoproFirst/M/ServiceM+Simule.swift", "aVerifier = (vuLe ?? creeLe) < Date.now.addingTimeInterval(-an)"): {"jours"},
+        ("CoproFirst/B/FixturesB.swift", "let attend = garde && sortie > FormatsDuSite.jourISO(.now)"): {"jours"},
+        ("CoproFirst/B/FixturesB.swift", "guard (ouverture...FormatsDuSite.jourISO(.now)).contains(jour) else {"): {"jours"},
+        ("CoproFirst/M/ServiceM+Simule.swift", "aVerifier = (vuLe ?? creeLe) < instant.addingTimeInterval(-an)"): set(),
+        ("CoproFirst/M/ServiceM+Simule.swift", "init(horloge: @escaping @Sendable () -> Date = { .now }) {"): set(),
+        ("CoproFirst/M/ServiceM+Simule.swift", "note: saisie.notePropre, creeLe: .now)"): set(),
+        ("CoproFirst/M/ReglesM.swift", "let enRetard = retour < FormatsDuSite.jourISO(.now)"): set(),
         ("CoproFirst/V.swift", "    // Text(n, format: .number) en commentaire"): set(),
         ("CoproFirst/M/Genere/T.swift", "Text(n, format: .number)"): set(),
     }
@@ -393,7 +416,7 @@ def main() -> int:
         print(ligne)
     if refus:
         return 1
-    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, barres de feuille, repères de pastille, dépliages et leurs états par leur point commun, aucune année calculée par le faux serveur ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
+    print(f"✅ formats, fuseau, mesures, lectures, contacts, chemins, adresses, surfaces, feuilles, barres, fonds, barres de feuille, repères de pastille, dépliages et leurs états par leur point commun, aucune année calculée ni jour du poste comparé par le faux serveur ({lus} fichiers, {len(EXCEPTIONS)} exceptions)")
     return 0
 
 

@@ -178,7 +178,11 @@ extension, dans ce même dossier — modèle d'exemple : `Fonctions/Affaires/Don
   service (`ServiceSimule.maintenant`, qu'un essai pose loin par `ServiceSimule(delai:horloge:)`) —
   un avis rangé dans « l'année du jour » ouvrait un exercice vide dès le 01/01/2027. La règle
   « années » de `scripts/verifier-ecritures-vues.py` refuse une année calculée dans un fichier du
-  faux serveur ou de ses réponses.
+  faux serveur ou de ses réponses. **Ni ne compare rien au jour du poste** (#942) : la tournée du
+  matériel (un an sans « Vu ») se juge à cette horloge, un magasin hors du service (`BauxSimules`)
+  reçoit le jour de qui l'appelle (`aujourdhui:`) — une fiche simulée datée une fois pour toutes
+  devenait « à vérifier » un an après. Règle « jours » du même juge ; un essai qui joue un geste
+  sur une date simulée pose l'horloge (`HorlogeDuFauxServeurTests`).
 - **Une route que le contrat ne type pas** (sans `response_model`) : le service la relit par
   `Relecture.lire(_:depuis:)` — chaque usage est un ticket coprofirst —, et sa réponse
   simulée se déclare par sa ROUTE, `ReponseNonTypee(nom:route:json:)`, lue par le même
