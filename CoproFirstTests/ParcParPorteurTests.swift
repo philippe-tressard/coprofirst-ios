@@ -44,10 +44,11 @@ private let parc = [
         #expect(GroupeDuParc.par(parc).map(\.titre)
             == ["Basile FICTIF", "Alix EXEMPLE", TextesBadgesCS.porteurNonRenseigne, "En stock"])
         #expect(Langue.texte("Porteur non renseigné", dans: .en) == "Holder not recorded")
+        #expect(GroupeDuParc.par(parc).map(\.nomme) == [true, true, false, true], "son tiret ne se redit pas dessous")
     }
 
-    /// Le nom AFFICHÉ fait le groupe : deux homonymes partagent une ligne (limite acceptée), un couple et l'un
-    /// des deux seul sont deux porteurs.
+    /// Sans clé servie (serveur d'avant le contrat 4.55.0), le nom AFFICHÉ fait le groupe : deux homonymes
+    /// partagent une ligne, un couple et l'un des deux seul sont deux porteurs. Avec la clé : `ParcParCleTests`.
     @Test func leNomAfficheFaitLeGroupe() {
         let groupes = GroupeDuParc.par([
             acces(.vigik, 1, "Alix EXEMPLE", rang: 1, porteur: 12),
@@ -67,7 +68,11 @@ private let parc = [
 }
 
 @Suite struct PliDuParcTests {
-    private func ouvert(_ pli: PliDuParc) -> String? { pli.ouvert(pli.groupes(parc)) }
+    /// Le NOM du porteur ouvert : la clé qui l'ouvre est interne (#937).
+    private func ouvert(_ pli: PliDuParc) -> String? {
+        let groupes = pli.groupes(parc)
+        return pli.ouvert(groupes).flatMap { cle in groupes.first { $0.cle == cle }?.nom }
+    }
 
     private func toucher(_ nom: String, _ pli: inout PliDuParc) throws {
         let groupes = pli.groupes(parc)
@@ -118,6 +123,16 @@ private let parc = [
         #expect(ouvert(pli) == nil)
         pli.type = nil
         #expect(ouvert(pli) == "Basile FICTIF")
+    }
+
+    /// Ce que la ligne DIT se cherche : le porteur que personne ne connaît répond à ses mots, pas au tiret servi.
+    @Test func lePorteurNonRenseigneSeChercheSousSonNom() {
+        var pli = PliDuParc()
+        pli.recherche = "non renseigné"
+        #expect(pli.groupes(parc).map(\.nom) == ["—"])
+        #expect(ouvert(pli) == "—", "seul à répondre : ouvert")
+        pli.recherche = "renseigné t-0005"
+        #expect(pli.groupes(parc).flatMap(\.acces).map(\.id) == ["telecommande-5"])
     }
 
     @Test func rienNeRepondRienNeSOuvre() {

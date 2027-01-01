@@ -27,8 +27,9 @@ INSTALLATIONS = ("demo.coprofirst.fr", "5hostachy.fr")
 
 VERSION = "v4.82.4"
 RAISON = (
-    "contrat 4.49.0 : demo.coprofirst.fr sert le 4.49.0 et 5hostachy.fr le 4.56.0, mesuré le 01/01/2027 "
-    "(`version_contrat` de GET /config, #83). v4.82.4 est la release la plus récente à ce contrat (#897)"
+    "contrat 4.49.0, celui que servait demo.coprofirst.fr à la montée (#897) ; depuis le 01/01/2027, elle et "
+    "5hostachy.fr servent le 4.56.0 (`version_contrat` de GET /config, #83 ; montée suivante : #946). "
+    "v4.82.4 est la release la plus récente au contrat 4.49.0"
 )
 
 #: Les routes DÉPRÉCIÉES que l'app n'appelle pas : le client généré ne les compile pas (#727). coprofirst lit ce

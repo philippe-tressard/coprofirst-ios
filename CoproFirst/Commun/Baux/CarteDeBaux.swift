@@ -26,7 +26,7 @@ struct PersonneDuBail: Hashable, Sendable {
 
 /// Une personne et ses baux : son nom et le statut du premier bail, ses coordonnées, puis un rendu par bail.
 /// Écrite une fois pour « Gestion locative », les baux du conseil, « Mes lots » du bailleur (#605) et ceux du
-/// locataire, par propriétaire (#767), qui groupent par `GroupesDeBaux`.
+/// locataire, par propriétaire (#767), qui groupent par `GroupeParCle`.
 ///
 /// Les rendus divergent, et c'est déclaré (`standards/11` §14) : la liste des baux (conseil et bailleur) plie
 /// chaque personne (`pli`, coprofirst#4364), « Mes lots » du locataire reste ouvert. `Rendu.location` montre
@@ -103,36 +103,20 @@ struct CarteDeBaux<Un: Identifiable, Detail: View>: View {
 extension CarteDeBaux where Un == Bail {
     /// La carte d'un locataire, et le geste qui l'accueille au premier de ses baux.
     init(
-        locataire groupe: GroupesDeBaux.Groupe<Bail>, rendu: Rendu, accueillir: (() -> Void)? = nil,
+        locataire groupe: GroupeParCle<Bail>, rendu: Rendu, accueillir: (() -> Void)? = nil,
         pli: Pliage? = nil, @ViewBuilder detail: @escaping (Bail) -> Detail
     ) {
-        let premier = groupe.baux[0]
+        let premier = groupe.elements[0]
         self.init(
-            personne: PersonneDuBail(locataire: premier), statut: premier.statut, baux: groupe.baux, rendu: rendu,
+            personne: PersonneDuBail(locataire: premier), statut: premier.statut, baux: groupe.elements, rendu: rendu,
             accueillir: accueillir, identifiantAccueil: "bail.bienvenue.\(premier.id)", pli: pli, detail: detail)
     }
 }
 
 /// Le regroupement des baux par personne, comme le site le fait (`parCle`) : un bloc par personne, ses lots
-/// dedans, dans l'ordre servi.
+/// dedans, dans l'ordre servi. Le rangement lui-même : `GroupeParCle`.
 enum GroupesDeBaux {
-    struct Groupe<Un: Hashable>: Hashable {
-        let cle: String
-        var baux: [Un]
+    static func parLocataire(_ baux: [Bail]) -> [GroupeParCle<Bail>] {
+        GroupeParCle.ranger(baux, cle: \.cleLocataire)
     }
-
-    static func par<Un: Hashable>(_ baux: [Un], cle: (Un) -> String) -> [Groupe<Un>] {
-        var groupes: [Groupe<Un>] = []
-        for bail in baux {
-            let sienne = cle(bail)
-            if let i = groupes.firstIndex(where: { $0.cle == sienne }) {
-                groupes[i].baux.append(bail)
-            } else {
-                groupes.append(Groupe(cle: sienne, baux: [bail]))
-            }
-        }
-        return groupes
-    }
-
-    static func parLocataire(_ baux: [Bail]) -> [Groupe<Bail>] { par(baux, cle: \.cleLocataire) }
 }

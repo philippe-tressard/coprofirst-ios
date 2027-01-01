@@ -97,13 +97,14 @@ extension AccesDuParc {
 
     /// Une liste servie, par le type généré — le MÊME branchement pour le service réel et
     /// l'API simulée. `corps` : la liste telle que servie, où se relit la personne extérieure
-    /// (contrat 3.18.0, #720) ; au plancher, aucune mention.
+    /// (contrat 3.18.0, #720) et la clé du porteur (contrat 4.55.0, #937) ; au plancher, ni mention ni clé.
     static func lus(_ type: TypeAcces, _ generes: [Components.Schemas.AccesAdminOut], corps: Data?) -> [AccesDuParc] {
         let servis = AccesServisAuDessus(corps: corps)
         return generes.map { lu in
             var acces = AccesDuParc(type, lu)
             acces.personneExterieure = servis.personne(lu.id)
             acces.locataireNom = servis.locataireNom(lu.id)
+            acces.porteurCle = servis.porteurCle(lu.id)
             return acces
         }
     }

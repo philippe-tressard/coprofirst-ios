@@ -96,13 +96,13 @@ struct LotsDuLocataire: View {
     /// La carte des baux du conseil et du bailleur, vue de l'autre côté : un propriétaire, et les lots qu'il loue
     /// à ce compte.
     private func cartes(_ locations: [Location]) -> some View {
-        ForEach(GroupesDeBaux.par(locations, cle: \.cleProprietaire), id: \.cle) { groupe in
-            let premier = groupe.baux[0]
+        ForEach(GroupeParCle.ranger(locations, cle: \.cleProprietaire), id: \.cle) { groupe in
+            let premier = groupe.elements[0]
             CarteDeBaux(
-                personne: premier.proprietaire, statut: premier.bail.statut, baux: groupe.baux, rendu: .location
+                personne: premier.proprietaire, statut: premier.bail.statut, baux: groupe.elements, rendu: .location
             ) { location in
                 BlocDeBail(
-                    bail: location.bail, lot: location.lot, plusieurs: groupe.baux.count > 1,
+                    bail: location.bail, lot: location.lot, plusieurs: groupe.elements.count > 1,
                     historique: historiques, badges: location.badges, retours: retours
                 ) {
                     CaracteristiquesDuLot(lot: location.lot)

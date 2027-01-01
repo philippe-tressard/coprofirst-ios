@@ -87,9 +87,9 @@ private typealias Fixtures = FixturesHistoriqueDuBail
             Issue.record("locations non lues : \(etat.locations)")
             return
         }
-        let groupes = GroupesDeBaux.par(lues.filter(\.bail.enCours), cle: \.cleProprietaire)
-        #expect(groupes.map { $0.baux.map(\.id) } == [[3, 7], [8]])
-        #expect(groupes.map(\.baux[0].proprietaire.nom) == ["Sacha EXEMPLE", "Propriétaire sans compte"])
+        let groupes = GroupeParCle.ranger(lues.filter(\.bail.enCours), cle: \.cleProprietaire)
+        #expect(groupes.map { $0.elements.map(\.id) } == [[3, 7], [8]])
+        #expect(groupes.map(\.elements[0].proprietaire.nom) == ["Sacha EXEMPLE", "Propriétaire sans compte"])
         #expect(lues.filter(\.bail.termine).map(\.id) == [2])
         #expect(!serveur.routes.contains("GET /bailleur/mon-bail"), "toutes ses locations, jamais le bail unique")
         #expect(serveur.routes.allSatisfy { $0.hasPrefix("GET ") }, "le locataire ne fait que lire")

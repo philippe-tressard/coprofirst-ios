@@ -298,23 +298,23 @@ jobs:
       # classe neuve y tombe d'office, aucune n'est oubliée. Les classes de l'iPad seul
       # (BarreLaterale, ListeEtFiche, Carnet) restent au dernier lot, où l'iPhone les saute :
       # elles se jouent dans l'échantillon iPad (job echantillons), que verifier-ci.py tient (#350).
-      # Douze lots depuis #918 (huit avant, PR 833), répartis le 31/12/2026 sur la MÉDIANE de chaque essai dans
-      # 95 journaux de lots (11 exécutions, 52451275473 à 52844863732) : 362 min d'essais, 29 à 31 par lot nommé,
-      # 24 au dernier, qui garde de la place aux classes neuves. Douze, et pas neuf : le seuil ci-dessous en
+      # Douze lots depuis #918 (huit avant, PR 833), répartis le 01/01/2027 sur la MÉDIANE de chaque essai dans
+      # 96 journaux de lots (8 exécutions, 52922801390 à 53116232319) : 369 min d'essais, 32 à 36 par lot nommé,
+      # 26 au dernier, qui garde de la place aux classes neuves (53 avant, et coupé : PR 947). Douze, et pas neuf : le seuil ci-dessous en
       # demande onze au moins ; et douze lots, les deux échantillons iPad et les unitaires font 15 jobs, trois
       # vagues pleines des 5 machines macOS — un 13e lot en ouvrirait une quatrième. L'équilibre se juge
       # chaque jour (scripts/equilibre_lots.py). Avant : git log -L. Un lot ajouté = une entrée de matrice et un LOT_ (#243).
       LOT_1: AccesUITests SuitesUITests ResidenceUITests
-      LOT_2: PlanLotsUITests ConnexionUITests EcheanceUITests LogoResidenceUITests
-      LOT_3: AdminUITests ModerationUITests LangueUITests NatureUITests
+      LOT_2: PlanLotsUITests ConnexionUITests EcheanceUITests LogoResidenceUITests LigneAuBordUITests
+      LOT_3: AdminUITests ModerationUITests LangueUITests NatureUITests TelevisionsUITests
       LOT_4: BauxCSUITests ProfilPhotoUITests AProposUITests LiensUITests VitrineUITests
-      LOT_5: FichesCSUITests AccordMesureUITests TelevisionsUITests ReclassementUITests RetourUITests
-      LOT_6: SuppressionCompteUITests AffairesUITests AvisReglementUITests HorsLigneUITests ConnexionParNavigateurUITests
-      LOT_7: EspaceCSUITests HistoriqueUITests GrandTexteUITests ConfirmationHoteUITests PiecesJointesUITests
-      LOT_8: CommunauteUITests CadreAOngletsUITests ApercusSaisieUITests ParcoursUITests
+      LOT_5: FichesCSUITests AccordMesureUITests SuppressionCompteUITests RetourUITests
+      LOT_6: MaterielUITests AffairesUITests AvisReglementUITests HorsLigneUITests ConnexionParNavigateurUITests ParcoursUITests
+      LOT_7: EspaceCSUITests HistoriqueUITests GrandTexteUITests ConfirmationHoteUITests PiecesJointesUITests MoyensDEntreeUITests
+      LOT_8: CommunauteUITests CadreAOngletsUITests ApercusSaisieUITests StandByUITests
       LOT_9: SaisieAffaireUITests CartesDuFilUITests RetourDeLotUITests MessagesAffaireUITests InstallationSuspendueUITests
       LOT_10: PrestatairesUITests PrestatairesAffaireUITests RefusVisibleUITests ClocheUITests
-      LOT_11: BauxSectionsUITests SondageUITests DelegationsCSUITests PushUITests ProtectionUITests
+      LOT_11: BauxSectionsUITests SondageUITests DelegationsCSUITests PushUITests ProtectionUITests ReclassementUITests
       # Minutes de l'étape de tests : sous le plafond du job (70), pour qu'un lot qui grossit
       # échoue EN LE NOMMANT au lieu d'être coupé sans bilan (#243). Depuis #413, l'étape ne
       # construit plus rien : les essais, plus la mise en route (simulateur, app et runner installés,

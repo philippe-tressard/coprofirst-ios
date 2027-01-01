@@ -76,7 +76,7 @@ struct ListeDesBaux: View {
             .padding(.top, 4)
         }
         .onChange(of: archives) { pli.autreListe() }
-        .onChange(of: trouves.flatMap { $0.baux.map(\.id) }) { _, affiches in pli.garder(affiches) }
+        .onChange(of: trouves.flatMap { $0.elements.map(\.id) }) { _, affiches in pli.garder(affiches) }
     }
 
     private func rien(chercheEnVain: Bool) -> String {
@@ -88,33 +88,30 @@ struct ListeDesBaux: View {
     private func section(_ groupe: BauxEnListe.Groupe, ouverte: Bool, parmi trouves: [BauxEnListe.Groupe])
         -> some View {
         // Un bailleur par lot seulement s'ils diffèrent : sinon la section l'a déjà dit.
-        let parLot = vuParLeConseil && BauxEnListe.bailleurs(groupe.baux).count > 1
+        let parLot = vuParLeConseil && BauxEnListe.bailleurs(groupe.elements).count > 1
         let precision = [
-            vuParLeConseil ? BauxEnListe.phraseBailleur(groupe.baux) : nil,
-            groupe.baux.count > 1 ? TextesBauxEnListe.lots(groupe.baux.count) : nil,
+            vuParLeConseil ? BauxEnListe.phraseBailleur(groupe.elements) : nil,
+            groupe.elements.count > 1 ? TextesBauxEnListe.lots(groupe.elements.count) : nil,
         ]
         .compactMap(\.self).joined(separator: Separateur.point)
-        let personne = Pliage(
-            ouvert: ouverte, precision: precision.nulSiVide, identifiant: "acces.location.personne.\(groupe.baux[0].id)"
-        ) {
-            basculer(versLe: ouverte ? nil : "acces.location.personne.\(groupe.baux[0].id)") {
-                pli.basculer(groupe, parmi: trouves)
-            }
+        let repere = "acces.location.personne.\(groupe.elements[0].id)"
+        let personne = Pliage(ouvert: ouverte, precision: precision.nulSiVide, identifiant: repere) {
+            basculer(versLe: ouverte ? nil : repere) { pli.basculer(groupe, parmi: trouves) }
         }
         return CarteDeBaux(
-            locataire: groupe, rendu: .location, accueillir: accueil(groupe.baux[0]), pli: personne
+            locataire: groupe, rendu: .location, accueillir: accueil(groupe.elements[0]), pli: personne
         ) { bail in
-            let ouvert = pli.lotOuvert(groupe.baux) == bail.id
+            let ouvert = pli.lotOuvert(groupe.elements) == bail.id
             let lot = Pliage(
                 ouvert: ouvert, precision: parLot ? BauxEnListe.phraseBailleur([bail]) : nil,
                 identifiant: "acces.location.lot.\(bail.id)"
             ) {
                 basculer(versLe: ouvert ? nil : "acces.location.lot.\(bail.id)") {
-                    pli.basculerLot(bail.id, parmi: groupe.baux)
+                    pli.basculerLot(bail.id, parmi: groupe.elements)
                 }
             }
             BlocDeBail(
-                bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.baux.count > 1,
+                bail: bail, lot: lots.first { $0.id == bail.lotId }, plusieurs: groupe.elements.count > 1,
                 gestes: gestes, historique: historique, badges: badges?.badges.etat.acces(bail.id),
                 confies: badges, retours: retours, annulation: annulation, pli: lot
             ) {
