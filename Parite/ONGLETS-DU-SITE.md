@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 # Les onglets du site
 
 GÉNÉRÉ par scripts/generer.py — NE PAS MODIFIER À LA MAIN.
-Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), `front/src/lib/pages.ts#PAGES (de v4.79.0, au-dessus du plancher)` (tables-clients.json).
+Source : philippe-tressard/coprofirst v4.82.4 (commit 272592d2724c1f37bb50fbfcb8b7cffdd488d48a), `front/src/lib/pages.ts#PAGES` (tables-clients.json).
 
 Chaque ligne doit être classée dans [PARITE.md](PARITE.md) — `scripts/verifier-parite.py` refuse sinon. « — » : une page sans onglets.
 
@@ -34,15 +34,15 @@ Chaque ligne doit être classée dans [PARITE.md](PARITE.md) — `scripts/verifi
 | `communaute` | `avis` | Avis |
 | `faq` | — | FAQ |
 | `espace-cs` | `validations` | Comptes & accès |
+| `espace-cs` | `courriels` | Courriels dossiers |
+| `espace-cs` | `fiches` | Fiches |
+| `espace-cs` | `baux` | Baux |
+| `espace-cs` | `plan-lots` | Plan des lots |
 | `espace-cs` | `badges` | Badges & télécommandes |
 | `espace-cs` | `materiel` | Matériel & clés |
 | `espace-cs` | `reporting` | Reporting |
 | `espace-cs` | `annonces-hall` | Annonces Hall |
 | `espace-cs` | `annuaire` | Annuaire CS & Syndic |
-| `espace-cs` | `courriels` | Courriels dossiers |
-| `espace-cs` | `fiches` | Fiches |
-| `espace-cs` | `baux` | Baux |
-| `espace-cs` | `plan-lots` | Plan des lots |
 | `admin` | `a_traiter` | À traiter |
 | `admin` | `utilisateurs` | Utilisateurs |
 | `admin` | `audit_lots` | Audit lots |
@@ -52,6 +52,7 @@ Chaque ligne doit être classée dans [PARITE.md](PARITE.md) — `scripts/verifi
 | `admin` | `perimetres` | Périmètres |
 | `admin` | `equipements` | Équipements |
 | `admin` | `lots` | Lots |
+| `admin` | `badges` | Badges et télécommandes |
 | `admin` | `fonctionnement` | Fonctionnement |
 | `admin` | `legal` | Pages légales |
 | `admin` | `services` | Services |

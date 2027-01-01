@@ -55,8 +55,7 @@ struct RangeesPhoto: View {
     let lecture: LectureDePhoto
     let choisie: (Data) -> Void
     let illisible: () -> Void
-    /// `nil` : la résidence ne sait pas retirer une photo (`sert(.retraitPhoto)`).
-    let retirer: (() async -> Void)?
+    let retirer: () async -> Void
     @Environment(\.palette) private var palette
     @Environment(\.dynamicTypeSize) private var taille
     @ScaledMetric(relativeTo: .headline) private var coteSuivi: CGFloat = 64
@@ -92,7 +91,7 @@ struct RangeesPhoto: View {
         .disabled(retraitEnCours)
         .gesteEnLigne()
         .accessibilityIdentifier("profil.photo.choisir")
-        if compte.photo != nil, let retirer {
+        if compte.photo != nil {
             RangeeRetraitDePhoto(enCours: $retraitEnCours, retirer: retirer)
         }
     }

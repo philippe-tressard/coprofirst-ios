@@ -16,13 +16,11 @@ final class EspaceCSUITests: XCTestCase {
         let validations = app.elementAcces("onglet.validations")
         app.ouvrirDansPlus("Espace CS", jusqua: validations)
 
-        // Le cadre : les six onglets du site, dans son ordre.
+        // Le cadre : les onglets du site — « Matériel & clés » compris, que le plancher sert (#897).
         XCTAssertTrue(validations.apparait(), "la barre d'onglets")
-        for id in ["badges", "reporting", "annonces-hall", "annuaire", "courriels"] {
+        for id in ["badges", "materiel", "reporting", "annonces-hall", "annuaire", "courriels"] {
             XCTAssertTrue(app.elementAcces("onglet.\(id)").exists, "l'onglet \(id)")
         }
-        // Au contrat du plancher, le serveur ne sert pas « Matériel & clés » : l'onglet ne s'offre pas (#910).
-        XCTAssertFalse(app.elementAcces("onglet.materiel").exists, "une entrée que le serveur ne sert pas")
 
         // Comptes & accès : approuver un compte, en nouvel arrivant.
         let compte = app.elementAcces("cs.compte.501")
@@ -125,7 +123,7 @@ final class EspaceCSUITests: XCTestCase {
     /// (#892) L'accueil partage sur le groupe, case cochée d'avance, sur une résidence qui le sert.
     @MainActor
     func testLAccueilProposeLeGroupeCocheDAvance() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.44.0"])
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let nouvelArrivant = app.elementAcces("cs.validation.nouvel-arrivant")
         app.toucher(app.elementAcces("cs.compte.501.approuver"), jusqua: nouvelArrivant)
@@ -139,7 +137,7 @@ final class EspaceCSUITests: XCTestCase {
     /// (#887) Deux locataires sur un même lot : « Même foyer », puis le départ de l'un des deux.
     @MainActor
     func testLeConseilDitSiDeuxLocatairesSontDUnMemeFoyer() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.42.0"])
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let foyer = app.elementAcces("cs.locataires.compte:22.meme-foyer")
         XCTAssertTrue(app.amener(foyer, essais: 24), "le cas, sous les files")
@@ -155,7 +153,7 @@ final class EspaceCSUITests: XCTestCase {
     /// (#887) Le départ se dit avec sa date et les lots rendus.
     @MainActor
     func testLeConseilEnregistreLeDepartDUnDesDeuxLocataires() throws {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", "4.42.0"])
+        let app = LancementCaptures.lancer()
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let depart = app.elementAcces("cs.locataires.compte:22.depart")
         XCTAssertTrue(app.amener(depart, essais: 24))

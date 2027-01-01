@@ -11,7 +11,8 @@ import Testing
 // l'emprunteur. Les heures attendues sont ÉCRITES, depuis des instants UTC : un fuseau de travers se verrait.
 
 private let residence = Installation(
-    adresse: URL(string: "https://historique.test")!, nom: "Résidence", aUnLogo: false, versionContrat: "4.47.0")
+    adresse: URL(string: "https://historique.test")!, nom: "Résidence", aUnLogo: false,
+    versionContrat: VersionContrat.plancher.description)
 
 private func passages() throws -> [Int: String] {
     let lignes = try #require(try FixturesMateriel.lus().historiques[2])

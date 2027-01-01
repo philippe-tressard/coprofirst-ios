@@ -8,10 +8,10 @@ import Testing
 
 // Deux locataires sur un même lot, et qui s'est suivi sur chaque lot (coprofirst#4323, #887).
 
-private func residence(_ contrat: VersionContrat = .secondsLocataires) -> Installation {
+private func residence() -> Installation {
     Installation(
         adresse: URL(string: "https://locataires.test")!, nom: "Résidence", aUnLogo: false,
-        versionContrat: contrat.description)
+        versionContrat: VersionContrat.plancher.description)
 }
 
 private func corps(_ serveur: ServeurParMethode, _ route: String) throws -> [String: String] {
@@ -20,11 +20,6 @@ private func corps(_ serveur: ServeurParMethode, _ route: String) throws -> [Str
 }
 
 @Suite struct LocatairesDUnLotTests {
-    @Test func laPorteSOuvreALaVersionQuiSertLesRoutes() {
-        #expect(residence().sert(.secondsLocataires))
-        #expect(!residence(.plancher).sert(.secondsLocataires))
-    }
-
     @Test func leCompteAValiderFermeLesGestes() throws {
         let cas = try FixturesLocatairesDUnLot.secondsLus()
         #expect(cas.map(\.gestesOuverts) == [true, false, true])

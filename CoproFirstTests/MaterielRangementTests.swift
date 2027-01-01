@@ -9,7 +9,7 @@ import Testing
 
 // Espace CS › « Matériel & clés », le périmètre du rangement à côté du lieu exact (#934,
 // coprofirst#4435, contrat 4.56.0) : `rangement_lieu` et `rangement_perimetre` se relisent du corps
-// servi — `ObjetRead` est greffé à un contrat qui ne les a pas —, sur CHAQUE route qui rend une
+// servi — `ObjetRead`, au plancher, ne les a pas —, sur CHAQUE route qui rend une
 // fiche ; `rangement_perimetre` ne part qu'à une installation qui le lit.
 
 private func residence(contrat: String) -> Installation {

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 //
 // swift-format-ignore-file
-// Source : philippe-tressard/coprofirst v4.70.0 (commit 7819bb487e89d4947570fe8c4234dc23a1d8511a), front/src/lib/pages.ts#PAGES (de v4.79.0, au-dessus du plancher), front/src/lib/taches.ts#LIBELLE_TACHE, front/src/lib/taches.ts#STATUTS_TACHE, front/src/lib/roles.ts#ATTRIBUTS_ROLE, front/src/lib/roles.ts#ATTRIBUTS_STATUT (tables-clients.json).
+// Source : philippe-tressard/coprofirst v4.82.4 (commit 272592d2724c1f37bb50fbfcb8b7cffdd488d48a), front/src/lib/pages.ts#PAGES, front/src/lib/taches.ts#LIBELLE_TACHE, front/src/lib/taches.ts#STATUTS_TACHE, front/src/lib/roles.ts#ATTRIBUTS_ROLE, front/src/lib/roles.ts#ATTRIBUTS_STATUT (tables-clients.json).
 // swiftlint:disable line_length
 
 /// Ce que le site écrit du Paramétrage et que le contrat ne sert pas.
@@ -20,6 +20,7 @@ enum TablesAdmin {
             "perimetres": Langue.texte("L'arborescence des bâtiments et des espaces que l'on peut viser."),
             "equipements": Langue.texte("Ce sur quoi l’on intervient — ascenseur, chauffage, plomberie… : leur nom, leur icône, et les périmètres où ils se trouvent."),
             "lots": Langue.texte("Les lots selon le règlement — ce qui les dessert, leurs périmètres, et ce qui ne tombe pas juste."),
+            "badges": Langue.texte("Ce que le syndic facture pour un badge ou une télécommande, où ils se programment, et quand commander."),
             "fonctionnement": Langue.texte("Les délais d’archivage et de relance, le gestionnaire du site et les alertes qu’il reçoit."),
             "legal": Langue.texte("Les mentions légales et la politique de confidentialité."),
             "services": Langue.texte("Les services de la copropriété sur un seul écran : ce qui est activé, ce qu'on perd en le coupant, et le lien vers ses réglages."),
@@ -45,6 +46,7 @@ enum TablesAdmin {
         "perimetres": "/admin?onglet=perimetres",
         "equipements": "/admin?onglet=equipements",
         "lots": "/admin?onglet=lots",
+        "badges": "/admin?onglet=badges",
         "fonctionnement": "/admin?onglet=fonctionnement",
         "legal": "/admin?onglet=legal",
         "services": "/admin?onglet=services",

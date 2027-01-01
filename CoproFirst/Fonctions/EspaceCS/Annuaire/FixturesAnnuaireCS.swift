@@ -71,13 +71,13 @@ enum FixturesAnnuaireCS {
         SyndicCS(try Relecture.generee(Components.Schemas.InfoSyndicAdmin.self, json: syndic))
     }
 
-    /// Comme le serveur : le logement se lit au nom ; l'inscrit, au prénom ET au nom depuis la v4.80.0
-    /// (`parPrenom`, coprofirst#4368, #907) — sans prénom, ou à un autre prénom, aucun ; avant, au nom seul.
-    static func rapprochementLu(_ nom: String, prenom: String?, parPrenom: Bool) throws -> Rapprochement {
+    /// Comme le serveur : le logement se lit au nom ; l'inscrit, au prénom ET au nom (coprofirst#4368, #907) —
+    /// sans prénom, ou à un autre prénom, aucun.
+    static func rapprochementLu(_ nom: String, prenom: String?) throws -> Rapprochement {
         guard dit(nom, "Exemple") else { return Rapprochement() }
         var trouve = Rapprochement(
             try Relecture.generee(Components.Schemas.Rapprochement.self, json: rapprochementExemple))
-        if parPrenom && !dit(prenom ?? "", "Alix") { trouve.userId = nil }
+        if !dit(prenom ?? "", "Alix") { trouve.userId = nil }
         return trouve
     }
 

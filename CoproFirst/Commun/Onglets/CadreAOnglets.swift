@@ -23,7 +23,8 @@ struct PageAOnglets {
     /// Sous « Sur le site », les chemins d'ici vers un onglet que l'app porte.
     var chemins: [String: CheminVersUnOnglet] = [:]
     /// Les onglets servis AU-DESSUS du plancher, chacun derrière sa porte (#910) : une installation
-    /// qui ne la sert pas ne montre pas l'entrée — elle mènerait à une route qu'elle n'a pas.
+    /// qui ne la sert pas ne montre pas l'entrée — elle mènerait à une route qu'elle n'a pas. Une porte
+    /// s'en retire quand le plancher l'atteint (« Matériel & clés » à v4.82.4, #897).
     var portes: [String: VersionContrat] = [:]
 
     /// Ceux de `onglets` que cette installation sert : tous, moins ceux dont la porte est fermée.

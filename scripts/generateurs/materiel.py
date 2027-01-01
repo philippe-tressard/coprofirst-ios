@@ -8,23 +8,18 @@ pièce jointe de la release → `CoproFirst/Fonctions/EspaceCS/Materiel/Genere/L
 swift-openapi-generator ne rend d'un champ que son type : la borne se perd. Écrite à la main dans
 la feuille, elle aurait divergé le jour où le serveur la change (`standards/09` §8).
 
-Le schéma vit AU-DESSUS du plancher : il se lit à la release de sa porte
-(`contrat.AU_DESSUS_DU_PLANCHER`), comme le contrat du client le greffe ; une version qui le sert
-déjà (la concordance d'une montée) le lit chez elle.
+Le schéma est au plancher depuis v4.82.4 (#897) : il se lit à la version générée.
 """
 
 from __future__ import annotations
 
 import json
 
-from generateurs import contrat
 from generateurs._commun import FONCTIONS, ecrire_table
-from generateurs._source import Version
 
 SOURCES: list[str] = []
 PIECES_JOINTES = ["openapi.json"]
 
-PORTE = "materielEtCles"
 SCHEMA = "ObjetCree"
 #: Le champ du contrat → la borne lue, le nom généré, ce qu'elle dit.
 BORNES = (
@@ -55,17 +50,11 @@ def bornes(schema: dict) -> list[tuple[str, int, str]]:
 
 
 def publie(ctx) -> tuple[dict, str]:
-    """Le contrat qui déclare `SCHEMA`, et la version où il est lu."""
+    """Le contrat de la version générée, et son étiquette."""
     try:
-        schema = json.loads(ctx.version.piece_jointe("openapi.json"))
+        return json.loads(ctx.version.piece_jointe("openapi.json")), ctx.version.etiquette
     except ValueError as erreur:
         raise SystemExit(f"❌ openapi.json de {ctx.version.etiquette} illisible : {erreur}") from erreur
-    if SCHEMA in schema.get("components", {}).get("schemas", {}):
-        return schema, ctx.version.etiquette
-    declaree = contrat.AU_DESSUS_DU_PLANCHER.get(PORTE)
-    if declaree is None:
-        raise SystemExit(f"❌ {SCHEMA} absent de {ctx.version.etiquette}, et la porte {PORTE} n'est plus déclarée")
-    return json.loads(Version(declaree[0]).piece_jointe("openapi.json")), declaree[0]
 
 
 def autotest() -> None:
@@ -92,7 +81,7 @@ def generer(ctx) -> str:
     corps = "".join(f"    /// {quoi}.\n    static let {nom} = {valeur}\n" for nom, valeur, quoi in lues)
     ecrire_table(
         ctx, FONCTIONS / "EspaceCS" / "Materiel" / "Genere" / "LimitesMateriel.swift",
-        f"pièce jointe openapi.json de la release {etiquette} ({SCHEMA}, au-dessus du plancher : porte {PORTE})",
+        f"pièce jointe openapi.json de la release {etiquette} ({SCHEMA})",
         "LimitesMateriel",
         "Ce que le contrat borne d'une fiche de « Matériel & clés », et que le client généré n'expose pas (#910).",
         corps)

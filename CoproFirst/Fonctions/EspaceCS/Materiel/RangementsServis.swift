@@ -5,7 +5,7 @@ import Foundation
 
 /// Où une fiche se range, tel que SERVI au-dessus du plancher (contrat 4.56.0, coprofirst#4435, #934) :
 /// `rangement_lieu`, le périmètre du rangement en clair (« Bât. 2 › Caves », vide quand il n'est pas
-/// précisé), et `rangement_perimetre`, ses codes. `ObjetRead` est greffé à la v4.79.0, qui ne les a pas :
+/// précisé), et `rangement_perimetre`, ses codes. `ObjetRead`, au plancher, ne les a pas :
 /// le type généré les jette, ils se relisent du corps servi (`CorpsServi.garder`) — une liste de fiches,
 /// ou LA fiche que rend un ajout, une correction, un geste.
 ///

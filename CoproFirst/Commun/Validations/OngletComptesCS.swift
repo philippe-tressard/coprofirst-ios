@@ -102,8 +102,7 @@ extension OngletComptesCS {
                 let lotsDuNom = LotsDuNomDuCompte(
                     compte: compte.id, service: contexte.service, installation: contexte.installation)
                 ValidationCompteFeuille(
-                    compte: compte, arrivee: arrivee, lotsDuNom: lotsDuNom,
-                    auGroupeOffert: contexte.installation.sert(.accueilAuGroupe)
+                    compte: compte, arrivee: arrivee, lotsDuNom: lotsDuNom
                 ) { accueil, lotsDuNom, rattacher in
                     try await etat.valider(
                         compte, accueil: accueil, lotsDuNom: lotsDuNom, rattacher: rattacher, service,

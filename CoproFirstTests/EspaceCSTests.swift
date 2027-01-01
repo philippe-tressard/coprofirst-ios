@@ -51,10 +51,9 @@ private let toutes = PagesParDefaut.toutes
 
 @Test func lesOngletsSuiventLOrdreDuSite() {
     let ids = OngletsDuSite.ouverts(page: "espace-cs", droits: droits(["conseil_syndical"])).map(\.id)
-    // Tables lues au-dessus du plancher (#744) ; « materiel » ne s'offre qu'à qui le sert (#910,
-    // `MaterielEtClesTests`).
-    let attendus = ["validations", "badges", "materiel", "reporting", "annonces-hall", "annuaire", "courriels"]
-        + ["fiches", "baux", "plan-lots"]
+    // L'ordre du site au plancher v4.82.4 (#897) : les personnes d'abord, puis le matériel et le suivi.
+    let attendus = ["validations", "courriels", "fiches", "baux", "plan-lots"]
+        + ["badges", "materiel", "reporting", "annonces-hall", "annuaire"]
     #expect(ids == attendus)
 }
 
@@ -334,15 +333,15 @@ private let toutes = PagesParDefaut.toutes
     #expect(etat.syndic.valeur?.nomSyndic == "Cabinet Exemple Gestion", "ce que le serveur a retenu : le contrat")
 }
 
-/// Le nom saisi se rapproche d'un inscrit et d'un logement — le SERVEUR le dit (#55). Au plancher, par le nom
-/// seul ; par le prénom et le nom au contrat 4.48.0 : `RapprochementServiTests` (#907).
+/// Le nom saisi se rapproche d'un inscrit et d'un logement — le SERVEUR le dit (#55), par le prénom et le
+/// nom : `RapprochementServiTests` (#907).
 @Test func unNomSaisiSeRapprocheParLeServeur() async throws {
     let service = ServiceSimule(delai: .zero)
     let trouve = try await service.rapprochement(
-        nom: "Exemple", prenom: nil, localiser: true, dans: ServiceSimule.residence)
+        nom: "Exemple", prenom: "Alix", localiser: true, dans: ServiceSimule.residence)
     #expect(trouve == Rapprochement(userId: 7, batimentId: 1, batimentNom: "A", etage: 2, etageLibelle: "2ème étage"))
     let sansLogement = try await service.rapprochement(
-        nom: "Exemple", prenom: nil, localiser: false, dans: ServiceSimule.residence)
+        nom: "Exemple", prenom: "Alix", localiser: false, dans: ServiceSimule.residence)
     #expect(sansLogement == Rapprochement(userId: 7), "un interlocuteur du syndic n'a pas de logement")
     let inconnu = try await service.rapprochement(
         nom: "Inconnu",

@@ -58,8 +58,6 @@ struct OngletAnnuaireCS: OngletDePage {
     @ViewBuilder
     private func feuilleDe(_ quoi: FeuilleAnnuaireCS, _ service: any ServiceAnnuaireCS) -> some View {
         let installation = contexte.installation
-        // L'inscrit se relie par le prénom ET le nom là où la résidence le sert (#907) ; la règle est au serveur.
-        let parPrenom = installation.sert(.inscritParPrenom)
         let rapprocher: (RapprochementEnSaisie.Question) async throws -> Rapprochement = { question in
             try await service.rapprochement(
                 nom: question.nom, prenom: question.prenom, localiser: question.localiser, dans: installation)
@@ -76,7 +74,7 @@ struct OngletAnnuaireCS: OngletDePage {
             if let conseil = etat.conseil.valeur {
                 FeuilleMembreConseil(
                     membre: rang.map { conseil.membres[$0] } ?? MembreConseil(),
-                    saisie: .init(localiser: true, parPrenom: parPrenom), rapprocher: rapprocher,
+                    saisie: .init(localiser: true), rapprocher: rapprocher,
                     enregistrer: { membre in
                         var nouveau = conseil
                         if let rang { nouveau.membres[rang] = membre } else { nouveau.membres.append(membre) }
@@ -96,7 +94,7 @@ struct OngletAnnuaireCS: OngletDePage {
             if let syndic = etat.syndic.valeur {
                 FeuilleMembreSyndic(
                     membre: rang.map { syndic.membres[$0] } ?? MembreSyndic(),
-                    saisie: .init(localiser: false, parPrenom: parPrenom), rapprocher: rapprocher,
+                    saisie: .init(localiser: false), rapprocher: rapprocher,
                     enregistrer: { membre in
                         var nouveau = syndic
                         if let rang { nouveau.membres[rang] = membre } else { nouveau.membres.append(membre) }

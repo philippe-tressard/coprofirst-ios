@@ -90,9 +90,7 @@ struct OngletBauxCS: OngletDePage {
     }
 
     private func successifs(_ baux: [Bail]) -> LocatairesSuccessifs? {
-        guard contexte.installation.sert(.secondsLocataires),
-            let service = contexte.service as? any ServiceLocatairesDUnLot
-        else { return nil }
+        guard let service = contexte.service as? any ServiceLocatairesDUnLot else { return nil }
         return LocatairesSuccessifs(service: service, installation: contexte.installation, version: baux.map(\.id))
     }
 

@@ -24,7 +24,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
 
 @Suite struct RapprochementEnSaisieTests {
     @Test func leNomDemandeLInscritEtLeLogement() throws {
-        var saisie = Saisie(localiser: true, parPrenom: true)
+        var saisie = Saisie(localiser: true)
         var lien: Int?
         let question = try #require(saisie.frappe(.nom, prenom: " Alix ", nom: " Exemple ", lien: &lien))
         #expect(question.nom == "Exemple")
@@ -38,7 +38,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
 
     @Test func unLienTrouveALaFrappeSeRetireALaFrappeSuivante() throws {
         for champ in [ChampDuNom.prenom, .nom] {
-            var saisie = Saisie(localiser: false, parPrenom: true)
+            var saisie = Saisie(localiser: false)
             var lien: Int?
             let question = try #require(saisie.frappe(.nom, prenom: "Alix", nom: "Exemple", lien: &lien))
             _ = saisie.reponse(a: question, Rapprochement(userId: 7), lien: &lien)
@@ -49,7 +49,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
     }
 
     @Test func unLienEnregistreNeBougePas() throws {
-        var saisie = Saisie(localiser: true, parPrenom: true)
+        var saisie = Saisie(localiser: true)
         var lien: Int? = 7
         let question = try #require(saisie.frappe(.nom, prenom: "Alix", nom: "Fictif", lien: &lien))
         #expect(lien == 7, "la frappe ne le retire pas")
@@ -60,7 +60,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
     }
 
     @Test func seulDelierOteUnLienEnregistre() throws {
-        var saisie = Saisie(localiser: false, parPrenom: true)
+        var saisie = Saisie(localiser: false)
         var lien: Int? = 7
         saisie.delier(&lien)
         #expect(lien == nil)
@@ -74,7 +74,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
 
     /// La réponse à une question partie AVANT « Délier » ne relie pas : le lien ne revient pas sous le doigt.
     @Test func delierEcarteLaReponseEnRoute() throws {
-        var saisie = Saisie(localiser: true, parPrenom: true)
+        var saisie = Saisie(localiser: true)
         var lien: Int? = 7
         let question = try #require(saisie.frappe(.nom, prenom: "Alix", nom: "Exemple", lien: &lien))
         saisie.delier(&lien)
@@ -87,7 +87,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
 
     /// Un prénom corrigé cherche l'inscrit, sans relocaliser.
     @Test func lePrenomNeDemandePasLeLogement() throws {
-        var saisie = Saisie(localiser: true, parPrenom: true)
+        var saisie = Saisie(localiser: true)
         var lien: Int?
         let duNom = try #require(saisie.frappe(.nom, prenom: nil, nom: "Exemple", lien: &lien))
         #expect(duNom.prenom == nil, "un prénom vide ne part pas")
@@ -100,7 +100,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
 
     /// Le nom attend son logement : la question du prénom, partie avant la réponse, le demande à sa place.
     @Test func lePrenomDemandeLeLogementQueLeNomAttend() throws {
-        var saisie = Saisie(localiser: true, parPrenom: true)
+        var saisie = Saisie(localiser: true)
         var lien: Int?
         let duNom = try #require(saisie.frappe(.nom, prenom: nil, nom: "Exemple", lien: &lien))
         let duPrenom = try #require(saisie.frappe(.prenom, prenom: "A", nom: "Exemple", lien: &lien))
@@ -112,14 +112,14 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
     }
 
     @Test func leSyndicNeSeLogeJamais() throws {
-        var saisie = Saisie(localiser: false, parPrenom: true)
+        var saisie = Saisie(localiser: false)
         var lien: Int?
         let question = try #require(saisie.frappe(.nom, prenom: "Alix", nom: "Exemple", lien: &lien))
         #expect(!question.localiser)
     }
 
     @Test func unNomDeMoinsDeDeuxLettresNeDemandeRien() throws {
-        var saisie = Saisie(localiser: false, parPrenom: true)
+        var saisie = Saisie(localiser: false)
         var lien: Int?
         let question = try #require(saisie.frappe(.nom, prenom: "Alix", nom: "Ex", lien: &lien))
         _ = saisie.reponse(a: question, Rapprochement(userId: 7), lien: &lien)
@@ -128,27 +128,15 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
     }
 
     @Test func deuxFrappesQuiPosentLaMemeQuestionLaReposent() throws {
-        var saisie = Saisie(localiser: false, parPrenom: true)
+        var saisie = Saisie(localiser: false)
         var lien: Int?
         let une = try #require(saisie.frappe(.nom, prenom: "Alix", nom: "Exemple", lien: &lien))
         let deux = try #require(saisie.frappe(.nom, prenom: "Alix", nom: "Exemple ", lien: &lien))
         #expect(une != deux, "l'espace saisi a retiré le lien : la question repart")
     }
 
-    /// Une résidence sous la porte relie par le nom seul : le prénom n'y demande rien et n'y défait rien.
-    @Test func avantLaPorteLePrenomNeDemandeRien() throws {
-        var saisie = Saisie(localiser: false, parPrenom: false)
-        var lien: Int?
-        let question = try #require(saisie.frappe(.nom, prenom: "Alix", nom: "Exemple", lien: &lien))
-        _ = saisie.reponse(a: question, Rapprochement(userId: 7), lien: &lien)
-        #expect(saisie.frappe(.prenom, prenom: "Alex", nom: "Exemple", lien: &lien) == nil)
-        #expect(lien == 7, "le lien trouvé par le nom reste")
-        #expect(
-            !saisie.sansCorrespondance(prenom: "Alix", nom: "Exemple", lien: nil), "et l'écran n'exige pas de prénom")
-    }
-
     @Test func aucunInscritNeSeDitQuUneFoisLaReponseRecue() throws {
-        var saisie = Saisie(localiser: false, parPrenom: true)
+        var saisie = Saisie(localiser: false)
         var lien: Int?
         #expect(saisie.sansCorrespondance(prenom: "Basile", nom: "Fictif", lien: nil), "une fiche ouverte sans lien")
         #expect(!saisie.sansCorrespondance(prenom: " ", nom: "Fictif", lien: nil), "sans prénom, rien à dire")
@@ -163,7 +151,7 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
     /// Le réseau tombe : la saisie reprend la main et l'écran redit « aucun », au lieu de se taire jusqu'à la
     /// frappe suivante. Le logement reste à demander ; l'échec d'une question dépassée ne compte pas.
     @Test func unEchecRendLaMainALaSaisie() throws {
-        var saisie = Saisie(localiser: true, parPrenom: true)
+        var saisie = Saisie(localiser: true)
         var lien: Int?
         let premiere = try #require(saisie.frappe(.nom, prenom: "Basile", nom: "Fictif", lien: &lien))
         let derniere = try #require(saisie.frappe(.nom, prenom: "Basile", nom: "Exemple", lien: &lien))
@@ -230,10 +218,10 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
 }
 
 @Suite struct RapprochementServiTests {
-    /// L'API simulée répond comme le serveur de la v4.80.0 : l'inscrit par le prénom ET le nom, le logement par le nom.
+    /// L'API simulée répond comme le serveur : l'inscrit par le prénom ET le nom, le logement par le nom.
     @Test func lApiSimuleeRelieParLePrenomEtLeNom() async throws {
         let service = ServiceSimule(delai: .zero)
-        let ici = residence(.inscritParPrenom)
+        let ici = residence(.plancher)
         let alix = try await service.rapprochement(nom: "exemple", prenom: "alix", localiser: true, dans: ici)
         #expect(alix.userId == 7)
         #expect(alix.batimentNom == "A")
@@ -244,20 +232,15 @@ private let logement = Rapprochement(batimentId: 1, batimentNom: "A", etage: 2, 
         #expect(sansPrenom.userId == nil, "sans prénom, aucun lien")
     }
 
-    /// La requête RÉELLE : `prenom` part derrière sa porte, et pas vers une résidence au plancher.
-    @Test func lePrenomPartDerriereSaPorte() async throws {
+    /// La requête RÉELLE : `prenom` part avec le nom, à toute résidence — le plancher le lit (v4.82.4, #897).
+    @Test func lePrenomPartAvecLeNom() async throws {
         let route = "GET /admin/annuaire/rapprochement"
-        // 4.47.0 : le contrat de la v4.80.0, qui lit le prénom, ET de la v4.79.0, qui relierait au nom seul.
-        let dessous = VersionContrat(4, 47, 0)
-        #expect(VersionContrat.inscritParPrenom == VersionContrat(4, 48, 0))
-        for (contrat, attendu) in [(VersionContrat.inscritParPrenom, "Alix"), (dessous, nil), (.plancher, nil)] {
-            let serveur = ServeurParMethode([route: (.ok, FixturesAnnuaireCS.rapprochementExemple)])
-            let lu = try await ServiceAPI(transport: { _ in serveur })
-                .rapprochement(nom: "Exemple", prenom: "Alix", localiser: false, dans: residence(contrat))
-            #expect(lu.userId == 7)
-            #expect(serveur.parametres(de: route)["prenom"] == attendu)
-            #expect(serveur.parametres(de: route)["nom"] == "Exemple")
-            #expect(serveur.parametres(de: route)["localiser"] == "false")
-        }
+        let serveur = ServeurParMethode([route: (.ok, FixturesAnnuaireCS.rapprochementExemple)])
+        let lu = try await ServiceAPI(transport: { _ in serveur })
+            .rapprochement(nom: "Exemple", prenom: "Alix", localiser: false, dans: residence(.plancher))
+        #expect(lu.userId == 7)
+        #expect(serveur.parametres(de: route)["prenom"] == "Alix")
+        #expect(serveur.parametres(de: route)["nom"] == "Exemple")
+        #expect(serveur.parametres(de: route)["localiser"] == "false")
     }
 }

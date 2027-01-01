@@ -86,19 +86,17 @@ import Testing
             + #""consignes_transmises": true, "groupe": "\#(groupe)"}"#
     }
 
-    /// La case d'un compte validé ne part qu'à une résidence qui la sert, et son issue se relit du corps.
+    /// La case d'un compte validé part telle qu'elle est cochée, et son issue se lit de la réponse.
     @Test(arguments: [true, false])
-    func laCaseDeLAccueilNePartQuOuElleEstServie(coche: Bool) async throws {
+    func laCaseDeLAccueilPartTelleQuElleEstCochee(coche: Bool) async throws {
         let serveur = ServeurParMethode([Self.accueil: (.ok, rendu("programme"))])
         let service = ServiceAPI(transport: { _ in serveur })
         var demande = AccueilArrivant()
         demande.auGroupe = coche
-        for (contrat, attendu) in [(VersionContrat.plancher, Bool?.none), (.accueilAuGroupe, coche)] {
-            #expect(try await service.accueillir(502, demande, dans: residence(contrat)) == "programme")
-            let corps = try #require(serveur.corps(de: Self.accueil))
-            let lu = try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])
-            #expect(lu["partager_whatsapp"] as? Bool == attendu)
-        }
+        #expect(try await service.accueillir(502, demande, dans: residence()) == "programme")
+        let corps = try #require(serveur.corps(de: Self.accueil))
+        let lu = try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])
+        #expect(lu["partager_whatsapp"] as? Bool == coche)
     }
 
     /// Chaque issue a sa phrase, et seul `programme` se fête. Non demandé, ou une issue d'une version plus récente :
@@ -110,7 +108,7 @@ import Testing
         }
         let serveur = ServeurParMethode([Self.accueil: (.ok, rendu("issue_de_demain"))])
         let issue = try await ServiceAPI(transport: { _ in serveur })
-            .accueillir(502, AccueilArrivant(), dans: residence(.accueilAuGroupe))
+            .accueillir(502, AccueilArrivant(), dans: residence())
         #expect(issue == "issue_de_demain")
         #expect([issue, "non_demande", nil].allSatisfy { TextesAuGroupe.annonce($0) == nil })
     }
@@ -118,14 +116,12 @@ import Testing
     @MainActor
     @Test func lApprobationDitQueLeMessagePart() async throws {
         let service = ServiceSimule(delai: .zero)
-        for (contrat, dit) in [(VersionContrat.plancher, false), (.accueilAuGroupe, true)] {
-            let etat = EtatComptesCS()
-            await etat.charger(service, residence(contrat))
-            let compte = try #require(etat.comptes.first)
-            let annonce = try await etat.valider(compte, accueil: AccueilArrivant(), service, residence(contrat))
-            let phrase = try #require(TextesAuGroupe.annonce("programme")).texte
-            #expect(annonce?.texte.contains(phrase) == dit)
-        }
+        let etat = EtatComptesCS()
+        await etat.charger(service, residence())
+        let compte = try #require(etat.comptes.first)
+        let annonce = try await etat.valider(compte, accueil: AccueilArrivant(), service, residence())
+        let phrase = try #require(TextesAuGroupe.annonce("programme")).texte
+        #expect(annonce?.texte.contains(phrase) == true)
     }
 
     /// Accueillir par un bail ferme le geste sur TOUS ceux de la personne, sans toucher les autres.

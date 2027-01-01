@@ -66,7 +66,7 @@ protocol ServiceProfil: Sendable {
     func compte(_ installation: Installation) async throws -> Compte
     /// POST /uploads/avatar : la photo déjà préparée (`PhotoAEnvoyer`, #893).
     func changerPhoto(_ jpeg: Data, dans installation: Installation) async throws
-    /// DELETE /uploads/avatar, derrière `installation.sert(.retraitPhoto)` (coprofirst#4351).
+    /// DELETE /uploads/avatar (coprofirst#4351).
     func retirerPhoto(dans installation: Installation) async throws
     /// Une image à la place du sélecteur du système : l'API simulée seule en rend une.
     var photoDEssai: Data? { get }

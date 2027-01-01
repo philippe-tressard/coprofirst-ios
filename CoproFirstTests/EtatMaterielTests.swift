@@ -13,7 +13,8 @@ import Testing
 private func porte(_ service: any ServiceMateriel) -> (PorteMateriel, AvisDuGeste) {
     let avis = AvisDuGeste()
     let installation = Installation(
-        adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false, versionContrat: "4.47.0")
+        adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false,
+        versionContrat: VersionContrat.plancher.description)
     return (PorteMateriel(service: service, installation: installation, avis: avis), avis)
 }
 

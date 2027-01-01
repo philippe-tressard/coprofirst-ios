@@ -97,7 +97,8 @@ func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) async th
     // Ce qui PART le dit : le nom seul — une feuille qui ne règle pas le total d'un stock ne le réécrit pas.
     let serveur = ServeurParMethode(["PATCH /materiel/7": (.ok, stockServi(quantite: quantite))])
     let residence = Installation(
-        adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false, versionContrat: "4.47.0")
+        adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false,
+        versionContrat: VersionContrat.plancher.description)
     _ = try await ServiceAPI(transport: { _ in serveur }).corriger(7, correction, dans: residence)
     let corps = try #require(serveur.corps(de: "PATCH /materiel/7"))
     let envoye = try #require(try JSONSerialization.jsonObject(with: corps) as? [String: Any])

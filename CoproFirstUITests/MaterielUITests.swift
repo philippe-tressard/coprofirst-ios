@@ -5,13 +5,14 @@ import XCTest
 
 /// Espace CS › Matériel & clés (#910, coprofirst#4362), contre l'API simulée au contrat qui le sert
 /// (un compte du conseil) : le « Fait quand » du ticket — ajouter une clé, la prendre, la confier,
-/// la rendre. Qu'un serveur plus ancien ne montre pas l'onglet : `EspaceCSUITests`.
+/// la rendre.
 final class MaterielUITests: XCTestCase {
     @MainActor
-    private func ouvrirLeMateriel(_ arguments: [String] = [], contrat: String = "4.47.0") -> XCUIApplication {
-        let app = LancementCaptures.lancer(arguments: ["-contrat", contrat] + arguments)
+    private func ouvrirLeMateriel(_ arguments: [String] = [], contrat: String? = nil) -> XCUIApplication {
+        // Sans `contrat`, l'installation simulée est au plancher, qui sert « Matériel & clés » (#897).
+        let app = LancementCaptures.lancer(arguments: (contrat.map { ["-contrat", $0] } ?? []) + arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
-        // Deuxième onglet de la rangée : il peut être sous le bord au très grand texte (#183).
+        // Au milieu de la rangée : il peut être sous le bord (#183).
         app.toucher(app.elementAcces("onglet.materiel"), jusqua: app.elementAcces("materiel.objet.1"), essais: 24)
         return app
     }
@@ -124,7 +125,7 @@ final class MaterielUITests: XCTestCase {
 
     /// Le périmètre du rangement, à côté du lieu exact (#934, coprofirst#4435) : au contrat qui le sert
     /// (4.56.0), la carte dit le lieu servi devant le lieu exact, et la feuille l'offre au choix. Qu'un
-    /// serveur plus ancien ne montre ni l'un ni l'autre : le premier essai, au contrat 4.47.0.
+    /// serveur plus ancien ne montre ni l'un ni l'autre : le premier essai, au contrat du plancher.
     @MainActor
     func testLePerimetreDuRangementSeLitEtSeChoisit() throws {
         let app = ouvrirLeMateriel(contrat: "4.56.0")

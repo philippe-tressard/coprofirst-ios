@@ -21,11 +21,11 @@ struct EspaceCSView: View {
         CadreAOnglets(contexte: contexte, page: Self.page)
     }
 
-    /// Ce que la page déclare au cadre : ses onglets, leurs descriptifs, et ceux qu'une porte garde.
+    /// Ce que la page déclare au cadre : ses onglets et leurs descriptifs.
     static var page: PageAOnglets {
         PageAOnglets(
             id: "espace-cs", ecrans: OngletsEspaceCS.ecrans, descriptifs: descriptifs,
-            reserve: TextesEspaceCS.reserve, portes: OngletsEspaceCS.portes)
+            reserve: TextesEspaceCS.reserve)
     }
 
     /// Les descriptifs du site, moins ceux qui promettent un geste que l'app laisse au site
