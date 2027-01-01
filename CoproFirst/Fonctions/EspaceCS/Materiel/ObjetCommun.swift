@@ -4,16 +4,16 @@
 import ClientAPI
 import Foundation
 
-/// Une clé ou un matériel de la copropriété (`ObjetRead`, coprofirst#4362, #910) : la clé du
-/// toit, le trousseau du local technique, la tondeuse — ce que le conseil garde, prête et doit
-/// pouvoir retrouver.
+/// Une clé, un matériel ou un stock de consommables de la copropriété (`ObjetRead`, coprofirst#4362, #910,
+/// #927) : la clé du toit, le trousseau du local technique, la tondeuse, les ampoules — ce que le conseil
+/// garde, prête ou consomme, et doit pouvoir retrouver.
 ///
 /// Ce qu'il reste (`disponibles`), l'état, la tournée (`aVerifier`), le lieu en clair de ce
 /// qu'une clé ouvre (`ouvreLibelle`) arrivent SERVIS : l'app ne les recalcule pas. Chaque geste
 /// rend l'objet tel qu'il est devenu ; l'écran le remplace.
 struct ObjetCommun: Identifiable, Hashable, Sendable {
     let id: Int
-    /// Le CODE servi : `cle` ou `materiel` (`NatureObjet`) — ou un type qu'un serveur plus récent
+    /// Le CODE servi : `cle`, `materiel` ou `consommable` (`NatureObjet`) — ou un type qu'un serveur plus récent
     /// ajoute, lu tel quel : il ne se prête pas (`sePrete`).
     var nature: String
     /// Ce qui est écrit sur l'étiquette : « C-04 ».
@@ -23,7 +23,7 @@ struct ObjetCommun: Identifiable, Hashable, Sendable {
     var perdus = 0
     /// Les exemplaires à leur place : ni sortis, ni perdus.
     var disponibles = 1
-    /// Le CODE servi : `disponible`, `sorti`, `en_panne`, `introuvable` (`EtatObjet`).
+    /// Le CODE servi : `disponible`, `sorti`, `en_panne`, `introuvable`, `epuise` (`EtatObjet`).
     var etat = EtatObjet.disponible.rawValue
     /// Personne ne l'a eu sous les yeux depuis un an.
     var aVerifier = false
@@ -97,11 +97,14 @@ extension Detention {
     }
 }
 
-/// Les natures que l'app sait SAISIR (`NATURES_OBJET` du site) ; une nature servie qu'elle ne
+/// Les natures que l'app connaît, dans l'ordre du site (`NATURES_OBJET`) ; une nature servie qu'elle ne
 /// connaît pas se lit quand même (`ObjetCommun.nature`, le code).
 enum NatureObjet: String, CaseIterable, Identifiable, Sendable {
-    case cle, materiel
+    case cle, materiel, consommable
     var id: String { rawValue }
+
+    /// Celles qu'une fiche NEUVE peut prendre : un stock se crée sur le site (divergence déclarée, #927).
+    static let creables: [NatureObjet] = [.cle, .materiel]
 
     /// Ce qu'une fiche de ce type admet d'exemplaires, la règle du serveur (`gestes._exiger_quantite`), écrite ici
     /// seulement : le contrat ne publie que la borne la plus large, celle d'un stock (`LimitesMateriel.quantiteMax`,
@@ -109,11 +112,12 @@ enum NatureObjet: String, CaseIterable, Identifiable, Sendable {
     var quantites: ClosedRange<Int> {
         switch self {
         case .cle, .materiel: 1...99
+        case .consommable: 0...LimitesMateriel.quantiteMax
         }
     }
 }
 
 /// L'état que le serveur sert (`lecture.etat`) : un seul mot pour la carte.
 enum EtatObjet: String, CaseIterable, Sendable {
-    case disponible, sorti, enPanne = "en_panne", introuvable
+    case disponible, sorti, enPanne = "en_panne", introuvable, epuise
 }

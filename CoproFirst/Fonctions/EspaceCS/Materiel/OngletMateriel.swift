@@ -5,9 +5,10 @@ import QuickLook
 import SwiftUI
 
 /// « Matériel & clés » (onglet `materiel`, `OngletMateriel.svelte`, #910) : où est chaque clé et
-/// chaque matériel de la copropriété, et qui l'a en main. La recherche en tête, le type et le
-/// suivi dessous, puis une carte par fiche — prendre et rendre en UN appui depuis la carte
-/// repliée ; les Archives repliées sous la liste.
+/// chaque matériel de la copropriété, qui l'a en main, et ce qu'il reste des consommables (#927). La
+/// recherche en tête, le type et le suivi dessous, puis un bandeau par type, tous pliés à l'arrivée et un
+/// seul ouvert à la fois, les Archives comprises ; dedans, une carte par fiche — prendre et rendre en UN
+/// appui depuis la carte repliée.
 ///
 /// 🔒 Ce que cette liste dit ne sort pas de l'écran : ni lecture gardée hors ligne, ni recherche
 /// du système, ni widget, ni montre. Seules les étiquettes s'ouvrent dans Coup d'œil — elles
@@ -18,7 +19,6 @@ struct OngletMateriel: OngletDePage {
     @State private var etat = EtatMateriel()
     @State private var feuille: FeuilleMateriel?
     @State private var question: QuestionMateriel?
-    @State private var archivesOuvertes = false
     @State private var etiquettes: URL?
     @State private var etiquettesEnCours = false
     @Environment(\.palette) private var palette
@@ -82,8 +82,8 @@ struct OngletMateriel: OngletDePage {
 
     @ViewBuilder
     private func liste(_ porte: PorteMateriel) -> some View {
-        let retenus = etat.retenus
-        let ranges = etat.archivesRetenues
+        let sections = etat.sections
+        let ouvert = etat.bandeauOuvert
         VStack(alignment: .leading, spacing: 12) {
             ChampRecherche(
                 texte: $etat.filtre.recherche, indication: TextesMateriel.recherche, identifiant: "materiel.recherche")
@@ -94,15 +94,19 @@ struct OngletMateriel: OngletDePage {
                     .foregroundStyle(palette.textMuted)
                     .accessibilityIdentifier("materiel.rien")
             }
-            LazyVStack(spacing: 10) {
-                ForEach(retenus) { carte($0, porte).id(AncreObjet(id: $0.id)) }
-            }
-            if !ranges.isEmpty {
-                ArchivesRepliees(
-                    titre: TextesMateriel.archives(ranges.count), ouvert: $archivesOuvertes,
-                    identifiant: "materiel.archives"
-                ) {
-                    ForEach(ranges) { carte($0, porte) }
+            // Pas une pile paresseuse : une fois un bandeau ouvert et la page descendue, les suivants se voyaient
+            // sans plus exister pour VoiceOver. Les cartes du bandeau ouvert, elles, le restent.
+            VStack(spacing: 10) {
+                ForEach(sections) { section in
+                    let estOuvert = ouvert == section.id
+                    BandeauMateriel(section: section, ouvert: estOuvert) {
+                        Pliage.basculer(
+                            versLe: estOuvert ? nil : section.id.identifiant, dans: defilement,
+                            anime: !mouvementReduit
+                        ) { etat.basculer(section.id) }
+                    } carte: {
+                        carte($0, porte)
+                    }
                 }
             }
             Button {
@@ -116,10 +120,10 @@ struct OngletMateriel: OngletDePage {
             .gesteEnLigne()
             .elementIdentifie("materiel.etiquettes", lu: TextesMateriel.etiquettes(etat.filtre.nature))
         }
-        .animation(.snappy(duration: 0.2), value: retenus.map(\.id))
+        .animation(.snappy(duration: 0.2), value: sections.map { $0.objets.map(\.id) })
     }
 
-    /// La fiche qu'on vient d'ajouter s'ouvre en fin de liste, souvent sous le bord : elle vient à l'écran.
+    /// La fiche qu'on vient d'ajouter s'ouvre en fin de bandeau, souvent sous le bord : elle vient à l'écran.
     private func montrerLaFicheAjoutee() async {
         guard let fiche = etat.aMontrer else { return }
         // Le temps que la feuille se ferme et que la liste relue se pose.
@@ -144,6 +148,7 @@ struct OngletMateriel: OngletDePage {
         case .geste(let geste): Task { await etat.agir(geste, par: porte) }
         case .confier(let de): feuille = .confier(objet, de: de)
         case .autreDate(let sortie): feuille = .retour(objet, sortie)
+        case .reapprovisionner: feuille = .reapprovisionner(objet)
         case .corriger: feuille = .correction(objet)
         case .perte(let sortie): question = .perte(objet, sortie)
         case .supprimer: question = .suppression(objet)
@@ -182,7 +187,7 @@ enum DemandeMateriel {
     case confier(de: Detention?)
     case autreDate(Detention)
     case perte(Detention?)
-    case corriger, supprimer, etiquette
+    case corriger, supprimer, etiquette, reapprovisionner
     case archiver(Bool)
 }
 

@@ -3,12 +3,14 @@
 
 import SwiftUI
 
-/// Ce qui se SAISIT ouvre une feuille : une fiche neuve ou corrigée, « Confier à… », « Autre date ».
+/// Ce qui se SAISIT ouvre une feuille : une fiche neuve ou corrigée, « Confier à… », « Autre date »,
+/// « Réapprovisionner ».
 enum FeuilleMateriel: Identifiable {
     case nouvelle
     case correction(ObjetCommun)
     case confier(ObjetCommun, de: Detention?)
     case retour(ObjetCommun, Detention)
+    case reapprovisionner(ObjetCommun)
 
     var id: String {
         switch self {
@@ -16,6 +18,7 @@ enum FeuilleMateriel: Identifiable {
         case .correction(let objet): "correction.\(objet.id)"  // langue : interne
         case .confier(let objet, let de): "confier.\(objet.id).\(de?.id ?? 0)"  // langue : interne
         case .retour(_, let sortie): "retour.\(sortie.id)"  // langue : interne
+        case .reapprovisionner(let objet): "stock.\(objet.id)"  // langue : interne
         }
     }
 }
@@ -34,6 +37,7 @@ struct FeuillesMateriel: View {
         case .confier(let objet, let de):
             ConfierObjetFeuille(objet: objet, de: de, etat: etat, porte: porte, service: service)
         case .retour(let objet, let sortie): RetourFeuille(objet: objet, sortie: sortie, etat: etat, porte: porte)
+        case .reapprovisionner(let objet): FeuilleStock(objet: objet, etat: etat, porte: porte)
         }
     }
 }

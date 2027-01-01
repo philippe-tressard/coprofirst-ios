@@ -12,7 +12,8 @@ import Foundation
 /// De quoi voir chaque état : une clé à sa place que la tournée réclame (C-01), un trousseau
 /// dont un exemplaire est en main du lecteur et un autre en retard chez une entreprise (C-02),
 /// un matériel en panne (M-01), un autre en garde permanente chez une personne sans compte
-/// (M-02). Tout est inventé : aucun nom de personne réelle.
+/// (M-02), et trois stocks (#927) : il en reste (S-01), épuisé (S-02), presque à la limite (S-03, #939).
+/// Tout est inventé : aucun nom de personne réelle.
 enum FixturesMateriel {
     typealias Reponse = FixturesAcces.Reponse
 
@@ -54,7 +55,22 @@ enum FixturesMateriel {
              {"id": 41, "genre": "exterieur", "nom": "Sacha Témoin", "fonction": "Jardinier",
               "telephone": "06 39 98 00 41", "courriel": "sacha.temoin@example.com", "moi": false,
               "pris_le": "2026-09-01T07:30:00Z", "en_retard": false, "perdu": false,
-              "saisi_par_nom": "Camille EXEMPLE"}]}
+              "saisi_par_nom": "Camille EXEMPLE"}]},
+          {"id": 6, "nature": "consommable", "repere": "S-01", "libelle": "Ampoules E27", "quantite": 12,
+           "perdus": 0, "disponibles": 12, "etat": "disponible", "a_verifier": false, "perimetre_cible": [],
+           "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Local ménage, étagère du haut",
+           "rangement_lieu": "", "note": "Culot à vis, 60 W au plus.", "photos_urls": [],
+           "vu_le": "2026-12-20T10:00:00Z", "cree_le": "2026-05-04T09:00:00Z", "sorties": []},
+          {"id": 7, "nature": "consommable", "repere": "S-02", "libelle": "Piles AA", "quantite": 0,
+           "perdus": 0, "disponibles": 0, "etat": "epuise", "a_verifier": false, "perimetre_cible": [],
+           "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Local ménage, tiroir",
+           "rangement_lieu": "", "photos_urls": [], "vu_le": "2026-12-22T18:00:00Z",
+           "cree_le": "2026-05-04T09:05:00Z", "sorties": []},
+          {"id": 8, "nature": "consommable", "repere": "S-03", "libelle": "Vis et chevilles", "quantite": 990,
+           "perdus": 0, "disponibles": 990, "etat": "disponible", "a_verifier": false, "perimetre_cible": [],
+           "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Local ménage, bac bleu",
+           "rangement_lieu": "", "photos_urls": [], "vu_le": "2026-12-10T08:00:00Z",
+           "vu_par_nom": "Camille EXEMPLE", "cree_le": "2026-05-04T09:10:00Z", "sorties": []}
         ]
         """#
 
@@ -93,12 +109,12 @@ enum FixturesMateriel {
     ]
 
     /// `-materiel-type-inconnu` : le faux serveur range aussi une fiche d'un type que l'app
-    /// ne connaît pas (#927) : un stock, que le serveur sert et dont elle ne sait encore que lire la fiche.
+    /// ne connaît pas (#927), inventé : un serveur plus récent en ajoutera, et la fiche doit se lire.
     static var typeInconnu: [ObjetCommun] {
         guard ProcessInfo.processInfo.arguments.contains("-materiel-type-inconnu") else { return [] }
         return [
             ObjetCommun(
-                id: 5, nature: "consommable", repere: "S-01", libelle: "Ampoules E27", quantite: 150,
+                id: 5, nature: "badge_visiteur", repere: "V-01", libelle: "Badges visiteurs", quantite: 150,
                 disponibles: 150, rangement: "Armoire du conseil, étagère du bas",
                 creeLe: Date(timeIntervalSince1970: 1_798_000_000)),
         ]

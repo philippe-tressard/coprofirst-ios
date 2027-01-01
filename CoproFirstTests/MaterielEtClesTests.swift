@@ -123,6 +123,8 @@ func unOngletDerriereUnePorteNeSOffreQuAQuiLaSert(contrat: String?, offert: Bool
     #expect(reperes(FiltreObjets(suivi: .enRetard)) == ["C-02"])
     #expect(reperes(FiltreObjets(suivi: .aVerifier)) == ["C-01"])
     #expect(reperes(FiltreObjets(suivi: .aRegler)) == ["M-01"])
+    #expect(reperes(FiltreObjets(nature: .consommable)) == ["S-01", "S-02", "S-03"])
+    #expect(reperes(FiltreObjets(suivi: .epuise)) == ["S-02"])
     // La recherche lit le repère, le nom, le rangement, ce qu'elle ouvre, la note — et qui l'a.
     #expect(reperes(FiltreObjets(recherche: "sacha")) == ["M-02"])
     #expect(reperes(FiltreObjets(recherche: "velos crochet")) == ["C-01", "C-02"])
@@ -276,13 +278,19 @@ private func envoye(_ serveur: ServeurParMethode, _ route: String) throws -> [St
 }
 
 /// La borne se tient par type (#946) : 99 exemplaires d'une clé ou d'un matériel, comme le serveur
-/// (`gestes._exiger_quantite`) et le site (`QUANTITE_MAX`) ; celle du contrat est celle d'un stock (`STOCK_MAX`).
+/// (`gestes._exiger_quantite`) et le site (`QUANTITE_MAX`) ; un stock va de 0, épuisé, à celle du contrat
+/// (`STOCK_MAX`, #927).
 /// Si elle change, la règle du serveur a pu changer aussi : la relire avant de toucher à ce test.
 @Test(arguments: NatureObjet.allCases) func laQuantiteSeBorneParType(nature: NatureObjet) {
     #expect(LimitesMateriel.quantiteMax == 999)
     var saisie = SaisieObjet(nature: nature, rangement: "Local jardin")
     saisie.libelle = "Cave"
-    for (quantite, refusee) in [(0, true), (1, false), (99, false), (100, true)] {
+    let bornes =
+        switch nature {
+        case .cle, .materiel: [(0, true), (1, false), (99, false), (100, true)]
+        case .consommable: [(0, false), (1, false), (999, false), (1000, true)]
+        }
+    for (quantite, refusee) in bornes {
         saisie.quantite = quantite
         #expect(saisie.incomplete(correction: false) == refusee, "\(nature) \(quantite)")
     }

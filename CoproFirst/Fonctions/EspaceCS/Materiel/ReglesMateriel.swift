@@ -4,9 +4,9 @@
 import Foundation
 
 /// Ce que la liste isole (`SUIVIS_OBJET` du site) : ce qui est dehors, ce qui tarde, la tournée,
-/// ce qui cloche — toujours sur ce que le serveur SERT, jamais sur une date comparée ici.
+/// ce qui cloche, ce qui manque — toujours sur ce que le serveur SERT, jamais sur une date comparée ici.
 enum SuiviObjet: String, CaseIterable, Identifiable, Sendable {
-    case enMain = "en_main", enRetard = "en_retard", aVerifier = "a_verifier", aRegler = "a_regler"
+    case enMain = "en_main", enRetard = "en_retard", aVerifier = "a_verifier", aRegler = "a_regler", epuise
     var id: String { rawValue }
 
     func retient(_ objet: ObjetCommun) -> Bool {
@@ -15,6 +15,7 @@ enum SuiviObjet: String, CaseIterable, Identifiable, Sendable {
         case .enRetard: objet.sorties.contains(where: \.enRetard)
         case .aVerifier: objet.aVerifier
         case .aRegler: objet.enPanne || objet.perdus > 0
+        case .epuise: objet.etat == EtatObjet.epuise.rawValue
         }
     }
 }
@@ -42,11 +43,16 @@ struct FiltreObjets: Equatable, Sendable {
 /// Le geste d'un appui de la carte REPLIÉE (`ApercuObjet.svelte`).
 enum GesteDuMoment: Equatable, Sendable {
     case rendre(Detention), prendre
+    /// « J'en prends », dans un stock : rien ne se rendra (#927).
+    case consommer
 }
 
 /// Les gestes sur ce qui est à sa place (`CorpsObjet.svelte`), dans l'ordre du site.
 enum GesteDePlace: String, Equatable, Sendable {
-    case prendre, confier, vu, introuvable, retrouve, panne, repare
+    case prendre, confier, consommer, reapprovisionner, vu, introuvable, retrouve, panne, repare
+
+    /// Un bouton de la rangée ; les autres se rangent sous « ⋯ ».
+    var enBouton: Bool { [.prendre, .confier, .consommer, .reapprovisionner].contains(self) }
 }
 
 /// Les gestes sur un exemplaire sorti (`LigneDetention.svelte`), dans l'ordre du site.
@@ -60,26 +66,27 @@ extension ObjetCommun {
     var ouSeRange: String { rangementLieu.isEmpty ? rangement : rangementLieu + Separateur.tiret + rangement }
 
     /// Ce qui se PRÊTE : une clé, un matériel. La règle nomme ce qui se prête plutôt que ce qui ne
-    /// se prête pas : un type qu'un serveur plus récent ajoute (le consommable, coprofirst#4415)
+    /// se prête pas : un stock se consomme (`estStock`), et un type qu'un serveur plus récent ajoute
     /// n'est ni pris, ni confié, ni dit introuvable — le serveur le refuserait (#927).
     /// Un `switch` sans défaut : un type que l'app apprend (un `case` de plus) ne se prête pas tant
     /// que cette ligne ne l'a pas dit — le compilateur la demande.
     var sePrete: Bool {
         switch NatureObjet(rawValue: nature) {
         case .cle, .materiel: true
-        case nil: false
+        case .consommable, nil: false
         }
     }
 
     /// L'exemplaire que le lecteur a en main (`lemien`).
     var mien: Detention? { sorties.first(where: \.moi) }
 
-    /// Repliée : rendre le mien, sinon prendre s'il en reste un qui marche — de ce qui se prête.
+    /// Repliée : rendre le mien, sinon prendre s'il en reste un qui marche — pour de bon dans un stock.
     /// Rien aux Archives.
     var gesteDuMoment: GesteDuMoment? {
         guard !archivee else { return nil }
         if let mien { return .rendre(mien) }
-        return sePrete && disponibles > 0 && !enPanne ? .prendre : nil
+        guard disponibles > 0, !enPanne else { return nil }
+        return sePrete ? .prendre : estStock ? .consommer : nil
     }
 
     /// « Vu » sur la carte repliée : la tournée, quand le serveur la demande.
@@ -91,11 +98,16 @@ extension ObjetCommun {
 
     /// Ce qui s'offre sur ce qui est à sa place. Une clé ne tombe pas en panne : c'est la
     /// serrure, et c'est un dossier. Ce qui ne se prête pas garde « Vu », et ce qui LÈVE un état
-    /// déjà posé (retrouvé, réparé) : le serveur juge.
+    /// déjà posé (retrouvé, réparé) : le serveur juge. Un stock se consomme tant qu'il en reste, et se
+    /// réapprovisionne toujours (#927).
     var gestesDeLaPlace: [GesteDePlace] {
         guard !archivee else { return [] }
         var gestes: [GesteDePlace] = []
-        if disponibles > 0 { gestes = sePrete ? [.prendre, .confier, .vu, .introuvable] : [.vu] }
+        if estStock {
+            gestes = disponibles > 0 ? [.consommer, .reapprovisionner, .vu] : [.reapprovisionner]
+        } else if disponibles > 0 {
+            gestes = sePrete ? [.prendre, .confier, .vu, .introuvable] : [.vu]
+        }
         if perdus > 0 { gestes.append(.retrouve) }
         if enPanne { gestes.append(.repare) } else if nature == NatureObjet.materiel.rawValue { gestes.append(.panne) }
         return gestes
@@ -150,17 +162,19 @@ struct PastilleObjet: Equatable, Sendable {
 
 extension ObjetCommun {
     /// Les pastilles de la carte (`CarteObjet.svelte`), chacune lue d'un champ SERVI : l'état
-    /// (avec ce qu'il reste quand il y a plusieurs exemplaires), le retard, la tournée, ce
-    /// qu'une clé ouvre.
+    /// (avec ce qu'il reste quand il y a plusieurs exemplaires, ou dans un stock), le retard, la tournée,
+    /// ce qu'une clé ouvre.
     var pastilles: [PastilleObjet] {
-        let plusieurs = quantite > 1
+        let plusieurs = !estStock && quantite > 1
         let aSaPlace = etat == EtatObjet.disponible.rawValue
         let lu = TextesMateriel.etat(etat)
-        var pastilles = [
-            PastilleObjet(
-                libelle: plusieurs && aSaPlace ? TextesMateriel.reste(disponibles, sur: quantite) : lu.libelle,
-                badge: lu.badge, nom: "etat"),
-        ]
+        let libelle =
+            switch (aSaPlace, estStock, plusieurs) {
+            case (true, true, _): TextesStock.enStock(quantite)
+            case (true, _, true): TextesMateriel.reste(disponibles, sur: quantite)
+            default: lu.libelle
+            }
+        var pastilles = [PastilleObjet(libelle: libelle, badge: lu.badge, nom: "etat")]
         if plusieurs && disponibles > 0 && !aSaPlace {
             pastilles.append(
                 .init(libelle: TextesMateriel.reste(disponibles, sur: quantite), badge: "badge-gray", nom: "reste"))

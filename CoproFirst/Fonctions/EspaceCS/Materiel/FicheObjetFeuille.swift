@@ -38,7 +38,7 @@ struct FicheObjetFeuille: View {
             if objet == nil {
                 Section {
                     Picker(TextesMateriel.type, selection: $saisie.nature) {
-                        ForEach(NatureObjet.allCases) { Text(TextesSaisieMateriel.natureSeule($0)).tag($0) }
+                        ForEach(NatureObjet.creables) { Text(TextesSaisieMateriel.natureSeule($0)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("materiel.fiche.type")
@@ -81,7 +81,11 @@ struct FicheObjetFeuille: View {
                 if !perimetreOffert { Text(TextesSaisieMateriel.lieuExact) }
             }
             Section {
-                if saisie.typeConnu {
+                if saisie.natureConnue == .consommable {
+                    ChampNombre(
+                        titre: TextesStock.quantite, nombre: $saisie.quantiteEcrite,
+                        identifiant: "materiel.fiche.stock")
+                } else if saisie.typeConnu {
                     Stepper(value: $saisie.quantite, in: saisie.nature.quantites) { quantite }
                         .accessibilityIdentifier("materiel.fiche.quantite")
                 } else {
@@ -89,7 +93,7 @@ struct FicheObjetFeuille: View {
                     quantite.accessibilityIdentifier("materiel.fiche.quantite.lue")
                 }
             } footer: {
-                Text(saisie.typeConnu ? TextesSaisieMateriel.quantiteAide : TextesSaisieMateriel.quantiteAuSite)
+                Text(aideDeLaQuantite)
             }
             Section {
                 TextField(TextesSaisieMateriel.repere, text: $saisie.repere)
@@ -128,6 +132,14 @@ struct FicheObjetFeuille: View {
 
     private var quantite: some View {
         LabeledContent(TextesSaisieMateriel.quantite) { Text(verbatim: String(saisie.quantite)) }
+    }
+
+    private var aideDeLaQuantite: String {
+        switch saisie.natureConnue {
+        case .consommable: TextesStock.quantiteAide
+        case .cle, .materiel: TextesSaisieMateriel.quantiteAide
+        case nil: TextesSaisieMateriel.quantiteAuSite
+        }
     }
 
     private func envoyer() async {

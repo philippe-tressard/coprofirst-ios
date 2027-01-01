@@ -140,3 +140,5 @@ sans donnée saisie). Sortie de la fiche le 30/12/2026 (#910), qui touchait 500 
 | `postMaterielObjetIdVu` | — |
 | `postMaterielObjetIdPerdre` | — |
 | `postMaterielObjetIdRetrouver` | — |
+| `postMaterielObjetIdConsommer` | — |
+| `postMaterielObjetIdReapprovisionner` | — |

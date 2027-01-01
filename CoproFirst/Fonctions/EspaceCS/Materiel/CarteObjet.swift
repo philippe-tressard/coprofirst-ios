@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// La carte d'une clé ou d'un matériel (`CarteObjet.svelte`) : le repère et le nom, l'état en
+/// La carte d'une clé, d'un matériel ou d'un stock (`CarteObjet.svelte`) : le repère et le nom, l'état en
 /// pastilles, puis — repliée — où elle est et LE geste du moment, en un appui ; dépliée, tout
 /// le reste (`CorpsObjet`).
 struct CarteObjet: View {
@@ -86,6 +86,7 @@ private struct ApercuObjet: View {
                         BoutonGeste(
                             libelle: TextesMateriel.jePrends, objet: objet, nom: "prendre", principal: true
                         ) { demander(.geste(.prendre(objet: objet.id, de: nil))) }
+                    case .consommer: BoutonConsommer(objet: objet, demander: demander)
                     case nil: EmptyView()
                     }
                     if objet.vuDuMoment { BoutonVu(objet: objet, demander: demander) }
@@ -98,6 +99,18 @@ private struct ApercuObjet: View {
 extension Detention {
     /// « Sacha Témoin (Jardinier) » : qui, et ce qu'il est pour la copropriété.
     var nomEtFonction: String { fonction.map { "\(nom) (\($0))" } ?? nom }
+}
+
+/// « J'en prends », repliée comme dépliée : un de moins au stock (#927).
+struct BoutonConsommer: View {
+    let objet: ObjetCommun
+    let demander: (DemandeMateriel) -> Void
+
+    var body: some View {
+        BoutonGeste(libelle: TextesStock.jEnPrends, objet: objet, nom: "consommer", principal: true) {
+            demander(.geste(.consommer(objet: objet.id)))
+        }
+    }
 }
 
 /// « Vu » en bouton de rangée : sur la carte repliée quand la tournée le réclame, et dépliée

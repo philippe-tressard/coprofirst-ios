@@ -35,7 +35,7 @@ extension ContexteOnglet {
     var serviceMateriel: (any ServiceMateriel)? { service as? any ServiceMateriel }
 }
 
-/// Un geste d'un appui sur une clé ou un matériel (`materiel-gestes.ts`).
+/// Un geste sur une clé, un matériel ou un stock (`materiel-gestes.ts`).
 enum GesteObjet: Equatable, Sendable {
     /// « Je prends » : un exemplaire de sa place, ou des mains de qui l'avait (`de`).
     case prendre(objet: Int, de: Int?)
@@ -49,6 +49,10 @@ enum GesteObjet: Equatable, Sendable {
     case perdre(objet: Int, sortie: Int?)
     case retrouver(objet: Int)
     case panne(objet: Int, Bool)
+    /// « J'en prends » : un de moins au stock, sans retour attendu (#927).
+    case consommer(objet: Int)
+    /// `nombre` : ce qu'on AJOUTE au stock, jamais le nouveau total.
+    case reapprovisionner(objet: Int, nombre: Int)
 }
 
 /// Quand on s'attend à le revoir : un jour civil `AAAA-MM-JJ`, ou jamais (garde permanente).
@@ -88,6 +92,8 @@ struct SaisieObjet: Equatable, Sendable {
     /// Vide à la création : le prochain de la série, posé par le serveur.
     var repere = ""
     var quantite = 1
+    /// Le champ de nombre d'un stock, vidé : rien ne part tant qu'un nombre n'y est pas (#927).
+    private var quantiteVide = false
     var note = ""
     /// Faux pour la fiche d'un type que l'app ne connaît pas (#927) : la feuille ne la présente
     /// pas comme une clé, et ne règle ni ne juge sa quantité — ses bornes sont celles du serveur.
@@ -95,6 +101,15 @@ struct SaisieObjet: Equatable, Sendable {
 
     /// Le type à présenter : `nil` quand l'app ne le connaît pas.
     var natureConnue: NatureObjet? { typeConnu ? nature : nil }
+
+    /// La quantité telle qu'on l'ÉCRIT (un stock) : `nil` quand le champ ne porte pas un nombre.
+    var quantiteEcrite: Int? {
+        get { quantiteVide ? nil : quantite }
+        set {
+            quantiteVide = newValue == nil
+            if let newValue { quantite = newValue }
+        }
+    }
 
     /// Une fiche neuve reprend le type et le rangement de la précédente, son périmètre compris : on vide un
     /// tiroir.
@@ -129,7 +144,7 @@ struct SaisieObjet: Equatable, Sendable {
     }
 
     private var horsBornes: Bool {
-        (typeConnu && !nature.quantites.contains(quantite))
+        (typeConnu && (quantiteVide || !nature.quantites.contains(quantite)))
             || libellePropre.count > LimitesMateriel.libelleMax
             || rangementPropre.count > LimitesMateriel.rangementMax
             || (reperePropre?.count ?? 0) > LimitesMateriel.repereMax

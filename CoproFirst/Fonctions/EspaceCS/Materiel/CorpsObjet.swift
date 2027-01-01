@@ -46,7 +46,11 @@ struct CorpsObjet: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(TextesMateriel.range(objet.ouSeRange)).font(.subheadline).foregroundStyle(palette.text)
                 Group {
-                    if objet.quantite > 1 { Text(TextesMateriel.reste(objet.disponibles, sur: objet.quantite)) }
+                    if objet.estStock {
+                        Text(TextesStock.enStock(objet.quantite))
+                    } else if objet.quantite > 1 {
+                        Text(TextesMateriel.reste(objet.disponibles, sur: objet.quantite))
+                    }
                     if objet.perdus > 0 { Text(TextesMateriel.perdus(objet.perdus)) }
                     if let vuLe = objet.vuLe {
                         Text(TextesMateriel.vu(le: FormatsDuSite.date(vuLe), par: objet.vuParNom))
@@ -76,10 +80,18 @@ struct CorpsObjet: View {
                             demander(.confier(de: nil))
                         }
                     }
-                    // Sans prêt à offrir, « Vu » est le geste de la rangée, pas une ligne d'un menu.
-                    let seul = !gestes.contains(.prendre) && gestes.contains(.vu)
+                    if gestes.contains(.consommer) { BoutonConsommer(objet: objet, demander: demander) }
+                    if gestes.contains(.reapprovisionner) {
+                        // Épuisé, c'est LE geste de la carte.
+                        BoutonGeste(
+                            libelle: TextesStock.reapprovisionner, objet: objet, nom: "reapprovisionner",
+                            principal: !gestes.contains(.consommer)
+                        ) { demander(.reapprovisionner) }
+                    }
+                    // Sans prêt ni stock à offrir, « Vu » est le geste de la rangée, pas une ligne d'un menu.
+                    let seul = gestes.first == .vu
                     if seul { BoutonVu(objet: objet, demander: demander) }
-                    let autres = gestes.filter { $0 != .prendre && $0 != .confier && !(seul && $0 == .vu) }
+                    let autres = gestes.filter { !$0.enBouton && !(seul && $0 == .vu) }
                     if !autres.isEmpty {
                         MenuDeGestes(objet: objet, nom: "plus") {
                             ForEach(autres, id: \.self) { geste in bouton(geste) }
@@ -110,7 +122,7 @@ struct CorpsObjet: View {
         case .repare:
             Button(TextesMateriel.repare) { demander(.geste(.panne(objet: objet.id, false))) }
                 .accessibilityIdentifier(identifiant)
-        case .prendre, .confier: EmptyView()
+        case .prendre, .confier, .consommer, .reapprovisionner: EmptyView()
         }
     }
 

@@ -23,7 +23,7 @@ private func porte(_ service: any ServiceMateriel) -> (PorteMateriel, AvisDuGest
     let (porte, avis) = porte(ServiceSimule(delai: .zero))
     let etat = EtatMateriel()
     await etat.charger(porte)
-    #expect(etat.objets?.map(\.repere) == ["C-01", "C-02", "M-01", "M-02"])
+    #expect(etat.objets?.map(\.repere) == ["C-01", "C-02", "M-01", "M-02", "S-01", "S-02", "S-03"])
     #expect(etat.archives.map(\.repere) == ["C-09"])
 
     // Ajouter : un nom et un rangement ; le repère suit le PLUS GRAND de la série, Archives comprises
