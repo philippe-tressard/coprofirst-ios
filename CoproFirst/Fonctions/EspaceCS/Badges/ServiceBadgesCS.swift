@@ -5,10 +5,10 @@ import ClientAPI
 import Foundation
 
 /// Ce que l'onglet « Badges & télécommandes » demande à une installation (#15) : le
-/// parc de la copropriété, badges Vigik et télécommandes confondus — un RÉFÉRENTIEL
-/// qu'on consulte (`pages-roles.ts`). Le serveur refuse ces routes à qui n'est pas du
+/// parc de la copropriété, badges Vigik et télécommandes confondus, et ses gestes
+/// (`ServiceGestesDuParc`, #943). Le serveur refuse ces routes à qui n'est pas du
 /// conseil. Ce qu'un accès ouvre se dit par l'arbre des périmètres (`ServicePerimetres`).
-protocol ServiceBadgesCS: ServicePerimetres {
+protocol ServiceBadgesCS: ServicePerimetres, ServiceGestesDuParc {
     /// GET /acces/admin/vigiks et /acces/admin/telecommandes.
     func parc(_ installation: Installation) async throws -> [AccesDuParc]
     /// Les écarts d'un type d'accès à sa règle (#3702) : GET /acces/admin/constats-badges, ou
@@ -84,7 +84,11 @@ extension AccesDuParc {
             statut: acces.statut.brute,
             chezLocataire: acces.chezLocataire, perimetreLibelle: acces.perimetreLibelle)
         porteurCle = acces.porteurCle
-        parUnPrestataire = acces.prestataireId != nil
+        prestataireId = acces.prestataireId
+        lotId = acces.lotId
+        bailId = acces.bailId
+        perimetreCible = acces.perimetreCible ?? []
+        noteOccupant = acces.noteOccupant?.nulSiVide
         modifieLe = acces.modifieLe
         modifiePar = acces.modifieParNom.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap {
             $0.isEmpty ? nil : $0
@@ -114,7 +118,7 @@ extension AccesDuParc {
 extension ServiceSimule: ServiceBadgesCS {
     func parc(_ installation: Installation) async throws -> [AccesDuParc] {
         try await Task.sleep(for: .milliseconds(350))
-        return try FixturesBadgesCS.parcLu()
+        return try modifierSimule(depuis: FixturesBadgesCS.parcLu) { $0 }
     }
 
     func ecarts(_ type: TypeAcces, _ installation: Installation) async throws -> [ConstatDuLot] {

@@ -593,6 +593,26 @@
         }
       }
     },
+    "%@ lieu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ place"
+          }
+        }
+      }
+    },
+    "%@ lieux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ places"
+          }
+        }
+      }
+    },
     "%@ lot" : {
       "localizations" : {
         "en" : {
@@ -1567,6 +1587,16 @@
         }
       }
     },
+    "4521, 417D5927…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4521, 417D5927…"
+          }
+        }
+      }
+    },
     "4521, Dupont, appartement 12…" : {
       "localizations" : {
         "en" : {
@@ -1653,6 +1683,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discard the entry"
+          }
+        }
+      }
+    },
+    "Abandonner la saisie ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard the entry?"
           }
         }
       }
@@ -1773,6 +1813,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Access taken back"
+          }
+        }
+      }
+    },
+    "Accès supprimé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access deleted"
           }
         }
       }
@@ -4507,6 +4557,36 @@
         }
       }
     },
+    "Ce que la télécommande ouvre. Laissé vide, elle reçoit les accès fixes des télécommandes, réglés dans Admin › Copropriété › Périmètres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the remote opens. Left empty, it gets the fixed access of remote controls, set in Admin › Co-owned building › Scopes."
+          }
+        }
+      }
+    },
+    "Ce que le badge du prestataire ouvre, choisi par le conseil : rien ne se déduit, il n’a pas de lot. Un Vigik actif qui ouvre un bâtiment reçoit aussi d’office les accès fixes des badges, réglés dans Admin › Copropriété › Périmètres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the contractor’s access fob opens, chosen by the co-owners’ council: nothing is deduced, it has no unit. An active Vigik access fob that opens a block also automatically receives the fixed accesses of access fobs, set in Admin › Co-owned building › Scopes."
+          }
+        }
+      }
+    },
+    "Ce que le badge ouvre. Laissé vide à la création, il est déduit : le ou les bâtiments des lots du porteur. Actif, il reçoit aussi d’office les accès fixes des badges, réglés dans Admin › Copropriété › Périmètres, et la copropriété entière s’enregistre bâtiment par bâtiment. La proposition ne coche rien d’elle-même : reprise, elle se retranche dans la liste avant d’enregistrer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the access fob opens. Left empty on creation, it is deduced: the block or blocks of the holder’s units. When active, it also gets the fixed access of access fobs by default, set in Admin › Co-owned building › Scopes, and the whole co-owned building is saved block by block. The suggestion ticks nothing by itself: once taken up, it can be trimmed in the list before saving."
+          }
+        }
+      }
+    },
     "Ce que le site a fait de chaque message reçu à l'adresse des dossiers — réponses du syndic, fils transférés par le conseil : ajouté à un dossier, refusé ou ignoré, et pourquoi. Un message refusé se corrige puis se transfère de nouveau." : {
       "localizations" : {
         "en" : {
@@ -4533,6 +4613,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What %@ posts is now hidden for you"
+          }
+        }
+      }
+    },
+    "Ce que ses lots justifient" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What their units justify"
           }
         }
       }
@@ -4613,6 +4703,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What you missed"
+          }
+        }
+      }
+    },
+    "Ce qu’il ouvre depuis sa reprogrammation, où le rapporter…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What it opens since it was reprogrammed, where to return it…"
+          }
+        }
+      }
+    },
+    "Ce qu’il ouvre n’est alors ni complété ni jugé sur la règle de la copropriété. Le motif se note dans le commentaire." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What it opens is then neither completed nor assessed against the co-owned building’s rule. The reason goes in the comment."
           }
         }
       }
@@ -5317,6 +5427,16 @@
         }
       }
     },
+    "Code" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        }
+      }
+    },
     "Code / référence" : {
       "localizations" : {
         "en" : {
@@ -5443,6 +5563,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comment added"
+          }
+        }
+      }
+    },
+    "Commentaire du conseil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment by the co-owners’ council"
           }
         }
       }
@@ -5653,6 +5783,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account(s) to approve"
+          }
+        }
+      }
+    },
+    "Comptes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts"
           }
         }
       }
@@ -6217,12 +6357,32 @@
         }
       }
     },
+    "Corriger cet accès" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct this access"
+          }
+        }
+      }
+    },
     "Corriger la fiche" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Correct the record"
+          }
+        }
+      }
+    },
+    "Corriger l’accès" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct the access"
           }
         }
       }
@@ -6977,6 +7137,16 @@
         }
       }
     },
+    "Dossier lié" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked case"
+          }
+        }
+      }
+    },
     "Dossier mis à jour" : {
       "localizations" : {
         "en" : {
@@ -7457,6 +7627,16 @@
         }
       }
     },
+    "Détenu par" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held by"
+          }
+        }
+      }
+    },
     "E-mail" : {
       "localizations" : {
         "en" : {
@@ -7733,6 +7913,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record the departure"
+          }
+        }
+      }
+    },
+    "Enregistrer un accès" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record an access"
           }
         }
       }
@@ -8187,6 +8377,16 @@
         }
       }
     },
+    "Exception décidée par le conseil syndical" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exception decided by the co-owners’ council"
+          }
+        }
+      }
+    },
     "Exclusion définitive" : {
       "localizations" : {
         "en" : {
@@ -8253,6 +8453,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export ready."
+          }
+        }
+      }
+    },
+    "Exporter %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export %@"
           }
         }
       }
@@ -8993,6 +9203,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It announces their name and block to the residence, without e-mail, telephone or unit number. It can only be published once."
+          }
+        }
+      }
+    },
+    "Il attend en réserve : ni lot, ni personne en main. Pour un Vigik, son bâtiment est celui qu’il ouvre, dans « Accès »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is held in reserve: no unit, nobody holding it. A Vigik’s block is the one it opens, under “Access”."
           }
         }
       }
@@ -10007,6 +10227,16 @@
         }
       }
     },
+    "La référence gravée sur l’objet, telle qu’elle s’y lit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reference engraved on the item, as it reads."
+          }
+        }
+      }
+    },
     "La réponse reçue ne vient pas de cette résidence : la connexion est refusée. Recommencez." : {
       "localizations" : {
         "en" : {
@@ -10193,6 +10423,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The feed is empty"
+          }
+        }
+      }
+    },
+    "Le badge appartient au lot : tous ses copropriétaires en sont porteurs, conjoint compris." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The access fob belongs to the unit: all its co-owners hold it, spouse included."
           }
         }
       }
@@ -10437,6 +10677,16 @@
         }
       }
     },
+    "Le geste s’inscrit alors dans le fil de ce dossier. Un numéro inconnu refuse l’enregistrement plutôt que de perdre le lien en silence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The action is then recorded in this case’s thread. An unknown number blocks saving rather than silently losing the link."
+          }
+        }
+      }
+    },
     "Le geste « Masquer ce que publie… » se trouve sur une annonce, une réponse ou un message." : {
       "localizations" : {
         "en" : {
@@ -10487,12 +10737,32 @@
         }
       }
     },
+    "Le motif d’une exception, une difficulté…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reason for an exception, a difficulty…"
+          }
+        }
+      }
+    },
     "Le motif sera transmis au conseil syndical, avec le contenu concerné." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The reason will be passed on to the co-owners' council, with the content concerned."
+          }
+        }
+      }
+    },
+    "Le ménage, l’ascensoriste : ni lot ni compte. La fiche se crée dans le carnet d’entretien, onglet Prestataires ; personne n’est prévenu dans l’application." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cleaning company, the lift contractor: neither a unit nor an account. The record is created in the maintenance log, Contractors tab; no one is notified in the app."
           }
         }
       }
@@ -11407,6 +11677,16 @@
         }
       }
     },
+    "Locataires (Baux)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenants (Leases)"
+          }
+        }
+      }
+    },
     "Logement" : {
       "localizations" : {
         "en" : {
@@ -11463,6 +11743,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unit concerned"
+          }
+        }
+      }
+    },
+    "Lot et porteur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit and holder"
           }
         }
       }
@@ -11637,12 +11927,32 @@
         }
       }
     },
+    "Lu par le conseil syndical seul : le porteur ne le voit pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read by the co-owners’ council only: the holder does not see it."
+          }
+        }
+      }
+    },
     "Lu par vous et par le conseil syndical." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read by you and the co-owners’ council."
+          }
+        }
+      }
+    },
+    "Lue dans « Mes lots & accès » par les copropriétaires du lot et, s’il lui est remis, par le locataire. Elle parle du badge : elle reste quand il change de mains." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read in “My units & access” by the co-owners of the unit and, if it is handed over to them, by the tenant. It is about the access fob: it stays when it changes hands."
           }
         }
       }
@@ -12757,6 +13067,16 @@
         }
       }
     },
+    "Nom, lot…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, unit…"
+          }
+        }
+      }
+    },
     "Nom, métier, équipement, contact, téléphone…" : {
       "localizations" : {
         "en" : {
@@ -12909,6 +13229,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note from the co-owners' council:"
+          }
+        }
+      }
+    },
+    "Note pour l’occupant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note for the occupant"
           }
         }
       }
@@ -14014,6 +14344,16 @@
         }
       }
     },
+    "Personne : il est en stock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody: it is in stock"
+          }
+        }
+      }
+    },
     "Personne aidée" : {
       "localizations" : {
         "en" : {
@@ -14544,6 +14884,16 @@
         }
       }
     },
+    "Pour un badge perdu ou rendu, préférer le statut : il garde la trace que ce badge a existé, et donc qu’il circule." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For a lost or returned access fob, prefer the status: it keeps a record that this access fob existed, and so that it is in circulation."
+          }
+        }
+      }
+    },
     "Pourquoi signalez-vous ce contenu ?" : {
       "localizations" : {
         "en" : {
@@ -14690,6 +15040,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suggest and support ideas to improve life in the residence."
+          }
+        }
+      }
+    },
+    "Proposition reprise" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestion taken up"
           }
         }
       }
@@ -15070,6 +15430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Who reads it: %@. %@"
+          }
+        }
+      }
+    },
+    "Qui l’a en main, si on le sait. Les locataires viennent de l’onglet Baux, inscrits ou non." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who has it in hand, if known. Tenants come from the Leases tab, with or without an account."
           }
         }
       }
@@ -15730,6 +16100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take back"
+          }
+        }
+      }
+    },
+    "Reprendre la proposition" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take up the suggestion"
           }
         }
       }
@@ -17554,6 +17934,16 @@
         }
       }
     },
+    "Supprimer définitivement %@ %@ ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently delete %@ %@?"
+          }
+        }
+      }
+    },
     "Supprimer définitivement mon compte" : {
       "localizations" : {
         "en" : {
@@ -18440,6 +18830,16 @@
         }
       }
     },
+    "Un badge perdu ou suspendu reste dans le parc : c’est ce qui permet de savoir qu’il circule. Seul un administrateur peut retirer une ligne saisie par erreur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lost or suspended access fob stays in the inventory: that is how we know it is in circulation. Only an administrator can remove a line entered by mistake."
+          }
+        }
+      }
+    },
     "Un bail en cours" : {
       "localizations" : {
         "en" : {
@@ -18566,6 +18966,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A unit that is already let sees its current lease end on the newcomer's move-in date."
+          }
+        }
+      }
+    },
+    "Un lot ou un résident" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unit or a resident"
           }
         }
       }
@@ -18736,6 +19146,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A person counts once for each day they opened the page, and those days add up: someone who came on ten days counts as ten."
+          }
+        }
+      }
+    },
+    "Une personne extérieure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An outside person"
           }
         }
       }
@@ -19800,6 +20220,16 @@
         }
       }
     },
+    "aucun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none"
+          }
+        }
+      }
+    },
     "changement de type vers « %@ »" : {
       "localizations" : {
         "en" : {
@@ -19976,6 +20406,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "from %@ to %@"
+          }
+        }
+      }
+    },
+    "déduit du lot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deduced from the unit"
           }
         }
       }
@@ -20370,6 +20810,16 @@
         }
       }
     },
+    "renseigné" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "filled in"
+          }
+        }
+      }
+    },
     "replié" : {
       "localizations" : {
         "en" : {
@@ -20476,6 +20926,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "no contractor"
+          }
+        }
+      }
+    },
+    "ses accès fixes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "its fixed access"
           }
         }
       }
@@ -21023,6 +21483,16 @@
         }
       }
     },
+    "à choisir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to be chosen"
+          }
+        }
+      }
+    },
     "à débattre" : {
       "localizations" : {
         "en" : {
@@ -21069,6 +21539,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "— Select —"
+          }
+        }
+      }
+    },
+    "— aucun lot —" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— no unit —"
+          }
+        }
+      }
+    },
+    "— choisir un prestataire —" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— choose a contractor —"
+          }
+        }
+      }
+    },
+    "— personne de connu —" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— nobody known —"
           }
         }
       }

@@ -59,4 +59,10 @@ struct PliDuParc: Hashable, Sendable {
     mutating func basculer(_ groupe: GroupeDuParc, parmi groupes: [GroupeDuParc]) {
         porteur = ouvert(groupes) == groupe.cle ? .replie : .ouvert(groupe.cle)
     }
+
+    /// Le porteur d'un accès qu'on vient d'enregistrer s'ouvre (#943) ; ce qui le cacherait s'efface, et rien d'autre.
+    mutating func montrer(_ cle: String, dans parc: [AccesDuParc]) {
+        if !groupes(parc).contains(where: { $0.cle == cle }) { (recherche, type) = ("", nil) }
+        porteur = .ouvert(cle)
+    }
 }

@@ -14,13 +14,15 @@ struct BoutonsFeuille: ToolbarContent {
     /// Faux tant que le formulaire n'est pas assez rempli pour partir.
     var actif = true
     let identifiant: String
+    /// Ce que fait « Annuler » quand il ne ferme pas d'office : demander, devant une saisie commencée (#943).
+    var annuler: (() -> Void)?
     let envoyer: () async -> Void
     @Environment(\.dismiss) private var fermer
     @Environment(EnvoisDeFeuille.self) private var envois: EnvoisDeFeuille?
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button(TextesFeuille.annuler) { fermer() }
+            Button(TextesFeuille.annuler) { if let annuler { annuler() } else { fermer() } }
         }
         ToolbarItem(placement: .confirmationAction) {
             if envoi, let envoiEcrit {

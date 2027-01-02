@@ -23,8 +23,6 @@ enum DescriptifsRelus {
 
         "espace-cs.reporting":
             "promet l'export ; l'app le dit sous le suivi (TextesReporting.surLeSite, #358)",  // langue : interne
-        "espace-cs.badges":
-            "« à tenir à jour et à exporter » ; l'app n'en est que la consultation (#355)",  // langue : interne
         "espace-cs.annonces-hall":
             "promet le PDF à la charte, qui reste au site",  // langue : interne
         "espace-cs.materiel":
@@ -43,6 +41,7 @@ enum DescriptifsRelus {
 
         "espace-cs.validations": "3da87d9a",
         "espace-cs.annuaire": "7ebef4c5",
+        "espace-cs.badges": "247fb9b5",
         "espace-cs.baux": "76f6ae5b",
         "espace-cs.fiches": "5ada45b9",
         "espace-cs.plan-lots": "dc8ccd73",

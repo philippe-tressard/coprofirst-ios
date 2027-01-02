@@ -136,7 +136,7 @@ extension AccesDeFiche {
                 porteurId: lu.porteurId, porteurSansCompte: lu.porteurSansCompte ?? false,
                 lotLibelle: lu.lotLibelle, statut: lu.statut.brute, chezLocataire: lu.chezLocataire,
                 locataireNom: lu.locataireNom?.nulSiVide,
-                perimetreLibelle: lu.perimetreLibelle, parUnPrestataire: lu.prestataireId != nil,
+                perimetreLibelle: lu.perimetreLibelle, prestataireId: lu.prestataireId,
                 exceptionCS: lu.exceptionCs ?? false, commentaire: lu.commentaire?.nulSiVide,
                 personneExterieure: lu.personneExterieure.map {
                     PersonneExterieure(

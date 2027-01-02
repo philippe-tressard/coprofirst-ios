@@ -130,6 +130,9 @@ sans donnée saisie). Sortie de la fiche le 30/12/2026 (#910), qui touchait 500 
 | `deleteAdminUtilisateursUserId` | — |
 | `putAdminAnnuaireCs` | `Name` `OtherDataTypes` |
 | `putAdminAnnuaireSyndic` | `Name` `EmailAddress` `PhoneNumber` `OtherDataTypes` |
+| `postAccesAdminTypeCle` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
+| `patchAccesAdminTypeCleObjetId` | `Name` `EmailAddress` `PhoneNumber` `OtherUserContent` |
+| `deleteAccesAdminTypeCleObjetId` | — |
 | `postMateriel` | `OtherUserContent` |
 | `patchMaterielObjetId` | `OtherUserContent` |
 | `patchMaterielObjetIdArchivage` | — |

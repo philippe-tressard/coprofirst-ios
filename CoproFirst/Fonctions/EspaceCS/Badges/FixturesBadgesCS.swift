@@ -60,8 +60,8 @@ enum FixturesBadgesCS {
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-04-18T09:00:00Z", "exception_cs": false, "commentaire": null},
           {"id": 9, "code": "TC-0050", "porteur_id": null, "porteur_nom": "Ascenseurs Fictif", "porteur_rang": 0,
-           "porteur_cle": "prestataire:4",
-           "prestataire_id": 4, "lot_id": null, "lot_libelle": null, "perimetre_cible": ["parking"],
+           "porteur_cle": "prestataire:40",
+           "prestataire_id": 40, "lot_id": null, "lot_libelle": null, "perimetre_cible": ["parking"],
            "perimetre_libelle": "Parking", "statut": "actif", "chez_locataire": false,
            "cree_le": "2026-06-02T09:00:00Z"},
           {"id": 5, "code": "TC-0007", "porteur_id": null, "porteur_nom": "—", "porteur_rang": 5,
@@ -134,6 +134,8 @@ enum FixturesBadgesCS {
 
     /// Lu comme le client généré le lit, branché comme le service réel.
     static func parcLu() throws -> [AccesDuParc] {
+        // « Aucun badge enregistré » : le premier s'enregistre de là (#943).
+        if ProcessInfo.processInfo.arguments.contains("-badges-vide") { return [] }
         let avecHomonyme = ProcessInfo.processInfo.arguments.contains("-badges-homonyme")
         return try lu(.vigik, json: vigiks) + (avecHomonyme ? lu(.vigik, json: homonyme) : [])
             + lu(.telecommande, json: telecommandes)
