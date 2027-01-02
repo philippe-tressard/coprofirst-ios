@@ -3,17 +3,23 @@
 
 import SwiftUI
 
-/// L'onglet « Fiche » : la résidence, ses règles, ses plans, son règlement, ses
-/// comptes-rendus d'AG et ses diagnostics — dans l'ordre du site. En lecture : la
-/// fiche, les documents et les rapports se déposent et se corrigent sur le site.
-///
-/// `rubriques` : celles à montrer — toutes, sauf dans le carnet du pliable, où chacune est
-/// une page du sommaire (#278). La réserve du locataire s'applique toujours.
+/// L'onglet « Fiche » : la résidence, puis ses règles, ses plans, son règlement, ses
+/// comptes-rendus d'AG et ses diagnostics — dans l'ordre du site, chacun dans son bandeau (#936). En lecture :
+/// la fiche, les documents et les rapports se déposent et se corrigent sur le site.
 struct FicheView: View {
     let installation: Installation
     let service: any ServiceResidence
     let droits: DroitsOnglet
-    var rubriques = RubriqueFiche.allCases
+    /// La rubrique qui fait la page, dans le carnet du pliable (#278) : le sommaire en montre déjà une à la
+    /// fois, un bandeau n'y ajouterait qu'un toucher. `nil` : tout l'onglet.
+    var seule: RubriqueFiche?
+    let etat: EtatDeLaFiche
+    /// Dans le carnet du pliable, la page de la rubrique qu'un lien demande.
+    var ouvrir: (RubriqueFiche) -> Void = { _ in }
+    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
+
+    /// La réserve du locataire s'applique toujours.
+    private var ouvertes: [RubriqueFiche] { RubriqueFiche.ouvertes(droits) }
 
     var body: some View {
         let service = service
@@ -21,20 +27,23 @@ struct FicheView: View {
         Chargement(
             charger: { try await service.fiche(installation) },
             contenu: { contenu, recharger in
-                ScrollView {
-                    if let contenu {
-                        sections(contenu)
-                            .padding(.horizontal, Mise.marge)
-                            .padding(.vertical, 16)
-                    } else {
-                        nonConfiguree
+                ScrollViewReader { defilement in
+                    ScrollView {
+                        if let contenu {
+                            sections(contenu, defilement, recharger)
+                                .padding(.horizontal, Mise.marge)
+                                .padding(.vertical, 16)
+                        } else {
+                            nonConfiguree
+                        }
                     }
+                    .actualisable { recharger() }
+                    .task(id: Demande(cible: etat.cible, page: seule)) { await montrer(contenu, defilement) }
                 }
-                .actualisable { recharger() }
             },
             squelette: {
                 ScrollView {
-                    sections(Apercu.contenuFiche).padding(Mise.marge)
+                    sections(Apercu.contenuFiche, nil) {}.padding(Mise.marge)
                 }
             }
         )
@@ -49,37 +58,104 @@ struct FicheView: View {
             .padding(.top, 48)
     }
 
-    private func sections(_ contenu: ContenuFiche) -> some View {
-        LazyVStack(alignment: .leading, spacing: 28) {
-            ForEach(RubriqueFiche.ouvertes(droits).filter(rubriques.contains), id: \.self) { rubrique in
-                section(rubrique, contenu)
+    /// Une pile entière, pas paresseuse : un bandeau sorti de l'écran y cessait d'exister pour VoiceOver
+    /// (`OngletMateriel`), et un lien n'aurait rien où défiler.
+    private func sections(
+        _ contenu: ContenuFiche, _ defilement: ScrollViewProxy?, _ recharger: @escaping () -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            if let seule {
+                if ouvertes.contains(seule) {
+                    if seule.pliable { EnTeteRubrique(titre: seule.titre) }
+                    rubrique(seule, contenu, recharger)
+                }
+            } else {
+                ForEach(ouvertes.filter { !$0.pliable }, id: \.self) { rubrique($0, contenu, recharger) }
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(ouvertes.filter(\.pliable), id: \.self) { bandeau($0, contenu, defilement, recharger) }
+                }
             }
         }
     }
 
-    @ViewBuilder
-    private func section(_ rubrique: RubriqueFiche, _ contenu: ContenuFiche) -> some View {
-        switch rubrique {
-        case .identite:
-            VStack(alignment: .leading, spacing: 16) {
-                BanniereResidence(fiche: contenu.fiche, installation: installation)
-                CarteFiche(contenu: contenu)
+    private func bandeau(
+        _ rubrique: RubriqueFiche, _ contenu: ContenuFiche, _ defilement: ScrollViewProxy?,
+        _ recharger: @escaping () -> Void
+    ) -> some View {
+        let ouvert = etat.ouverte == rubrique
+        return BandeauPliable(
+            titre: rubrique.titre, compte: contenu.compte(rubrique),
+            pli: Pliage(
+                ouvert: ouvert,
+                precision: contenu.enEchec[rubrique] == nil ? nil : TextesResidence.chargementImpossible,
+                identifiant: rubrique.identifiant
+            ) {
+                Pliage.basculer(
+                    versLe: ouvert ? nil : rubrique.identifiant, dans: defilement, anime: !mouvementReduit
+                ) { etat.basculer(rubrique) }
             }
-        case .regles: RubriqueRegles(contenu: contenu)
-        case .plans:
-            RubriqueDocuments(
-                titre: rubrique.titre, vide: TextesResidence.plansVide, documents: contenu.plans,
-                contenu: contenu, gouttiere: .plan)
-        case .reglement:
-            RubriqueDocuments(
-                titre: rubrique.titre, vide: TextesResidence.reglementVide, documents: contenu.reglements,
-                contenu: contenu, gouttiere: .reglement)
-        case .comptesRendus:
-            RubriqueDocuments(
-                titre: rubrique.titre, vide: TextesResidence.comptesRendusVide,
-                documents: contenu.comptesRendus, contenu: contenu, gouttiere: .assemblee)
-        case .diagnostics: RubriqueDiagnostics(contenu: contenu, installation: installation, service: service)
+        ) {
+            self.rubrique(rubrique, contenu, recharger)
         }
+    }
+
+    /// Ce qu'une rubrique montre, sous son bandeau comme sur sa page ; illisible, elle le dit et se relit.
+    @ViewBuilder
+    private func rubrique(
+        _ rubrique: RubriqueFiche, _ contenu: ContenuFiche, _ recharger: @escaping () -> Void
+    ) -> some View {
+        if let echec = contenu.enEchec[rubrique] {
+            MessageErreur(texte: echec.phrase, reessayer: recharger)
+        } else {
+            switch rubrique {
+            case .identite:
+                VStack(alignment: .leading, spacing: 16) {
+                    BanniereResidence(fiche: contenu.fiche, installation: installation)
+                    CarteFiche(contenu: contenu)
+                }
+            case .regles: RubriqueRegles(contenu: contenu)
+            case .plans:
+                RubriqueDocuments(
+                    vide: TextesResidence.plansVide, documents: contenu.plans, contenu: contenu, gouttiere: .plan)
+            case .reglement:
+                RubriqueDocuments(
+                    vide: TextesResidence.reglementVide, documents: contenu.reglements, contenu: contenu,
+                    gouttiere: .reglement)
+            case .comptesRendus:
+                RubriqueDocuments(
+                    vide: TextesResidence.comptesRendusVide, documents: contenu.comptesRendus, contenu: contenu,
+                    gouttiere: .assemblee)
+            case .diagnostics: RubriqueDiagnostics(contenu: contenu, installation: installation, service: service)
+            }
+        }
+    }
+
+    /// Ce qu'un lien demande, et la page où l'on est : au carnet, la même demande se reprend sur la bonne page.
+    private struct Demande: Hashable {
+        let cible: CibleDeLaFiche?
+        let page: RubriqueFiche?
+    }
+
+    /// Ouvre la rubrique qui porte ce qu'un lien demande, puis l'amène à l'écran. Ce que la résidence n'a
+    /// plus, ou que ce compte ne lit pas, laisse la Fiche comme elle est.
+    private func montrer(_ contenu: ContenuFiche?, _ defilement: ScrollViewProxy) async {
+        guard let cible = etat.cible else { return }
+        guard let rubrique = contenu?.rubrique(de: cible), ouvertes.contains(rubrique) else {
+            etat.cible = nil
+            return
+        }
+        if let seule, seule != rubrique { return ouvrir(rubrique) }
+        if seule == nil { etat.ouverte = rubrique }
+        // Le temps que la rubrique dépliée se pose : avant, sa carte n'a pas de place où défiler.
+        do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+        withAnimation(mouvementReduit ? nil : .snappy) {
+            if case .rubrique = cible {
+                defilement.scrollTo(rubrique.identifiant, anchor: .top)
+            } else {
+                defilement.scrollTo(cible, anchor: .top)
+            }
+        }
+        etat.cible = nil
     }
 }
 
@@ -93,6 +169,12 @@ enum RubriqueFiche: String, CaseIterable, Sendable {
     static func ouvertes(_ droits: DroitsOnglet) -> [RubriqueFiche] {
         allCases.filter { !droits.locataire || ($0 != .comptesRendus && $0 != .diagnostics) }
     }
+
+    /// La photo et l'identité restent ouvertes ; les autres se plient (#936).
+    var pliable: Bool { self != .identite }
+
+    /// L'identifiant du bandeau, qui lui sert aussi d'ancre.
+    var identifiant: String { "residence.bandeau.\(rawValue)" }
 
     var titre: String {
         switch self {

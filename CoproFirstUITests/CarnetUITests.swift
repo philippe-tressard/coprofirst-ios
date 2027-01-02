@@ -194,8 +194,9 @@ final class CarnetUITests: XCTestCase {
 
         // Le carnet d'entretien.
         app.toucher(
-            app.elementAcces("residence.sommaire.onglet.carnet"),
-            jusqua: app.staticTexts["Révision annuelle de la chaudière"])
+            app.elementAcces("residence.sommaire.onglet.carnet"), jusqua: app.elementAcces("carnet.bandeau.chaufferie"))
+        app.deplier(app.elementAcces("carnet.bandeau.chaufferie"))
+        XCTAssertTrue(app.staticTexts["Révision annuelle de la chaudière"].apparait(), "ses entrées, sous l'équipement")
         XCTAssertTrue(app.elementRetenu("residence.sommaire.onglet.carnet").apparait())
 
         // Le Règlement et ses questions.
@@ -212,7 +213,16 @@ final class CarnetUITests: XCTestCase {
         let app = lancer("-push-touchee", "/residence/carnet", "-charniere-tardive")
         XCTAssertTrue(
             app.elementRetenu("residence.sommaire.onglet.carnet").apparait(), "le Carnet d'entretien, au sommaire")
-        XCTAssertTrue(app.staticTexts["Révision annuelle de la chaudière"].apparait(), "sa page, à droite")
+        XCTAssertTrue(app.elementAcces("carnet.bandeau.chaufferie").apparait(), "sa page, à droite")
+    }
+
+    /// Un lien vers un rapport (#936) ouvre sa rubrique au sommaire, sans bandeau à déplier.
+    @MainActor
+    func testUnLienOuvreLaRubriqueAuSommaire() throws {
+        let app = lancer("-lien", "https://tilleuls.example.com/residence#diag-5")
+        XCTAssertTrue(app.elementRetenu("residence.sommaire.rubrique.diagnostics").apparait(), "sa page, au sommaire")
+        XCTAssertTrue(app.libelleAcces("DTG — rapport final").apparait(), "le rapport, à droite")
+        XCTAssertFalse(app.elementAcces("residence.bandeau.diagnostics").exists, "la page est déjà la rubrique")
     }
 
     /// La fiche d'une étiquette scannée (#926), ouverte avant la charnière, reste dépliée au carnet.

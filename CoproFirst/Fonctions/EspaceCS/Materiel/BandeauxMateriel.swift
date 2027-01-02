@@ -54,23 +54,15 @@ struct BandeauMateriel<Carte: View>: View {
     let ouvert: Bool
     let basculer: () -> Void
     @ViewBuilder let carte: (ObjetCommun) -> Carte
-    @Environment(\.palette) private var palette
 
     var body: some View {
-        EnTetePliee(
-            titre: TextesMateriel.bandeau(section.id), police: .headline,
+        BandeauPliable(
+            titre: TextesMateriel.bandeau(section.id), compte: section.objets.count,
             pli: Pliage(ouvert: ouvert, identifiant: section.id.identifiant, basculer: basculer)
         ) {
-            Text(FormatsDuSite.nombre(section.objets.count))
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(palette.textMuted)
-        }
-        .accessibilityAddTraits(.isHeader)
-        if ouvert {
             LazyVStack(spacing: 10) {
                 ForEach(section.objets) { objet in carte(objet).id(AncreObjet(id: objet.id)) }
             }
-            .transition(.opacity)
         }
     }
 }

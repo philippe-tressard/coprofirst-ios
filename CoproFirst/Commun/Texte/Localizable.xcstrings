@@ -5197,6 +5197,16 @@
         }
       }
     },
+    "Chargement impossible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load"
+          }
+        }
+      }
+    },
     "Charger un tableur du syndic ou du règlement de copropriété, et le rapprocher des lots." : {
       "localizations" : {
         "en" : {
@@ -10803,6 +10813,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The plan of your floor could not be loaded: %@"
+          }
+        }
+      }
+    },
+    "Le plus récent : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most recent: %@"
           }
         }
       }

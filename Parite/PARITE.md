@@ -73,8 +73,8 @@ Session parallèle. Dossiers : `Fonctions/Residence`, `Fonctions/Annuaire`.
 
 | Page | Onglet | État | Ticket | Note |
 |---|---|---|---|---|
-| `residence` | `fiche` | fait | #12 | En lecture : la fiche, les documents et les rapports se déposent et se corrigent sur le site |
-| `residence` | `carnet` | fait | #12, #259 | « À venir » sous « Contrat » quand il n'a pas commencé (servi, #259) ; le bilan de l'exercice (conseil syndical) et le filtre par année restent sur le site, et l'app le dit |
+| `residence` | `fiche` | fait | #12, #936 | En lecture : la fiche, les documents et les rapports se déposent et se corrigent sur le site ; un bandeau par rubrique avec son compte, un seul ouvert à la fois (« Chargement impossible » quand elle ne s'est pas lue) ; un lien vers un document ou un rapport ouvre la sienne |
+| `residence` | `carnet` | fait | #12, #259, #936 | Un bandeau par équipement, tel que le serveur les range : son compte, son dernier fait, ses visites attendues ; « À venir » sous « Contrat » quand il n'a pas commencé (servi, #259) ; le bilan de l'exercice (conseil syndical) et le filtre par année restent sur le site, et l'app le dit |
 | `residence` | `reglement` | fait | #12, #71, #286 | Poser une question et lire les avis, la phrase servie sous le champ (`avertissement_question`, coprofirst#4131, #830 ; rien tant que la résidence ne la sert pas) — à renvois (fondements qui mènent aux extraits, sections pliées) ou d'avant ; signaler la réponse de l'assistant (contrat 2.9.0) ; publier dans la FAQ et supprimer restent sur le site |
 | `annuaire` | — | fait | #12 |  |
 

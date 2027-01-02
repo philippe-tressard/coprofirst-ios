@@ -18,6 +18,12 @@ enum TextesCarnet {
     static var vide: String {
         Langue.texte("Aucun contrat, aucune intervention terminée ni aucun ticket résolu pour ce périmètre.")
     }
+    /// « Le plus récent : 28 oct. 2026 », sous le titre d'un équipement plié (#936).
+    static func lePlusRecent(_ date: Date, dans langue: Langue? = nil) -> String {
+        // La date d'un bloc : à côté d'une pastille, elle se coupait entre le jour et le mois.
+        let jour = FormatsDuSite.date(date).replacingOccurrences(of: " ", with: "\u{00A0}")
+        return Langue.texte("Le plus récent : \(jour)", dans: langue)
+    }
     static var perimetre: String { Langue.texte("Périmètre") }
     static var tous: String { Langue.texte("Toute la résidence") }
     /// Le bilan de l'exercice (conseil syndical) reste sur le site pour l'instant.
@@ -68,6 +74,10 @@ struct CarnetView: View {
     @Environment(\.palette) private var palette
     @State private var perimetre: String?
     @State private var perimetres: [Perimetre] = []
+    /// L'équipement ouvert, un seul à la fois ; le seul de la liste s'ouvre de lui-même (#936).
+    @State private var pli = Depli<String>.jamais
+    @Environment(\.selectionsDeLaPage) private var selections
+    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
     var body: some View {
         let service = service
@@ -76,24 +86,28 @@ struct CarnetView: View {
         Chargement(
             charger: { try await service.carnet(perimetre: perimetre, dans: installation) },
             contenu: { carnet, recharger in
-                ScrollView {
-                    contenu(carnet).padding(.horizontal, Mise.marge).padding(.vertical, 16)
+                ScrollViewReader { defilement in
+                    ScrollView {
+                        contenu(carnet, defilement).padding(.horizontal, Mise.marge).padding(.vertical, 16)
+                    }
+                    .actualisable { recharger() }
                 }
-                .actualisable { recharger() }
             },
             squelette: {
                 ScrollView {
-                    contenu(ContenuCarnet(entrees: Apercu.carnet, libellesEquipements: [:])).padding(Mise.marge)
+                    contenu(Apercu.contenuCarnet, nil).padding(Mise.marge)
                 }
             }
         )
         // Le filtre est servi par le serveur (`?perimetre=`) : changer de périmètre recharge.
         .id(perimetre)
+        .onChange(of: perimetre) { pli.autreListe() }
+        .pliTenu($pli, selections)
         .task { perimetres = (try? await service.perimetres(installation)) ?? [] }
     }
 
-    private func contenu(_ carnet: ContenuCarnet) -> some View {
-        LazyVStack(alignment: .leading, spacing: 20) {
+    private func contenu(_ carnet: ContenuCarnet, _ defilement: ScrollViewProxy?) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
             Text(TextesCarnet.aide).font(.subheadline).foregroundStyle(palette.textMuted)
             if !perimetres.isEmpty { filtre(compte: carnet.entrees.count) }
             if droits.cs {
@@ -103,11 +117,34 @@ struct CarnetView: View {
             }
             if !carnet.enAlerte.isEmpty { EncartAlerte(entrees: carnet.enAlerte) }
             if carnet.entrees.isEmpty { RubriqueVide(texte: TextesCarnet.vide) }
-            ForEach(carnet.groupes, id: \.titre) { groupe in
-                VStack(alignment: .leading, spacing: 10) {
-                    EnTeteRubrique(titre: groupe.titre, compte: groupe.entrees.count)
-                    ForEach(groupe.entrees) { CarteEntree(entree: $0, installation: installation) }
+            let ouvert = pli.ouvertOuSeul(carnet.groupes) { $0.id == $1 }?.id
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(carnet.groupes) { bandeau($0, ouvert: ouvert == $0.id, defilement) }
+            }
+        }
+    }
+
+    private func bandeau(_ groupe: GroupeCarnet, ouvert: Bool, _ defilement: ScrollViewProxy?) -> some View {
+        let identifiant = "carnet.bandeau.\(groupe.id)"
+        return BandeauPliable(
+            titre: groupe.titre, compte: groupe.entrees.count,
+            pli: Pliage(
+                ouvert: ouvert, precision: groupe.lePlusRecent.map { TextesCarnet.lePlusRecent($0) },
+                identifiant: identifiant
+            ) {
+                Pliage.basculer(versLe: ouvert ? nil : identifiant, dans: defilement, anime: !mouvementReduit) {
+                    pli = ouvert ? .replie : .ouvert(groupe.id)
                 }
+            }
+        ) {
+            if groupe.visitesAttendues > 0 {
+                PastilleTeinte(
+                    libelle: "⚠️ \(TextesCarnet.visitesAttendues(groupe.visitesAttendues))", badge: "badge-orange",
+                    compacte: true)
+            }
+        } contenu: {
+            LazyVStack(spacing: 10) {
+                ForEach(groupe.entrees) { CarteEntree(entree: $0, installation: installation) }
             }
         }
     }
@@ -135,6 +172,22 @@ struct CarnetView: View {
         .accessibilityLabel(TextesCarnet.perimetre)
         .accessibilityValue(perimetres.first { $0.code == perimetre }?.libelle ?? TextesCarnet.tous)
         .sensoryFeedback(.selection, trigger: perimetre)
+    }
+}
+
+private extension View {
+    /// Changer de mise (plier un iPhone, tourner un iPad) ou d'onglet reconstruit l'écran : l'équipement
+    /// ouvert se garde à côté de l'onglet, dans la mémoire de la page (#865).
+    func pliTenu(_ pli: Binding<Depli<String>>, _ selections: SelectionsDeLaPage?) -> some View {
+        onAppear {
+            guard let selections, pli.wrappedValue == .jamais else { return }
+            let garde = selections.memoire.reprendre(Depli<String>.self, sous: selections.cle("carnet"))
+            pli.wrappedValue = garde ?? .jamais
+        }
+        .onChange(of: pli.wrappedValue) { _, pli in
+            guard let selections else { return }
+            selections.memoire.noter(pli, sous: selections.cle("carnet"))
+        }
     }
 }
 

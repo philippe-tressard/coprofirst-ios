@@ -104,7 +104,15 @@ la déconnexion et au-delà de 7 jours ; rien de l'administration ni de l'Espace
 seule, le bandeau du site le dit sous la barre de chaque page, à la connexion et au
 retour ; un geste
 refusé (403, ou 409 au sixième compte du mode limité) dit la phrase du serveur, mot pour
-mot. Le **carnet d'entretien** marque « À venir » un contrat qui n'a pas commencé (#259). Sous la version minimale que sert la résidence (#890, coprofirst#4301), une invitation à mettre l'app à jour se ferme d'un toucher ; la version installée ne part nulle part.
+mot. Le **carnet d'entretien** marque « À venir » un contrat qui n'a pas commencé (#259).
+**Ma résidence en bandeaux** (#936) : dans la Fiche, la photo et l'identité restent ouvertes ; les règles, les
+plans, le règlement, les comptes-rendus d'assemblée et les diagnostics se plient, chacun avec son compte. Dans
+le carnet d'entretien, un bandeau par équipement dit sans se déplier combien d'éléments il range, la date du
+plus récent et les visites attendues. Tout est plié à l'arrivée, un seul bandeau s'ouvre à la fois, et le seul
+équipement d'une liste s'ouvre de lui-même ; le filtre et l'alerte des visites dépassées restent en tête. Une
+rubrique qui n'a pas pu se lire dit « Chargement impossible » sans vider les autres ; un lien vers un document
+ou un rapport ouvre la rubrique qui le porte.
+Sous la version minimale que sert la résidence (#890, coprofirst#4301), une invitation à mettre l'app à jour se ferme d'un toucher ; la version installée ne part nulle part.
 
 **Mesure d'audience** (coprofirst#2726, #198, contrat 1.31.0) : chaque écran vu part à la
 résidence sous le chemin de la page équivalente du site (`/tickets/12`, `/admin#telemetry`)

@@ -18,6 +18,8 @@ struct ResidenceView: View {
     @State private var choisie: DestinationResidence?
     /// Dans le carnet du pliable (#278), la page ouverte à droite du sommaire.
     @State private var page: PageDeResidence?
+    /// Le bandeau ouvert de la Fiche, et ce qu'un lien demande d'y montrer (#936).
+    @State private var fiche = EtatDeLaFiche()
 
     private var onglet: String { ouvert.onglet }
     private var droits: DroitsOnglet { DroitsOnglet(profil: parcours.ouverteAJour?.profil) }
@@ -31,9 +33,9 @@ struct ResidenceView: View {
                 ListeEtFiche(selection: $page, partage: .proportion(0.5), memoire: PageDeResidence.liste) {
                     SommaireResidence(pages: sommaire, choisie: $page)
                 } fiche: { page in
-                    PageResidence(page: page, installation: installation, service: service, droits: droits) {
-                        self.page = $0
-                    }
+                    PageResidence(
+                        page: page, installation: installation, service: service, droits: droits, etat: fiche
+                    ) { self.page = $0 }
                 }
                 .barreSousLeTitre { BandeauHorsLigne() }
             } else {
@@ -55,7 +57,8 @@ struct ResidenceView: View {
         .toolbar { PastilleOuSuisJe(installation: installation, cloche: true) }
         .ongletDemande(OngletsResidence.page) { demande in
             guard ouverts.contains(where: { $0.id == demande.onglet }) else { return }
-            ouvert = demande
+            ouvert.choisi = demande.onglet
+            if let cible = CibleDeLaFiche(ancre: demande.sous) { viser(cible) }
             page = PageDeResidence.ouverte(sous: demande.onglet, depuis: page) ?? sommaire.first
         }
         // Un autre onglet : la fiche d'à côté n'est plus la sienne.
@@ -68,12 +71,17 @@ struct ResidenceView: View {
         .onChange(of: page) { _, page in
             if let page { ouvert.choisi = page.onglet.rawValue }
         }
-        .onChange(of: onglet) { _, onglet in
-            guard parcours.presentation != .carnet, let selections else { return }
-            selections.memoire.noter(
-                PageDeResidence.ouverte(sous: onglet, depuis: selections.sommaire),
-                sous: selections.cle(PageDeResidence.liste))
+        .onAppear {
+            fiche.cible = fiche.cible ?? selections?.cible
+            guard parcours.presentation != .carnet, fiche.cible == nil, fiche.ouverte == nil,
+                case .rubrique(let rubrique) = selections?.sommaireARouvrir, rubrique.pliable
+            else { return }
+            // Demandée, pas seulement ouverte : l'appareil replié, son bandeau resterait sous l'écran.
+            fiche.cible = .rubrique(rubrique)
         }
+        .onChange(of: onglet) { noterLaPage() }
+        .onChange(of: fiche.ouverte) { noterLaPage() }
+        .onChange(of: fiche.cible) { _, cible in selections?.noter(cible: cible) }
         .task {
             await parcours.rafraichirProfil()
             guard droits.proprioOuCS, let service = parcours.service.residence else { return }
@@ -82,16 +90,34 @@ struct ResidenceView: View {
         }
     }
 
+    /// Hors du carnet du pliable, la page qu'il rouvrirait : l'onglet, et le bandeau ouvert de la Fiche.
+    private func noterLaPage() {
+        guard parcours.presentation != .carnet, let selections else { return }
+        let bandeau = fiche.ouverte.map(PageDeResidence.rubrique)
+        selections.memoire.noter(
+            PageDeResidence.ouverte(sous: onglet, depuis: bandeau), sous: selections.cle(PageDeResidence.liste))
+    }
+
+    /// Un lien, ou « Voir le règlement dans la Fiche » : la Fiche ouvre la rubrique qui porte ce qu'on demande.
+    private func viser(_ cible: CibleDeLaFiche) {
+        // Une fiche poussée par-dessus le cacherait.
+        choisie = nil
+        ouvert.choisi = OngletResidence.fiche.rawValue
+        fiche.cible = cible
+        selections?.noter(cible: cible)
+    }
+
     /// L'onglet ouvert : la liste de `ListeEtFiche`.
     private var onglets: some View {
         Group {
             if let service = parcours.service.residence {
                 switch OngletResidence(rawValue: onglet) ?? .fiche {
-                case .fiche: FicheView(installation: installation, service: service, droits: droits)
+                case .fiche:
+                    FicheView(installation: installation, service: service, droits: droits, etat: fiche)
                 case .carnet: CarnetView(installation: installation, service: service, droits: droits)
                 case .reglement:
                     ReglementView(installation: installation, service: service, cs: droits.cs) {
-                        ouvert.choisi = OngletResidence.fiche.rawValue
+                        viser(.rubrique(.reglement))
                     }
                 }
             }

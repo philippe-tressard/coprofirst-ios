@@ -37,6 +37,8 @@ import Foundation
 /// `-passkey reussie|annulee|refusee` : la connexion par passkey s'offre,
 /// et ce que l'appareil en fait (#725) ; avec `-passkey-par-navigateur`, la résidence est hors des
 /// domaines de l'app (#804), et `-adresse-declaree <adresse>` lui donne une autre adresse principale.
+/// `-fiche-absente` : la fiche de la résidence jamais saisie (#645) ; `-rubrique-en-panne plans` : une de
+/// ses rubriques ne se lit pas (#936).
 /// `-gel <retard>:<durée>` : l'app se fige sous le doigt posé sur une feuille (`GelSimule`, #801).
 /// Debug seul (#84) ; hors de ces arguments, `Lancement` parle aux vraies installations.
 enum LancementSimule {
@@ -176,6 +178,7 @@ enum LancementSimule {
         simule.profilSimule.questionMesureAPoser = argument("-question-mesure", arguments).map { $0 == "oui" }
         mesureReposee(arguments, simule)
         simule.ficheAbsente = arguments.contains("-fiche-absente")
+        simule.rubriqueEnPanne = argument("-rubrique-en-panne", arguments).flatMap(RubriqueFiche.init(rawValue:))
         simule.photoChoisieDEssai = arguments.contains("-photo-choisie")
         simule.photoRefusee = arguments.contains("-photo-refusee")
         simule.photoSimulee = arguments.contains("-photo-presente") ? "/uploads/avatars/essai_photo.jpg" : nil

@@ -124,6 +124,7 @@ struct PageResidence: View {
     let installation: Installation
     let service: any ServiceResidence
     let droits: DroitsOnglet
+    let etat: EtatDeLaFiche
     /// Une autre page du sommaire : « Voir le règlement dans la Fiche » ouvre la rubrique du
     /// règlement de copropriété, à sa place dans le sommaire.
     let ouvrir: (PageDeResidence) -> Void
@@ -132,7 +133,9 @@ struct PageResidence: View {
         Group {
             switch page {
             case .rubrique(let rubrique):
-                FicheView(installation: installation, service: service, droits: droits, rubriques: [rubrique])
+                FicheView(
+                    installation: installation, service: service, droits: droits, seule: rubrique, etat: etat
+                ) { ouvrir(.rubrique($0)) }
             case .onglet(.carnet):
                 CarnetView(installation: installation, service: service, droits: droits)
             case .onglet(.reglement):
@@ -140,7 +143,7 @@ struct PageResidence: View {
                     ouvrir(.rubrique(.reglement))
                 }
             case .onglet(.fiche):
-                FicheView(installation: installation, service: service, droits: droits)
+                FicheView(installation: installation, service: service, droits: droits, etat: etat)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

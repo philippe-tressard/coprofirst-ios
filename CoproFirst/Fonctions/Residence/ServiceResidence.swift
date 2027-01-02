@@ -15,8 +15,7 @@ protocol ServiceResidence: ServicePerimetres {
     func fiche(_ installation: Installation) async throws -> ContenuFiche?
     /// GET /diagnostics/rapports/{id}/télécharger : le rapport, écrit sur le disque.
     func rapport(_ id: Int, nom: String, dans installation: Installation) async throws -> URL
-    /// GET /carnet-entretien, filtré par périmètre (`nil` : toute la résidence), et
-    /// GET /equipements pour nommer les groupes.
+    /// GET /carnet-entretien, filtré par périmètre (`nil` : toute la résidence), rangé par équipement.
     func carnet(perimetre: String?, dans installation: Installation) async throws -> ContenuCarnet
     /// GET /reglement/acces : l'administration a-t-elle ouvert l'assistant aux
     /// copropriétaires ? `false` masque l'onglet, comme sur le site.
@@ -35,6 +34,7 @@ extension ServiceCoproFirst {
 extension ServiceAPI: ServiceResidence {
     func fiche(_ installation: Installation) async throws -> ContenuFiche? {
         let client = client(installation.adresse)
+        @Sendable
         func documents(_ categorie: String? = nil, annexes: String? = nil) async throws -> [DocumentResidence] {
             let sortie = try await appeler {
                 try await client.getDocuments(query: .init(categorie: categorie, annexesDe: annexes))
@@ -47,11 +47,12 @@ extension ServiceAPI: ServiceResidence {
         }
         async let copropriete = appeler { try await client.getCopropriete() }
         async let batiments = appeler { try await client.getCoproprieteBatiments() }
-        async let regles = appeler { try await client.getReglesResidence() }
-        async let diagnostics = appeler { try await client.getDiagnosticsTypes() }
-        async let plans = documents("plan_residence")
-        async let reglements = documents("reglement_copropriete")
-        async let comptesRendus = documents("pv_ag")
+        // Une rubrique qui échoue ne vide pas les autres (#522 du site), et ne passe pas pour vide (#936).
+        async let regles = Result.tentee { try await reglesDeLaResidence(client) }
+        async let diagnostics = Result.tentee { try await typesDeDiagnostics(client) }
+        async let plans = Result.tentee { try await documents("plan_residence") }
+        async let reglements = Result.tentee { try await documents("reglement_copropriete") }
+        async let comptesRendus = Result.tentee { try await documents("pv_ag") }
         async let annexesDocuments = documents(annexes: "document")
         async let annexesRegles = documents(annexes: "regle")
         async let annexesRapports = documents(annexes: "diagnostic")
@@ -64,23 +65,38 @@ extension ServiceAPI: ServiceResidence {
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
         var contenu = ContenuFiche(
-            fiche: fiche, batiments: [], regles: [], plans: try await plans,
-            reglements: try await reglements, comptesRendus: try await comptesRendus, diagnostics: [], annexes: [])
-        // Une rubrique qui échoue ne vide pas les autres (#522 du site) : elle est vide.
+            fiche: fiche, batiments: [], regles: [], plans: [], reglements: [], comptesRendus: [],
+            diagnostics: [], annexes: [])
+        contenu.ranger(await regles, dans: \.regles, de: .regles)
+        contenu.ranger(await plans, dans: \.plans, de: .plans)
+        contenu.ranger(await reglements, dans: \.reglements, de: .reglement)
+        contenu.ranger(await comptesRendus, dans: \.comptesRendus, de: .comptesRendus)
+        contenu.ranger(await diagnostics, dans: \.diagnostics, de: .diagnostics)
         if case .ok(let ok) = try? await batiments, let lus = try? ok.body.json {
             contenu.batiments = lus.map(Batiment.init(lu:))
-        }
-        if case .ok(let ok) = try? await regles, let lues = try? ok.body.json {
-            // Typée par le contrat 1.5.0 (`RegleResidenceLue`) : lue par son type généré.
-            contenu.regles = lues.map { RegleResidence(id: $0.id, titre: $0.titre, contenu: $0.contenu) }
-        }
-        if case .ok(let ok) = try? await diagnostics, let lus = try? ok.body.json {
-            contenu.diagnostics = lus.map(TypeDiagnostic.init(lu:))
         }
         contenu.annexes =
             ((try? await annexesDocuments) ?? []) + ((try? await annexesRegles) ?? [])
             + ((try? await annexesRapports) ?? [])
         return contenu
+    }
+
+    private func reglesDeLaResidence(_ client: Client) async throws -> [RegleResidence] {
+        switch try await appeler({ try await client.getReglesResidence() }) {
+        // Typée par le contrat 1.5.0 (`RegleResidenceLue`) : lue par son type généré.
+        case .ok(let ok):
+            return try ok.body.json.map { RegleResidence(id: $0.id, titre: $0.titre, contenu: $0.contenu) }
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
+        }
+    }
+
+    private func typesDeDiagnostics(_ client: Client) async throws -> [TypeDiagnostic] {
+        switch try await appeler({ try await client.getDiagnosticsTypes() }) {
+        case .ok(let ok): return try ok.body.json.map(TypeDiagnostic.init(lu:))
+        case .unprocessableContent: throw ErreurService.inattendue(422)
+        case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
+        }
     }
 
     func rapport(_ id: Int, nom: String, dans installation: Installation) async throws -> URL {
@@ -94,19 +110,12 @@ extension ServiceAPI: ServiceResidence {
 
     func carnet(perimetre: String?, dans installation: Installation) async throws -> ContenuCarnet {
         let client = client(installation.adresse)
-        async let equipements = appeler { try await client.getEquipements() }
         let sortie = try await appeler {
             try await client.getCarnetEntretien(query: .init(perimetre: perimetre))
         }
-        var libelles: [String: String] = [:]
-        if case .ok(let ok) = try? await equipements, let lus = try? ok.body.json {
-            libelles = Dictionary(lus.map { ($0.code, $0.libelle) }, uniquingKeysWith: { premier, _ in premier })
-        }
         switch sortie {
-        case .ok(let ok):
-            // Typée par le contrat 1.5.0 (`CarnetLu`) : lue par son type généré.
-            let carnet = try ok.body.json
-            return ContenuCarnet(entrees: carnet.entrees.map(EntreeCarnet.init), libellesEquipements: libelles)
+        // Typée par le contrat 1.5.0 (`CarnetLu`) : lue par son type généré.
+        case .ok(let ok): return ContenuCarnet(try ok.body.json)
         case .unprocessableContent: throw ErreurService.inattendue(422)
         case .undocumented(let statut, _): throw ErreurService.depuisLecture(statut)
         }
@@ -166,6 +175,19 @@ extension EtatReglement {
     /// Le champ, au-dessus du plancher : facultatif, et illisible il ne fait tomber que lui.
     private struct Champs: Decodable, Sendable {
         let avertissementQuestion: Tolere<String>?
+    }
+}
+
+extension ContenuCarnet {
+    /// Le carnet tel que le contrat le type (`CarnetLu`), ses groupes compris.
+    init(_ lu: Components.Schemas.CarnetLu) {
+        self.init(
+            entrees: lu.entrees.map(EntreeCarnet.init),
+            groupes: lu.groupes.map {
+                GroupeCarnet(
+                    equipement: $0.equipement, libelle: $0.equipementLibelle,
+                    entrees: $0.entrees.map(EntreeCarnet.init))
+            })
     }
 }
 

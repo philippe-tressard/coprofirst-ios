@@ -35,6 +35,8 @@ enum TextesResidence {
     static var nonConfigureeDetail: String {
         Langue.texte("Les informations de la résidence ne sont pas encore disponibles.")
     }
+    /// Sous le titre du bandeau d'une rubrique illisible (`SectionDocuments.svelte`), à la place de son compte.
+    static var chargementImpossible: String { Langue.texte("Chargement impossible") }
     static var adresse: String { Langue.texte("Adresse") }
     static var immatriculation: String { Langue.texte("N° immatriculation") }
     static var lotsPrincipaux: String { Langue.texte("Lots d'habitation, commerces et bureaux") }

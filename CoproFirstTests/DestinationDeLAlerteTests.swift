@@ -27,7 +27,11 @@ private func alerte(_ lien: String?) -> NotificationRecue {
     ("/profil", .page("profil")),
     ("/prestataires#presta-23", .page("prestataires")),
     ("/prestataires/contrats#contrat-4", .page("prestataires", onglet: "contrats")),
-    ("/residence#doc-5", .page("residence")),
+    // Un document, un rapport de la Fiche (#936) ; une autre ancre n'ouvre que la page.
+    ("/residence#doc-5", .page("residence", onglet: "fiche", sous: "doc-5")),
+    ("/residence#diag-3", .page("residence", onglet: "fiche", sous: "diag-3")),
+    ("/residence#doc-", .page("residence")),
+    ("/residence#plans", .page("residence")),
     ("/residence/reglement#question-reglement-3", .page("residence", onglet: "reglement")),
     // Un lot rendu : l'onglet, et ses Archives où le motif se lit (#872).
     ("/mon-lot/location", .page("mon-lot", onglet: "location")),

@@ -125,8 +125,8 @@ struct DonneesPrestataires: Sendable {
     static func lire(
         _ installation: Installation, service: any ServicePrestataires
     ) async throws -> DonneesPrestataires {
-        async let prestataires = lecture { try await service.prestataires(installation, archives: false) }
-        async let contrats = lecture { try await service.contrats(installation, archives: false) }
+        async let prestataires = Result.tentee { try await service.prestataires(installation, archives: false) }
+        async let contrats = Result.tentee { try await service.contrats(installation, archives: false) }
         async let equipements = service.equipements(installation)
         let (fiches, engagements) = await (prestataires, contrats)
         if case .failure(let erreur) = fiches, case .failure(let autre) = engagements,
@@ -139,12 +139,6 @@ struct DonneesPrestataires: Sendable {
             prestataires: (try? fiches.get()) ?? [], contrats: (try? engagements.get()) ?? [],
             equipements: (try? equipements) ?? [],
             prestatairesEnPanne: fiches.erreur, contratsEnPanne: engagements.erreur)
-    }
-
-    private static func lecture<T: Sendable>(
-        _ appel: @Sendable () async throws -> T
-    ) async -> Result<T, ErreurService> {
-        do { return .success(try await appel()) } catch { return .failure(ErreurService.depuis(error)) }
     }
 
     /// `equipLabel` : le libellé servi, ou le code brut s'il est inconnu.
@@ -163,10 +157,6 @@ private struct ListeIllisible: View {
         MessageErreur(
             texte: erreur.estIllisible ? TextesPrestataires.listeIllisible : erreur.phrase, reessayer: reessayer)
     }
-}
-
-private extension Result {
-    var erreur: Failure? { if case .failure(let erreur) = self { erreur } else { nil } }
 }
 
 private struct SquelettePrestataires: View {

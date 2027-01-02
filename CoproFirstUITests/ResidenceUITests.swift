@@ -16,7 +16,9 @@ final class ResidenceUITests: XCTestCase {
 
         // Trouvés par leur libellé : nommés `onglet…`, lus comme des onglets (#334).
         let ongletCarnet = app.buttons["Carnet d’entretien"]
-        app.toucher(ongletCarnet, jusqua: app.staticTexts["Révision annuelle de la chaudière"])
+        let toiture = app.elementAcces("carnet.bandeau.toiture")
+        app.toucher(ongletCarnet, jusqua: toiture)
+        app.deplier(toiture)
         // Un contrat pas encore commencé : « À venir » dans la gouttière, dit avec sa date (#259).
         let aVenir = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label ENDSWITH %@", ", À venir")).firstMatch

@@ -115,10 +115,33 @@ private func ids(_ onglets: [OngletDuSite]) -> [String] { onglets.map(\.id) }
 
 // MARK: - Carnet
 
-@Test func leCarnetSeRangeParEquipementDansLOrdreDuServeur() {
-    let carnet = ContenuCarnet(entrees: Apercu.carnet, libellesEquipements: ["chaufferie": "Chaufferie"])
-    #expect(carnet.groupes.map(\.titre) == ["toiture", "Chaufferie", "ascenseur", TextesCarnet.sansEquipement])
-    #expect(carnet.groupes.map(\.entrees.count) == [2, 2, 1, 1])
+/// Les groupes sont SERVIS (#936) : ni leur ordre, ni leur titre, ni leur compte ne se refont.
+@Test func leCarnetGardeLesGroupesDuServeur() throws {
+    let entree = { (jour: String, suite: String) in
+        """
+        {"date": "\(jour)", "libelle": "Entretien", "origine": "contrat", "categorie_libelle": "",
+        "perimetre_libelle": ""\(suite)}
+        """
+    }
+    let json = """
+        {"total": 4, "annees": ["2026"], "entrees": [], "groupes": [
+        {"equipement": "zz", "equipement_libelle": "Portail", "entrees": [
+        \(entree("2099-01-01", ", \"a_venir\": true")),
+        \(entree("2026-03-02", ", \"alerte\": \"visite attendue\"")), \(entree("2025-01-01", ", \"alerte\": \"\""))]},
+        {"equipement": null, "equipement_libelle": "Sans équipement rattaché", "entrees": [
+        \(entree("2099-01-01", ", \"a_venir\": true"))]}]}
+        """
+    let carnet = ContenuCarnet(try Relecture.generee(Components.Schemas.CarnetLu.self, json: json))
+    #expect(carnet.groupes.map(\.titre) == ["Portail", TextesCarnet.sansEquipement])
+    #expect(carnet.groupes.map(\.entrees.count) == [3, 1])
+    #expect(carnet.groupes.map(\.visitesAttendues) == [1, 0])
+    let recents = carnet.groupes.map { $0.lePlusRecent.map(FormatsDuSite.date) }
+    #expect(recents == ["2 mars 2026", nil], "le dernier fait passé ; un contrat à venir n'en est pas un")
+}
+
+@Test func leCarnetSimuleSeRangeCommeCeluiDuServeur() {
+    let carnet = Apercu.contenuCarnet
+    #expect(carnet.groupes.map(\.titre) == ["Toiture", "Chaufferie", "Ascenseur", TextesCarnet.sansEquipement])
     #expect(carnet.enAlerte.map(\.libelle) == ["Contrat d'entretien de l'ascenseur"])
     #expect(TextesCarnet.visitesAttendues(1) == "1 visite attendue")
     #expect(TextesCarnet.visitesAttendues(3) == "3 visites attendues")

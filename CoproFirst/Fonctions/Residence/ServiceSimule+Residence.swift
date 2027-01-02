@@ -10,7 +10,10 @@ import Foundation
 extension ServiceSimule: ServiceResidence {
     func fiche(_ installation: Installation) async throws -> ContenuFiche? {
         try await Task.sleep(for: .milliseconds(450))
-        return ficheAbsente ? nil : Apercu.contenuFiche
+        guard !ficheAbsente else { return nil }
+        var contenu = Apercu.contenuFiche
+        if let rubriqueEnPanne { contenu.ranger(.failure(.inattendue(500)), dans: \.plans, de: rubriqueEnPanne) }
+        return contenu
     }
 
     func rapport(_ id: Int, nom: String, dans installation: Installation) async throws -> URL {
@@ -20,9 +23,7 @@ extension ServiceSimule: ServiceResidence {
     func carnet(perimetre: String?, dans installation: Installation) async throws -> ContenuCarnet {
         try await Task.sleep(for: .milliseconds(450))
         let entrees = Apercu.carnet.filter { perimetre == nil || perimetre == "bat_a" || $0.equipement != "ascenseur" }
-        return ContenuCarnet(
-            entrees: entrees,
-            libellesEquipements: ["ascenseur": "Ascenseur", "chaufferie": "Chaufferie", "toiture": "Toiture"])
+        return ContenuCarnet(entrees: entrees, groupes: Apercu.groupesDuCarnet(entrees))
     }
 
     func accesReglement(_ installation: Installation) async throws -> Bool { true }

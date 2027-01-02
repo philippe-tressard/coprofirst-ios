@@ -87,6 +87,50 @@ struct ContenuFiche: Sendable {
     var comptesRendus: [DocumentResidence]
     var diagnostics: [TypeDiagnostic]
     var annexes: [DocumentResidence]
+    /// Les rubriques qui n'ont pas pu se lire, et pourquoi (#936) : elles le disent, sans emporter les autres
+    /// ni passer pour vides.
+    var enEchec: [RubriqueFiche: ErreurService] = [:]
+
+    /// Range une rubrique lue, ou retient son échec.
+    mutating func ranger<Element>(
+        _ lue: Result<[Element], ErreurService>, dans liste: WritableKeyPath<ContenuFiche, [Element]>,
+        de rubrique: RubriqueFiche
+    ) {
+        switch lue {
+        case .success(let elements): self[keyPath: liste] = elements
+        case .failure(let erreur): enEchec[rubrique] = erreur
+        }
+    }
+
+    /// Les types non applicables ne se montrent qu'au conseil syndical, sur le site.
+    var diagnosticsApplicables: [TypeDiagnostic] { diagnostics.filter { !$0.nonApplicable } }
+
+    /// Ce que compte le bandeau d'une rubrique ; `nil` quand elle n'a pas pu se lire (jamais « 0 »).
+    func compte(_ rubrique: RubriqueFiche) -> Int? {
+        guard enEchec[rubrique] == nil else { return nil }
+        return switch rubrique {
+        case .identite: nil
+        case .regles: regles.count
+        case .plans: plans.count
+        case .reglement: reglements.count
+        case .comptesRendus: comptesRendus.count
+        case .diagnostics: diagnosticsApplicables.count
+        }
+    }
+
+    /// La rubrique qui porte ce qu'un lien demande ; `nil` : il n'y est plus.
+    func rubrique(de cible: CibleDeLaFiche) -> RubriqueFiche? {
+        switch cible {
+        case .rubrique(let rubrique): return rubrique
+        case .document(let id):
+            let rubriques: [(RubriqueFiche, [DocumentResidence])] = [
+                (.plans, plans), (.reglement, reglements), (.comptesRendus, comptesRendus),
+            ]
+            return rubriques.first { $0.1.contains { $0.id == id } }?.0
+        case .rapport(let id):
+            return diagnosticsApplicables.contains { $0.rapports.contains { $0.id == id } } ? .diagnostics : nil
+        }
+    }
 
     func annexes(deRegle id: Int) -> [DocumentResidence] { annexes.filter { $0.regle == id } }
     func annexes(deDocument id: Int) -> [DocumentResidence] { annexes.filter { $0.parent == id } }
@@ -117,31 +161,36 @@ struct EntreeCarnet: Codable, Hashable, Sendable, Identifiable {
 
     var id: String { "\(origine)-\(lien ?? libelle)-\(date)" }
 
+    /// Une visite attendue dont l'échéance est dépassée : la phrase est servie.
+    var enAlerte: Bool { !(alerte ?? "").isEmpty }
+
     /// Le jour de l'entrée (le serveur sert une date ISO, `AAAA-MM-JJ`).
     var jour: Date? { FormatsDuSite.lire(date) }
 }
 
-/// Le carnet et les libellés des équipements qui rangent ses entrées.
+/// Un équipement du carnet et ses entrées, rangés par le serveur (`GroupeCarnet`, `carnet_affichage.py`) :
+/// ni le rangement ni l'ordre ne se refont ici.
+struct GroupeCarnet: Hashable, Sendable, Identifiable {
+    /// Le code de l'équipement ; `nil` : les entrées qu'aucun ne range.
+    var equipement: String?
+    var libelle: String
+    var entrees: [EntreeCarnet]
+
+    var id: String { equipement ?? "" }
+    /// Le libellé servi. Les entrées sans équipement ont le titre de l'app, traduit : le serveur ne le sert
+    /// qu'en français.
+    var titre: String { equipement == nil ? TextesCarnet.sansEquipement : libelle }
+    /// Le dernier fait PASSÉ, que le bandeau plié annonce : un contrat à venir n'en est pas un.
+    var lePlusRecent: Date? { entrees.first { !$0.aVenir }?.jour }
+    var visitesAttendues: Int { entrees.filter(\.enAlerte).count }
+}
+
+/// Le carnet, tel que le serveur le range.
 struct ContenuCarnet: Hashable, Sendable {
     var entrees: [EntreeCarnet]
-    var libellesEquipements: [String: String]
+    var groupes: [GroupeCarnet]
 
-    /// Les entrées rangées par équipement, dans l'ordre où le serveur les sert : un
-    /// groupe prend la place de sa première entrée (la plus récente).
-    var groupes: [(titre: String, entrees: [EntreeCarnet])] {
-        var ordre: [String?] = []
-        var parEquipement: [String?: [EntreeCarnet]] = [:]
-        for entree in entrees {
-            if parEquipement[entree.equipement] == nil { ordre.append(entree.equipement) }
-            parEquipement[entree.equipement, default: []].append(entree)
-        }
-        return ordre.map { code in
-            let titre = code.map { libellesEquipements[$0] ?? $0 } ?? TextesCarnet.sansEquipement
-            return (titre, parEquipement[code] ?? [])
-        }
-    }
-
-    var enAlerte: [EntreeCarnet] { entrees.filter { !($0.alerte ?? "").isEmpty } }
+    var enAlerte: [EntreeCarnet] { entrees.filter(\.enAlerte) }
 }
 
 /// L'état de l'assistant du règlement (GET /reglement).
