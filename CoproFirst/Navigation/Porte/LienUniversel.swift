@@ -43,6 +43,11 @@ enum LienUniversel {
         if route == TablesEspaceCS.routes["materiel"] {
             return .page("espace-cs", onglet: "materiel", fiche: ancre("objet-", composants.fragment))
         }
+        // Un document ou un rapport de la Fiche (#936) : `/residence#doc-12`, `/residence#diag-3`.
+        if idDeLaPage(route: route) == OngletsResidence.page, CibleDeLaFiche(ancre: composants.fragment) != nil {
+            return .page(
+                OngletsResidence.page, onglet: OngletResidence.fiche.rawValue, sous: composants.fragment)
+        }
         switch segments.first {
         case nil:
             return .accueil

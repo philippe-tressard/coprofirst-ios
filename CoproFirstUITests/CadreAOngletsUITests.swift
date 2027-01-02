@@ -15,9 +15,27 @@ final class CadreAOngletsUITests: XCTestCase {
         let personne = app.elementAcces("fiches.ligne.personne.12")
         XCTAssertTrue(app.amener(personne), "la personne est dans la liste")
         app.toucher(personne, jusqua: app.elementAcces("fiche.titre"))
-        app.toucher(app.navigationBars.buttons.firstMatch)
+        // Sur iPad en portrait, la fiche couvre la page, et la barre latérale a sa barre à elle, avant celle de la fiche :
+        // son premier bouton la masque, il ne revient pas (#922).
+        let barre = try XCTUnwrap(app.navigationBars.allElementsBoundByIndex.last, "la barre de la fiche")
+        app.toucher(barre.buttons.firstMatch)
         XCTAssertTrue(personne.attendre("isHittable == true"), "la page est restée défilée sur la ligne")
         XCTAssertTrue(app.elementRetenu("onglet.fiches").exists, "l'onglet est resté retenu")
+    }
+
+    /// Au très grand texte, un onglet au long nom se lit en entier (#912) : plus large que l'écran, sa pastille ne
+    /// tenait jamais dans sa rangée, et l'onglet ne se touchait pas par l'aide commune.
+    @MainActor
+    func testUnLongOngletTientDansSaRangeeAuTresGrandTexte() throws {
+        let app = LancementCaptures.lancer(taille: .ax5)
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let onglet = app.elementAcces("onglet.annuaire")
+        app.toucherLOnglet(onglet)
+        let cadre = try onglet.snapshot().frame
+        // La fenêtre, jamais `app.frame` : sur le pliable ouvert, il rend l'écran debout sous une page couchée (#913).
+        let fenetre = app.windows.firstMatch.frame
+        XCTAssertTrue(fenetre.contains(cadre), "l'onglet \(cadre) dans la fenêtre \(fenetre)")
+        LancementCaptures.capturer("onglet-long-ax5")
     }
 
     /// Les rubriques du site (#905) : toucher une rubrique ouvre son premier onglet et montre les siens, ceux des

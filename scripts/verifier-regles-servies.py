@@ -147,7 +147,7 @@ DISPENSES: dict[str, str] = {
         "un annuaire gardé avant #135 se relit sans `nom_affiche` : le repli prénom-nom (#87)",
     "CoproFirst/Commun/Composants/AvatarPersonne.swift":
         "les initiales d'une personne sans photo, comme `Avatar.svelte` : aucun nom n'est composé (#893)",
-    "CoproFirst/Fonctions/EspaceCS/Annuaire/ServiceAnnuaireCS.swift":
+    "CoproFirst/Fonctions/EspaceCS/Annuaire/LienInscrit.swift":
         "une fiche du conseil pas encore enregistrée n'a pas de nom servi : le nom saisi (#87)",
 }
 

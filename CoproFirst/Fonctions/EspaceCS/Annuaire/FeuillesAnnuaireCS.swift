@@ -68,39 +68,15 @@ struct FeuilleEnteteConseil: View {
 /// Un membre du conseil : sa civilité, son prénom, son nom — et, dès la frappe, l'inscrit (par le
 /// prénom et le nom, #907) et le logement (par le nom) que le SERVEUR y rapproche (#55), comme le site.
 struct FeuilleMembreConseil: View {
-    @State var membre: MembreConseil
-    @State var saisie: RapprochementEnSaisie
-    let rapprocher: (RapprochementEnSaisie.Question) async throws -> Rapprochement
-    let enregistrer: (MembreConseil) async throws -> Void
+    @State var fiche: SaisieDeFiche<MembreConseil>
+    let annoncer: (MembreConseil) -> Void
 
     var body: some View {
-        FeuilleAnnuaire(
-            titre: membre.id == nil ? TextesAnnuaireCS.nouveauMembreCS : TextesAnnuaireCS.ficheMembre,
-            identifiant: "cs.feuille.membre-conseil", complete: AnnuaireCS.nomme(membre.prenom, membre.nom),
-            envoyer: envoyer
-        ) {
-            ChampsIdentite(
-                genre: $membre.genre, prenom: $membre.prenom, nom: $membre.nom, nomServi: membre.nomServi)
-            RapprochementServi(
-                saisie: $saisie, lien: $membre.userId, prenom: membre.prenom, nom: membre.nom,
-                batiment: membre.batimentNom)
-        }
-        .modifier(
-            RapprochementDeLaSaisie(
-                prenom: membre.prenom, nom: membre.nom, saisie: $saisie, lien: $membre.userId,
-                rapprocher: rapprocher, loger: loger))
+        FeuilleDeFiche(
+            fiche: fiche, neuve: TextesAnnuaireCS.nouveauMembreCS, identifiant: "cs.feuille.membre-conseil",
+            annoncer: annoncer
+        ) { EmptyView() }
     }
-
-    /// Ce que fait le site (`AnnuaireConseil.svelte`) : le logement trouvé remplace l'ancien.
-    private func loger(_ trouve: Rapprochement) {
-        membre.batimentId = trouve.batimentId
-        membre.batimentNom = trouve.batimentNom
-        membre.etage = trouve.etage
-        // L'étage en clair tel que le serveur le sert ; à défaut, rien jusqu'à la relecture.
-        membre.etageLibelle = trouve.etageLibelle
-    }
-
-    private func envoyer() async throws { try await enregistrer(membre) }
 }
 
 /// L'en-tête du syndic : son nom (désactivé quand le contrat de syndic fait foi), son
@@ -160,24 +136,17 @@ struct FeuilleEnteteSyndic: View {
 }
 
 /// Un interlocuteur du syndic : civilité, prénom, nom, fonction, courriel et numéros —
-/// un champ par numéro.
+/// un champ par numéro. Il se lie à un inscrit, sans logement.
 struct FeuilleMembreSyndic: View {
-    @State var membre: MembreSyndic
-    @State var saisie: RapprochementEnSaisie
-    let rapprocher: (RapprochementEnSaisie.Question) async throws -> Rapprochement
-    let enregistrer: (MembreSyndic) async throws -> Void
+    @State var fiche: SaisieDeFiche<MembreSyndic>
+    let annoncer: (MembreSyndic) -> Void
     @State private var telephones: [AnnuaireCS.ChampTelephone] = []
 
     var body: some View {
-        FeuilleAnnuaire(
-            titre: membre.id == nil ? TextesAnnuaireCS.nouveauMembreSyndic : TextesAnnuaireCS.ficheMembre,
-            identifiant: "cs.feuille.membre-syndic", complete: AnnuaireCS.nomme(membre.prenom, membre.nom),
-            envoyer: envoyer
+        FeuilleDeFiche(
+            fiche: fiche, neuve: TextesAnnuaireCS.nouveauMembreSyndic, identifiant: "cs.feuille.membre-syndic",
+            annoncer: annoncer
         ) {
-            ChampsIdentite(
-                genre: $membre.genre, prenom: $membre.prenom, nom: $membre.nom, nomServi: membre.nomServi)
-            RapprochementServi(
-                saisie: $saisie, lien: $membre.userId, prenom: membre.prenom, nom: membre.nom, batiment: nil)
             Section {
                 TextField(TextesAnnuaireCS.fonctionIndication, text: champ(\.fonction))
                     .accessibilityLabel(TextesAnnuaireCS.fonction)
@@ -199,21 +168,60 @@ struct FeuilleMembreSyndic: View {
                 }
             }
         }
-        .onAppear { telephones = AnnuaireCS.champsTelephone(membre.telephones).map { .init(numero: $0) } }
-        // Un interlocuteur se lie à un inscrit, sans logement (`localiser=false`).
-        .modifier(
-            RapprochementDeLaSaisie(
-                prenom: membre.prenom, nom: membre.nom, saisie: $saisie, lien: $membre.userId,
-                rapprocher: rapprocher, loger: { _ in }))
+        .onAppear { telephones = AnnuaireCS.champsTelephone(fiche.membre.telephones).map { .init(numero: $0) } }
+        .onChange(of: telephones) { fiche.membre.telephone = AnnuaireCS.champTelephone(telephones.map(\.numero)) }
     }
 
     private func champ(_ chemin: WritableKeyPath<MembreSyndic, String?>) -> Binding<String> {
-        Binding { membre[keyPath: chemin] ?? "" } set: { membre[keyPath: chemin] = $0 }
+        Binding { fiche.membre[keyPath: chemin] ?? "" } set: { fiche.membre[keyPath: chemin] = $0 }
+    }
+}
+
+/// La feuille d'une fiche, du conseil ou du syndic : l'identité, l'inscrit rapproché, puis ses champs propres — et la
+/// question d'un lien resté sur l'inscrit d'avant (#924). Elle se ferme une fois la fiche enregistrée, et annoncée.
+private struct FeuilleDeFiche<Membre: FicheAnnuaire, Champs: View>: View {
+    @Bindable var fiche: SaisieDeFiche<Membre>
+    let neuve: String
+    let identifiant: String
+    let annoncer: (Membre) -> Void
+    @ViewBuilder let champs: () -> Champs
+    @Environment(\.dismiss) private var fermer
+
+    var body: some View {
+        FeuilleDeSaisie(
+            titre: fiche.membre.id == nil ? neuve : TextesAnnuaireCS.ficheMembre, erreur: fiche.erreur,
+            avertissement: fiche.avertissement
+        ) {
+            ChampsIdentite(
+                genre: $fiche.membre.genre, prenom: $fiche.membre.prenom, nom: $fiche.membre.nom,
+                nomServi: fiche.membre.nomServi)
+            RapprochementServi(fiche: fiche)
+            champs()
+        } barre: {
+            BoutonsFeuille(envoi: fiche.envoi, actif: fiche.complete, identifiant: identifiant) {
+                if await fiche.enregistrer() { finir() }
+            }
+        }
+        .disabled(fiche.envoi)
+        .interactiveDismissDisabled(fiche.envoi)
+        .modifier(RapprochementDeLaSaisie(fiche: fiche))
+        .alert(
+            TextesAnnuaireCS.lieeAUnAutre,
+            isPresented: Binding { fiche.demande != nil } set: { if !$0 { fiche.demande = nil } },
+            presenting: fiche.demande
+        ) { demande in
+            Button(TextesAnnuaireCS.garderLeLien) {
+                Task { if await fiche.garderLeLien(demande) { finir() } }
+            }
+            Button(TextesAnnuaireCS.revenirALaFiche, role: .cancel) { fiche.revenirALaFiche(demande) }
+        } message: { demande in
+            Text(TextesAnnuaireCS.lienARevoir(demande.fiche, demande.inscrit))
+        }
     }
 
-    private func envoyer() async throws {
-        membre.telephone = AnnuaireCS.champTelephone(telephones.map(\.numero))
-        try await enregistrer(membre)
+    private func finir() {
+        annoncer(fiche.membre)
+        fermer()
     }
 }
 
@@ -253,24 +261,22 @@ private struct ChampsIdentite: View {
     }
 }
 
-/// Une feuille de l'annuaire : son formulaire, « Annuler » et « Enregistrer », et la
+/// La feuille d'un en-tête de l'annuaire : son formulaire, « Annuler » et « Enregistrer », et la
 /// phrase du serveur si l'enregistrement est refusé.
 private struct FeuilleAnnuaire<Champs: View>: View {
     let titre: String
     let identifiant: String
-    var complete = true
     let envoyer: () async throws -> Void
     @ViewBuilder let champs: () -> Champs
     @State private var envoi = false
     @State private var erreur: String?
     @Environment(\.dismiss) private var fermer
-    @Environment(\.palette) private var palette
 
     var body: some View {
         FeuilleDeSaisie(titre: titre, erreur: erreur) {
             champs()
         } barre: {
-            BoutonsFeuille(envoi: envoi, actif: complete, identifiant: identifiant) {
+            BoutonsFeuille(envoi: envoi, identifiant: identifiant) {
                 envoi = true
                 defer { envoi = false }
                 do {
@@ -282,12 +288,5 @@ private struct FeuilleAnnuaire<Champs: View>: View {
             }
         }
         .disabled(envoi)
-    }
-}
-
-extension AnnuaireCS {
-    /// Une fiche se nomme : un prénom ou un nom, au moins.
-    static func nomme(_ prenom: String?, _ nom: String?) -> Bool {
-        prenom?.nulSiVide != nil || nom?.nulSiVide != nil
     }
 }

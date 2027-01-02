@@ -45,10 +45,7 @@ struct SectionConseilCS: View {
                         Text(logement.joined(separator: Separateur.point))
                             .font(.subheadline).foregroundStyle(palette.textMuted)
                     }
-                    if membre.userId != nil {
-                        Label(TextesAnnuaireCS.inscritLie, systemImage: "link").font(.footnote)
-                            .foregroundStyle(palette.textMuted)
-                    }
+                    InscritLie(lien: membre.lien, carte: "cs.annuaire.conseil.\(rang)")
                 }
             }
             BoutonAjout(libelle: TextesAnnuaireCS.nouveauMembreCS, id: "cs.annuaire.conseil.ajouter") {
@@ -96,6 +93,7 @@ struct SectionSyndicCS: View {
                         Text(fonction).font(.subheadline).foregroundStyle(palette.textMuted)
                     }
                     Coordonnees(personne: membre.enCarte)
+                    InscritLie(lien: membre.lien, carte: "cs.annuaire.syndic.\(rang)")
                 }
             }
             BoutonAjout(libelle: TextesAnnuaireCS.nouveauMembreSyndic, id: "cs.annuaire.syndic.ajouter") {
@@ -137,6 +135,23 @@ private struct SectionAnnuaireCS<Valeur: Equatable & Sendable, Contenu: View>: V
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(id)
+    }
+}
+
+/// L'inscrit auquel la fiche est liée, par son nom : c'est sa photo que les résidents voient (#924).
+private struct InscritLie: View {
+    let lien: LienInscrit
+    let carte: String
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        if lien.userId != nil {
+            let inscrit = TextesAnnuaireCS.inscritLie(lien.inscrit)
+            Label(inscrit, systemImage: "link")
+                .font(.footnote)
+                .foregroundStyle(palette.textMuted)
+                .elementIdentifie("\(carte).inscrit", lu: inscrit)
+        }
     }
 }
 
@@ -226,6 +241,7 @@ private struct FicheAnnuaireCS<Detail: View>: View {
             Button(role: geste.destructif ? .destructive : nil, action: geste.action) {
                 Label(geste.libelle, systemImage: geste.symbole)
             }
+            .accessibilityIdentifier("\(id).\(geste.symbole)")
         }
     }
 }

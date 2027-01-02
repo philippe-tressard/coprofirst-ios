@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Philippe TRESSARD
 // SPDX-License-Identifier: AGPL-3.0-or-later WITH LicenseRef-CoproFirst-AppStore
 
-import CoreGraphics
+import SwiftUI
 import Testing
 
 @testable import CoproFirst
@@ -22,6 +22,18 @@ struct RangeeDePastillesTests {
         #expect(restes(0, contenu: 500) == (false, true))
         #expect(restes(100, contenu: 500) == (true, true))
         #expect(restes(200, contenu: 500) == (true, false))
+    }
+
+    /// #912 : plus large que la rangée, la pastille passe à la ligne dans la place qui se voit ; sinon rien ne change.
+    @Test func unePastilleTientDansSaRangee() {
+        let texte: (ProposedViewSize) -> CGSize = { propose in
+            propose.width.map { CGSize(width: min($0, 496), height: $0 < 496 ? 116 : 58) }
+                ?? CGSize(width: 496, height: 58)
+        }
+        #expect(PlafondDePastille.largeur(place: 370, retrait: 12) == 346)
+        #expect(PlafondDePastille.taille(texte, largeur: 346) == CGSize(width: 346, height: 116))
+        #expect(PlafondDePastille.taille(texte, largeur: 800) == CGSize(width: 496, height: 58))
+        #expect(PlafondDePastille.taille(texte, largeur: nil) == CGSize(width: 496, height: 58))
     }
 
     /// Avec une marge de 16 en retrait du contenu, le repos est à -16 et le bout à 216.

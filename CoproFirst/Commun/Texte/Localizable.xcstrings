@@ -62,6 +62,16 @@
         }
       }
     },
+    "%@ : cette fiche reste liée à un autre inscrit, %@. Les résidents y verront la photo de ce compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: this record is still linked to another account, %@. Residents will see that account’s photo on it."
+          }
+        }
+      }
+    },
     "%@ : garde permanente" : {
       "localizations" : {
         "en" : {
@@ -3127,6 +3137,16 @@
         }
       }
     },
+    "Aucun inscrit lié" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No linked account"
+          }
+        }
+      }
+    },
     "Aucun inscrit lié : il en faut un seul à ce prénom et ce NOM" : {
       "localizations" : {
         "en" : {
@@ -5193,6 +5213,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading statistics…"
+          }
+        }
+      }
+    },
+    "Chargement impossible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load"
           }
         }
       }
@@ -8607,6 +8637,16 @@
         }
       }
     },
+    "Fiche liée à un autre inscrit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record linked to another account"
+          }
+        }
+      }
+    },
     "Fiche restaurée" : {
       "localizations" : {
         "en" : {
@@ -8883,6 +8923,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep the status: a comment only."
+          }
+        }
+      }
+    },
+    "Garder le lien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the link"
           }
         }
       }
@@ -9687,6 +9737,16 @@
         }
       }
     },
+    "Inscrit lié : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked account: %@"
+          }
+        }
+      }
+    },
     "Installation" : {
       "localizations" : {
         "en" : {
@@ -10093,6 +10153,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The full record of a person or a unit: identity, units, leases, mandates, access fobs, cases, participation — and what still needs checking. The search combines its filters: block, floor, kind of unit, link, lease, access fob."
+          }
+        }
+      }
+    },
+    "La fiche est enregistrée, et reste liée à %@. Pour retirer ce lien, cliquez sur « Délier », puis enregistrez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The record is saved, and is still linked to %@. To remove this link, click “Unlink”, then save."
           }
         }
       }
@@ -10787,6 +10857,16 @@
         }
       }
     },
+    "Le nouvel ordre n’est pas enregistré. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new position is not saved. %@"
+          }
+        }
+      }
+    },
     "Le paramétrage est réservé à l'administration et à l'opérateur de la plateforme." : {
       "localizations" : {
         "en" : {
@@ -10803,6 +10883,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The plan of your floor could not be loaded: %@"
+          }
+        }
+      }
+    },
+    "Le plus récent : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most recent: %@"
           }
         }
       }
@@ -16374,6 +16464,16 @@
         }
       }
     },
+    "Revenir à la fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the record"
+          }
+        }
+      }
+    },
     "Rien ce jour" : {
       "localizations" : {
         "en" : {
@@ -17360,6 +17460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If this code appears in our imports, the entry will be linked to your account automatically."
+          }
+        }
+      }
+    },
+    "Si ce n’est plus la même personne, revenez à la fiche et cliquez sur « Délier »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If this is no longer the same person, go back to the record and click “Unlink”."
           }
         }
       }

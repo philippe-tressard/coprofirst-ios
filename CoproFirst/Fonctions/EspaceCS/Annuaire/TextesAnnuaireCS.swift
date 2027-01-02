@@ -14,9 +14,39 @@ enum TextesAnnuaireCS {
     static var nouveauMembreCS: String { Langue.texte("Nouveau membre CS") }
     static var nouveauMembreSyndic: String { Langue.texte("Nouveau membre Syndic") }
     static var ficheMembre: String { Langue.texte("Fiche") }
-    static var inscritLie: String { Langue.texte("Inscrit lié") }
+    /// Le nom est celui que le serveur donne à cet inscrit (#924).
+    static func inscritLie(_ nom: String?) -> String {
+        nom.map { Langue.texte("Inscrit lié : \($0)") } ?? Langue.texte("Inscrit lié")
+    }
     static var delier: String { Langue.texte("Délier") }
-    static var aucunInscritLie: String {
+    static var aucunInscritLie: String { Langue.texte("Aucun inscrit lié") }
+    static var lieeAUnAutre: String { Langue.texte("Fiche liée à un autre inscrit") }
+    static func lienARevoir(_ fiche: String, _ inscrit: String) -> String {
+        [
+            Langue.texte(
+                """
+                \(fiche) : cette fiche reste liée à un autre inscrit, \(inscrit). \
+                Les résidents y verront la photo de ce compte.
+                """
+            ),
+            Langue.texte("Si ce n’est plus la même personne, revenez à la fiche et cliquez sur « Délier »."),
+        ].joined(separator: "\n\n")
+    }
+    static var garderLeLien: String { Langue.texte("Garder le lien") }
+    static var revenirALaFiche: String { Langue.texte("Revenir à la fiche") }
+    static func resteLiee(_ inscrit: String?) -> String {
+        let inscrit = inscrit ?? FormatsDuSite.tiret
+        return Langue.texte(
+            """
+            La fiche est enregistrée, et reste liée à \(inscrit). \
+            Pour retirer ce lien, cliquez sur « Délier », puis enregistrez.
+            """
+        )
+    }
+    static func ordrePerdu(_ motif: String) -> String {
+        Langue.texte("Le nouvel ordre n’est pas enregistré. \(motif)")
+    }
+    static var aucunInscritTrouve: String {
         Langue.texte("Aucun inscrit lié : il en faut un seul à ce prénom et ce NOM")
     }
     static var monter: String { Langue.texte("Monter") }

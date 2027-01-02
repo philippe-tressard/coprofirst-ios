@@ -144,6 +144,8 @@ final class ServiceSimule: ServiceCoproFirst, @unchecked Sendable {
     var repriseRefusee = false
     /// La fiche de la copropriété jamais saisie (`-fiche-absente`) : le 404 de `GET /copropriete` (#645).
     var ficheAbsente = false
+    /// Une rubrique de la Fiche qui ne se lit pas (`-rubrique-en-panne plans`, #936).
+    var rubriqueEnPanne: RubriqueFiche?
     /// Les « fermée sans réponse » reçues (#858), et de quoi les faire échouer.
     var fermeturesDeQuestion = 0
     var reportsDeQuestion = 0

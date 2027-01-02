@@ -37,24 +37,28 @@ final class GrandTexteUITests: XCTestCase {
             }, entree: { _ in })
     }
 
-    /// #900 — sur une feuille de saisie, le titre se tronquait entre « Annuler » et
-    /// « Enregistrer » (« Nouvell… ») : il passe en tête du contenu, entier, et dit une seule fois.
+    /// #900, #911 — sur une feuille de saisie, un titre trop long se coupait entre « Annuler » et « Enregistrer »
+    /// (« Nouvell… ») : il passe en tête du contenu, entier, et se dit une seule fois. À la taille par défaut aussi,
+    /// sur un iPhone ; un titre court reste dans la barre (`TitreDeFeuilleTests`).
     @MainActor
     func testEnAX5LeTitreDUneFeuilleSeLitEnEntierEtUneSeuleFois() throws {
-        let app = ouvrirUneDemandeDAcces(.ax5)
+        verifierLeTitreEnTete(ouvrirUneDemandeDAcces(.ax5), capture: "feuille-titre-ax5")
+    }
+
+    @MainActor
+    func testALaTailleParDefautUnTitreTropLongPasseEnTete() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "sur iPad, la barre le montre en entier")
+        verifierLeTitreEnTete(ouvrirUneDemandeDAcces(.parDefaut), capture: "feuille-titre-defaut")
+    }
+
+    @MainActor
+    private func verifierLeTitreEnTete(_ app: XCUIApplication, capture: String) {
         let titre = app.elementAcces("feuille.titre")
         XCTAssertTrue(titre.apparait(), "le titre en tête du contenu")
         XCTAssertEqual(titre.label, Self.demandeDAcces)
         let dits = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", Self.demandeDAcces))
         XCTAssertEqual(dits.count, 1, "pas une fois de plus par la barre")
-        LancementCaptures.capturer("feuille-titre-ax5")
-    }
-
-    @MainActor
-    func testALaTailleParDefautLeTitreDUneFeuilleResteDansLaBarre() throws {
-        let app = ouvrirUneDemandeDAcces(.parDefaut)
-        XCTAssertFalse(app.elementAcces("feuille.titre").sonde(), "rien en tête du contenu")
-        XCTAssertTrue(app.navigationBars[Self.demandeDAcces].descendants(matching: .any)[Self.demandeDAcces].exists)
+        LancementCaptures.capturer(capture)
     }
 
     private static let demandeDAcces = "Nouvelle demande d'accès"

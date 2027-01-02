@@ -85,16 +85,18 @@ final class AccesUITests: XCTestCase {
         XCTAssertEqual(choisi.frame.maxX, app.windows.firstMatch.frame.maxX - 48, accuracy: 1, "\(choisi.frame)")
     }
 
-    /// Au très grand texte, un lot plus large que l'écran s'ouvre sur son début, en retrait comme le reste (#888).
+    /// Au très grand texte, un lot plus large que l'écran passe à la ligne dans sa place (#912), et s'ouvre sur son
+    /// début, en retrait comme le reste (#888).
     @MainActor
-    func testUnLotPlusLargeQueLEcranSOuvreSurSonDebut() throws {
+    func testAuTresGrandTexteUnLotSePlieEtSOuvreSurSonDebut() throws {
         let app = LancementCaptures.lancer(
             taille: .ax5, arguments: ["-lien", "https://tilleuls.example.com/mon-lot"])
         let lot = app.elementAcces("acces.lot.15")
         XCTAssertTrue(lot.apparait())
-        XCTAssertGreaterThan(lot.frame.width, app.windows.firstMatch.frame.width - 40, "plus large que sa place")
+        XCTAssertLessThanOrEqual(lot.frame.maxX, app.windows.firstMatch.frame.maxX - 20, "il tient dans sa place")
         let onglet = app.elementAcces("onglet.lots")
         XCTAssertEqual(lot.frame.minX, onglet.frame.minX, accuracy: 1, "\(lot.frame)")
+        XCTAssertGreaterThan(lot.frame.height, onglet.frame.height * 1.5, "sur plusieurs lignes, pas réduit")
     }
 
     @MainActor
@@ -154,7 +156,10 @@ final class AccesUITests: XCTestCase {
         XCTAssertTrue(app.libelleAcces("Bât. A / Logement 21 (lot 15)").apparait())
         XCTAssertTrue(app.libelleAcces("Bât. B / Place 5 & 6 (lot 450)").exists)
         app.toucher(app.libelleAcces("Bât. A / Logement 21 (lot 15)"))
-        app.retenir(app.elementAcces("acces.demande.raison.vol"))
+        // Le titre se lit en tête de la feuille (#911) : le motif est sous le pli.
+        let motif = app.elementAcces("acces.demande.raison.vol")
+        app.amener(motif)
+        app.retenir(motif)
         app.capturerAcces("acces-6-nouvel-acces", dans: self)
         let avis = app.libelleAcces("Demande envoyée au conseil syndical")
         app.toucher(app.elementAcces("acces.feuille.enregistrer"), jusqua: avis)
@@ -401,7 +406,8 @@ extension XCUIApplication {
     /// « Plus », puis l'entrée de ce libellé JUSQU'À `effet`, ce que la page ouverte montre
     /// d'abord : un toucher de navigation perdu se reprend, déclaré, tant que la ligne est là
     /// (`toucher(_:jusqua:)`, #183). Aux grandes tailles, la ligne est sous le pli : la liste ne
-    /// la crée qu'au défilement. Sur iPad en plein écran, la barre latérale, où « Plus » n'existe pas (#221).
+    /// la crée qu'au défilement. Sur iPad en plein écran, la barre latérale, où « Plus » n'existe pas (#221) ; sur
+    /// l'iPhone pliable ouvert, l'intercalaire du carnet (#913).
     @MainActor
     func ouvrirDansPlus(_ libelle: String, jusqua effet: XCUIElement) {
         if UIDevice.current.userInterfaceIdiom == .pad {
@@ -411,8 +417,15 @@ extension XCUIApplication {
             XCTAssertTrue(entree.apparait(), "« \(libelle) » dans la barre latérale")
             return toucher(entree, jusqua: effet)
         }
+        // L'un des deux arrive avec la résidence : une seule attente, le chemin ordinaire n'en paie pas une de plus.
+        let intercalaire = NSPredicate(format: "identifier BEGINSWITH 'carnet.' AND label BEGINSWITH %@", libelle)
+        let lUnDesDeux = descendants(matching: .any).matching(
+            NSCompoundPredicate(orPredicateWithSubpredicates: [intercalaire, NSPredicate(format: "label == 'Plus'")]))
+        XCTAssertTrue(lUnDesDeux.firstMatch.apparait(), "« Plus », ou l'intercalaire « \(libelle) »")
+        if lUnDesDeux.firstMatch.identifier.hasPrefix("carnet.") {
+            return toucher(lUnDesDeux.matching(intercalaire).firstMatch, jusqua: effet)
+        }
         let plus = descendants(matching: .any)["Plus"].firstMatch
-        XCTAssertTrue(plus.apparait())
         // Jusqu'au titre de la page Plus : nu, un toucher perdu sur un simulateur froid laissait
         // la page d'avant, et `amener` cherchait l'entrée vingt défilements durant (#478, PR #493).
         toucher(plus, jusqua: navigationBars["Plus"])

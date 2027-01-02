@@ -212,6 +212,9 @@ final class EspaceCSUITests: XCTestCase {
         // badges a fait défiler leur page, plus longue depuis les écarts des télécommandes au
         // plancher (#686) : la rangée d'onglets restait sous la barre réduite, et la faire glisser
         // touchait la barre. La page remonte d'abord.
+        // #959 : clavier ouvert, le changement de rubrique fait passer les onglets sous la barre (iOS 27.2 ; la CI,
+        // sous iOS 26.5, ne le voit peut-être pas). L'essai ferme donc le clavier ; la correction retire ce geste.
+        app.fermerParRechercher(app.elementAcces("cs.badges.recherche"))
         app.swipeDown()
         let conseil = app.elementAcces("cs.annuaire.conseil.0")
         app.toucherLOnglet(app.elementAcces("onglet.annuaire"), jusqua: conseil)

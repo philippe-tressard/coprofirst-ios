@@ -14,7 +14,6 @@ struct RubriqueRegles: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            EnTeteRubrique(titre: TextesResidence.regles)
             if contenu.regles.isEmpty { RubriqueVide(texte: TextesResidence.reglesVide) }
             ForEach(contenu.regles) { regle in
                 let annexes = contenu.annexes(deRegle: regle.id)
@@ -60,7 +59,6 @@ struct RubriqueRegles: View {
 /// Une rubrique de documents (plans, règlement, comptes-rendus d'AG), dans l'ordre
 /// du serveur. Un toucher ouvre le document dans l'aperçu du système (QuickLook).
 struct RubriqueDocuments: View {
-    let titre: String
     let vide: String
     let documents: [DocumentResidence]
     let contenu: ContenuFiche
@@ -69,7 +67,6 @@ struct RubriqueDocuments: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            EnTeteRubrique(titre: titre)
             if documents.isEmpty { RubriqueVide(texte: vide) }
             ForEach(documents) { document in
                 // La date montrée est celle de l'acte, jamais celle du dépôt ; un plan n'en a pas.
@@ -97,6 +94,7 @@ struct RubriqueDocuments: View {
                     ListeAnnexes(annexes: contenu.annexes(deDocument: document.id))
                 }
                 .rangeeChoisie(DestinationResidence.document(document))
+                .id(CibleDeLaFiche.document(document.id))
             }
         }
     }
@@ -129,20 +127,16 @@ struct RubriqueDiagnostics: View {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
 
-    /// Les types non applicables ne se montrent qu'au conseil syndical, sur le site.
-    private var applicables: [TypeDiagnostic] { contenu.diagnostics.filter { !$0.nonApplicable } }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            EnTeteRubrique(titre: TextesResidence.diagnostics)
-            if applicables.isEmpty { RubriqueVide(texte: TextesResidence.diagnosticsVide) }
-            ForEach(applicables) { type in
+            if contenu.diagnosticsApplicables.isEmpty { RubriqueVide(texte: TextesResidence.diagnosticsVide) }
+            ForEach(contenu.diagnosticsApplicables) { type in
                 let dernier = type.rapports.compactMap(\.date).max()
                 CarteAGouttiere(gouttiere: Gouttiere(nature: .diagnostic, date: dernier)) {
                     Text(type.nom).font(.headline).foregroundStyle(palette.text)
                     Text(type.texteLegislatif).font(.subheadline).foregroundStyle(palette.textMuted)
                     if let frequence = type.frequence, !frequence.isEmpty { PastilleTeinte.neutre(frequence) }
-                    ForEach(type.rapports) { rapport in ligne(rapport) }
+                    ForEach(type.rapports) { rapport in ligne(rapport).id(CibleDeLaFiche.rapport(rapport.id)) }
                 }
             }
         }

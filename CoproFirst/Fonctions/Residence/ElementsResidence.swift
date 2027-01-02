@@ -124,20 +124,14 @@ struct Gouttiere: View {
 /// L'en-tête d'une rubrique : son titre (serif de la charte), dit comme un en-tête.
 struct EnTeteRubrique: View {
     let titre: String
-    var compte: Int?
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(titre).font(.titre(.title3)).foregroundStyle(palette.text)
-            Spacer()
-            if let compte, compte > 0 {
-                Text(FormatsDuSite.nombre(compte))
-                    .font(.subheadline).monospacedDigit().foregroundStyle(palette.textMuted)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        Text(titre)
+            .font(.titre(.title3))
+            .foregroundStyle(palette.text)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

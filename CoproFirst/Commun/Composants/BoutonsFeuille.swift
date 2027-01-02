@@ -23,6 +23,7 @@ struct BoutonsFeuille: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button(TextesFeuille.annuler) { if let annuler { annuler() } else { fermer() } }
+                .onChange(of: libelle, initial: true) { envois?.verbe = libelle }
         }
         ToolbarItem(placement: .confirmationAction) {
             if envoi, let envoiEcrit {
@@ -45,11 +46,13 @@ struct BoutonsFeuille: ToolbarContent {
     }
 }
 
-/// Les envois finis d'une feuille : un refus redit à l'identique ne change aucun état, c'est
-/// l'envoi qui dit à `FeuilleDeSaisie` de le remontrer (#903).
+/// Ce que la barre dit à sa feuille. Les envois finis : un refus redit à l'identique ne change aucun état, c'est
+/// l'envoi qui dit à `FeuilleDeSaisie` de le remontrer (#903). Et son verbe : ce qu'il laisse de place au titre (#911).
 @Observable @MainActor
 final class EnvoisDeFeuille {
     private(set) var finis = 0
+    /// Le même pendant l'envoi, où la roue le remplace : le titre ne change pas de place en route.
+    var verbe: String?
 
     func fini() { finis += 1 }
 }

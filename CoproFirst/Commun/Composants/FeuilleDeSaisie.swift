@@ -5,8 +5,9 @@ import SwiftUI
 
 /// Le squelette d'une feuille de saisie, écrit une fois (#348) : sa pile de navigation, un
 /// formulaire sur le fond de la page, la phrase du serveur en tête quand un envoi a échoué,
-/// le titre en ligne et sa barre — `BoutonsFeuille`, à côté. Ce que la feuille ajoute
-/// (fermeture retenue, tâche, confirmation) se pose sur elle.
+/// le titre et sa barre — `BoutonsFeuille`, à côté. Ce que la feuille ajoute
+/// (fermeture retenue, tâche, confirmation) se pose sur elle. Le titre se lit toujours en entier : en ligne s'il
+/// tient entre les deux boutons, sinon en tête du contenu (`TitreDeFeuille`, #911).
 ///
 /// Un refus qui apparaît, ou revient à l'identique, se voit : la feuille remonte jusqu'à lui et
 /// VoiceOver le dit (#903). Une feuille qui envoie sans `BoutonsFeuille` efface sa phrase avant
@@ -14,6 +15,8 @@ import SwiftUI
 struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
     let titre: String
     let erreur: String?
+    /// Ce que la feuille, restée ouverte après un envoi réussi, demande encore (#924) ; un refus passe devant.
+    var avertissement: String?
     /// Offre « Réessayer » sous la phrase.
     var reessayer: (() -> Void)?
     @ViewBuilder let contenu: () -> Contenu
@@ -22,6 +25,7 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
     @State private var envois = EnvoisDeFeuille()
+    @State private var largeur: CGFloat?
     @State private var montre: Refus?
     private var ancre: String { "feuille.erreur" }
 
@@ -30,18 +34,21 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
         let envoi: Int
     }
 
-    /// Aux tailles d'accessibilité, la barre tronque le titre entre ses deux boutons (#900) : il se
-    /// lit en tête du contenu, et la barre, qui le garde pour elle, ne le dessine plus.
-    private var titreEnTete: Bool { taille.isAccessibilitySize }
+    /// Le titre que la barre couperait se lit en tête du contenu ; elle le garde pour elle, et ne le dessine plus.
+    private var titreEnTete: Bool {
+        TitreDeFeuille.enTete(
+            titre, verbe: envois.verbe ?? TextesFeuille.enregistrer, largeur: largeur, taille: taille)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { defilement in
-                let refus = Refus(phrase: erreur, envoi: envois.finis)
+                let refus = Refus(phrase: erreur ?? avertissement, envoi: envois.finis)
                 formulaire
                     .task(id: refus) { await montrer(refus, par: defilement) }
             }
         }
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { largeur = $0 }
         .environment(envois)
     }
 
@@ -64,6 +71,17 @@ struct FeuilleDeSaisie<Contenu: View, Barre: ToolbarContent>: View {
             if let erreur {
                 Section {
                     MessageErreur(texte: erreur, reessayer: reessayer).listRowInsets(EdgeInsets()).id(ancre)
+                }
+                .listRowBackground(Color.clear)
+            } else if let avertissement {
+                Section {
+                    Text(avertissement)
+                        .font(.subheadline)
+                        .foregroundStyle(palette.warningTexte)
+                        .encartAvertissement()
+                        .accessibilityIdentifier("feuille.avertissement")
+                        .listRowInsets(EdgeInsets())
+                        .id(ancre)
                 }
                 .listRowBackground(Color.clear)
             }

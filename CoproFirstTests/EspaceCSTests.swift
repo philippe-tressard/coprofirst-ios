@@ -97,7 +97,7 @@ private let toutes = PagesParDefaut.toutes
 
 @Test func leConseilEtLeSyndicSeLisentParLeurType() async throws {
     let conseil = ConseilCS(try await client(servant: FixturesAnnuaireCS.conseil).getAdminAnnuaireCs().ok.body.json)
-    #expect(conseil.membres.first?.estPresident == true && conseil.membres.first?.userId == 7)
+    #expect(conseil.membres.first?.estPresident == true && conseil.membres.first?.lien.userId == 7)
     #expect(conseil.membres.first?.etageLibelle == "2ᵉ étage", "l'étage tel que le serveur le dit")
     #expect(conseil.membres[1].etageLibelle == nil, "un libellé vide se tait")
     let syndic = SyndicCS(try await client(servant: FixturesAnnuaireCS.syndic).getAdminAnnuaireSyndic().ok.body.json)
@@ -339,14 +339,19 @@ private let toutes = PagesParDefaut.toutes
 @Test func unNomSaisiSeRapprocheParLeServeur() async throws {
     let service = ServiceSimule(delai: .zero)
     let trouve = try await service.rapprochement(
-        nom: "Exemple", prenom: "Alix", localiser: true, dans: ServiceSimule.residence)
-    #expect(trouve == Rapprochement(userId: 7, batimentId: 1, batimentNom: "A", etage: 2, etageLibelle: "2ème étage"))
+        nom: "Exemple", prenom: "Alix", localiser: true, userId: nil, dans: ServiceSimule.residence)
+    #expect(
+        trouve == Rapprochement(
+            userId: 7, inscrit: "Alix EXEMPLE", batimentId: 1, batimentNom: "A", etage: 2,
+            etageLibelle: "2ème étage"))
     let sansLogement = try await service.rapprochement(
-        nom: "Exemple", prenom: "Alix", localiser: false, dans: ServiceSimule.residence)
-    #expect(sansLogement == Rapprochement(userId: 7), "un interlocuteur du syndic n'a pas de logement")
+        nom: "Exemple", prenom: "Alix", localiser: false, userId: nil, dans: ServiceSimule.residence)
+    #expect(
+        sansLogement == Rapprochement(userId: 7, inscrit: "Alix EXEMPLE"),
+        "un interlocuteur du syndic n'a pas de logement")
     let inconnu = try await service.rapprochement(
         nom: "Inconnu",
-        prenom: nil, localiser: true, dans: ServiceSimule.residence)
+        prenom: nil, localiser: true, userId: nil, dans: ServiceSimule.residence)
     #expect(inconnu == .init())
     let lu = try await client(servant: FixturesAnnuaireCS.rapprochementExemple)
         .getAdminAnnuaireRapprochement(query: .init(nom: "Exemple")).ok.body.json

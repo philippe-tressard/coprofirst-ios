@@ -100,6 +100,19 @@ extension Apercu {
             detail: nil, numero: "A-0012", equipement: nil, lien: "/tickets/12", alerte: nil, extrait: nil),
     ]
 
+    static let contenuCarnet = ContenuCarnet(entrees: carnet, groupes: groupesDuCarnet(carnet))
+
+    /// Les groupes que sert `GET /carnet-entretien` : un par équipement, celui qui a bougé en dernier d'abord
+    /// (`groupes_par_equipement` du serveur, joué ici pour l'API simulée seule).
+    static func groupesDuCarnet(_ entrees: [EntreeCarnet]) -> [GroupeCarnet] {
+        let libelles = ["ascenseur": "Ascenseur", "chaufferie": "Chaufferie", "toiture": "Toiture"]
+        return GroupeParCle.ranger(entrees, cle: { $0.equipement ?? "" }).map { groupe in
+            GroupeCarnet(
+                equipement: groupe.cle.isEmpty ? nil : groupe.cle,
+                libelle: libelles[groupe.cle] ?? "Sans équipement rattaché", entrees: groupe.elements)
+        }
+    }
+
     /// Un avis à renvois (contrat 1.14.0) : chaque affirmation porte son renvoi, R3 n'a
     /// pas d'extrait derrière, R2 n'a pas été retrouvé mot pour mot.
     static let question = QuestionReglement(

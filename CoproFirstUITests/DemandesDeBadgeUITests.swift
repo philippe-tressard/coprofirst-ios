@@ -26,13 +26,17 @@ final class DemandesDeBadgeUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Nouvelle demande d'accès"].apparait())
         app.toucher(app.elementAcces("acces.demande.lot"))
         app.toucher(app.libelleAcces("Bât. A / Logement 21 (lot 15)"))
-        XCTAssertTrue(app.elementAcces("acces.demande.facturation").apparait(), "le prix, avant l'envoi")
+        // Le titre se lit en tête de la feuille (#911) : le prix et le motif sont sous le pli.
+        let prix = app.elementAcces("acces.demande.facturation")
+        XCTAssertTrue(app.amener(prix, pourLire: true), "le prix, avant l'envoi")
         // Sans motif, rien ne part.
         let grise = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier == %@ AND isEnabled == false", "acces.feuille.enregistrer")
         ).firstMatch
         XCTAssertTrue(grise.exists, "« Enregistrer » attend le motif")
-        app.retenir(app.elementAcces("acces.demande.raison.perte"))
+        let motif = app.elementAcces("acces.demande.raison.perte")
+        app.amener(motif)
+        app.retenir(motif)
         XCTAssertTrue(grise.disparait())
         app.capturerAcces("acces-8-demande-motif", dans: self)
         app.toucher(
