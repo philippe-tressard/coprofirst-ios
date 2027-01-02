@@ -17,6 +17,12 @@ enum Aiguillage: Equatable {
     /// L'identifiant de l'onglet « Plus » de la barre du bas (`BarreDuBas`).
     static let idPlus = "plus"
 
+    /// Une page que ce compte n'a pas dans sa barre : l'accueil s'ouvre à sa place, et l'app le dit (#926).
+    static func refuse(_ ecran: Destination.Ecran, pages: [String]) -> Bool {
+        guard case .page(let id, _, _, _) = ecran else { return false }
+        return EntreeFixe(rawValue: id) == nil && !pages.contains(id)
+    }
+
     /// - Parameters:
     ///   - pages: les pages de la barre, dans leur ordre (`Parcours.pagesDeLaBarre`).
     ///   - visibles: combien en tiennent avant « Plus » (`PresentationNavigation.visibles` :
@@ -28,9 +34,9 @@ enum Aiguillage: Equatable {
         }
         switch ecran {
         // Le Profil et « À propos » : en bas de la barre latérale, dans « Plus » sinon (#809).
-        case .page(let id, _, _) where EntreeFixe(rawValue: id) != nil:
+        case .page(let id, _, _, _) where EntreeFixe(rawValue: id) != nil:
             return .onglet(visibles == PresentationNavigation.barreDuBas.visibles ? idPlus : id)
-        case .page(let id, _, _):
+        case .page(let id, _, _, _):
             return .onglet(place(id) ?? OrdrePages.accueil(pages))
         case .affaire(let id, _):
             let affaires = CheminDuSite.affaires.flatMap(LienUniversel.idDeLaPage(route:))

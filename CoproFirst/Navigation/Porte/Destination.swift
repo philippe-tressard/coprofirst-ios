@@ -17,8 +17,8 @@ struct Destination: Hashable, Sendable {
         /// Une page du menu, par son identifiant (`pages.ts`, `PagesParDefaut`) ; `onglet` : celui
         /// sur lequel ouvrir une page à onglets (`espace-cs` › `baux`, #750), que `CadreAOnglets`
         /// honore — un onglet que le compte n'a pas laisse le premier ; `sous` : son sous-onglet
-        /// (`baux` › `archives`, #872).
-        case page(String, onglet: String? = nil, sous: String? = nil)
+        /// (`baux` › `archives`, #872) ; `fiche` : celle que l'onglet déplie (l'étiquette d'une clé, #926).
+        case page(String, onglet: String? = nil, sous: String? = nil, fiche: Int? = nil)
         /// Une affaire ; `message` : celui qu'un lien vise (`#msg-45`) — lu, pas encore
         /// montré (le détail ne défile pas jusqu'à un message).
         case affaire(id: Int, message: Int?)
@@ -58,6 +58,11 @@ struct EtatPorte: Equatable {
     var apresLaCloche: Destination?
     /// L'onglet demandé d'une page, jusqu'à ce que son cadre l'ouvre (`CadreAOnglets`, #750).
     var ongletVise: OngletVise?
+    /// La fiche à déplier dans l'onglet demandé, jusqu'à ce qu'il la prenne (« Matériel & clés », #926).
+    var ficheVisee: Int?
+    /// L'écran d'une page que le compte n'a pas, tant qu'il n'est pas LU depuis l'ouverture : gardés, ses droits
+    /// manquent ou datent (#926).
+    var attendLeCompte: Destination?
     /// Le lot à montrer sur le plan des lots, jusqu'à ce que l'onglet le prenne (`?lot=` du site, #747).
     var lotDuPlan: Int?
     /// Le bail à préparer depuis la fiche d'une personne, jusqu'à ce que l'onglet Baux le prenne (#837).

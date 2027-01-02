@@ -215,6 +215,14 @@ final class CarnetUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Révision annuelle de la chaudière"].apparait(), "sa page, à droite")
     }
 
+    /// La fiche d'une étiquette scannée (#926), ouverte avant la charnière, reste dépliée au carnet.
+    @MainActor
+    func testLaFicheDUneEtiquetteSuitLeCarnet() throws {
+        let app = lancer("-lien", "https://tilleuls.example.com/espace-cs/materiel#objet-3", "-charniere-tardive")
+        XCTAssertTrue(intercalaire("espace-cs", dans: app).apparait(), "le carnet, la charnière lue")
+        XCTAssertTrue(app.elementAcces("materiel.objet.3.corriger").apparait(), "dépliée : ses gestes sont là")
+    }
+
     /// Une page renommée par l'administration garde son nom sur la tranche aussi.
     @MainActor
     func testUnePageRenommeeGardeSonNomSurLaTranche() throws {

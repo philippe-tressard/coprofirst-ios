@@ -142,6 +142,7 @@ enum TextesMateriel {
     static func auxArchives(_ repere: String) -> String {
         Langue.texte("\(repere) est aux Archives, en bas de la liste.")
     }
+    static var ficheAbsente: String { Langue.texte("Cette fiche n’existe plus.") }
     static var restauree: String { Langue.texte("Fiche restaurée") }
 
     // La fiche ouverte.

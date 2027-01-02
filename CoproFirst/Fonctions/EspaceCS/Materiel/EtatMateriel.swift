@@ -33,7 +33,11 @@ final class EtatMateriel {
     private(set) var bandeau = Depli<BandeauObjets>.jamais
     /// La fiche dépliée : une à la fois, comme l'accordéon du site.
     var ouverte: Int?
-    /// La fiche qu'on vient d'ajouter, que l'écran amène sous les yeux puis oublie.
+    /// La fiche que son étiquette demande (#926), tant que la liste n'a pas répondu.
+    private var visee: Int?
+    /// La fiche à rouvrir si l'écran se reconstruit : celle qu'on attend, sinon la dépliée (`ficheTenue`).
+    var tenue: Int? { visee ?? ouverte }
+    /// La fiche qu'on vient d'ajouter, ou que son étiquette demande, que l'écran amène sous les yeux puis oublie.
     var aMontrer: Int?
     /// La fiche dont un geste est parti ; tant qu'il vole, aucun autre ne part.
     private(set) var enVol: Int?
@@ -80,8 +84,42 @@ final class EtatMateriel {
             } while avant != changements
             (objets, archives) = lus
             erreur = nil
+            montrerLaVisee(porte)
         } catch {
-            if objets == nil { erreur = ErreurService.phrase(error, sinon: TextesMateriel.erreurTitre) }
+            guard objets != nil else {
+                // La fiche demandée reste à montrer : « Réessayer » l'ouvrira.
+                erreur = ErreurService.phrase(error, sinon: TextesMateriel.erreurTitre)
+                return
+            }
+            if visee != nil {
+                visee = nil
+                porte.avis.dire(ErreurService.depuis(error).phrase, ton: .error)
+            }
+        }
+    }
+
+    /// La fiche dont on vient de lire l'étiquette (`viser` du site, #926) : dépliée, son bandeau ouvert. Absente
+    /// de la liste affichée, la liste se relit avant de dire qu'elle n'existe plus ; une première lecture en
+    /// route répondra elle-même.
+    func viser(_ fiche: Int, par porte: PorteMateriel) async {
+        visee = fiche
+        if (objets ?? []).contains(where: { $0.id == fiche }) {
+            montrerLaVisee(porte)
+        } else if objets != nil || erreur != nil {
+            await charger(porte)
+        }
+    }
+
+    private func montrerLaVisee(_ porte: PorteMateriel) {
+        guard let fiche = visee else { return }
+        visee = nil
+        if let objet = objets?.first(where: { $0.id == fiche }) {
+            montrer(objet)
+            aMontrer = fiche
+        } else if let rangee = archives.first(where: { $0.id == fiche }) {
+            porte.avis.dire(TextesMateriel.auxArchives(rangee.repere), ton: .info)
+        } else {
+            porte.avis.dire(TextesMateriel.ficheAbsente, ton: .error)
         }
     }
 

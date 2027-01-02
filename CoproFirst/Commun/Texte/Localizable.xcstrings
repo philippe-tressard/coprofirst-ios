@@ -4847,6 +4847,16 @@
         }
       }
     },
+    "Cette fiche n’existe plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This record no longer exists."
+          }
+        }
+      }
+    },
     "Cette installation : son rôle, sa version, son inscription au registre et son bail." : {
       "localizations" : {
         "en" : {

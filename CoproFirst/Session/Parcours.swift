@@ -39,7 +39,7 @@ final class Parcours {
     var reconnue: Installation?
     private(set) var ouverte: Installation? {
         // Sortir de la résidence, par quelque chemin que ce soit, sort de la consultation.
-        didSet { if ouverte == nil { consultation = nil } }
+        didSet { if ouverte == nil { (consultation, porte.attendLeCompte) = (nil, nil) } }
     }
     /// La résidence est ouverte SANS réseau, sur sa dernière lecture gardée (#101) :
     /// on consulte, on n'agit pas (`Session/LectureGardee/Consultation.swift`).
@@ -86,7 +86,7 @@ final class Parcours {
     /// vient de dehors : elle revient à l'ouverture suivante, comme au site (#858). Rien n'en est gardé.
     var mesureFermee: URL?
     /// La résidence dont le compte a été LU depuis son ouverture : la question ne se pose jamais sur une valeur
-    /// gardée d'avant (#858).
+    /// gardée d'avant (#858), et un écran réservé ne se refuse pas dessus (`attendLeCompte`, #926).
     var mesureLue: URL?
     /// La résidence dont la revue des moyens d'entrer attend une réponse (#868) : posée à la connexion
     /// fraîche seulement, jamais à la reprise d'une session gardée.
@@ -223,6 +223,8 @@ final class Parcours {
     func rafraichirProfil() async {
         // Une lecture partie hors ligne ne vaut pas pour une lecture fraîche, même si le réseau revient avant elle.
         let enLigne = consultation == nil
+        // Lu ou non : ce qui attendait le compte s'ouvre ou se refuse (#926).
+        defer { suivreCeQuiAttendLeCompte() }
         guard let installation = ouverte, let profil = try? await service.profil(installation) else { return }
         // Une lecture partie avant la déconnexion ne redit pas le compte qu'elle a effacé (#94).
         guard ouverte?.adresse == installation.adresse else { return }
