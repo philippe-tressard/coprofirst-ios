@@ -71,6 +71,26 @@ final class MaterielUITests: XCTestCase {
         LancementCaptures.capturer("cs-materiel-5-rendue")
     }
 
+    /// Une carte dépliée, deux exemplaires sortis : chaque contrôle a son nom pour VoiceOver (#950) —
+    /// quatre « ⋯ » et deux « Rendu » s'y lisaient pareil.
+    @MainActor
+    func testChaqueControleDUneCarteASonNom() throws {
+        let app = ouvrirLeMateriel()
+        app.deplier(app.elementAcces("materiel.objet.2"))
+        XCTAssertTrue(app.amener(app.elementAcces("materiel.objet.2.fiche"), essais: 20), "le menu de la fiche")
+        LancementCaptures.capturer("cs-materiel-8-controles")
+        let prefixe = "materiel.objet.2."
+        let gestes = ["plus", "corriger", "fiche"] + [21, 22].flatMap { ["sortie.\($0).rendre", "sortie.\($0).plus"] }
+        var vus: [String: String] = [:]
+        for geste in gestes {
+            let controle = app.elementAcces(prefixe + geste)
+            XCTAssertTrue(controle.exists, geste)
+            if let autre = vus.updateValue(geste, forKey: controle.label) {
+                XCTFail("« \(controle.label) » nomme \(autre) et \(geste)")
+            }
+        }
+    }
+
     /// Un refus dans la feuille s'y lit, et la saisie reste : le repère d'une autre fiche.
     @MainActor
     func testUnRepereDejaPrisSeDitDansLaFeuille() throws {

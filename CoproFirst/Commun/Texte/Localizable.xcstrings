@@ -8827,6 +8827,16 @@
         }
       }
     },
+    "Gérer la fiche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage the record"
+          }
+        }
+      }
+    },
     "Habite" : {
       "localizations" : {
         "en" : {
