@@ -30,9 +30,9 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     var locataireNom: String?
     /// Ce qu'il ouvre, nommé par le serveur (`perimetre_libelle`, contrat 1.24.0, #130).
     var perimetreLibelle: String?
-    /// Détenu par un prestataire du carnet (`prestataire_id`, contrat 3.14.0, au-dessus du
-    /// plancher, coprofirst-ios#690) : `porteurNom` le nomme, une pastille le dit, comme le site.
-    var parUnPrestataire = false
+    /// Le prestataire du carnet qui le détient (`prestataire_id`, contrat 3.14.0, coprofirst-ios#690) :
+    /// `porteurNom` le nomme, une pastille le dit, comme le site.
+    var prestataireId: Int?
     /// Une exception décidée par le conseil (`exception_cs`, contrat 3.14.0, #3702) : ce qu'il
     /// ouvre s'écarte exprès de la règle de la copropriété.
     var exceptionCS = false
@@ -48,6 +48,14 @@ struct AccesDuParc: Hashable, Sendable, Identifiable {
     var modifieLe: Date?
     /// Qui l'a faite (`modifie_par_nom`) : `nil` avant le 18/12/2026, ou quand le serveur ne la sait pas.
     var modifiePar: String?
+
+    /// Ce que « Corriger l'accès » reprend (#943), lu dans le parc seul ; une fiche ne le remplit pas.
+    var lotId: Int?
+    var bailId: Int?
+    var perimetreCible: [String] = []
+    var noteOccupant: String?
+
+    var parUnPrestataire: Bool { prestataireId != nil }
 
     /// Ce que l'accès ouvre, à montrer : le lieu servi (`""` → rien).
     var lieu: String? { LieuServi.lieu(perimetreLibelle) }

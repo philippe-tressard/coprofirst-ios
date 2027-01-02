@@ -18,6 +18,7 @@ enum TextesBadgesCS {
     static var prestataire: String { Langue.texte("Prestataire") }
     static var exceptionCS: String { Langue.texte("Exception CS") }
     static var commentaire: String { Langue.texte("Commentaire") }
+    static var pourLOccupant: String { Langue.texte("Pour l’occupant :") }
     /// Le porteur que le serveur nomme « — » (`TableParcAcces.svelte`, #929).
     static var porteurNonRenseigne: String { Langue.texte("Porteur non renseigné") }
     /// Le porteur tel que la liste le NOMME : un tiret seul se lirait comme un oubli de l'écran. La recherche

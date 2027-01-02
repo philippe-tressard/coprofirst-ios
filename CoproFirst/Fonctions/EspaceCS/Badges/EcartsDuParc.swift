@@ -7,7 +7,7 @@ import SwiftUI
 /// type d'accès, au-dessus de la liste — les badges et leurs lots, les télécommandes et leurs
 /// accès fixes (#3702). Deux lectures, deux encarts : l'échec de l'une ne tait pas l'autre.
 ///
-/// Jamais bloquant : un écart se règle en corrigeant l'accès, sur le site. Et rien ne s'affiche
+/// Jamais bloquant : un écart se règle en corrigeant l'accès (#943). Et rien ne s'affiche
 /// tant que la lecture n'a pas abouti — un constat qu'on n'a pas pu lire ne se présente pas
 /// comme « aucun écart » ; aucun écart, aucun encart. Chaque encart est REPLIÉ à l'ouverture,
 /// son titre et son compte seuls : une résidence aux dizaines d'écarts repoussait la liste hors
