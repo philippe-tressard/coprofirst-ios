@@ -56,6 +56,17 @@ final class AttenteUITests: XCTestCase {
         XCTAssertEqual(Attente.glisses(nil, dans: rangee, fenetre: fenetre, essais: 6), 6, "pas encore créé")
     }
 
+    /// L'iPhone pliable ouvert (#913) : la rangée tient dans la page de gauche, le glissé n'en sort pas.
+    func testUneRangeeEtroiteNeSeGlissePasAuDela() {
+        let fenetre = CGRect(x: 0, y: 0, width: 951, height: 669)
+        let rangee = CGRect(x: 0, y: 188, width: 360, height: 52)
+        let loin = CGRect(x: 1_200, y: 192, width: 181, height: 44)
+        XCTAssertEqual(Attente.glisse(loin, dans: rangee, fenetre: fenetre), -216, accuracy: 0.01)
+        XCTAssertEqual(Attente.glisses(loin, dans: rangee, fenetre: fenetre, essais: 2), 7)
+        let iPhone = CGRect(x: 0, y: 0, width: 402, height: 874)
+        XCTAssertEqual(Attente.pleinGlisse(dans: iPhone, fenetre: iPhone), 201, "une demi-fenêtre, inchangé")
+    }
+
     /// Une page plus longue que dix glissés (#767), et un élément resté au-dessus : la géométrie des deux rouges.
     func testUnePageLongueSeParcourtDuBonCote() {
         let fenetre = CGRect(x: 0, y: 0, width: 402, height: 874)

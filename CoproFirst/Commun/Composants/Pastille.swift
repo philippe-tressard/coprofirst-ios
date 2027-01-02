@@ -9,11 +9,21 @@ struct Pastille: View {
     let retenue: Bool
     var compte: Int?
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var taille
+    @Environment(\.largeurDePastille) private var largeur
+
+    /// Dans une rangée trop étroite pour son plus long mot, le libellé descend d'une taille plutôt que de le couper
+    /// (#912) ; la pastille, elle, garde sa hauteur.
+    private var tailleDuLibelle: DynamicTypeSize {
+        TexteSansCoupure.taille(
+            pour: TexteSansCoupure.plusLongMot(libelle), dans: largeur.map { $0 - 2 * HabitDePastille.retrait },
+            depuis: taille, style: .subheadline, poids: .medium)
+    }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(libelle)
+                Text(libelle).dynamicTypeSize(tailleDuLibelle)
                 if retenue, let compte {
                     Text(FormatsDuSite.nombre(compte))
                         .monospacedDigit()
@@ -37,6 +47,7 @@ extension View {
 
 private struct HabitDePastille: ViewModifier {
     let retenue: Bool
+    static let retrait: CGFloat = 14
     @Environment(\.palette) private var palette
     /// La hauteur d'une ligne, qui suit la taille du texte : sa moitié borne l'arrondi (#775).
     @ScaledMetric(relativeTo: .subheadline) private var ligne: CGFloat = 22
@@ -45,7 +56,7 @@ private struct HabitDePastille: ViewModifier {
         let forme = FormeDePastille(borne: max(Mise.cible, ligne) / 2)
         content
             .font(.subheadline.weight(.medium))
-            .padding(.horizontal, 14)
+            .padding(.horizontal, Self.retrait)
             .frame(minHeight: Mise.cible)
             .foregroundStyle(retenue ? palette.surPlein : palette.text)
             .background(retenue ? palette.primaryPlein : palette.surface, in: forme)

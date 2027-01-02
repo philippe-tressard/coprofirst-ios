@@ -26,7 +26,8 @@ struct OngletAnnuaireCS: OngletDePage {
                     deplacer: { rang, sens in
                         if let syndic = etat.syndic.valeur {
                             let deplace = syndic.deplace(rang, de: sens)
-                            geste(TextesAnnuaireCS.syndicEnregistre) {
+                            // Une flèche se voit : la fiche a changé de place, rien ne s'annonce (#924).
+                            geste(nil, echec: TextesAnnuaireCS.ordrePerdu) {
                                 try await etat.enregistrer(deplace, service, contexte.installation)
                             }
                         }
@@ -58,9 +59,10 @@ struct OngletAnnuaireCS: OngletDePage {
     @ViewBuilder
     private func feuilleDe(_ quoi: FeuilleAnnuaireCS, _ service: any ServiceAnnuaireCS) -> some View {
         let installation = contexte.installation
-        let rapprocher: (RapprochementEnSaisie.Question) async throws -> Rapprochement = { question in
+        let rapprocher: SaisieDeFiche<MembreConseil>.Rapprocher = { question in
             try await service.rapprochement(
-                nom: question.nom, prenom: question.prenom, localiser: question.localiser, dans: installation)
+                nom: question.nom, prenom: question.prenom, localiser: question.localiser, userId: question.userId,
+                dans: installation)
         }
         switch quoi {
         case .enteteConseil:
@@ -73,15 +75,11 @@ struct OngletAnnuaireCS: OngletDePage {
         case .membreConseil(let rang):
             if let conseil = etat.conseil.valeur {
                 FeuilleMembreConseil(
-                    membre: rang.map { conseil.membres[$0] } ?? MembreConseil(),
-                    saisie: .init(localiser: true), rapprocher: rapprocher,
-                    enregistrer: { membre in
-                        var nouveau = conseil
-                        if let rang { nouveau.membres[rang] = membre } else { nouveau.membres.append(membre) }
-                        try await etat.enregistrer(nouveau, service, installation)
-                        let retenu = Self.retenue(etat.conseil.valeur?.membres, rang, sinon: membre)
-                        annoncerApresFermeture(TextesAnnuaireCS.enregistre(retenu.nomAffiche))
-                    })
+                    fiche: SaisieDeFiche(
+                        rang.map { conseil.membres[$0] } ?? MembreConseil(), rapprocher: rapprocher,
+                        envoyer: { try await etat.enregistrer($0, service, installation) },
+                        garder: { etat.garderLeLien($0) }),
+                    annoncer: { annoncerApresFermeture(TextesAnnuaireCS.enregistre($0.nomAffiche)) })
             }
         case .enteteSyndic:
             if let syndic = etat.syndic.valeur {
@@ -93,26 +91,13 @@ struct OngletAnnuaireCS: OngletDePage {
         case .membreSyndic(let rang):
             if let syndic = etat.syndic.valeur {
                 FeuilleMembreSyndic(
-                    membre: rang.map { syndic.membres[$0] } ?? MembreSyndic(),
-                    saisie: .init(localiser: false), rapprocher: rapprocher,
-                    enregistrer: { membre in
-                        var nouveau = syndic
-                        if let rang { nouveau.membres[rang] = membre } else { nouveau.membres.append(membre) }
-                        try await etat.enregistrer(nouveau, service, installation)
-                        let retenu = Self.retenue(etat.syndic.valeur?.membres, rang, sinon: membre)
-                        annoncerApresFermeture(TextesAnnuaireCS.enregistre(retenu.nomAffiche))
-                    })
+                    fiche: SaisieDeFiche(
+                        rang.map { syndic.membres[$0] } ?? MembreSyndic(), rapprocher: rapprocher,
+                        envoyer: { try await etat.enregistrer($0, service, installation) },
+                        garder: { etat.garderLeLien($0) }),
+                    annoncer: { annoncerApresFermeture(TextesAnnuaireCS.enregistre($0.nomAffiche)) })
             }
         }
-    }
-
-    /// La fiche telle que le serveur l'a enregistrée — avec son nom affiché SERVI (#135) :
-    /// la même place, ou la dernière pour une fiche ajoutée ; à défaut, la saisie.
-    private static func retenue<Membre>(_ membres: [Membre]?, _ rang: Int?, sinon saisie: Membre) -> Membre {
-        guard let membres, let place = rang ?? membres.indices.last, membres.indices.contains(place) else {
-            return saisie
-        }
-        return membres[place]
     }
 
     private func retirer(_ quoi: FeuilleAnnuaireCS, _ service: any ServiceAnnuaireCS) {
@@ -131,20 +116,20 @@ struct OngletAnnuaireCS: OngletDePage {
         }
     }
 
-    private func geste(_ annonce: String, _ faire: @escaping () async throws -> Void) {
+    /// `annonce` : ce qui se dit une fois fait ; `echec` : la phrase autour de celle du serveur.
+    private func geste(
+        _ annonce: String?, echec phrase: @escaping (String) -> String = { $0 },
+        _ faire: @escaping () async throws -> Void
+    ) {
         Task {
             do {
                 try await faire()
-                annoncer(annonce)
+                withAnimation(.snappy) { echec = nil }
+                if let annonce { contexte.avis.dire(annonce) }
             } catch {
-                withAnimation(.snappy) { echec = ErreurService.depuis(error).phrase }
+                withAnimation(.snappy) { echec = phrase(ErreurService.depuis(error).phrase) }
             }
         }
-    }
-
-    private func annoncer(_ annonce: String) {
-        withAnimation(.snappy) { echec = nil }
-        contexte.avis.dire(annonce)
     }
 
     /// Depuis une feuille : la phrase attend que la feuille soit fermée.

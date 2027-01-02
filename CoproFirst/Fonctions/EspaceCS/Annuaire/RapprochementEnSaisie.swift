@@ -14,7 +14,7 @@ enum ChampDuNom: Sendable {
 ///
 /// - Un lien trouvé en chemin se retire à la frappe suivante, AVANT la question : « Jean » désigne quelqu'un d'autre
 ///   que « Jean-Baptiste », et le `PUT` garde le lien qu'on lui envoie. Un lien ENREGISTRÉ ne bouge pas : seul
-///   « Délier » l'ôte.
+///   « Délier » l'ôte. La fiche renommée, lui reste : le serveur dit s'il est encore cette personne (#924).
 /// - Seule la DERNIÈRE réponse compte : la réponse lente à « Ber » n'écrase pas celle de « Bernard ».
 /// - Un nom saisi attend son logement : la question du prénom, partie avant la réponse, le demande à sa place.
 struct RapprochementEnSaisie: Equatable, Sendable {
@@ -27,6 +27,8 @@ struct RapprochementEnSaisie: Equatable, Sendable {
         let nom: String
         let prenom: String?
         let localiser: Bool
+        /// L'inscrit que la fiche garde malgré la frappe.
+        let userId: Int?
     }
 
     /// Les fiches du conseil ont un logement ; le syndic n'habite pas ici.
@@ -35,8 +37,8 @@ struct RapprochementEnSaisie: Equatable, Sendable {
     private var lienDeLaFrappe = false
     /// Le nom saisi attend son logement.
     private var aLoger = false
-    /// Une question est partie, sa réponse n'est pas là : l'écran ne dit pas encore « aucun ».
-    private var enAttente = false
+    /// La question sans réponse : l'écran ne dit pas encore « aucun », et l'enregistrement la repose (#924).
+    private(set) var question: Question?
     private var numero = 0
 
     init(localiser: Bool) {
@@ -44,27 +46,35 @@ struct RapprochementEnSaisie: Equatable, Sendable {
     }
 
     /// Une frappe dans `champ` : rend la question à poser, `nil` s'il n'y en a pas. L'inscrit se relie par le
-    /// prénom ET le nom (coprofirst#4368, au plancher depuis v4.82.4) : une frappe dans l'un ou l'autre redemande.
-    mutating func frappe(_ champ: ChampDuNom, prenom: String?, nom: String?, lien: inout Int?) -> Question? {
+    /// prénom ET le nom (coprofirst#4368, au plancher depuis v4.82.4) : une frappe dans l'un ou l'autre redemande —
+    /// et ce qui avait été décidé du lien (délié, gardé) valait pour le nom d'avant.
+    @discardableResult
+    mutating func frappe(_ champ: ChampDuNom, prenom: String?, nom: String?, lien: inout LienInscrit) -> Question? {
         numero += 1
         if lienDeLaFrappe {
-            lien = nil
+            lien = LienInscrit()
             lienDeLaFrappe = false
         }
+        lien.retire = false
+        lien.garde = false
         if champ == .nom && localiser { aLoger = true }
         let nom = Self.net(nom)
-        enAttente = nom.count >= Self.nomMin
-        return enAttente
-            ? Question(numero: numero, nom: nom, prenom: Self.net(prenom).nulSiVide, localiser: aLoger) : nil
+        question = nom.count < Self.nomMin
+            ? nil
+            : Question(
+                numero: numero, nom: nom, prenom: Self.net(prenom).nulSiVide, localiser: aLoger, userId: lien.userId)
+        return question
     }
 
     /// La réponse à `question` : pose le lien trouvé si la fiche n'en a pas, et rend le logement à poser.
-    mutating func reponse(a question: Question, _ trouve: Rapprochement, lien: inout Int?) -> Rapprochement? {
-        guard question.numero == numero else { return nil }
-        enAttente = false
+    mutating func reponse(a question: Question, _ trouve: Rapprochement, lien: inout LienInscrit) -> Rapprochement? {
+        guard question == self.question else { return nil }
+        self.question = nil
         aLoger = false
-        if let trouve = trouve.userId, lien == nil {
-            lien = trouve
+        if lien.userId != nil {
+            lien.aRevoir = trouve.aRevoir
+        } else if let userId = trouve.userId {
+            lien = LienInscrit(userId: userId, inscrit: trouve.inscrit)
             lienDeLaFrappe = true
         }
         return trouve.batimentId != nil || trouve.etage != nil ? trouve : nil
@@ -74,24 +84,31 @@ struct RapprochementEnSaisie: Equatable, Sendable {
     /// sait — sans cela « Aucun inscrit lié… » se taisait jusqu'à la frappe suivante. Le logement reste à
     /// demander ; l'échec d'une question dépassée ne change rien.
     mutating func echec(de question: Question) {
-        guard question.numero == numero else { return }
-        enAttente = false
+        guard question == self.question else { return }
+        self.question = nil
     }
 
-        /// « Délier » : le lien s'ôte, enregistré ou non, et la réponse encore en route est écartée — elle le reposerait
+    /// La fiche est enregistrée : son lien ne vient plus d'une frappe, et la question d'avant n'a plus d'objet — le
+    /// serveur vient d'y répondre.
+    mutating func enregistre() {
+        lienDeLaFrappe = false
+        question = nil
+    }
+
+    /// « Délier » : le lien s'ôte, enregistré ou non, et la réponse encore en route est écartée — elle le reposerait
     /// sous le doigt. La frappe suivante redemande.
-    mutating func delier(_ lien: inout Int?) {
-        lien = nil
+    mutating func delier(_ lien: inout LienInscrit) {
+        lien = LienInscrit(retire: true)
         lienDeLaFrappe = false
         numero += 1
-        enAttente = false
+        question = nil
     }
 
     /// « Aucun inscrit lié » ne se dit qu'une fois le prénom saisi et deux lettres du nom (`sansCorrespondance` de
     /// `CarteMembre.svelte`), et jamais pendant qu'une question est en route : la phrase clignoterait à chaque lettre.
     /// Une fiche ouverte sans lien, ou déliée, la dit donc d'emblée, comme sur le site.
-    func sansCorrespondance(prenom: String?, nom: String?, lien: Int?) -> Bool {
-        lien == nil && !enAttente && !Self.net(prenom).isEmpty && Self.net(nom).count >= Self.nomMin
+    func sansCorrespondance(prenom: String?, nom: String?, lien: LienInscrit) -> Bool {
+        lien.userId == nil && question == nil && !Self.net(prenom).isEmpty && Self.net(nom).count >= Self.nomMin
     }
 
     /// Ce qu'une question est devenue.
@@ -105,7 +122,7 @@ struct RapprochementEnSaisie: Equatable, Sendable {
     /// La pause d'une frappe avant sa question : on ne demande pas à chaque lettre.
     static let pause = Duration.milliseconds(350)
 
-        private static func net(_ texte: String?) -> String { (texte ?? "").trimmingCharacters(in: .whitespaces) }
+    private static func net(_ texte: String?) -> String { (texte ?? "").trimmingCharacters(in: .whitespaces) }
 }
 
 extension RapprochementEnSaisie.Question {

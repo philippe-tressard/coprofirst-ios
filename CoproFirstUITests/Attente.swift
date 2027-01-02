@@ -21,13 +21,21 @@ enum Attente {
 
     /// Le glissé du doigt, en points, qui amène `cadre` dans `bornes` (négatif : vers la gauche,
     /// le contenu suit) : le bord DÉPASSÉ, plus une marge (PR #517 : un sens lu sur `minX > milieu`,
-    /// puis une demi-fenêtre pour 9 pt l'éloignaient). Absent ou loin : une demi-fenêtre.
+    /// puis une demi-fenêtre pour 9 pt l'éloignaient). Absent ou loin : `pleinGlisse`.
     static func glisse(_ cadre: CGRect?, dans bornes: CGRect, fenetre: CGRect) -> CGFloat {
-        let vue = bornes.intersection(fenetre), plein = fenetre.width / 2, marge: CGFloat = 24
+        let vue = bornes.intersection(fenetre), marge: CGFloat = 24
+        let plein = pleinGlisse(dans: bornes, fenetre: fenetre)
         guard let cadre, !cadre.isEmpty else { return -plein }
         if cadre.maxX > vue.maxX { return -min(cadre.maxX - vue.maxX + marge, plein) }
         if cadre.minX < vue.minX { return min(vue.minX - cadre.minX + marge, plein) }
         return 0
+    }
+
+    /// Le plus long glissé : une demi-fenêtre, sans sortir d'une rangée plus étroite — au carnet de l'iPhone pliable,
+    /// la rangée tient dans la page de gauche, et le doigt glissait sur celle de droite (#913).
+    static func pleinGlisse(dans bornes: CGRect, fenetre: CGRect) -> CGFloat {
+        let vue = bornes.intersection(fenetre)
+        return vue.isEmpty ? fenetre.width / 2 : min(fenetre.width / 2, vue.width * 0.6)
     }
 
     /// Combien de glissés pour l'amener : au plus `essais`, davantage quand la rangée est plus longue que ce
@@ -36,7 +44,7 @@ enum Attente {
         guard let cadre, !cadre.isEmpty, fenetre.width > 0 else { return essais }
         let vue = bornes.intersection(fenetre)
         let ecart = max(cadre.maxX - vue.maxX, vue.minX - cadre.minX, 0)
-        return max(essais, Int((ecart / (fenetre.width / 2)).rounded(.up)) + 2)
+        return max(essais, Int((ecart / pleinGlisse(dans: bornes, fenetre: fenetre)).rounded(.up)) + 2)
     }
 
     /// Le défilement qui amène un élément : son sens, le nombre de glissés, et la part de la largeur où

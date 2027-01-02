@@ -23,8 +23,8 @@ final class EtatAnnuaireCS {
     private(set) var syndic = Lecture<SyndicCS>.chargement
 
     func charger(_ service: any ServiceAnnuaireCS, _ installation: Installation) async {
-        async let conseil = Self.lire { try await service.conseil(installation) }
-        async let syndic = Self.lire { try await service.syndic(installation) }
+        async let conseil = Self.lire { try await service.conseil(installation).lue() }
+        async let syndic = Self.lire { try await service.syndic(installation).lue() }
         let (lusConseil, lusSyndic) = await (conseil, syndic)
         // Une relecture qui échoue garde ce qui est affiché.
         if lusConseil.valeur != nil || self.conseil.valeur == nil { self.conseil = lusConseil }
@@ -34,13 +34,46 @@ final class EtatAnnuaireCS {
     func enregistrer(
         _ nouveau: ConseilCS, _ service: any ServiceAnnuaireCS, _ installation: Installation
     ) async throws {
-        conseil = .pret(try await service.enregistrer(nouveau, dans: installation))
+        conseil = .pret(try await service.enregistrer(nouveau, dans: installation).retenue(de: nouveau))
     }
 
     func enregistrer(
         _ nouveau: SyndicCS, _ service: any ServiceAnnuaireCS, _ installation: Installation
     ) async throws {
-        syndic = .pret(try await service.enregistrer(nouveau, dans: installation))
+        syndic = .pret(try await service.enregistrer(nouveau, dans: installation).retenue(de: nouveau))
+    }
+
+    /// Une fiche seule, posée à sa place : rend celle que le serveur a retenue — son numéro, son nom affiché (#135),
+    /// son lien (#924).
+    func enregistrer(
+        _ fiche: MembreConseil, _ service: any ServiceAnnuaireCS, _ installation: Installation
+    ) async throws -> MembreConseil {
+        guard var nouveau = conseil.valeur else { return fiche }
+        let rang = nouveau.poser(fiche)
+        try await enregistrer(nouveau, service, installation)
+        return conseil.valeur.flatMap { $0.membres.indices.contains(rang) ? $0.membres[rang] : nil } ?? fiche
+    }
+
+    func enregistrer(
+        _ fiche: MembreSyndic, _ service: any ServiceAnnuaireCS, _ installation: Installation
+    ) async throws -> MembreSyndic {
+        guard var nouveau = syndic.valeur else { return fiche }
+        let rang = nouveau.poser(fiche)
+        try await enregistrer(nouveau, service, installation)
+        return syndic.valeur.flatMap { $0.membres.indices.contains(rang) ? $0.membres[rang] : nil } ?? fiche
+    }
+
+    /// Un lien gardé une fois la fiche enregistrée : rien ne part, la question ne se repose pas.
+    func garderLeLien(_ fiche: MembreConseil) {
+        guard var retenu = conseil.valeur else { return }
+        retenu.garderLeLien(de: fiche.id)
+        conseil = .pret(retenu)
+    }
+
+    func garderLeLien(_ fiche: MembreSyndic) {
+        guard var retenu = syndic.valeur else { return }
+        retenu.garderLeLien(de: fiche.id)
+        syndic = .pret(retenu)
     }
 
     private static func lire<V: Equatable & Sendable>(_ lecture: () async throws -> V) async -> Lecture<V> {

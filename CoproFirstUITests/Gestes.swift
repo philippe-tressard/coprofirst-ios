@@ -97,12 +97,14 @@ extension XCUIApplication {
         Attente.repeter(auPlus: glisses, tantQue: !arrive()) {
             let repere = element.exists ? element : (rangee ?? element)
             let hauteur = repere.frame.midY - fenetre.frame.minY
-            let largeur = fenetre.frame.width
-            let dx = Attente.glisse(
-                element.exists ? element.frame : nil, dans: bornee?.frame ?? fenetre.frame, fenetre: fenetre.frame)
-            let depart = origine.withOffset(CGVector(dx: (largeur - dx) / 2, dy: hauteur))
-            let arrivee = origine.withOffset(CGVector(dx: (largeur + dx) / 2, dy: hauteur))
-            if abs(dx) < largeur / 2 {
+            let bornes = bornee?.frame ?? fenetre.frame
+            let dx = Attente.glisse(element.exists ? element.frame : nil, dans: bornes, fenetre: fenetre.frame)
+            // Au milieu de ce qui se voit de la rangée, pas de la fenêtre (#913).
+            let vue = bornes.intersection(fenetre.frame)
+            let milieu = (vue.isEmpty ? fenetre.frame : vue).midX - fenetre.frame.minX
+            let depart = origine.withOffset(CGVector(dx: milieu - dx / 2, dy: hauteur))
+            let arrivee = origine.withOffset(CGVector(dx: milieu + dx / 2, dy: hauteur))
+            if abs(dx) < Attente.pleinGlisse(dans: bornes, fenetre: fenetre.frame) {
                 // Court et PRÉCIS : lent, tenu à la fin — aucun élan ne le prolonge au-delà.
                 depart.press(forDuration: 0.05, thenDragTo: arrivee, withVelocity: 200, thenHoldForDuration: 0.2)
             } else {

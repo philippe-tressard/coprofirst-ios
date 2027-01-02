@@ -14,8 +14,9 @@ final class ApercusSaisieUITests: XCTestCase {
         let app = LancementCaptures.lancer()
         app.ouvrirLeProfil()
         let modifier = app.elementAcces("profil.modifierIdentite")
-        XCTAssertTrue(modifier.apparait(), "le Profil, une fois le compte lu")
-        Attente.repeter(auPlus: 6, tantQue: !modifier.isHittable) { app.swipeUp() }
+        // Amenée, jamais attendue sur place : sur la page courte du pliable ouvert, cette ligne est sous le bord, et
+        // la liste ne la construit qu'en défilant (#913).
+        XCTAssertTrue(app.amener(modifier), "le Profil, une fois le compte lu")
         // Deux rouges distincts (#788, run 51702908685) : la feuille restée fermée se dit ici, l'arbre au
         // journal ; ouverte SANS le nom, à la ligne d'après.
         let titre = app.elementAcces("profil.identite.titre")
@@ -73,11 +74,69 @@ final class ApercusSaisieUITests: XCTestCase {
         XCTAssertTrue(
             app.amener(app.elementAcces("cs.feuille.logement"), pourLire: true), "le logement, lui, se lit au nom")
         XCTAssertTrue(lie.disparait(), "aucun lien pour un parent")
+        // Au très grand texte, le champ est remonté hors de l'écran, et le formulaire ne le garde pas.
+        XCTAssertTrue(app.amener(prenom), "le prénom, à corriger")
         app.saisir(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "Alix", dans: prenom)
+        XCTAssertTrue(app.amener(lie, pourLire: true), "le lien, sous les champs")
         XCTAssertTrue(lie.apparait(), "le prénom corrigé relie l'inscrit, avant l'enregistrement")
         XCTAssertTrue(aucun.disparait(), "relié : la phrase s'efface")
         LancementCaptures.capturer("apercus-4-annuaire-lie")
-        app.toucher(app.elementAcces("cs.feuille.delier"), jusqua: aucun)
+        let delier = app.elementAcces("cs.feuille.delier")
+        XCTAssertTrue(app.amener(delier))
+        app.toucher(delier, jusqua: aucun)
         XCTAssertFalse(lie.exists, "délié")
+    }
+
+    /// #924 (coprofirst#4414) : la fiche renommée restait liée à l'inscrit d'avant, sans rien en dire.
+    func testUneFicheRenommeeDemandeQuoiFaireDeSonLien() throws {
+        let app = renommerAlix()
+        let lie = app.elementAcces("cs.feuille.inscrit-lie")
+        XCTAssertTrue(lie.label.hasSuffix("Alix EXEMPLE"), "le lien enregistré reste, et se nomme — lu : \(lie.label)")
+        let revenir = app.alerts.firstMatch.buttons["Revenir à la fiche"]
+        app.toucher(app.elementAcces("cs.feuille.membre-conseil"), jusqua: revenir)
+        LancementCaptures.capturer("annuaire-lien-1-question")
+        app.toucher(revenir)
+        XCTAssertTrue(revenir.disparait())
+        XCTAssertFalse(app.elementAcces("feuille.avertissement").exists, "rien n'est encore enregistré")
+        delierPuisEnregistrer(app)
+    }
+
+    /// Le rapprochement n'a pas répondu : l'enregistrement révèle le lien, et la feuille reste ouverte pour le retirer.
+    func testUnLienReveleALEnregistrementSeRetireDansLaFeuille() throws {
+        let app = renommerAlix(arguments: ["-rapprochement-muet"])
+        let revenir = app.alerts.firstMatch.buttons["Revenir à la fiche"]
+        app.toucher(app.elementAcces("cs.feuille.membre-conseil"), jusqua: revenir)
+        let reste = app.elementAcces("feuille.avertissement")
+        app.toucher(revenir, jusqua: reste)
+        XCTAssertTrue(reste.label.contains("Alix EXEMPLE"), "à qui la fiche reste liée — lu : \(reste.label)")
+        LancementCaptures.capturer("annuaire-lien-2-reste-liee")
+        delierPuisEnregistrer(app)
+    }
+
+    private func renommerAlix(arguments: [String] = []) -> XCUIApplication {
+        let app = LancementCaptures.lancer(arguments: arguments)
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
+        let gestes = app.elementAcces("cs.annuaire.conseil.0.gestes")
+        app.toucherLOnglet(app.elementAcces("onglet.annuaire"), jusqua: gestes)
+        XCTAssertTrue(app.elementAcces("cs.annuaire.conseil.0.inscrit").apparait(), "la carte nomme l'inscrit lié")
+        let prenom = app.elementAcces("cs.feuille.prenom")
+        app.choisir(app.elementAcces("cs.annuaire.conseil.0.pencil"), dans: gestes, jusqua: prenom)
+        app.saisir(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "Basile", dans: prenom)
+        app.saisir(
+            String(repeating: XCUIKeyboardKey.delete.rawValue, count: 7) + "Fictif",
+            dans: app.elementAcces("cs.feuille.nom"))
+        return app
+    }
+
+    private func delierPuisEnregistrer(_ app: XCUIApplication) {
+        let aucun = app.elementAcces("cs.feuille.aucun-inscrit")
+        let delier = app.elementAcces("cs.feuille.delier")
+        XCTAssertTrue(app.amener(delier), "« Délier », sous les champs")
+        app.toucher(delier, jusqua: aucun)
+        XCTAssertEqual(aucun.label, "Aucun inscrit lié")
+        let enregistrer = app.elementAcces("cs.feuille.membre-conseil")
+        app.toucher(enregistrer)
+        XCTAssertTrue(enregistrer.disparait(), "enregistrée, la feuille se ferme")
+        XCTAssertTrue(app.elementAcces("cs.annuaire.conseil.0.inscrit").disparait(), "la carte n'a plus de lien")
     }
 }

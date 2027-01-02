@@ -20,9 +20,10 @@ protocol ServiceAnnuaireCS: Sendable {
     /// GET /admin/annuaire/rapprochement : ce qu'un nom saisi désigne — le seul inscrit de ce
     /// prénom ET de ce nom (coprofirst#4368, #907) et,
     /// s'il faut le `localiser` (conseil), son logement d'après le nom. La règle est au serveur :
-    /// le `PUT` l'applique de toute façon, l'écran la DEMANDE pour la montrer à la frappe.
+    /// le `PUT` l'applique de toute façon, l'écran la DEMANDE pour la montrer à la frappe. `userId` : l'inscrit déjà
+    /// lié, dont le serveur dit s'il est encore cette personne (`lien_a_revoir`, #924).
     func rapprochement(
-        nom: String, prenom: String?, localiser: Bool, dans installation: Installation
+        nom: String, prenom: String?, localiser: Bool, userId: Int?, dans installation: Installation
     ) async throws -> Rapprochement
 }
 
@@ -31,7 +32,7 @@ extension ContexteOnglet {
 }
 
 /// Le conseil syndical : l'AG qui l'a élu, la communauté WhatsApp, ses membres.
-struct ConseilCS: Hashable, Sendable {
+struct ConseilCS: CompositionAnnuaire {
     var agAnnee: Int?
     /// « 2026-06-12 », tel que le serveur le sert et le reçoit.
     var agDate: String?
@@ -40,7 +41,9 @@ struct ConseilCS: Hashable, Sendable {
 }
 
 /// Un membre du conseil. `id` est nul tant que le serveur ne l'a pas enregistré.
-struct MembreConseil: Hashable, Sendable {
+struct MembreConseil: FicheAnnuaire {
+    static let logee = true
+
     var id: Int?
     var genre: String?
     /// Changer le prénom ou le nom périme le nom servi : la feuille montre celui que le
@@ -56,17 +59,23 @@ struct MembreConseil: Hashable, Sendable {
     var estGestionnaireSite: Bool?
     var estPresident: Bool?
     var photoUrl: String?
-    /// L'inscrit auquel la fiche est liée — conservé tel quel à chaque envoi.
-    var userId: Int?
+    var lien = LienInscrit()
     /// « Prénom NOM » servi (`nom_affiche`) ; `nil` tant que la fiche n'est pas enregistrée.
     var nomServi: String?
 
-    var nomAffiche: String { FormatsDuSite.nom(affiche: nomServi, prenom: prenom, nom: nom) }
+    /// Ce que fait le site (`AnnuaireConseil.svelte`) : le logement trouvé remplace l'ancien.
+    mutating func loger(_ trouve: Rapprochement) {
+        batimentId = trouve.batimentId
+        batimentNom = trouve.batimentNom
+        etage = trouve.etage
+        // L'étage en clair tel que le serveur le sert ; à défaut, rien jusqu'à la relecture.
+        etageLibelle = trouve.etageLibelle
+    }
 }
 
 /// Le syndic : son nom (le contrat de syndic fait foi s'il en désigne un), son
 /// adresse, son espace client, ses interlocuteurs dans l'ordre choisi.
-struct SyndicCS: Hashable, Sendable {
+struct SyndicCS: CompositionAnnuaire {
     var nomSyndic: String?
     /// `contrat`, `saisie` ou `aucune` : d'où vient le nom affiché.
     var nomSyndicSource: String?
@@ -82,7 +91,9 @@ struct SyndicCS: Hashable, Sendable {
 }
 
 /// Un interlocuteur du syndic.
-struct MembreSyndic: Hashable, Sendable {
+struct MembreSyndic: FicheAnnuaire {
+    static let logee = false
+
     var id: Int?
     var genre: String?
     /// Changer le prénom ou le nom périme le nom servi : la feuille montre celui que le
@@ -99,17 +110,22 @@ struct MembreSyndic: Hashable, Sendable {
     var telephones: [String] = []
     var estPrincipal: Bool?
     var photoUrl: String?
-    var userId: Int?
+    var lien = LienInscrit()
     /// « Prénom NOM » servi (`nom_affiche`) ; `nil` tant que la fiche n'est pas enregistrée.
     var nomServi: String?
 
-    var nomAffiche: String { FormatsDuSite.nom(affiche: nomServi, prenom: prenom, nom: nom) }
+    var batimentNom: String? { nil }
+    mutating func loger(_ trouve: Rapprochement) {}
 }
 
 /// Ce qu'un nom saisi désigne (`Rapprochement`) : le seul inscrit actif de ce prénom et de ce nom et,
 /// pour le conseil, son logement d'après le registre importé.
 struct Rapprochement: Hashable, Sendable {
     var userId: Int?
+    /// « Prénom NOM » de cet inscrit (`inscrit_nom_affiche`).
+    var inscrit: String?
+    /// L'inscrit DÉJÀ lié, celui de la question, n'est plus cette personne (`lien_a_revoir`).
+    var aRevoir = false
     var batimentId: Int?
     /// Le NUMÉRO du bâtiment (« A »).
     var batimentNom: String?
@@ -168,11 +184,11 @@ extension ServiceAPI: ServiceAnnuaireCS {
     }
 
     func rapprochement(
-        nom: String, prenom: String?, localiser: Bool, dans installation: Installation
+        nom: String, prenom: String?, localiser: Bool, userId: Int?, dans installation: Installation
     ) async throws -> Rapprochement {
         let sortie = try await appeler {
             try await client(installation.adresse).getAdminAnnuaireRapprochement(
-                query: .init(nom: nom, prenom: prenom, localiser: localiser))
+                query: .init(nom: nom, prenom: prenom, localiser: localiser, userId: userId))
         }
         switch sortie {
         case .ok(let ok): return Rapprochement(try ok.body.json)
@@ -186,8 +202,9 @@ extension Components.Schemas.MembreCSIn {
     init(_ membre: MembreConseil) {
         self.init(
             batimentId: membre.batimentId, estPresident: membre.estPresident ?? false, etage: membre.etage,
-            genre: membre.genre ?? AnnuaireCS.civiliteParDefaut, id: membre.id, nom: membre.nom ?? "",
-            prenom: membre.prenom ?? "", userId: membre.userId)
+            genre: membre.genre ?? AnnuaireCS.civiliteParDefaut, id: membre.id,
+            lienRetire: membre.lien.retire, nom: membre.nom ?? "", prenom: membre.prenom ?? "",
+            userId: membre.lien.userId)
     }
 }
 
@@ -196,8 +213,8 @@ extension Components.Schemas.MembreSyndicIn {
         self.init(
             email: membre.email?.nulSiVide, estPrincipal: membre.estPrincipal ?? false,
             fonction: membre.fonction?.nulSiVide, genre: membre.genre ?? AnnuaireCS.civiliteParDefaut, id: membre.id,
-            nom: membre.nom ?? "", prenom: membre.prenom ?? "", telephone: membre.telephone?.nulSiVide,
-            userId: membre.userId)
+            lienRetire: membre.lien.retire, nom: membre.nom ?? "", prenom: membre.prenom ?? "",
+            telephone: membre.telephone?.nulSiVide, userId: membre.lien.userId)
     }
 }
 
@@ -243,7 +260,8 @@ extension MembreConseil {
             id: lu.id, genre: lu.genre, prenom: lu.prenom, nom: lu.nom, batimentId: lu.batimentId,
             batimentNom: lu.batimentNom, etage: lu.etage, etageLibelle: lu.etageLibelle.nulSiVide,
             estGestionnaireSite: lu.estGestionnaireSite, estPresident: lu.estPresident, photoUrl: lu.photoUrl,
-            userId: lu.userId, nomServi: lu.nomAffiche)
+            lien: .init(userId: lu.userId, inscrit: lu.inscritNomAffiche, aRevoir: lu.lienARevoir ?? false),
+            nomServi: lu.nomAffiche)
     }
 }
 
@@ -272,14 +290,16 @@ extension MembreSyndic {
         self.init(
             id: lu.id, genre: lu.genre, prenom: lu.prenom, nom: lu.nom, fonction: lu.fonction, email: lu.email,
             telephone: lu.telephone, telephones: lu.telephones, estPrincipal: lu.estPrincipal, photoUrl: lu.photoUrl,
-            userId: lu.userId, nomServi: lu.nomAffiche)
+            lien: .init(userId: lu.userId, inscrit: lu.inscritNomAffiche, aRevoir: lu.lienARevoir ?? false),
+            nomServi: lu.nomAffiche)
     }
 }
 
 extension Rapprochement {
     init(_ lu: Components.Schemas.Rapprochement) {
         self.init(
-            userId: lu.userId, batimentId: lu.batimentId, batimentNom: lu.batimentNom, etage: lu.etage,
+            userId: lu.userId, inscrit: lu.inscritNomAffiche, aRevoir: lu.lienARevoir ?? false,
+            batimentId: lu.batimentId, batimentNom: lu.batimentNom, etage: lu.etage,
             etageLibelle: lu.etageLibelle.nulSiVide)
     }
 }
