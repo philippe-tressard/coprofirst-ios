@@ -59,12 +59,17 @@ struct LienDansLaFiche<Etiquette: View>: View {
     let source: SourceDesFiches
     @ViewBuilder let etiquette: () -> Etiquette
     @Environment(\.ouvrirDansLaColonne) private var ouvrir
+    @Environment(\.gardeHorsLigne) private var garder
 
     var body: some View {
         if let ouvrir {
             Button { ouvrir(etape) } label: { etiquette() }
         } else {
-            NavigationLink { EcranDEtape(etape: etape, source: source) } label: { etiquette() }
+            NavigationLink {
+                EcranDEtape(etape: etape, source: source).environment(\.gardeHorsLigne, garder)
+            } label: {
+                etiquette()
+            }
         }
     }
 }

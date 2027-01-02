@@ -13,30 +13,33 @@ import Foundation
 actor PiecesLocales {
     static let partagees = PiecesLocales()
 
-    private var lues: [String: URL] = [:]
+    /// Par copie : lue depuis l'Espace CS, une pièce se relit depuis un dossier, qui la garde (#952).
+    private var lues: [Fichiers.Copie: [String: URL]] = [:]
 
-    /// Le fichier local de chaque pièce, dans l'ordre demandé ; lues en parallèle.
+    /// Le fichier local de chaque pièce, dans l'ordre demandé ; lues en parallèle. `garder` : la
+    /// page garde ce qu'on y ouvre (`\.gardeHorsLigne`) ; sinon la copie part au lancement suivant.
     func fichiers(
-        _ chemins: [String], dans installation: Installation, service: any ServiceCoproFirst
+        _ chemins: [String], dans installation: Installation, garder: Bool, service: any ServiceCoproFirst
     ) async throws -> [URL] {
         try await withThrowingTaskGroup(of: (Int, URL).self) { groupe in
             for (rang, chemin) in chemins.enumerated() {
                 let cle = Self.cle(chemin, installation)
-                if let deja = lues[cle], FileManager.default.fileExists(atPath: deja.path()) {
+                let copie = Fichiers.Copie.desPieces(garder: garder)
+                if let deja = lues[copie, default: [:]][cle], FileManager.default.fileExists(atPath: deja.path()) {
                     groupe.addTask { (rang, deja) }
                     continue
                 }
                 groupe.addTask {
-                    let donnees = try await service.fichierConsultable(chemin, dans: installation)
+                    let donnees = try await service.fichierConsultable(chemin, dans: installation, garder: garder)
                     let fichier = try Fichiers.ecrire(
-                        donnees, sous: [cle], nom: Fichiers.nomAffiche(chemin), racine: Fichiers.Copie.pieces.adresse)
+                        donnees, sous: [cle], nom: Fichiers.nomAffiche(chemin), racine: copie.adresse)
                     return (rang, fichier)
                 }
             }
             var urls = [URL?](repeating: nil, count: chemins.count)
             for try await (rang, url) in groupe {
                 urls[rang] = url
-                lues[Self.cle(chemins[rang], installation)] = url
+                lues[.desPieces(garder: garder), default: [:]][Self.cle(chemins[rang], installation)] = url
             }
             return urls.compactMap(\.self)
         }

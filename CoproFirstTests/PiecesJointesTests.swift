@@ -81,12 +81,13 @@ func leTypeMontreSuitLesFamillesDuSite(chemin: String, type: String) {
     let installation = Installation(
         adresse: try #require(URL(string: "https://pieces.example.com")), nom: "Pièces", aUnLogo: false)
     let chemins = [ServiceSimule.devisSimule, "/uploads/tickets/41-1.jpg"]
-    let lus = try await PiecesLocales.partagees.fichiers(chemins, dans: installation, service: ServiceSimule())
+    let lus = try await PiecesLocales.partagees.fichiers(
+        chemins, dans: installation, garder: true, service: ServiceSimule())
     #expect(lus.map(\.lastPathComponent) == ["Devis plombier.pdf", "41-1.jpg"], "dans l'ordre demandé")
     #expect(try Data(contentsOf: lus[0]).starts(with: Data("%PDF".utf8)))
     // Deux pièces de même nom, d'adresses différentes, ne s'écrasent pas.
     let autre = try await PiecesLocales.partagees.fichiers(
-        ["/uploads/autre/0123456789abcdef0123456789abcdef_Devis%20plombier.pdf"], dans: installation,
+        ["/uploads/autre/0123456789abcdef0123456789abcdef_Devis%20plombier.pdf"], dans: installation, garder: true,
         service: ServiceSimule())
     #expect(autre[0] != lus[0] && autre[0].lastPathComponent == lus[0].lastPathComponent)
 }

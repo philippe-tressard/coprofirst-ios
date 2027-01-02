@@ -67,7 +67,8 @@ extension ServiceAPI: ServiceAcces {
         guard let lot = demande.lotId else { throw ErreurService.refus(.init(phrase: TextesAcces.choisirUnLot)) }
         let motif = demande.motif.trimmingCharacters(in: .whitespacesAndNewlines)
         let corps = Components.Schemas.CommandeAccesCreate(
-            lotId: lot, motif: motif.isEmpty ? nil : motif, quantite: demande.quantite, _type: demande.type.rawValue)
+            lotId: lot, motif: motif.isEmpty ? nil : motif, quantite: demande.quantite, raison: demande.raison,
+            _type: demande.type.rawValue)
         let sortie = try await appeler {
             try await client(installation.adresse).postAccesCommandes(body: .json(corps))
         }

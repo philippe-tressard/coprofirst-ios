@@ -184,6 +184,8 @@ struct AccesView: View {
         case .demander:
             DemanderAccesView(lots: etat.lots, installation: contexte.installation, service: service) {
                 etat.avis.direApresFermeture($0)
+                // « Mes demandes » la montre aussitôt, « Reçue » (#908).
+                versionAcces += 1
             }
         case .declarer:
             DeclarerAccesView(installation: contexte.installation, service: service) {

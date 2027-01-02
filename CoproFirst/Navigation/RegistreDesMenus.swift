@@ -63,7 +63,15 @@ enum RegistreDesMenus {
         guard let type = ecrans[contexte.page.id] else {
             return AnyView(Bientot(page: contexte.page, installation: contexte.installation).bandeauInstallation())
         }
-        return AnyView(AnyView(type.init(contexte: contexte)).pageVue(contexte.page.route).bandeauInstallation())
+        return habiller(AnyView(type.init(contexte: contexte)), contexte)
+    }
+
+    /// Ce que toute page reçoit du registre, quel que soit son écran — dont ce qu'elle garde
+    /// hors ligne des fichiers qu'on y ouvre (#952).
+    static func habiller(_ ecran: AnyView, _ contexte: ContexteDeMenu) -> AnyView {
+        AnyView(
+            ecran.pageVue(contexte.page.route).bandeauInstallation()
+                .environment(\.gardeHorsLigne, GardeHorsLigne.garde(contexte.page)))
     }
 }
 

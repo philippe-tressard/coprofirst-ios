@@ -12,9 +12,8 @@ final class BauxCSUITests: XCTestCase {
         let app = LancementCaptures.lancer(arguments: arguments)
         let validations = app.elementAcces("onglet.validations")
         app.ouvrirDansPlus("Espace CS", jusqua: validations)
-        // L'onglet est hors de l'écran, à droite : `toucher` fait glisser la rangée (#183), bien plus longue au
-        // très grand texte — dix glissés n'y suffisaient pas (#756).
-        app.toucher(app.elementAcces("onglet.baux"), jusqua: app.libelleAcces(attendu), essais: 24)
+        // Rangé sous « Lots & occupants » : sa rubrique s'ouvre d'abord (`toucherLOnglet`, #905).
+        app.toucherLOnglet(app.elementAcces("onglet.baux"), jusqua: app.libelleAcces(attendu))
         return app
     }
 

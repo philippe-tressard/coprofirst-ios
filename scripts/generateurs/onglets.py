@@ -10,7 +10,8 @@
   tableau de bord que l'app ouvre en premier → `PagesParDefaut.titreDuFil` ;
 - chaque onglet, une ligne, que la table de parité doit classer
   → `Parite/ONGLETS-DU-SITE.md` (scripts/verifier-parite.py) ;
-- chaque onglet, sa RÉSERVE, et qui porte chaque droit : `rolesDuDroit`
+- chaque onglet, sa RUBRIQUE (`groupe` : l'Espace CS et l'administration rangent leurs onglets en rubriques,
+  coprofirst#4363, #905 — le nom sans son pictogramme, comme un libellé d'onglet), sa RÉSERVE, et qui porte chaque droit : `rolesDuDroit`
   (`ROLES_DU_DROIT` de `roles.ts`, que lisent les dérivées de `stores/auth.ts`),
   `statutsDuProfil` (`STATUTS_DU_PROFIL`) → `CoproFirst/Charte/OngletsDuSite.swift` (#29).
 
@@ -77,6 +78,24 @@ def _sous_onglets(page: str, onglet: dict) -> str:
     return f", sous: [{', '.join(ids)}]" if ids else ""
 
 
+def _rubriques(page: str, onglets: list[dict]) -> dict[str, str]:
+    """La rubrique de chaque onglet qui en a une (`groupe`, pictogramme retiré). Les onglets d'une rubrique se
+    SUIVENT : le site, et l'app après lui, en font une rangée par suite — une rubrique en deux morceaux, ou un nom
+    réduit à son pictogramme, arrête la génération."""
+    rubriques, closes, courante = {}, set(), None
+    for o in onglets:
+        nom = _sans_picto(o.get("groupe")) if o.get("groupe") is not None else None
+        if nom == "" or nom in closes:
+            raise SystemExit(f"❌ rubrique {o.get('groupe')!r} ({page}/{o['id']}) : sans nom, ou en deux morceaux — "
+                             "l'app doit l'apprendre")
+        if nom != courante and courante is not None:
+            closes.add(courante)
+        courante = nom
+        if nom is not None:
+            rubriques[o["id"]] = nom
+    return rubriques
+
+
 def _swift(ctx, pages: list[dict]) -> tuple[str, int]:
     """Le corps Swift (sans en-tête) et le nombre d'onglets."""
     lignes, reservees, n = [], [], 0
@@ -87,12 +106,15 @@ def _swift(ctx, pages: list[dict]) -> tuple[str, int]:
         if not onglets:
             continue
         lignes.append(f'            "{page["id"]}": [\n')
+        rubriques = _rubriques(page["id"], onglets)
         for o in onglets:
             reserve = o.get("reserve")
             if reserve is not None and reserve not in RESERVES:
                 raise SystemExit(f"❌ réserve inconnue « {reserve} » ({page['id']}/{o['id']}) — l'app doit l'apprendre")
             r = f".{reserve}" if reserve else "nil"
             sous = _sous_onglets(page["id"], o)
+            if o["id"] in rubriques:
+                sous += f", rubrique: {texte(rubriques[o['id']])}"
             lignes.append(
                 f'                OngletDuSite(id: "{o["id"]}", libelle: {texte(_sans_picto(o.get("label")))}, '
                 f"reserve: {r}, ouvertOperateur: {'true' if o.get('ouvertOperateur') else 'false'}{sous}),\n"
@@ -206,7 +228,22 @@ def autotest() -> None:
         raise SystemExit("❌ autotest : un sous-onglet hors de la route de son onglet devait arrêter")
     if not set(_plancher.GARDES_AU_PLANCHER) <= set(_plancher.TABLES_AU_DESSUS):
         raise SystemExit("❌ _plancher.GARDES_AU_PLANCHER : une table absente de TABLES_AU_DESSUS")
+    _autotest_rubriques()
 
 
 def generer(ctx) -> str:
     return f"{pages(ctx)} pages ; {parite(ctx)} onglets à classer ; {onglets_du_site(ctx)} onglets et leurs réserves"
+
+
+def _autotest_rubriques() -> None:
+    """Les rubriques se lisent, une rubrique en deux morceaux ou sans nom arrête."""
+    lus = _rubriques("p", [{"id": "a", "groupe": "📥 À traiter"}, {"id": "b", "groupe": "📥 À traiter"}, {"id": "c"}])
+    if lus != {"a": "À traiter", "b": "À traiter"}:
+        raise SystemExit(f"❌ autotest : rubriques mal lues : {lus}")
+    for fautive in ([{"id": "a", "groupe": "X"}, {"id": "b", "groupe": "Y"}, {"id": "c", "groupe": "X"}],
+                    [{"id": "a", "groupe": "📥"}]):
+        try:
+            _rubriques("p", fautive)
+        except SystemExit:
+            continue
+        raise SystemExit(f"❌ autotest : la rubrique de {fautive} devait arrêter")

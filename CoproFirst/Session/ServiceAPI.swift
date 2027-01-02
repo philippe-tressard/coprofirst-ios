@@ -10,7 +10,7 @@ import OpenAPIRuntime
 /// la session est éphémère — en mémoire —, et le jeton de rafraîchissement est
 /// recopié au Trousseau pour la prochaine ouverture (coprofirst#2457).
 final class ServiceAPI: ServiceCoproFirst {
-    let sessions = SessionsParHote()
+    let sessions: SessionsParHote
     /// LA porte du renouvellement de session, partagée par toutes les requêtes (#81).
     let renouvellement: Renouvellement
     /// Une session refusée en cours d'usage (#248) : ce qu'elle gardait s'efface, le parcours
@@ -26,10 +26,12 @@ final class ServiceAPI: ServiceCoproFirst {
     let navigateur: any NavigateurDeConnexion
 
     init(
-        transport: (@Sendable (URL) -> any ClientTransport)? = nil, lectures: LecturesGardees = .appareil,
+        transport: (@Sendable (URL) -> any ClientTransport)? = nil, sessions: SessionsParHote = SessionsParHote(),
+        lectures: LecturesGardees = .appareil,
         presentateur: (any PresentateurPasskey)? = nil, navigateur: (any NavigateurDeConnexion)? = nil
     ) {
         self.transport = transport
+        self.sessions = sessions
         self.lectures = lectures
         self.presentateur = presentateur ?? PresentateurSysteme()
         self.navigateur = navigateur ?? NavigateurSysteme()
@@ -157,6 +159,10 @@ final class ServiceAPI: ServiceCoproFirst {
 final class SessionsParHote: @unchecked Sendable {
     private var parHote: [String: URLSession] = [:]
     private let verrou = NSLock()
+    /// Le serveur d'un test, à la place du réseau ; vide dans l'app.
+    private let protocoles: [AnyClass]
+
+    init(protocoles: [AnyClass] = []) { self.protocoles = protocoles }
 
     /// La clé d'un hôte : sa session HTTP, son renouvellement.
     static func cle(_ adresse: URL) -> String { adresse.host() ?? adresse.absoluteString }
@@ -168,6 +174,7 @@ final class SessionsParHote: @unchecked Sendable {
             let configuration = URLSessionConfiguration.ephemeral
             configuration.timeoutIntervalForRequest = 15
             configuration.httpCookieAcceptPolicy = .onlyFromMainDocumentDomain
+            if !protocoles.isEmpty { configuration.protocolClasses = protocoles }
             let session = URLSession(configuration: configuration)
             parHote[hote] = session
             return session

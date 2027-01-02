@@ -28,6 +28,7 @@ struct PiecesJointesView: View {
     var format: Format = .grand
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
+    @Environment(\.gardeHorsLigne) private var garder
     @State private var apercu: URL?
     @State private var apercus: [URL] = []
     @State private var enCours: String?
@@ -77,11 +78,12 @@ struct PiecesJointesView: View {
         enCours = chemins[rang]
         echec = nil
         let service = parcours.service
-        let installation = installation
+        let (installation, garder) = (installation, garder)
         Task {
             defer { enCours = nil }
             do {
-                let urls = try await PiecesLocales.partagees.fichiers(chemins, dans: installation, service: service)
+                let urls = try await PiecesLocales.partagees.fichiers(
+                    chemins, dans: installation, garder: garder, service: service)
                 guard urls.indices.contains(rang) else { return }
                 apercus = urls
                 apercu = urls[rang]

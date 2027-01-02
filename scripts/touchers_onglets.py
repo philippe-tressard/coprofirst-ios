@@ -15,7 +15,7 @@ l'appel ENTIER — swift-format le coupe parfois sur plusieurs lignes — et ref
 
 Il refuse aussi (#340) un `tap()` DIRECT sur un onglet — ni attente qu'il soit immobile, ni
 reprise —, et un `toucherAuDessin(…)` sur un onglet : le point commun d'un onglet est
-`app.toucherLOnglet(_:jusqua:)` (Gestes.swift), ou `app.toucher(_:jusqua:)`.
+`app.toucherLOnglet(_:jusqua:)` (GestesOnglets.swift), ou `app.toucher(_:jusqua:)`.
 
 Hors de sa vue, et dit : un onglet trouvé par son libellé en ligne
 (`app.buttons["Carnet d’entretien"]`) ou rangé dans une variable nommée autrement. Un texte ne

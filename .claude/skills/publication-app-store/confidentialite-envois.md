@@ -89,6 +89,7 @@ sans donnée saisie). Sortie de la fiche le 30/12/2026 (#910), qui touchait 500 
 | `postAdminSecondsLocatairesMemeFoyer` | — |
 | `postAdminSecondsLocatairesDepart` | `OtherDataTypes` |
 | `postAccesCommandes` | `OtherUserContent` |
+| `postAccesMesCommandesCommandeIdListeVerifiee` | — |
 | `postAccesDeclarerBadge` | `OtherDataTypes` |
 | `patchAccesVigiksVigikIdPerdu` | `OtherUserContent` |
 | `patchAccesTelecommandesTcIdPerdu` | `OtherUserContent` |

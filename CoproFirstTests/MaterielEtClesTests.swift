@@ -46,9 +46,11 @@ func unOngletDerriereUnePorteNeSOffreQuAQuiLaSert(contrat: String?, offert: Bool
     let servis = page.servis(ouverts, par: residence(contrat: contrat)).map(\.id)
     #expect(servis.contains("materiel") == offert)
     #expect(servis.filter { $0 != "materiel" } == ouverts.map(\.id).filter { $0 != "materiel" })
-    // Un lien ou une mémoire qui demande l'onglet à une installation qui ne le sert pas : le premier, sans erreur.
-    let actif = CadreAOnglets.actif("materiel", dans: page.servis(ouverts, par: residence(contrat: contrat)))
-    #expect(actif?.id == (offert ? "materiel" : "validations"))
+    // Un lien ou une mémoire qui demande l'onglet à une installation qui ne le sert pas : sans erreur, le premier de
+    // sa rubrique, les Badges (#905) — le premier de la page tant que rien ne dit sa rubrique.
+    let barre = page.servis(ouverts, par: residence(contrat: contrat))
+    #expect(CadreAOnglets.actif("materiel", dans: barre, page: ouverts)?.id == (offert ? "materiel" : "badges"))
+    #expect(CadreAOnglets.actif("materiel", dans: barre)?.id == (offert ? "materiel" : "validations"))
 }
 
 @Test func lesDeuxServicesRealisentLeMateriel() {

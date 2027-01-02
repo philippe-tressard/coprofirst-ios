@@ -11,7 +11,7 @@ import Foundation
 /// ⚠️ Aucune route n'est écrite ici : chacune est une opération du client généré.
 /// Un geste n'est OFFERT qu'au rôle que la route accepte (`DroitsAcces`) ; le serveur
 /// reste le seul juge, et un refus s'affiche avec sa phrase (`RefusDuServeur`, Commun/Session).
-protocol ServiceAcces: Sendable {
+protocol ServiceAcces: ServiceDemandesDeBadge {
     /// GET /lots/mes-lots : les lots du COMPTE, et seulement eux (jamais ceux d'un voisin).
     func mesLots(_ installation: Installation) async throws -> [LotDuCompte]
     /// GET /bailleur/mes-baux : les baux du copropriétaire.
@@ -229,5 +229,8 @@ struct DemandeAcces: Hashable, Sendable {
     var type: TypeAcces = .vigik
     var lotId: Int?
     var quantite = 1
+    /// Le commentaire du demandeur : `motif` au contrat.
     var motif = ""
+    /// Le motif choisi, « Motif » à l'écran : `raison` au contrat.
+    var raison: RaisonDemande?
 }

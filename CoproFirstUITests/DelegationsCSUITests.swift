@@ -39,11 +39,10 @@ final class DelegationsCSUITests: XCTestCase {
     @MainActor
     func testLeReportingLesAnnoncesHallEtLesCourriels() throws {
         let app = LancementCaptures.lancer()
-        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.reporting"))
+        app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
 
         // Reporting : le Suivi des affaires, puis les entretiens périodiques.
         let ongletReporting = app.elementAcces("onglet.reporting")
-        XCTAssertTrue(ongletReporting.apparait(), "la barre d'onglets du cadre")
         app.toucherLOnglet(ongletReporting, jusqua: app.elementAcces("reporting.affaire.12"))
         XCTAssertTrue(app.elementAcces("reporting.affaire.12").apparait(), "la plus ancienne")
         XCTAssertTrue(app.elementAcces("reporting.total").exists)

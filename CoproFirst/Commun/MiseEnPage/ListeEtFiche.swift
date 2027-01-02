@@ -35,6 +35,7 @@ struct ListeEtFiche<Element: Hashable, Liste: View, Fiche: View, Vide: View>: Vi
     @Environment(\.ficheParDessus) private var parDessus
     @Environment(\.selectionsDeLaPage) private var selections
     @Environment(\.palette) private var palette
+    @Environment(\.gardeHorsLigne) private var garder
     /// Qui occupe la colonne de fiche : cette liste, tant qu'elle est à l'écran.
     @State private var jeton = UUID()
     /// La mémoire ne se relit qu'à la CONSTRUCTION de la liste : en pile, revenir d'une fiche
@@ -121,9 +122,10 @@ struct ListeEtFiche<Element: Hashable, Liste: View, Fiche: View, Vide: View>: Vi
             })
     }
 
-    /// La fiche, sans le choix de la liste : ses propres liens ne choisissent pas pour elle.
+    /// La fiche, sans le choix de la liste : ses propres liens ne choisissent pas pour elle. Poussée ou
+    /// dans la colonne, elle n'hérite pas de la page : ce que celle-ci garde lui est rendu (#952).
     private func ficheSeule(_ element: Element) -> some View {
-        fiche(element).environment(\.choixDeFiche, nil)
+        fiche(element).environment(\.choixDeFiche, nil).environment(\.gardeHorsLigne, garder)
     }
 
     /// La liste seule ici ; sa fiche part dans la colonne de la page.

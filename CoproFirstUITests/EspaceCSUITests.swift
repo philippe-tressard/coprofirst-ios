@@ -16,11 +16,15 @@ final class EspaceCSUITests: XCTestCase {
         let validations = app.elementAcces("onglet.validations")
         app.ouvrirDansPlus("Espace CS", jusqua: validations)
 
-        // Le cadre : les onglets du site — « Matériel & clés » compris, que le plancher sert (#897).
+        // Le cadre : les quatre rubriques du site, chacune nommée par ses onglets, et ceux de la rubrique ouverte (#905).
         XCTAssertTrue(validations.apparait(), "la barre d'onglets")
-        for id in ["badges", "materiel", "reporting", "annonces-hall", "annuaire", "courriels"] {
-            XCTAssertTrue(app.elementAcces("onglet.\(id)").exists, "l'onglet \(id)")
+        XCTAssertTrue(app.elementAcces("onglet.courriels").exists, "le second onglet d'« À traiter »")
+        let rubriques = ["validations.courriels", "fiches.baux.plan-lots", "badges.materiel"]
+            + ["reporting.annonces-hall.annuaire"]
+        for ids in rubriques {
+            XCTAssertTrue(app.elementAcces("rubrique.\(ids)").exists, "la rubrique \(ids)")
         }
+        XCTAssertFalse(app.elementAcces("onglet.fiches").exists, "une rubrique fermée ne montre pas ses onglets")
 
         // Comptes & accès : approuver un compte, en nouvel arrivant.
         let compte = app.elementAcces("cs.compte.501")

@@ -19,9 +19,9 @@ protocol ServiceHorsLigne: Sendable {
     /// Au lancement : rien ne reste d'une lecture périmée, ni d'une résidence dont la
     /// session n'est plus gardée.
     func purgerLesLectures(sauf gardees: [Installation])
-    /// Un fichier protégé (photo, pièce jointe), gardé une fois ouvert — il ne passe pas
-    /// par le client généré, donc pas par sa porte.
-    func fichierGarde(_ chemin: String, dans installation: Installation) async throws -> Data
+    /// Un fichier protégé (photo, pièce jointe) ; `garder` : il s'écrit pour la consultation
+    /// hors ligne — il ne passe pas par le client généré, donc pas par sa porte.
+    func fichierGarde(_ chemin: String, dans installation: Installation, garder: Bool) async throws -> Data
 }
 
 extension ServiceCoproFirst {
@@ -29,11 +29,11 @@ extension ServiceCoproFirst {
     var horsLigne: (any ServiceHorsLigne)? { self as? any ServiceHorsLigne }
 
     /// LA lecture d'un fichier protégé pour un écran : gardée pour la consultation hors
-    /// ligne quand le service le sait. `scripts/verifier-depot.sh` refuse tout autre
-    /// appel à `fichierProtege(` hors de `Session/`.
-    func fichierConsultable(_ chemin: String, dans installation: Installation) async throws -> Data {
+    /// ligne quand le service le sait et que la page le permet (`garder`, `\.gardeHorsLigne`).
+    /// `scripts/verifier-depot.sh` refuse tout autre appel à `fichierProtege(` hors de `Session/`.
+    func fichierConsultable(_ chemin: String, dans installation: Installation, garder: Bool) async throws -> Data {
         guard let horsLigne else { return try await fichierProtege(chemin, dans: installation) }
-        return try await horsLigne.fichierGarde(chemin, dans: installation)
+        return try await horsLigne.fichierGarde(chemin, dans: installation, garder: garder)
     }
 }
 
@@ -79,9 +79,11 @@ extension ServiceAPI: ServiceHorsLigne {
 
     func purgerLesLectures(sauf gardees: [Installation]) {
         lectures.purger(sauf: Set(gardees.map(\.hote)))
+        // Ce qu'une page qui ne garde rien a laissé ouvrir au lancement d'avant (#952).
+        Fichiers.effacer(.consultees)
     }
 
-    func fichierGarde(_ chemin: String, dans installation: Installation) async throws -> Data {
+    func fichierGarde(_ chemin: String, dans installation: Installation, garder: Bool) async throws -> Data {
         let (cle, hote) = (LectureGardee.cleFichier(chemin), installation.hote)
         if lectures.enConsultation(hote) {
             guard let lue = lectures.lire(cle, de: hote) else { throw ErreurService.horsLigne }
@@ -89,7 +91,9 @@ extension ServiceAPI: ServiceHorsLigne {
         }
         do {
             let donnees = try await fichierProtege(chemin, dans: installation)
-            if donnees.count <= LectureGardee.plafond { lectures.garder(donnees, type: nil, cle: cle, de: hote) }
+            if garder, donnees.count <= LectureGardee.plafond {
+                lectures.garder(donnees, type: nil, cle: cle, de: hote)
+            }
             return donnees
         } catch ErreurService.sessionExpiree {
             lectures.effacer(hote)

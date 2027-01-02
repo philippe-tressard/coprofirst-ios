@@ -13,10 +13,14 @@ final class AdminUITests: XCTestCase {
         let app = ouvrirLeParametrage(["-compte", "administrateur"])
         let aTraiter = app.elementAcces("onglet.a_traiter")
         XCTAssertTrue(aTraiter.apparait(), "la barre d'onglets")
-        for id in ["utilisateurs", "telemetry", "maintenance", "sur-le-site"] {
+        for id in ["utilisateurs", "telemetry"] {
             XCTAssertTrue(app.elementAcces("onglet.\(id)").exists, "l'onglet \(id)")
         }
-        XCTAssertFalse(app.elementAcces("onglet.imports").exists, "un onglet du site seul n'est pas dans la barre")
+        // Les rubriques du site, sur ce que l'app porte (#905) : Personnes, Exploitation, puis « Sur le site ».
+        for ids in ["a_traiter.utilisateurs.telemetry", "maintenance", "sur-le-site"] {
+            XCTAssertTrue(app.elementAcces("rubrique.\(ids)").exists, "la rubrique \(ids)")
+        }
+        XCTAssertFalse(app.rubrique(de: "imports").exists, "un onglet du site seul n'est pas dans la barre")
 
         // À traiter : la file du conseil, puis une demande de profil approuvée.
         let demande = app.elementAcces("admin.demande.41")
@@ -38,7 +42,7 @@ final class AdminUITests: XCTestCase {
     func testDAuditLotsOnVaAuxBauxDeLEspaceCS() throws {
         let app = ouvrirLeParametrage(["-compte", "administrateur"])
         let chemin = app.elementAcces("site.chemin.audit_lots")
-        app.toucherLOnglet(app.elementAcces("onglet.sur-le-site"), jusqua: chemin)
+        app.toucher(app.elementAcces("rubrique.sur-le-site"), jusqua: chemin)
         app.toucher(chemin, jusqua: app.elementRetenu("onglet.baux"))
     }
 
@@ -47,8 +51,7 @@ final class AdminUITests: XCTestCase {
     @MainActor
     func testLAdministrateurSeulAUnCheminVersLesBaux() throws {
         let app = ouvrirLeParametrage(["-compte", "administrateur-seul"])
-        app.toucherLOnglet(
-            app.elementAcces("onglet.sur-le-site"), jusqua: app.elementAcces("site.chemin.audit_lots"))
+        app.toucher(app.elementAcces("rubrique.sur-le-site"), jusqua: app.elementAcces("site.chemin.audit_lots"))
     }
 
     /// #94 : sur une instance commune, la fiche du compte opérateur dit « Opérateur désigné
@@ -81,7 +84,7 @@ final class AdminUITests: XCTestCase {
     @MainActor
     func testRechercherFermeLeClavierEtGardeLaSaisie() throws {
         let app = LancementCaptures.lancer(arguments: ["-compte", "administrateur"])
-        app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("onglet.maintenance"))
+        app.ouvrirDansPlus("Admin", jusqua: app.elementAcces("rubrique.maintenance"))
         let champ = app.elementAcces("admin.utilisateurs.recherche")
         app.toucherLOnglet(app.elementAcces("onglet.utilisateurs"), jusqua: champ)
         app.saisir("ex", dans: champ)
@@ -141,8 +144,8 @@ final class AdminUITests: XCTestCase {
         let app = ouvrirLeParametrage(["-compte", "operateur"])
         let maintenance = app.elementAcces("onglet.maintenance")
         XCTAssertTrue(maintenance.apparait(), "la barre d'onglets")
-        XCTAssertFalse(app.elementAcces("onglet.a_traiter").exists, "l'opérateur n'a que l'Exploitation")
-        XCTAssertFalse(app.elementAcces("onglet.utilisateurs").exists)
+        XCTAssertFalse(app.rubrique(de: "a_traiter").exists, "l'opérateur n'a que l'Exploitation")
+        XCTAssertFalse(app.rubrique(de: "utilisateurs").exists)
         laMaintenance(app, operateur: true)
         surLeSite(app, attendus: ["installation", "installations"])
     }
@@ -228,8 +231,8 @@ final class AdminUITests: XCTestCase {
 
     @MainActor
     private func surLeSite(_ app: XCUIApplication, attendus: [String]) {
-        app.toucherLOnglet(
-            app.elementAcces("onglet.sur-le-site"), jusqua: app.elementAcces("site.onglet.\(attendus[0])"))
+        app.toucher(
+            app.elementAcces("rubrique.sur-le-site"), jusqua: app.elementAcces("site.onglet.\(attendus[0])"))
         for id in attendus {
             XCTAssertTrue(app.elementAcces("site.onglet.\(id)").apparait(), "le lien vers \(id)")
         }
@@ -256,7 +259,8 @@ final class AdminUITests: XCTestCase {
     private func ouvrirLeParametrage(_ arguments: [String]) -> XCUIApplication {
         let app = LancementCaptures.lancer(arguments: arguments)
         XCTAssertTrue(app.descendants(matching: .any)["Plus"].firstMatch.apparait())
-        let maintenance = app.elementAcces("onglet.maintenance")
+        // La rubrique de la Maintenance : l'administrateur comme l'opérateur l'ont, ouverte ou non (#905).
+        let maintenance = app.elementAcces("rubrique.maintenance")
         // Le compte technique n'a que l'administration (`acces_menu`, #355) : sa page tient
         // dans la barre, devant « Plus ».
         let dansLaBarre = app.tabBars.buttons["Admin"]

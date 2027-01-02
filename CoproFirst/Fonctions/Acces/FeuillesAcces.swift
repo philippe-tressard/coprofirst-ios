@@ -25,7 +25,8 @@ enum FeuilleAcces: Identifiable {
     }
 }
 
-/// « Nouvelle demande d'accès » : type, un de SES lots, quantité, motif.
+/// « Nouvelle demande d'accès » : type, un de SES lots, quantité, motif et commentaire ; ce que la demande
+/// coûtera se lit avant l'envoi (#908).
 struct DemanderAccesView: View {
     let lots: [LotDuCompte]
     let installation: Installation
@@ -36,6 +37,9 @@ struct DemanderAccesView: View {
     @State private var erreur: String?
     @Environment(\.dismiss) private var fermer
     @Environment(\.palette) private var palette
+
+    /// Comme le site : sans lot ni motif, rien ne part.
+    private var complete: Bool { demande.lotId != nil && demande.raison != nil }
 
     var body: some View {
         FeuilleDeSaisie(titre: TextesAcces.nouvelleDemande, erreur: erreur) {
@@ -56,23 +60,19 @@ struct DemanderAccesView: View {
                 Stepper(value: $demande.quantite, in: 1...5) {
                     LabeledContent(TextesAcces.quantite, value: FormatsDuSite.nombre(demande.quantite))
                 }
+            } footer: {
+                FacturationDeLaDemande(demande: demande, service: service)
             }
-            Section(TextesAcces.motif) {
-                TextField(TextesAcces.motifIndication, text: $demande.motif, axis: .vertical)
-                    .lineLimit(2...6)
-            }
+            MotifEtCommentaire(demande: $demande)
         } barre: {
-            BoutonsFeuille(envoi: envoi, identifiant: "acces.feuille.enregistrer", envoyer: envoyer)
+            BoutonsFeuille(
+                envoi: envoi, actif: complete, identifiant: "acces.feuille.enregistrer", envoyer: envoyer)
         }
         .disabled(envoi)
         .onAppear { if lots.count == 1 { demande.lotId = lots[0].id } }
     }
 
     private func envoyer() async {
-        guard demande.lotId != nil else {
-            erreur = TextesAcces.choisirUnLot
-            return
-        }
         envoi = true
         defer { envoi = false }
         do {

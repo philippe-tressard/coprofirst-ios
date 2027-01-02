@@ -51,7 +51,7 @@ private let toutes = PagesParDefaut.toutes
 
 @Test func lesOngletsSuiventLOrdreDuSite() {
     let ids = OngletsDuSite.ouverts(page: "espace-cs", droits: droits(["conseil_syndical"])).map(\.id)
-    // L'ordre du site : les personnes d'abord, puis le matériel et le suivi.
+    // Rangés par rubrique, dans l'ordre du site (coprofirst#4363, #905).
     let attendus = ["validations", "courriels", "fiches", "baux", "plan-lots"]
         + ["badges", "materiel", "reporting", "annonces-hall", "annuaire"]
     #expect(ids == attendus)

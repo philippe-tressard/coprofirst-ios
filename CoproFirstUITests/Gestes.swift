@@ -114,7 +114,7 @@ extension XCUIApplication {
 
     /// La rangée qui défile et porte `element` : la plus petite vue défilante qui le contient
     /// (`BarreOnglets`, `RangeeChoisie`, un sélecteur de mode). `nil` hors d'une rangée.
-    fileprivate func rangeeDe(_ element: XCUIElement) -> XCUIElement? {
+    func rangeeDe(_ element: XCUIElement) -> XCUIElement? {
         guard !element.identifier.isEmpty else { return nil }
         return scrollViews.containing(.any, identifier: element.identifier).allElementsBoundByIndex
             .filter { $0.frame.height < frame.height / 2 }
@@ -123,7 +123,7 @@ extension XCUIApplication {
 
     /// L'élément est-il hors de la fenêtre DE CÔTÉ seulement (à sa hauteur, mais à gauche ou à
     /// droite) ? Un onglet d'une rangée qui défile de côté : seul un glissé horizontal l'amène.
-    fileprivate func deCote(_ element: XCUIElement) -> Bool {
+    func deCote(_ element: XCUIElement) -> Bool {
         let fenetre = windows.firstMatch.frame, cadre = element.frame
         return cadre.minY >= fenetre.minY && cadre.maxY <= fenetre.maxY
             && (cadre.maxX > fenetre.maxX || cadre.minX < fenetre.minX)
@@ -242,34 +242,6 @@ extension XCUIApplication {
         jusqua(effet, ("toucher", element), file: file, line: line) {
             toucher(element, essais: essais, file: file, line: line)
         }
-    }
-
-    /// Le toucher d'un ONGLET (#340) : la barre, remontée jusqu'à lui s'il est caché au-dessus
-    /// (une page défilée), puis `toucher(_:jusqua:)` — par défaut jusqu'à l'onglet RETENU (le
-    /// trait `isSelected` que posent les rangées d'onglets de l'app : `RangeeChoisie`, la
-    /// Communauté), sinon jusqu'à ce que l'onglet montre d'abord. Un onglet ne se touche que par
-    /// ici ou par `toucher(_:jusqua:)` : `scripts/touchers_onglets.py` refuse un `tap()`, un
-    /// `toucher` sans effet et un `toucherAuDessin` sur un onglet.
-    @MainActor
-    func toucherLOnglet(
-        _ onglet: XCUIElement, jusqua effet: XCUIElement? = nil, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        XCTAssertTrue(onglet.apparait(), "à toucher : l'onglet \(onglet) absent", file: file, line: line)
-        // De côté, `toucher` fait glisser la rangée ; au-dessus (la page a défilé), on la remonte. Le cadre se lit
-        // D'ABORD : hors de l'écran de côté, `isHittable` fait échouer le test au lieu de répondre (#888).
-        Attente.repeter(auPlus: 6, tantQue: !deCote(onglet) && !onglet.isHittable) { swipeDown() }
-        // ENTIER dans sa rangée (#515) : à demi hors d'elle, il est « visible » dans la fenêtre, et
-        // le centre de cette partie tombait HORS de la rangée (PR #513 : x 385, rangée jusqu'à 382).
-        if let rangee = rangeeDe(onglet), !Attente.entier(onglet.frame, dans: rangee.frame, fenetre: frame) {
-            amenerDansSaRangee(onglet, bornee: rangee)
-            XCTAssertTrue(
-                Attente.entier(onglet.frame, dans: rangee.frame, fenetre: frame),
-                "l'onglet \(onglet.identifier) (\(onglet.frame)) dépasse de sa rangée (\(rangee.frame))",
-                file: file, line: line)
-        }
-        let retenu = descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier == %@ AND isSelected == true", onglet.identifier)).firstMatch
-        toucher(onglet, jusqua: effet ?? retenu, file: file, line: line)
     }
 
     /// Le balayage vers la gauche d'une ligne JUSQU'À L'EFFET : ses actions révélées (supprimer,

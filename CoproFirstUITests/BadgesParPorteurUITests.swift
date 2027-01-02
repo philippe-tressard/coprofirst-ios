@@ -13,8 +13,9 @@ final class BadgesParPorteurUITests: XCTestCase {
     private func ouvrir(taille: LancementCaptures.Taille? = nil, _ arguments: [String] = []) -> XCUIApplication {
         let app = LancementCaptures.lancer(taille: taille, arguments: arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
-        // Jamais `toucherLOnglet` : au très grand texte, il refuse un onglet plus large que sa rangée (#912).
-        app.toucher(app.elementAcces("onglet.badges"), jusqua: app.elementAcces("cs.badges.recherche"))
+        // Sa rubrique l'ouvre : il en est le premier (#905). Jamais `toucherLOnglet` : au très grand texte, il refuse
+        // un onglet plus large que sa rangée (#912).
+        app.toucher(app.rubrique(de: "badges"), jusqua: app.elementAcces("cs.badges.recherche"), essais: 24)
         return app
     }
 

@@ -14,6 +14,9 @@ struct OngletDuSite: Hashable, Sendable, Identifiable {
     let ouvertOperateur: Bool
     /// Ses sous-onglets (`sous` de `pages.ts` : « actif », « archives »), que vise une alerte (#872).
     var sous: [String] = []
+    /// Sa rubrique (`groupe` de `pages.ts`, pictogramme retiré) : l'Espace CS et l'administration rangent leurs
+    /// onglets en rubriques (#905). Les onglets d'une rubrique se suivent — `Rubrique.de`.
+    var rubrique: String?
 }
 
 /// Les réserves du site (`OngletDef.reserve`). Une valeur neuve côté site fait échouer

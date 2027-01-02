@@ -25,7 +25,11 @@ struct CommunauteView: View {
             .navigationTitle(titre)
             .titreDeMenu()
             .barreSousLeTitre {
-                if etat.onglets.count > 1 { BarreRubriques(onglets: etat.onglets, choisi: choix) }
+                if etat.onglets.count > 1 {
+                    BarreSoulignee(
+                        elements: etat.onglets, choisi: choix, libelle: \.libelle, identifiant: "communaute.onglet",
+                        repere: \.rawValue)
+                }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { BandeauCommunaute(bandeau: $etat.bandeau) }
             .toolbar {
@@ -107,57 +111,6 @@ struct CommunauteView: View {
         case .avis: FormulaireAvis(etat: etat, installation: installation)
         case .sondages: EmptyView()
         }
-    }
-}
-
-/// Les rubriques de la page, en barre qui défile : les libellés du site restent entiers
-/// (« Petites annonces » ne tient pas dans un segment), la rubrique choisie est
-/// soulignée comme sur le site, et le trait glisse de l'une à l'autre.
-private struct BarreRubriques: View {
-    let onglets: [OngletCommunaute]
-    @Binding var choisi: OngletCommunaute
-    @Environment(\.palette) private var palette
-    @Environment(\.accessibilityReduceMotion) private var mouvementReduit
-    @Namespace private var trait
-
-    var body: some View {
-        RangeeDePastilles(retenue: choisi, ancre: .center) {
-            HStack(spacing: 22) {
-                ForEach(onglets) { onglet in
-                    let retenu = onglet == choisi
-                    Button {
-                        withAnimation(mouvementReduit ? .none : .snappy) { choisi = onglet }
-                    } label: {
-                        Text(onglet.libelle)
-                            .font(.subheadline.weight(retenu ? .semibold : .regular))
-                            .foregroundStyle(retenu ? palette.text : palette.textMuted)
-                            .padding(.vertical, 10)
-                            .frame(minHeight: Mise.cible)
-                            .overlay(alignment: .bottom) {
-                                if retenu {
-                                    Capsule()
-                                        .fill(palette.primary)
-                                        .frame(height: 3)
-                                        .matchedGeometryEffect(id: "trait", in: trait)
-                                }
-                            }
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    // Une barre de navigation ne grandit pas sans fin : au-delà, la loupe
-                    // d'accessibilité montre le libellé en grand (appui long).
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .accessibilityShowsLargeContentViewer()
-                    .accessibilityAddTraits(retenu ? [.isSelected, .isHeader] : [])
-                    .accessibilityIdentifier("communaute.onglet.\(onglet.rawValue)")
-                    .repereDePastille(onglet)
-                }
-            }
-            .padding(.horizontal, Mise.marge)
-        }
-        .overlay(alignment: .bottom) { Rectangle().fill(palette.border).frame(height: 1) }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("communaute.onglets")
     }
 }
 

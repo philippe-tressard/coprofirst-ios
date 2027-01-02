@@ -11,7 +11,11 @@ final class StockUITests: XCTestCase {
         let app = LancementCaptures.lancer(taille: taille)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         let bandeau = app.elementAcces("materiel.bandeau.consommable")
-        app.toucher(app.elementAcces("onglet.materiel"), jusqua: bandeau, essais: 24)
+        // Sa rubrique d'abord (#905), puis lui. Jamais `toucherLOnglet` : au très grand texte, il refuse un onglet
+        // plus large que sa rangée (#912).
+        let ongletMateriel = app.elementAcces("onglet.materiel")
+        app.toucher(app.rubrique(de: "materiel"), jusqua: ongletMateriel, essais: 24)
+        app.toucher(ongletMateriel, jusqua: bandeau, essais: 24)
         LancementCaptures.capturer("cs-stock-1-bandeaux")
         app.deplier(bandeau)
         XCTAssertTrue(app.elementAcces("materiel.objet.6").apparait(), "les stocks, dans leur bandeau")

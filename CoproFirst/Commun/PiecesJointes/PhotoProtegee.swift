@@ -18,6 +18,7 @@ struct PhotoProtegee: View {
     @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @Environment(\.displayScale) private var echelle
+    @Environment(\.gardeHorsLigne) private var garder
     @State private var echec = false
     @State private var taille = CGSize.zero
     /// La photo lue pour la demande affichée, tenue tant que la vue est là.
@@ -25,7 +26,7 @@ struct PhotoProtegee: View {
 
     private var demande: PhotoDemande {
         PhotoDemande(hote: installation.hote, chemin: chemin, cote: Vignette.cote(pour: taille, echelle: echelle),
-                     remplir: remplir)
+                     remplir: remplir, garder: garder)
     }
     private var image: UIImage? {
         let demande = demande
@@ -63,7 +64,7 @@ struct PhotoProtegee: View {
                 if image == nil { echec = false }
                 let (service, installation) = (parcours.service, installation)
                 let image = await ImagesGardees.photos.charger(demande, lire: {
-                    try await service.fichierConsultable($0.chemin, dans: installation)
+                    try await service.fichierConsultable($0.chemin, dans: installation, garder: $0.garder)
                 }, decoder: Vignette.decoder(pour: demande))
                 lue = image.map { (demande, $0) }
                 echec = image == nil

@@ -38,6 +38,8 @@ struct DonneesAcces: Sendable {
     var vigiks: [AccesDetenu]
     var telecommandes: [AccesDetenu]
     var recus: [AccesDetenu]
+    /// Mes demandes de badge (#908) ; `nil` : leur lecture a échoué.
+    var demandes: [DemandeSuivie]? = []
 
     func detenus(_ type: TypeAcces) -> [AccesDetenu] { type == .vigik ? vigiks : telecommandes }
 
@@ -46,8 +48,12 @@ struct DonneesAcces: Sendable {
     ) async throws -> DonneesAcces {
         async let vigiks = service.mesAcces(.vigik, dans: installation)
         async let telecommandes = service.mesAcces(.telecommande, dans: installation)
+        // Un échec ici ne retire pas les badges de l'écran : la section le dit.
+        async let demandes: [DemandeSuivie]? = try? await service.mesDemandes(installation)
         let recus = droits.locataire ? ((try? await service.accesRecus(installation)) ?? []) : []
-        return DonneesAcces(vigiks: try await vigiks, telecommandes: try await telecommandes, recus: recus)
+        return DonneesAcces(
+            vigiks: try await vigiks, telecommandes: try await telecommandes, recus: recus,
+            demandes: await demandes)
     }
 }
 
@@ -103,6 +109,9 @@ private struct ContenuAcces: View {
                 }
             }
             if etat.droits.locataire { AccesConfies(recus: donnees.recus) }
+            MesDemandesDeBadge(demandes: donnees.demandes ?? [], illisibles: donnees.demandes == nil) {
+                await confirmerLaListe($0)
+            }
             if etat.droits.bailleur, !etat.baux.isEmpty {
                 VueParLocataire(
                     baux: etat.baux, objets: donnees.vigiks + donnees.telecommandes, installation: installation,
@@ -141,6 +150,14 @@ private struct ContenuAcces: View {
             }
             .feuilleACrans()
         })
+    }
+
+    /// « Ma liste est à jour » : le conseil en est informé, et la demande se relit sans son encart (#908).
+    private func confirmerLaListe(_ demande: DemandeSuivie) async {
+        let dite = await etat.avis.agir(avec: service, reussite: TextesDemandesDeBadge.conseilInforme) {
+            try await $0.listeVerifiee(demande.id, dans: installation)
+        }
+        if dite { await relire() }
     }
 
     /// Elle a rendu l'accès : sa fiche s'efface au serveur, la liste se relit (#720).
