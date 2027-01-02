@@ -120,7 +120,10 @@ enum TextesMateriel {
         Langue.texte("Un exemplaire de \(repere) n’est plus à sa place ? Il ne compte plus parmi ceux qui restent.")
     }
     /// Lu par VoiceOver sur un geste d'une ligne : de quelle fiche il s'agit.
-    static func geste(_ libelle: String, sur repere: String) -> String { libelle + Separateur.tiret + repere }
+    /// Le nom d'un geste pour VoiceOver : sur quelle fiche et, pour un exemplaire sorti, chez qui (#950).
+    static func geste(_ libelle: String, sur repere: String, chez detenteur: String? = nil) -> String {
+        [libelle, repere, detenteur].compactMap { $0 }.joined(separator: Separateur.tiret)
+    }
 
     // Les annonces, composées de ce que le serveur REND.
     static func annonceRetour(_ repere: String, _ date: String) -> String {
@@ -142,6 +145,7 @@ enum TextesMateriel {
     static func auxArchives(_ repere: String) -> String {
         Langue.texte("\(repere) est aux Archives, en bas de la liste.")
     }
+    static var ficheAbsente: String { Langue.texte("Cette fiche n’existe plus.") }
     static var restauree: String { Langue.texte("Fiche restaurée") }
 
     // La fiche ouverte.
@@ -176,6 +180,8 @@ enum TextesMateriel {
         Langue.texte("\(repere) « \(libelle) », son historique et ses photos")
     }
     static var plusDeGestes: String { Langue.texte("Autres gestes") }
+    /// Le « ⋯ » de la fiche, à côté de celui de la place : deux menus d'une carte, deux noms (#950).
+    static var gererLaFiche: String { Langue.texte("Gérer la fiche") }
 }
 
 /// Les mots des feuilles : « Confier à… », « Autre date », la fiche.

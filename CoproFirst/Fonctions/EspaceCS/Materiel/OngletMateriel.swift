@@ -21,6 +21,7 @@ struct OngletMateriel: OngletDePage {
     @State private var question: QuestionMateriel?
     @State private var etiquettes: URL?
     @State private var etiquettesEnCours = false
+    @Environment(Parcours.self) private var parcours
     @Environment(\.palette) private var palette
     @Environment(\.defilementDePage) private var defilement
     @Environment(\.accessibilityReduceMotion) private var mouvementReduit
@@ -37,7 +38,14 @@ struct OngletMateriel: OngletDePage {
                 })
                 .questionMateriel($question) { geste in Task { await repondre(geste, porte) } }
                 .quickLookPreview($etiquettes)
-                .task(id: etat.aMontrer) { await montrerLaFicheAjoutee() }
+                .task(id: etat.aMontrer) { await amenerLaFiche() }
+                .ficheTenue(etat, par: porte)
+                // Le QR code d'une étiquette (#926), l'onglet déjà ouvert compris.
+                .onChange(of: parcours.porte.ficheVisee, initial: true) { _, fiche in
+                    guard let fiche else { return }
+                    parcours.porte.ficheVisee = nil
+                    Task { await etat.viser(fiche, par: porte) }
+                }
                 .sensoryFeedback(.success, trigger: etat.aboutis)
         } else {
             MessageErreur(texte: TextesOnglets.serviceAbsent)
@@ -123,8 +131,8 @@ struct OngletMateriel: OngletDePage {
         .animation(.snappy(duration: 0.2), value: sections.map { $0.objets.map(\.id) })
     }
 
-    /// La fiche qu'on vient d'ajouter s'ouvre en fin de bandeau, souvent sous le bord : elle vient à l'écran.
-    private func montrerLaFicheAjoutee() async {
+    /// La fiche qu'on vient d'ajouter, ou que son étiquette demande, s'ouvre souvent sous le bord : elle vient à l'écran.
+    private func amenerLaFiche() async {
         guard let fiche = etat.aMontrer else { return }
         // Le temps que la feuille se ferme et que la liste relue se pose.
         do { try await Task.sleep(for: .milliseconds(350)) } catch { return }

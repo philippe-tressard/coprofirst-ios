@@ -8,7 +8,8 @@ import Foundation
 /// Les chemins sont ceux que l'installation déclare dans son
 /// `/.well-known/apple-app-site-association` (coprofirst#2459), eux-mêmes confrontés
 /// aux modèles de courriel par `test_apple_app_site_association.py` de coprofirst :
-/// `/`, `/tickets[/<id>]`, `/actualites[/…]`, `/auth/connexion`, et deux liens à jeton.
+/// `/`, `/tickets[/<id>]`, `/actualites[/…]`, `/auth/connexion`, et deux liens à jeton ; s'y ajoutera
+/// l'étiquette d'une clé, une fois sortie une version de l'app qui sait l'ouvrir (#926).
 /// Une page du menu se reconnaît par sa route, lue dans la table GÉNÉRÉE
 /// (`PagesParDefaut`) — jamais une liste de chemins écrite ici.
 ///
@@ -37,6 +38,11 @@ enum LienUniversel {
         if segments.count == 2, "/\(segments[0])" == CheminDuSite.affaires, let id = Int(segments[1]) {
             return .affaire(id: id, message: ancre("msg-", composants.fragment))
         }
+        let route = "/" + segments.joined(separator: "/")
+        // L'étiquette d'une clé ou d'un matériel (#926) : `/espace-cs/materiel#objet-<id>`, la route générée.
+        if route == TablesEspaceCS.routes["materiel"] {
+            return .page("espace-cs", onglet: "materiel", fiche: ancre("objet-", composants.fragment))
+        }
         switch segments.first {
         case nil:
             return .accueil
@@ -50,7 +56,7 @@ enum LienUniversel {
         default:
             break
         }
-        return page(route: "/" + segments.joined(separator: "/")) ?? .navigateur(url)
+        return page(route: route) ?? .navigateur(url)
     }
 
     private static func page(route: String) -> Destination.Ecran? {

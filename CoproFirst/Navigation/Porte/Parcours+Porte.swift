@@ -100,15 +100,39 @@ extension Parcours {
         suivre(Destination(adresse: adresse, ecran: .navigateur(page)), decouvrir: false)
     }
 
-    private func montrer(_ ecran: Destination.Ecran, dans installation: Installation) {
+    /// Le compte vient d'être lu, ou n'a pas pu l'être : l'écran qui l'attendait s'ouvre, ou se refuse (#926).
+    func suivreCeQuiAttendLeCompte() {
+        guard let attente = porte.attendLeCompte, let ouverte, attente.adresse == ouverte.adresse else { return }
+        montrer(attente.ecran, dans: ouverte, attendre: false)
+    }
+
+    /// Une page que ce compte n'a pas (#926). Ses droits gardés manquent, ou datent d'avant un changement de rôle :
+    /// il se lit d'abord, et `false` laisse l'écran attendre — sauf hors ligne, où il ne se lira pas.
+    private func refuser(_ ecran: Destination.Ecran, dans installation: Installation, attendre: Bool) -> Bool {
+        if attendre && consultation == nil && mesureLue != installation.adresse {
+            porte.attendLeCompte = Destination(adresse: installation.adresse, ecran: ecran)
+            Task { await rafraichirProfil() }
+            return false
+        }
+        // Un compte qu'on n'a jamais lu n'a pas été refusé : rien à en dire.
+        if ouverteAJour?.profil != nil { avisDesPortes.dire(ErreurService.introuvable.phrase, ton: .info) }
+        return true
+    }
+
+    private func montrer(_ ecran: Destination.Ecran, dans installation: Installation, attendre: Bool = true) {
         let pages = pagesDeLaBarre(installation).map(\.id)
+        porte.attendLeCompte = nil
+        guard !Aiguillage.refuse(ecran, pages: pages) || refuser(ecran, dans: installation, attendre: attendre) else {
+            return
+        }
         let aiguillage = Aiguillage.aiguiller(ecran, pages: pages, visibles: presentation.visibles)
         // La cloche est une feuille : tout autre écran demandé la referme d'abord.
         clocheOuverte = aiguillage == .cloche
         // L'onglet demandé suit sa page, dans la barre ou dans « Plus » ; une demande d'avant tombe.
-        porte.ongletVise = nil
-        if case .page(let page, let onglet?, let sous) = ecran, pages.contains(page) {
+        (porte.ongletVise, porte.ficheVisee) = (nil, nil)
+        if case .page(let page, let onglet?, let sous, let fiche) = ecran, pages.contains(page) {
             porte.ongletVise = OngletVise(page: page, onglet: onglet, sous: sous)
+            porte.ficheVisee = fiche
             // La page qui s'ouvre montre ce qu'on demande, pas la fiche laissée la dernière fois.
             if self.onglet != page && ouverteDansPlus != page { selections.oublier(page: page) }
         }
@@ -117,7 +141,7 @@ extension Parcours {
             onglet = id
             // Une page au-delà de la barre du bas s'ouvre DANS « Plus » ; retenue, elle se
             // retrouve aussi si la barre latérale prend la place (lien reçu au lancement).
-            if id == Aiguillage.idPlus, case .page(let page, _, _) = ecran { ouverteDansPlus = page }
+            if id == Aiguillage.idPlus, case .page(let page, _, _, _) = ecran { ouverteDansPlus = page }
         case .affaireDansLOnglet(let id, let affaire):
             porte.affaireDansLOnglet = affaire
             onglet = id

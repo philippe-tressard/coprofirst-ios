@@ -140,7 +140,7 @@ struct CorpsObjet: View {
                 }
             } else {
                 BoutonGeste(libelle: TextesMateriel.corriger, objet: objet, nom: "corriger") { demander(.corriger) }
-                MenuDeGestes(objet: objet, nom: "fiche") {
+                MenuDeGestes(objet: objet, nom: "fiche", libelle: TextesMateriel.gererLaFiche) {
                     Button(TextesMateriel.etiquette) { demander(.etiquette) }
                         .accessibilityIdentifier("materiel.objet.\(objet.id).etiquette")
                     Button(TextesMateriel.archiver) { demander(.archiver(true)) }
@@ -163,7 +163,7 @@ private struct LigneDetention: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             FlowCapsules {
-                Text(verbatim: sortie.moi ? TextesMateriel.vous : sortie.nomEtFonction)
+                Text(verbatim: detenteur)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(palette.text)
                 if sortie.enRetard {
@@ -183,12 +183,12 @@ private struct LigneDetention: View {
                 let nom = "sortie.\(sortie.id)"  // langue : interne
                 BoutonGeste(
                     libelle: sortie.moi ? TextesMateriel.jeRends : TextesMateriel.rendu, objet: objet,
-                    nom: nom + ".rendre", principal: objet.sortiePrincipale?.id == sortie.id
+                    nom: nom + ".rendre", detenteur: detenteur, principal: objet.sortiePrincipale?.id == sortie.id
                 ) { demander(.geste(.rendre(sortie: sortie.id))) }
                 // Un menu vide ne s'ouvre sur rien : ce qui ne se prête pas n'a que « Rendu ».
                 let autres = objet.gestes(de: sortie).filter { $0 != .rendre }
                 if !autres.isEmpty {
-                    MenuDeGestes(objet: objet, nom: nom + ".plus") {
+                    MenuDeGestes(objet: objet, nom: nom + ".plus", detenteur: detenteur) {
                         ForEach(autres, id: \.self) { bouton($0) }
                     }
                 }
@@ -199,6 +199,8 @@ private struct LigneDetention: View {
         .padding(.bottom, 12)
         .overlay(alignment: .bottom) { Divider() }
     }
+
+    private var detenteur: String { sortie.moi ? TextesMateriel.vous : sortie.nomEtFonction }
 
     /// « depuis le 3 déc. 2026 · retour attendu le 10 déc. 2026 · noté par … ».
     private var detail: String {
@@ -229,10 +231,13 @@ private struct LigneDetention: View {
     }
 }
 
-/// « ⋯ » : les gestes moins courants d'une ligne, dans le menu du système.
+/// « ⋯ » : les gestes moins courants d'une ligne, dans le menu du système. Une carte en porte plusieurs :
+/// chacun a son nom pour VoiceOver (#950).
 private struct MenuDeGestes<Contenu: View>: View {
     let objet: ObjetCommun
     let nom: String
+    var libelle = TextesMateriel.plusDeGestes
+    var detenteur: String?
     @ViewBuilder let contenu: Contenu
     @Environment(\.palette) private var palette
     @Environment(\.gestesFiges) private var fige
@@ -249,7 +254,7 @@ private struct MenuDeGestes<Contenu: View>: View {
         .tint(palette.primary)
         .disabled(fige)
         .gesteEnLigne()
-        .accessibilityLabel(TextesMateriel.geste(TextesMateriel.plusDeGestes, sur: objet.repere))
+        .accessibilityLabel(TextesMateriel.geste(libelle, sur: objet.repere, chez: detenteur))
         .accessibilityIdentifier("materiel.objet.\(objet.id).\(nom)")
     }
 }

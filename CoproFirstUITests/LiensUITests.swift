@@ -34,4 +34,25 @@ final class LiensUITests: XCTestCase {
         XCTAssertEqual(hote.label, "imitation.example.com")
         XCTAssertFalse(app.buttons["faceid.plusTard"].exists, "rien n'est parti")
     }
+
+    /// Le QR code d'une étiquette (#926), app fermée et session gardée : le compte se lit, puis la fiche
+    /// s'ouvre dépliée, dans le bandeau de son type.
+    @MainActor
+    func testLEtiquetteDUnMaterielOuvreSaFicheAppFermee() throws {
+        let app = LancementCaptures.lancer(
+            ecran: "retour", arguments: ["-lien", "https://tilleuls.example.com/espace-cs/materiel#objet-3"])
+        XCTAssertTrue(app.elementAcces("materiel.objet.3.corriger").apparait(), "dépliée : ses gestes sont là")
+        XCTAssertFalse(app.elementAcces("materiel.objet.1").exists, "les clés restent pliées")
+        LancementCaptures.capturer("lien-3-etiquette")
+    }
+
+    /// Hors du conseil, la même étiquette : le Fil, et l'app dit pourquoi.
+    @MainActor
+    func testLEtiquetteScanneeHorsDuConseilLeDit() throws {
+        let app = LancementCaptures.lancer(
+            ecran: "retour",
+            arguments: ["-compte", "resident", "-lien", "https://tilleuls.example.com/espace-cs/materiel#objet-3"])
+        XCTAssertTrue(app.libelleAcces("Cet élément n'est plus disponible").apparait())
+        LancementCaptures.capturer("lien-4-etiquette-hors-conseil")
+    }
 }

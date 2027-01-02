@@ -132,6 +132,8 @@ struct BoutonGeste: View {
     let objet: ObjetCommun
     /// Ce qui le nomme aux tests : `materiel.objet.<id>.<nom>`.
     let nom: String
+    /// Qui a l'exemplaire visé : deux sorties d'une fiche ont chacune leur « Rendu » (#950).
+    var detenteur: String?
     var principal = false
     /// Un geste qui ne se défait pas : à la teinte du danger.
     var danger = false
@@ -151,7 +153,7 @@ struct BoutonGeste: View {
         .tint(danger ? palette.danger : principal ? palette.primaryPlein : palette.primary)
         .disabled(fige)
         .gesteEnLigne()
-        .accessibilityLabel(TextesMateriel.geste(libelle, sur: objet.repere))
+        .accessibilityLabel(TextesMateriel.geste(libelle, sur: objet.repere, chez: detenteur))
         .accessibilityIdentifier("materiel.objet.\(objet.id).\(nom)")
     }
 }

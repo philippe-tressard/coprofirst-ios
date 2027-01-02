@@ -28,7 +28,7 @@ enum DescriptifsRelus {
         "espace-cs.annonces-hall":
             "promet le PDF à la charte, qui reste au site",  // langue : interne
         "espace-cs.materiel":
-            "promet le geste « depuis le QR code de l’étiquette », qui ouvre le site (#910)",  // langue : interne
+            "promet le geste « depuis le QR code de l’étiquette », qui ouvre le site (#926)",  // langue : interne
 
         "admin.utilisateurs":
             "promet la modification d'un compte, qui reste au site",  // langue : interne
