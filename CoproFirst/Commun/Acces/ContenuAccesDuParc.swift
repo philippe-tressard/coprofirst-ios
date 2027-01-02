@@ -53,6 +53,15 @@ struct ContenuAccesDuParc: View {
                     .accessibilityLabel(TextesBadgesCS.commentaire)
                     .accessibilityValue(commentaire)
             }
+            if let note = acces.noteOccupant {
+                // Celle que l'occupant lira, sous la précédente et nommée : les deux ne s'adressent pas au même.
+                Label {
+                    Text("\(Text(TextesBadgesCS.pourLOccupant).fontWeight(.semibold)) \(note)")
+                } icon: {
+                    Image(systemName: "note.text")
+                }
+                .font(.footnote).foregroundStyle(palette.textMuted)
+            }
         }
         .accessibilityElement(children: .combine)
     }

@@ -111,7 +111,7 @@ private struct FormulaireAcces: View {
                 annuler: { if entamee { abandon = true } else { fermer() } }, envoyer: envoyer)
         }
         .disabled(envoi)
-        .interactiveDismissDisabled(entamee)
+        .interactiveDismissDisabled(entamee || envoi)
         .confirmationDialog(TextesSaisieAcces.abandonTitre, isPresented: $abandon, titleVisibility: .visible) {
             Button(TextesSaisieAcces.abandonner, role: .destructive) { fermer() }
                 .accessibilityIdentifier("cs.acces.abandonner")
