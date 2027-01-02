@@ -51,8 +51,8 @@ final class GestesDuParcUITests: XCTestCase {
         LancementCaptures.capturer("cs-parc-2-textes")
         app.toucher(
             app.elementAcces("cs.acces.enregistrer"), jusqua: app.elementDisant("cs.badge.vigik-1", "Perdu"))
-        let relue = app.elementDisant("cs.badge.vigik-1", "Pour l’occupant : À rapporter au gardien")
-        XCTAssertTrue(relue.apparait(), "la note se relit")
+        XCTAssertTrue(app.elementDisant("cs.badge.vigik-1", "Pour l’occupant").apparait(), "la note est nommée")
+        XCTAssertTrue(app.elementDisant("cs.badge.vigik-1", "À rapporter au gardien").exists, "et se relit")
         XCTAssertTrue(app.elementAcces(Self.alix).label.contains("2 accès"), "il reste à son porteur")
         LancementCaptures.capturer("cs-parc-3-corrige")
     }
