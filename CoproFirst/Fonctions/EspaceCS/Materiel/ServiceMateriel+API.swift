@@ -120,6 +120,7 @@ extension NatureObjet {
         switch self {
         case .cle: .cle
         case .materiel: .materiel
+        case .consommable: .consommable
         }
     }
 
@@ -127,6 +128,7 @@ extension NatureObjet {
         switch self {
         case .cle: .cle
         case .materiel: .materiel
+        case .consommable: .consommable
         }
     }
 }

@@ -59,6 +59,13 @@ extension ServiceAPI {
                 try await client.patchMaterielObjetId(
                     path: .init(objetId: objet), body: .json(.init(enPanne: enPanne)))
             }.lue
+        case .consommer(let objet):
+            lue = try await appeler { try await client.postMaterielObjetIdConsommer(path: .init(objetId: objet)) }.lue
+        case .reapprovisionner(let objet, let nombre):
+            lue = try await appeler {
+                try await client.postMaterielObjetIdReapprovisionner(
+                    path: .init(objetId: objet), body: .json(.init(nombre: nombre)))
+            }.lue
         }
         return try await lue.objet { statut, reponse in await Self.refus(statut, reponse) }
     }
@@ -168,6 +175,24 @@ extension Operations.PostMaterielObjetIdRetrouver.Output: SortieDUnGeste {
     }
 }
 extension Operations.PatchMaterielObjetId.Output: SortieDUnGeste {
+    var lue: LectureDUnGeste {
+        switch self {
+        case .ok(let ok): .objet { try ok.body.json }
+        case .unprocessableContent: .validation
+        case .undocumented(let statut, let reponse): .refus(statut, reponse)
+        }
+    }
+}
+extension Operations.PostMaterielObjetIdConsommer.Output: SortieDUnGeste {
+    var lue: LectureDUnGeste {
+        switch self {
+        case .ok(let ok): .objet { try ok.body.json }
+        case .unprocessableContent: .validation
+        case .undocumented(let statut, let reponse): .refus(statut, reponse)
+        }
+    }
+}
+extension Operations.PostMaterielObjetIdReapprovisionner.Output: SortieDUnGeste {
     var lue: LectureDUnGeste {
         switch self {
         case .ok(let ok): .objet { try ok.body.json }

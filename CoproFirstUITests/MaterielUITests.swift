@@ -12,7 +12,12 @@ final class MaterielUITests: XCTestCase {
         let app = LancementCaptures.lancer(arguments: arguments)
         app.ouvrirDansPlus("Espace CS", jusqua: app.elementAcces("onglet.validations"))
         // Au milieu de la rangée : il peut être sous le bord (#183).
-        app.toucher(app.elementAcces("onglet.materiel"), jusqua: app.elementAcces("materiel.objet.1"), essais: 24)
+        let cles = app.elementAcces("materiel.bandeau.cle")
+        app.toucher(app.elementAcces("onglet.materiel"), jusqua: cles, essais: 24)
+        // Un bandeau par type, tous pliés à l'arrivée (#927).
+        XCTAssertFalse(app.elementAcces("materiel.objet.1").sonde(), "pliées, les clés ne se montrent pas")
+        app.deplier(cles)
+        XCTAssertTrue(app.elementAcces("materiel.objet.1").apparait(), "les clés, dans leur bandeau")
         return app
     }
 
@@ -22,7 +27,8 @@ final class MaterielUITests: XCTestCase {
         XCTAssertTrue(app.elementAcces("materiel.objet.2.retard").exists, "le retard servi se lit sur la carte")
         LancementCaptures.capturer("cs-materiel-1-liste")
 
-        // Ajouter : un nom et un rangement suffisent, le repère est le suivant de la série.
+        // Ajouter, le bandeau replié : la fiche neuve le rouvre. Un nom et un rangement suffisent, le repère est le suivant de la série.
+        app.replier(app.elementAcces("materiel.bandeau.cle"))
         let nom = app.elementAcces("materiel.fiche.nom")
         app.toucher(app.elementAcces("materiel.ajouter"), jusqua: nom)
         app.saisirAuFocus("Cave commune", dans: nom)
@@ -81,14 +87,22 @@ final class MaterielUITests: XCTestCase {
         XCTAssertTrue(nom.exists, "la feuille reste, la saisie avec elle")
     }
 
-    /// Une fiche d'un type que l'app ne connaît pas (#927, un consommable d'un serveur plus récent) :
+    /// Une fiche d'un type que l'app ne connaît pas (#927, inventé : un serveur plus récent en ajoutera) :
     /// elle ne se prête pas, et se corrige sans que sa quantité, hors des bornes d'une clé, ferme
     /// « Enregistrer ».
     @MainActor
     func testUnTypeInconnuNeSePretePasEtSeCorrige() throws {
         let app = ouvrirLeMateriel(["-materiel-type-inconnu"])
+        // Elle a son bandeau, au nom de repli : rien de servi ne disparaît.
+        let bandeau = app.elementAcces("materiel.bandeau.autre")
+        XCTAssertTrue(app.amener(bandeau, essais: 20), "le bandeau d'un type à voir sur le site")
+        // Les clés ouvertes, la page descendue : chaque bandeau qui se voit se lit aussi (VoiceOver).
+        for suivant in ["materiel.bandeau.materiel", "materiel.bandeau.consommable", "materiel.archives"] {
+            XCTAssertTrue(app.elementAcces(suivant).exists, suivant)
+        }
+        app.deplier(bandeau)
         let carte = app.elementAcces("materiel.objet.5")
-        XCTAssertTrue(app.amener(carte, essais: 20), "la fiche se lit au milieu des autres")
+        XCTAssertTrue(app.amener(carte, essais: 20), "la fiche se lit dans son bandeau")
         XCTAssertFalse(app.elementAcces("materiel.objet.5.prendre").sonde(), "repliée : pas de « Je prends »")
 
         // Dépliée : « Vu » et « Corriger », ni prêt, ni menu d'« Introuvable », ni « Qui l'a eu ».

@@ -52,12 +52,32 @@
     "%@ : %@" : {
       "shouldTranslate" : false
     },
+    "%@ : %@ en stock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ in stock"
+          }
+        }
+      }
+    },
     "%@ : garde permanente" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: permanent custody"
+          }
+        }
+      }
+    },
+    "%@ : il en reste %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ left"
           }
         }
       }
@@ -78,6 +98,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: the sale is recorded on the residence's website."
+          }
+        }
+      }
+    },
+    "%@ : le stock est épuisé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: out of stock"
           }
         }
       }
@@ -198,6 +228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ access items entrusted"
+          }
+        }
+      }
+    },
+    "%@ au plus : un stock ne dépasse pas %@ pièces." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ at most: a stock cannot go above %@ items."
           }
         }
       }
@@ -388,6 +428,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ late"
+          }
+        }
+      }
+    },
+    "%@ en stock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in stock"
           }
         }
       }
@@ -2037,6 +2087,16 @@
         }
       }
     },
+    "Ajouter au stock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to the stock"
+          }
+        }
+      }
+    },
     "Ajouter le rôle %@" : {
       "localizations" : {
         "en" : {
@@ -2173,6 +2233,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alerts"
+          }
+        }
+      }
+    },
+    "Ampoule E27, pile AA…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E27 bulb, AA battery…"
           }
         }
       }
@@ -2523,16 +2593,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Archive"
-          }
-        }
-      }
-    },
-    "Archives (%lld)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archives (%lld)"
           }
         }
       }
@@ -5297,6 +5357,16 @@
         }
       }
     },
+    "Combien en ajouter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many to add"
+          }
+        }
+      }
+    },
     "Commande approuvée" : {
       "localizations" : {
         "en" : {
@@ -5803,6 +5873,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Case retention"
+          }
+        }
+      }
+    },
+    "Consommable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumable"
           }
         }
       }
@@ -7563,6 +7643,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On hold"
+          }
+        }
+      }
+    },
+    "En stock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In stock"
           }
         }
       }
@@ -9493,6 +9583,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Until %@, the aggregates did not single out the website administrator: their views remain counted there."
+          }
+        }
+      }
+    },
+    "J’en prends" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’m taking one"
           }
         }
       }
@@ -14984,6 +15084,16 @@
         }
       }
     },
+    "Recomptez d’abord : ce total remplace le stock. Pour en ajouter, prenez « Réapprovisionner »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count again first: this total replaces the stock. To add some, use “Restock”."
+          }
+        }
+      }
+    },
     "Reconnue" : {
       "localizations" : {
         "en" : {
@@ -15820,6 +15930,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        }
+      }
+    },
+    "Réapprovisionner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restock"
           }
         }
       }
@@ -20513,6 +20633,16 @@
         }
       }
     },
+    "Épuisé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of stock"
+          }
+        }
+      }
+    },
     "Équipements" : {
       "localizations" : {
         "en" : {
@@ -20609,6 +20739,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Key labels (PDF)"
+          }
+        }
+      }
+    },
+    "Étiquettes des consommables (PDF)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumable labels (PDF)"
           }
         }
       }
@@ -21030,6 +21170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "👥 View by tenant"
+          }
+        }
+      }
+    },
+    "💡 Consommables" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💡 Consumables"
           }
         }
       }

@@ -7,21 +7,22 @@ import Testing
 
 @testable import CoproFirst
 
-// Espace CS › « Matériel & clés », une fiche d'un type que l'app ne connaît pas (#927) : le
-// serveur sert des consommables (coprofirst#4415). L'écran les lit sans tomber
-// (énumérations ouvertes) ; il ne doit ni les prêter comme une clé, ni fermer leur correction.
+// Espace CS › « Matériel & clés », une fiche d'un type que l'app ne connaît pas (#927),
+// inventé ici : un serveur plus récent en ajoutera un jour, comme il a ajouté les consommables
+// (coprofirst#4415, que l'app connaît depuis). L'écran le lit sans tomber (énumérations ouvertes) ; il ne
+// doit ni le prêter comme une clé, ni fermer sa correction.
 
-/// Un stock tel que le serveur le sert : un type et un état que l'app ne nomme pas,
+/// Une fiche telle que le serveur la servirait : un type et un état que l'app ne nomme pas,
 /// une quantité hors des bornes d'une clé.
-private func stock(quantite: Int, etat: String = "disponible", sorties: String = "[]") throws -> ObjetCommun {
+private func inconnue(quantite: Int, etat: String = "disponible", sorties: String = "[]") throws -> ObjetCommun {
     ObjetCommun(
         try Relecture.generee(
-            Components.Schemas.ObjetRead.self, json: stockServi(quantite: quantite, etat: etat, sorties: sorties)))
+            Components.Schemas.ObjetRead.self, json: inconnueServie(quantite: quantite, etat: etat, sorties: sorties)))
 }
 
-private func stockServi(quantite: Int, etat: String = "disponible", sorties: String = "[]") -> String {
+private func inconnueServie(quantite: Int, etat: String = "disponible", sorties: String = "[]") -> String {
     """
-        {"id": 7, "nature": "consommable", "repere": "S-01", "libelle": "Ampoules E27", "quantite": \(quantite),
+        {"id": 7, "nature": "badge_visiteur", "repere": "V-01", "libelle": "Badges visiteurs", "quantite": \(quantite),
          "perdus": 0, "disponibles": \(quantite), "etat": "\(etat)", "a_verifier": false, "perimetre_cible": [],
          "ouvre_libelle": "", "en_panne": false, "archivee": false, "rangement": "Armoire du conseil",
          "rangement_lieu": "",
@@ -34,34 +35,33 @@ private func cle() throws -> ObjetCommun {
 }
 
 @Test func unTypeInconnuSeLitAvecSonCode() throws {
-    let ampoules = try stock(quantite: 150, etat: "epuise")
-    #expect(ampoules.nature == "consommable")
-    #expect(ampoules.etat == "epuise")
-    #expect(ampoules.quantite == 150)
-    #expect(!ampoules.sePrete)
+    let visiteurs = try inconnue(quantite: 150, etat: "en_revision")
+    #expect(visiteurs.nature == "badge_visiteur")
+    #expect(visiteurs.etat == "en_revision")
+    #expect(visiteurs.quantite == 150)
+    #expect(!visiteurs.sePrete)
     #expect(try cle().sePrete)
 }
 
 @Test func unTypeInconnuNeSePretePas() throws {
-    var ampoules = try stock(quantite: 40)
+    var visiteurs = try inconnue(quantite: 40)
     // Repliée : pas de « Je prends ». Dépliée : ni prêt, ni « Introuvable », ni « En panne » ;
     // « Vu » reste.
-    #expect(ampoules.gesteDuMoment == nil)
-    #expect(ampoules.gestesDeLaPlace == [.vu])
+    #expect(visiteurs.gesteDuMoment == nil)
+    #expect(visiteurs.gestesDeLaPlace == [.vu])
     // Lever ce qu'un autre écran a posé reste permis : le serveur juge.
-    ampoules.enPanne = true
-    ampoules.perdus = 1
-    #expect(ampoules.gestesDeLaPlace == [.vu, .retrouve, .repare])
+    visiteurs.enPanne = true
+    visiteurs.perdus = 1
+    #expect(visiteurs.gestesDeLaPlace == [.vu, .retrouve, .repare])
     // La tournée, elle, vaut pour tout ce qui se range.
-    ampoules.aVerifier = true
-    #expect(ampoules.vuDuMoment)
+    visiteurs.aVerifier = true
+    #expect(visiteurs.vuDuMoment)
     // Une clé garde ses gestes.
     #expect(try cle().gesteDuMoment == .prendre)
     #expect(try cle().gestesDeLaPlace == [.prendre, .confier, .vu, .introuvable])
 }
 
-/// Un exemplaire d'un type inconnu servi « sorti » (ce serveur ne le fait pas d'un consommable ; un
-/// type à venir, on ne sait pas) : seul ce qui LÈVE la sortie reste — « Rendu », le serveur juge,
+/// Un exemplaire d'un type inconnu servi « sorti » (d'un type à venir, on ne sait pas) : seul ce qui LÈVE la sortie reste — « Rendu », le serveur juge,
 /// comme « Retrouvé » et « Réparé ». Ni « Je le prends », ni « Confier à… », ni « Autre date », ni
 /// « Perdu » (relecture de la PR 938).
 @Test func unExemplaireSortiDUnTypeInconnuNeSeRePretePas() throws {
@@ -72,10 +72,10 @@ private func cle() throws -> ObjetCommun {
         """
     }
     for moi in [true, false] {
-        let ampoules = try stock(quantite: 40, sorties: sortie(moi: moi))
-        let sortie = try #require(ampoules.sorties.first)
-        #expect(ampoules.gestes(de: sortie) == [.rendre])
-        #expect(ampoules.gesteDuMoment == (moi ? .rendre(sortie) : nil))
+        let visiteurs = try inconnue(quantite: 40, sorties: sortie(moi: moi))
+        let sortie = try #require(visiteurs.sorties.first)
+        #expect(visiteurs.gestes(de: sortie) == [.rendre])
+        #expect(visiteurs.gesteDuMoment == (moi ? .rendre(sortie) : nil))
     }
     // Une clé garde les siens : des mains d'un autre, puis des miennes.
     let cle = try #require(try FixturesMateriel.lus().objets.first { $0.repere == "C-02" })
@@ -86,16 +86,16 @@ private func cle() throws -> ObjetCommun {
 
 @Test(arguments: [0, 150, 500])
 func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) async throws {
-    let ampoules = try stock(quantite: quantite)
-    var saisie = SaisieObjet(ampoules)
+    let visiteurs = try inconnue(quantite: quantite)
+    var saisie = SaisieObjet(visiteurs)
     #expect(!saisie.typeConnu)
     // Ses bornes sont celles du serveur : la feuille ne les juge pas, « Enregistrer » reste offert.
     #expect(!saisie.incomplete(correction: true))
-    saisie.libelle = "Ampoules E27, 60 W"
-    let correction = saisie.correction(de: ampoules)
-    #expect(correction.libelle == "Ampoules E27, 60 W")
-    // Ce qui PART le dit : le nom seul — une feuille qui ne règle pas le total d'un stock ne le réécrit pas.
-    let serveur = ServeurParMethode(["PATCH /materiel/7": (.ok, stockServi(quantite: quantite))])
+    saisie.libelle = "Badges visiteurs, bleus"
+    let correction = saisie.correction(de: visiteurs)
+    #expect(correction.libelle == "Badges visiteurs, bleus")
+    // Ce qui PART le dit : le nom seul — une feuille qui ne règle pas la quantité ne la réécrit pas.
+    let serveur = ServeurParMethode(["PATCH /materiel/7": (.ok, inconnueServie(quantite: quantite))])
     let residence = Installation(
         adresse: URL(string: "https://materiel.test")!, nom: "Résidence", aUnLogo: false,
         versionContrat: VersionContrat.plancher.description)
@@ -118,5 +118,5 @@ func laFicheDUnTypeInconnuSeCorrigeSansToucherSaQuantite(quantite: Int) async th
     }
     // La feuille ne présente pas un type inconnu comme une clé : aucune indication de nom.
     #expect(!TextesSaisieMateriel.nomIndication(saisie.natureConnue).isEmpty)
-    #expect(TextesSaisieMateriel.nomIndication(SaisieObjet(try stock(quantite: 3)).natureConnue).isEmpty)
+    #expect(TextesSaisieMateriel.nomIndication(SaisieObjet(try inconnue(quantite: 3)).natureConnue).isEmpty)
 }

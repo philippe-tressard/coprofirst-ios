@@ -28,7 +28,7 @@ enum TextesMateriel {
         }
     }
     static var erreurTitre: String { Langue.texte("Impossible d’afficher les clés et le matériel") }
-    static func archives(_ nombre: Int) -> String { Langue.texte("Archives (\(nombre))") }
+    static var archives: String { Langue.texte("Archives") }
     static var deplier: String { Langue.texte("Déplie la fiche") }
     static var replier: String { Langue.texte("Replie la fiche") }
 
@@ -36,6 +36,16 @@ enum TextesMateriel {
         switch nature {
         case .cle: Langue.texte("🔑 Clés")
         case .materiel: Langue.texte("🧰 Matériel")
+        case .consommable: Langue.texte("💡 Consommables")
+        }
+    }
+
+    /// Le titre d'un bandeau : son type au pluriel ; une phrase de repli pour un type inconnu, jamais son code.
+    static func bandeau(_ bandeau: BandeauObjets) -> String {
+        switch bandeau {
+        case .type(let nature): self.nature(nature)
+        case .autre: ReplisServis.type
+        case .archives: archives
         }
     }
 
@@ -45,6 +55,7 @@ enum TextesMateriel {
         case .enRetard: Langue.texte("En retard")
         case .aVerifier: Langue.texte("À vérifier")
         case .aRegler: Langue.texte("En panne ou introuvable")
+        case .epuise: Langue.texte("Épuisé")
         }
     }
 
@@ -59,6 +70,7 @@ enum TextesMateriel {
         case .sorti: (Langue.texte("En main"), "badge-blue")
         case .enPanne: (Langue.texte("En panne"), "badge-orange")
         case .introuvable: (Langue.texte("Introuvable"), "badge-red")
+        case .epuise: (Langue.texte("Épuisé"), "badge-red")
         case nil: (ReplisServis.etat, "badge-gray")
         }
     }
@@ -151,6 +163,7 @@ enum TextesMateriel {
         switch nature {
         case .cle: Langue.texte("Étiquettes des clés (PDF)")
         case .materiel: Langue.texte("Étiquettes du matériel (PDF)")
+        case .consommable: Langue.texte("Étiquettes des consommables (PDF)")
         case nil: Langue.texte("Toutes les étiquettes (PDF)")
         }
     }
@@ -215,6 +228,7 @@ enum TextesSaisieMateriel {
         switch nature {
         case .cle: Langue.texte("Toit du bâtiment 2, local technique…")
         case .materiel: Langue.texte("Tondeuse, échelle…")
+        case .consommable: Langue.texte("Ampoule E27, pile AA…")
         case nil: ""
         }
     }
@@ -222,6 +236,7 @@ enum TextesSaisieMateriel {
         switch nature {
         case .cle: Langue.texte("Clé")
         case .materiel: Langue.texte("Matériel")
+        case .consommable: Langue.texte("Consommable")
         }
     }
     static var rangement: String { Langue.texte("Rangement") }

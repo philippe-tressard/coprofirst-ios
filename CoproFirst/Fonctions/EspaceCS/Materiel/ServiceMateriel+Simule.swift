@@ -36,7 +36,7 @@ extension ServiceSimule: ServiceMateriel {
         let lieu = try MaterielSimule.lieu(perimetre)
         let instant = maintenant
         return try modifierSimule(depuis: FixturesMateriel.lus) { magasin in
-            let prefixe = saisie.nature == .cle ? "C" : "M"
+            let prefixe = saisie.nature.prefixe
             // `_prochain_repere` du serveur : le PLUS GRAND numéro de la série, Archives comprises, plus un
             // — jamais le nombre de fiches (#932).
             let numeros = magasin.objets.compactMap { fiche -> Int? in
@@ -71,7 +71,10 @@ extension ServiceSimule: ServiceMateriel {
                 fiche.rangementLieu = lieu
             }
             if let repere = correction.repere { fiche.repere = repere }
-            if let quantite = correction.quantite { fiche.quantite = quantite }
+            if let quantite = correction.quantite {
+                try MaterielSimule.exiger(quantite, d: fiche)
+                fiche.quantite = quantite
+            }
             switch correction.note {
             case .texte(let note): fiche.note = note
             case .effacee: fiche.note = nil
@@ -145,7 +148,8 @@ extension ObjetCommun {
     fileprivate mutating func servir(au instant: Date) {
         disponibles = max(0, quantite - perdus - sorties.count)
         etat =
-            (perdus >= quantite ? EtatObjet.introuvable
+            (estStock && quantite == 0 ? EtatObjet.epuise
+            : perdus >= quantite ? .introuvable
             : enPanne ? .enPanne : disponibles > 0 ? .disponible : .sorti).rawValue
         aVerifier = disponibles > 0 && (vuLe ?? creeLe) < instant.addingTimeInterval(-365 * 24 * 3600)
     }

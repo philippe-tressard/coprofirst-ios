@@ -28,13 +28,7 @@ extension ServiceSimule {
                 fiche.derniere = rendue
             }
         case .retour(let sortie, let retour):
-            return try changer(try objet(de: sortie)) { fiche, _ in
-                guard let i = fiche.sorties.firstIndex(where: { $0.id == sortie }) else {
-                    throw MaterielSimule.dejaRendu
-                }
-                fiche.sorties[i].retourPrevu = retour.jour
-                fiche.sorties[i].enRetard = false
-            }
+            return try remettre(sortie, au: retour)
         case .vu(let objet):
             return try changer(objet) { fiche, _ in
                 fiche.vuLe = instant
@@ -45,7 +39,20 @@ extension ServiceSimule {
         case .retrouver(let objet):
             return try changer(objet) { fiche, _ in try fiche.retrouver() }
         case .panne(let objet, let enPanne):
-            return try changer(objet) { fiche, _ in fiche.enPanne = enPanne }
+            return try changer(objet) { fiche, _ in try fiche.noter(enPanne: enPanne) }
+        case .consommer(let objet):
+            return try consommer(objet)
+        case .reapprovisionner(let objet, let nombre):
+            return try reapprovisionner(objet, nombre: nombre, par: moi.nom)
+        }
+    }
+
+    /// « Autre date » : le jour attendu d'un exemplaire sorti.
+    private func remettre(_ sortie: Int, au retour: RetourAttendu) throws -> ObjetCommun {
+        try changer(try objet(de: sortie)) { fiche, _ in
+            guard let i = fiche.sorties.firstIndex(where: { $0.id == sortie }) else { throw MaterielSimule.dejaRendu }
+            fiche.sorties[i].retourPrevu = retour.jour
+            fiche.sorties[i].enRetard = false
         }
     }
 
@@ -53,6 +60,7 @@ extension ServiceSimule {
     private func perdre(_ objet: Int, sortie: Int?) throws -> ObjetCommun {
         let instant = maintenant
         return try changer(objet) { fiche, revenus in
+            guard !fiche.estStock else { throw MaterielSimule.stockNeSeRendPas }
             if let sortie {
                 var perdue = try fiche.retirer(sortie)
                 perdue.renduLe = instant
@@ -76,6 +84,7 @@ extension ServiceSimule {
         }
         let instant = maintenant
         return try changer(objet) { fiche, revenus in
+            guard !fiche.estStock else { throw MaterielSimule.stockNeSeRendPas }
             if let de {
                 var passee = try fiche.retirer(de)
                 passee.renduLe = instant

@@ -25,7 +25,12 @@ final class EtatMateriel {
     private(set) var objets: [ObjetCommun]?
     private(set) var archives: [ObjetCommun] = []
     private(set) var erreur: String?
-    var filtre = FiltreObjets()
+    /// Un autre filtre, une autre recherche : le bandeau replié à la main se rouvre s'il est le seul.
+    var filtre = FiltreObjets() {
+        didSet { if filtre != oldValue { bandeau.autreListe() } }
+    }
+    /// Le bandeau choisi : un par type, et les Archives (#927).
+    private(set) var bandeau = Depli<BandeauObjets>.jamais
     /// La fiche dépliée : une à la fois, comme l'accordéon du site.
     var ouverte: Int?
     /// La fiche qu'on vient d'ajouter, que l'écran amène sous les yeux puis oublie.
@@ -40,12 +45,25 @@ final class EtatMateriel {
 
     var occupe: Bool { enVol != nil }
     var retenus: [ObjetCommun] { filtre.retenus(objets ?? []) }
-    var archivesRetenues: [ObjetCommun] { filtre.retenus(archives) }
+    /// Les bandeaux de la liste filtrée, et celui qui est ouvert.
+    var sections: [SectionObjets] { SectionObjets.liste(retenus, archives: filtre.retenus(archives)) }
+    var bandeauOuvert: BandeauObjets? { SectionObjets.ouverte(sections, bandeau) }
     /// Les rangements déjà saisis, proposés à une fiche neuve (`rangementsConnus`).
     var rangements: [String] {
         Array(Set(((objets ?? []) + archives).map(\.rangement))).sorted {
             $0.localizedStandardCompare($1) == .orderedAscending
         }
+    }
+
+    func basculer(_ bandeau: BandeauObjets) {
+        self.bandeau = bandeauOuvert == bandeau ? .replie : .ouvert(bandeau)
+    }
+
+    /// Déplie une fiche ET son bandeau, hors de tout filtre : pliée dedans, elle resterait hors de vue.
+    private func montrer(_ objet: ObjetCommun) {
+        filtre = FiltreObjets()
+        bandeau = .ouvert(objet.bandeau)
+        ouverte = objet.id
     }
 
     func charger(_ porte: PorteMateriel) async {
@@ -77,8 +95,8 @@ final class EtatMateriel {
         }
     }
 
-    /// Le geste d'une FEUILLE (« Confier à… », « Autre date ») : sa phrase lui revient, qu'elle dit
-    /// une fois fermée ; un refus aussi, qui se lit en tête de feuille — la liste relue d'abord.
+    /// Le geste d'une FEUILLE (« Confier à… », « Autre date », « Réapprovisionner ») : sa phrase lui revient,
+    /// qu'elle dit une fois fermée ; un refus aussi, qui se lit en tête de feuille — la liste relue d'abord.
     func soumettre(_ geste: GesteObjet, par porte: PorteMateriel) async throws -> String {
         let rendu = try await relueAuRefus(porte) { try await porte.service.agir(geste, dans: porte.installation) }
         remplacer(rendu)
@@ -110,7 +128,7 @@ final class EtatMateriel {
         // Une relecture passée pendant l'envoi la porte peut-être déjà : elle n'entre pas deux fois.
         objets = (objets ?? []).filter { $0.id != cree.id } + [cree]
         changements += 1
-        ouverte = cree.id
+        montrer(cree)
         ficheNeuve = SaisieObjet(
             nature: saisie.nature, rangement: saisie.rangementPropre, perimetre: saisie.perimetre)
         aboutis += 1
@@ -187,7 +205,7 @@ extension GesteObjet {
     var objet: Int? {
         switch self {
         case .prendre(let objet, _), .confier(let objet, _), .vu(let objet), .perdre(let objet, _),
-            .retrouver(let objet), .panne(let objet, _):
+            .retrouver(let objet), .panne(let objet, _), .consommer(let objet), .reapprovisionner(let objet, _):
             objet
         case .rendre, .retour: nil
         }
@@ -218,6 +236,8 @@ enum AnnonceObjet {
         case .retrouver: return TextesMateriel.annonceRetrouve(repere)
         case .panne(_, let enPanne):
             return enPanne ? TextesMateriel.annoncePanne(repere) : TextesMateriel.annonceRepare(repere)
+        case .consommer: return TextesStock.annoncePris(repere, reste: rendu.quantite)
+        case .reapprovisionner: return TextesStock.annonceEnStock(repere, rendu.quantite)
         }
     }
 
